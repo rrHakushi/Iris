@@ -4,117 +4,55 @@ import React, { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { usePass } from "@NamelessLiberty/akaromi"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Badge } from "@workspace/ui/components/badge"
 import {
-  IconLock,
-  IconLockOpen,
-  IconKey,
-  IconShieldLock,
-  IconCreditCard,
-  IconNote,
-  IconTerminal2,
-  IconId,
-  IconStar,
-  IconSparkles,
-  IconPlus,
-  IconArrowRight,
-  IconCheck,
-  IconCopy,
-  IconExternalLink,
-  IconEye,
-  IconEyeOff,
-  IconAlertCircle,
-  IconRefresh,
-} from "@tabler/icons-react"
-import { toast } from "sonner"
-import { CipherIcon } from "@NamelessLiberty/akaromi"
-import { PassCipherModal } from "@NamelessLiberty/akaromi"
-import { PassGeneratorDialog } from "@NamelessLiberty/akaromi"
-import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi"
+  AkaromiUnlockCard,
+  CipherIcon,
+  PassCipherModal,
+  PassGeneratorDialog,
+  calculatePasswordEntropy,
+  usePass,
+} from "@NamelessLiberty/akaromi"
 import type { AkaromiSubtype, DecryptedLoginData } from "@NamelessLiberty/akaromi"
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  CopyButton,
+  Text,
+} from "@NamelessLiberty/hephaestus"
+import {
+  IconArrowRight,
+  IconCreditCard,
+  IconHome,
+  IconKey,
+  IconLock,
+  IconNote,
+  IconPlus,
+  IconRefresh,
+  IconShieldLock,
+  IconSparkles,
+  IconStar,
+  IconTerminal2,
+} from "@NamelessLiberty/hephaestus/icons"
+import { toast } from "sonner"
 
-export default function AkaromiDashboardPage() {
+export default function AkaromiHomePage() {
   const router = useRouter()
-  const {
-    isUnlocked,
-    isLoading,
-    ciphers,
-    lockVault,
-    unlockVault,
-    unlockWithPin,
-    isPinUnlockAvailable,
-    refreshData,
-    copySensitiveText,
-    setSelectedCipherId,
-  } = usePass()
+  const { isUnlocked, ciphers, lockVault, refreshData, copySensitiveText, setSelectedCipherId } = usePass()
 
-  // Hydration safety
   const [isMounted, setIsMounted] = useState(false)
   useEffect(() => {
     setIsMounted(true)
   }, [])
 
-  // Modals state
   const [modalOpen, setModalOpen] = useState(false)
   const [modalInitialSubtype, setModalInitialSubtype] = useState<AkaromiSubtype>("login")
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
-
-  // Unlock state
-  const [unlockMode, setUnlockMode] = useState<"pin" | "password">("pin")
-  const [pin, setPin] = useState("")
-  const [showPin, setShowPin] = useState(false)
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [isUnlocking, setIsUnlocking] = useState(false)
-  const [unlockError, setUnlockError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (isPinUnlockAvailable) {
-      setUnlockMode("pin")
-    } else {
-      setUnlockMode("password")
-    }
-  }, [isPinUnlockAvailable])
-
-  const handleUnlockPin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!pin.trim()) return
-
-    setIsUnlocking(true)
-    setUnlockError(null)
-
-    const result = await unlockWithPin(pin.trim())
-    setIsUnlocking(false)
-
-    if (result.success) {
-      setPin("")
-      toast.success("Vault unlocked")
-    } else {
-      setUnlockError(result.error || "Incorrect PIN. Please try again.")
-    }
-  }
-
-  const handleUnlockPassword = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!password.trim()) return
-
-    setIsUnlocking(true)
-    setUnlockError(null)
-
-    const result = await unlockVault(password)
-    setIsUnlocking(false)
-
-    if (result.success) {
-      setPassword("")
-      toast.success("Vault unlocked")
-    } else {
-      setUnlockError(result.error || "Incorrect account password. Please try again.")
-    }
-  }
 
   const handleSync = async () => {
     setIsSyncing(true)
@@ -128,12 +66,8 @@ export default function AkaromiDashboardPage() {
     }
   }
 
-  // Active ciphers (exclude deleted/trash)
-  const activeCiphers = useMemo(() => {
-    return ciphers.filter((c) => c.deletedAt === null)
-  }, [ciphers])
+  const activeCiphers = useMemo(() => ciphers.filter((c) => c.deletedAt === null), [ciphers])
 
-  // Counts by subtype
   const counts = useMemo(() => {
     let logins = 0
     let notes = 0
@@ -150,9 +84,8 @@ export default function AkaromiDashboardPage() {
       if (subtype === "login") {
         logins++
         const pwd = (c.data as DecryptedLoginData)?.password
-        if (pwd) {
-          const score = calculatePasswordEntropy(pwd)
-          if (score.entropyBits < 40) weakPasswords++
+        if (pwd && calculatePasswordEntropy(pwd).entropyBits < 40) {
+          weakPasswords++
         }
       } else if (subtype === "note") {
         notes++
@@ -165,341 +98,174 @@ export default function AkaromiDashboardPage() {
       }
     }
 
-    return {
-      total: activeCiphers.length,
-      logins,
-      notes,
-      cards,
-      ssh,
-      identities,
-      favorites,
-      weakPasswords,
-    }
+    return { total: activeCiphers.length, logins, notes, cards, ssh, identities, favorites, weakPasswords }
   }, [activeCiphers])
 
-  // Recent items
   const recentItems = useMemo(() => {
-    return [...activeCiphers]
-      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-      .slice(0, 5)
+    return [...activeCiphers].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 6)
   }, [activeCiphers])
 
-  // Favorite items
   const favoriteItems = useMemo(() => {
-    return activeCiphers.filter((c) => c.favorite).slice(0, 5)
+    return activeCiphers.filter((c) => c.favorite).slice(0, 6)
   }, [activeCiphers])
 
   if (!isMounted) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Image
-            src="/icons/akaromi.png"
-            alt="Akaromi"
-            width={16}
-            height={16}
-            className="animate-pulse object-contain"
-          />
+        <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+          <Image src="/icons/akaromi.png" alt="Akaromi" width={16} height={16} className="animate-pulse object-contain" />
           <span>Loading Akaromi...</span>
         </div>
       </div>
     )
   }
 
-  // LOCKED STATE
   if (!isUnlocked) {
-    return (
-      <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center bg-background p-4">
-        <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border/80 bg-card/60 p-6 shadow-2xl backdrop-blur-md sm:p-8">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 shadow-inner">
-              <IconLock className="size-7 text-muted-foreground" />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              Akaromi Vault
-            </h1>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Unlock your encrypted vault to access your credentials, notes, and cards.
-            </p>
-          </div>
-
-          {unlockError && (
-            <div className="flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              <IconAlertCircle className="size-4 shrink-0" />
-              <span>{unlockError}</span>
-            </div>
-          )}
-
-          {unlockMode === "pin" ? (
-            <form onSubmit={handleUnlockPin} className="space-y-4">
-              <div className="space-y-1.5">
-                <div className="relative">
-                  <Input
-                    type={showPin ? "text" : "password"}
-                    inputMode="numeric"
-                    placeholder="Enter PIN..."
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    autoFocus
-                    className="h-12 rounded-2xl text-center text-lg tracking-widest pe-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPin(!showPin)}
-                    className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showPin ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                isDisabled={isUnlocking || !pin.trim()}
-                className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md"
-              >
-                <IconLockOpen className="me-2 size-4" />
-                {isUnlocking ? "Decrypting..." : "Unlock with PIN"}
-              </Button>
-
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUnlockMode("password")
-                    setUnlockError(null)
-                  }}
-                  className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
-                >
-                  Use Master Password instead
-                </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleUnlockPassword} className="space-y-4">
-              <div className="space-y-1.5">
-                <div className="relative">
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Account password..."
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoFocus
-                    className="h-11 rounded-2xl pe-10 text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                isDisabled={isUnlocking || !password.trim()}
-                className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md"
-              >
-                <IconLockOpen className="me-2 size-4" />
-                {isUnlocking ? "Decrypting..." : "Unlock Vault"}
-              </Button>
-
-              {isPinUnlockAvailable && (
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUnlockMode("pin")
-                      setUnlockError(null)
-                    }}
-                    className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
-                  >
-                    Use PIN instead
-                  </button>
-                </div>
-              )}
-            </form>
-          )}
-        </div>
-      </div>
-    )
+    return <AkaromiUnlockCard />
   }
 
-  // UNLOCKED DASHBOARD
+  const metricCards = [
+    { href: "/akaromi/vault", label: "All Items", count: counts.total, icon: IconShieldLock },
+    { href: "/akaromi/vault/logins", label: "Logins", count: counts.logins, icon: IconKey },
+    { href: "/akaromi/vault/notes", label: "Notes", count: counts.notes, icon: IconNote },
+    { href: "/akaromi/vault/cards", label: "Cards", count: counts.cards, icon: IconCreditCard },
+    { href: "/akaromi/vault/favorites", label: "Favorites", count: counts.favorites, icon: IconStar, iconClass: "text-(--color-warning-vibrant)" },
+    { href: "/akaromi/vault/ssh", label: "SSH Keys", count: counts.ssh, icon: IconTerminal2 },
+  ]
+
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-background p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto w-full max-w-6xl space-y-8">
-        {/* Top Header & Quick Actions */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Dashboard
-              </h1>
-              <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-[10px] font-semibold uppercase tracking-wider">
-                Vault Unlocked
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Overview of your secure passwords, encrypted notes, and sensitive records.
-            </p>
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+      <div className="flex w-full flex-col gap-5 pb-12">
+        {/* Top Bar matching Borealis */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <IconHome className="size-5 text-(--color-primary-vibrant)" />
+            <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground) sm:text-2xl">Home</h1>
+            <Badge variant="positive" size="xs" borderRadius="full">
+              Vault Unlocked
+            </Badge>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
+              size="s"
+              borderRadius="xl"
               onClick={handleSync}
-              isDisabled={isSyncing}
-              className="h-9 gap-1.5 rounded-full px-3 text-xs"
+              disabled={isSyncing}
+              startIcon={<IconRefresh className={isSyncing ? "animate-spin" : undefined} />}
             >
-              <IconRefresh className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-              <span>Sync</span>
+              Sync
+            </Button>
+
+            <Button variant="outline" size="s" borderRadius="xl" onClick={() => setGeneratorOpen(true)} startIcon={<IconSparkles />}>
+              Generator
             </Button>
 
             <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setGeneratorOpen(true)}
-              className="h-9 gap-1.5 rounded-full px-3 text-xs"
-            >
-              <IconSparkles className="size-3.5" />
-              <span>Generator</span>
-            </Button>
-
-            <Button
-              size="sm"
+              size="s"
+              borderRadius="xl"
               onClick={() => {
                 setModalInitialSubtype("login")
                 setModalOpen(true)
               }}
-              className="h-9 gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-xs"
+              startIcon={<IconPlus strokeWidth={2.5} />}
             >
-              <IconPlus className="size-4" strokeWidth={2.5} />
-              <span>New Item</span>
+              New Item
             </Button>
 
             <Button
               variant="ghost"
-              size="icon"
+              size="s"
+              iconOnly
+              borderRadius="xl"
               onClick={() => {
                 lockVault()
                 toast.info("Vault locked")
               }}
-              className="size-9 rounded-full text-muted-foreground hover:text-foreground"
               aria-label="Lock vault"
             >
-              <IconLock className="size-4" />
+              <IconLock />
             </Button>
           </div>
         </div>
 
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Link
-            href="/akaromi/vault"
-            className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">All Items</span>
-              <IconShieldLock className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.total}</div>
-          </Link>
+        {/* Vault Overview Section (Borealis Collapsible Card Style) */}
+        <Collapsible variant="default" size="s" borderRadius="xl" defaultOpen className="w-full gap-0">
+          <div className="flex items-center justify-between gap-2 select-none">
+            <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
+              <IconShieldLock className="size-4 shrink-0 text-(--color-primary-vibrant)" />
+              <span className="truncate">Vault</span>
+              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+                {counts.total}
+              </Badge>
+            </CollapsibleTrigger>
 
-          <Link
-            href="/akaromi/vault/logins"
-            className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Logins</span>
-              <IconKey className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.logins}</div>
-          </Link>
+            <Link
+              href="/akaromi/vault"
+              className="flex items-center gap-1 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:text-(--foreground)"
+            >
+              <span>Open Vault</span>
+              <IconArrowRight className="size-3" />
+            </Link>
+          </div>
 
-          <Link
-            href="/akaromi/vault/notes"
-            className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Notes</span>
-              <IconNote className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <CollapsibleContent className="pt-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {metricCards.map((m) => {
+                const Icon = m.icon
+                return (
+                  <Link key={m.href} href={m.href} className="group block">
+                    <Card variant="outline" borderRadius="l" className="h-full bg-(--background)/40 transition-colors group-hover:border-(--color-primary-vibrant)/40 group-hover:bg-(--accent)/30">
+                      <CardContent className="flex flex-col justify-between gap-3">
+                        <div className="flex items-center justify-between">
+                          <Text size="xs" color="muted" weight="medium">
+                            {m.label}
+                          </Text>
+                          <Icon className={`size-4 ${m.iconClass ?? "text-(--color-dim-pastel) group-hover:text-(--foreground)"}`} />
+                        </div>
+                        <span className="font-mono text-2xl font-bold tabular-nums text-(--foreground)">{m.count}</span>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                )
+              })}
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.notes}</div>
-          </Link>
+          </CollapsibleContent>
+        </Collapsible>
 
-          <Link
-            href="/akaromi/vault/cards"
-            className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Cards</span>
-              <IconCreditCard className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.cards}</div>
-          </Link>
+        {/* Favorite Logins Section (Borealis Collapsible Card Style) */}
+        <Collapsible variant="default" size="s" borderRadius="xl" defaultOpen className="w-full gap-0">
+          <div className="flex items-center justify-between gap-2 select-none">
+            <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
+              <IconStar className="size-4 shrink-0 text-(--color-warning-vibrant)" />
+              <span className="truncate">Favorites</span>
+              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+                {favoriteItems.length}
+              </Badge>
+            </CollapsibleTrigger>
 
-          <Link
-            href="/akaromi/vault/favorites"
-            className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Favorites</span>
-              <IconStar className="size-4 text-amber-500/80 group-hover:text-amber-500 transition-colors" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.favorites}</div>
-          </Link>
+            <Link
+              href="/akaromi/vault/favorites"
+              className="flex items-center gap-1 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:text-(--foreground)"
+            >
+              <span>View all</span>
+              <IconArrowRight className="size-3" />
+            </Link>
+          </div>
 
-          <Link
-            href="/akaromi/vault/ssh"
-            className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">SSH Keys</span>
-              <IconTerminal2 className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.ssh}</div>
-          </Link>
-        </div>
-
-        {/* Dual Column: Favorites & Recent Items */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Favorites Section */}
-          <div className="space-y-3 rounded-3xl border border-border/70 bg-card/40 p-5 shadow-xs backdrop-blur-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <IconStar className="size-4 text-amber-500" />
-                <h2 className="text-sm font-bold text-foreground">Favorite Logins</h2>
-              </div>
-              <Link
-                href="/akaromi/vault/favorites"
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <span>View all</span>
-                <IconArrowRight className="size-3" />
-              </Link>
-            </div>
-
+          <CollapsibleContent className="pt-3">
             {favoriteItems.length === 0 ? (
-              <div className="flex h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-4 text-center text-xs text-muted-foreground">
-                <span>No favorite items starred yet</span>
-                <span className="mt-1 text-[11px] text-muted-foreground/80">Star important logins in your vault for fast access</span>
+              <div className="flex h-28 flex-col items-center justify-center rounded-xl border border-dashed border-(--border) p-4 text-center">
+                <Text size="xs" color="muted">
+                  No favorite items starred yet
+                </Text>
+                <Text size="xs" color="muted" className="mt-1 opacity-80">
+                  Star important logins in your vault for fast access
+                </Text>
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {favoriteItems.map((item) => {
                   const login = item.data as DecryptedLoginData
                   const username = login?.username || login?.email || ""
@@ -510,41 +276,38 @@ export default function AkaromiDashboardPage() {
                         setSelectedCipherId(item.id)
                         router.push("/akaromi/vault")
                       }}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/40 bg-card/80 p-3 transition-colors hover:border-border hover:bg-muted/40"
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 p-3 transition-colors hover:border-(--color-primary-vibrant)/40 hover:bg-(--accent)/40"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 items-center gap-3">
                         <CipherIcon item={item} size="md" />
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-foreground">
+                          <Text size="xs" weight="semibold" truncate>
                             {item.title}
-                          </div>
-                          <div className="truncate text-[11px] text-muted-foreground">
+                          </Text>
+                          <Text size="xs" color="muted" truncate>
                             {username || "No username"}
-                          </div>
+                          </Text>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
                         {username && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => copySensitiveText(username, "Username")}
-                            className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
+                          <CopyButton
+                            value={username}
+                            size="xs"
                             aria-label="Copy Username"
-                          >
-                            <IconCopy className="size-3.5" />
-                          </Button>
+                            onCopy={() => toast.success("Username copied to clipboard")}
+                          />
                         )}
                         {login?.password && (
                           <Button
                             variant="ghost"
-                            size="icon"
+                            size="xs"
+                            iconOnly
                             onClick={() => copySensitiveText(login.password, "Password")}
-                            className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                             aria-label="Copy Password"
                           >
-                            <IconKey className="size-3.5" />
+                            <IconKey />
                           </Button>
                         )}
                       </div>
@@ -553,30 +316,38 @@ export default function AkaromiDashboardPage() {
                 })}
               </div>
             )}
+          </CollapsibleContent>
+        </Collapsible>
+
+        {/* Recently Modified Section (Borealis Collapsible Card Style) */}
+        <Collapsible variant="default" size="s" borderRadius="xl" defaultOpen className="w-full gap-0">
+          <div className="flex items-center justify-between gap-2 select-none">
+            <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
+              <IconKey className="size-4 shrink-0 text-(--color-primary-vibrant)" />
+              <span className="truncate">Recently Modified</span>
+              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+                {recentItems.length}
+              </Badge>
+            </CollapsibleTrigger>
+
+            <Link
+              href="/akaromi/vault"
+              className="flex items-center gap-1 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:text-(--foreground)"
+            >
+              <span>View all</span>
+              <IconArrowRight className="size-3" />
+            </Link>
           </div>
 
-          {/* Recent Items Section */}
-          <div className="space-y-3 rounded-3xl border border-border/70 bg-card/40 p-5 shadow-xs backdrop-blur-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <IconShieldLock className="size-4 text-primary" />
-                <h2 className="text-sm font-bold text-foreground">Recently Modified</h2>
-              </div>
-              <Link
-                href="/akaromi/vault"
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <span>Open Vault</span>
-                <IconArrowRight className="size-3" />
-              </Link>
-            </div>
-
+          <CollapsibleContent className="pt-3">
             {recentItems.length === 0 ? (
-              <div className="flex h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-4 text-center text-xs text-muted-foreground">
-                <span>No items stored in your vault yet</span>
+              <div className="flex h-28 flex-col items-center justify-center rounded-xl border border-dashed border-(--border) p-4 text-center">
+                <Text size="xs" color="muted">
+                  No items stored in your vault yet
+                </Text>
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {recentItems.map((item) => {
                   const login = item.data as DecryptedLoginData
                   const username = login?.username || login?.email || ""
@@ -587,41 +358,38 @@ export default function AkaromiDashboardPage() {
                         setSelectedCipherId(item.id)
                         router.push("/akaromi/vault")
                       }}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/40 bg-card/80 p-3 transition-colors hover:border-border hover:bg-muted/40"
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 p-3 transition-colors hover:border-(--color-primary-vibrant)/40 hover:bg-(--accent)/40"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 items-center gap-3">
                         <CipherIcon item={item} size="md" />
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-foreground">
+                          <Text size="xs" weight="semibold" truncate>
                             {item.title}
-                          </div>
-                          <div className="truncate text-[11px] text-muted-foreground">
+                          </Text>
+                          <Text size="xs" color="muted" truncate>
                             {username || item.type.toLowerCase()}
-                          </div>
+                          </Text>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
                         {username && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => copySensitiveText(username, "Username")}
-                            className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
+                          <CopyButton
+                            value={username}
+                            size="xs"
                             aria-label="Copy Username"
-                          >
-                            <IconCopy className="size-3.5" />
-                          </Button>
+                            onCopy={() => toast.success("Username copied to clipboard")}
+                          />
                         )}
                         {login?.password && (
                           <Button
                             variant="ghost"
-                            size="icon"
+                            size="xs"
+                            iconOnly
                             onClick={() => copySensitiveText(login.password, "Password")}
-                            className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                             aria-label="Copy Password"
                           >
-                            <IconKey className="size-3.5" />
+                            <IconKey />
                           </Button>
                         )}
                       </div>
@@ -630,16 +398,12 @@ export default function AkaromiDashboardPage() {
                 })}
               </div>
             )}
-          </div>
-        </div>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
 
       {/* New Cipher Drawer */}
-      <PassCipherModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        initialSubtype={modalInitialSubtype}
-      />
+      <PassCipherModal open={modalOpen} onOpenChange={setModalOpen} initialSubtype={modalInitialSubtype} />
 
       {/* Password Generator Dialog */}
       <PassGeneratorDialog

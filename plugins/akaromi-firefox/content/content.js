@@ -11,16 +11,14 @@
   let akaromiPortal = null
   let inertObserver = null
 
-    // Step 1: Portal Container & Focus Isolation
+  // Step 1: Portal Container & Focus Isolation
   // Step 1.1: Persistent DOM Portal Setup & Inert Neutralizer
   function getOrCreatePortal() {
     if (akaromiPortal && akaromiPortal.isConnected) {
       return akaromiPortal
     }
 
-    const portal = globalThis.AkaromiPortal?.getRoot
-      ? globalThis.AkaromiPortal.getRoot()
-      : null
+    const portal = globalThis.AkaromiPortal?.getRoot ? globalThis.AkaromiPortal.getRoot() : null
     if (!portal) {
       throw new Error("AkaromiPortal unavailable")
     }
@@ -36,10 +34,7 @@
             if (m.attributeName === "inert" && el.hasAttribute("inert")) {
               el.removeAttribute("inert")
             }
-            if (
-              m.attributeName === "aria-hidden" &&
-              el.getAttribute("aria-hidden") === "true"
-            ) {
+            if (m.attributeName === "aria-hidden" && el.getAttribute("aria-hidden") === "true") {
               el.removeAttribute("aria-hidden")
             }
           }
@@ -60,11 +55,7 @@
   // or capturing clicks outside their own modals when interacting with Akaromi
   function isAkaromiTarget(target) {
     if (!target || !(target instanceof Element)) return false
-    if (
-      target.closest(
-        ".iris-qr-capture-overlay, .iris-qr-selection-box, .iris-qr-capture-banner, .iris-qr-size-badge"
-      )
-    ) {
+    if (target.closest(".iris-qr-capture-overlay, .iris-qr-selection-box, .iris-qr-capture-banner, .iris-qr-size-badge")) {
       return false
     }
     return Boolean(globalThis.AkaromiPortal?.isHost?.(target))
@@ -72,12 +63,7 @@
 
   // Prevent host page modal frameworks (React Aria, Radix UI, Base UI, floating-ui)
   // from treating clicks/focus on Akaromi as "outside interactions" (which dismisses host modals or blocks clicks)
-  const CAPTURE_ISOLATED_EVENTS = [
-    "pointerdown",
-    "mousedown",
-    "touchstart",
-    "focusin",
-  ]
+  const CAPTURE_ISOLATED_EVENTS = ["pointerdown", "mousedown", "touchstart", "focusin"]
 
   CAPTURE_ISOLATED_EVENTS.forEach((evtName) => {
     window.addEventListener(
@@ -91,18 +77,11 @@
           // Ensure focusable Akaromi elements inside the closed shadow root receive native focus
           if (evtName === "pointerdown" || evtName === "mousedown") {
             const shadow = globalThis.AkaromiPortal?.getShadowRoot?.()
-            const innerTarget =
-              shadow && typeof e.clientX === "number" && typeof e.clientY === "number"
-                ? shadow.elementFromPoint(e.clientX, e.clientY)
-                : e.target
+            const innerTarget = shadow && typeof e.clientX === "number" && typeof e.clientY === "number" ? shadow.elementFromPoint(e.clientX, e.clientY) : e.target
             if (
               innerTarget &&
               typeof innerTarget.focus === "function" &&
-              (innerTarget.tagName === "INPUT" ||
-                innerTarget.tagName === "SELECT" ||
-                innerTarget.tagName === "BUTTON" ||
-                innerTarget.tagName === "TEXTAREA" ||
-                innerTarget.getAttribute?.("tabindex") !== null)
+              (innerTarget.tagName === "INPUT" || innerTarget.tagName === "SELECT" || innerTarget.tagName === "BUTTON" || innerTarget.tagName === "TEXTAREA" || innerTarget.getAttribute?.("tabindex") !== null)
             ) {
               innerTarget.focus()
             }
@@ -114,15 +93,7 @@
   })
 
   // Prevent bubbling events inside Akaromi UI from reaching document/body handlers
-  const BUBBLE_ISOLATED_EVENTS = [
-    "pointerdown",
-    "mousedown",
-    "mouseup",
-    "click",
-    "touchstart",
-    "touchend",
-    "focusin",
-  ]
+  const BUBBLE_ISOLATED_EVENTS = ["pointerdown", "mousedown", "mouseup", "click", "touchstart", "touchend", "focusin"]
 
   BUBBLE_ISOLATED_EVENTS.forEach((evtName) => {
     window.addEventListener(
@@ -265,15 +236,7 @@
   function handlePasskeyCreateRequest(requestId, options) {
     removePasskeyModal()
 
-    const {
-      rpId,
-      rpName,
-      userName,
-      userDisplayName,
-      userId,
-      challenge,
-      origin,
-    } = options || {}
+    const { rpId, rpName, userName, userDisplayName, userId, challenge, origin } = options || {}
 
     // First check status / matching logins
     ext.runtime.sendMessage(
@@ -355,10 +318,7 @@
           selectAccount.className = "akaromi-passkey-select"
 
           matches.forEach((m) => {
-            const isCurrent =
-              m.data?.username &&
-              userName &&
-              m.data.username.toLowerCase() === userName.toLowerCase()
+            const isCurrent = m.data?.username && userName && m.data.username.toLowerCase() === userName.toLowerCase()
             const hasPasskey = Boolean(m.data?.passkey)
             const opt = document.createElement("option")
             opt.value = m.id
@@ -369,12 +329,7 @@
 
           const newOpt = document.createElement("option")
           newOpt.value = "new"
-          newOpt.selected = !matches.some(
-            (m) =>
-              m.data?.username &&
-              userName &&
-              m.data.username.toLowerCase() === userName.toLowerCase()
-          )
+          newOpt.selected = !matches.some((m) => m.data?.username && userName && m.data.username.toLowerCase() === userName.toLowerCase())
           newOpt.textContent = `+ Create new vault item "${userName || rpName || "Passkey"}"`
           selectAccount.appendChild(newOpt)
 
@@ -738,9 +693,7 @@
           btnSignin.disabled = true
           btnSignin.textContent = "Signing In..."
 
-          const chosenCredId = authSelect
-            ? authSelect.value
-            : passkeys[0].credentialId
+          const chosenCredId = authSelect ? authSelect.value : passkeys[0].credentialId
 
           ext.runtime.sendMessage(
             {
@@ -757,8 +710,7 @@
               removePasskeyModal()
 
               if (!signRes?.success) {
-                const errMsg =
-                  signRes?.error || "Failed to sign passkey assertion"
+                const errMsg = signRes?.error || "Failed to sign passkey assertion"
                 showToast(`Passkey error: ${errMsg}`)
                 window.postMessage(
                   {
@@ -773,9 +725,7 @@
                 return
               }
 
-              showToast(
-                `Signed in with Akaromi (${signRes.userName || "Passkey"})`
-              )
+              showToast(`Signed in with Akaromi (${signRes.userName || "Passkey"})`)
 
               window.postMessage(
                 {
@@ -795,11 +745,7 @@
   }
 
   window.addEventListener("message", (event) => {
-    if (
-      event.source !== window ||
-      !event.data ||
-      event.data.source !== "AKAROMI_PASSKEY_PAGE"
-    ) {
+    if (event.source !== window || !event.data || event.data.source !== "AKAROMI_PASSKEY_PAGE") {
       return
     }
 
@@ -813,7 +759,7 @@
   // ----------------------------------------------------
   // Extension Message Handler
   // ----------------------------------------------------
-    // Step 4: Global Input Interception & Secure Clipboard Sync
+  // Step 4: Global Input Interception & Secure Clipboard Sync
   // Step 4.1: Message Listener & Clipboard Sanitization
   ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "PING") {
@@ -878,12 +824,7 @@
 
   function escapeHtml(str) {
     if (!str) return ""
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
   }
 
   function copyToClipboard(text) {
@@ -1156,7 +1097,10 @@
     function getCode() {
       return new Promise((resolve) => {
         ext.runtime.sendMessage(
-          { action: "GET_TOTP_CODE_FOR_CIPHER", payload: { cipherId: targetCipherId } },
+          {
+            action: "GET_TOTP_CODE_FOR_CIPHER",
+            payload: { cipherId: targetCipherId },
+          },
           (res) => resolve(res?.totpCode || "")
         )
       })

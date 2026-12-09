@@ -1,14 +1,7 @@
 "use client"
 
 import React from "react"
-import {
-  IconKey,
-  IconNote,
-  IconCreditCard,
-  IconTerminal2,
-  IconId,
-  IconFileText,
-} from "@tabler/icons-react"
+import { IconKey, IconNote, IconCreditCard, IconTerminal2, IconId, IconFileText } from "@NamelessLiberty/hephaestus/icons"
 import type { DecryptedCipher } from "@NamelessLiberty/akaromi/lib/pass-types"
 
 interface CipherIconProps {
@@ -17,11 +10,7 @@ interface CipherIconProps {
   className?: string
 }
 
-export function CipherIcon({
-  item,
-  size = "md",
-  className = "",
-}: CipherIconProps) {
+export function CipherIcon({ item, size = "md", className = "" }: CipherIconProps) {
   const subtype = item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
 
   const containerSizes = {
@@ -50,12 +39,5 @@ export function CipherIcon({
     icon = <IconFileText className={iconSizes[size]} />
   }
 
-  return (
-    <div
-      className={`${containerSizes[size]} flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted/60 text-foreground ${className}`}
-    >
-      {icon}
-    </div>
-  )
+  return <div className={`${containerSizes[size]} flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted/60 text-foreground ${className}`}>{icon}</div>
 }
-

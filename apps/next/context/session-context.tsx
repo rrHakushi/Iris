@@ -1,14 +1,8 @@
 "use client"
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-} from "react"
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
 import { elysia } from "@/lib/elysia"
+import { clearSessionSecretKey } from "@/lib/encryption-vault"
 
 export interface SessionUser {
   id: string
@@ -49,7 +43,10 @@ export interface SessionProviderProps {
   [key: string]: any
 }
 
-let cachedSessionResult: { session: Session | null; rawUser: Record<string, any> | null } | null = null
+let cachedSessionResult: {
+  session: Session | null
+  rawUser: Record<string, any> | null
+} | null = null
 let cachedSessionTimestamp = 0
 let inFlightSessionRequest: Promise<{
   session: Session | null
@@ -75,11 +72,7 @@ async function fetchSessionShared(force = false): Promise<{
   session: Session | null
   rawUser: Record<string, any> | null
 }> {
-  if (
-    !force &&
-    cachedSessionResult &&
-    Date.now() - cachedSessionTimestamp < SESSION_CACHE_TTL_MS
-  ) {
+  if (!force && cachedSessionResult && Date.now() - cachedSessionTimestamp < SESSION_CACHE_TTL_MS) {
     return cachedSessionResult
   }
 
@@ -121,23 +114,10 @@ async function fetchSessionShared(force = false): Promise<{
 /**
  * Drop-in session provider backed directly by Elysia session cookie and Eden Treaty.
  */
-export function SessionProvider({
-  children,
-  session: initialSession = null,
-  refetchOnWindowFocus = false,
-  refetchInterval = 0,
-}: SessionProviderProps) {
-  const [session, setSession] = useState<Session | null>(
-    () => initialSession ?? cachedSessionResult?.session ?? null
-  )
-  const [rawUser, setRawUser] = useState<Record<string, any> | null>(
-    () => cachedSessionResult?.rawUser ?? null
-  )
-  const [status, setStatus] = useState<SessionStatus>(() =>
-    initialSession || cachedSessionResult?.session
-      ? "authenticated"
-      : "loading"
-  )
+export function SessionProvider({ children, session: initialSession = null, refetchOnWindowFocus = false, refetchInterval = 0 }: SessionProviderProps) {
+  const [session, setSession] = useState<Session | null>(() => initialSession ?? cachedSessionResult?.session ?? null)
+  const [rawUser, setRawUser] = useState<Record<string, any> | null>(() => cachedSessionResult?.rawUser ?? null)
+  const [status, setStatus] = useState<SessionStatus>(() => (initialSession || cachedSessionResult?.session ? "authenticated" : "loading"))
 
   const fetchSession = useCallback(async (force = false): Promise<Session | null> => {
     const result = await fetchSessionShared(force)
@@ -154,7 +134,15 @@ export function SessionProvider({
       cachedSessionResult = null
       fetchSession(true)
     }
+    const onSessionExpired = () => {
+      cachedSessionResult = { session: null, rawUser: null }
+      cachedSessionTimestamp = Date.now()
+      setRawUser(null)
+      setSession(null)
+      setStatus("unauthenticated")
+    }
     window.addEventListener("iris-session-updated", onSessionUpdate)
+    window.addEventListener("iris-session-expired", onSessionExpired)
 
     if (refetchOnWindowFocus) {
       window.addEventListener("focus", onSessionUpdate)
@@ -167,6 +155,7 @@ export function SessionProvider({
 
     return () => {
       window.removeEventListener("iris-session-updated", onSessionUpdate)
+      window.removeEventListener("iris-session-expired", onSessionExpired)
       if (refetchOnWindowFocus) {
         window.removeEventListener("focus", onSessionUpdate)
       }
@@ -188,11 +177,7 @@ export function SessionProvider({
     [session, rawUser, status, updateSession]
   )
 
-  return (
-    <SessionContext.Provider value={value}>
-      {children}
-    </SessionContext.Provider>
-  )
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 
 /**
@@ -221,13 +206,7 @@ export async function getSession(): Promise<Session | null> {
  */
 export async function signIn(provider?: string, options?: any) {
   if (!provider || provider === "credentials") {
-    if (
-      !options?.identifier &&
-      !options?.mfaTicket &&
-      !options?.isPasskeyOnly &&
-      options?.mfaType !== "passkey" &&
-      !options?.isLoginCode
-    ) {
+    if (!options?.identifier && !options?.mfaTicket && !options?.isPasskeyOnly && options?.mfaType !== "passkey" && !options?.isLoginCode) {
       window.location.href = "/eleuthia/auth/login"
       return { ok: true, error: null }
     }
@@ -260,7 +239,7 @@ export async function signIn(provider?: string, options?: any) {
           }
         }
 
-        if (data.success && (data as any).token) {
+        if (data.success && !(data as any).mfaRequired) {
           window.dispatchEvent(new Event("iris-session-updated"))
           return { ok: true, error: null }
         }
@@ -280,25 +259,19 @@ export async function signIn(provider?: string, options?: any) {
     // Passkey authentication (passwordless or MFA)
     if (options?.isPasskeyOnly || options?.mfaType === "passkey") {
       try {
-        const parsedResponse =
-          typeof options.passkeyResponse === "string"
-            ? JSON.parse(options.passkeyResponse)
-            : options.passkeyResponse
+        const parsedResponse = typeof options.passkeyResponse === "string" ? JSON.parse(options.passkeyResponse) : options.passkeyResponse
 
-        const res =
-          await elysia.eleuthia.auth.twofactor.passkeys.login.verify.post(
-            {
-              passkeyResponse: parsedResponse,
-            },
-            { fetch: { credentials: "include" } }
-          )
+        const res = await elysia.eleuthia.auth.twofactor.passkeys.login.verify.post(
+          {
+            passkeyResponse: parsedResponse,
+          },
+          { fetch: { credentials: "include" } }
+        )
 
         if (res.error || !res.data?.success) {
           return {
             ok: false,
-            error:
-              (res.error?.value as any)?.message ||
-              "Passkey verification failed",
+            error: (res.error?.value as any)?.message || "Passkey verification failed",
           }
         }
 
@@ -319,20 +292,11 @@ export async function signIn(provider?: string, options?: any) {
         let res: any
 
         if (mfaType === "backup" || mfaType === "backupcodes") {
-          res = await elysia.eleuthia.auth.twofactor.backupcodes.verify.post(
-            { code: options.mfaCode, mfaTicket: options.mfaTicket },
-            { fetch: { credentials: "include" } }
-          )
+          res = await elysia.eleuthia.auth.twofactor.backupcodes.verify.post({ code: options.mfaCode, mfaTicket: options.mfaTicket }, { fetch: { credentials: "include" } })
         } else if (mfaType === "email") {
-          res = await elysia.eleuthia.auth.twofactor.email.verify.post(
-            { code: options.mfaCode, mfaTicket: options.mfaTicket },
-            { fetch: { credentials: "include" } }
-          )
+          res = await elysia.eleuthia.auth.twofactor.email.verify.post({ code: options.mfaCode, mfaTicket: options.mfaTicket }, { fetch: { credentials: "include" } })
         } else {
-          res = await elysia.eleuthia.auth.twofactor.totp.verify.post(
-            { code: options.mfaCode, mfaTicket: options.mfaTicket },
-            { fetch: { credentials: "include" } }
-          )
+          res = await elysia.eleuthia.auth.twofactor.totp.verify.post({ code: options.mfaCode, mfaTicket: options.mfaTicket }, { fetch: { credentials: "include" } })
         }
 
         if (res.error || !res.data?.success) {
@@ -357,19 +321,16 @@ export async function signIn(provider?: string, options?: any) {
 /**
  * Client sign out handler.
  */
-export async function signOut(options?: {
-  callbackUrl?: string
-  redirect?: boolean
-}) {
+export async function signOut(options?: { callbackUrl?: string; redirect?: boolean }) {
   try {
-    await elysia.eleuthia.auth.logout.post(
-      {},
-      { fetch: { credentials: "include" } }
-    )
+    await elysia.eleuthia.auth.logout.post({}, { fetch: { credentials: "include" } })
   } catch (err) {
     console.error("Logout error:", err)
   }
 
+  await clearSessionSecretKey()
+  cachedSessionResult = { session: null, rawUser: null }
+  cachedSessionTimestamp = Date.now()
   window.dispatchEvent(new Event("iris-session-updated"))
   const redirectUrl = options?.callbackUrl || "/eleuthia/auth/login"
   if (options?.redirect !== false) {

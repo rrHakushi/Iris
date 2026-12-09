@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { signIn, useSession } from "@/context/session-context"
-import { Button } from "@workspace/ui/components/button"
-import { IconArrowRight } from "@tabler/icons-react"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import { useTranslations } from "next-intl"
 import { startAuthentication } from "@simplewebauthn/browser"
 import { elysia } from "@/lib/elysia"
@@ -13,14 +13,45 @@ import { LoginCredentials } from "./login-credentials"
 import { LoginQuickConnect } from "./login-quick-connect"
 import { LoginMfa, type MfaType } from "./login-mfa"
 
-type LoginView = "credentials" | "quickconnect" | "mfa"
+export type LoginView = "credentials" | "quickconnect" | "mfa"
 
-interface LoginFormProps {
+export interface LoginFormProps {
   header?: React.ReactNode
   footer?: React.ReactNode
+  className?: string
+  defaultView?: LoginView
+  showSignedInBanner?: boolean
+  showContinueWith?: boolean
+  showPasskey?: boolean
+  showQuickConnect?: boolean
+  showOAuth?: boolean
+  showApiUrl?: boolean
+  apiUrl?: string
+  defaultApiUrl?: string
+  onApiUrlChange?: (url: string) => void
+  apiUrlLabel?: string
+  apiUrlPlaceholder?: string
+  onSuccess?: (result: { apiUrl: string }) => void
 }
 
-export function LoginForm({ header, footer }: LoginFormProps) {
+export function LoginForm({
+  header,
+  footer,
+  className,
+  defaultView = "credentials",
+  showSignedInBanner = true,
+  showContinueWith = true,
+  showPasskey = true,
+  showQuickConnect = true,
+  showOAuth = true,
+  showApiUrl = false,
+  apiUrl: apiUrlProp,
+  defaultApiUrl = "",
+  onApiUrlChange,
+  apiUrlLabel,
+  apiUrlPlaceholder,
+  onSuccess,
+}: LoginFormProps) {
   const t = useTranslations("auth.login")
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -32,12 +63,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
     let target = "/borealis"
     try {
       const saved = window.localStorage.getItem("iris_last_app")
-      if (
-        saved &&
-        saved.startsWith("/") &&
-        !saved.startsWith("//") &&
-        !saved.includes("/auth/")
-      ) {
+      if (saved && saved.startsWith("/") && !saved.startsWith("//") && !saved.includes("/auth/")) {
         target = saved
       }
     } catch {
@@ -47,9 +73,18 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   }
 
   // Form View State
-  const [view, setView] = useState<LoginView>("credentials")
+  const [view, setView] = useState<LoginView>(defaultView)
 
   // Credentials State
+  const [internalApiUrl, setInternalApiUrl] = useState(defaultApiUrl)
+  const apiUrl = apiUrlProp !== undefined ? apiUrlProp : internalApiUrl
+  const handleApiUrlChange = (nextUrl: string) => {
+    if (apiUrlProp === undefined) {
+      setInternalApiUrl(nextUrl)
+    }
+    onApiUrlChange?.(nextUrl)
+  }
+
   const [identifier, setIdentifier] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -58,9 +93,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   const [loading, setLoading] = useState(false)
   const [credentialsError, setCredentialsError] = useState<string | null>(null)
   const [mfaError, setMfaError] = useState<string | null>(null)
-  const [quickConnectError, setQuickConnectError] = useState<string | null>(
-    null
-  )
+  const [quickConnectError, setQuickConnectError] = useState<string | null>(null)
 
   // MFA Challenge State
   const [mfaTicket, setMfaTicket] = useState<string | null>(null)
@@ -71,10 +104,48 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
   // Quick-Connect State
   const [quickConnectCode, setQuickConnectCode] = useState<string | null>(null)
-  const [quickConnectSessionToken, setQuickConnectSessionToken] = useState<
-    string | null
-  >(null)
+  const [quickConnectSessionToken, setQuickConnectSessionToken] = useState<string | null>(null)
   const quickConnectPollingRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Configured External OAuth Login Providers
+  const [oauthProviders, setOauthProviders] = useState<Array<{ id: string; name: string; icon?: string }>>([])
+
+  useEffect(() => {
+    let cancelled = false
+    elysia.eleuthia.auth.oauth.providers
+      .get()
+      .then((res: any) => {
+        if (!cancelled && res.data?.providers) {
+          setOauthProviders(res.data.providers)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Handle OAuth callback MFA handoff or error query params
+  useEffect(() => {
+    const ticketParam = searchParams.get("mfaTicket")
+    const typesParam = searchParams.get("mfaTypes")
+    const errorParam = searchParams.get("error")
+
+    if (ticketParam) {
+      const rawTypes = (typesParam ? typesParam.split(",").filter(Boolean) : ["totp"]) as MfaType[]
+      const types = (showPasskey ? rawTypes : rawTypes.filter((t) => t !== "passkey")) as MfaType[]
+      setMfaTicket(ticketParam)
+      setAllowedMfaTypes(types.length > 0 ? types : ["totp"])
+      setActiveMfaType(types[0] || "totp")
+      setMfaError(null)
+      setMfaCode("")
+      setView("mfa")
+    } else if (errorParam === "oauth_not_linked") {
+      setCredentialsError("This external account is not linked to any IRIS account. Sign in with your password and link it in Settings.")
+    } else if (errorParam) {
+      setCredentialsError(errorParam)
+    }
+  }, [searchParams])
 
   // Email resend cooldown timer
   useEffect(() => {
@@ -122,10 +193,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
           if (signRes?.ok) {
             handleSafeRedirect()
           }
-        } else if (
-          statusRes.data &&
-          (statusRes.data as any).status === "expired"
-        ) {
+        } else if (statusRes.data && (statusRes.data as any).status === "expired") {
           if (quickConnectPollingRef.current) {
             clearInterval(quickConnectPollingRef.current)
             quickConnectPollingRef.current = null
@@ -159,6 +227,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   }, [view, quickConnectSessionToken])
 
   const handleSafeRedirect = () => {
+    onSuccess?.({ apiUrl })
     let safeUrl = "/"
     if (callbackUrl.startsWith("/")) {
       safeUrl = callbackUrl
@@ -195,8 +264,9 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
       if (res?.mfaRequired && res?.mfaTicket) {
         setMfaTicket(res.mfaTicket)
-        const types = (res.allowedMfaTypes || ["totp"]) as MfaType[]
-        setAllowedMfaTypes(types)
+        const rawTypes = (res.allowedMfaTypes || ["totp"]) as MfaType[]
+        const types = (showPasskey ? rawTypes : rawTypes.filter((t) => t !== "passkey")) as MfaType[]
+        setAllowedMfaTypes(types.length > 0 ? types : ["totp"])
         setActiveMfaType(types[0] || "totp")
         setMfaError(null)
         setMfaCode("")
@@ -208,10 +278,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
       if (res?.error) {
         try {
           const parsed = JSON.parse(res.error)
-          if (
-            (parsed.error === "MFA_REQUIRED" || parsed.mfaRequired) &&
-            parsed.mfaTicket
-          ) {
+          if ((parsed.error === "MFA_REQUIRED" || parsed.mfaRequired) && parsed.mfaTicket) {
             setMfaTicket(parsed.mfaTicket)
             const types = (parsed.allowedMfaTypes || ["totp"]) as MfaType[]
             setAllowedMfaTypes(types)
@@ -250,10 +317,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   /**
    * Submit MFA Challenge through NextAuth Credentials Provider
    */
-  const handleMfaSubmit = async (
-    e?: React.FormEvent,
-    codeOverride?: string
-  ) => {
+  const handleMfaSubmit = async (e?: React.FormEvent, codeOverride?: string) => {
     e?.preventDefault()
     const codeToSubmit = (codeOverride ?? mfaCode).trim()
     if (!mfaTicket || !codeToSubmit) return
@@ -299,10 +363,9 @@ export function LoginForm({ header, footer }: LoginFormProps) {
     setMfaError(null)
 
     try {
-      const { data, error } =
-        await elysia.eleuthia.auth.twofactor.email.send.post({
-          mfaTicket,
-        })
+      const { data, error } = await elysia.eleuthia.auth.twofactor.email.send.post({
+        mfaTicket,
+      })
 
       if (error || !data) {
         setMfaError(t("failedSendEmailOtp"))
@@ -325,10 +388,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
     try {
       const cleanId = identifier.trim().toLowerCase()
-      const { data, error } =
-        await elysia.eleuthia.auth.twofactor.passkeys.login.post(
-          cleanId ? { identifier: cleanId } : {}
-        )
+      const { data, error } = await elysia.eleuthia.auth.twofactor.passkeys.login.post(cleanId ? { identifier: cleanId } : {})
 
       if (error || !data) {
         throw new Error("FAILED_LOAD_PASSKEY_OPTIONS")
@@ -352,10 +412,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
         handleSafeRedirect()
       }
     } catch (err: any) {
-      if (
-        err.name === "NotAllowedError" ||
-        err.message?.includes("NotAllowedError")
-      ) {
+      if (err.name === "NotAllowedError" || err.message?.includes("NotAllowedError")) {
         setCredentialsError(t("passkeyCancelled"))
       } else if (err.message === "FAILED_LOAD_PASSKEY_OPTIONS") {
         setCredentialsError(t("failedLoadPasskeyOptions"))
@@ -377,10 +434,9 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
     try {
       const targetIdent = (customIdentifier ?? identifier).trim() || undefined
-      const { data, error } =
-        await elysia.eleuthia.auth.qc.generate.post({
-          userIdentifier: targetIdent,
-        })
+      const { data, error } = await elysia.eleuthia.auth.qc.generate.post({
+        userIdentifier: targetIdent,
+      })
       if (error || !data) {
         throw new Error(t("failedGenerateCode"))
       }
@@ -397,32 +453,20 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
   return (
     <>
-      {view === "credentials" &&
-        sessionStatus === "authenticated" &&
-        session?.user && (
-          <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-foreground truncate">
-                Already signed in as{" "}
-                <span className="font-semibold text-primary">
-                  {session.user.username || session.user.name || session.user.email}
-                </span>
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Continue to your last visited app
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleContinueToLastApp}
-              className="shrink-0 gap-1.5 cursor-pointer"
-            >
-              <span>Continue</span>
-              <IconArrowRight className="size-3.5" />
-            </Button>
+      {showSignedInBanner && view === "credentials" && sessionStatus === "authenticated" && session?.user && (
+        <div className="flex items-center justify-between gap-3 rounded-(--radius-lg) border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10 p-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-(--foreground)">
+              Already signed in as <span className="font-semibold text-(--color-primary-vibrant)">{session.user.username || session.user.name || session.user.email}</span>
+            </p>
+            <p className="text-[11px] text-(--color-dim-pastel)">Continue to your last visited app</p>
           </div>
-        )}
+          <Button type="button" size="s" onClick={handleContinueToLastApp} className="shrink-0">
+            <span>Continue</span>
+            <IconArrowRight className="size-3.5" />
+          </Button>
+        </div>
+      )}
 
       {view === "credentials" && (
         <LoginCredentials
@@ -438,8 +482,27 @@ export function LoginForm({ header, footer }: LoginFormProps) {
           onSubmit={handleCredentialsSubmit}
           onPasskeyLogin={handlePasskeyLogin}
           onGenerateQuickConnect={() => handleGenerateQuickConnect()}
+          oauthProviders={oauthProviders}
+          onOAuthLogin={(providerId) => {
+            const startUrl = new URL(`${window.location.origin}/elysia/eleuthia/auth/oauth/${encodeURIComponent(providerId)}/start`)
+            startUrl.searchParams.set("mode", "login")
+            if (callbackUrl && callbackUrl !== "/") {
+              startUrl.searchParams.set("callbackUrl", callbackUrl)
+            }
+            window.location.href = startUrl.toString()
+          }}
           header={header}
           footer={footer}
+          className={className}
+          showContinueWith={showContinueWith}
+          showPasskey={showPasskey}
+          showQuickConnect={showQuickConnect}
+          showOAuth={showOAuth}
+          showApiUrl={showApiUrl}
+          apiUrl={apiUrl}
+          onApiUrlChange={handleApiUrlChange}
+          apiUrlLabel={apiUrlLabel}
+          apiUrlPlaceholder={apiUrlPlaceholder}
         />
       )}
 
@@ -479,10 +542,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
             setMfaError(null)
             try {
               const cleanId = identifier.trim().toLowerCase()
-              const { data, error } =
-                await elysia.eleuthia.auth.twofactor.passkeys.login.post(
-                  cleanId ? { identifier: cleanId } : {}
-                )
+              const { data, error } = await elysia.eleuthia.auth.twofactor.passkeys.login.post(cleanId ? { identifier: cleanId } : {})
               if (error || !data) {
                 throw new Error("FAILED_LOAD_PASSKEY_OPTIONS")
               }
@@ -502,10 +562,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
                 handleSafeRedirect()
               }
             } catch (err: any) {
-              if (
-                err.name === "NotAllowedError" ||
-                err.message?.includes("NotAllowedError")
-              ) {
+              if (err.name === "NotAllowedError" || err.message?.includes("NotAllowedError")) {
                 setMfaError(t("passkeyVerificationCancelled"))
               } else if (err.message === "FAILED_LOAD_PASSKEY_OPTIONS") {
                 setMfaError(t("failedLoadPasskeyOptions"))

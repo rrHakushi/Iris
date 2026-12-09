@@ -51,7 +51,9 @@ export function BorealisCard({
   priority = false,
   children,
 }: BorealisCardProps) {
-  const normalized = normalizeBorealisData(type, data, href, { titlePreference })
+  const normalized = normalizeBorealisData(type, data, href, {
+    titlePreference,
+  })
   if (progress) {
     normalized.progress = progress
   }
@@ -87,11 +89,7 @@ export function BorealisCard({
       {children ? (
         children
       ) : expanded ? (
-        <BorealisCardExpandedContent
-          imagePosition={imagePosition}
-          priority={priority}
-          showHoverCard={showHoverCard}
-        />
+        <BorealisCardExpandedContent imagePosition={imagePosition} priority={priority} showHoverCard={showHoverCard} />
       ) : (
         <>
           <BorealisCardImage priority={priority} />

@@ -1,38 +1,12 @@
 "use client"
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react"
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useSession } from "@/context/session-context"
 import { elysia } from "@/lib/elysia"
 import { useEncryption } from "@/context/encryption-context"
-import {
-  deriveVaultKey,
-  encryptVaultData,
-  decryptVaultData,
-  encryptVaultObject,
-  decryptVaultObject,
-  setupPinUnlock,
-  unlockWithPin as unlockWithPinCrypto,
-} from "@/lib/pass-crypto"
-import {
-  getPinUnlockRecord,
-  savePinUnlockRecord,
-  deletePinUnlockRecord,
-} from "@/lib/encryption-vault"
-import type {
-  DecryptedCipher,
-  DecryptedCipherData,
-  PassCipherType,
-  PassRepromptType,
-  PassSortOption,
-} from "@NamelessLiberty/akaromi/lib/pass-types"
+import { deriveVaultKey, encryptVaultData, decryptVaultData, encryptVaultObject, decryptVaultObject, setupPinUnlock, unlockWithPin as unlockWithPinCrypto } from "@/lib/pass-crypto"
+import { getPinUnlockRecord, savePinUnlockRecord, deletePinUnlockRecord } from "@/lib/encryption-vault"
+import type { DecryptedCipher, DecryptedCipherData, PassCipherType, PassRepromptType, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
 import { toast } from "sonner"
 
 export interface PassContextValue {
@@ -50,12 +24,8 @@ export interface PassContextValue {
   setSortOption: (opt: PassSortOption) => void
 
   // Vault Actions
-  unlockVault: (
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>
-  unlockWithPin: (
-    pin: string
-  ) => Promise<{ success: boolean; error?: string }>
+  unlockVault: (password: string) => Promise<{ success: boolean; error?: string }>
+  unlockWithPin: (pin: string) => Promise<{ success: boolean; error?: string }>
   isPinUnlockAvailable: boolean
   setupPin: (pin: string) => Promise<{ success: boolean; error?: string }>
   disablePin: () => Promise<void>
@@ -70,13 +40,7 @@ export interface PassContextValue {
   setClipboardTimeout: (seconds: number) => void
 
   // Cipher CRUD
-  createCipher: (data: {
-    type: PassCipherType
-    title: string
-    favorite?: boolean
-    reprompt?: PassRepromptType
-    payload: DecryptedCipherData
-  }) => Promise<DecryptedCipher | null>
+  createCipher: (data: { type: PassCipherType; title: string; favorite?: boolean; reprompt?: PassRepromptType; payload: DecryptedCipherData }) => Promise<DecryptedCipher | null>
 
   updateCipher: (
     id: string,
@@ -322,10 +286,13 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
 
     const resetTimer = () => {
       clearTimeout(timeoutId)
-      timeoutId = setTimeout(() => {
-        lockVault()
-        toast.info("Vault locked due to inactivity")
-      }, autoLockTimeout * 60 * 1000)
+      timeoutId = setTimeout(
+        () => {
+          lockVault()
+          toast.info("Vault locked due to inactivity")
+        },
+        autoLockTimeout * 60 * 1000
+      )
     }
 
     resetTimer()
@@ -340,9 +307,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }, [isUnlocked, autoLockTimeout, lockVault])
 
   // PIN Unlock Implementation
-  const unlockWithPin = async (
-    pin: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  const unlockWithPin = async (pin: string): Promise<{ success: boolean; error?: string }> => {
     if (!userId) {
       return { success: false, error: "No active user session" }
     }
@@ -360,7 +325,10 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
 
       const pinRecord = await getPinUnlockRecord(userId)
       if (!pinRecord) {
-        return { success: false, error: "PIN unlock not configured on this device." }
+        return {
+          success: false,
+          error: "PIN unlock not configured on this device.",
+        }
       }
 
       const secretKey = unlockWithPinCrypto(pin, pinRecord)
@@ -368,7 +336,10 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
 
       const unlockRes = await encryption.unlockWithSecretKey(secretKey)
       if (!unlockRes.success) {
-        return { success: false, error: unlockRes.error || "Failed to initialize vault" }
+        return {
+          success: false,
+          error: unlockRes.error || "Failed to initialize vault",
+        }
       }
 
       setIsAkaromiLocked(false)
@@ -397,11 +368,12 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Setup PIN Unlock
-  const setupPin = async (
-    pin: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  const setupPin = async (pin: string): Promise<{ success: boolean; error?: string }> => {
     if (!encryption.secretKey || !userId) {
-      return { success: false, error: "Vault must be unlocked with account password first" }
+      return {
+        success: false,
+        error: "Vault must be unlocked with account password first",
+      }
     }
     if (!pin || pin.length < 4) {
       return { success: false, error: "PIN must be at least 4 digits" }
@@ -469,13 +441,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Create Cipher
-  const createCipher = async (data: {
-    type: PassCipherType
-    title: string
-    favorite?: boolean
-    reprompt?: PassRepromptType
-    payload: DecryptedCipherData
-  }): Promise<DecryptedCipher | null> => {
+  const createCipher = async (data: { type: PassCipherType; title: string; favorite?: boolean; reprompt?: PassRepromptType; payload: DecryptedCipherData }): Promise<DecryptedCipher | null> => {
     if (!vaultKey) return null
 
     try {
@@ -555,10 +521,8 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
               return {
                 ...item,
                 title: data.title !== undefined ? data.title : item.title,
-                favorite:
-                  data.favorite !== undefined ? data.favorite : item.favorite,
-                reprompt:
-                  data.reprompt !== undefined ? data.reprompt : item.reprompt,
+                favorite: data.favorite !== undefined ? data.favorite : item.favorite,
+                reprompt: data.reprompt !== undefined ? data.reprompt : item.reprompt,
                 data: data.payload !== undefined ? data.payload : item.data,
                 updatedAt: updatedCipher.updatedAt,
               }
@@ -577,10 +541,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Delete Cipher (trash or permanent)
-  const deleteCipher = async (
-    id: string,
-    permanent = false
-  ): Promise<boolean> => {
+  const deleteCipher = async (id: string, permanent = false): Promise<boolean> => {
     try {
       const res = await elysia.akaromi.ciphers({ cipherId: id }).delete({
         query: { permanent },
@@ -590,11 +551,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
         if (permanent) {
           setCiphers((prev) => prev.filter((c) => c.id !== id))
         } else {
-          setCiphers((prev) =>
-            prev.map((c) =>
-              c.id === id ? { ...c, deletedAt: new Date().toISOString() } : c
-            )
-          )
+          setCiphers((prev) => prev.map((c) => (c.id === id ? { ...c, deletedAt: new Date().toISOString() } : c)))
         }
         if (selectedCipherId === id) {
           setSelectedCipherId(null)
@@ -622,9 +579,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
       })
 
       if (res?.data?.success) {
-        setCiphers((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, favorite: newFav } : c))
-        )
+        setCiphers((prev) => prev.map((c) => (c.id === id ? { ...c, favorite: newFav } : c)))
         return true
       }
       return false
@@ -637,13 +592,13 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   // Restore Cipher
   const restoreCipher = async (id: string): Promise<boolean> => {
     try {
-      const res = await elysia.akaromi.ciphers({
-        cipherId: id,
-      }).restore.post()
+      const res = await elysia.akaromi
+        .ciphers({
+          cipherId: id,
+        })
+        .restore.post()
       if (res?.data?.success) {
-        setCiphers((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, deletedAt: null } : c))
-        )
+        setCiphers((prev) => prev.map((c) => (c.id === id ? { ...c, deletedAt: null } : c)))
         toast.success("Item restored from Trash")
         return true
       }

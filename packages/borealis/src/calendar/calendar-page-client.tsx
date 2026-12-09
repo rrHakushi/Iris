@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { useSession } from "@/context/session-context"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { elysia } from "@/lib/elysia"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Skeleton, useDevice } from "@NamelessLiberty/hephaestus"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { CalendarHeader } from "./calendar-header"
@@ -13,17 +13,12 @@ import { CalendarMobileMonthView } from "./calendar-mobile-month-view"
 import { CalendarWeekView } from "./calendar-week-view"
 import { CalendarAgendaView } from "./calendar-agenda-view"
 import { CalendarDayDialog } from "./calendar-day-dialog"
-import type {
-  CalendarItem,
-  CalendarViewMode,
-  CalendarMediaTypeFilter,
-} from "./calendar-types"
+import type { CalendarItem, CalendarViewMode, CalendarMediaTypeFilter } from "./calendar-types"
 import { getMonthGridDays } from "./calendar-utils"
 import { CalendarLoadingFallback } from "./calendar-loading-fallback"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 export function CalendarPageClient() {
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
@@ -37,13 +32,11 @@ export function CalendarPageClient() {
   const { user } = useUser()
   const isAuthenticated = status === "authenticated" && Boolean(user?.username)
 
-  const mediaTitlePreference =
-    getMediaPreferences(user?.customization).title || "primary"
+  const mediaTitlePreference = getMediaPreferences(user?.customization).title || "primary"
 
   // URL state synchronization
   const initialView = (searchParams.get("view") as CalendarViewMode) || "month"
-  const initialType =
-    (searchParams.get("type") as CalendarMediaTypeFilter) || "all"
+  const initialType = (searchParams.get("type") as CalendarMediaTypeFilter) || "all"
   const initialOnlyLists = searchParams.get("lists") === "true"
 
   const urlDateParam = searchParams.get("date")
@@ -57,8 +50,7 @@ export function CalendarPageClient() {
 
   const [currentDate, setCurrentDate] = useState<Date>(initialDate)
   const [viewMode, setViewMode] = useState<CalendarViewMode>(initialView)
-  const [activeType, setActiveType] =
-    useState<CalendarMediaTypeFilter>(initialType)
+  const [activeType, setActiveType] = useState<CalendarMediaTypeFilter>(initialType)
   const [onlyInLists, setOnlyInLists] = useState<boolean>(initialOnlyLists)
   const [searchQuery, setSearchQuery] = useState<string>("")
 
@@ -82,21 +74,9 @@ export function CalendarPageClient() {
     const start = gridDays[0]?.date || new Date()
     const end = gridDays[gridDays.length - 1]?.date || new Date()
 
-    const startISO = new Date(
-      Date.UTC(start.getFullYear(), start.getMonth(), start.getDate(), 0, 0, 0)
-    ).toISOString()
+    const startISO = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate(), 0, 0, 0)).toISOString()
 
-    const endISO = new Date(
-      Date.UTC(
-        end.getFullYear(),
-        end.getMonth(),
-        end.getDate(),
-        23,
-        59,
-        59,
-        999
-      )
-    ).toISOString()
+    const endISO = new Date(Date.UTC(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999)).toISOString()
 
     return { start: startISO, end: endISO }
   }, [currentDate])
@@ -178,11 +158,7 @@ export function CalendarPageClient() {
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim()
-        const titleMatch =
-          item.title.toLowerCase().includes(q) ||
-          item.titleSecondary?.toLowerCase().includes(q) ||
-          item.titleNative?.toLowerCase().includes(q) ||
-          item.detail?.toLowerCase().includes(q)
+        const titleMatch = item.title.toLowerCase().includes(q) || item.titleSecondary?.toLowerCase().includes(q) || item.titleNative?.toLowerCase().includes(q) || item.detail?.toLowerCase().includes(q)
 
         if (!titleMatch) return false
       }
@@ -191,22 +167,19 @@ export function CalendarPageClient() {
     })
   }, [items, activeType, searchQuery])
 
-  const handleSelectDay = useCallback(
-    (date: Date, dayItems: CalendarItem[]) => {
-      setSelectedDayDate(date)
-      setSelectedDayItems(dayItems)
-      setIsDayDialogOpen(true)
-    },
-    []
-  )
+  const handleSelectDay = useCallback((date: Date, dayItems: CalendarItem[]) => {
+    setSelectedDayDate(date)
+    setSelectedDayItems(dayItems)
+    setIsDayDialogOpen(true)
+  }, [])
 
   if (!isMounted) {
     return <CalendarLoadingFallback />
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col bg-background">
-      <div className="flex w-full flex-1 flex-col gap-4 px-3 py-4 pb-32 sm:gap-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
+      <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 pb-32 sm:gap-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
         {/* Header Navigation & Filters */}
         <CalendarHeader
           currentDate={currentDate}
@@ -230,21 +203,21 @@ export function CalendarPageClient() {
           <div className="flex flex-1 flex-col gap-3">
             {isMobile ? (
               <div className="flex flex-col gap-3">
-                <Skeleton className="h-64 w-full rounded-3xl" />
-                <Skeleton className="h-20 w-full rounded-2xl" />
-                <Skeleton className="h-20 w-full rounded-2xl" />
-                <Skeleton className="h-20 w-full rounded-2xl" />
+                <Skeleton borderRadius="xl" className="h-64 w-full" />
+                <Skeleton borderRadius="xl" className="h-20 w-full" />
+                <Skeleton borderRadius="xl" className="h-20 w-full" />
+                <Skeleton borderRadius="xl" className="h-20 w-full" />
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 7 }).map((_, i) => (
-                    <Skeleton key={i} className="h-8 w-full rounded-2xl" />
+                    <Skeleton key={i} borderRadius="l" className="h-8 w-full" />
                   ))}
                 </div>
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 35 }).map((_, i) => (
-                    <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+                    <Skeleton key={i} borderRadius="xl" className="h-28 w-full" />
                   ))}
                 </div>
               </>
@@ -254,46 +227,19 @@ export function CalendarPageClient() {
           <div className="flex flex-1 flex-col">
             {viewMode === "month" &&
               (isMobile ? (
-                <CalendarMobileMonthView
-                  currentDate={currentDate}
-                  items={filteredItems}
-                  titlePreference={mediaTitlePreference}
-                  onSelectDay={handleSelectDay}
-                />
+                <CalendarMobileMonthView currentDate={currentDate} items={filteredItems} titlePreference={mediaTitlePreference} onSelectDay={handleSelectDay} />
               ) : (
-                <CalendarMonthView
-                  currentDate={currentDate}
-                  items={filteredItems}
-                  titlePreference={mediaTitlePreference}
-                  onSelectDay={handleSelectDay}
-                />
+                <CalendarMonthView currentDate={currentDate} items={filteredItems} titlePreference={mediaTitlePreference} onSelectDay={handleSelectDay} />
               ))}
 
-            {viewMode === "week" && (
-              <CalendarWeekView
-                currentDate={currentDate}
-                items={filteredItems}
-                titlePreference={mediaTitlePreference}
-              />
-            )}
+            {viewMode === "week" && <CalendarWeekView currentDate={currentDate} items={filteredItems} titlePreference={mediaTitlePreference} />}
 
-            {viewMode === "agenda" && (
-              <CalendarAgendaView
-                items={filteredItems}
-                titlePreference={mediaTitlePreference}
-              />
-            )}
+            {viewMode === "agenda" && <CalendarAgendaView items={filteredItems} titlePreference={mediaTitlePreference} />}
           </div>
         )}
 
         {/* Day Releases Dialog for +N more items */}
-        <CalendarDayDialog
-          open={isDayDialogOpen}
-          onOpenChange={setIsDayDialogOpen}
-          date={selectedDayDate}
-          items={selectedDayItems}
-          titlePreference={mediaTitlePreference}
-        />
+        <CalendarDayDialog open={isDayDialogOpen} onOpenChange={setIsDayDialogOpen} date={selectedDayDate} items={selectedDayItems} titlePreference={mediaTitlePreference} />
       </div>
     </div>
   )

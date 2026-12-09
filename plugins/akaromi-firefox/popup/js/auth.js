@@ -5,6 +5,7 @@
   "use strict"
 
   const { showToast, ext, storage } = global.AkaromiUtils
+  const AppState = global.AkaromiState
 
   // Views & Headers
   const appHeader = document.getElementById("app-header")
@@ -14,20 +15,13 @@
   const viewUnlocked = document.getElementById("view-unlocked")
 
   // Login View Elements
-  const btnLoginTabAccount = document.getElementById("btn-login-tab-account")
-  const btnLoginTabApiKey = document.getElementById("btn-login-tab-apikey")
   const loginAccountFields = document.getElementById("login-account-fields")
-  const loginApikeyFields = document.getElementById("login-apikey-fields")
   const formLogin = document.getElementById("form-login")
   const loginIdentifier = document.getElementById("login-identifier")
   const loginPassword = document.getElementById("login-password")
-  const loginApiKey = document.getElementById("login-api-key")
-  const loginApiMasterPass = document.getElementById("login-api-masterpass")
   const loginError = document.getElementById("login-error")
   const btnLoginSubmit = document.getElementById("btn-login-submit")
   const btnToggleLoginEye = document.getElementById("btn-toggle-login-eye")
-  const btnToggleApikeyEye = document.getElementById("btn-toggle-apikey-eye")
-  const btnToggleMasterpassEye = document.getElementById("btn-toggle-masterpass-eye")
 
   const toggleServerConfig = document.getElementById("toggle-server-config")
   const serverConfigBody = document.getElementById("server-config-body")
@@ -75,8 +69,6 @@
 
   function clearSensitiveAuthInputs() {
     if (loginPassword) loginPassword.value = ""
-    if (loginApiKey) loginApiKey.value = ""
-    if (loginApiMasterPass) loginApiMasterPass.value = ""
     if (unlockPassword) unlockPassword.value = ""
     if (unlockPin) unlockPin.value = ""
     if (mfaCode) mfaCode.value = ""
@@ -90,14 +82,26 @@
   // ----------------------------------------------------
   // Screen Transition Helpers
   // ----------------------------------------------------
+  function hideAllAppPanes() {
+    const viewTools = document.getElementById("view-tools")
+    if (viewTools) viewTools.style.display = "none"
+    if (viewUnlocked) viewUnlocked.style.display = "none"
+  }
+
   function showLoginView() {
     global.AkaromiVault?.clearDecryptedState?.()
     if (appHeader) appHeader.style.display = "none"
     if (viewLogin) viewLogin.style.display = "flex"
     if (viewMfa) viewMfa.style.display = "none"
     if (viewLocked) viewLocked.style.display = "none"
-    if (viewUnlocked) viewUnlocked.style.display = "none"
-    requestAnimationFrame(() => loginIdentifier?.focus({ preventScroll: true }))
+    hideAllAppPanes()
+    if (!viewLogin?.contains(document.activeElement)) {
+      requestAnimationFrame(() => {
+        if (!viewLogin?.contains(document.activeElement)) {
+          loginIdentifier?.focus({ preventScroll: true })
+        }
+      })
+    }
   }
 
   function showMfaView(mfaTicket, allowedMfaTypes) {
@@ -105,12 +109,12 @@
     if (viewLogin) viewLogin.style.display = "none"
     if (viewMfa) viewMfa.style.display = "flex"
     if (viewLocked) viewLocked.style.display = "none"
-    if (viewUnlocked) viewUnlocked.style.display = "none"
+    hideAllAppPanes()
 
     const types = Array.isArray(allowedMfaTypes) ? allowedMfaTypes : ["totp"]
     const hasEmail = types.includes("email")
     const hasTotp = types.includes("totp")
-    activePrimaryMfaType = hasTotp ? "totp" : (hasEmail ? "email" : "totp")
+    activePrimaryMfaType = hasTotp ? "totp" : hasEmail ? "email" : "totp"
 
     if (mfaSubtitle) {
       if (hasTotp) {
@@ -149,7 +153,7 @@
     if (viewLogin) viewLogin.style.display = "none"
     if (viewMfa) viewMfa.style.display = "none"
     if (viewLocked) viewLocked.style.display = "flex"
-    if (viewUnlocked) viewUnlocked.style.display = "none"
+    hideAllAppPanes()
 
     if (user) {
       if (lockedUserName) lockedUserName.textContent = user.name || user.username || "Account"
@@ -207,7 +211,9 @@
     if (viewLogin) viewLogin.style.display = "none"
     if (viewMfa) viewMfa.style.display = "none"
     if (viewLocked) viewLocked.style.display = "none"
-    if (viewUnlocked) viewUnlocked.style.display = "block"
+    const viewTools = document.getElementById("view-tools")
+    if (viewTools) viewTools.style.display = AppState.mainTab === "tools" ? "flex" : "none"
+    if (viewUnlocked) viewUnlocked.style.display = AppState.mainTab === "vault" || !AppState.mainTab ? "flex" : "none"
 
     IrisApi.getServerUrl().then(async (serverUrl) => {
       let activeUser = user
@@ -294,20 +300,8 @@
       }
 
       // 2. Otherwise restore non-secret login form fields
-      if (draft.method === "apikey") {
-        activeLoginMethod = "apikey"
-        btnLoginTabApiKey?.classList.add("active")
-        btnLoginTabAccount?.classList.remove("active")
-        if (loginAccountFields) loginAccountFields.style.display = "none"
-        if (loginApikeyFields) loginApikeyFields.style.display = "flex"
-      } else {
-        activeLoginMethod = "account"
-        btnLoginTabAccount?.classList.add("active")
-        btnLoginTabApiKey?.classList.remove("active")
-        if (loginAccountFields) loginAccountFields.style.display = "flex"
-        if (loginApikeyFields) loginApikeyFields.style.display = "none"
-      }
-
+      activeLoginMethod = "account"
+      if (loginAccountFields) loginAccountFields.style.display = "flex"
       if (loginIdentifier && draft.identifier) loginIdentifier.value = draft.identifier
 
       return false
@@ -324,24 +318,6 @@
   // ----------------------------------------------------
   // Login Form Interactions
   // ----------------------------------------------------
-  btnLoginTabAccount?.addEventListener("click", () => {
-    activeLoginMethod = "account"
-    btnLoginTabAccount.classList.add("active")
-    btnLoginTabApiKey?.classList.remove("active")
-    if (loginAccountFields) loginAccountFields.style.display = "flex"
-    if (loginApikeyFields) loginApikeyFields.style.display = "none"
-    saveAuthDraft()
-  })
-
-  btnLoginTabApiKey?.addEventListener("click", () => {
-    activeLoginMethod = "apikey"
-    btnLoginTabApiKey.classList.add("active")
-    btnLoginTabAccount?.classList.remove("active")
-    if (loginAccountFields) loginAccountFields.style.display = "none"
-    if (loginApikeyFields) loginApikeyFields.style.display = "flex"
-    saveAuthDraft()
-  })
-
   loginIdentifier?.addEventListener("input", saveAuthDraft)
 
   window.addEventListener("pagehide", saveAuthDraftImmediate)
@@ -360,32 +336,12 @@
     }
   })
 
-  btnToggleApikeyEye?.addEventListener("click", () => {
-    if (!loginApiKey) return
-    if (loginApiKey.type === "password") {
-      loginApiKey.type = "text"
-      IrisIcons.swap(btnToggleApikeyEye, "eye-off")
-    } else {
-      loginApiKey.type = "password"
-      IrisIcons.swap(btnToggleApikeyEye, "eye")
-    }
-  })
-
-  btnToggleMasterpassEye?.addEventListener("click", () => {
-    if (!loginApiMasterPass) return
-    if (loginApiMasterPass.type === "password") {
-      loginApiMasterPass.type = "text"
-      IrisIcons.swap(btnToggleMasterpassEye, "eye-off")
-    } else {
-      loginApiMasterPass.type = "password"
-      IrisIcons.swap(btnToggleMasterpassEye, "eye")
-    }
-  })
-
-  IrisApi.getServerUrl().then((serverUrl) => {
-    if (loginServerUrl && serverUrl) loginServerUrl.value = serverUrl
-    if (loginServerLabel && serverUrl) loginServerLabel.textContent = serverUrl
-  }).catch(() => {})
+  IrisApi.getServerUrl()
+    .then((serverUrl) => {
+      if (loginServerUrl && serverUrl) loginServerUrl.value = serverUrl
+      if (loginServerLabel && serverUrl) loginServerLabel.textContent = serverUrl
+    })
+    .catch(() => {})
 
   toggleServerConfig?.addEventListener("click", () => {
     if (!serverConfigBody) return
@@ -412,7 +368,7 @@
     }
   })
 
-    // Step 1: Server Authentication & API Key Login
+  // Step 1: Server Authentication & API Key Login
   // Step 1.1: Identifier/Password and API Key Submission
   formLogin?.addEventListener("submit", async (e) => {
     e.preventDefault()
@@ -435,7 +391,11 @@
         })
 
         if (res?.mfaRequired) {
-          pendingMfa = { mfaTicket: res.mfaTicket, password, allowedMfaTypes: res.allowedMfaTypes }
+          pendingMfa = {
+            mfaTicket: res.mfaTicket,
+            password,
+            allowedMfaTypes: res.allowedMfaTypes,
+          }
           if (loginPassword) loginPassword.value = ""
           showMfaView(res.mfaTicket, res.allowedMfaTypes)
           return
@@ -447,23 +407,6 @@
           showToast("Signed in successfully")
         } else {
           throw new Error(res?.error || "Login failed")
-        }
-      } else {
-        const apiKey = loginApiKey?.value.trim()
-        const accountPassword = loginApiMasterPass?.value
-        if (!apiKey || !accountPassword) throw new Error("API key and account password required")
-
-        const res = await ext.runtime.sendMessage({
-          action: "LOGIN_API_KEY",
-          payload: { apiKey, accountPassword },
-        })
-
-        if (res?.success) {
-          clearSensitiveAuthInputs()
-          showUnlockedView(res.user)
-          showToast("Connected via API Key")
-        } else {
-          throw new Error(res?.error || "Connection failed")
         }
       }
     } catch (err) {
@@ -643,7 +586,7 @@
   // ----------------------------------------------------
   // MFA Form Submit
   // ----------------------------------------------------
-    // Step 2: Multi-Factor Authentication Verification
+  // Step 2: Multi-Factor Authentication Verification
   // Step 2.1: 6-Box OTP Verification & Backup Code Fallback
   formMfa?.addEventListener("submit", async (e) => {
     e.preventDefault()
@@ -842,6 +785,21 @@
       clearSensitiveAuthInputs()
       clearAuthDraft()
       showLoginView()
+    }
+  })
+
+  // Immediate logout when background purges an invalid session (401)
+  ext.runtime?.onMessage?.addListener((msg) => {
+    if (msg?.action === "SESSION_INVALIDATED") {
+      if (viewLogin && viewLogin.style.display === "flex") return
+      pendingMfa = null
+      AppState.currentUser = null
+      AppState.allCiphers = []
+      AppState.selectedCipherId = null
+      clearSensitiveAuthInputs()
+      clearAuthDraft()
+      showLoginView()
+      showToast("Session expired — please sign in again")
     }
   })
 

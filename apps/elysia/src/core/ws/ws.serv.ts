@@ -1,7 +1,5 @@
-import { LogFactory } from '@NamelessLiberty/logger'
-import { verifyJwtToken } from '../utils/auth-crypto'
-
-const logger = new LogFactory('Elysia:WebSocket')
+import { IS_TEST } from "../../constants"
+import { resolveSessionToken } from "../plugins/session"
 
 export interface IrisWebSocket {
   send(data: string, compress?: boolean): unknown
@@ -66,7 +64,7 @@ export class WsServ {
    * Registers a newly opened WebSocket connection.
    */
   public register(ws: IrisWebSocket, userId?: string | null): void {
-    if (userId && typeof userId === 'string' && userId.trim().length > 0) {
+    if (userId && typeof userId === "string" && userId.trim().length > 0) {
       const uid = userId.trim()
       this.connectionUsers.set(ws, uid)
       let sockets = this.userConnections.get(uid)
@@ -99,7 +97,9 @@ export class WsServ {
           for (const listener of this.userDisconnectListeners) {
             try {
               listener(userId)
-            } catch {}
+            } catch {
+              /* ignored */
+            }
           }
         }
       }
@@ -161,12 +161,7 @@ export class WsServ {
   /**
    * Sends an event payload to a single specific WebSocket connection.
    */
-  public send(
-    ws: IrisWebSocket,
-    event: string,
-    data: unknown,
-    channel?: string
-  ): void {
+  public send(ws: IrisWebSocket, event: string, data: unknown, channel?: string): void {
     try {
       const payload: WsMessagePayload = {
         event,
@@ -176,7 +171,7 @@ export class WsServ {
       }
       ws.send(JSON.stringify(payload))
     } catch (err) {
-      logger.warn(`Error sending message over WebSocket: ${err}`)
+      console.warn(`Error sending message over WebSocket: ${err}`)
     }
   }
 
@@ -198,7 +193,7 @@ export class WsServ {
       try {
         ws.send(raw)
       } catch (err) {
-        logger.warn(`Error sending message over WebSocket: ${err}`)
+        console.warn(`Error sending message over WebSocket: ${err}`)
       }
     }
   }
@@ -206,12 +201,7 @@ export class WsServ {
   /**
    * Broadcasts an event to all subscribers of a channel.
    */
-  public broadcastChannel(
-    channel: string,
-    event: string,
-    data: unknown,
-    excludeWs?: IrisWebSocket
-  ): void {
+  public broadcastChannel(channel: string, event: string, data: unknown, excludeWs?: IrisWebSocket): void {
     const subscribers = this.channelSubscriptions.get(channel)
     if (!subscribers || subscribers.size === 0) return
 
@@ -227,7 +217,7 @@ export class WsServ {
       try {
         ws.send(raw)
       } catch (err) {
-        logger.warn(`Error sending message over WebSocket: ${err}`)
+        console.warn(`Error sending message over WebSocket: ${err}`)
       }
     }
   }
@@ -246,10 +236,10 @@ export class WsServ {
       try {
         ws.send(raw)
       } catch (err) {
-        logger.warn(`Error sending message over WebSocket: ${err}`)
+        console.warn(`Error sending message over WebSocket: ${err}`)
       }
     }
-    this.broadcastChannel('media', event, data)
+    this.broadcastChannel("media", event, data)
   }
 
   /**
@@ -258,79 +248,72 @@ export class WsServ {
   public async handleMessage(ws: IrisWebSocket, rawMessage: unknown): Promise<void> {
     try {
       let parsed: unknown = rawMessage
-      if (typeof rawMessage === 'string') {
+      if (typeof rawMessage === "string") {
         parsed = JSON.parse(rawMessage)
       }
 
-      if (!parsed || typeof parsed !== 'object') return
+      if (!parsed || typeof parsed !== "object") return
 
       const msg = parsed as Record<string, unknown>
 
       // Authenticate via signed JWT token frame (or mock userId in test mode)
-      if (
-        msg.type === 'auth' &&
-        typeof msg.userId === 'string' &&
-        Bun.env.BUN_ENV === 'test'
-      ) {
+      if (msg.type === "auth" && typeof msg.userId === "string" && IS_TEST) {
         const uid = msg.userId.trim()
-        const conn = (ws as any).raw ?? ws
+        const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
         this.register(conn, uid)
-        this.send(conn, 'auth:success', { userId: uid })
+        this.send(conn, "auth:success", { userId: uid })
         return
       }
 
-      if (
-        msg.type === 'auth' &&
-        typeof msg.token === 'string' &&
-        msg.token.trim().length > 0
-      ) {
-        if (Bun.env.JWT_SECRET) {
-          try {
-            const payload = await verifyJwtToken(msg.token.trim())
-            if (payload && payload.id && typeof payload.id === 'string') {
-              const uid = payload.id.trim()
-              const conn = (ws as any).raw ?? ws
-              const alreadyRegistered = this.connectionUsers.get(conn) === uid
-              this.register(conn, uid)
-              this.send(conn, 'auth:success', { userId: uid })
-              if (!alreadyRegistered) {
-                logger.info(`Client authenticated via token: user ${uid}`)
-              }
-              return
+      if (msg.type === "auth" && typeof msg.token === "string" && msg.token.trim().length > 0) {
+        try {
+          const { user } = await resolveSessionToken(msg.token.trim())
+          if (user?.id) {
+            const uid = user.id.trim()
+            const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
+            const alreadyRegistered = this.connectionUsers.get(conn) === uid
+            this.register(conn, uid)
+            this.send(conn, "auth:success", { userId: uid })
+            if (!alreadyRegistered) {
+              console.info(`Client authenticated via token: user ${uid}`)
             }
-          } catch {
-            this.send(ws, 'auth:error', { message: 'Invalid or expired authentication token' })
             return
           }
-          this.send(ws, 'auth:error', { message: 'Invalid or expired authentication token' })
-          return
+        } catch {
+          /* fall through to auth:error */
         }
-      }
-
-      if (msg.type === 'ping') {
-        this.send(ws, 'pong', { timestamp: Date.now() })
+        this.send(ws, "auth:error", {
+          message: "Invalid or expired authentication token",
+        })
         return
       }
 
-      if (msg.type === 'subscribe' && typeof msg.channel === 'string') {
+      if (msg.type === "ping") {
+        this.send(ws, "pong", { timestamp: Date.now() })
+        return
+      }
+
+      if (msg.type === "subscribe" && typeof msg.channel === "string") {
         const channel = msg.channel.trim()
         const currentUid = this.getUserId(ws)
         // Restrict private user channels strictly to the authenticated user
-        if (channel.startsWith('user:')) {
-          const targetUid = channel.slice(5)
+        if (channel.startsWith("user:")) {
+          const targetUid = channel.slice("user:".length)
           if (!currentUid || currentUid !== targetUid) {
-            this.send(ws, 'error', { message: 'Unauthorized channel subscription' })
+            this.send(ws, "error", {
+              message: "Unauthorized channel subscription",
+            })
             return
           }
         }
         this.subscribe(ws, channel)
-        this.send(ws, 'subscribed', { channel })
+        this.send(ws, "subscribed", { channel })
         return
       }
 
-      if (msg.type === 'unsubscribe' && typeof msg.channel === 'string') {
+      if (msg.type === "unsubscribe" && typeof msg.channel === "string") {
         this.unsubscribe(ws, msg.channel)
-        this.send(ws, 'unsubscribed', { channel: msg.channel })
+        this.send(ws, "unsubscribed", { channel: msg.channel })
         return
       }
     } catch {

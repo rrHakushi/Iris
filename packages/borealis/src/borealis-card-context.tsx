@@ -28,9 +28,7 @@ const BorealisCardContext = createContext<BorealisCardContextValue | null>(null)
 export function useBorealisCard(): BorealisCardContextValue {
   const context = useContext(BorealisCardContext)
   if (!context) {
-    throw new Error(
-      "useBorealisCard must be used within a <BorealisCard> or <BorealisCard.Root>"
-    )
+    throw new Error("useBorealisCard must be used within a <BorealisCard> or <BorealisCard.Root>")
   }
   return context
 }

@@ -1,21 +1,13 @@
 // Step 1: Binary Encoding, Hex/Base64 Conversion & Constant-Time Buffers
 ;(() => {
-    // Step 1.1: Byte Arrays, Hex String Serialization & Parsing
+  // Step 1.1: Byte Arrays, Hex String Serialization & Parsing
   function Kt(t) {
-    return (
-      t instanceof Uint8Array ||
-      (ArrayBuffer.isView(t) &&
-        t.constructor.name === "Uint8Array" &&
-        "BYTES_PER_ELEMENT" in t &&
-        t.BYTES_PER_ELEMENT === 1)
-    )
+    return t instanceof Uint8Array || (ArrayBuffer.isView(t) && t.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in t && t.BYTES_PER_ELEMENT === 1)
   }
   var wt = (t) => (t ? `"${t}" ` : "")
   function L(t, e = "") {
-    if (typeof t !== "number")
-      throw TypeError(wt(e) + "expected number, got " + typeof t)
-    if (!Number.isSafeInteger(t) || t < 0)
-      throw RangeError(wt(e) + "expected integer >= 0, got " + t)
+    if (typeof t !== "number") throw TypeError(wt(e) + "expected number, got " + typeof t)
+    if (!Number.isSafeInteger(t) || t < 0) throw RangeError(wt(e) + "expected integer >= 0, got " + t)
     return t
   }
   function _(t, e, n = "") {
@@ -29,26 +21,17 @@
     throw RangeError(i)
   }
   function X(t) {
-    if (typeof t !== "function" || typeof t.create !== "function")
-      throw TypeError("expected hash wrapped by utils.createHasher")
-    if ((L(t.outputLen), L(t.blockLen), t.outputLen < 1 || t.blockLen < 1))
-      throw Error("hash blockLen / outputLen must be >= 1")
+    if (typeof t !== "function" || typeof t.create !== "function") throw TypeError("expected hash wrapped by utils.createHasher")
+    if ((L(t.outputLen), L(t.blockLen), t.outputLen < 1 || t.blockLen < 1)) throw Error("hash blockLen / outputLen must be >= 1")
   }
   var ue = (t, e) => {
-      if (t === null || typeof t !== "object" || Array.isArray(t))
-        throw TypeError(
-          (e === "object" ? "" : `"${e}" `) +
-            "expected object, got type=" +
-            typeof t
-        )
+      if (t === null || typeof t !== "object" || Array.isArray(t)) throw TypeError((e === "object" ? "" : `"${e}" `) + "expected object, got type=" + typeof t)
     },
     Nt = (t, e) => {
       ue(t, e)
       let n = Object.getPrototypeOf(t)
-      if (n !== Object.prototype && n !== null)
-        throw TypeError(`"${e}" expected plain object`)
-      if (Object.hasOwn(t, "__proto__"))
-        throw TypeError(`"${e}.__proto__" is not allowed`)
+      if (n !== Object.prototype && n !== null) throw TypeError(`"${e}" expected plain object`)
+      if (Object.hasOwn(t, "__proto__")) throw TypeError(`"${e}.__proto__" is not allowed`)
     }
   function J(t, e = !0) {
     if (t.destroyed) throw Error("hash was destroyed")
@@ -74,24 +57,16 @@
   function y(t, e) {
     return (t << e) | ((t >>> (32 - e)) >>> 0)
   }
-  var he = (() =>
-    new Uint8Array(new Uint32Array([287454020]).buffer)[0] === 68)()
+  var he = (() => new Uint8Array(new Uint32Array([287454020]).buffer)[0] === 68)()
   function le(t) {
-    return (
-      ((t << 24) & 4278190080) |
-      ((t << 8) & 16711680) |
-      ((t >>> 8) & 65280) |
-      ((t >>> 24) & 255)
-    )
+    return ((t << 24) & 4278190080) | ((t << 8) & 16711680) | ((t >>> 8) & 65280) | ((t >>> 24) & 255)
   }
   function de(t) {
     for (let e = 0; e < t.length; e++) t[e] = le(t[e])
     return t
   }
   var mt = he ? (t) => t : de,
-    Rt = (() =>
-      typeof Uint8Array.from([]).toHex === "function" &&
-      typeof Uint8Array.fromHex === "function")(),
+    Rt = (() => typeof Uint8Array.from([]).toHex === "function" && typeof Uint8Array.fromHex === "function")(),
     pe = Array.from({ length: 256 }, (t, e) => e.toString(16).padStart(2, "0"))
   function Pt(t) {
     if ((_(t), Rt)) return t.toHex()
@@ -100,17 +75,10 @@
     return e
   }
   function jt(t) {
-    return t >= 48 && t <= 57
-      ? t - 48
-      : t >= 65 && t <= 70
-        ? t - 55
-        : t >= 97 && t <= 102
-          ? t - 87
-          : void 0
+    return t >= 48 && t <= 57 ? t - 48 : t >= 65 && t <= 70 ? t - 55 : t >= 97 && t <= 102 ? t - 87 : void 0
   }
   function vt(t) {
-    if (typeof t !== "string")
-      throw TypeError("hex string expected, got " + typeof t)
+    if (typeof t !== "string") throw TypeError("hex string expected, got " + typeof t)
     if (Rt)
       try {
         return Uint8Array.fromHex(t)
@@ -120,17 +88,14 @@
       }
     let e = t.length,
       n = e / 2
-    if (e % 2)
-      throw RangeError("hex string expected, got unpadded hex of length " + e)
+    if (e % 2) throw RangeError("hex string expected, got unpadded hex of length " + e)
     let o = new Uint8Array(n)
     for (let r = 0, s = 0; r < n; r++, s += 2) {
       let i = jt(t.charCodeAt(s)),
         c = jt(t.charCodeAt(s + 1))
       if (i === void 0 || c === void 0) {
         let f = t[s] + t[s + 1]
-        throw RangeError(
-          'hex string expected, got non-hex character "' + f + '" at index ' + s
-        )
+        throw RangeError('hex string expected, got non-hex character "' + f + '" at index ' + s)
       }
       o[r] = i * 16 + c
     }
@@ -153,22 +118,14 @@
     if ((Nt(t, "defaults"), e !== void 0)) Nt(e, n)
     return Object.assign(Object.create(null), t, e)
   }
-    // Step 2: Cryptographic Hash Functions & HMAC Engines (SHA-256, SHA-512)
+  // Step 2: Cryptographic Hash Functions & HMAC Engines (SHA-256, SHA-512)
   // Step 2.1: Block Compression & Digest State
   function Ft(t, e = {}) {
-    if (typeof t !== "function")
-      throw TypeError('"hashCons" expected function, got type=' + typeof t)
+    if (typeof t !== "function") throw TypeError('"hashCons" expected function, got type=' + typeof t)
     e = ot({}, e, "info")
     let n = (r, s) => t(s).update(r).digest(),
       o = t(void 0)
-    return (
-      (n.outputLen = o.outputLen),
-      (n.blockLen = o.blockLen),
-      (n.canXOF = o.canXOF),
-      (n.create = (r) => t(r)),
-      Object.assign(n, e),
-      Object.freeze(n)
-    )
+    return ((n.outputLen = o.outputLen), (n.blockLen = o.blockLen), (n.canXOF = o.canXOF), (n.create = (r) => t(r)), Object.assign(n, e), Object.freeze(n))
   }
   var zt = (t) => ({
     oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, t]),
@@ -182,15 +139,8 @@
     finished = !1
     destroyed = !1
     constructor(t, e) {
-      if (
-        (X(t),
-        _(e, void 0, "key"),
-        (this.iHash = t.create()),
-        typeof this.iHash.update !== "function")
-      )
-        throw Error("expected Hash instance")
-      ;((this.blockLen = this.iHash.blockLen),
-        (this.outputLen = this.iHash.outputLen))
+      if ((X(t), _(e, void 0, "key"), (this.iHash = t.create()), typeof this.iHash.update !== "function")) throw Error("expected Hash instance")
+      ;((this.blockLen = this.iHash.blockLen), (this.outputLen = this.iHash.outputLen))
       let n = this.blockLen,
         o = new Uint8Array(n)
       o.set(e.length > n ? t.create().update(e).digest() : e)
@@ -205,10 +155,7 @@
     digestInto(t) {
       ;(J(this), ut(t, this), (this.finished = !0))
       let e = t.subarray(0, this.outputLen)
-      ;(this.iHash.digestInto(e),
-        this.oHash.update(e),
-        this.oHash.digestInto(e),
-        this.destroy())
+      ;(this.iHash.digestInto(e), this.oHash.update(e), this.oHash.digestInto(e), this.destroy())
     }
     digest() {
       let t = new Uint8Array(this.oHash.outputLen)
@@ -216,26 +163,8 @@
     }
     _cloneInto(t) {
       t ||= Object.create(Object.getPrototypeOf(this), {})
-      let {
-        oHash: e,
-        iHash: n,
-        finished: o,
-        destroyed: r,
-        blockLen: s,
-        outputLen: i,
-        canXOF: c,
-      } = this
-      return (
-        (t = t),
-        (t.finished = o),
-        (t.destroyed = r),
-        (t.blockLen = s),
-        (t.outputLen = i),
-        (t.canXOF = c),
-        (t.oHash = e._cloneInto(t.oHash)),
-        (t.iHash = n._cloneInto(t.iHash)),
-        t
-      )
+      let { oHash: e, iHash: n, finished: o, destroyed: r, blockLen: s, outputLen: i, canXOF: c } = this
+      return ((t = t), (t.finished = o), (t.destroyed = r), (t.blockLen = s), (t.outputLen = i), (t.canXOF = c), (t.oHash = e._cloneInto(t.oHash)), (t.iHash = n._cloneInto(t.iHash)), t)
     }
     clone() {
       return this._cloneInto()
@@ -252,8 +181,7 @@
     X(t)
     let r = ot({ dkLen: 32, asyncTick: 10 }, o),
       { c: s, dkLen: i, asyncTick: c } = r
-    if ((L(s, "c"), L(i, "dkLen"), L(c, "asyncTick"), s < 1))
-      throw Error('"c" (iterations) must be >= 1')
+    if ((L(s, "c"), L(i, "dkLen"), L(c, "asyncTick"), s < 1)) throw Error('"c" (iterations) must be >= 1')
     if (i < 1) throw Error('"dkLen" must be >= 1')
     if (i > 4294967295 * t.outputLen) throw Error("derived key too long")
     let f = Et(e, "password")
@@ -281,26 +209,15 @@
       u = e._cloneInto
     return {
       u1: (a, h) => {
-        ;(s.setInt32(0, a, !1),
-          i._cloneInto(c).update(r).digestInto(o),
-          e._cloneInto(c).update(o).digestInto(o),
-          h.set(o.subarray(0, h.length)))
+        ;(s.setInt32(0, a, !1), i._cloneInto(c).update(r).digestInto(o), e._cloneInto(c).update(o).digestInto(o), h.set(o.subarray(0, h.length)))
       },
       rounds: (a, h) => {
         for (let l = 1; l < a; l++) {
-          ;(f.call(t, c).update(o).digestInto(o),
-            u.call(e, c).update(o).digestInto(o))
+          ;(f.call(t, c).update(o).digestInto(o), u.call(e, c).update(o).digestInto(o))
           for (let d = 0; d < h.length; d++) h[d] ^= o[d]
         }
       },
-      output: (a) => (
-        t.destroy(),
-        e.destroy(),
-        i.destroy(),
-        c.destroy(),
-        E(o),
-        a
-      ),
+      output: (a) => (t.destroy(), e.destroy(), i.destroy(), c.destroy(), E(o), a),
     }
   }
   function Lt(t, e, n, o) {
@@ -337,12 +254,7 @@
     pos = 0
     destroyed = !1
     constructor(t, e, n, o) {
-      ;((this.blockLen = t),
-        (this.outputLen = e),
-        (this.padOffset = n),
-        (this.isLE = o),
-        (this.buffer = new Uint8Array(t)),
-        (this.view = Q(this.buffer)))
+      ;((this.blockLen = t), (this.outputLen = e), (this.padOffset = n), (this.isLE = o), (this.buffer = new Uint8Array(t)), (this.view = Q(this.buffer)))
     }
     update(t) {
       ;(J(this), _(t))
@@ -357,13 +269,7 @@
           s = !0
           continue
         }
-        if (
-          (n.set(i === 0 && c === r ? t : t.subarray(i, i + c), this.pos),
-          (this.pos += c),
-          (i += c),
-          this.pos === o)
-        )
-          (this.process(e, 0), (this.pos = 0), (s = !0))
+        if ((n.set(i === 0 && c === r ? t : t.subarray(i, i + c), this.pos), (this.pos += c), (i += c), this.pos === o)) (this.process(e, 0), (this.pos = 0), (s = !0))
       }
       if (((this.length += t.length), s)) this.roundClean()
       return this
@@ -372,8 +278,7 @@
       ;(J(this), ut(t, this), (this.finished = !0))
       let { buffer: e, view: n, blockLen: o, isLE: r } = this,
         { pos: s } = this
-      if (((e[s++] = 128), e.fill(0, s), this.padOffset > o - s))
-        (this.process(n, 0), e.fill(0))
+      if (((e[s++] = 128), e.fill(0, s), this.padOffset > o - s)) (this.process(n, 0), e.fill(0))
       ;($t(n, o - 8, this.length * 8, r), this.process(n, 0), this.roundClean())
       let i = t === e ? n : Q(t),
         c = this.outputLen,
@@ -390,29 +295,18 @@
     }
     _cloneIntoMeta(t) {
       let { buffer: e, length: n, finished: o, destroyed: r, pos: s } = this
-      if (((t.destroyed = r), (t.finished = o), (t.length = n), (t.pos = s), s))
-        t.buffer.set(e)
+      if (((t.destroyed = r), (t.finished = o), (t.length = n), (t.pos = s), s)) t.buffer.set(e)
       return t
     }
     clone() {
       return this._cloneInto()
     }
   }
-  var Vt = Uint32Array.from([
-    1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924,
-    528734635, 1541459225,
-  ])
+  var Vt = Uint32Array.from([1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225])
   var Ee = Uint32Array.from([
-      1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993,
-      2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987,
-      1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774,
-      264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986,
-      2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711,
-      113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291,
-      1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411,
-      3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344,
-      430227734, 506948616, 659060556, 883997877, 958139571, 1322822218,
-      1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424,
+      1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628,
+      770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037,
+      2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424,
       2428436474, 2756734187, 3204031479, 3329325298,
     ]),
     M = new Uint32Array(64)
@@ -427,34 +321,17 @@
     H = 0
     constructor(t, e) {
       super(64, t, 8, !1)
-      ;((this.A = e[0] | 0),
-        (this.B = e[1] | 0),
-        (this.C = e[2] | 0),
-        (this.D = e[3] | 0),
-        (this.E = e[4] | 0),
-        (this.F = e[5] | 0),
-        (this.G = e[6] | 0),
-        (this.H = e[7] | 0))
+      ;((this.A = e[0] | 0), (this.B = e[1] | 0), (this.C = e[2] | 0), (this.D = e[3] | 0), (this.E = e[4] | 0), (this.F = e[5] | 0), (this.G = e[6] | 0), (this.H = e[7] | 0))
     }
     get() {
       let { A: t, B: e, C: n, D: o, E: r, F: s, G: i, H: c } = this
       return [t, e, n, o, r, s, i, c]
     }
     set(t, e, n, o, r, s, i, c) {
-      ;((this.A = t | 0),
-        (this.B = e | 0),
-        (this.C = n | 0),
-        (this.D = o | 0),
-        (this.E = r | 0),
-        (this.F = s | 0),
-        (this.G = i | 0),
-        (this.H = c | 0))
+      ;((this.A = t | 0), (this.B = e | 0), (this.C = n | 0), (this.D = o | 0), (this.E = r | 0), (this.F = s | 0), (this.G = i | 0), (this.H = c | 0))
     }
     _cloneInto(t) {
-      return (
-        (t ||= new this.constructor()).set(...this.get()),
-        this._cloneIntoMeta(t)
-      )
+      return ((t ||= new this.constructor()).set(...this.get()), this._cloneIntoMeta(t))
     }
     process(t, e) {
       for (let a = 0; a < 16; a++, e += 4) M[a] = t.getUint32(e, !1)
@@ -470,24 +347,9 @@
         let h = k(i, 6) ^ k(i, 11) ^ k(i, 25),
           l = (u + h + Gt(i, c, f) + Ee[a] + M[a]) | 0,
           p = ((k(n, 2) ^ k(n, 13) ^ k(n, 22)) + Wt(n, o, r)) | 0
-        ;((u = f),
-          (f = c),
-          (c = i),
-          (i = (s + l) | 0),
-          (s = r),
-          (r = o),
-          (o = n),
-          (n = (l + p) | 0))
+        ;((u = f), (f = c), (c = i), (i = (s + l) | 0), (s = r), (r = o), (o = n), (n = (l + p) | 0))
       }
-      ;((n = (n + this.A) | 0),
-        (o = (o + this.B) | 0),
-        (r = (r + this.C) | 0),
-        (s = (s + this.D) | 0),
-        (i = (i + this.E) | 0),
-        (c = (c + this.F) | 0),
-        (f = (f + this.G) | 0),
-        (u = (u + this.H) | 0),
-        this.set(n, o, r, s, i, c, f, u))
+      ;((n = (n + this.A) | 0), (o = (o + this.B) | 0), (r = (r + this.C) | 0), (s = (s + this.D) | 0), (i = (i + this.E) | 0), (c = (c + this.F) | 0), (f = (f + this.G) | 0), (u = (u + this.H) | 0), this.set(n, o, r, s, i, c, f, u))
     }
     roundClean() {
       E(M)
@@ -598,31 +460,16 @@
   function Le(t, e, n) {
     let o = ot({ dkLen: 32, asyncTick: 10, maxmem: Ae }, n),
       { N: r, r: s, p: i, dkLen: c, asyncTick: f, maxmem: u, onProgress: a } = o
-    if (
-      (L(r, "N"),
-      L(s, "r"),
-      L(i, "p"),
-      L(c, "dkLen"),
-      L(f, "asyncTick"),
-      L(u, "maxmem"),
-      a !== void 0 && typeof a !== "function")
-    )
-      throw Error('"onProgress" must be a function')
+    if ((L(r, "N"), L(s, "r"), L(i, "p"), L(c, "dkLen"), L(f, "asyncTick"), L(u, "maxmem"), a !== void 0 && typeof a !== "function")) throw Error('"onProgress" must be a function')
     if (s < 1) throw Error('"r" expected integer >= 1')
     let h = 128 * s,
       l = h / 4,
       d = Math.pow(2, 32)
-    if (r <= 1 || (r & (r - 1)) !== 0 || r > d)
-      throw Error('"N" expected a power of 2, and 2^1 <= N <= 2^32')
-    if (i < 1 || i > ((d - 1) * 32) / h)
-      throw Error('"p" expected integer 1..((2^32 - 1) * 32) / (128 * r)')
-    if (c < 1 || c > (d - 1) * 32)
-      throw Error('"dkLen" expected integer 1..(2^32 - 1) * 32')
+    if (r <= 1 || (r & (r - 1)) !== 0 || r > d) throw Error('"N" expected a power of 2, and 2^1 <= N <= 2^32')
+    if (i < 1 || i > ((d - 1) * 32) / h) throw Error('"p" expected integer 1..((2^32 - 1) * 32) / (128 * r)')
+    if (c < 1 || c > (d - 1) * 32) throw Error('"dkLen" expected integer 1..(2^32 - 1) * 32')
     let p = h * (r + i + 1)
-    if (p > u)
-      throw Error(
-        '"maxmem" limit was hit: memUsed(128*r*(N+p+1))=' + p + ", maxmem=" + u
-      )
+    if (p > u) throw Error('"maxmem" limit was hit: memUsed(128*r*(N+p+1))=' + p + ", maxmem=" + u)
     let x = Lt(st, t, e, { c: 1, dkLen: h * i }),
       g = ht(x),
       b = ht(new Uint8Array(h * r)),
@@ -660,18 +507,7 @@
     return (E(n, o, r), s)
   }
   function Zt(t, e, n) {
-    let {
-      N: o,
-      r,
-      p: s,
-      dkLen: i,
-      blockSize32: c,
-      V: f,
-      B32: u,
-      B: a,
-      tmp: h,
-      blockMixCb: l,
-    } = Le(t, e, n)
+    let { N: o, r, p: s, dkLen: i, blockSize32: c, V: f, B32: u, B: a, tmp: h, blockMixCb: l } = Le(t, e, n)
     mt(u)
     for (let d = 0; d < s; d++) {
       let p = c * d
@@ -708,21 +544,10 @@
       ct[0] = d + 1
       let p = f._cloneInto(h)
       if (d) p.update(a)
-      ;(p.update(n).update(ct).digestInto(a),
-        u._cloneInto(h).update(a).digestInto(a),
-        c.set(a, s * d))
+      ;(p.update(n).update(ct).digestInto(a), u._cloneInto(h).update(a).digestInto(a), c.set(a, s * d))
     }
     if (((ct[0] = i), i > 1)) f.update(a)
-    if (
-      (f.update(n).update(ct).digestInto(a),
-      u.update(a).digestInto(a),
-      c.set(a, s * (i - 1)),
-      f.destroy(),
-      u.destroy(),
-      h?.destroy(),
-      a !== c)
-    )
-      E(a)
+    if ((f.update(n).update(ct).digestInto(a), u.update(a).digestInto(a), c.set(a, s * (i - 1)), f.destroy(), u.destroy(), h?.destroy(), a !== c)) E(a)
     if ((E(ct), o === c.length)) return c
     let l = c.slice(0, o)
     return (E(c), l)
@@ -732,28 +557,17 @@
     let s = rt.create(t, n).update(e)
     return Te(t, s.digest(), o, r, s)
   }
-  /*! noble-ciphers - MIT License (c) 2023 Paul Miller (paulmillr.com) */ function Tt(
-    t
-  ) {
-    return (
-      t instanceof Uint8Array ||
-      (ArrayBuffer.isView(t) &&
-        t.constructor.name === "Uint8Array" &&
-        "BYTES_PER_ELEMENT" in t &&
-        t.BYTES_PER_ELEMENT === 1)
-    )
+  /*! noble-ciphers - MIT License (c) 2023 Paul Miller (paulmillr.com) */ function Tt(t) {
+    return t instanceof Uint8Array || (ArrayBuffer.isView(t) && t.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in t && t.BYTES_PER_ELEMENT === 1)
   }
   var lt = (t) => (t ? `"${t}" ` : "")
   function Se(t, e = "") {
-    if (typeof t !== "boolean")
-      throw TypeError(lt(e) + "expected boolean, got type=" + typeof t)
+    if (typeof t !== "boolean") throw TypeError(lt(e) + "expected boolean, got type=" + typeof t)
     return t
   }
   function dt(t, e = "") {
-    if (typeof t !== "number")
-      throw TypeError(lt(e) + "expected number, got " + typeof t)
-    if (!Number.isSafeInteger(t) || t < 0)
-      throw RangeError(lt(e) + "expected integer >= 0, got " + t)
+    if (typeof t !== "number") throw TypeError(lt(e) + "expected number, got " + typeof t)
+    if (!Number.isSafeInteger(t) || t < 0) throw RangeError(lt(e) + "expected integer >= 0, got " + t)
     return t
   }
   function A(t, e, n = "") {
@@ -790,15 +604,9 @@
   function tt(t) {
     return new DataView(t.buffer, t.byteOffset, t.byteLength)
   }
-  var et = (() =>
-    new Uint8Array(new Uint32Array([287454020]).buffer)[0] === 68)()
+  var et = (() => new Uint8Array(new Uint32Array([287454020]).buffer)[0] === 68)()
   function Ht(t) {
-    return (
-      ((t << 24) & 4278190080) |
-      ((t << 8) & 16711680) |
-      ((t >>> 8) & 65280) |
-      ((t >>> 24) & 255)
-    )
+    return ((t << 24) & 4278190080) | ((t << 8) & 16711680) | ((t >>> 8) & 65280) | ((t >>> 24) & 255)
   }
   var w = et ? (t) => t : (t) => Ht(t) >>> 0
   function ke(t) {
@@ -820,12 +628,7 @@
           .update(c)
           .digest(),
       i = o(new Uint8Array(t), ...r(new Uint8Array(0)))
-    return (
-      (s.outputLen = i.outputLen),
-      (s.blockLen = i.blockLen),
-      (s.create = (c, ...f) => o(c, ...f)),
-      s
-    )
+    return ((s.outputLen = i.outputLen), (s.blockLen = i.blockLen), (s.create = (c, ...f) => o(c, ...f)), s)
   }
   var ee = (t, e) => {
     function n(o, ...r) {
@@ -836,8 +639,7 @@
       let s = t.tagLength,
         i = t.nonceLength !== void 0 ? 1 : 0
       if (!t.withAAD) {
-        for (let h = i; h < r.length; h++)
-          if (Tt(r[h])) throw Error("AAD not supported")
+        for (let h = i; h < r.length; h++) if (Tt(r[h])) throw Error("AAD not supported")
       }
       if (t.withAAD && r[i] !== void 0) A(r[i], void 0, "AAD")
       let c = e(o, ...r),
@@ -851,16 +653,10 @@
       return {
         encrypt(h, l) {
           if (u) throw Error("cannot encrypt() twice with same key + nonce")
-          return (
-            (u = !0),
-            A(h, void 0, "data"),
-            f(c.encrypt.length, l),
-            c.encrypt(h, l)
-          )
+          return ((u = !0), A(h, void 0, "data"), f(c.encrypt.length, l), c.encrypt(h, l))
         },
         decrypt(h, l) {
-          if ((A(h, void 0, "data"), s && h.length < s))
-            throw Error('"ciphertext" expected length >= tagLength=' + s)
+          if ((A(h, void 0, "data"), s && h.length < s)) throw Error('"ciphertext" expected length >= tagLength=' + s)
           return (f(c.decrypt.length, l), c.decrypt(h, l))
         },
       }
@@ -869,8 +665,7 @@
   }
   function ne(t, e, n = !0) {
     if (e === void 0) return new Uint8Array(t)
-    if ((A(e, t, "output"), n && !nt(e)))
-      throw Error("invalid output, must be aligned")
+    if ((A(e, t, "output"), n && !nt(e))) throw Error("invalid output, must be aligned")
     return e
   }
   function oe(t, e, n) {
@@ -898,12 +693,7 @@
         s0: (t >>> 1) ^ ((_e << 24) & -(r & 1)),
       }
     },
-    xt = (t) =>
-      (((t >>> 0) & 255) << 24) |
-      (((t >>> 8) & 255) << 16) |
-      (((t >>> 16) & 255) << 8) |
-      ((t >>> 24) & 255) |
-      0
+    xt = (t) => (((t >>> 0) & 255) << 24) | (((t >>> 8) & 255) << 16) | (((t >>> 16) & 255) << 8) | ((t >>> 24) & 255) | 0
   var Ie = (t) => {
     if (t > 65536) return 8
     if (t > 1024) return 4
@@ -929,12 +719,9 @@
         s = n.getUint32(8, !1),
         i = n.getUint32(12, !1),
         c = []
-      for (let d = 0; d < 128; d++)
-        (c.push({ s0: xt(o), s1: xt(r), s2: xt(s), s3: xt(i) }),
-          ({ s0: o, s1: r, s2: s, s3: i } = Ce(o, r, s, i)))
+      for (let d = 0; d < 128; d++) (c.push({ s0: xt(o), s1: xt(r), s2: xt(s), s3: xt(i) }), ({ s0: o, s1: r, s2: s, s3: i } = Ce(o, r, s, i)))
       let f = Ie(e || 1024)
-      if (![1, 2, 4, 8].includes(f))
-        throw Error("ghash: invalid window size, expected 2, 4 or 8")
+      if (![1, 2, 4, 8].includes(f)) throw Error("ghash: invalid window size, expected 2, 4 or 8")
       this.W = f
       let a = 128 / f,
         h = (this.windowSize = 2 ** f),
@@ -979,17 +766,8 @@
       let e = O(t),
         n = Math.floor(t.length / Z),
         o = t.length % Z
-      for (let r = 0; r < n; r++)
-        this._updateBlock(
-          w(e[r * 4 + 0]),
-          w(e[r * 4 + 1]),
-          w(e[r * 4 + 2]),
-          w(e[r * 4 + 3])
-        )
-      if (o)
-        (re.set(t.subarray(n * Z)),
-          this._updateBlock(w(ft[0]), w(ft[1]), w(ft[2]), w(ft[3])),
-          C(ft))
+      for (let r = 0; r < n; r++) this._updateBlock(w(e[r * 4 + 0]), w(e[r * 4 + 1]), w(e[r * 4 + 2]), w(e[r * 4 + 3]))
+      if (o) (re.set(t.subarray(n * Z)), this._updateBlock(w(ft[0]), w(ft[1]), w(ft[2]), w(ft[3])), C(ft))
       return this
     }
     destroy() {
@@ -1001,8 +779,7 @@
       ;(pt(this), St(t, this), (this.finished = !0))
       let { s0: e, s1: n, s2: o, s3: r } = this,
         s = O(t)
-      if (((s[0] = e), (s[1] = n), (s[2] = o), (s[3] = r), !et))
-        it(s.subarray(0, Z / 4))
+      if (((s[0] = e), (s[1] = n), (s[2] = o), (s[3] = r), !et)) it(s.subarray(0, Z / 4))
     }
     digest() {
       let t = new Uint8Array(Z)
@@ -1019,11 +796,7 @@
     yt = new Uint8Array(It)
   var Me = 283
   function De(t) {
-    if (![16, 24, 32].includes(t.length))
-      throw Error(
-        '"aes key" expected Uint8Array of length 16/24/32, got length=' +
-          t.length
-      )
+    if (![16, 24, 32].includes(t.length)) throw Error('"aes key" expected Uint8Array of length 16/24/32, got length=' + t.length)
   }
   function Ot(t) {
     return (t << 1) ^ (Me & -(t >> 7))
@@ -1040,8 +813,7 @@
     e[0] = 99
     for (let n = 0; n < 255; n++) {
       let o = t[255 - n]
-      ;((o |= o << 8),
-        (e[t[n]] = (o ^ (o >> 4) ^ (o >> 5) ^ (o >> 6) ^ (o >> 7) ^ 99) & 255))
+      ;((o |= o << 8), (e[t[n]] = (o ^ (o >> 4) ^ (o >> 5) ^ (o >> 6) ^ (o >> 7) ^ 99) & 255))
     }
     return (C(t), e)
   })()
@@ -1059,9 +831,7 @@
     for (let u = 0; u < 256; u++)
       for (let a = 0; a < 256; a++) {
         let h = u * 256 + a
-        ;((i[h] = n[u] ^ o[a]),
-          (c[h] = r[u] ^ s[a]),
-          (f[h] = (t[u] << 8) | t[a]))
+        ;((i[h] = n[u] ^ o[a]), (c[h] = r[u] ^ s[a]), (f[h] = (t[u] << 8) | t[a]))
       }
     return { sbox: t, sbox2: f, T0: n, T1: o, T2: r, T3: s, T01: i, T23: c }
   }
@@ -1092,16 +862,10 @@
     return (C(...o), c)
   }
   function gt(t, e, n, o, r, s) {
-    return (
-      t[((n << 8) & 65280) | ((o >>> 8) & 255)] ^
-      e[((r >>> 8) & 65280) | ((s >>> 24) & 255)]
-    )
+    return t[((n << 8) & 65280) | ((o >>> 8) & 255)] ^ e[((r >>> 8) & 65280) | ((s >>> 24) & 255)]
   }
   function at(t, e, n, o, r) {
-    return (
-      t[(e & 255) | (n & 65280)] |
-      (t[((o >>> 16) & 255) | ((r >>> 16) & 65280)] << 16)
-    )
+    return t[(e & 255) | (n & 65280)] | (t[((o >>> 16) & 255) | ((r >>> 16) & 65280)] << 16)
   }
   function ie(t, e, n, o, r) {
     let { sbox2: s, T01: i, T23: c } = fe,
@@ -1132,27 +896,12 @@
       h = o.length,
       l = c.getUint32(a, e)
     for (let p = 0; p + 4 <= f.length; p += 4) {
-      let {
-        s0: x,
-        s1: g,
-        s2: b,
-        s3: m,
-      } = ie(t, w(i[0]), w(i[1]), w(i[2]), w(i[3]))
-      ;((u[p + 0] = f[p + 0] ^ w(x)),
-        (u[p + 1] = f[p + 1] ^ w(g)),
-        (u[p + 2] = f[p + 2] ^ w(b)),
-        (u[p + 3] = f[p + 3] ^ w(m)),
-        (l = (l + 1) >>> 0),
-        c.setUint32(a, l, e))
+      let { s0: x, s1: g, s2: b, s3: m } = ie(t, w(i[0]), w(i[1]), w(i[2]), w(i[3]))
+      ;((u[p + 0] = f[p + 0] ^ w(x)), (u[p + 1] = f[p + 1] ^ w(g)), (u[p + 2] = f[p + 2] ^ w(b)), (u[p + 3] = f[p + 3] ^ w(m)), (l = (l + 1) >>> 0), c.setUint32(a, l, e))
     }
     let d = It * Math.floor(f.length / Oe)
     if (d < h) {
-      let {
-          s0: p,
-          s1: x,
-          s2: g,
-          s3: b,
-        } = ie(t, w(i[0]), w(i[1]), w(i[2]), w(i[3])),
+      let { s0: p, s1: x, s2: g, s3: b } = ie(t, w(i[0]), w(i[1]), w(i[2]), w(i[3])),
         m = new Uint32Array([p, x, g, b])
       it(m)
       let U = Qt(m)
@@ -1217,8 +966,7 @@
           let d = c.subarray(0, -r),
             p = c.subarray(-r),
             x = s(u, h, d)
-          if ((l.push(x), !te(x, p)))
-            throw (C(...l), Error("aes-gcm: invalid tag"))
+          if ((l.push(x), !te(x, p))) throw (C(...l), Error("aes-gcm: invalid tag"))
           let g = bt(f, !1, a, d)
           return (C(...l), g)
         },

@@ -1,8 +1,8 @@
-import { Collection, Events, REST, Routes } from "discord.js";
-import { LynxClient } from "../client/client";
-import { Event } from "../structures/Event";
-import { Command } from "../structures/Command";
-import type { ICommandOptions } from "../structures/Command";
+import { Collection, Events, REST, Routes } from "discord.js"
+import { LynxClient } from "../client/client"
+import { Event } from "../structures/Event"
+import { Command } from "../structures/Command"
+import type { ICommandOptions } from "../structures/Command"
 
 export default class RegisterCommandsEvent extends Event {
   constructor(client: LynxClient) {
@@ -19,40 +19,28 @@ Synchronizes local command definitions with Discord.
 - Fetches existing application commands.
 - Compares and updates Global, Guild, and Dev commands.
 - Removes outdated command definitions.`,
-    });
+    })
   }
 
   public async eventExecute() {
-    const clientId = this.client.user?.id ?? "";
-    const rest = new REST().setToken(this.client.token!);
+    const clientId = this.client.user?.id ?? ""
+    const rest = new REST().setToken(this.client.token!)
 
     while (!this.client.areCommandsLoaded) {
-      this.logger.warn("Waiting for commands to load");
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      this.logger.warn("Waiting for commands to load")
+      await new Promise((resolve) => setTimeout(resolve, 1000))
     }
 
     if (this.client.commands.size == 0) {
-      this.logger.log("No commands to register returing...");
-      return;
+      this.logger.log("No commands to register returing...")
+      return
     }
 
-    const globalCommandList = this.client.commands.filter(
-      (command) =>
-        command.dev != "development" &&
-        command.serverOnly.length == 0 &&
-        command.enabled,
-    );
+    const globalCommandList = this.client.commands.filter((command) => command.dev != "development" && command.serverOnly.length == 0 && command.enabled)
 
-    const devCommandList = this.client.commands.filter(
-      (command) => command.dev == "development" && command.enabled,
-    );
+    const devCommandList = this.client.commands.filter((command) => command.dev == "development" && command.enabled)
 
-    const serverCommandList = this.client.commands.filter(
-      (command) =>
-        command.enabled &&
-        command.dev != "development" &&
-        command.serverOnly.length > 0,
-    );
+    const serverCommandList = this.client.commands.filter((command) => command.enabled && command.dev != "development" && command.serverOnly.length > 0)
 
     if (globalCommandList.size > 0) {
       await rest
@@ -60,10 +48,8 @@ Synchronizes local command definitions with Discord.
           body: this.GetJson(globalCommandList),
         })
         .then((c: unknown) => {
-          this.logger.log(
-            `Succesfully loaded ${(c as { length: number }).length} global (/) commands`,
-          );
-        });
+          this.logger.log(`Succesfully loaded ${(c as { length: number }).length} global (/) commands`)
+        })
     }
 
     if (serverCommandList.size > 0) {
@@ -71,52 +57,38 @@ Synchronizes local command definitions with Discord.
         for (const serverId of command.serverOnly) {
           await rest.put(Routes.applicationGuildCommands(clientId, serverId), {
             body: this.GetJson(new Collection([[command.name, command]])),
-          });
-          this.logger.log(
-            `Loaded command: ${command.name} in server: ${serverId}`,
-          );
+          })
+          this.logger.log(`Loaded command: ${command.name} in server: ${serverId}`)
         }
       }
-      this.logger.log(
-        `Succesfully loaded ${serverCommandList.size} server (/) commands`,
-      );
+      this.logger.log(`Succesfully loaded ${serverCommandList.size} server (/) commands`)
     }
 
     if (devCommandList.size > 0) {
-      const devServerId = process.env.LYNX_DEV_SERVER;
+      const devServerId = process.env.LYNX_DEV_SERVER
       if (devServerId) {
         await rest
-          .put(
-            Routes.applicationGuildCommands(clientId, devServerId),
-            {
-              body: this.GetJson(devCommandList),
-            },
-          )
+          .put(Routes.applicationGuildCommands(clientId, devServerId), {
+            body: this.GetJson(devCommandList),
+          })
           .then((c: unknown) => {
-            this.logger.log(
-              `Succesfully loaded ${(c as { length: number }).length} dev (/) commands in dev server: ${devServerId}`,
-            );
-          });
+            this.logger.log(`Succesfully loaded ${(c as { length: number }).length} dev (/) commands in dev server: ${devServerId}`)
+          })
       } else {
-        this.logger.warn(
-          "DEV_SERVER environment variable is not defined; registering dev commands globally.",
-        );
+        this.logger.warn("DEV_SERVER environment variable is not defined; registering dev commands globally.")
         await rest
           .put(Routes.applicationCommands(clientId), {
             body: this.GetJson(devCommandList),
           })
           .then((c: unknown) => {
-            this.logger.log(
-              `Succesfully loaded ${(c as { length: number }).length} dev (/) commands globally`,
-            );
-          });
+            this.logger.log(`Succesfully loaded ${(c as { length: number }).length} dev (/) commands globally`)
+          })
       }
     }
   }
 
-
   private GetJson(commands: Collection<string, Command>): object[] {
-    const data: object[] = [];
+    const data: object[] = []
 
     commands.forEach((command: ICommandOptions) => {
       data.push({
@@ -134,9 +106,9 @@ Synchronizes local command definitions with Discord.
         nsfw: command.nsfw,
         cooldownFilteredUsers: command.cooldownFilteredUsers,
         allowDm: command.allowDm,
-      });
-    });
+      })
+    })
 
-    return data;
+    return data
   }
 }

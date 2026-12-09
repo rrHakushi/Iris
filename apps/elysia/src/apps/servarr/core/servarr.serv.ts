@@ -1,31 +1,21 @@
-import {
-  prisma,
-  and,
-  toDate,
-  normalizeListStatus,
-  normalizeMediaStatus,
-  type AnimeFormat,
-  type ListStatus,
-  type MediaStatus,
-} from '@NamelessLiberty/db'
-import {
-  getConnectionAdapter,
-  decryptConnectionData,
-  ConnectionError,
-  type ConnectionCredentials,
-} from '@NamelessLiberty/connections'
-import { BaseService } from '../../../core/base/base.serv'
-import {
-  SERVARR_QUALITY_PROFILES,
-  SERVARR_SYSTEM_STATUS,
-} from '../_shared/servarr.model'
+import { prisma, and, normalizeListStatus, normalizeMediaStatus } from "@NamelessLiberty/db"
+import type { AnimeFormat, ListStatus, MediaStatus } from "@NamelessLiberty/db"
+import { SERVARR_DEFAULT_PAGE_SIZE } from "../constants"
+import { getConnectionAdapter, decryptConnectionData, ConnectionError } from "@NamelessLiberty/connections"
+import type { ConnectionCredentials, RadarrAdapter, SonarrAdapter } from "@NamelessLiberty/connections"
+import { BaseService } from "../../../core/base/base.serv"
+import { SERVARR_QUALITY_PROFILES, SERVARR_SYSTEM_STATUS } from "../_shared/servarr.model"
 
-export type ServarrApp = 'radarr' | 'sonarr'
+export type ServarrApp = "radarr" | "sonarr"
+type RadarrMovie = Awaited<ReturnType<RadarrAdapter["getMovies"]>>[number]
+type SonarrSeries = Awaited<ReturnType<SonarrAdapter["getSeries"]>>[number]
+
+export type ServarrCombinedAdapter = RadarrAdapter & Omit<SonarrAdapter, keyof RadarrAdapter>
 
 export interface ServarrConnectionContext {
   connected: boolean
-  provider: 'RADARR' | 'SONARR'
-  adapter?: any
+  provider: "RADARR" | "SONARR"
+  adapter?: ServarrCombinedAdapter
   credentials?: ConnectionCredentials
   hostUrl?: string
   error?: string
@@ -72,27 +62,15 @@ function mediaStatusesOr(raw: unknown, fallback: MediaStatus[]): MediaStatus[] {
   return [...new Set(raw.map((s) => normalizeMediaStatus(s)))]
 }
 
-export function getSourceExternalId(
-  sources: unknown,
-  providerName: string
-): string | undefined {
+export function getSourceExternalId(sources: unknown, providerName: string): string | undefined {
   if (!Array.isArray(sources)) return undefined
-  const match = sources.find(
-    (s: any) =>
-      typeof s?.provider === 'string' &&
-      s.provider.toUpperCase() === providerName.toUpperCase()
-  )
+  const match = sources.find((s) => typeof s?.provider === "string" && s.provider.toUpperCase() === providerName.toUpperCase())
   return match?.externalId ? String(match.externalId) : undefined
 }
 
-export function resolveAnimeTvdbId(anime: {
-  tvDBId?: number | null
-  sources?: unknown
-}): number | undefined {
+export function resolveAnimeTvdbId(anime: { tvDBId?: number | null; sources?: unknown }): number | undefined {
   if (anime.tvDBId && anime.tvDBId > 0) return anime.tvDBId
-  const rawId =
-    getSourceExternalId(anime.sources, 'TVDB') ??
-    getSourceExternalId(anime.sources, 'THETVDB')
+  const rawId = getSourceExternalId(anime.sources, "TVDB") ?? getSourceExternalId(anime.sources, "THETVDB")
   if (rawId) {
     const parsed = parseInt(rawId, 10)
     if (!isNaN(parsed) && parsed > 0) return parsed
@@ -100,16 +78,12 @@ export function resolveAnimeTvdbId(anime: {
   return undefined
 }
 
-export function resolveAnimeImdbId(anime: {
-  sources?: unknown
-}): string | undefined {
-  return getSourceExternalId(anime.sources, 'IMDB')
+export function resolveAnimeImdbId(anime: { sources?: unknown }): string | undefined {
+  return getSourceExternalId(anime.sources, "IMDB")
 }
 
-export function resolveAnimeTmdbId(anime: {
-  sources?: unknown
-}): number | undefined {
-  const rawId = getSourceExternalId(anime.sources, 'TMDB')
+export function resolveAnimeTmdbId(anime: { sources?: unknown }): number | undefined {
+  const rawId = getSourceExternalId(anime.sources, "TMDB")
   if (rawId) {
     const parsed = parseInt(rawId, 10)
     if (!isNaN(parsed) && parsed > 0) return parsed
@@ -117,14 +91,9 @@ export function resolveAnimeTmdbId(anime: {
   return undefined
 }
 
-export function resolveTvTvdbId(tv: {
-  tvDBId?: number | null
-  sources?: unknown
-}): number | undefined {
+export function resolveTvTvdbId(tv: { tvDBId?: number | null; sources?: unknown }): number | undefined {
   if (tv.tvDBId && tv.tvDBId > 0) return tv.tvDBId
-  const rawId =
-    getSourceExternalId(tv.sources, 'TVDB') ??
-    getSourceExternalId(tv.sources, 'THETVDB')
+  const rawId = getSourceExternalId(tv.sources, "TVDB") ?? getSourceExternalId(tv.sources, "THETVDB")
   if (rawId) {
     const parsed = parseInt(rawId, 10)
     if (!isNaN(parsed) && parsed > 0) return parsed
@@ -132,103 +101,113 @@ export function resolveTvTvdbId(tv: {
   return undefined
 }
 
-export function resolveMovieTmdbId(movie: {
-  tmdbId?: number | null
-  sources?: unknown
-}): number | undefined {
+export function resolveMovieTmdbId(movie: { tmdbId?: number | null; sources?: unknown }): number | undefined {
   if (movie.tmdbId && movie.tmdbId > 0) return movie.tmdbId
-  const rawId = getSourceExternalId(movie.sources, 'TMDB')
+  const rawId = getSourceExternalId(movie.sources, "TMDB")
   if (rawId) {
     const parsed = parseInt(rawId, 10)
     if (!isNaN(parsed) && parsed > 0) return parsed
   }
   return undefined
 }
+
+interface ServarrDomainSettings {
+  enabled?: boolean
+  monitored?: boolean
+  listStatuses?: unknown
+  animeStatuses?: unknown
+  tvStatuses?: unknown
+  movieStatuses?: unknown
+  animeFormats?: AnimeFormat[]
+  animeMovieFormats?: AnimeFormat[]
+}
+
+interface ServarrUserSettingsSection {
+  sonarrEnabled?: boolean
+  radarrEnabled?: boolean
+  sonarr?: {
+    enabled?: boolean
+    anime?: ServarrDomainSettings
+    tv?: ServarrDomainSettings
+  }
+  radarr?: {
+    enabled?: boolean
+    movie?: ServarrDomainSettings
+    anime?: ServarrDomainSettings
+  }
+  sonarrAnime?: ServarrDomainSettings
+  sonarrTv?: ServarrDomainSettings
+  radarrMovie?: ServarrDomainSettings
+  radarrAnime?: ServarrDomainSettings
+}
+
+const getServarrSettings = (userSettings: unknown) => (userSettings as { servarr?: ServarrUserSettingsSection })?.servarr
 
 export function isSonarrEnabled(userSettings: unknown): boolean {
-  const servarr = (userSettings as any)?.servarr
+  const servarr = getServarrSettings(userSettings)
   if (!servarr) return true
-  if (typeof servarr.sonarrEnabled === 'boolean') return servarr.sonarrEnabled
-  if (typeof servarr.sonarr?.enabled === 'boolean')
-    return servarr.sonarr.enabled
+  if (typeof servarr.sonarrEnabled === "boolean") return servarr.sonarrEnabled
+  if (typeof servarr.sonarr?.enabled === "boolean") return servarr.sonarr.enabled
   return true
 }
 
 export function isRadarrEnabled(userSettings: unknown): boolean {
-  const servarr = (userSettings as any)?.servarr
+  const servarr = getServarrSettings(userSettings)
   if (!servarr) return true
-  if (typeof servarr.radarrEnabled === 'boolean') return servarr.radarrEnabled
-  if (typeof servarr.radarr?.enabled === 'boolean')
-    return servarr.radarr.enabled
+  if (typeof servarr.radarrEnabled === "boolean") return servarr.radarrEnabled
+  if (typeof servarr.radarr?.enabled === "boolean") return servarr.radarr.enabled
   return true
 }
 
-export function parseSonarrAnimeConfig(
-  userSettings: unknown
-): SonarrAnimeConfig {
-  const servarr = (userSettings as any)?.servarr
+export function parseSonarrAnimeConfig(userSettings: unknown): SonarrAnimeConfig {
+  const servarr = getServarrSettings(userSettings)
   const cfg = servarr?.sonarrAnime ?? servarr?.sonarr?.anime
   return {
     enabled: cfg?.enabled ?? true,
     monitored: cfg?.monitored ?? true,
-    listStatuses: listStatusesOr(cfg?.listStatuses, ['PLANNED', 'IN_PROGRESS']),
-    animeStatuses: mediaStatusesOr(cfg?.animeStatuses, ['RELEASED', 'RELEASING']),
-    animeFormats:
-      Array.isArray(cfg?.animeFormats) && cfg.animeFormats.length > 0
-        ? cfg.animeFormats
-        : (['TV', 'TV_SHORT'] as AnimeFormat[]),
+    listStatuses: listStatusesOr(cfg?.listStatuses, ["PLANNED", "IN_PROGRESS"]),
+    animeStatuses: mediaStatusesOr(cfg?.animeStatuses, ["RELEASED", "RELEASING"]),
+    animeFormats: Array.isArray(cfg?.animeFormats) && cfg.animeFormats.length > 0 ? cfg.animeFormats : (["TV", "TV_SHORT"] as AnimeFormat[]),
   }
 }
 
 export function parseSonarrTvConfig(userSettings: unknown): SonarrTvConfig {
-  const servarr = (userSettings as any)?.servarr
+  const servarr = getServarrSettings(userSettings)
   const cfg = servarr?.sonarrTv ?? servarr?.sonarr?.tv
   return {
     enabled: cfg?.enabled ?? true,
     monitored: cfg?.monitored ?? true,
-    listStatuses: listStatusesOr(cfg?.listStatuses, ['PLANNED', 'IN_PROGRESS']),
-    tvStatuses: mediaStatusesOr(cfg?.tvStatuses, ['RELEASING', 'RELEASED']),
+    listStatuses: listStatusesOr(cfg?.listStatuses, ["PLANNED", "IN_PROGRESS"]),
+    tvStatuses: mediaStatusesOr(cfg?.tvStatuses, ["RELEASING", "RELEASED"]),
   }
 }
 
-export function parseRadarrMovieConfig(
-  userSettings: unknown
-): RadarrMovieConfig {
-  const servarr = (userSettings as any)?.servarr
+export function parseRadarrMovieConfig(userSettings: unknown): RadarrMovieConfig {
+  const servarr = getServarrSettings(userSettings)
   const cfg = servarr?.radarrMovie ?? servarr?.radarr?.movie
   return {
     enabled: cfg?.enabled ?? true,
     monitored: cfg?.monitored ?? true,
-    listStatuses: listStatusesOr(cfg?.listStatuses, ['PLANNED']),
-    movieStatuses: mediaStatusesOr(cfg?.movieStatuses, ['RELEASED']),
+    listStatuses: listStatusesOr(cfg?.listStatuses, ["PLANNED"]),
+    movieStatuses: mediaStatusesOr(cfg?.movieStatuses, ["RELEASED"]),
   }
 }
 
-export function parseRadarrAnimeConfig(
-  userSettings: unknown
-): RadarrAnimeConfig {
-  const servarr = (userSettings as any)?.servarr
+export function parseRadarrAnimeConfig(userSettings: unknown): RadarrAnimeConfig {
+  const servarr = getServarrSettings(userSettings)
   const cfg = servarr?.radarrAnime ?? servarr?.radarr?.anime
   return {
     enabled: cfg?.enabled ?? true,
     monitored: cfg?.monitored ?? true,
-    listStatuses: listStatusesOr(cfg?.listStatuses, ['PLANNED']),
-    animeStatuses: mediaStatusesOr(cfg?.animeStatuses, ['RELEASED', 'RELEASING']),
-    animeMovieFormats:
-      Array.isArray(cfg?.animeMovieFormats) && cfg.animeMovieFormats.length > 0
-        ? cfg.animeMovieFormats
-        : (['MOVIE'] as AnimeFormat[]),
+    listStatuses: listStatusesOr(cfg?.listStatuses, ["PLANNED"]),
+    animeStatuses: mediaStatusesOr(cfg?.animeStatuses, ["RELEASED", "RELEASING"]),
+    animeMovieFormats: Array.isArray(cfg?.animeMovieFormats) && cfg.animeMovieFormats.length > 0 ? cfg.animeMovieFormats : (["MOVIE"] as AnimeFormat[]),
   }
 }
 
-export function findCoverUrl(
-  images: Array<{ coverType?: string; url?: string; remoteUrl?: string }> | undefined,
-  coverType: string
-): string | null {
+export function findCoverUrl(images: Array<{ coverType?: string; url?: string; remoteUrl?: string }> | undefined, coverType: string): string | null {
   if (!Array.isArray(images)) return null
-  const match = images.find(
-    (img) => img?.coverType?.toLowerCase() === coverType.toLowerCase()
-  )
+  const match = images.find((img) => img?.coverType?.toLowerCase() === coverType.toLowerCase())
   return match?.url || match?.remoteUrl || null
 }
 
@@ -237,17 +216,19 @@ export function findCoverUrl(
  * (`/elysia/servarr/:app/mediacover/:id/:filename`) so browsers never talk
  * directly to the upstream *arr host.
  */
-export function rewriteServarrImages<T extends { id?: number; images?: any[] }>(
-  item: T,
-  app: ServarrApp
-): T {
+export function rewriteServarrImages<
+  T extends {
+    id?: number
+    images?: Array<{ url?: string; remoteUrl?: string; coverType?: string }>
+  },
+>(item: T, app: ServarrApp): T {
   if (!item || !Array.isArray(item.images) || !item.id) return item
-  const images = item.images.map((img: any) => {
+  const images = item.images.map((img) => {
     const rawUrl: string | undefined = img?.url
     let proxiedUrl = rawUrl
-    if (rawUrl && typeof rawUrl === 'string') {
-      const cleanPath = rawUrl.split('?')[0] ?? ''
-      const filePart = cleanPath.split('/').pop()
+    if (rawUrl && typeof rawUrl === "string") {
+      const cleanPath = rawUrl.split("?")[0] ?? ""
+      const filePart = cleanPath.split("/").pop()
       if (filePart && /\.(jpg|jpeg|png|gif|webp)$/i.test(filePart)) {
         proxiedUrl = `/elysia/servarr/${app}/mediacover/${item.id}/${encodeURIComponent(filePart)}`
       }
@@ -264,7 +245,7 @@ export function rewriteServarrImages<T extends { id?: number; images?: any[] }>(
 
 export function formatServarrError(err: unknown, fallback: string): string {
   if (err instanceof ConnectionError) {
-    if (typeof err.rawError === 'string' && err.rawError.trim().startsWith('[')) {
+    if (typeof err.rawError === "string" && err.rawError.trim().startsWith("[")) {
       try {
         const parsed = JSON.parse(err.rawError) as Array<{
           propertyName?: string
@@ -272,33 +253,33 @@ export function formatServarrError(err: unknown, fallback: string): string {
         }>
         if (Array.isArray(parsed) && parsed.length > 0) {
           return parsed
-            .map((e) =>
-              e.propertyName ? `${e.propertyName}: ${e.errorMessage}` : e.errorMessage
-            )
+            .map((e) => (e.propertyName ? `${e.propertyName}: ${e.errorMessage}` : e.errorMessage))
             .filter(Boolean)
-            .join('; ')
+            .join("; ")
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
     return err.message || fallback
   }
-  return (err as Error)?.message || fallback
+  return (err instanceof Error ? err.message : String(err)) || fallback
 }
 
-export function extractServarrValidationErrors(
-  err: unknown
-): Array<{ propertyName: string; errorMessage: string; severity?: string }> {
-  if (err instanceof ConnectionError && typeof err.rawError === 'string') {
+export function extractServarrValidationErrors(err: unknown): Array<{ propertyName: string; errorMessage: string; severity?: string }> {
+  if (err instanceof ConnectionError && typeof err.rawError === "string") {
     try {
       const parsed = JSON.parse(err.rawError)
       if (Array.isArray(parsed)) {
-        return parsed.map((item: any) => ({
-          propertyName: String(item.propertyName || ''),
-          errorMessage: String(item.errorMessage || item.message || ''),
+        return parsed.map((item) => ({
+          propertyName: String(item.propertyName || ""),
+          errorMessage: String(item.errorMessage || item.message || ""),
           severity: item.severity ? String(item.severity) : undefined,
         }))
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   }
   return []
 }
@@ -307,19 +288,10 @@ export class ServarrServ extends BaseService {
   /**
    * Resolves active connection credentials and adapter for a given servarr app and user.
    */
-  public static async getConnectionContext(
-    app: ServarrApp,
-    userId: string
-  ): Promise<ServarrConnectionContext> {
-    const provider = app.toUpperCase() as 'RADARR' | 'SONARR'
+  public static async getConnectionContext(app: ServarrApp, userId: string): Promise<ServarrConnectionContext> {
+    const provider = app.toUpperCase() as "RADARR" | "SONARR"
 
-    const connection = await prisma.orm.public.Connection.where((c) =>
-      and(
-        c.userId.eq(userId),
-        c.provider.eq(provider),
-        c.status.eq('CONNECTED')
-      )
-    ).first()
+    const connection = await prisma.orm.public.Connection.where((c) => and(c.userId.eq(userId), c.provider.eq(provider), c.status.eq("CONNECTED"))).first()
 
     if (!connection) {
       return {
@@ -330,16 +302,9 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      const credentials = decryptConnectionData<ConnectionCredentials>(
-        connection.encryptedData,
-        userId
-      )
-      const adapter = getConnectionAdapter(provider) as any
-      const hostUrl =
-        credentials.hostUrl ||
-        (connection.settings as any)?.hostUrl ||
-        connection.profileUrl ||
-        ''
+      const credentials = decryptConnectionData<ConnectionCredentials>(connection.encryptedData, userId)
+      const adapter = getConnectionAdapter(provider) as unknown as ServarrCombinedAdapter
+      const hostUrl = credentials.hostUrl || (connection.settings as { hostUrl?: string })?.hostUrl || connection.profileUrl || ""
 
       return {
         connected: true,
@@ -367,7 +332,7 @@ export class ServarrServ extends BaseService {
       page?: number
       pageSize?: number
       sortKey?: string
-      sortDirection?: 'ascending' | 'descending'
+      sortDirection?: "ascending" | "descending"
     }
   ) {
     const ctx = await this.getConnectionContext(app, userId)
@@ -394,9 +359,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
-      const sortKey = query?.sortKey || 'date'
-      const sortDirection = query?.sortDirection || 'descending'
+      const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
+      const sortKey = query?.sortKey || "date"
+      const sortDirection = query?.sortDirection || "descending"
 
       const data = await ctx.adapter.getBlocklist(ctx.credentials, {
         page,
@@ -406,10 +371,7 @@ export class ServarrServ extends BaseService {
       })
 
       const records = Array.isArray(data) ? data : data?.records || []
-      const totalRecords =
-        typeof data?.totalRecords === 'number'
-          ? data.totalRecords
-          : records.length
+      const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
 
       return {
         success: true,
@@ -420,24 +382,19 @@ export class ServarrServ extends BaseService {
         totalRecords,
         records,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
         totalRecords: 0,
-        message: err.message || `Failed to fetch blocklist from ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to fetch blocklist from ${ctx.provider}`,
       }
     }
   }
 
-  public static async deleteBlocklist(
-    app: ServarrApp,
-    userId: string,
-    query?: { id?: number } | null,
-    body?: { ids?: number[] } | null
-  ) {
+  public static async deleteBlocklist(app: ServarrApp, userId: string, query?: { id?: number } | null, body?: { ids?: number[] } | null) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
@@ -458,7 +415,7 @@ export class ServarrServ extends BaseService {
           success: false,
           connected: true,
           provider: ctx.provider,
-          message: 'No blocklist ID or ids array provided',
+          message: "No blocklist ID or ids array provided",
         }
       }
 
@@ -467,12 +424,12 @@ export class ServarrServ extends BaseService {
         connected: true,
         provider: ctx.provider,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
-        message: err.message || 'Failed to remove item from blocklist',
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to remove item from blocklist",
       }
     }
   }
@@ -484,20 +441,18 @@ export class ServarrServ extends BaseService {
     app: ServarrApp,
     userId: string,
     body: {
-      command?: 'refresh' | 'rssSync' | 'searchMissing' | 'custom'
+      command?: "refresh" | "rssSync" | "searchMissing" | "custom"
       name?: string
       movieId?: number
       movieIds?: number[]
       seriesId?: number
       seriesIds?: number[]
       files?: number[]
-      body?: Record<string, any>
+      body?: Record<string, unknown>
     }
   ) {
     const ctx = await this.getConnectionContext(app, userId)
-    const commandName =
-      body.name ||
-      (app === 'radarr' ? 'RefreshMovie' : 'RefreshSeries')
+    const commandName = body.name || (app === "radarr" ? "RefreshMovie" : "RefreshSeries")
 
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
@@ -513,15 +468,15 @@ export class ServarrServ extends BaseService {
       ...body,
     }
 
-    if (body.command === 'refresh') {
-      payload = { name: app === 'radarr' ? 'RefreshMovie' : 'RefreshSeries' }
-    } else if (body.command === 'rssSync') {
-      payload = { name: 'RssSync' }
-    } else if (body.command === 'searchMissing') {
+    if (body.command === "refresh") {
+      payload = { name: app === "radarr" ? "RefreshMovie" : "RefreshSeries" }
+    } else if (body.command === "rssSync") {
+      payload = { name: "RssSync" }
+    } else if (body.command === "searchMissing") {
       payload = {
-        name: app === 'radarr' ? 'MissingMoviesSearch' : 'MissingEpisodeSearch',
+        name: app === "radarr" ? "MissingMoviesSearch" : "MissingEpisodeSearch",
       }
-    } else if (body.command === 'custom' && body.name) {
+    } else if (body.command === "custom" && body.name) {
       payload = { name: body.name, ...(body.body || {}) }
     }
 
@@ -534,12 +489,12 @@ export class ServarrServ extends BaseService {
         message: `${ctx.provider} command '${payload.name}' executed successfully`,
         data: result,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         provider: ctx.provider,
         command: payload.name,
-        message: err?.message || `Failed to execute command on ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to execute command on ${ctx.provider}`,
       }
     }
   }
@@ -547,11 +502,7 @@ export class ServarrServ extends BaseService {
   // ===========================================================================
   // 3. Files
   // ===========================================================================
-  public static async getFiles(
-    app: ServarrApp,
-    userId: string,
-    query?: { movieId?: number; seriesId?: number }
-  ) {
+  public static async getFiles(app: ServarrApp, userId: string, query?: { movieId?: number; seriesId?: number }) {
     const ctx = await this.getConnectionContext(app, userId)
     const movieId = query?.movieId ? Number(query.movieId) : undefined
     const seriesId = query?.seriesId ? Number(query.seriesId) : undefined
@@ -568,8 +519,8 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      let files: any[] = []
-      if (app === 'radarr') {
+      let files: Record<string, unknown>[] = []
+      if (app === "radarr") {
         if (!movieId) {
           return {
             success: false,
@@ -577,7 +528,7 @@ export class ServarrServ extends BaseService {
             movieId,
             seriesId,
             files: [],
-            message: 'movieId query parameter is required for Radarr',
+            message: "movieId query parameter is required for Radarr",
           }
         }
         files = await ctx.adapter.getMovieFiles(ctx.credentials, movieId)
@@ -589,7 +540,7 @@ export class ServarrServ extends BaseService {
             movieId,
             seriesId,
             files: [],
-            message: 'seriesId query parameter is required for Sonarr',
+            message: "seriesId query parameter is required for Sonarr",
           }
         }
         files = await ctx.adapter.getEpisodeFiles(ctx.credentials, seriesId)
@@ -602,24 +553,19 @@ export class ServarrServ extends BaseService {
         seriesId,
         files: Array.isArray(files) ? files : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         provider: ctx.provider,
         movieId,
         seriesId,
         files: [],
-        message: err?.message || 'Failed to fetch media files',
+        message: err instanceof Error ? err.message : "Failed to fetch media files",
       }
     }
   }
 
-  public static async deleteFile(
-    app: ServarrApp,
-    userId: string,
-    query?: { fileId?: number } | null,
-    body?: { fileId?: number } | null
-  ) {
+  public static async deleteFile(app: ServarrApp, userId: string, query?: { fileId?: number } | null, body?: { fileId?: number } | null) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
@@ -633,12 +579,12 @@ export class ServarrServ extends BaseService {
     if (!fileId || isNaN(fileId)) {
       return {
         success: false,
-        message: 'A valid fileId is required',
+        message: "A valid fileId is required",
       }
     }
 
     try {
-      if (app === 'radarr') {
+      if (app === "radarr") {
         await ctx.adapter.deleteMovieFile(ctx.credentials, fileId)
       } else {
         await ctx.adapter.deleteEpisodeFile(ctx.credentials, fileId)
@@ -646,12 +592,12 @@ export class ServarrServ extends BaseService {
 
       return {
         success: true,
-        message: 'Media file deleted successfully',
+        message: "Media file deleted successfully",
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
-        message: err?.message || 'Failed to delete media file',
+        message: err instanceof Error ? err.message : "Failed to delete media file",
       }
     }
   }
@@ -666,7 +612,7 @@ export class ServarrServ extends BaseService {
       page?: number
       pageSize?: number
       sortKey?: string
-      sortDirection?: 'ascending' | 'descending'
+      sortDirection?: "ascending" | "descending"
       eventType?: number
       movieId?: number
       seriesId?: number
@@ -698,9 +644,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
-      const sortKey = query?.sortKey || 'date'
-      const sortDirection = query?.sortDirection || 'descending'
+      const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
+      const sortKey = query?.sortKey || "date"
+      const sortDirection = query?.sortDirection || "descending"
 
       const data = await ctx.adapter.getHistory(ctx.credentials, {
         page,
@@ -715,10 +661,7 @@ export class ServarrServ extends BaseService {
       })
 
       const records = Array.isArray(data) ? data : data?.records || []
-      const totalRecords =
-        typeof data?.totalRecords === 'number'
-          ? data.totalRecords
-          : records.length
+      const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
 
       return {
         success: true,
@@ -729,14 +672,14 @@ export class ServarrServ extends BaseService {
         totalRecords,
         records,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
         totalRecords: 0,
-        message: err.message || `Failed to fetch history from ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to fetch history from ${ctx.provider}`,
       }
     }
   }
@@ -762,12 +705,12 @@ export class ServarrServ extends BaseService {
         provider: ctx.provider,
         indexers: Array.isArray(indexers) ? indexers : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         provider: ctx.provider,
         indexers: [],
-        message: err?.message || 'Failed to fetch indexers',
+        message: err instanceof Error ? err.message : "Failed to fetch indexers",
       }
     }
   }
@@ -775,6 +718,159 @@ export class ServarrServ extends BaseService {
   // ===========================================================================
   // 6. Library (With Local DB Fallback)
   // ===========================================================================
+  private static async getRadarrLibrary(ctx: Required<Pick<ServarrConnectionContext, "adapter" | "credentials">> & ServarrConnectionContext) {
+    try {
+      const [rawMovies, rawProfiles] = await Promise.all([ctx.adapter.getMovies(ctx.credentials), ctx.adapter.getQualityProfiles?.(ctx.credentials).catch(() => null)])
+
+      const profileMap = new Map<number, string>()
+      if (Array.isArray(rawProfiles)) {
+        rawProfiles.forEach((p) => {
+          if (p?.id && p?.name) profileMap.set(p.id, p.name)
+        })
+      }
+
+      const mapped = (
+        (Array.isArray(rawMovies) ? rawMovies : []) as Array<
+          RadarrMovie & {
+            qualityProfile?: { name?: string }
+            sizeOnDisk?: number
+            statistics?: { sizeOnDisk?: number }
+            added?: string
+            path?: string
+            genres?: string[]
+          }
+        >
+      ).map((m) => {
+        const rewritten = rewriteServarrImages(m, "radarr")
+        const qualityName = (m.qualityProfileId ? profileMap.get(m.qualityProfileId) : null) || m.qualityProfile?.name || "Any"
+        return {
+          ...m,
+          images: rewritten.images,
+          id: m.id || m.tmdbId || m.title,
+          title: m.title || "Unknown Movie",
+          originalTitle: m.originalTitle || null,
+          year: m.year || null,
+          overview: m.overview || null,
+          monitored: Boolean(m.monitored),
+          hasFile: Boolean(m.hasFile),
+          qualityProfile: qualityName,
+          qualityProfileId: m.qualityProfileId || null,
+          sizeOnDisk: m.sizeOnDisk || m.statistics?.sizeOnDisk || null,
+          status: m.hasFile ? "Downloaded" : m.monitored ? "Wanted" : "Unmonitored",
+          added: m.added || null,
+          posterUrl: findCoverUrl(rewritten.images, "poster"),
+          fanartUrl: findCoverUrl(rewritten.images, "fanart"),
+          bannerUrl: findCoverUrl(rewritten.images, "banner"),
+          tmdbId: m.tmdbId || null,
+          imdbId: m.imdbId || null,
+          path: m.path || null,
+          genres: m.genres || null,
+        }
+      })
+
+      return {
+        success: true,
+        connected: true,
+        provider: ctx.provider,
+        hostUrl: ctx.hostUrl,
+        items: mapped,
+        totalCount: mapped.length,
+      }
+    } catch (err) {
+      return {
+        success: false,
+        connected: true,
+        provider: ctx.provider,
+        hostUrl: ctx.hostUrl,
+        items: [],
+        totalCount: 0,
+        message: formatServarrError(err, "Failed to fetch movies from Radarr"),
+      }
+    }
+  }
+
+  private static async getSonarrLibrary(ctx: Required<Pick<ServarrConnectionContext, "adapter" | "credentials">> & ServarrConnectionContext) {
+    try {
+      const [rawSeries, rawProfiles] = await Promise.all([ctx.adapter.getSeries(ctx.credentials), ctx.adapter.getQualityProfiles?.(ctx.credentials).catch(() => null)])
+
+      const profileMap = new Map<number, string>()
+      if (Array.isArray(rawProfiles)) {
+        rawProfiles.forEach((p) => {
+          if (p?.id && p?.name) profileMap.set(p.id, p.name)
+        })
+      }
+
+      const mapped = (
+        (Array.isArray(rawSeries) ? rawSeries : []) as Array<
+          SonarrSeries & {
+            statistics?: {
+              episodeCount?: number
+              totalEpisodeCount?: number
+              episodeFileCount?: number
+              percentOfEpisodes?: number
+              sizeOnDisk?: number
+              seasonCount?: number
+            }
+            added?: string
+            path?: string
+            genres?: string[]
+          }
+        >
+      ).map((s) => {
+        const rewritten = rewriteServarrImages(s, "sonarr")
+        const qualityName = (s.qualityProfileId ? profileMap.get(s.qualityProfileId) : null) || "Any"
+        const epCount = s.statistics?.episodeCount ?? s.statistics?.totalEpisodeCount ?? 0
+        const epFileCount = s.statistics?.episodeFileCount ?? 0
+        const hasAllFiles = epCount > 0 && epFileCount >= epCount
+        return {
+          ...s,
+          images: rewritten.images,
+          id: s.id || s.tvdbId || s.title,
+          title: s.title || "Unknown Series",
+          originalTitle: s.originalTitle || null,
+          year: s.year || null,
+          overview: s.overview || null,
+          monitored: Boolean(s.monitored),
+          hasFile: hasAllFiles,
+          qualityProfile: qualityName,
+          qualityProfileId: s.qualityProfileId || null,
+          sizeOnDisk: s.statistics?.sizeOnDisk || null,
+          status: hasAllFiles ? "Downloaded" : s.monitored ? "Wanted" : "Unmonitored",
+          added: s.added || null,
+          posterUrl: findCoverUrl(rewritten.images, "poster"),
+          fanartUrl: findCoverUrl(rewritten.images, "fanart"),
+          bannerUrl: findCoverUrl(rewritten.images, "banner"),
+          tvdbId: s.tvdbId || null,
+          imdbId: s.imdbId || null,
+          path: s.path || null,
+          genres: s.genres || null,
+          episodeCount: epCount || null,
+          episodeFileCount: epFileCount || null,
+          seasonCount: s.statistics?.seasonCount || null,
+        }
+      })
+
+      return {
+        success: true,
+        connected: true,
+        provider: ctx.provider,
+        hostUrl: ctx.hostUrl,
+        items: mapped,
+        totalCount: mapped.length,
+      }
+    } catch (err) {
+      return {
+        success: false,
+        connected: true,
+        provider: ctx.provider,
+        hostUrl: ctx.hostUrl,
+        items: [],
+        totalCount: 0,
+        message: formatServarrError(err, "Failed to fetch series from Sonarr"),
+      }
+    }
+  }
+
   public static async getLibrary(app: ServarrApp, userId: string) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected) {
@@ -798,168 +894,18 @@ export class ServarrServ extends BaseService {
       }
     }
 
-    if (app === 'radarr') {
-      try {
-        const [rawMovies, rawProfiles] = await Promise.all([
-          ctx.adapter.getMovies(ctx.credentials),
-          ctx.adapter.getQualityProfiles?.(ctx.credentials).catch(() => null),
-        ])
-
-        const profileMap = new Map<number, string>()
-        if (Array.isArray(rawProfiles)) {
-          rawProfiles.forEach((p: any) => {
-            if (p?.id && p?.name) profileMap.set(p.id, p.name)
-          })
-        }
-
-        const mapped = (Array.isArray(rawMovies) ? rawMovies : []).map((m: any) => {
-          const rewritten = rewriteServarrImages(m, 'radarr')
-          const poster = findCoverUrl(rewritten.images, 'poster')
-          const fanart = findCoverUrl(rewritten.images, 'fanart')
-          const banner = findCoverUrl(rewritten.images, 'banner')
-          const qualityName =
-            (m.qualityProfileId ? profileMap.get(m.qualityProfileId) : null) ||
-            m.qualityProfile?.name ||
-            'Any'
-
-          return {
-            ...m,
-            images: rewritten.images,
-            id: m.id || m.tmdbId || m.title,
-            title: m.title || 'Unknown Movie',
-            originalTitle: m.originalTitle || null,
-            year: m.year || null,
-            overview: m.overview || null,
-            monitored: Boolean(m.monitored),
-            hasFile: Boolean(m.hasFile),
-            qualityProfile: qualityName,
-            qualityProfileId: m.qualityProfileId || null,
-            sizeOnDisk: m.sizeOnDisk || m.statistics?.sizeOnDisk || null,
-            status: m.hasFile
-              ? 'Downloaded'
-              : m.monitored
-                ? 'Wanted'
-                : 'Unmonitored',
-            added: m.added || null,
-            posterUrl: poster,
-            fanartUrl: fanart,
-            bannerUrl: banner,
-            tmdbId: m.tmdbId || null,
-            imdbId: m.imdbId || null,
-            path: m.path || null,
-            genres: m.genres || null,
-          }
-        })
-
-        return {
-          success: true,
-          connected: true,
-          provider: ctx.provider,
-          hostUrl: ctx.hostUrl,
-          items: mapped,
-          totalCount: mapped.length,
-        }
-      } catch (err: any) {
-        return {
-          success: false,
-          connected: true,
-          provider: ctx.provider,
-          hostUrl: ctx.hostUrl,
-          items: [],
-          totalCount: 0,
-          message: formatServarrError(err, 'Failed to fetch movies from Radarr'),
-        }
-      }
-    } else {
-      try {
-        const [rawSeries, rawProfiles] = await Promise.all([
-          ctx.adapter.getSeries(ctx.credentials),
-          ctx.adapter.getQualityProfiles?.(ctx.credentials).catch(() => null),
-        ])
-
-        const profileMap = new Map<number, string>()
-        if (Array.isArray(rawProfiles)) {
-          rawProfiles.forEach((p: any) => {
-            if (p?.id && p?.name) profileMap.set(p.id, p.name)
-          })
-        }
-
-        const mapped = (Array.isArray(rawSeries) ? rawSeries : []).map((s: any) => {
-          const rewritten = rewriteServarrImages(s, 'sonarr')
-          const poster = findCoverUrl(rewritten.images, 'poster')
-          const fanart = findCoverUrl(rewritten.images, 'fanart')
-          const banner = findCoverUrl(rewritten.images, 'banner')
-          const qualityName =
-            (s.qualityProfileId ? profileMap.get(s.qualityProfileId) : null) ||
-            'Any'
-
-          const epCount =
-            s.statistics?.episodeCount ?? s.statistics?.totalEpisodeCount ?? 0
-          const epFileCount = s.statistics?.episodeFileCount ?? 0
-          const hasAllFiles = epCount > 0 && epFileCount >= epCount
-
-          return {
-            ...s,
-            images: rewritten.images,
-            id: s.id || s.tvdbId || s.title,
-            title: s.title || 'Unknown Series',
-            originalTitle: s.originalTitle || null,
-            year: s.year || null,
-            overview: s.overview || null,
-            monitored: Boolean(s.monitored),
-            hasFile: hasAllFiles,
-            qualityProfile: qualityName,
-            qualityProfileId: s.qualityProfileId || null,
-            sizeOnDisk: s.statistics?.sizeOnDisk || null,
-            status: hasAllFiles
-              ? 'Downloaded'
-              : s.monitored
-                ? 'Wanted'
-                : 'Unmonitored',
-            added: s.added || null,
-            posterUrl: poster,
-            fanartUrl: fanart,
-            bannerUrl: banner,
-            tvdbId: s.tvdbId || null,
-            imdbId: s.imdbId || null,
-            path: s.path || null,
-            genres: s.genres || null,
-            episodeCount: epCount || null,
-            episodeFileCount: epFileCount || null,
-            seasonCount: s.statistics?.seasonCount || null,
-          }
-        })
-
-        return {
-          success: true,
-          connected: true,
-          provider: ctx.provider,
-          hostUrl: ctx.hostUrl,
-          items: mapped,
-          totalCount: mapped.length,
-        }
-      } catch (err: any) {
-        return {
-          success: false,
-          connected: true,
-          provider: ctx.provider,
-          hostUrl: ctx.hostUrl,
-          items: [],
-          totalCount: 0,
-          message: formatServarrError(err, 'Failed to fetch series from Sonarr'),
-        }
-      }
+    const readyCtx = {
+      ...ctx,
+      adapter: ctx.adapter,
+      credentials: ctx.credentials,
     }
+    return app === "radarr" ? await this.getRadarrLibrary(readyCtx) : await this.getSonarrLibrary(readyCtx)
   }
 
   // ===========================================================================
   // 7. Lookup
   // ===========================================================================
-  public static async lookup(
-    app: ServarrApp,
-    userId: string,
-    query?: { term?: string }
-  ) {
+  public static async lookup(app: ServarrApp, userId: string, query?: { term?: string }) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected) {
       return {
@@ -981,18 +927,12 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      const [rootFolders, qualityProfiles] = await Promise.all([
-        ctx.adapter.getRootFolders(ctx.credentials).catch(() => []),
-        ctx.adapter.getQualityProfiles(ctx.credentials).catch(() => []),
-      ])
+      const [rootFolders, qualityProfiles] = await Promise.all([ctx.adapter.getRootFolders(ctx.credentials).catch(() => []), ctx.adapter.getQualityProfiles(ctx.credentials).catch(() => [])])
 
-      let records: any[] = []
+      let records: Array<RadarrMovie | SonarrSeries> = []
       if (query?.term && query.term.trim()) {
         const term = query.term.trim()
-        records =
-          app === 'radarr'
-            ? await ctx.adapter.lookupMovies(ctx.credentials, term)
-            : await ctx.adapter.lookupSeries(ctx.credentials, term)
+        records = app === "radarr" ? await ctx.adapter.lookupMovies(ctx.credentials, term) : await ctx.adapter.lookupSeries(ctx.credentials, term)
       }
 
       return {
@@ -1003,18 +943,18 @@ export class ServarrServ extends BaseService {
         rootFolders: Array.isArray(rootFolders) ? rootFolders : [],
         qualityProfiles: Array.isArray(qualityProfiles) ? qualityProfiles : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
-        message: err.message || `Failed to lookup items in ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to lookup items in ${ctx.provider}`,
       }
     }
   }
 
-  public static async addMedia(app: ServarrApp, userId: string, body: any) {
+  public static async addMedia(app: ServarrApp, userId: string, body: Record<string, unknown>) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
@@ -1026,8 +966,8 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      if (app === 'radarr') {
-        const movie = await ctx.adapter.addMovie(ctx.credentials, body)
+      if (app === "radarr") {
+        const movie = await ctx.adapter.addMovie(ctx.credentials, body as unknown as Parameters<typeof ctx.adapter.addMovie>[1])
         return {
           success: true,
           connected: true,
@@ -1036,7 +976,7 @@ export class ServarrServ extends BaseService {
           data: movie,
         }
       } else {
-        const series = await ctx.adapter.addSeries(ctx.credentials, body)
+        const series = await ctx.adapter.addSeries(ctx.credentials, body as unknown as Parameters<typeof ctx.adapter.addSeries>[1])
         return {
           success: true,
           connected: true,
@@ -1045,12 +985,12 @@ export class ServarrServ extends BaseService {
           data: series,
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
-        message: err.message || `Failed to add media in ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to add media in ${ctx.provider}`,
       }
     }
   }
@@ -1068,7 +1008,7 @@ export class ServarrServ extends BaseService {
       monitored?: boolean
       qualityProfileId?: number
       minimumAvailability?: string
-      seriesType?: 'standard' | 'daily' | 'anime'
+      seriesType?: "standard" | "daily" | "anime"
       seasonFolder?: boolean
       rootFolderPath?: string
     }
@@ -1082,7 +1022,7 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      if (app === 'radarr') {
+      if (app === "radarr") {
         const movieIds = body.movieIds || body.ids || []
         const result = await ctx.adapter.bulkUpdateMovies(ctx.credentials, {
           movieIds,
@@ -1112,10 +1052,10 @@ export class ServarrServ extends BaseService {
           data: result,
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
-        message: err?.message || 'Failed to update library items',
+        message: err instanceof Error ? err.message : "Failed to update library items",
       }
     }
   }
@@ -1140,7 +1080,7 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      if (app === 'radarr') {
+      if (app === "radarr") {
         const movieIds = body.movieIds || body.ids || []
         await ctx.adapter.bulkDeleteMovies(ctx.credentials, {
           movieIds,
@@ -1163,10 +1103,10 @@ export class ServarrServ extends BaseService {
           message: `Successfully deleted ${seriesIds.length} series`,
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
-        message: err?.message || 'Failed to delete library items',
+        message: err instanceof Error ? err.message : "Failed to delete library items",
       }
     }
   }
@@ -1209,21 +1149,17 @@ export class ServarrServ extends BaseService {
         provider: ctx.provider,
         items: Array.isArray(items) ? items : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         provider: ctx.provider,
         items: [],
-        message: err?.message || 'Failed to scan manual import',
+        message: err instanceof Error ? err.message : "Failed to scan manual import",
       }
     }
   }
 
-  public static async executeManualImport(
-    app: ServarrApp,
-    userId: string,
-    body: { files: Array<Record<string, unknown>> }
-  ) {
+  public static async executeManualImport(app: ServarrApp, userId: string, body: { files: Array<Record<string, unknown>> }) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
@@ -1233,19 +1169,16 @@ export class ServarrServ extends BaseService {
     }
 
     try {
-      const result = await ctx.adapter.executeManualImport(
-        ctx.credentials,
-        body.files
-      )
+      const result = await ctx.adapter.executeManualImport(ctx.credentials, body.files)
       return {
         success: true,
-        message: 'Manual import initiated successfully',
+        message: "Manual import initiated successfully",
         data: result,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
-        message: err?.message || 'Failed to execute manual import',
+        message: err instanceof Error ? err.message : "Failed to execute manual import",
       }
     }
   }
@@ -1260,7 +1193,7 @@ export class ServarrServ extends BaseService {
       page?: number
       pageSize?: number
       sortKey?: string
-      sortDirection?: 'ascending' | 'descending'
+      sortDirection?: "ascending" | "descending"
     }
   ) {
     const ctx = await this.getConnectionContext(app, userId)
@@ -1287,7 +1220,7 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+      const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
       const sortKey = query?.sortKey
       const sortDirection = query?.sortDirection
 
@@ -1296,16 +1229,13 @@ export class ServarrServ extends BaseService {
         pageSize,
         sortKey,
         sortDirection,
-        includeMovie: app === 'radarr',
-        includeSeries: app === 'sonarr',
-        includeEpisode: app === 'sonarr',
+        includeMovie: app === "radarr",
+        includeSeries: app === "sonarr",
+        includeEpisode: app === "sonarr",
       })
 
       const records = Array.isArray(data) ? data : data?.records || []
-      const totalRecords =
-        typeof data?.totalRecords === 'number'
-          ? data.totalRecords
-          : records.length
+      const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
 
       return {
         success: true,
@@ -1316,14 +1246,14 @@ export class ServarrServ extends BaseService {
         totalRecords,
         records,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
         totalRecords: 0,
-        message: err?.message || `Failed to fetch ${ctx.provider} queue`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to fetch ${ctx.provider} queue`,
       }
     }
   }
@@ -1357,23 +1287,13 @@ export class ServarrServ extends BaseService {
     if (!itemId || isNaN(itemId)) {
       return {
         success: false,
-        message: 'A valid queue item ID is required',
+        message: "A valid queue item ID is required",
       }
     }
 
-    const removeFromClient =
-      query?.removeFromClient === 'true' ||
-      query?.removeFromClient === true ||
-      body?.removeFromClient === true ||
-      (query?.removeFromClient === undefined && body?.removeFromClient === undefined)
-    const blocklist =
-      query?.blocklist === 'true' ||
-      query?.blocklist === true ||
-      body?.blocklist === true
-    const skipRedownload =
-      query?.skipRedownload === 'true' ||
-      query?.skipRedownload === true ||
-      body?.skipRedownload === true
+    const removeFromClient = query?.removeFromClient === "true" || query?.removeFromClient === true || body?.removeFromClient === true || (query?.removeFromClient === undefined && body?.removeFromClient === undefined)
+    const blocklist = query?.blocklist === "true" || query?.blocklist === true || body?.blocklist === true
+    const skipRedownload = query?.skipRedownload === "true" || query?.skipRedownload === true || body?.skipRedownload === true
 
     try {
       await ctx.adapter.deleteQueueItem(ctx.credentials, itemId, {
@@ -1384,12 +1304,12 @@ export class ServarrServ extends BaseService {
 
       return {
         success: true,
-        message: 'Download removed from queue successfully',
+        message: "Download removed from queue successfully",
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
-        message: err?.message || 'Failed to remove item from queue',
+        message: err instanceof Error ? err.message : "Failed to remove item from queue",
       }
     }
   }
@@ -1423,10 +1343,7 @@ export class ServarrServ extends BaseService {
       const releases = await ctx.adapter.getReleases(ctx.credentials, {
         movieId: query?.movieId ? Number(query.movieId) : undefined,
         seriesId: query?.seriesId ? Number(query.seriesId) : undefined,
-        seasonNumber:
-          query?.seasonNumber !== undefined
-            ? Number(query.seasonNumber)
-            : undefined,
+        seasonNumber: query?.seasonNumber !== undefined ? Number(query.seasonNumber) : undefined,
         episodeId: query?.episodeId ? Number(query.episodeId) : undefined,
         term: query?.term || undefined,
         indexerId: query?.indexerId ? Number(query.indexerId) : undefined,
@@ -1437,12 +1354,12 @@ export class ServarrServ extends BaseService {
         provider: ctx.provider,
         releases: Array.isArray(releases) ? releases : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         provider: ctx.provider,
         releases: [],
-        message: err?.message || 'Failed to fetch releases',
+        message: err instanceof Error ? err.message : "Failed to fetch releases",
       }
     }
   }
@@ -1472,13 +1389,13 @@ export class ServarrServ extends BaseService {
       const result = await ctx.adapter.downloadRelease(ctx.credentials, body)
       return {
         success: true,
-        message: 'Release grabbed and queued for download',
+        message: "Release grabbed and queued for download",
         data: result,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
-        message: err?.message || 'Failed to grab release',
+        message: err instanceof Error ? err.message : "Failed to grab release",
       }
     }
   }
@@ -1486,11 +1403,7 @@ export class ServarrServ extends BaseService {
   // ===========================================================================
   // 12. Rename
   // ===========================================================================
-  public static async getRenamePreview(
-    app: ServarrApp,
-    userId: string,
-    query?: { movieId?: number; seriesId?: number; seasonNumber?: number }
-  ) {
+  public static async getRenamePreview(app: ServarrApp, userId: string, query?: { movieId?: number; seriesId?: number; seasonNumber?: number }) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected) {
       return {
@@ -1515,10 +1428,7 @@ export class ServarrServ extends BaseService {
       const records = await ctx.adapter.getRenamePreview(ctx.credentials, {
         movieId: query?.movieId ? Number(query.movieId) : undefined,
         seriesId: query?.seriesId ? Number(query.seriesId) : undefined,
-        seasonNumber:
-          query?.seasonNumber !== undefined
-            ? Number(query.seasonNumber)
-            : undefined,
+        seasonNumber: query?.seasonNumber !== undefined ? Number(query.seasonNumber) : undefined,
       })
 
       return {
@@ -1527,22 +1437,18 @@ export class ServarrServ extends BaseService {
         provider: ctx.provider,
         records: Array.isArray(records) ? records : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
-        message: err.message || `Failed to preview ${ctx.provider} file rename`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to preview ${ctx.provider} file rename`,
       }
     }
   }
 
-  public static async executeRename(
-    app: ServarrApp,
-    userId: string,
-    body: { movieId?: number; seriesId?: number; files: number[] }
-  ) {
+  public static async executeRename(app: ServarrApp, userId: string, body: { movieId?: number; seriesId?: number; files: number[] }) {
     const ctx = await this.getConnectionContext(app, userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
@@ -1555,7 +1461,7 @@ export class ServarrServ extends BaseService {
 
     try {
       await ctx.adapter.executeCommand(ctx.credentials, {
-        name: 'RenameFiles',
+        name: "RenameFiles",
         movieId: body.movieId ? Number(body.movieId) : undefined,
         seriesId: body.seriesId ? Number(body.seriesId) : undefined,
         files: body.files,
@@ -1566,12 +1472,12 @@ export class ServarrServ extends BaseService {
         connected: true,
         provider: ctx.provider,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
-        message: err.message || `Failed to execute ${ctx.provider} file rename`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to execute ${ctx.provider} file rename`,
       }
     }
   }
@@ -1586,7 +1492,7 @@ export class ServarrServ extends BaseService {
       page?: number
       pageSize?: number
       sortKey?: string
-      sortDirection?: 'ascending' | 'descending'
+      sortDirection?: "ascending" | "descending"
       monitored?: boolean | string
     }
   ) {
@@ -1614,13 +1520,10 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
-      const sortKey = query?.sortKey || 'title'
-      const sortDirection = query?.sortDirection || 'ascending'
-      const monitored =
-        query?.monitored !== undefined
-          ? query.monitored === 'true' || query.monitored === true
-          : true
+      const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
+      const sortKey = query?.sortKey || "title"
+      const sortDirection = query?.sortDirection || "ascending"
+      const monitored = query?.monitored !== undefined ? query.monitored === "true" || query.monitored === true : true
 
       const data = await ctx.adapter.getWantedCutoff(ctx.credentials, {
         page,
@@ -1631,10 +1534,7 @@ export class ServarrServ extends BaseService {
       })
 
       const records = Array.isArray(data) ? data : data?.records || []
-      const totalRecords =
-        typeof data?.totalRecords === 'number'
-          ? data.totalRecords
-          : records.length
+      const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
 
       return {
         success: true,
@@ -1645,15 +1545,14 @@ export class ServarrServ extends BaseService {
         totalRecords,
         records,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
         totalRecords: 0,
-        message:
-          err.message || `Failed to fetch cutoff unmet items from ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to fetch cutoff unmet items from ${ctx.provider}`,
       }
     }
   }
@@ -1665,7 +1564,7 @@ export class ServarrServ extends BaseService {
       page?: number
       pageSize?: number
       sortKey?: string
-      sortDirection?: 'ascending' | 'descending'
+      sortDirection?: "ascending" | "descending"
       monitored?: boolean | string
     }
   ) {
@@ -1693,13 +1592,10 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
-      const sortKey = query?.sortKey || 'title'
-      const sortDirection = query?.sortDirection || 'ascending'
-      const monitored =
-        query?.monitored !== undefined
-          ? query.monitored === 'true' || query.monitored === true
-          : true
+      const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
+      const sortKey = query?.sortKey || "title"
+      const sortDirection = query?.sortDirection || "ascending"
+      const monitored = query?.monitored !== undefined ? query.monitored === "true" || query.monitored === true : true
 
       const data = await ctx.adapter.getWantedMissing(ctx.credentials, {
         page,
@@ -1710,10 +1606,7 @@ export class ServarrServ extends BaseService {
       })
 
       const records = Array.isArray(data) ? data : data?.records || []
-      const totalRecords =
-        typeof data?.totalRecords === 'number'
-          ? data.totalRecords
-          : records.length
+      const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
 
       return {
         success: true,
@@ -1724,15 +1617,14 @@ export class ServarrServ extends BaseService {
         totalRecords,
         records,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
         provider: ctx.provider,
         records: [],
         totalRecords: 0,
-        message:
-          err.message || `Failed to fetch missing items from ${ctx.provider}`,
+        message: (err instanceof Error ? err.message : String(err)) || `Failed to fetch missing items from ${ctx.provider}`,
       }
     }
   }
@@ -1749,28 +1641,11 @@ export class ServarrServ extends BaseService {
       return []
     }
 
-    const movieEntries = await prisma.orm.public.MovieList.where((m) =>
-      and(
-        m.userId.eq(userId),
-        m.status.in(config.listStatuses)
-      )
-    )
-      .include('movie', (m) =>
-        m.select(
-          'id',
-          'status',
-          'tmdbId',
-          'sources',
-          'titlePrimary',
-          'imdbId',
-          'releaseDateYear'
-        )
-      )
+    const movieEntries = await prisma.orm.public.MovieList.where((m) => and(m.userId.eq(userId), m.status.in(config.listStatuses)))
+      .include("movie", (m) => m.select("id", "status", "tmdbId", "sources", "titlePrimary", "imdbId", "releaseDateYear"))
       .all()
 
-    const filteredEntries = movieEntries.filter(
-      (e) => !!e.movie && config.movieStatuses.includes(e.movie.status)
-    )
+    const filteredEntries = movieEntries.filter((e) => !!e.movie && config.movieStatuses.includes(e.movie.status))
 
     const results: Array<{
       title: string
@@ -1792,7 +1667,7 @@ export class ServarrServ extends BaseService {
         imdbId: entry.movie.imdbId || undefined,
         year: entry.movie.releaseDateYear || undefined,
         monitored: config.monitored,
-        hasFile: entry.status === 'COMPLETED',
+        hasFile: entry.status === "COMPLETED",
       })
     }
 
@@ -1808,30 +1683,11 @@ export class ServarrServ extends BaseService {
       return []
     }
 
-    const animeEntries = await prisma.orm.public.AnimeList.where((a) =>
-      and(
-        a.userId.eq(userId),
-        a.status.in(config.listStatuses)
-      )
-    )
-      .include('anime', (a) =>
-        a.select(
-          'id',
-          'format',
-          'status',
-          'sources',
-          'titlePrimary',
-          'startDateYear'
-        )
-      )
+    const animeEntries = await prisma.orm.public.AnimeList.where((a) => and(a.userId.eq(userId), a.status.in(config.listStatuses)))
+      .include("anime", (a) => a.select("id", "format", "status", "sources", "titlePrimary", "startDateYear"))
       .all()
 
-    const filteredEntries = animeEntries.filter(
-      (e) =>
-        !!e.anime &&
-        config.animeMovieFormats.includes(e.anime.format) &&
-        config.animeStatuses.includes(e.anime.status)
-    )
+    const filteredEntries = animeEntries.filter((e) => !!e.anime && config.animeMovieFormats.includes(e.anime.format) && config.animeStatuses.includes(e.anime.status))
 
     const results: Array<{
       title: string
@@ -1855,7 +1711,7 @@ export class ServarrServ extends BaseService {
         imdbId: imdbId || undefined,
         year: entry.anime.startDateYear || undefined,
         monitored: config.monitored,
-        hasFile: entry.status === 'COMPLETED',
+        hasFile: entry.status === "COMPLETED",
       })
     }
 
@@ -1863,12 +1719,12 @@ export class ServarrServ extends BaseService {
   }
 
   public static async getRadarrMovieById(userId: string, id: number) {
-    const ctx = await this.getConnectionContext('radarr', userId)
+    const ctx = await this.getConnectionContext("radarr", userId)
     if (!ctx.connected) {
       return {
         success: true,
         connected: false,
-        provider: 'RADARR',
+        provider: "RADARR",
         message: ctx.error,
       }
     }
@@ -1876,42 +1732,39 @@ export class ServarrServ extends BaseService {
       return {
         success: false,
         connected: true,
-        provider: 'RADARR',
+        provider: "RADARR",
         message: ctx.error,
       }
     }
 
     try {
       const movieId = Number(id)
-      const [movie, files] = await Promise.all([
-        ctx.adapter.getMovieById(ctx.credentials, movieId),
-        ctx.adapter.getMovieFiles(ctx.credentials, movieId).catch(() => []),
-      ])
+      const [movie, files] = await Promise.all([ctx.adapter.getMovieById(ctx.credentials, movieId), ctx.adapter.getMovieFiles(ctx.credentials, movieId).catch(() => [])])
 
       return {
         success: true,
         connected: true,
-        provider: 'RADARR',
-        movie: rewriteServarrImages(movie, 'radarr'),
+        provider: "RADARR",
+        movie: rewriteServarrImages(movie, "radarr"),
         files: Array.isArray(files) ? files : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'RADARR',
-        message: err.message || 'Failed to fetch Radarr movie details',
+        provider: "RADARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to fetch Radarr movie details",
       }
     }
   }
 
-  public static async updateRadarrMovie(userId: string, id: number, body: any) {
-    const ctx = await this.getConnectionContext('radarr', userId)
+  public static async updateRadarrMovie(userId: string, id: number, body: Record<string, unknown>) {
+    const ctx = await this.getConnectionContext("radarr", userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
         success: false,
         connected: !!ctx.connected,
-        provider: 'RADARR',
+        provider: "RADARR",
         message: ctx.error,
       }
     }
@@ -1925,53 +1778,44 @@ export class ServarrServ extends BaseService {
       return {
         success: true,
         connected: true,
-        provider: 'RADARR',
+        provider: "RADARR",
         movie: updated,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'RADARR',
-        message: err.message || 'Failed to update Radarr movie',
+        provider: "RADARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to update Radarr movie",
       }
     }
   }
 
-  public static async deleteRadarrMovie(
-    userId: string,
-    id: number,
-    options?: { deleteFiles?: boolean; addImportListExclusion?: boolean }
-  ) {
-    const ctx = await this.getConnectionContext('radarr', userId)
+  public static async deleteRadarrMovie(userId: string, id: number, options?: { deleteFiles?: boolean; addImportListExclusion?: boolean }) {
+    const ctx = await this.getConnectionContext("radarr", userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
         success: false,
         connected: !!ctx.connected,
-        provider: 'RADARR',
+        provider: "RADARR",
         message: ctx.error,
       }
     }
 
     try {
       const movieId = Number(id)
-      await ctx.adapter.deleteMovie(
-        ctx.credentials,
-        movieId,
-        options?.deleteFiles ?? false,
-        options?.addImportListExclusion ?? false
-      )
+      await ctx.adapter.deleteMovie(ctx.credentials, movieId, options?.deleteFiles ?? false, options?.addImportListExclusion ?? false)
       return {
         success: true,
         connected: true,
-        provider: 'RADARR',
+        provider: "RADARR",
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'RADARR',
-        message: err.message || 'Failed to delete Radarr movie',
+        provider: "RADARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to delete Radarr movie",
       }
     }
   }
@@ -1996,31 +1840,11 @@ export class ServarrServ extends BaseService {
       return []
     }
 
-    const animeEntries = await prisma.orm.public.AnimeList.where((a) =>
-      and(
-        a.userId.eq(userId),
-        a.status.in(config.listStatuses)
-      )
-    )
-      .include('anime', (a) =>
-        a.select(
-          'id',
-          'format',
-          'status',
-          'tvDBId',
-          'sources',
-          'titlePrimary',
-          'startDateYear'
-        )
-      )
+    const animeEntries = await prisma.orm.public.AnimeList.where((a) => and(a.userId.eq(userId), a.status.in(config.listStatuses)))
+      .include("anime", (a) => a.select("id", "format", "status", "tvDBId", "sources", "titlePrimary", "startDateYear"))
       .all()
 
-    const filteredEntries = animeEntries.filter(
-      (e) =>
-        !!e.anime &&
-        config.animeFormats.includes(e.anime.format) &&
-        config.animeStatuses.includes(e.anime.status)
-    )
+    const filteredEntries = animeEntries.filter((e) => !!e.anime && config.animeFormats.includes(e.anime.format) && config.animeStatuses.includes(e.anime.status))
 
     const results: Array<{
       title: string
@@ -2028,7 +1852,7 @@ export class ServarrServ extends BaseService {
       imdbId?: string
       year?: number
       monitored: boolean
-      seriesType: 'anime' | 'standard'
+      seriesType: "anime" | "standard"
       seasonFolder: boolean
     }> = []
 
@@ -2045,7 +1869,7 @@ export class ServarrServ extends BaseService {
         imdbId: imdbId || undefined,
         year: entry.anime.startDateYear || undefined,
         monitored: config.monitored,
-        seriesType: 'anime',
+        seriesType: "anime",
         seasonFolder: true,
       })
     }
@@ -2062,28 +1886,11 @@ export class ServarrServ extends BaseService {
       return []
     }
 
-    const tvEntries = await prisma.orm.public.TvList.where((t) =>
-      and(
-        t.userId.eq(userId),
-        t.status.in(config.listStatuses)
-      )
-    )
-      .include('tv', (t) =>
-        t.select(
-          'id',
-          'status',
-          'tvDBId',
-          'sources',
-          'titlePrimary',
-          'imdbId',
-          'firstAiredYear'
-        )
-      )
+    const tvEntries = await prisma.orm.public.TvList.where((t) => and(t.userId.eq(userId), t.status.in(config.listStatuses)))
+      .include("tv", (t) => t.select("id", "status", "tvDBId", "sources", "titlePrimary", "imdbId", "firstAiredYear"))
       .all()
 
-    const filteredEntries = tvEntries.filter(
-      (e) => !!e.tv && config.tvStatuses.includes(e.tv.status)
-    )
+    const filteredEntries = tvEntries.filter((e) => !!e.tv && config.tvStatuses.includes(e.tv.status))
 
     const results: Array<{
       title: string
@@ -2091,7 +1898,7 @@ export class ServarrServ extends BaseService {
       imdbId?: string
       year?: number
       monitored: boolean
-      seriesType: 'anime' | 'standard'
+      seriesType: "anime" | "standard"
       seasonFolder: boolean
     }> = []
 
@@ -2106,7 +1913,7 @@ export class ServarrServ extends BaseService {
         imdbId: entry.tv.imdbId || undefined,
         year: entry.tv.firstAiredYear || undefined,
         monitored: config.monitored,
-        seriesType: 'standard',
+        seriesType: "standard",
         seasonFolder: true,
       })
     }
@@ -2115,12 +1922,12 @@ export class ServarrServ extends BaseService {
   }
 
   public static async getSonarrSeriesById(userId: string, id: number) {
-    const ctx = await this.getConnectionContext('sonarr', userId)
+    const ctx = await this.getConnectionContext("sonarr", userId)
     if (!ctx.connected) {
       return {
         success: true,
         connected: false,
-        provider: 'SONARR',
+        provider: "SONARR",
         message: ctx.error,
       }
     }
@@ -2128,7 +1935,7 @@ export class ServarrServ extends BaseService {
       return {
         success: false,
         connected: true,
-        provider: 'SONARR',
+        provider: "SONARR",
         message: ctx.error,
       }
     }
@@ -2144,28 +1951,28 @@ export class ServarrServ extends BaseService {
       return {
         success: true,
         connected: true,
-        provider: 'SONARR',
-        series: rewriteServarrImages(series, 'sonarr'),
+        provider: "SONARR",
+        series: rewriteServarrImages(series, "sonarr"),
         episodes: Array.isArray(episodes) ? episodes : [],
         files: Array.isArray(files) ? files : [],
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'SONARR',
-        message: err.message || 'Failed to fetch Sonarr series details',
+        provider: "SONARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to fetch Sonarr series details",
       }
     }
   }
 
-  public static async updateSonarrSeries(userId: string, id: number, body: any) {
-    const ctx = await this.getConnectionContext('sonarr', userId)
+  public static async updateSonarrSeries(userId: string, id: number, body: Record<string, unknown>) {
+    const ctx = await this.getConnectionContext("sonarr", userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
         success: false,
         connected: !!ctx.connected,
-        provider: 'SONARR',
+        provider: "SONARR",
         message: ctx.error,
       }
     }
@@ -2179,64 +1986,55 @@ export class ServarrServ extends BaseService {
       return {
         success: true,
         connected: true,
-        provider: 'SONARR',
+        provider: "SONARR",
         series: updated,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'SONARR',
-        message: err.message || 'Failed to update Sonarr series',
+        provider: "SONARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to update Sonarr series",
       }
     }
   }
 
-  public static async deleteSonarrSeries(
-    userId: string,
-    id: number,
-    options?: { deleteFiles?: boolean; addImportListExclusion?: boolean }
-  ) {
-    const ctx = await this.getConnectionContext('sonarr', userId)
+  public static async deleteSonarrSeries(userId: string, id: number, options?: { deleteFiles?: boolean; addImportListExclusion?: boolean }) {
+    const ctx = await this.getConnectionContext("sonarr", userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
         success: false,
         connected: !!ctx.connected,
-        provider: 'SONARR',
+        provider: "SONARR",
         message: ctx.error,
       }
     }
 
     try {
       const seriesId = Number(id)
-      await ctx.adapter.deleteSeries(
-        ctx.credentials,
-        seriesId,
-        options?.deleteFiles ?? false,
-        options?.addImportListExclusion ?? false
-      )
+      await ctx.adapter.deleteSeries(ctx.credentials, seriesId, options?.deleteFiles ?? false, options?.addImportListExclusion ?? false)
       return {
         success: true,
         connected: true,
-        provider: 'SONARR',
+        provider: "SONARR",
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'SONARR',
-        message: err.message || 'Failed to delete Sonarr series',
+        provider: "SONARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to delete Sonarr series",
       }
     }
   }
 
-  public static async updateSonarrEpisode(userId: string, id: number, body: any) {
-    const ctx = await this.getConnectionContext('sonarr', userId)
+  public static async updateSonarrEpisode(userId: string, id: number, body: Record<string, unknown>) {
+    const ctx = await this.getConnectionContext("sonarr", userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
         success: false,
         connected: !!ctx.connected,
-        provider: 'SONARR',
+        provider: "SONARR",
         message: ctx.error,
       }
     }
@@ -2250,51 +2048,43 @@ export class ServarrServ extends BaseService {
       return {
         success: true,
         connected: true,
-        provider: 'SONARR',
+        provider: "SONARR",
         episode: updated,
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'SONARR',
-        message: err.message || 'Failed to update Sonarr episode',
+        provider: "SONARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to update Sonarr episode",
       }
     }
   }
 
-  public static async setEpisodeMonitoring(
-    userId: string,
-    episodeIds: number[],
-    monitored: boolean
-  ) {
-    const ctx = await this.getConnectionContext('sonarr', userId)
+  public static async setEpisodeMonitoring(userId: string, episodeIds: number[], monitored: boolean) {
+    const ctx = await this.getConnectionContext("sonarr", userId)
     if (!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials) {
       return {
         success: false,
         connected: !!ctx.connected,
-        provider: 'SONARR',
+        provider: "SONARR",
         message: ctx.error,
       }
     }
 
     try {
-      await ctx.adapter.setEpisodeMonitoring(
-        ctx.credentials,
-        episodeIds,
-        monitored
-      )
+      await ctx.adapter.setEpisodeMonitoring(ctx.credentials, episodeIds, monitored)
       return {
         success: true,
         connected: true,
-        provider: 'SONARR',
+        provider: "SONARR",
       }
-    } catch (err: any) {
+    } catch (err) {
       return {
         success: false,
         connected: true,
-        provider: 'SONARR',
-        message: err.message || 'Failed to update episode monitoring',
+        provider: "SONARR",
+        message: (err instanceof Error ? err.message : String(err)) || "Failed to update episode monitoring",
       }
     }
   }

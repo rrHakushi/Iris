@@ -30,7 +30,7 @@
   // ----------------------------------------------------
   // Search Bar
   // ----------------------------------------------------
-    // Step 1: Search Bar & Filter Chip Bindings
+  // Step 1: Search Bar & Filter Chip Bindings
   // Step 1.1: Real-Time Search Query Synchronization & Syntax Chip Injections
   vaultSearchInput?.addEventListener("input", (e) => {
     state.currentSearchQuery = e.target.value
@@ -113,7 +113,10 @@
   btnHeaderSync?.addEventListener("click", async () => {
     showToast("Syncing...")
     try {
-      await ext.runtime.sendMessage({ action: "SYNC_VAULT", payload: { force: true } })
+      await ext.runtime.sendMessage({
+        action: "SYNC_VAULT",
+        payload: { force: true },
+      })
       await global.AkaromiVault?.loadVaultData()
       showToast("Vault synchronized")
     } catch (err) {
@@ -124,7 +127,7 @@
   // ----------------------------------------------------
   // Mobile Detail Navigation
   // ----------------------------------------------------
-    // Step 2: Mobile Responsive Navigation
+  // Step 2: Mobile Responsive Navigation
   // Step 2.1: Master List & Detail View Toggle
   btnMobileBack?.addEventListener("click", () => {
     if (itemDetailPane) itemDetailPane.classList.remove("active")
@@ -141,6 +144,42 @@
     if (!e.target.closest(".add-menu-wrapper") && !e.target.closest(".sort-wrapper")) {
       closeAllPopovers()
     }
+  })
+
+  // ----------------------------------------------------
+  // Top Header View Switcher (Vault / Tools) & Vault Filters
+  // ----------------------------------------------------
+  function switchMainTab(tab) {
+    const target = tab === "tools" ? "tools" : "vault"
+    state.mainTab = target
+
+    const viewUnlocked = document.getElementById("view-unlocked")
+    const viewTools = document.getElementById("view-tools")
+
+    if (viewUnlocked) viewUnlocked.style.display = target === "vault" ? "flex" : "none"
+    if (viewTools) viewTools.style.display = target === "tools" ? "flex" : "none"
+
+    document.querySelectorAll("[data-main-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mainTab === target)
+    })
+
+    if (target === "tools") {
+      global.AkaromiTools?.renderToolsView()
+    } else if (target === "vault" && (!state.allCiphers || state.allCiphers.length === 0)) {
+      global.AkaromiVault?.loadVaultData?.()
+    }
+  }
+
+  document.getElementById("header-nav-tabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-main-tab]")
+    if (btn) switchMainTab(btn.dataset.mainTab)
+  })
+
+  document.getElementById("vault-category-bar")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-vault-cat]")
+    if (!btn) return
+    state.activeListFilter = btn.dataset.vaultCat || "all"
+    global.AkaromiVault?.renderCiphersList()
   })
 
   // ----------------------------------------------------
@@ -167,6 +206,8 @@
   let isSyncingStatus = false
   function applyLockedTransition(status) {
     global.AkaromiVault?.clearDecryptedState?.()
+    const viewTools = document.getElementById("view-tools")
+    if (viewTools) viewTools.style.display = "none"
     if (!status || !status.isAuthenticated) {
       global.AkaromiAuth?.showLoginView?.()
     } else {
@@ -176,8 +217,8 @@
 
   function syncVaultStatus() {
     if (isSyncingStatus) return
-    const viewUnlockedEl = document.getElementById("view-unlocked")
-    if (!viewUnlockedEl || viewUnlockedEl.style.display === "none") return
+    const appHeader = document.getElementById("app-header")
+    if (!appHeader || appHeader.style.display === "none") return
     isSyncingStatus = true
     ext.runtime.sendMessage({ action: "GET_STATUS" }, (response) => {
       isSyncingStatus = false
@@ -199,6 +240,7 @@
   // App Initialization
   // ----------------------------------------------------
   async function init() {
+    await global.AkaromiSettings?.loadTheme?.()
     try {
       let tabs = await ext.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => [])
       if (!tabs || tabs.length === 0) {

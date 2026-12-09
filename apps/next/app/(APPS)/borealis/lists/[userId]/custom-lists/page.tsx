@@ -20,11 +20,5 @@ export default async function CustomListsPage({ params }: Props) {
   const { userId } = await params
   const userData = await getUserProfile(userId)
 
-  return (
-    <CustomListsView
-      username={userData?.username ?? userId}
-      userId={userData?.id ?? userId}
-      initialProfile={userData?.profile ?? null}
-    />
-  )
+  return <CustomListsView username={userData?.username ?? userId} userId={userData?.id ?? userId} initialProfile={userData?.profile ?? null} />
 }

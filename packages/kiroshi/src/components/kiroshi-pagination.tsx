@@ -1,9 +1,8 @@
 "use client"
 
 import React, { memo } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button, cn } from "@NamelessLiberty/hephaestus"
+import { IconChevronLeft, IconChevronRight } from "@NamelessLiberty/hephaestus/icons"
 
 export interface KiroshiPaginationProps {
   currentPage: number
@@ -12,44 +11,35 @@ export interface KiroshiPaginationProps {
   className?: string
 }
 
-export const KiroshiPagination = memo(function KiroshiPagination({
-  currentPage,
-  isLoading,
-  onPageChange,
-  className,
-}: KiroshiPaginationProps): React.JSX.Element {
+export const KiroshiPagination = memo(function KiroshiPagination({ currentPage, isLoading, onPageChange, className }: KiroshiPaginationProps): React.JSX.Element {
   return (
-    <nav
-      aria-label="Pagination"
-      className={cn(
-        "flex items-center justify-between border-t border-border/40 pt-4 pb-12 sm:pt-6 sm:pb-0",
-        className
-      )}
-    >
+    <nav aria-label="Pagination" className={cn("flex items-center justify-between border-t border-(--border) pt-4 pb-12 sm:pt-6 sm:pb-0", className)}>
       <Button
+        type="button"
         variant="outline"
-        size="sm"
+        size="s"
+        borderRadius="xl"
         disabled={currentPage <= 1 || isLoading}
         onClick={() => onPageChange(currentPage - 1)}
-        className="gap-1 text-xs"
+        startIcon={<IconChevronLeft className="size-3.5" />}
+        className="rounded-full text-xs"
       >
-        <IconChevronLeft className="size-3.5" />
-        <span>Previous</span>
+        Previous
       </Button>
 
-      <span className="text-xs text-muted-foreground font-mono">
-        Page {currentPage}
-      </span>
+      <span className="font-mono text-xs text-(--color-dim-pastel)">Page {currentPage}</span>
 
       <Button
+        type="button"
         variant="outline"
-        size="sm"
+        size="s"
+        borderRadius="xl"
         disabled={isLoading}
         onClick={() => onPageChange(currentPage + 1)}
-        className="gap-1 text-xs"
+        endIcon={<IconChevronRight className="size-3.5" />}
+        className="rounded-full text-xs"
       >
-        <span>Next</span>
-        <IconChevronRight className="size-3.5" />
+        Next
       </Button>
     </nav>
   )

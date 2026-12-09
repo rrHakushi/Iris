@@ -6,14 +6,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconSearch,
-  IconRefresh,
-  IconShieldLock,
-  IconTrash,
-  IconCheck,
-  IconAlertCircle,
-} from "@tabler/icons-react"
+import { IconSearch, IconRefresh, IconShieldLock, IconTrash, IconCheck, IconAlertCircle } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
 import { toast } from "sonner"
@@ -136,9 +129,7 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
       }
 
       if (res?.data?.success) {
-        toast.success(
-          `Removed ${ids.length} release${ids.length > 1 ? "s" : ""} from blocklist`
-        )
+        toast.success(`Removed ${ids.length} release${ids.length > 1 ? "s" : ""} from blocklist`)
         setSelectedIds(new Set())
         invalidateDedup(`servarr:${provider}:blocklist`)
         fetchBlocklist(true)
@@ -170,42 +161,19 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
           <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filter blacklisted releases..."
-            className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs"
-          />
+          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter blacklisted releases..." className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           {selectedIds.size > 0 && (
-            <Button
-              variant="default"
-              size="sm"
-              disabled={isDeleting}
-              onClick={() => handleUnblock(Array.from(selectedIds))}
-              className="gap-2 bg-rose-600 text-white shadow-sm hover:bg-rose-700"
-            >
-              {isDeleting ? (
-                <Spinner className="size-4" />
-              ) : (
-                <IconTrash className="size-4" />
-              )}
+            <Button variant="default" size="sm" disabled={isDeleting} onClick={() => handleUnblock(Array.from(selectedIds))} className="gap-2 bg-rose-600 text-white shadow-sm hover:bg-rose-700">
+              {isDeleting ? <Spinner className="size-4" /> : <IconTrash className="size-4" />}
               Unblock Selected ({selectedIds.size})
             </Button>
           )}
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => fetchBlocklist(true)}
-            disabled={isLoading}
-            className="gap-2"
-          >
-            <IconRefresh
-              className={cn("size-4", isLoading && "animate-spin")}
-            />
+          <Button variant="outline" size="sm" onClick={() => fetchBlocklist(true)} disabled={isLoading} className="gap-2">
+            <IconRefresh className={cn("size-4", isLoading && "animate-spin")} />
             Refresh
           </Button>
         </div>
@@ -221,13 +189,8 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-card/20 py-20 text-center text-muted-foreground">
           <IconCheck className="size-10 text-emerald-500" />
           <div>
-            <h3 className="font-heading text-base font-semibold text-foreground">
-              Blocklist is Empty
-            </h3>
-            <p className="mt-1 max-w-sm text-xs">
-              No blacklisted or permanently failed releases in your{" "}
-              {provider === "SONARR" ? "Sonarr" : "Radarr"} instance.
-            </p>
+            <h3 className="font-heading text-base font-semibold text-foreground">Blocklist is Empty</h3>
+            <p className="mt-1 max-w-sm text-xs">No blacklisted or permanently failed releases in your {provider === "SONARR" ? "Sonarr" : "Radarr"} instance.</p>
           </div>
         </div>
       ) : (
@@ -237,13 +200,7 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
               <thead>
                 <tr className="border-b border-border/40 bg-muted/40 font-semibold text-muted-foreground">
                   <th className="w-10 p-3.5 text-center">
-                    <Checkbox
-                      isSelected={
-                        selectedIds.size === filteredRecords.length &&
-                        filteredRecords.length > 0
-                      }
-                      onChange={handleToggleSelectAll}
-                    />
+                    <Checkbox isSelected={selectedIds.size === filteredRecords.length && filteredRecords.length > 0} onChange={handleToggleSelectAll} />
                   </th>
                   <th className="p-3.5">Release Title</th>
                   <th className="p-3.5">Indexer / Client</th>
@@ -257,44 +214,21 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
                   const isSelected = selectedIds.has(item.id)
                   const releaseName = item.sourceTitle || "Unknown Release"
                   const indexer = item.indexer || item.downloadClient || "—"
-                  const qualityName =
-                    item.quality?.quality?.name || item.quality?.name || "—"
-                  const dateStr = item.date
-                    ? new Date(item.date).toLocaleDateString()
-                    : "—"
+                  const qualityName = item.quality?.quality?.name || item.quality?.name || "—"
+                  const dateStr = item.date ? new Date(item.date).toLocaleDateString() : "—"
 
                   return (
-                    <tr
-                      key={item.id}
-                      onClick={() => handleToggleSelect(item.id)}
-                      className={cn(
-                        "cursor-pointer transition-colors hover:bg-muted/30",
-                        isSelected && "bg-primary/5 dark:bg-primary/10"
-                      )}
-                    >
-                      <td
-                        className="p-3.5 text-center"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Checkbox
-                          isSelected={isSelected}
-                          onChange={() => handleToggleSelect(item.id)}
-                        />
+                    <tr key={item.id} onClick={() => handleToggleSelect(item.id)} className={cn("cursor-pointer transition-colors hover:bg-muted/30", isSelected && "bg-primary/5 dark:bg-primary/10")}>
+                      <td className="p-3.5 text-center" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox isSelected={isSelected} onChange={() => handleToggleSelect(item.id)} />
                       </td>
 
                       <td className="max-w-md p-3.5 font-medium text-foreground">
                         <div className="space-y-0.5">
-                          <span
-                            className="block truncate font-mono text-xs font-semibold text-foreground"
-                            title={releaseName}
-                          >
+                          <span className="block truncate font-mono text-xs font-semibold text-foreground" title={releaseName}>
                             {releaseName}
                           </span>
-                          {item.message && (
-                            <p className="truncate text-[11px] text-destructive">
-                              {item.message}
-                            </p>
-                          )}
+                          {item.message && <p className="truncate text-[11px] text-destructive">{item.message}</p>}
                         </div>
                       </td>
 
@@ -306,21 +240,10 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
                         </Badge>
                       </td>
 
-                      <td className="p-3.5 whitespace-nowrap text-muted-foreground">
-                        {dateStr}
-                      </td>
+                      <td className="p-3.5 whitespace-nowrap text-muted-foreground">{dateStr}</td>
 
-                      <td
-                        className="p-3.5 text-right"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          aria-label="Remove from Blocklist"
-                          onClick={() => handleUnblock([item.id])}
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-rose-500"
-                        >
+                      <td className="p-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" size="sm" aria-label="Remove from Blocklist" onClick={() => handleUnblock([item.id])} className="h-7 w-7 p-0 text-muted-foreground hover:text-rose-500">
                           <IconTrash className="size-3.5" />
                         </Button>
                       </td>

@@ -4,28 +4,11 @@ import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import {
-  RELIQUARY_CATEGORIES,
-  RELIQUARY_VISIBILITIES,
-  type ReliquaryCategory,
-  type ReliquaryVisibility,
-} from "@NamelessLiberty/shared"
+import { RELIQUARY_CATEGORIES, RELIQUARY_VISIBILITIES, type ReliquaryCategory, type ReliquaryVisibility } from "@NamelessLiberty/shared"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
-import {
-  Select,
-  SelectItem,
-  SelectList,
-  SelectPopover,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+import { Select, SelectItem, SelectList, SelectPopover, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { elysia } from "@/lib/elysia"
 import { ReliquaryIconPicker } from "./icon-picker"
 import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
@@ -36,11 +19,7 @@ export interface CreateDocDialogProps {
   onCreated?: (doc: ReliquaryDocDetail) => void
 }
 
-export function CreateDocDialog({
-  open,
-  onOpenChange,
-  onCreated,
-}: CreateDocDialogProps) {
+export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDialogProps) {
   const t = useTranslations("reliquary.createDocDialog")
   const tCat = useTranslations("reliquary.categories")
   const tVis = useTranslations("reliquary.visibility")
@@ -106,45 +85,25 @@ export function CreateDocDialog({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("docTitle")}</label>
-          <Input
-            value={title}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
-            placeholder={t("docTitlePlaceholder")}
-            required
-          />
+          <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} placeholder={t("docTitlePlaceholder")} required />
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("description")}</label>
-          <Input
-            value={description}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setDescription(e.target.value)
-            }
-            placeholder={t("descriptionPlaceholder")}
-          />
+          <Input value={description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)} placeholder={t("descriptionPlaceholder")} />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground">{t("category")}</label>
-            <Select
-              selectedKey={category}
-              onSelectionChange={(k) => setCategory(k as ReliquaryCategory)}
-              className="w-full"
-            >
+            <Select selectedKey={category} onSelectionChange={(k) => setCategory(k as ReliquaryCategory)} className="w-full">
               <SelectTrigger className="w-full">
                 <SelectValue>{() => tCat(category)}</SelectValue>
               </SelectTrigger>
               <SelectPopover className="w-48 rounded-xl border border-border bg-popover p-1 shadow-lg">
                 <SelectList className="flex flex-col gap-0.5 p-0">
                   {RELIQUARY_CATEGORIES.map((cat) => (
-                    <SelectItem
-                      key={cat}
-                      id={cat}
-                      textValue={tCat(cat)}
-                      className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium"
-                    >
+                    <SelectItem key={cat} id={cat} textValue={tCat(cat)} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
                       {tCat(cat)}
                     </SelectItem>
                   ))}
@@ -155,23 +114,14 @@ export function CreateDocDialog({
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground">{t("visibility")}</label>
-            <Select
-              selectedKey={visibility}
-              onSelectionChange={(k) => setVisibility(k as ReliquaryVisibility)}
-              className="w-full"
-            >
+            <Select selectedKey={visibility} onSelectionChange={(k) => setVisibility(k as ReliquaryVisibility)} className="w-full">
               <SelectTrigger className="w-full">
                 <SelectValue>{() => tVis(visibility)}</SelectValue>
               </SelectTrigger>
               <SelectPopover className="w-48 rounded-xl border border-border bg-popover p-1 shadow-lg">
                 <SelectList className="flex flex-col gap-0.5 p-0">
                   {RELIQUARY_VISIBILITIES.map((vis) => (
-                    <SelectItem
-                      key={vis}
-                      id={vis}
-                      textValue={tVis(vis)}
-                      className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium"
-                    >
+                    <SelectItem key={vis} id={vis} textValue={tVis(vis)} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
                       {tVis(vis)}
                     </SelectItem>
                   ))}
@@ -183,11 +133,7 @@ export function CreateDocDialog({
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("tags")}</label>
-          <Input
-            value={tagsRaw}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)}
-            placeholder={t("tagsPlaceholder")}
-          />
+          <Input value={tagsRaw} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)} placeholder={t("tagsPlaceholder")} />
         </div>
 
         <div className="space-y-1.5">
@@ -196,11 +142,7 @@ export function CreateDocDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onPress={() => onOpenChange(false)}
-          >
+          <Button type="button" variant="outline" onPress={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
           <Button type="submit" isDisabled={submitting || !title.trim()}>

@@ -1,9 +1,4 @@
-import type {
-  ConnectionCategory,
-  ConnectionProvider,
-  ConnectionProviderAdapter,
-  ProviderCapability,
-} from "./types/index.js";
+import type { ConnectionCategory, ConnectionProvider, ConnectionProviderAdapter, ProviderCapability } from "./types/index.js"
 import {
   AniListAdapter,
   BangumiAdapter,
@@ -19,87 +14,86 @@ import {
   MangaBakaAdapter,
   TraktAdapter,
   DiscordAdapter,
-} from "./providers/index.js";
+} from "./providers/index.js"
 
 export interface ProviderMetadata {
-  provider: ConnectionProvider;
-  name: string;
-  category: ConnectionCategory;
-  description: string;
-  iconUrl: string;
-  iconName?: string;
-  accentColor?: string;
-  websiteUrl: string;
-  defaultHostUrl?: string | null;
-  capabilities: ProviderCapability;
-  isConfigured: boolean;
+  provider: ConnectionProvider
+  name: string
+  category: ConnectionCategory
+  description: string
+  iconUrl: string
+  iconName?: string
+  accentColor?: string
+  websiteUrl: string
+  defaultHostUrl?: string | null
+  capabilities: ProviderCapability
+  isConfigured: boolean
 }
 
-const adapterInstances = new Map<ConnectionProvider, ConnectionProviderAdapter>();
+const adapterInstances = new Map<ConnectionProvider, ConnectionProviderAdapter>()
 
 export function registerConnectionAdapter(adapter: ConnectionProviderAdapter): void {
-  adapterInstances.set(adapter.provider, adapter);
+  adapterInstances.set(adapter.provider, adapter)
 
   if (!adapter.isConfigured()) {
-    const missing = adapter.getMissingEnvVars();
-    console.warn(
-      `\x1b[33m[Connections]\x1b[0m \x1b[31m[DISABLED]\x1b[0m Provider \x1b[1m${adapter.provider}\x1b[0m is disabled — missing required env: \x1b[33m${missing.join(", ")}\x1b[0m`
-    );
+    const missing = adapter.getMissingEnvVars()
+    console.warn(`\x1b[33m[Connections]\x1b[0m \x1b[31m[DISABLED]\x1b[0m Provider \x1b[1m${adapter.provider}\x1b[0m is disabled — missing required env: \x1b[33m${missing.join(", ")}\x1b[0m`)
   }
 }
 
 // Pre-register default standard adapters
-registerConnectionAdapter(new AniListAdapter());
-registerConnectionAdapter(new MyAnimeListAdapter());
-registerConnectionAdapter(new SimklAdapter());
-registerConnectionAdapter(new BangumiAdapter());
-registerConnectionAdapter(new RiotGamesAdapter());
-registerConnectionAdapter(new RadarrAdapter());
-registerConnectionAdapter(new SonarrAdapter());
-registerConnectionAdapter(new DeezerAdapter());
-registerConnectionAdapter(new LastFmAdapter());
-registerConnectionAdapter(new HikkaAdapter());
-registerConnectionAdapter(new MangaUpdatesAdapter());
-registerConnectionAdapter(new MangaBakaAdapter());
-registerConnectionAdapter(new TraktAdapter());
-registerConnectionAdapter(new DiscordAdapter());
+registerConnectionAdapter(new AniListAdapter())
+registerConnectionAdapter(new MyAnimeListAdapter())
+registerConnectionAdapter(new SimklAdapter())
+registerConnectionAdapter(new BangumiAdapter())
+registerConnectionAdapter(new RiotGamesAdapter())
+registerConnectionAdapter(new RadarrAdapter())
+registerConnectionAdapter(new SonarrAdapter())
+registerConnectionAdapter(new DeezerAdapter())
+registerConnectionAdapter(new LastFmAdapter())
+registerConnectionAdapter(new HikkaAdapter())
+registerConnectionAdapter(new MangaUpdatesAdapter())
+registerConnectionAdapter(new MangaBakaAdapter())
+registerConnectionAdapter(new TraktAdapter())
+registerConnectionAdapter(new DiscordAdapter())
 
 /**
  * Retrieves the adapter implementation for a given provider.
  * Throws if provider is unsupported.
  */
-export function getConnectionAdapter(
-  provider: ConnectionProvider
-): ConnectionProviderAdapter {
-  const adapter = adapterInstances.get(provider);
+export function getConnectionAdapter(provider: ConnectionProvider): ConnectionProviderAdapter {
+  const adapter = adapterInstances.get(provider)
   if (!adapter) {
-    throw new Error(`Unsupported connection provider: "${provider}"`);
+    throw new Error(`Unsupported connection provider: "${provider}"`)
   }
-  return adapter;
+  return adapter
 }
 
 /**
  * Validates and logs the configuration status of all registered connection providers.
  */
 export function validateConnectionEnvironment(): {
-  configured: ConnectionProvider[];
-  disabled: Array<{ provider: ConnectionProvider; missingEnvVars: string[] }>;
+  configured: ConnectionProvider[]
+  disabled: Array<{ provider: ConnectionProvider; missingEnvVars: string[] }>
 } {
-  const configured: ConnectionProvider[] = [];
-  const disabled: Array<{ provider: ConnectionProvider; missingEnvVars: string[] }> = [];
+  const configured: ConnectionProvider[] = []
+  const disabled: Array<{
+    provider: ConnectionProvider
+    missingEnvVars: string[]
+  }> = []
 
   for (const [provider, adapter] of adapterInstances.entries()) {
     if (adapter.isConfigured()) {
-      configured.push(provider);
+      configured.push(provider)
     } else {
       disabled.push({
         provider,
         missingEnvVars: adapter.getMissingEnvVars(),
-      });
+      })
     }
   }
 
-  return { configured, disabled };
+  return { configured, disabled }
 }
 
 /**
@@ -219,16 +213,16 @@ export function getSupportedProviders(): ProviderMetadata[] {
       websiteUrl: "https://discord.com",
       accentColor: "#5865F2",
     },
-  ];
+  ]
 
   return definitions.map((def) => {
-    const adapter = getConnectionAdapter(def.provider);
+    const adapter = getConnectionAdapter(def.provider)
     return {
       ...def,
       iconUrl: adapter.iconUrl,
       defaultHostUrl: adapter.defaultHostUrl || null,
       capabilities: adapter.capabilities,
       isConfigured: adapter.isConfigured(),
-    };
-  });
+    }
+  })
 }

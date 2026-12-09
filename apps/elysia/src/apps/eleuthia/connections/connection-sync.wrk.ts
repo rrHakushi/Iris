@@ -1,25 +1,12 @@
-import { Worker, UnrecoverableError, type Job } from 'bullmq'
-import {
-  prisma,
-  and,
-  toDate,
-  type ConnectionProvider,
-  type MediaType,
-} from '@NamelessLiberty/db'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { BaseBullMQWorker } from '../../../core/bullmq/base.wrk'
-import {
-  getConnectionAdapter,
-  decryptConnectionData,
-  encryptConnectionData,
-  ConnectionAuthError,
-  ConnectionRateLimitError,
-  type ConnectionCredentials,
-  type UpdateMediaPayload,
-} from '@NamelessLiberty/connections'
-import { EleuthiaNotificationsServ } from '../notifications/notifications.serv'
-
-const logger = new LogFactory('Worker:ConnectionSync')
+import { ELEUTHIA_SYNC, HTTP_STATUS, TIME, ELEUTHIA_MFA } from "../constants"
+import { Worker, UnrecoverableError } from "bullmq"
+import type { Job } from "bullmq"
+import { prisma, and, toDate } from "@NamelessLiberty/db"
+import type { ConnectionProvider, MediaType } from "@NamelessLiberty/db"
+import { BaseBullMQWorker } from "../../../core/bullmq/base.wrk"
+import { getConnectionAdapter, decryptConnectionData, encryptConnectionData, ConnectionAuthError, ConnectionRateLimitError } from "@NamelessLiberty/connections"
+import type { ConnectionCredentials, UpdateMediaPayload } from "@NamelessLiberty/connections"
+import { EleuthiaNotificationsServ } from "../notifications/notifications.serv"
 
 export interface ConnectionSyncJobData {
   userId: string
@@ -44,23 +31,20 @@ export interface ConnectionSyncJobData {
 }
 
 export const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
-  ANILIST: 'AniList',
-  MAL: 'MyAnimeList',
-  SIMKL: 'Simkl',
-  BANGUMI: 'Bangumi',
-  HIKKA: 'Hikka',
-  MANGAUPDATES: 'MangaUpdates',
-  MANGABAKA: 'MangaBaka',
-  TRAKT: 'Trakt',
+  ANILIST: "AniList",
+  MAL: "MyAnimeList",
+  SIMKL: "Simkl",
+  BANGUMI: "Bangumi",
+  HIKKA: "Hikka",
+  MANGAUPDATES: "MangaUpdates",
+  MANGABAKA: "MangaBaka",
+  TRAKT: "Trakt",
 }
 
 /**
  * Provider-specific rate limits and concurrency limits
  */
-export const PROVIDER_WORKER_CONFIGS: Record<
-  string,
-  { concurrency: number; max: number; duration: number }
-> = {
+export const PROVIDER_WORKER_CONFIGS: Record<string, { concurrency: number; max: number; duration: number }> = {
   ANILIST: { concurrency: 3, max: 80, duration: 60000 },
   MAL: { concurrency: 1, max: 30, duration: 60000 },
   SIMKL: { concurrency: 2, max: 40, duration: 60000 },
@@ -75,9 +59,11 @@ const workerInstances = new Map<ConnectionProvider, Worker<ConnectionSyncJobData
 let isShuttingDown = false
 
 export interface ProcessConnectionSyncJobDeps {
-  adapter?: any
-  decrypt?: (encrypted: string, secret: string) => any
-  encrypt?: (data: any, secret: string) => string
+  adapter?: Partial<Omit<ReturnType<typeof getConnectionAdapter>, "updateMediaEntry">> & {
+    updateMediaEntry?: (creds: ConnectionCredentials, payload: UpdateMediaPayload) => Promise<boolean | Record<string, unknown>>
+  }
+  decrypt?: (encrypted: string, secret: string) => ConnectionCredentials
+  encrypt?: (data, secret: string) => string
 }
 
 /**
@@ -85,15 +71,105 @@ export interface ProcessConnectionSyncJobDeps {
  * Fetches latest encrypted credentials, handles proactive and reactive token refresh,
  * rate limit pausing, and updates connection lastSyncedAt on success.
  */
-export async function processConnectionSyncJob(
-  job: Job<ConnectionSyncJobData>,
-  worker?: Worker<ConnectionSyncJobData>,
-  deps?: ProcessConnectionSyncJobDeps
-): Promise<boolean> {
-  const { userId, provider, providerMediaId, mediaType, mediaTitle, payload, autoInjected } =
-    job.data
-  const displayName = PROVIDER_DISPLAY_NAMES[provider] || provider
+async function executeSyncEntryWithRetry(params: {
+  adapter: NonNullable<ProcessConnectionSyncJobDeps["adapter"]>
+  credentials: ConnectionCredentials
+  updatePayload: Parameters<NonNullable<ReturnType<typeof getConnectionAdapter>["updateMediaEntry"]>>[1]
+  provider: ConnectionProvider
+  providerMediaId: number | string
+  userId: string
+  userConnId: string
+  worker?: Worker<ConnectionSyncJobData>
+  encryptFn: typeof encryptConnectionData
+}) {
+  const { adapter, updatePayload, provider, providerMediaId, userId, userConnId, worker, encryptFn } = params
+  let credentials = params.credentials
 
+  try {
+    await adapter.updateMediaEntry!(credentials, updatePayload)
+  } catch (rawFirstErr) {
+    const firstErr = rawFirstErr as Error & {
+      statusCode?: number
+      retryAfterSeconds?: number
+    }
+    const isRateLimit = firstErr instanceof ConnectionRateLimitError || firstErr?.statusCode === HTTP_STATUS.TOO_MANY_REQUESTS || /rate limit|too many requests/i.test(firstErr?.message || "")
+
+    if (isRateLimit) {
+      const retryAfterSec = firstErr?.retryAfterSeconds || ELEUTHIA_SYNC.DEFAULT_RATE_LIMIT_SECONDS
+      console.warn(`${"⏳ [Rate Limited]"}: ${provider} rate limit hit. Pausing worker for ${retryAfterSec}s...`)
+      const rateLimitWorker = worker as { rateLimit?: (ms: number) => Promise<void> } | undefined
+      if (rateLimitWorker && typeof rateLimitWorker.rateLimit === "function") {
+        try {
+          await rateLimitWorker.rateLimit(Math.max(retryAfterSec, ELEUTHIA_SYNC.DEFAULT_RATE_LIMIT_SECONDS) * TIME.MS_PER_SECOND)
+        } catch {
+          /* ignored */
+        }
+      }
+      throw firstErr
+    }
+
+    const is404 = firstErr?.statusCode === HTTP_STATUS.NOT_FOUND || /status 404|404 (page not found|not found)|"status":\s*404/i.test(firstErr?.message || "")
+    if (is404) {
+      console.warn(`[Worker:${provider}] Media #${providerMediaId} not found (404) on ${provider}. Skipping retries.`)
+      throw new UnrecoverableError(`Media not found (404) on ${provider}: ${firstErr?.message || firstErr}`)
+    }
+
+    const isAuthErr = firstErr instanceof ConnectionAuthError || firstErr?.statusCode === HTTP_STATUS.UNAUTHORIZED || /unauthorized|token/i.test(firstErr?.message || "")
+
+    if (isAuthErr && credentials.refreshToken && adapter.refreshAccessToken) {
+      try {
+        const refreshed = await adapter.refreshAccessToken(credentials.refreshToken)
+        credentials = { ...credentials, ...refreshed }
+        await prisma.orm.public.Connection.where((c) => c.id.eq(userConnId)).update({
+          encryptedData: encryptFn(credentials, userId),
+          expiresAt: refreshed.expiresAt ? new Date(refreshed.expiresAt) : null,
+          status: "CONNECTED",
+        })
+        await adapter.updateMediaEntry!(credentials, updatePayload)
+      } catch (rawRetryErr) {
+        const retryErr = rawRetryErr as Error & { statusCode?: number }
+        const isRetryRateLimit = retryErr instanceof ConnectionRateLimitError || retryErr?.statusCode === HTTP_STATUS.TOO_MANY_REQUESTS || /rate limit|too many requests/i.test(retryErr?.message || "")
+        if (isRetryRateLimit) throw retryErr
+        throw new UnrecoverableError(retryErr?.message || String(retryErr))
+      }
+    } else {
+      throw new UnrecoverableError(firstErr?.message || String(firstErr))
+    }
+  }
+}
+
+async function proactiveRefreshCredentials(params: {
+  userConn: { id: string; expiresAt: unknown }
+  credentials: ConnectionCredentials
+  adapter: NonNullable<ProcessConnectionSyncJobDeps["adapter"]>
+  provider: ConnectionProvider
+  userId: string
+  encryptFn: typeof encryptConnectionData
+}): Promise<ConnectionCredentials> {
+  const { userConn, adapter, provider, userId, encryptFn } = params
+  let credentials = params.credentials
+  const isExpiring = userConn.expiresAt && toDate(userConn.expiresAt as Date | string).getTime() - Date.now() < ELEUTHIA_SYNC.TOKEN_REFRESH_BUFFER_MS
+
+  if (isExpiring && credentials.refreshToken && adapter.refreshAccessToken) {
+    try {
+      const refreshed = await adapter.refreshAccessToken(credentials.refreshToken)
+      credentials = { ...credentials, ...refreshed }
+      await prisma.orm.public.Connection.where((c) => c.id.eq(userConn.id)).update({
+        encryptedData: encryptFn(credentials, userId),
+        expiresAt: refreshed.expiresAt ? new Date(refreshed.expiresAt) : null,
+        status: "CONNECTED",
+      })
+      console.info(`[Worker:${provider}] Proactive token refresh succeeded for user ${userId}`)
+    } catch (refreshErr) {
+      console.warn(`[Worker:${provider}] Proactive token refresh failed: ${refreshErr instanceof Error ? refreshErr.message : refreshErr}`)
+    }
+  }
+  return credentials
+}
+
+async function resolveSyncContext(jobData: ConnectionSyncJobData, deps?: ProcessConnectionSyncJobDeps) {
+  const { userId, provider, mediaTitle, autoInjected } = jobData
+  const displayName = PROVIDER_DISPLAY_NAMES[provider] || provider
   const decryptFn = deps?.decrypt ?? decryptConnectionData
   const encryptFn = deps?.encrypt ?? encryptConnectionData
 
@@ -101,85 +177,67 @@ export async function processConnectionSyncJob(
   if (!adapter) {
     try {
       adapter = getConnectionAdapter(provider)
-    } catch (err: any) {
-      logger.warn(`[Worker:${provider}] Unsupported connection provider: ${provider}`)
+    } catch (_err) {
+      console.warn(`[Worker:${provider}] Unsupported connection provider: ${provider}`)
       throw new UnrecoverableError(`Unsupported connection provider: ${provider}`)
     }
   }
-
   if (!adapter.updateMediaEntry) {
-    logger.warn(`[Worker:${provider}] Adapter does not support updateMediaEntry`)
+    console.warn(`[Worker:${provider}] Adapter does not support updateMediaEntry`)
     throw new UnrecoverableError(`Provider ${displayName} does not support syncing media entries`)
   }
 
-  // 1. Fetch user's active connection from database
-  const userConn = await prisma.orm.public.Connection.where((c) =>
-    and(
-      c.userId.eq(userId),
-      c.provider.eq(provider),
-      c.status.in(['CONNECTED', 'EXPIRED'])
-    )
-  ).first()
+  const userConn = await prisma.orm.public.Connection.where((c) => and(c.userId.eq(userId), c.provider.eq(provider), c.status.in(["CONNECTED", "EXPIRED"]))).first()
 
   if (!userConn) {
     if (!autoInjected) {
       await EleuthiaNotificationsServ.createNotification({
         userId,
-        app: 'Borealis',
-        category: 'Connections',
-        type: 'INFO',
-        priority: 'NORMAL',
+        app: "Borealis",
+        category: "Connections",
+        type: "INFO",
+        priority: "NORMAL",
         content: {
           title: `${displayName} Not Connected`,
           body: `Could not sync "${mediaTitle}" to ${displayName}. Please connect your ${displayName} account in Settings > Connections.`,
           icon: adapter.iconUrl,
-          link: '/settings?tab=connections',
+          link: "/settings?tab=connections",
         },
       }).catch((notifErr) => {
-        logger.warn(`Failed to dispatch not connected notification: ${notifErr?.message || notifErr}`)
+        console.warn(`Failed to dispatch not connected notification: ${notifErr?.message || notifErr}`)
       })
     }
-    // Non-retryable: do not throw to avoid retrying missing connection
-    return false
+    return null
   }
 
-  // 2. Decrypt credentials using user secret
   let credentials: ConnectionCredentials
   try {
-    credentials = decryptFn<ConnectionCredentials>(
-      userConn.encryptedData,
-      userId
-    )
-  } catch (decryptErr: any) {
-    throw new UnrecoverableError(
-      `Failed to decrypt credentials for ${displayName}. Please reconnect your account.`
-    )
+    credentials = decryptFn<ConnectionCredentials>(userConn.encryptedData, userId)
+  } catch (_err) {
+    throw new UnrecoverableError(`Failed to decrypt credentials for ${displayName}. Please reconnect your account.`)
   }
+  return { adapter, userConn, credentials, displayName, encryptFn }
+}
 
-  // 3. Proactive token refresh if expiring (< 5 minutes left)
-  const isExpiring =
-    userConn.expiresAt &&
-    toDate(userConn.expiresAt).getTime() - Date.now() < 300000
+export async function processConnectionSyncJob(job: Job<ConnectionSyncJobData>, worker?: Worker<ConnectionSyncJobData>, deps?: ProcessConnectionSyncJobDeps): Promise<boolean> {
+  const { userId, provider, providerMediaId, mediaType, mediaTitle, payload } = job.data
+  const syncCtx = await resolveSyncContext(job.data, deps)
+  if (!syncCtx) return false
+  const { adapter, userConn, displayName, encryptFn } = syncCtx
+  let { credentials } = syncCtx
 
-  if (isExpiring && credentials.refreshToken && adapter.refreshAccessToken) {
-    try {
-      const refreshed = await adapter.refreshAccessToken(credentials.refreshToken)
-      credentials = { ...credentials, ...refreshed }
-      const updatedEncrypted = encryptFn(credentials, userId)
-      await prisma.orm.public.Connection.where((c) => c.id.eq(userConn.id)).update({
-        encryptedData: updatedEncrypted,
-        expiresAt: refreshed.expiresAt ? new Date(refreshed.expiresAt) : null,
-        status: 'CONNECTED',
-      })
-      logger.info(`[Worker:${provider}] Proactive token refresh succeeded for user ${userId}`)
-    } catch (refreshErr: any) {
-      logger.warn(`[Worker:${provider}] Proactive token refresh failed: ${refreshErr?.message || refreshErr}`)
-    }
-  }
+  credentials = await proactiveRefreshCredentials({
+    userConn,
+    credentials,
+    adapter,
+    provider,
+    userId,
+    encryptFn,
+  })
 
   const updatePayload: UpdateMediaPayload = {
     mediaId: providerMediaId,
-    mediaType: mediaType as any,
+    mediaType: mediaType as UpdateMediaPayload["mediaType"],
     status: payload.status,
     progress: payload.progress,
     score: payload.score,
@@ -193,176 +251,102 @@ export async function processConnectionSyncJob(
   }
 
   // 4. Execute external API update with automatic 401 retry & 429 rate limit check
-  try {
-    await adapter.updateMediaEntry(credentials, updatePayload)
-  } catch (firstErr: any) {
-    const isRateLimit =
-      firstErr instanceof ConnectionRateLimitError ||
-      firstErr?.statusCode === 429 ||
-      /rate limit|too many requests/i.test(firstErr?.message || '')
-
-    if (isRateLimit) {
-      const retryAfterSec = firstErr?.retryAfterSeconds || 60
-      logger.warn(
-        `${c.yellow('⏳ [Rate Limited]')}: ${provider} rate limit hit. Pausing worker for ${retryAfterSec}s...`
-      )
-      if (worker && typeof (worker as any).rateLimit === 'function') {
-        try {
-          await (worker as any).rateLimit(Math.max(retryAfterSec, 60) * 1000)
-        } catch {}
-      }
-      // Re-throw regular error to allow BullMQ fixed 60s backoff (retry 3x)
-      throw firstErr
-    }
-
-    const is404 =
-      firstErr?.statusCode === 404 ||
-      /status 404|404 (page not found|not found)|"status":\s*404/i.test(firstErr?.message || '')
-
-    if (is404) {
-      logger.warn(
-        `[Worker:${provider}] Media #${providerMediaId} not found (404) on ${provider}. Skipping retries.`
-      )
-      throw new UnrecoverableError(
-        `Media not found (404) on ${provider}: ${firstErr?.message || firstErr}`
-      )
-    }
-
-    const isAuthErr =
-      firstErr instanceof ConnectionAuthError ||
-      firstErr?.statusCode === 401 ||
-      /unauthorized|token/i.test(firstErr?.message || '')
-
-    if (isAuthErr && credentials.refreshToken && adapter.refreshAccessToken) {
-      try {
-        const refreshed = await adapter.refreshAccessToken(credentials.refreshToken)
-        credentials = { ...credentials, ...refreshed }
-        const updatedEncrypted = encryptFn(credentials, userId)
-        await prisma.orm.public.Connection.where((c) => c.id.eq(userConn.id)).update({
-          encryptedData: updatedEncrypted,
-          expiresAt: refreshed.expiresAt ? new Date(refreshed.expiresAt) : null,
-          status: 'CONNECTED',
-        })
-
-        // Retry update with fresh token
-        await adapter.updateMediaEntry(credentials, updatePayload)
-      } catch (retryErr: any) {
-        const isRetryRateLimit =
-          retryErr instanceof ConnectionRateLimitError ||
-          retryErr?.statusCode === 429 ||
-          /rate limit|too many requests/i.test(retryErr?.message || '')
-
-        if (isRetryRateLimit) {
-          throw retryErr
-        }
-        throw new UnrecoverableError(retryErr?.message || String(retryErr))
-      }
-    } else {
-      // Non-429 error fails immediately without retrying
-      throw new UnrecoverableError(firstErr?.message || String(firstErr))
-    }
-  }
+  await executeSyncEntryWithRetry({
+    adapter,
+    credentials,
+    updatePayload,
+    provider,
+    providerMediaId,
+    userId,
+    userConnId: userConn.id,
+    worker,
+    encryptFn,
+  })
 
   // 5. Update lastSyncedAt on successful sync
   await prisma.orm.public.Connection.where((c) => c.id.eq(userConn.id)).update({
     lastSyncedAt: new Date(),
-    status: 'CONNECTED',
+    status: "CONNECTED",
     errorMessage: null,
   })
 
-  logger.info(
-    `${c.green('✅ [Sync Success]')}: Synced ${mediaTitle} to ${displayName} for user ${c.cyan(userId)}`
-  )
+  console.info(`${"✅ [Sync Success]"}: Synced ${mediaTitle} to ${displayName} for user ${userId}`)
   return true
 }
 
 /**
  * Handles failed connection sync attempts and complete exhaustion notifications.
  */
-export async function handleJobFailure(
-  provider: ConnectionProvider,
-  job: Job<ConnectionSyncJobData> | undefined,
-  err: any
-): Promise<void> {
+export async function handleJobFailure(provider: ConnectionProvider, job: Job<ConnectionSyncJobData> | undefined, err: Error & { statusCode?: number; retryAfterSeconds?: number }): Promise<void> {
   if (!job) return
 
-  const maxAttempts = job.opts.attempts ?? 4
-  const isRateLimit =
-    err instanceof ConnectionRateLimitError ||
-    err?.statusCode === 429 ||
-    /rate limit|too many requests/i.test(err?.message || '')
+  const maxAttempts = job.opts.attempts ?? ELEUTHIA_MFA.MAX_CODE_ATTEMPTS
+  const isRateLimit = err instanceof ConnectionRateLimitError || err?.statusCode === HTTP_STATUS.TOO_MANY_REQUESTS || /rate limit|too many requests/i.test(err instanceof Error ? err.message : "")
 
-  const is404 =
-    err?.statusCode === 404 ||
-    /status 404|404 (page not found|not found)|"status":\s*404/i.test(err?.message || '')
+  const is404 = err?.statusCode === HTTP_STATUS.NOT_FOUND || /status 404|404 (page not found|not found)|"status":\s*404/i.test(err instanceof Error ? err.message : "")
 
-  const isUnrecoverable =
-    err instanceof UnrecoverableError ||
-    err?.name === 'UnrecoverableError' ||
-    is404 ||
-    !isRateLimit
+  const isUnrecoverable = err instanceof UnrecoverableError || err?.name === "UnrecoverableError" || is404 || !isRateLimit
 
   // Discard job to ensure BullMQ does not attempt retries on 404 or unrecoverable errors
-  if (isUnrecoverable && typeof (job as any).discard === 'function') {
+  const discardableJob = job as { discard?: () => Promise<void> }
+  if (isUnrecoverable && typeof discardableJob.discard === "function") {
     try {
-      await (job as any).discard()
-    } catch {}
+      await discardableJob.discard()
+    } catch {
+      /* ignored */
+    }
   }
 
   const isExhausted = job.attemptsMade >= maxAttempts
   const isTerminal = isUnrecoverable || isExhausted
 
   if (is404) {
-    logger.warn(
-      `${c.red(c.bold('❌ [Job Dropped (404 Not Found)]'))}: [${provider}] "${job.data.mediaTitle}" was not found on ${provider}. Discarding job without retrying.`
-    )
+    console.warn(`${"❌ [Job Dropped (404 Not Found)]"}: [${provider}] "${job.data.mediaTitle}" was not found on ${provider}. Discarding job without retrying.`)
   } else {
-    logger.warn(
-      `${c.red(c.bold('❌ [Job Attempt Failed]'))}: [${provider}] Attempt ${job.attemptsMade}/${maxAttempts} failed: ${err?.message || err}`
-    )
+    console.warn(`${"❌ [Job Attempt Failed]"}: [${provider}] Attempt ${job.attemptsMade}/${maxAttempts} failed: ${err instanceof Error ? err.message : err}`)
   }
 
   // Send failure notification & persist error message when failure is terminal
   if (isTerminal) {
     const displayName = PROVIDER_DISPLAY_NAMES[provider] || provider
-    const errMsg = err?.message || String(err)
+    const errMsg = (err instanceof Error ? err.message : String(err)) || String(err)
 
-    logger.error(
-      `${c.red(c.bold('🚨 [Sync Completely Failed]'))}: [${provider}] Sync failed for "${job.data.mediaTitle}" (User: ${job.data.userId}): ${errMsg}`
-    )
+    console.error(`${"🚨 [Sync Completely Failed]"}: [${provider}] Sync failed for "${job.data.mediaTitle}" (User: ${job.data.userId}): ${errMsg}`)
 
     let adapter
     try {
       adapter = getConnectionAdapter(provider)
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     // 1. Send in-app notification to user
     await EleuthiaNotificationsServ.createNotification({
       userId: job.data.userId,
-      app: 'Borealis',
-      category: 'Connections',
-      type: 'INFO',
-      priority: 'HIGH',
+      app: "Borealis",
+      category: "Connections",
+      type: "INFO",
+      priority: "HIGH",
       content: {
         title: `${displayName} Sync Failed`,
         body: `Failed to update "${job.data.mediaTitle}" on ${displayName}: ${errMsg}`,
         icon: adapter?.iconUrl,
-        link: '/settings?tab=connections',
+        link: "/settings?tab=connections",
       },
     }).catch((notifErr) => {
-      logger.warn(`Failed to dispatch failure notification: ${notifErr?.message || notifErr}`)
+      console.warn(`Failed to dispatch failure notification: ${notifErr?.message || notifErr}`)
     })
 
     // 2. Persist error message on the connection record
-    await prisma.orm.public.Connection
-      .where((c) => and(c.userId.eq(job.data.userId), c.provider.eq(provider)))
+    await prisma.orm.public.Connection.where((c) => and(c.userId.eq(job.data.userId), c.provider.eq(provider)))
       .updateAndCount({
         errorMessage: `Sync failed: ${errMsg}`,
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
   }
 }
-
 
 const managedWorkers = new Map<ConnectionProvider, ConnectionProviderWorker>()
 
@@ -401,15 +385,13 @@ export class ConnectionProviderWorker extends BaseBullMQWorker<ConnectionSyncJob
 /**
  * Creates and initializes a production-ready BullMQ worker for a specific connection provider.
  */
-export function createConnectionProviderWorker(
-  provider: ConnectionProvider
-): Worker<ConnectionSyncJobData> {
+export function createConnectionProviderWorker(provider: ConnectionProvider): Worker<ConnectionSyncJobData> {
   // Step 1: Instantiate BaseBullMQWorker subclass for this provider
   const instance = new ConnectionProviderWorker(provider)
   const worker = instance.start()
 
   // Step 2: Attach provider-specific failed notification handler
-  worker.on('failed', async (job, err) => {
+  worker.on("failed", async (job, err) => {
     await handleJobFailure(provider, job, err)
   })
 
@@ -421,9 +403,7 @@ export function createConnectionProviderWorker(
 /**
  * Returns worker instance for a provider, instantiating it if not yet running.
  */
-export function getConnectionWorker(
-  provider: ConnectionProvider
-): Worker<ConnectionSyncJobData> {
+export function getConnectionWorker(provider: ConnectionProvider): Worker<ConnectionSyncJobData> {
   let worker = workerInstances.get(provider)
   if (!worker && !isShuttingDown) {
     worker = createConnectionProviderWorker(provider)
@@ -435,16 +415,7 @@ export function getConnectionWorker(
  * Initializes all provider workers simultaneously.
  */
 export function initConnectionWorkers(): void {
-  const providers: ConnectionProvider[] = [
-    'ANILIST',
-    'MAL',
-    'SIMKL',
-    'BANGUMI',
-    'HIKKA',
-    'MANGAUPDATES',
-    'MANGABAKA',
-    'TRAKT',
-  ]
+  const providers: ConnectionProvider[] = ["ANILIST", "MAL", "SIMKL", "BANGUMI", "HIKKA", "MANGAUPDATES", "MANGABAKA", "TRAKT"]
   for (const provider of providers) {
     getConnectionWorker(provider)
   }
@@ -457,28 +428,28 @@ export async function closeConnectionWorkers(): Promise<void> {
   if (isShuttingDown) return
   isShuttingDown = true
 
-  logger.info(`${c.yellow('🛑 [Worker Shutdown]')}: Closing all connection sync workers gracefully...`)
+  console.info(`${"🛑 [Worker Shutdown]"}: Closing all connection sync workers gracefully...`)
 
   for (const [provider, worker] of workerInstances.entries()) {
     try {
       await worker.pause()
       await worker.close()
-    } catch (err: any) {
-      logger.warn(`Error closing worker for ${provider}: ${err?.message || err}`)
+    } catch (err) {
+      console.warn(`Error closing worker for ${provider}: ${err instanceof Error ? err.message : err}`)
     }
   }
 
   workerInstances.clear()
   isShuttingDown = false
-  logger.info(`${c.green('✅ [Worker Shutdown]')}: All connection workers closed successfully`)
+  console.info(`${"✅ [Worker Shutdown]"}: All connection workers closed successfully`)
 }
 
 // Graceful process signal handling
-if (typeof process !== 'undefined') {
-  process.once('SIGTERM', async () => {
+if (typeof process !== "undefined") {
+  process.once("SIGTERM", async () => {
     await closeConnectionWorkers()
   })
-  process.once('SIGINT', async () => {
+  process.once("SIGINT", async () => {
     await closeConnectionWorkers()
   })
 }

@@ -2,33 +2,27 @@
  * Akaromi — In-Page WebAuthn Passkey Interceptor
  * Runs in page context to mediate navigator.credentials.create and get
  */
-; (function () {
+;(function () {
   if (window.__AKAROMI_PASSKEY_INJECTED__) return
   window.__AKAROMI_PASSKEY_INJECTED__ = true
 
-  const originalCreate = navigator.credentials?.create
-    ? navigator.credentials.create.bind(navigator.credentials)
-    : null
-  const originalGet = navigator.credentials?.get
-    ? navigator.credentials.get.bind(navigator.credentials)
-    : null
+  const originalCreate = navigator.credentials?.create ? navigator.credentials.create.bind(navigator.credentials) : null
+  const originalGet = navigator.credentials?.get ? navigator.credentials.get.bind(navigator.credentials) : null
 
-    // Step 1: Main-World Credential API Interception
+  // Step 1: Main-World Credential API Interception
   // Step 1.1: navigator.credentials Monkeypatching & Platform Authenticator Spoofing
   // Ensure PublicKeyCredential platform authenticator is reported as available
   if (window.PublicKeyCredential) {
     try {
-      window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable =
-        async function () {
+      window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = async function () {
+        return true
+      }
+      if (window.PublicKeyCredential.isConditionalMediationAvailable) {
+        window.PublicKeyCredential.isConditionalMediationAvailable = async function () {
           return true
         }
-      if (window.PublicKeyCredential.isConditionalMediationAvailable) {
-        window.PublicKeyCredential.isConditionalMediationAvailable =
-          async function () {
-            return true
-          }
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   // Helper to convert ArrayBuffer or Uint8Array to Base64URL
@@ -54,18 +48,13 @@
     for (let i = 0; i < bytes.length; i++) {
       binary += String.fromCharCode(bytes[i])
     }
-    return btoa(binary)
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "")
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
   }
 
   // Helper to convert Base64URL to page-realm ArrayBuffer
   function base64UrlToBuffer(str) {
     if (!str) return new window.ArrayBuffer(0)
-    const base64 =
-      str.replace(/-/g, "+").replace(/_/g, "/") +
-      "==".slice(0, (4 - (str.length % 4)) % 4)
+    const base64 = str.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - (str.length % 4)) % 4)
     const binary = window.atob(base64)
     const bytes = new window.Uint8Array(binary.length)
     for (let i = 0; i < binary.length; i++) {
@@ -91,9 +80,7 @@
   if (navigator.credentials) {
     navigator.credentials.create = async function (options) {
       if (!options || !options.publicKey) {
-        return originalCreate
-          ? originalCreate(options)
-          : Promise.reject(new Error("WebAuthn not supported"))
+        return originalCreate ? originalCreate(options) : Promise.reject(new Error("WebAuthn not supported"))
       }
 
       const pk = options.publicKey
@@ -108,12 +95,7 @@
 
       return new Promise((resolve, reject) => {
         function onMessage(event) {
-          if (
-            event.source !== window ||
-            !event.data ||
-            event.data.source !== "AKAROMI_PASSKEY_CONTENT" ||
-            event.data.requestId !== requestId
-          ) {
+          if (event.source !== window || !event.data || event.data.source !== "AKAROMI_PASSKEY_CONTENT" || event.data.requestId !== requestId) {
             return
           }
 
@@ -130,24 +112,13 @@
             if (originalCreate) {
               originalCreate(options).then(resolve).catch(reject)
             } else {
-              reject(
-                new DOMException(
-                  "The operation was canceled or not supported.",
-                  "NotAllowedError"
-                )
-              )
+              reject(new DOMException("The operation was canceled or not supported.", "NotAllowedError"))
             }
             return
           }
 
           if (isCanceled || !isSuccess || !res) {
-            reject(
-              new DOMException(
-                errMsg ||
-                "The operation either timed out or was not allowed.",
-                "NotAllowedError"
-              )
-            )
+            reject(new DOMException(errMsg || "The operation either timed out or was not allowed.", "NotAllowedError"))
             return
           }
 
@@ -178,20 +149,15 @@
 
           if (window.AuthenticatorAttestationResponse) {
             try {
-              Object.setPrototypeOf(
-                responseObj,
-                window.AuthenticatorAttestationResponse.prototype
-              )
-            } catch (e) { }
+              Object.setPrototypeOf(responseObj, window.AuthenticatorAttestationResponse.prototype)
+            } catch (e) {}
           }
 
           const cred = {
             id: String(res.id),
             rawId: rawIdBuf,
             type: "public-key",
-            authenticatorAttachment:
-              options.publicKey.authenticatorSelection
-                ?.authenticatorAttachment || "platform",
+            authenticatorAttachment: options.publicKey.authenticatorSelection?.authenticatorAttachment || "platform",
             response: responseObj,
             getClientExtensionResults: function () {
               return {}
@@ -218,7 +184,7 @@
           if (window.PublicKeyCredential) {
             try {
               Object.setPrototypeOf(cred, window.PublicKeyCredential.prototype)
-            } catch (e) { }
+            } catch (e) {}
           }
 
           resolve(cred)
@@ -249,16 +215,12 @@
     // Intercept Passkey Authentication
     navigator.credentials.get = async function (options) {
       if (!options || !options.publicKey) {
-        return originalGet
-          ? originalGet(options)
-          : Promise.reject(new Error("WebAuthn not supported"))
+        return originalGet ? originalGet(options) : Promise.reject(new Error("WebAuthn not supported"))
       }
 
       // If conditional mediation (autofill in username field), let native browser or autofill handle
       if (options.mediation === "conditional") {
-        return originalGet
-          ? originalGet(options)
-          : Promise.reject(new Error("Conditional mediation not supported"))
+        return originalGet ? originalGet(options) : Promise.reject(new Error("Conditional mediation not supported"))
       }
 
       const pk = options.publicKey
@@ -272,12 +234,7 @@
 
       return new Promise((resolve, reject) => {
         function onMessage(event) {
-          if (
-            event.source !== window ||
-            !event.data ||
-            event.data.source !== "AKAROMI_PASSKEY_CONTENT" ||
-            event.data.requestId !== requestId
-          ) {
+          if (event.source !== window || !event.data || event.data.source !== "AKAROMI_PASSKEY_CONTENT" || event.data.requestId !== requestId) {
             return
           }
 
@@ -294,24 +251,13 @@
             if (originalGet) {
               originalGet(options).then(resolve).catch(reject)
             } else {
-              reject(
-                new DOMException(
-                  "The operation was canceled or not supported.",
-                  "NotAllowedError"
-                )
-              )
+              reject(new DOMException("The operation was canceled or not supported.", "NotAllowedError"))
             }
             return
           }
 
           if (isCanceled || !isSuccess || !res) {
-            reject(
-              new DOMException(
-                errMsg ||
-                "The operation either timed out or was not allowed.",
-                "NotAllowedError"
-              )
-            )
+            reject(new DOMException(errMsg || "The operation either timed out or was not allowed.", "NotAllowedError"))
             return
           }
 
@@ -319,9 +265,7 @@
           const clientDataBuf = base64UrlToBuffer(res.clientDataJSON)
           const authDataBuf = base64UrlToBuffer(res.authenticatorData)
           const sigBuf = base64UrlToBuffer(res.signature)
-          const userHandleBuf = res.userHandle
-            ? base64UrlToBuffer(res.userHandle)
-            : null
+          const userHandleBuf = res.userHandle ? base64UrlToBuffer(res.userHandle) : null
 
           const responseObj = {
             clientDataJSON: clientDataBuf,
@@ -332,11 +276,8 @@
 
           if (window.AuthenticatorAssertionResponse) {
             try {
-              Object.setPrototypeOf(
-                responseObj,
-                window.AuthenticatorAssertionResponse.prototype
-              )
-            } catch (e) { }
+              Object.setPrototypeOf(responseObj, window.AuthenticatorAssertionResponse.prototype)
+            } catch (e) {}
           }
 
           const cred = {
@@ -368,7 +309,7 @@
           if (window.PublicKeyCredential) {
             try {
               Object.setPrototypeOf(cred, window.PublicKeyCredential.prototype)
-            } catch (e) { }
+            } catch (e) {}
           }
 
           resolve(cred)

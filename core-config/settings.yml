@@ -14,6 +14,45 @@ use_default_settings:
       - google videos
       - bing videos
       - duckduckgo videos
+      # News
+      - bing news
+      - duckduckgo news
+      - google news
+      - brave.news
+      # Map
+      - openstreetmap
+      - photon
+      # Music
+      - bandcamp
+      - genius
+      - soundcloud
+      - mixcloud
+      - youtube
+      # IT
+      - github
+      - gitlab
+      - stackoverflow
+      - stackexchange
+      - arch linux wiki
+      - mdn
+      - npm
+      - pypi
+      - crates.io
+      - docker hub
+      # Science
+      - arxiv
+      - google scholar
+      - semantic scholar
+      - pubmed
+      - crossref
+      # Files
+      - internet archive
+      - openlibrary
+      - apk mirror
+      # Social
+      - reddit
+      - lemmy communities
+      - lemmy posts
 
 engines:
   - name: brave

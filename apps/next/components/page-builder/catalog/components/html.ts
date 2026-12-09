@@ -55,8 +55,7 @@ export const htmlPresets: ComponentPresetItem[] = [
     getNode: () => ({
       type: "details",
       props: {
-        className:
-          "rounded-2xl border border-border/60 bg-card/60 p-4 text-sm",
+        className: "rounded-2xl border border-border/60 bg-card/60 p-4 text-sm",
       },
       children: [
         {

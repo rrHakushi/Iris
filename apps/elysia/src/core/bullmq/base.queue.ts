@@ -1,6 +1,7 @@
-import { Queue, QueueEvents, type JobsOptions, type RepeatOptions } from 'bullmq'
-import { LogFactory } from '@NamelessLiberty/logger'
-import { attachBullMQErrorHandler, getBullMQConnectionOptions } from './redis'
+import { Queue, QueueEvents } from "bullmq"
+import type { JobsOptions, RepeatOptions } from "bullmq"
+import { BULLMQ_DEFAULTS, TIME } from "../../constants"
+import { attachBullMQErrorHandler, getBullMQConnectionOptions } from "./redis"
 
 export interface BaseQueueConfig {
   queueName: string
@@ -13,7 +14,6 @@ export interface BaseQueueConfig {
  * bounded job retention, and repeatable schedule registration.
  */
 export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
-  protected readonly logger: LogFactory
   public readonly queueName: string
   protected readonly defaultJobOptions: JobsOptions
 
@@ -22,15 +22,20 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
 
   protected constructor(config: BaseQueueConfig) {
     this.queueName = config.queueName
-    this.logger = new LogFactory(`BullMQ:Queue:${config.queueName}`)
     this.defaultJobOptions = {
-      attempts: 3,
+      attempts: BULLMQ_DEFAULTS.ATTEMPTS,
       backoff: {
-        type: 'exponential',
-        delay: 2000,
+        type: "exponential",
+        delay: BULLMQ_DEFAULTS.BACKOFF_DELAY_MS,
       },
-      removeOnComplete: { count: 200, age: 86400 },
-      removeOnFail: { count: 500, age: 86400 * 7 },
+      removeOnComplete: {
+        count: BULLMQ_DEFAULTS.REMOVE_ON_COMPLETE_COUNT,
+        age: TIME.SECONDS_PER_DAY,
+      },
+      removeOnFail: {
+        count: BULLMQ_DEFAULTS.REMOVE_ON_FAIL_COUNT,
+        age: TIME.SECONDS_PER_DAY * TIME.DAYS_PER_WEEK,
+      },
       ...config.defaultJobOptions,
     }
   }
@@ -71,7 +76,10 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
    */
   protected async enqueue(name: string, data: TData, opts?: JobsOptions) {
     // Step 1: Delegate to BullMQ Queue.add with queue-wide defaults
-    return await this.getQueue().add(name as any, data as any, {
+    const queue = this.getQueue() as unknown as {
+      add(jobName: string, jobData: TData, jobOpts?: JobsOptions): ReturnType<Queue<TData, TResult>["add"]>
+    }
+    return await queue.add(name, data, {
       ...this.defaultJobOptions,
       ...opts,
     })
@@ -80,26 +88,23 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
   /**
    * Registers or updates an idempotent repeatable/cron job with explicit timezone support.
    */
-  protected async upsertRepeatable(
-    jobId: string,
-    name: string,
-    data: TData,
-    repeat: RepeatOptions,
-    opts?: JobsOptions
-  ) {
+  protected async upsertRepeatable(jobId: string, name: string, data: TData, repeat: RepeatOptions, opts?: JobsOptions) {
     // Step 1: Normalize timezone default to UTC for deterministic cluster scheduling
     const normalizedRepeat: RepeatOptions = {
-      tz: 'UTC',
+      tz: "UTC",
       ...repeat,
     }
 
     // Step 2: Register repeatable job with deterministic jobId
-    return await this.getQueue().add(name as any, data as any, {
+    const queue = this.getQueue() as unknown as {
+      add(jobName: string, jobData: TData, jobOpts?: JobsOptions & { repeat?: RepeatOptions }): ReturnType<Queue<TData, TResult>["add"]>
+    }
+    return await queue.add(name, data, {
       ...this.defaultJobOptions,
       ...opts,
       jobId,
       repeat: normalizedRepeat,
-    } as any)
+    })
   }
 
   /**
@@ -108,11 +113,15 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
   public async close(): Promise<void> {
     // Step 1: Close QueueEvents first, then Queue
     if (this._events) {
-      await this._events.close().catch(() => {})
+      await this._events.close().catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
       this._events = null
     }
     if (this._queue) {
-      await this._queue.close().catch(() => {})
+      await this._queue.close().catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
       this._queue = null
     }
   }

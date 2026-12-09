@@ -2,15 +2,9 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import {
-  composeRenderProps,
-  TextArea as TextareaPrimitive,
-} from "react-aria-components"
+import { composeRenderProps, TextArea as TextareaPrimitive } from "react-aria-components"
 
-function Textarea({
-  className,
-  ...props
-}: React.ComponentProps<typeof TextareaPrimitive>) {
+function Textarea({ className, ...props }: React.ComponentProps<typeof TextareaPrimitive>) {
   return (
     <TextareaPrimitive
       data-slot="textarea"

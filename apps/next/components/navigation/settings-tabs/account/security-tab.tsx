@@ -3,21 +3,19 @@
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
 import { PasswordCard } from "./security/password-card"
 import { PasskeysCard } from "./security/passkeys-card"
 import { Email2faCard } from "./security/email-2fa-card"
 import { Totp2faCard } from "./security/totp-2fa-card"
 import { QuickConnectCard } from "./security/quick-connect-card"
+import { SessionsCard } from "./security/sessions-card"
+import { OAuthAccountsCard } from "./security/oauth-accounts-card"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
-export function SecuritySettingsTab({
-  setFooterContent,
-}: SettingsTabProps): React.JSX.Element {
+export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.security")
   const { user, refetchUser } = useUser()
 
@@ -41,9 +39,7 @@ export function SecuritySettingsTab({
   }, [user?.emailMfaEnabled])
 
   // Dirty State Check
-  const isPasswordDirty = Boolean(
-    currentPassword || newPassword || confirmPassword
-  )
+  const isPasswordDirty = Boolean(currentPassword || newPassword || confirmPassword)
   const isEmailMfaDirty = draftEmailMfa !== originalEmailMfa
   const isDirty = isPasswordDirty || isEmailMfaDirty
   const [isSavingAll, setIsSavingAll] = useState(false)
@@ -90,6 +86,8 @@ export function SecuritySettingsTab({
       setPasswordSuccess(t("passwordUpdated"))
       toast.success(t("passwordUpdated"))
       handleClearPassword()
+      window.dispatchEvent(new Event("iris-session-expired"))
+      window.location.href = "/eleuthia/auth/login"
     } catch (err: any) {
       console.error("[Security] Password update error:", err)
       setPasswordError(err.message || t("passwordUpdateFailed"))
@@ -132,32 +130,29 @@ export function SecuritySettingsTab({
         })
 
         if (passRes.error) {
-          const errorData = passRes.error?.value as
-            { message?: string } | undefined
+          const errorData = passRes.error?.value as { message?: string } | undefined
           const msg = errorData?.message || t("incorrectCurrentPasswordShort")
           throw new Error(msg)
         }
 
         handleClearPassword()
         toast.success(t("passwordUpdated"))
+        window.dispatchEvent(new Event("iris-session-expired"))
+        window.location.href = "/eleuthia/auth/login"
+        return
       }
 
       // 2. Process Email 2FA toggle if modified
       if (isEmailMfaDirty) {
-        const emailRes = draftEmailMfa
-          ? await elysia.eleuthia.auth.twofactor.email.setup.post()
-          : await elysia.eleuthia.auth.twofactor.email.delete({})
+        const emailRes = draftEmailMfa ? await elysia.eleuthia.auth.twofactor.email.setup.post() : await elysia.eleuthia.auth.twofactor.email.delete({})
 
         if (emailRes.error) {
-          const errorData = emailRes.error?.value as
-            { message?: string } | undefined
+          const errorData = emailRes.error?.value as { message?: string } | undefined
           const msg = errorData?.message || t("email2faUpdateFailed")
           throw new Error(msg)
         }
 
-        toast.success(
-          draftEmailMfa ? t("email2faEnabled") : t("email2faDisabled")
-        )
+        toast.success(draftEmailMfa ? t("email2faEnabled") : t("email2faDisabled"))
       }
 
       await refetchUser()
@@ -184,34 +179,18 @@ export function SecuritySettingsTab({
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400"
-            >
+            <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isDisabled={!isDirty || isSavingAll}
-            onPress={handleDiscard}
-            className="h-8 px-3 text-xs"
-          >
+          <Button type="button" variant="ghost" disabled={!isDirty || isSavingAll} onClick={handleDiscard}>
             {t("discard")}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            isDisabled={!isDirty || isSavingAll}
-            onPress={handleSaveAll}
-            className="h-8 px-4 text-xs font-semibold"
-          >
-            {isSavingAll ? <Spinner className="mr-1.5 size-3.5" /> : null}
+          <Button type="button" disabled={!isDirty || isSavingAll} onClick={handleSaveAll}>
+            {isSavingAll ? <Spinner /> : null}
             {t("saveChanges")}
           </Button>
         </div>
@@ -219,16 +198,7 @@ export function SecuritySettingsTab({
     )
 
     return () => setFooterContent(null)
-  }, [
-    isDirty,
-    isSavingAll,
-    currentPassword,
-    newPassword,
-    confirmPassword,
-    draftEmailMfa,
-    originalEmailMfa,
-    t,
-  ])
+  }, [isDirty, isSavingAll, currentPassword, newPassword, confirmPassword, draftEmailMfa, originalEmailMfa, t])
 
   return (
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
@@ -251,23 +221,19 @@ export function SecuritySettingsTab({
       <PasskeysCard />
 
       {/* 3. Email 2FA */}
-      <Email2faCard
-        enabled={draftEmailMfa}
-        originalEnabled={originalEmailMfa}
-        email={user?.email || ""}
-        onChange={setDraftEmailMfa}
-        disabled={isSavingAll}
-      />
+      <Email2faCard enabled={draftEmailMfa} originalEnabled={originalEmailMfa} email={user?.email || ""} onChange={setDraftEmailMfa} disabled={isSavingAll} />
 
       {/* 4. TOTP 2FA (Authenticator App) */}
-      <Totp2faCard
-        enabled={Boolean(user?.TOTPEnabled)}
-        onRefresh={refetchUser}
-        disabled={isSavingAll}
-      />
+      <Totp2faCard enabled={Boolean(user?.TOTPEnabled)} onRefresh={refetchUser} disabled={isSavingAll} />
 
       {/* 5. Quick Connect Device Pairing */}
       <QuickConnectCard />
+
+      {/* 6. Active Sessions */}
+      <SessionsCard />
+
+      {/* 7. External OAuth Login Accounts */}
+      <OAuthAccountsCard />
     </div>
   )
 }

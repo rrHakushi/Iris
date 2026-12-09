@@ -16,10 +16,7 @@ export interface IrisDocManifestEntry {
 
 function resolveIrisDocsDir(): string {
   const fallback = path.resolve(process.cwd(), "../../Docs/apps/elysia/iris-page")
-  const candidates = [
-    path.resolve(process.cwd(), "Docs/apps/elysia/iris-page"),
-    fallback,
-  ]
+  const candidates = [path.resolve(process.cwd(), "Docs/apps/elysia/iris-page"), fallback]
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return candidate

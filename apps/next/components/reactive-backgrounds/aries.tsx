@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  ReactiveBackground,
-  type ReactiveBackgroundVariantProps,
-} from "./reactive-background"
+import { ReactiveBackground, type ReactiveBackgroundVariantProps } from "./reactive-background"
 
 const UV_RECT = [0.241167, 0, 0.758833, 0.999111] as const
 

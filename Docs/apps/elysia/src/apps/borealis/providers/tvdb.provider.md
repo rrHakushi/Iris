@@ -6,7 +6,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function normalizeTvdbImageUrl` (L6)
+### `function normalizeTvdbImageUrl` (L5)
 
 - **1.** `[If]` `!url`
   - **1.1.** `[Return]`  — `null`
@@ -19,28 +19,28 @@
 - **4.** `[If]` `trimmed.startsWith('http://') || trimmed.startsWith('https://')`
   - **4.1.** `[Return]`  — `trimmed`
 - **5.** `[If]` `trimmed.startsWith('/')`
-  - **5.1.** `[Return]`  — ``https://artworks.thetvdb.com${trimmed}``
-- **6.** `[Return]`  — ``https://artworks.thetvdb.com/${trimmed}``
+  - **5.1.** `[Return]`  — ``${API_URLS.tvdbArtworks}${trimmed}``
+- **6.** `[Return]`  — ``${API_URLS.tvdbArtworks}/${trimmed}``
 
-### `interface TvdbCharacter` (L15)
+### `interface TvdbCharacter` (L14)
 
-### `interface TvdbEpisode` (L28)
+### `interface TvdbEpisode` (L27)
 
-### `interface TvdbCompany` (L41)
+### `interface TvdbCompany` (L40)
 
-### `interface TvdbSearchItem` (L47)
+### `interface TvdbSearchItem` (L46)
 
-### `interface TvdbSeriesPayload` (L62)
+### `interface TvdbSeriesPayload` (L61)
 
-### `interface TvdbMoviePayload` (L127)
+### `interface TvdbMoviePayload` (L126)
 
-### `class TheTVDBProvider` extends `BaseMediaProvider` (L181)
+### `class TheTVDBProvider` extends `BaseMediaProvider` (L180)
 
-#### `constructor()` (L182)
+#### `constructor()` (L181)
 
 - _No executable statements_
 
-#### `getApiKey()`: `string` (L191)
+#### `getApiKey()`: `string` (L190)
 
 - **1.** `[Sequence]` Define `key`
   ```typescript
@@ -50,7 +50,7 @@
   - **2.1.** `[Error]` Throws `Error` — '[TheTVDBProvider] Missing required environment variable: TVDB_API_KEY'
 - **3.** `[Return]`  — `key`
 
-#### `waitForRateLimit()`: `Promise<void>` (L199)
+#### `waitForRateLimit()`: `Promise<void>` (L198)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[Sequence]` Define `elapsed`
@@ -63,10 +63,10 @@
   this.lastRequestTime = Date.now()
   ```
 
-#### `getValidToken()`: `Promise<string>` (L208)
+#### `getValidToken()`: `Promise<string>` (L207)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
-- **2.** `[If]` `this.token && this.tokenExpiresAt > now + 60000`
+- **2.** `[If]` `this.token && this.tokenExpiresAt > now + TIME.MS_PER_MINUTE`
   - **2.1.** `[Return]`  — `this.token`
 - **3.** `[Sequence]` Calls `this.getApiKey` and stores result as `apiKey`
 - **4.** `[Sequence]` Define `body`
@@ -89,21 +89,21 @@
   ```
 - **10.** `[Sequence]` Assign `this.tokenExpiresAt`
   ```typescript
-  this.tokenExpiresAt = now + 28 * 24 * 60 * 60 * 1000
+  this.tokenExpiresAt = now + BOREALIS_PROVIDERS.TVDB_TOKEN_TTL_DAYS * TIME.MS_PER_DAY
   ```
 - **11.** `[Return]`  — `this.token`
 
-#### `fetchJson(endpoint)`: `Promise<T | null>` (L241)
+#### `fetchJson(endpoint)`: `Promise<T | null>` (L240)
 
 - **1.** `[Sequence]` Calls `this.waitForRateLimit`
 - **2.** `[Sequence]` Calls `this.getValidToken` and stores result as `token`
 - **3.** `[Sequence]` Define `url`
   ```typescript
-  const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`
+  const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`
   ```
 - **4.** `[Sequence]` Calls `fetch` and stores result as `res`
 - **5.** `[If]` `!res.ok`
-  - **5.1.** `[If]` `res.status === 404`
+  - **5.1.** `[If]` `res.status === HTTP_STATUS.NOT_FOUND`
     - **5.1.1.** `[Return]`  — `null`
   - **5.2.** `[Error]` Throws `Error` — `[TheTVDBProvider] Request to ${endpoint} failed HTTP ${res.status}`
 - **6.** `[Sequence]` Define `json`
@@ -112,7 +112,7 @@
   ```
 - **7.** `[Return]`  — `json.data ?? null`
 
-#### `searchTvSeries(query, limit = 25)`: `Promise<TvdbSearchItem[]>` (L265)
+#### `searchTvSeries(query, limit = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT)`: `Promise<TvdbSearchItem[]>` (L264)
 Searches TVDB specifically for TV Series and returns search preview items.
 
 - **1.** `[Sequence]` Define `clean`
@@ -130,10 +130,10 @@ Searches TVDB specifically for TV Series and returns search preview items.
   - **3.3.** `[Sequence]` Calls `this.fetchJson` and stores result as `results`
   - **3.4.** `[Return]`  — `Array.isArray(results) ? results : []`
 - **4.** `[Catch]` Catch (`err`)
-  - **4.1.** `[Sequence]` Calls `logger.error`
+  - **4.1.** `[Sequence]` Calls `console.error`
   - **4.2.** `[Return]`  — `[]`
 
-#### `searchMovies(query, limit = 25)`: `Promise<TvdbSearchItem[]>` (L283)
+#### `searchMovies(query, limit = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT)`: `Promise<TvdbSearchItem[]>` (L282)
 Searches TVDB specifically for Movies and returns search preview items.
 
 - **1.** `[Sequence]` Define `clean`
@@ -151,10 +151,10 @@ Searches TVDB specifically for Movies and returns search preview items.
   - **3.3.** `[Sequence]` Calls `this.fetchJson` and stores result as `results`
   - **3.4.** `[Return]`  — `Array.isArray(results) ? results : []`
 - **4.** `[Catch]` Catch (`err`)
-  - **4.1.** `[Sequence]` Calls `logger.error`
+  - **4.1.** `[Sequence]` Calls `console.error`
   - **4.2.** `[Return]`  — `[]`
 
-#### `fetchMovieTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L301)
+#### `fetchMovieTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L300)
 Fetches translation for a Movie (e.g. English name & overview).
 
 - **1.** `[Try]` Try block
@@ -162,7 +162,7 @@ Fetches translation for a Movie (e.g. English name & overview).
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `null`
 
-#### `fetchTvSeriesTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L325)
+#### `fetchTvSeriesTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L324)
 Fetches translation for a TV series (e.g. English name & overview).
 
 - **1.** `[Try]` Try block
@@ -170,7 +170,7 @@ Fetches translation for a TV series (e.g. English name & overview).
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `null`
 
-#### `fetchTvCharacters(tvdbId)`: `Promise<TvdbCharacter[]>` (L349)
+#### `fetchTvCharacters(tvdbId)`: `Promise<TvdbCharacter[]>` (L348)
 Fetches all characters & cast for a TV series.
 
 - **1.** `[Try]` Try block
@@ -179,7 +179,7 @@ Fetches all characters & cast for a TV series.
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `[]`
 
-#### `fetchTvEpisodes(tvdbId, language = 'eng')`: `Promise<TvdbEpisode[]>` (L361)
+#### `fetchTvEpisodes(tvdbId, language = 'eng')`: `Promise<TvdbEpisode[]>` (L360)
 Fetches all episodes across all seasons for a TV series (paginated).
 
 - **1.** `[Sequence]` Define `allEpisodes`, `page`, `hasMore`
@@ -188,7 +188,7 @@ Fetches all episodes across all seasons for a TV series (paginated).
   let page = 0
   let hasMore = true
   ```
-- **2.** `[Loop]` While `hasMore && page < 20`
+- **2.** `[Loop]` While `hasMore && page < BOREALIS_PROVIDERS.TVDB_MAX_PAGES`
   - **2.1.** `[Try]` Try block
     - **2.1.1.** `[Sequence]` Define `res`
       ```typescript
@@ -227,11 +227,11 @@ Fetches all episodes across all seasons for a TV series (paginated).
       ```
 - **3.** `[Return]`  — `allEpisodes`
 
-#### `fetchTvSeries(tvdbId)`: `Promise<TvdbSeriesPayload | null>` (L406)
+#### `fetchTvSeries(tvdbId)`: `Promise<TvdbSeriesPayload | null>` (L402)
 Fetches full details for a TV Series.
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `series`
-- **2.** `[If]` `series && series.originalLanguage?.toLowerCase() !== 'eng' || series.nameTranslations?.includes('eng') || series.overviewTranslations?.includes('eng')`
+- **2.** `[If]` `series && series.originalLanguage?.toLowerCase() !== 'eng' || series.nameTranslations?.includes("eng") || series.overviewTranslations?.includes("eng")`
   - **2.1.** `[Sequence]` Calls `this.fetchTvSeriesTranslation(tvdbId, 'eng').catch` and stores result as `eng`
   - **2.2.** `[If]` `eng`
     - **2.2.1.** `[Sequence]` Assign `series.engTranslation`
@@ -240,11 +240,11 @@ Fetches full details for a TV Series.
       ```
 - **3.** `[Return]`  — `series`
 
-#### `fetchMovie(tvdbId)`: `Promise<TvdbMoviePayload | null>` (L425)
+#### `fetchMovie(tvdbId)`: `Promise<TvdbMoviePayload | null>` (L416)
 Fetches full details for a Movie.
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `movie`
-- **2.** `[If]` `movie && movie.originalLanguage?.toLowerCase() !== 'eng' || movie.nameTranslations?.includes('eng') || movie.overviewTranslations?.includes('eng')`
+- **2.** `[If]` `movie && movie.originalLanguage?.toLowerCase() !== 'eng' || movie.nameTranslations?.includes("eng") || movie.overviewTranslations?.includes("eng")`
   - **2.1.** `[Sequence]` Calls `this.fetchMovieTranslation(tvdbId, 'eng').catch` and stores result as `eng`
   - **2.2.** `[If]` `eng`
     - **2.2.1.** `[Sequence]` Assign `movie.engTranslation`
@@ -253,7 +253,7 @@ Fetches full details for a Movie.
       ```
 - **3.** `[Return]`  — `movie`
 
-#### `fetchTvSeriesArtworks(tvdbId)`: `Promise<string[]>` (L444)
+#### `fetchTvSeriesArtworks(tvdbId)`: `Promise<string[]>` (L430)
 Fetches all discovered artwork/image URLs for a series.
 
 - **1.** `[Sequence]` Define `urls`
@@ -291,11 +291,14 @@ Fetches all discovered artwork/image URLs for a series.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `BOREALIS_LIMITS`, `TIME`, `BOREALIS_PROVIDERS`
+- [constants.ts](../../../constants.md) ([[constants]]) — `API_URLS`, `HTTP_STATUS`
 - [apps/borealis/_shared/base-provider.ts](../_shared/base-provider.md) ([[apps/borealis/_shared/base-provider]]) — `BaseMediaProvider`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/logger` — `LogFactory`
+- _None_
 
 ### Called By / Imported By
 - [apps/borealis/providers/index.ts](./index.md) ([[apps/borealis/providers/index]]) — `TheTVDBProvider`
-- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `normalizeTvdbImageUrl`, `TvdbSearchItem`
+- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `normalizeTvdbImageUrl`
+- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `TvdbSearchItem`

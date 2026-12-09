@@ -9,24 +9,11 @@ import { rustConfig } from "./rust"
 import { typescriptConfig } from "./typescript"
 import type { AlgoLanguageConfig, AlgoLanguageId, AlgoToken, SyntaxDiagnostic } from "./types"
 
-export const ALGO_LANGUAGE_CONFIGS: AlgoLanguageConfig[] = [
-  typescriptConfig,
-  javaConfig,
-  pythonConfig,
-  goConfig,
-  dartConfig,
-  rustConfig,
-  csharpConfig,
-  jsonConfig,
-]
+export const ALGO_LANGUAGE_CONFIGS: AlgoLanguageConfig[] = [typescriptConfig, javaConfig, pythonConfig, goConfig, dartConfig, rustConfig, csharpConfig, jsonConfig]
 
 export function getAlgoLanguageConfig(lang?: string): AlgoLanguageConfig {
   const normalized = (lang ?? "typescript").trim().toLowerCase()
-  return (
-    ALGO_LANGUAGE_CONFIGS.find(
-      (cfg) => cfg.id === normalized || cfg.aliases.includes(normalized)
-    ) ?? typescriptConfig
-  )
+  return ALGO_LANGUAGE_CONFIGS.find((cfg) => cfg.id === normalized || cfg.aliases.includes(normalized)) ?? typescriptConfig
 }
 
 export function highlightAlgoLine(line: string, lang?: string): AlgoToken[] {

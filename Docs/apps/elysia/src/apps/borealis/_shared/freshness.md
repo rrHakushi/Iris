@@ -5,15 +5,15 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface FreshnessRecord` (L7)
+### `interface FreshnessRecord` (L5)
 
-### `interface FreshnessEvaluation` (L18)
+### `interface FreshnessEvaluation` (L16)
 
-### `const THREE_MONTH_STATUSES` (L29)
+### `const THREE_MONTH_STATUSES` (L27)
 
 Unified statuses considered finished: released or cancelled. Media with these statuses must be at least 3 calendar months old to be eligible for update.
 
-### `function normalizeToStartOfDay` (L35)
+### `function normalizeToStartOfDay` (L33)
 
 Normalizes a date to midnight (00:00:00.000) so time of day is completely ignored in accordance with the day/month calendar difference rule.
 
@@ -24,7 +24,7 @@ Normalizes a date to midnight (00:00:00.000) so time of day is completely ignore
 - **2.** `[Sequence]` Calls `d.setHours`
 - **3.** `[Return]`  — `d`
 
-### `function isRecordHydrated` (L45)
+### `function isRecordHydrated` (L43)
 
 Checks if a record has completed its initial external provider data fetch. Stubs created with null provider timestamps are unhydrated and must always be fetched.
 
@@ -44,7 +44,7 @@ Checks if a record has completed its initial external provider data fetch. Stubs
   - **1.8.** `[Case]` Default
     - **1.8.1.** `[Return]`  — `true`
 
-### `function evaluateRecordFreshness` (L78)
+### `function evaluateRecordFreshness` (L72)
 
 Evaluates whether a media entity record is still fresh in the local database. Rules: - If record does not exist or has no updatedAt -> stale (must fetch). - If record is an unhydrated stub (missing provider sync timestamp) -> stale (must fetch initial payload). - Finished/Ended/Released/Published/Cancelled -> fresh unless ≥ 3 calendar months old. - Releasing/Upcoming/In Production/Unknown etc. -> fresh unless ≥ 7 calendar days old. - Date comparison normalizes both dates to start-of-day (ignoring time).
 
@@ -89,7 +89,7 @@ Evaluates whether a media entity record is still fresh in the local database. Ru
       "isFresh": "<isFresh>",
       "isHydrated": true,
       "statusGroup": "three-months",
-      "reason": "<isFresh ? `Status \"${normStatus}\" is fresh until ${targetDate.toISOString().split('T')[0]}` : `Status \"${normStatus}\" reached 3-month threshold (${targetDate.toISOString().split('T')[0]})`>"
+      "reason": "<isFresh ? `Status \"${normStatus}\" is fresh until ${targetDate.toISOString().split(\"T\")[0]}` : `Status \"${normStatus}\" reached 3-month threshold (${targetDate.toISOString().split(\"T\")[0]})`>"
     }
     ```
 - **9.** `[Else]` Otherwise
@@ -108,29 +108,23 @@ Evaluates whether a media entity record is still fresh in the local database. Ru
       "isFresh": "<isFresh>",
       "isHydrated": true,
       "statusGroup": "one-week",
-      "reason": "<isFresh ? `Status \"${normStatus || 'UNKNOWN'}\" is fresh until ${targetDate.toISOString().split('T')[0]}` : `Status \"${normStatus || 'UNKNOWN'}\" reached 1-week threshold (${targetDate.toISOString().split('T')[0]})`>"
+      "reason": "<isFresh ? `Status \"${normStatus || \"UNKNOWN\"}\" is fresh until ${targetDate.toISOString().split(\"T\")[0]}` : `Status \"${normStatus || \"UNKNOWN\"}\" reached 1-week threshold (${targetDate.toISOString().split(\"T\")[0]})`>"
     }
     ```
 
-### `function getEntityFreshness` (L140)
-
-Queries the database for a media item's timestamps and evaluates its freshness.
+### `function getEntityFreshness` (L203)
 
 - **1.** `[Sequence]` Define `record`
   ```typescript
-  let record: FreshnessRecord | null = null
+  let record: FreshnessRecord | null
   ```
 - **2.** `[Try]` Try block
-  - **2.1.** `[Switch]` Branch on `mediaType`
-    - **2.1.1.** `[Case]` Case `'ANIME'`
-    - **2.1.2.** `[Case]` Case `'MANGA'`
-    - **2.1.3.** `[Case]` Case `'TV'`
-    - **2.1.4.** `[Case]` Case `'MOVIE'`
-    - **2.1.5.** `[Case]` Case `'BOOK'`
-    - **2.1.6.** `[Case]` Case `'GAME'`
-    - **2.1.7.** `[Case]` Case `'MUSIC'`
+  - **2.1.** `[Sequence]` Assign `record`
+    ```typescript
+    record = await fetchFreshnessRecord(mediaType, mediaId)
+    ```
 - **3.** `[Catch]` Catch (`err`)
-  - **3.1.** `[Warning]` Logs warning — `Failed to query ${mediaType} #${mediaId} for freshness check: ${err?.message || err}`
+  - **3.1.** `[Warning]` Logs warning — `Failed to query ${mediaType} #${mediaId} for freshness check: ${err instanceof Error ? err.message : err}`
   - **3.2.** `[Return]` 
     ```json
     {
@@ -145,12 +139,13 @@ Queries the database for a media item's timestamps and evaluates its freshness.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `BOREALIS_TIME`, `TIME`
 - [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MediaType`
 
 ### External / Workspace Packages
 - `@NamelessLiberty/db` — `prisma`, `toDate`, `normalizeMediaStatus`
-- `@NamelessLiberty/logger` — `LogFactory`, `c`
 
 ### Called By / Imported By
 - [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `evaluateRecordFreshness`
-- [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `getEntityFreshness`, `evaluateRecordFreshness`, `FreshnessRecord`
+- [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `getEntityFreshness`, `evaluateRecordFreshness`
+- [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `FreshnessRecord`

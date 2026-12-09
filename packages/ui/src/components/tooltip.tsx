@@ -2,29 +2,14 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import {
-  Focusable,
-  OverlayArrow,
-  Tooltip as TooltipPrimitive,
-  TooltipTrigger as TooltipTriggerPrimitive,
-} from "react-aria-components"
+import { Focusable, OverlayArrow, Tooltip as TooltipPrimitive, TooltipTrigger as TooltipTriggerPrimitive } from "react-aria-components"
 
-function TooltipTrigger({
-  delay = 0,
-  children,
-  ...props
-}: React.ComponentProps<typeof TooltipTriggerPrimitive>) {
+function TooltipTrigger({ delay = 0, children, ...props }: React.ComponentProps<typeof TooltipTriggerPrimitive>) {
   const [trigger, tooltip] = React.Children.toArray(children)
 
   return (
-    <TooltipTriggerPrimitive
-      data-slot="tooltip-trigger"
-      delay={delay}
-      {...props}
-    >
-      <Focusable>
-        {trigger as React.ComponentProps<typeof Focusable>["children"]}
-      </Focusable>
+    <TooltipTriggerPrimitive data-slot="tooltip-trigger" delay={delay} {...props}>
+      <Focusable>{trigger as React.ComponentProps<typeof Focusable>["children"]}</Focusable>
       {tooltip}
     </TooltipTriggerPrimitive>
   )
@@ -37,10 +22,7 @@ function Tooltip({
   crossOffset = 0,
   children,
   ...props
-}: Omit<
-  React.ComponentProps<typeof TooltipPrimitive>,
-  "children" | "className"
-> & {
+}: Omit<React.ComponentProps<typeof TooltipPrimitive>, "children" | "className"> & {
   className?: string
   children?: React.ReactNode
 }) {
@@ -58,7 +40,7 @@ function Tooltip({
     >
       {children}
       <OverlayArrow
-        className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=left]:translate-x-[-1.5px] rtl:data-[side=left]:-translate-x-[-1.5px] data-[side=right]:translate-x-[1.5px] rtl:data-[side=right]:-translate-x-[1.5px]"
+        className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=left]:translate-x-[-1.5px] data-[side=right]:translate-x-[1.5px] rtl:data-[side=left]:-translate-x-[-1.5px] rtl:data-[side=right]:-translate-x-[1.5px]"
         style={({ placement, defaultStyle }) => ({
           ...defaultStyle,
           rotate: "0deg",

@@ -6,25 +6,25 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `type MediaListAction` (L17)
+### `type MediaListAction` (L9)
 
-### `type ActivityDiffChange` (L26)
+### `type ActivityDiffChange` (L11)
 
-### `interface RecordMediaListActivityInput` (L38)
+### `interface RecordMediaListActivityInput` (L17)
 
-### `interface RecordFavoriteActivityInput` (L77)
+### `interface RecordFavoriteActivityInput` (L48)
 
-### `interface RecordFriendActivityInput` (L88)
+### `interface RecordFriendActivityInput` (L59)
 
-### `interface RecordRecommendationActivityInput` (L97)
+### `interface RecordRecommendationActivityInput` (L68)
 
-### `interface RecordMilestoneActivityInput` (L112)
+### `interface RecordMilestoneActivityInput` (L83)
 
-### `interface RecordImportOrSyncSummaryInput` (L127)
+### `interface RecordImportOrSyncSummaryInput` (L98)
 
-### `interface ResolvedMediaSummary` (L138)
+### `interface ResolvedMediaSummary` (L109)
 
-### `function normalizeDisplayScore` (L167)
+### `function normalizeDisplayScore` (L136)
 
 - **1.** `[If]` `score === null || score === undefined || Number.isNaN(Number(score))`
   - **1.1.** `[Return]`  — `null`
@@ -33,23 +33,23 @@
   - **3.1.** `[Return]`  — `null`
 - **4.** `[Sequence]` Define `normalized`
   ```typescript
-  const normalized = num > 10 ? num / 10 : num
+  const normalized = num > MATH.SCORE_SCALE_MAX ? num / MATH.SCORE_SCALE_MAX : num
   ```
-- **5.** `[Return]`  — `Math.round(normalized * 10) / 10`
+- **5.** `[Return]`  — `Math.round(normalized * MATH.SCORE_SCALE_MAX) / MATH.SCORE_SCALE_MAX`
 
-### `function toActivityScoreInt` (L177)
+### `function toActivityScoreInt` (L146)
 
 - **1.** `[Sequence]` Calls `normalizeDisplayScore` and stores result as `displayScore`
 - **2.** `[If]` `displayScore === null`
   - **2.1.** `[Return]`  — `null`
-- **3.** `[Return]`  — `Math.round(displayScore * 10)`
+- **3.** `[Return]`  — `Math.round(displayScore * MATH.SCORE_SCALE_MAX)`
 
-### `function formatActivityAuthor` (L183)
+### `function formatActivityAuthor` (L152)
 
 - **1.** `[Sequence]` Calls `getProfileCustomization` and stores result as `profile`
 - **2.** `[Sequence]` Define `displayName`
   ```typescript
-  const displayName = typeof profile.displayName === 'string' && profile.displayName.trim() !== '' ? profile.displayName.trim() : null
+  const displayName = typeof profile.displayName === "string" && profile.displayName.trim() !== "" ? profile.displayName.trim() : null
   ```
 - **3.** `[Return]` 
   ```json
@@ -73,13 +73,13 @@
   }
   ```
 
-### `class ActivityServ` extends `BaseService` (L214)
+### `class ActivityServ` extends `BaseService` (L176)
 
-#### `constructor()` (L218)
+#### `constructor()` (L179)
 
 - _No executable statements_
 
-#### `getInstance()`: `ActivityServ` (L222)
+#### `getInstance()`: `ActivityServ` (L183)
 
 - **1.** `[If]` `!ActivityServ.instance`
   - **1.1.** `[Sequence]` Assign `ActivityServ.instance`
@@ -88,12 +88,12 @@
     ```
 - **2.** `[Return]`  — `ActivityServ.instance`
 
-#### `runNonBlocking(task, context)`: `void` (L232)
+#### `runNonBlocking(task, context)`: `void` (L193)
 Executes DB activity logging asynchronously without blocking HTTP request execution.
 
-- **1.** `[Warning]` Logs warning — async () => { try { await task() } catch (err: any) { logger.warn( `${c.red(`⚠️ [${context}]`)} Failed to record activity log asynchronously: ${err?.message || err}` ) ...
+- **1.** `[Warning]` Logs warning — async () => { try { await task() } catch (err) { console.warn(`${`⚠️ [${context}]`} Failed to record activity log asynchronously: ${err instanceof Error ? err.message : err}`) } }
 
-#### `resolveEntitySummary(entityType, targetId)`: `Promise<ResolvedMediaSummary>` (L247)
+#### `resolveEntitySummary(entityType, targetId)`: `Promise<ResolvedMediaSummary>` (L206)
 Resolves canonical title/cover/banner/format for any catalog media or profile entity.
 
 - **1.** `[Sequence]` Define `upper`
@@ -169,7 +169,7 @@ Resolves canonical title/cover/banner/format for any catalog media or profile en
   }
   ```
 
-#### `formatActivityEntries(rawActivities, options)` (L306)
+#### `formatActivityEntries(rawActivities, options)` (L288)
 Formats raw ActivityLog rows into unified API payload with full author profile and viewer like state.
 
 - **1.** `[Sequence]` Define `viewerUserId`, `likedIds`
@@ -179,23 +179,20 @@ Formats raw ActivityLog rows into unified API payload with full author profile a
   ```
 - **2.** `[If]` `viewerUserId && rawActivities.length > 0`
   - **2.1.** `[Try]` Try block
-    - **2.1.1.** `[Sequence]` Define `activityLikeTable`
-      ```typescript
-      const activityLikeTable = (prisma as any)?.orm?.public?.ActivityLike
-      ```
+    - **2.1.1.** `[Sequence]` Database `query` on `ActivityLike` and stores it as `activityLikeTable`
     - **2.1.2.** `[If]` `activityLikeTable?.where`
       - **2.1.2.1.** `[Sequence]` Define `ids`
         ```typescript
         const ids = rawActivities.map((a) => a.id).filter(Boolean)
         ```
       - **2.1.2.2.** `[If]` `ids.length > 0`
-        - **2.1.2.2.1.** `[Sequence]` Calls `activityLikeTable.where((l: any) => and(l.userId.eq(viewerUserId), l.activityId.in(ids))).select('activityId').all` and stores result as `likes`
+        - **2.1.2.2.1.** `[Sequence]` Calls `activityLikeTable.where((l) => and(l.userId.eq(viewerUserId), l.activityId.in(ids))).select('activityId').all` and stores result as `likes`
         - **2.1.2.2.2.** `[Loop]` Iterate `const like` over `likes`
           - **2.1.2.2.2.1.** `[Sequence]` Calls `likedIds.add`
   - **2.2.** `[Catch]` Catch (`err`)
-- **3.** `[Return]`  — `rawActivities.map((a) => { const canDelete = Boolean(options?.isAdmin) || (viewerUserId ? a.userId === viewerUserId : Boolean(options?.isOwner)) const userObj = a.user ? formatActivityAuthor(a.user) : { ...)`
+- **3.** `[Return]`  — `rawActivities.map((a) => { const canDelete = Boolean(options?.isAdmin) || (viewerUserId ? a.userId === viewerUserId : Boolean(options?.isOwner)) const userObj = a.user ? formatActivityAuthor(a.user) : { id: a.userId, username: "Unknown", ...)`
 
-#### `assertCanViewActivity(activity, viewer)`: `Promise<void>` (L383)
+#### `assertCanViewActivity(activity, viewer)`: `Promise<void>` (L387)
 Ensures viewer has access to read or engage with an activity item.
 
 - **1.** `[If]` `!activity`
@@ -211,20 +208,20 @@ Ensures viewer has access to read or engage with an activity item.
   - **4.1.** `[Return]`  — `void`
 - **5.** `[Sequence]` Define `customListId`
   ```typescript
-  const customListId = (activity.metadata as any)?.customListId
+  const customListId = (activity.metadata as { customListId?: string } | null)?.customListId
   ```
 - **6.** `[If]` `customListId && viewer?.id`
   - **6.1.** `[Sequence]` Database `first` on `CustomList` and stores it as `list`
   - **6.2.** `[If]` `list`
     - **6.2.1.** `[Sequence]` Define `isCollab`
       ```typescript
-      const isCollab = (list.collaborators as any[])?.some( (c) => c.userId === viewer.id )
+      const isCollab = (list.collaborators as Array<{ userId: string }> | undefined)?.some((c) => c.userId === viewer.id)
       ```
     - **6.2.2.** `[If]` `list.userId === viewer.id || isCollab || !list.isPrivate`
       - **6.2.2.1.** `[Return]`  — `void`
 - **7.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You do not have permission to view this private activity'
 
-#### `checkCompletedMilestone(input)`: `Promise<void>` (L422)
+#### `checkCompletedMilestone(input)`: `Promise<void>` (L427)
 Evaluates and records a USER_MILESTONE activity when completing a round count of titles.
 
 - **1.** `[Sequence]` Database `query` on `Record` and stores it as `listTable`
@@ -232,7 +229,7 @@ Evaluates and records a USER_MILESTONE activity when completing a round count of
   - **2.1.** `[Return]`  — `void`
 - **3.** `[Sequence]` Define `completedQuery`
   ```typescript
-  const completedQuery = input.isPrivate ? listTable.where({ userId: input.userId, status: 'COMPLETED' }) : listTable.where({ userId: input.userId, status: 'COMPLETED', private: false })
+  const completedQuery = input.isPrivate ? listTable.where({ userId: input.userId, status: "COMPLETED" }) : listTable.where({ userId: input.userId, status: "COMPLETED", private: false, })
   ```
 - **4.** `[Sequence]` Calls `countOf` and stores result as `completedCount`
 - **5.** `[Sequence]` Calls `[...COMPLETED_MILESTONE_THRESHOLDS].reverse().find` and stores result as `threshold`
@@ -240,13 +237,13 @@ Evaluates and records a USER_MILESTONE activity when completing a round count of
   - **6.1.** `[Return]`  — `void`
 - **7.** `[Sequence]` Define `domainLabelMap`, `label`, `milestoneKey`
   ```typescript
-  const domainLabelMap: Record<string, string> = { ANIME: 'Anime', MANGA: 'Manga', MOVIE: 'Movies', TV: 'TV Shows', GAME: 'Games', BOOK: 'Books', ...
+  const domainLabelMap: Record<string, string> = { ANIME: "Anime", MANGA: "Manga", MOVIE: "Movies", TV: "TV Shows", GAME: "Games", BOOK: "Books", ...
   const label = domainLabelMap[input.mediaType] || input.mediaType
   const milestoneKey = `COMPLETED:${input.mediaType}:${threshold}`
   ```
 - **8.** `[Sequence]` Calls `this.recordMilestoneActivitySync`
 
-#### `recordMilestoneActivitySync(input)`: `Promise<boolean>` (L470)
+#### `recordMilestoneActivitySync(input)`: `Promise<boolean>` (L494)
 Records a USER_MILESTONE activity if no matching milestoneKey already exists for the user.
 
 - **1.** `[Sequence]` Database `all` on `ActivityLog` and stores it as `existingMilestones`
@@ -256,7 +253,7 @@ Records a USER_MILESTONE activity if no matching milestoneKey already exists for
 - **4.** `[Sequence]` Database `create` on `ActivityLog`
 - **5.** `[Return]`  — `true`
 
-#### `recordBadgeMilestone(userId, badgeId)`: `void` (L508)
+#### `recordBadgeMilestone(userId, badgeId)`: `void` (L530)
 Non-blocking wrapper to emit a badge unlock USER_MILESTONE activity.
 
 - **1.** `[Sequence]` Calls `getBadgeById` and stores result as `badge`
@@ -264,7 +261,7 @@ Non-blocking wrapper to emit a badge unlock USER_MILESTONE activity.
   - **2.1.** `[Return]`  — `void`
 - **3.** `[Sequence]` Calls `this.runNonBlocking`
 
-#### `recordMediaListActivity(input)`: `void` (L531)
+#### `recordMediaListActivity(input)`: `void` (L553)
 Records a media list tracking event (supports combined multi-field diff pills + milestones).
 
 - **1.** `[Sequence]` Define `type`
@@ -275,69 +272,69 @@ Records a media list tracking event (supports combined multi-field diff pills + 
   - **2.1.** `[Case]` Case `'ADDED'`
     - **2.1.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_ITEM_ADDED'
+      type = "LIST_ITEM_ADDED"
       ```
   - **2.2.** `[Case]` Case `'COMPLETED'`
     - **2.2.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_COMPLETED'
+      type = "LIST_COMPLETED"
       ```
   - **2.3.** `[Case]` Case `'STATUS_CHANGED'`
     - **2.3.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_STATUS_UPDATED'
+      type = "LIST_STATUS_UPDATED"
       ```
   - **2.4.** `[Case]` Case `'PROGRESS_CHANGED'`
     - **2.4.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_PROGRESS_UPDATED'
+      type = "LIST_PROGRESS_UPDATED"
       ```
   - **2.5.** `[Case]` Case `'SCORE_CHANGED'`
     - **2.5.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_SCORE_UPDATED'
+      type = "LIST_SCORE_UPDATED"
       ```
   - **2.6.** `[Case]` Case `'REWATCH_STARTED'`
     - **2.6.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_REWATCH_STARTED'
+      type = "LIST_REWATCH_STARTED"
       ```
   - **2.7.** `[Case]` Case `'REMOVED'`
     - **2.7.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_ITEM_REMOVED'
+      type = "LIST_ITEM_REMOVED"
       ```
   - **2.8.** `[Case]` Default
     - **2.8.1.** `[Sequence]` Assign `type`
       ```typescript
-      type = 'LIST_STATUS_UPDATED'
+      type = "LIST_STATUS_UPDATED"
       ```
 - **3.** `[Sequence]` Calls `toActivityScoreInt` and stores result as `scoreInt`
 - **4.** `[Sequence]` Calls `normalizeDisplayScore` and stores result as `exactScore`
 - **5.** `[Sequence]` Calls `normalizeDisplayScore` and stores result as `prevScore`
 - **6.** `[Sequence]` Database `create` on `ActivityLog`
 
-#### `recordFavoriteActivity(input)`: `void` (L616)
+#### `recordFavoriteActivity(input)`: `void` (L634)
 Records a user favorite addition or removal event.
 
 - **1.** `[Sequence]` Define `isAdded`, `verb`
   ```typescript
   const isAdded = input.action === 'FAVORITE_ADDED'
-  const verb = isAdded ? 'Added' : 'Removed'
+  const verb = isAdded ? "Added" : "Removed"
   ```
 - **2.** `[Sequence]` Calls `this.runNonBlocking`
 
-#### `recordFriendActivity(input)`: `void` (L664)
+#### `recordFriendActivity(input)`: `void` (L675)
 Records a bilateral friend acceptance event.
 
 - **1.** `[Sequence]` Database `create` on `ActivityLog`
 
-#### `recordRecommendationActivity(input)`: `void` (L684)
+#### `recordRecommendationActivity(input)`: `void` (L695)
 Records a public media-to-media recommendation event.
 
 - **1.** `[Sequence]` Calls `this.runNonBlocking`
 
-#### `recordImportOrSyncSummaryActivity(input)`: `void` (L735)
+#### `recordImportOrSyncSummaryActivity(input)`: `void` (L745)
 Records a single concise summary activity entry for bulk list imports or connection syncs.
 
 - **1.** `[Sequence]` Define `totalTouched`
@@ -349,11 +346,11 @@ Records a single concise summary activity entry for bulk list imports or connect
 - **3.** `[Sequence]` Define `providerLabel`, `verb`
   ```typescript
   const providerLabel = input.provider ? input.provider.toUpperCase() : null
-  const verb = input.source === 'CONNECTION_SYNC' ? `Synced ${totalTouched} item${totalTouched === 1 ? '' : 's'}${providerLabel ? ` from ${providerLabel}` : ''}` : `Imported ${totalTouched} list item${totalTouched === 1 ? '' : 's'}`
+  const verb = input.source === "CONNECTION_SYNC" ? `Synced ${totalTouched} item${totalTouched === 1 ? "" : "s"}${providerLabel ? ` from ${providerLabel}` : ""}` : `Imported ${totalTouched} list item${totalTouched === 1 ? "" : "s"}`
   ```
 - **4.** `[Sequence]` Database `create` on `ActivityLog`
 
-#### `createStatusPost(userId, body)` (L775)
+#### `createStatusPost(userId, body)` (L780)
 Creates a user STATUS_POST activity with optional tagged media, spoiler flag, and privacy.
 
 - **1.** `[Sequence]` Define `content`
@@ -362,7 +359,7 @@ Creates a user STATUS_POST activity with optional tagged media, spoiler flag, an
   ```
 - **2.** `[If]` `!content`
   - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Status post cannot be empty'
-- **3.** `[If]` `content.length > 2000`
+- **3.** `[If]` `content.length > ELEUTHIA_LIMITS.ACTIVITY_MAX_BODY_LENGTH`
   - **3.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Status post cannot exceed 2000 characters'
 - **4.** `[Sequence]` Define `mediaType`, `mediaId`, `mediaSummary`
   ```typescript
@@ -379,7 +376,7 @@ Creates a user STATUS_POST activity with optional tagged media, spoiler flag, an
     - **5.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Unsupported media type "${body.mediaType}"`
   - **5.3.** `[Sequence]` Assign `mediaType`
     ```typescript
-    mediaType = (upper === 'MUSIC_ALBUM' || upper === 'MUSIC_TRACK' ? 'MUSIC' : upper) as MediaType
+    mediaType = (upper === "MUSIC_ALBUM" || upper === "MUSIC_TRACK" ? "MUSIC" : upper) as MediaType
     ```
   - **5.4.** `[Sequence]` Assign `mediaId`
     ```typescript
@@ -406,7 +403,7 @@ Creates a user STATUS_POST activity with optional tagged media, spoiler flag, an
   }
   ```
 
-#### `toggleLike(userId, permissions, activityId)` (L858)
+#### `toggleLike(userId, permissions, activityId)` (L862)
 Toggles a like on any visible ActivityLog entry and syncs likeCount.
 
 - **1.** `[Sequence]` Database `first` on `ActivityLog` and stores it as `activity`
@@ -414,7 +411,7 @@ Toggles a like on any visible ActivityLog entry and syncs likeCount.
 - **3.** `[Sequence]` Database `first` on `ActivityLike` and stores it as `existing`
 - **4.** `[Sequence]` Define `liked`
   ```typescript
-  let liked = false
+  let liked: boolean
   ```
 - **5.** `[If]` `existing`
   - **5.1.** `[Sequence]` Database `delete` on `ActivityLike`
@@ -439,7 +436,7 @@ Toggles a like on any visible ActivityLog entry and syncs likeCount.
   }
   ```
 
-#### `getReplies(activityId, query, viewer)` (L899)
+#### `getReplies(activityId, query, viewer)` (L900)
 Lists replies for an ActivityLog entry ordered oldest-first.
 
 - **1.** `[Sequence]` Database `first` on `ActivityLog` and stores it as `activity`
@@ -455,7 +452,7 @@ Lists replies for an ActivityLog entry ordered oldest-first.
 - **8.** `[Sequence]` Define `isAdmin`, `replies`
   ```typescript
   const isAdmin = viewer ? new IRISBitField(viewer.permissions).has(IRISFlags.ADMINISTRATOR) : false
-  const replies = rawReplies.map((r: any) => ({ id: r.id, activityId: r.activityId, userId: r.userId, content: r.content, likeCount: r.likeCount ?? 0, createdAt: toDate(r.createdAt).toISOString(), ...)
+  const replies = rawReplies.map((r) => ({ id: r.id, activityId: r.activityId, userId: r.userId, content: r.content, likeCount: r.likeCount ?? 0, createdAt: toDate(r.createdAt).toISOString(), ...)
   ```
 - **9.** `[Sequence]` Calls `Math.max` and stores result as `totalPages`
 - **10.** `[Return]` 
@@ -473,7 +470,7 @@ Lists replies for an ActivityLog entry ordered oldest-first.
   }
   ```
 
-#### `createReply(userId, permissions, activityId, body)` (L971)
+#### `createReply(userId, permissions, activityId, body)` (L966)
 Adds a reply to any visible ActivityLog entry and syncs replyCount.
 
 - **1.** `[Sequence]` Database `first` on `ActivityLog` and stores it as `activity`
@@ -484,7 +481,7 @@ Adds a reply to any visible ActivityLog entry and syncs replyCount.
   ```
 - **4.** `[If]` `!content`
   - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Reply content cannot be empty'
-- **5.** `[If]` `content.length > 1000`
+- **5.** `[If]` `content.length > ELEUTHIA_LIMITS.REPLY_MAX_LENGTH`
   - **5.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Reply content cannot exceed 1000 characters'
 - **6.** `[Sequence]` Database `create` on `ActivityReply` and stores it as `created`
 - **7.** `[Sequence]` Database `all` on `ActivityReply` and stores it as `[replyCount, hydrated]`
@@ -505,14 +502,14 @@ Adds a reply to any visible ActivityLog entry and syncs replyCount.
       "likeCount": "<row.likeCount ?? 0>",
       "createdAt": "<toDate(row.createdAt).toISOString()>",
       "updatedAt": "<toDate(row.updatedAt).toISOString()>",
-      "user": "<(row as any).user ? formatActivityAuthor((row as any).user) : { id: userId, username: 'Unknown', displayName: null, avatarUrl: null, ...>",
+      "user": "<(row as { user?: Parameters<typeof formatActivityAuthor>[0] | null }).user ? formatActivityAuthor( ( row as unknown as { user: Parameters<typeof formatActivityAuthor>[0] } ).user ...>",
       "canDelete": true
     },
     "replyCount": "<replyCount>"
   }
   ```
 
-#### `deleteReply(userId, permissions, activityId, replyId)` (L1041)
+#### `deleteReply(userId, permissions, activityId, replyId)` (L1033)
 Deletes an ActivityReply (reply author, activity owner, or admin) and syncs replyCount.
 
 - **1.** `[Sequence]` Database `all` on `ActivityLog` and stores it as `[activity, reply]`
@@ -537,57 +534,33 @@ Deletes an ActivityReply (reply author, activity owner, or admin) and syncs repl
   }
   ```
 
-#### `purgeOldActivities(daysToKeep = 30)`: `Promise<number>` (L1083)
+#### `purgeOldActivities(daysToKeep = ELEUTHIA_LIMITS.DEFAULT_PURGE_DAYS)`: `Promise<number>` (L1064)
 Purges ALL activity log records older than the retention window (default: 30 days).
 
 - **1.** `[Sequence]` Define `cutoff`
   ```typescript
-  const cutoff = new Date(Date.now() - daysToKeep * 24 * 60 * 60 * 1000)
+  const cutoff = new Date(Date.now() - daysToKeep * TIME.MS_PER_DAY)
   ```
 - **2.** `[Return]`  — `await prisma.orm.public.ActivityLog.where((a) => a.createdAt.lt(cutoff)).deleteAndCount()`
 
-#### `initCron()`: `void` (L1093)
-Initializes a recurring daily retention cleanup task (30 days across all activity types).
-
-- **1.** `[If]` `this.cronJobTimer`
-  - **1.1.** `[Return]`  — `void`
-- **2.** `[Sequence]` Define `runCleanup`
-  ```typescript
-  const runCleanup = async () => { try { const count = await ActivityServ.purgeOldActivities(30) if (count > 0) { logger.info( `${c.cyan('🧹 [Retention Cleanup]')}: Purged ${c.bold(String(count))} activity logs older than 30 days` ) ...
-  ```
-- **3.** `[Sequence]` Calls `setTimeout`
-- **4.** `[Sequence]` Assign `this.cronJobTimer`
-  ```typescript
-  this.cronJobTimer = setInterval(() => { runCleanup().catch(() => {}) }, 24 * 60 * 60 * 1000)
-  ```
-- **5.** `[If]` `this.cronJobTimer && typeofthis.cronJobTimer.unref === 'function'`
-  - **5.1.** `[Sequence]` Calls `this.cronJobTimer.unref`
-
-#### `shutdown()`: `void` (L1128)
-
-- **1.** `[If]` `this.cronJobTimer`
-  - **1.1.** `[Sequence]` Calls `clearInterval`
-  - **1.2.** `[Sequence]` Assign `this.cronJobTimer`
-    ```typescript
-    this.cronJobTimer = null
-    ```
-
-### `const activityServ` (L1136)
+### `const activityServ` (L1070)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `COMPLETED_MILESTONE_THRESHOLDS`, `ELEUTHIA_LIMITS`, `MATH`, `PAGINATION`, `TIME`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Forbidden`, `NotFound`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `countOf`, `toDate`, `ActivityType`, `MediaType`
-- `@NamelessLiberty/logger` — `LogFactory`, `c`
+- `@NamelessLiberty/db` — `prisma`, `and`, `countOf`, `toDate`
+- `@NamelessLiberty/db` — `ActivityType`, `MediaType`
 - `@NamelessLiberty/shared` — `getBadgeById`, `getProfileCustomization`
 - `@NamelessLiberty/permissions` — `IRISBitField`, `IRISFlags`
 
 ### Called By / Imported By
-- [apps/borealis/lists/lists.serv.ts](../../borealis/lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `ActivityServ`, `normalizeDisplayScore`, `ActivityDiffChange`, `MediaListAction`
+- [apps/borealis/lists/lists.serv.ts](../../borealis/lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `ActivityServ`, `normalizeDisplayScore`
+- [apps/borealis/lists/lists.serv.ts](../../borealis/lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `ActivityDiffChange`, `MediaListAction`
 - [apps/borealis/playlists/playlists.serv.ts](../../borealis/playlists/playlists.serv.md) ([[apps/borealis/playlists/playlists.serv]]) — `ActivityServ`
 - [apps/eleuthia/activity/activity.ctrl.ts](./activity.ctrl.md) ([[apps/eleuthia/activity/activity.ctrl]]) — `ActivityServ`
 - [apps/eleuthia/connections/connections.serv.ts](../connections/connections.serv.md) ([[apps/eleuthia/connections/connections.serv]]) — `ActivityServ`
@@ -595,4 +568,4 @@ Initializes a recurring daily retention cleanup task (30 days across all activit
 - [apps/eleuthia/friends/friends.serv.ts](../friends/friends.serv.md) ([[apps/eleuthia/friends/friends.serv]]) — `ActivityServ`
 - [apps/eleuthia/recommendations/recommendations.serv.ts](../recommendations/recommendations.serv.md) ([[apps/eleuthia/recommendations/recommendations.serv]]) — `ActivityServ`
 - [apps/eleuthia/users/users.serv.ts](../users/users.serv.md) ([[apps/eleuthia/users/users.serv]]) — `ActivityServ`
-- [index.ts](../../../index.md) ([[index]]) — `activityServ`
+- [server.ts](../../../server.md) ([[server]]) — `ActivityServ`

@@ -37,9 +37,7 @@ export default function ListLayout({
 }>) {
   return (
     <div className="flex h-svh w-full overflow-hidden">
-      <IrisListNavProvider>
-        {children}
-      </IrisListNavProvider>
+      <IrisListNavProvider>{children}</IrisListNavProvider>
     </div>
   )
 }

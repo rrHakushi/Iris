@@ -1,10 +1,4 @@
-import type {
-  LightingMode,
-  LightingOptions,
-  LightTintPreset,
-  ReactiveSurfaceLayout,
-  ViewOptions,
-} from "@/components/reactive-backgrounds"
+import type { LightingMode, LightingOptions, LightTintPreset, ReactiveSurfaceLayout, ViewOptions } from "@/components/reactive-backgrounds"
 
 export const DEFAULT_VIEW_OPTIONS: Required<ViewOptions> = {
   enabled: true,
@@ -35,13 +29,12 @@ export interface OptionItem<T extends string> {
   label: string
 }
 
-export const ANCHOR_OPTIONS: ReadonlyArray<OptionItem<ReactiveSurfaceLayout>> =
-  [
-    { id: "bottom-right", label: "Bottom Right" },
-    { id: "bottom-left", label: "Bottom Left" },
-    { id: "center", label: "Center" },
-    { id: "top-center", label: "Top Center" },
-  ]
+export const ANCHOR_OPTIONS: ReadonlyArray<OptionItem<ReactiveSurfaceLayout>> = [
+  { id: "bottom-right", label: "Bottom Right" },
+  { id: "bottom-left", label: "Bottom Left" },
+  { id: "center", label: "Center" },
+  { id: "top-center", label: "Top Center" },
+]
 
 export const LIGHT_MODE_OPTIONS: ReadonlyArray<OptionItem<LightingMode>> = [
   { id: "hover", label: "Hover Flashlight" },

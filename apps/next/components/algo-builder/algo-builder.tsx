@@ -17,7 +17,7 @@ import {
   IconRepeat,
   IconShieldCheck,
   IconVariable,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@workspace/ui/components/card"
@@ -25,26 +25,8 @@ import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
 import { AlgoAddPalette, AlgoNodeRenderer } from "./algo-node-renderer"
-import {
-  cloneWithNewIds,
-  collectAllNodeIds,
-  deleteNodeFromTree,
-  duplicateNodeInTree,
-  findNodeInTree,
-  insertChildInTree,
-  insertSiblingInTree,
-  moveNodeInTree,
-  updateNodeInTree,
-} from "./algo-tree-utils"
-import {
-  ALL_ALGO_KINDS,
-  ALGO_KIND_META,
-  createDefaultAlgoNode,
-  type AlgoBranchKey,
-  type AlgoDocument,
-  type AlgoNode,
-  type AlgoNodeKind,
-} from "./types"
+import { cloneWithNewIds, collectAllNodeIds, deleteNodeFromTree, duplicateNodeInTree, findNodeInTree, insertChildInTree, insertSiblingInTree, moveNodeInTree, updateNodeInTree } from "./algo-tree-utils"
+import { ALL_ALGO_KINDS, ALGO_KIND_META, createDefaultAlgoNode, type AlgoBranchKey, type AlgoDocument, type AlgoNode, type AlgoNodeKind } from "./types"
 
 export interface AlgoBuilderProps {
   /** Controlled algorithm document */
@@ -86,14 +68,7 @@ function KindIcon({ iconName, className }: { iconName: string; className?: strin
   return <Icon className={className} />
 }
 
-export function AlgoBuilder({
-  value,
-  defaultValue,
-  onChange,
-  mode: propMode,
-  allowModeToggle = true,
-  className,
-}: AlgoBuilderProps) {
+export function AlgoBuilder({ value, defaultValue, onChange, mode: propMode, allowModeToggle = true, className }: AlgoBuilderProps) {
   const isControlled = value !== undefined
   const [internalDoc, setInternalDoc] = React.useState<AlgoDocument>(defaultValue ?? EMPTY_DOC)
   const doc = isControlled ? value : internalDoc
@@ -159,13 +134,7 @@ export function AlgoBuilder({
     setEditingId(node.id)
   }
 
-  const handleAddChild = (
-    parentId: string,
-    branchKey: AlgoBranchKey,
-    kind: AlgoNodeKind,
-    caseId?: string,
-    selectionMode?: "if_else" | "switch"
-  ) => {
+  const handleAddChild = (parentId: string, branchKey: AlgoBranchKey, kind: AlgoNodeKind, caseId?: string, selectionMode?: "if_else" | "switch") => {
     const node = createDefaultAlgoNode(kind)
     if (kind === "selection" && selectionMode) {
       node.selectionMode = selectionMode
@@ -182,11 +151,7 @@ export function AlgoBuilder({
     setEditingId(node.id)
   }
 
-  const handleInsertSibling = (
-    targetId: string,
-    position: "before" | "after",
-    kind: AlgoNodeKind = "step"
-  ) => {
+  const handleInsertSibling = (targetId: string, position: "before" | "after", kind: AlgoNodeKind = "step") => {
     const node = createDefaultAlgoNode(kind)
     updateSteps(insertSiblingInTree(doc.steps, targetId, position, node))
     setEditingId(node.id)
@@ -243,56 +208,28 @@ export function AlgoBuilder({
           <div className="min-w-0 flex-1 space-y-1 text-start">
             {activeMode === "edit" ? (
               <div className="space-y-2">
-                <Input
-                  value={doc.title ?? ""}
-                  onChange={(e) => commitDoc({ ...doc, title: e.target.value })}
-                  placeholder="Algorithm title..."
-                  className="h-9 text-base font-semibold"
-                />
-                <Input
-                  value={doc.description ?? ""}
-                  onChange={(e) => commitDoc({ ...doc, description: e.target.value })}
-                  placeholder="Brief algorithm description..."
-                  className="h-8 text-xs text-muted-foreground"
-                />
+                <Input value={doc.title ?? ""} onChange={(e) => commitDoc({ ...doc, title: e.target.value })} placeholder="Algorithm title..." className="h-9 text-base font-semibold" />
+                <Input value={doc.description ?? ""} onChange={(e) => commitDoc({ ...doc, description: e.target.value })} placeholder="Brief algorithm description..." className="h-8 text-xs text-muted-foreground" />
               </div>
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-lg text-start">
-                    {doc.title || "Algorithm Specification"}
-                  </CardTitle>
+                  <CardTitle className="text-start text-lg">{doc.title || "Algorithm Specification"}</CardTitle>
                 </div>
-                {doc.description && (
-                  <CardDescription className="text-start">{doc.description}</CardDescription>
-                )}
+                {doc.description && <CardDescription className="text-start">{doc.description}</CardDescription>}
               </>
             )}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
             {activeMode === "edit" && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-8 px-2.5 text-xs"
-                disabled={history.length === 0}
-                onClick={handleUndo}
-                aria-label="Undo"
-              >
+              <Button type="button" size="sm" variant="outline" className="h-8 px-2.5 text-xs" disabled={history.length === 0} onClick={handleUndo} aria-label="Undo">
                 <IconArrowBackUp className="me-1 size-3.5" />
                 Undo
               </Button>
             )}
 
-            <Button
-              type="button"
-              size="sm"
-              variant={showJsonPanel ? "secondary" : "outline"}
-              className="h-8 px-2.5 text-xs"
-              onClick={handleOpenJson}
-            >
+            <Button type="button" size="sm" variant={showJsonPanel ? "secondary" : "outline"} className="h-8 px-2.5 text-xs" onClick={handleOpenJson}>
               <IconCode className="me-1 size-3.5" />
               JSON
             </Button>
@@ -332,43 +269,20 @@ export function AlgoBuilder({
         {showJsonPanel && (
           <div className="space-y-2 rounded-xl border border-border bg-muted/30 p-3 text-start">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-semibold text-foreground">
-                AlgoDocument JSON
-              </span>
+              <span className="font-mono text-xs font-semibold text-foreground">AlgoDocument JSON</span>
               <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-7 px-2 text-xs"
-                  onClick={handleCopyJson}
-                >
-                  {copiedJson ? (
-                    <IconCheck className="me-1 size-3.5" />
-                  ) : (
-                    <IconCopy className="me-1 size-3.5" />
-                  )}
+                <Button type="button" size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={handleCopyJson}>
+                  {copiedJson ? <IconCheck className="me-1 size-3.5" /> : <IconCopy className="me-1 size-3.5" />}
                   {copiedJson ? "Copied" : "Copy"}
                 </Button>
                 {activeMode === "edit" && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="h-7 px-2.5 text-xs"
-                    onClick={handleApplyJson}
-                  >
+                  <Button type="button" size="sm" className="h-7 px-2.5 text-xs" onClick={handleApplyJson}>
                     Apply JSON
                   </Button>
                 )}
               </div>
             </div>
-            <Textarea
-              value={activeMode === "edit" ? jsonDraft : JSON.stringify(doc, null, 2)}
-              onChange={(e) => setJsonDraft(e.target.value)}
-              readOnly={activeMode !== "edit"}
-              rows={10}
-              className="font-mono text-xs"
-            />
+            <Textarea value={activeMode === "edit" ? jsonDraft : JSON.stringify(doc, null, 2)} onChange={(e) => setJsonDraft(e.target.value)} readOnly={activeMode !== "edit"} rows={10} className="font-mono text-xs" />
             {jsonError && <p className="text-xs text-destructive">{jsonError}</p>}
           </div>
         )}
@@ -376,9 +290,7 @@ export function AlgoBuilder({
 
       <CardContent className="space-y-2.5 pt-5">
         {doc.steps.length === 0 && activeMode === "render" ? (
-          <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            No algorithm steps defined.
-          </div>
+          <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No algorithm steps defined.</div>
         ) : (
           <>
             {doc.steps.map((step, idx) => (
@@ -394,9 +306,7 @@ export function AlgoBuilder({
                 hasClipboard={clipboardNode !== null}
                 onToggleCollapse={handleToggleCollapse}
                 onToggleEdit={(id) => setEditingId((prev) => (prev === id ? null : id))}
-                onUpdateNode={(id, updated) =>
-                  updateSteps(updateNodeInTree(doc.steps, id, () => updated))
-                }
+                onUpdateNode={(id, updated) => updateSteps(updateNodeInTree(doc.steps, id, () => updated))}
                 onDeleteNode={(id) => {
                   if (editingId === id) setEditingId(null)
                   updateSteps(deleteNodeFromTree(doc.steps, id))
@@ -409,12 +319,7 @@ export function AlgoBuilder({
                 onAddChild={handleAddChild}
               />
             ))}
-            {activeMode === "edit" && (
-              <AlgoAddPalette
-                nextNumber={`${doc.steps.length + 1}.`}
-                onAdd={handleAddRootStep}
-              />
-            )}
+            {activeMode === "edit" && <AlgoAddPalette nextNumber={`${doc.steps.length + 1}.`} onAdd={handleAddRootStep} />}
           </>
         )}
       </CardContent>

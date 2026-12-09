@@ -2,27 +2,13 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { useSession } from "@/context/session-context"
-import { IconHeart } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconHeart } from "@NamelessLiberty/hephaestus/icons"
+import { Button, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { useUser } from "@/context/user-context"
 
-export type FavoriteType =
-  | "ANIME"
-  | "MANGA"
-  | "MOVIE"
-  | "TV"
-  | "GAME"
-  | "BOOK"
-  | "MUSIC"
-  | "OTHER"
-  | "CHARACTER"
-  | "PERSON"
-  | "STUDIO"
-  | "USER"
+export type FavoriteType = "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER" | "CHARACTER" | "PERSON" | "STUDIO" | "USER"
 
 export interface FavoriteButtonProps {
   targetId: number
@@ -35,10 +21,7 @@ export interface FavoriteButtonProps {
 }
 
 // Module-level deduplication cache and in-flight request tracker
-const favoriteStatusCache = new Map<
-  string,
-  { isFavorited: boolean; timestamp: number }
->()
+const favoriteStatusCache = new Map<string, { isFavorited: boolean; timestamp: number }>()
 const favoriteInFlight = new Map<string, Promise<boolean>>()
 const CACHE_TTL_MS = 60_000
 
@@ -48,11 +31,7 @@ function toFavoriteCategory(type: FavoriteType | string): string {
   return lower
 }
 
-export async function fetchFavoriteStatusDeduplicated(
-  username: string,
-  type: string,
-  targetId: number
-): Promise<boolean> {
+export async function fetchFavoriteStatusDeduplicated(username: string, type: string, targetId: number): Promise<boolean> {
   const category = toFavoriteCategory(type)
   const fetchKey = `${username}:${category}:${targetId}`
 
@@ -68,9 +47,7 @@ export async function fetchFavoriteStatusDeduplicated(
 
   const promise = (async () => {
     try {
-      const { data, error } = await elysia.eleuthia
-        .favorites({ category })({ targetId })
-        .get()
+      const { data, error } = await elysia.eleuthia.favorites({ category })({ targetId }).get()
 
       const isFav = !error && Boolean(data?.isFavorite)
       favoriteStatusCache.set(fetchKey, {
@@ -89,30 +66,16 @@ export async function fetchFavoriteStatusDeduplicated(
   return promise
 }
 
-export function updateFavoriteCache(
-  username: string,
-  type: string,
-  targetId: number,
-  isFavorited: boolean
-) {
+export function updateFavoriteCache(username: string, type: string, targetId: number, isFavorited: boolean) {
   const category = toFavoriteCategory(type)
   const fetchKey = `${username}:${category}:${targetId}`
   favoriteStatusCache.set(fetchKey, { isFavorited, timestamp: Date.now() })
 }
 
-export function FavoriteButton({
-  targetId,
-  type,
-  title,
-  variant = "secondary",
-  size = "sm",
-  showLabel = false,
-  className,
-}: FavoriteButtonProps) {
+export function FavoriteButton({ targetId, type, title, variant = "secondary", size = "sm", showLabel = false, className }: FavoriteButtonProps) {
   const { data: session } = useSession()
   const { user } = useUser()
-  const username =
-    user?.username || (session?.user as { username?: string })?.username
+  const username = user?.username || (session?.user as { username?: string })?.username
   const isAuthenticated = Boolean(username)
 
   const numericTargetId = Number(targetId)
@@ -136,13 +99,11 @@ export function FavoriteButton({
     }
 
     let isMounted = true
-    fetchFavoriteStatusDeduplicated(username, type, numericTargetId).then(
-      (status) => {
-        if (isMounted) {
-          setIsFavorited(status)
-        }
+    fetchFavoriteStatusDeduplicated(username, type, numericTargetId).then((status) => {
+      if (isMounted) {
+        setIsFavorited(status)
       }
-    )
+    })
 
     return () => {
       isMounted = false
@@ -157,19 +118,10 @@ export function FavoriteButton({
         type: string
         isFavorited: boolean
       }>
-      if (
-        customEvent.detail &&
-        customEvent.detail.targetId === numericTargetId &&
-        customEvent.detail.type === type
-      ) {
+      if (customEvent.detail && customEvent.detail.targetId === numericTargetId && customEvent.detail.type === type) {
         setIsFavorited(customEvent.detail.isFavorited)
         if (username) {
-          updateFavoriteCache(
-            username,
-            type,
-            numericTargetId,
-            customEvent.detail.isFavorited
-          )
+          updateFavoriteCache(username, type, numericTargetId, customEvent.detail.isFavorited)
         }
       }
     }
@@ -220,9 +172,7 @@ export function FavoriteButton({
         )
         toast.success(data.message || `Added ${title || `${type} #${numericTargetId}`} to favorites`)
       } else {
-        const { data, error } = await elysia.eleuthia
-          .favorites({ category })({ targetId: numericTargetId })
-          .delete()
+        const { data, error } = await elysia.eleuthia.favorites({ category })({ targetId: numericTargetId }).delete()
         if (error || !data) {
           setIsFavorited(previousState)
           toast.error("Failed to update favorites")
@@ -247,54 +197,35 @@ export function FavoriteButton({
     } finally {
       setIsPending(false)
     }
-  }, [
-    isAuthenticated,
-    username,
-    isPending,
-    isFavorited,
-    numericTargetId,
-    type,
-    title,
-  ])
+  }, [isAuthenticated, username, isPending, isFavorited, numericTargetId, type, title])
 
   const tooltipText = isFavorited ? "Remove from favorites" : "Add to favorites"
 
   const buttonContent = (
     <Button
-      variant={variant}
+      variant={variant === "default" ? "primary" : variant}
+      size={size === "default" ? "m" : size === "sm" ? "s" : size === "icon-sm" ? "s" : size === "icon" ? "m" : "xs"}
+      iconOnly={size === "icon" || size === "icon-sm"}
+      disabled={isPending}
       aria-label={tooltipText}
       aria-pressed={isFavorited}
       aria-busy={isPending}
-      isDisabled={isPending}
-      onPress={handleToggleFavorite}
+      onClick={handleToggleFavorite}
       className={cn(
-        "transition-none", // strictly no animations
-        isFavorited
-          ? "text-primary hover:text-primary"
-          : "text-foreground hover:text-primary",
+        "transition-none",
+        isFavorited ? "text-primary hover:text-primary" : "text-(--foreground) hover:text-primary",
         className
       )}
     >
-      <IconHeart
-        data-icon="inline-start"
-        className={cn(
-          "transition-none",
-          isFavorited && "fill-current text-primary"
-        )}
-        aria-hidden="true"
-      />
-      {showLabel && (
-        <span className="text-xs font-semibold">
-          {isFavorited ? "Favorited" : "Favorite"}
-        </span>
-      )}
+      <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary")} aria-hidden="true" />
+      {showLabel && <span className="text-xs font-semibold">{isFavorited ? "Favorited" : "Favorite"}</span>}
     </Button>
   )
 
   return (
-    <TooltipTrigger delay={200}>
-      {buttonContent}
-      <Tooltip className="transition-none">{tooltipText}</Tooltip>
-    </TooltipTrigger>
+    <Tooltip delayDuration={200}>
+      <TooltipTrigger>{buttonContent}</TooltipTrigger>
+      <TooltipContent className="transition-none">{tooltipText}</TooltipContent>
+    </Tooltip>
   )
 }

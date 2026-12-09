@@ -7,39 +7,13 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@workspace/ui/components/dialog"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectList,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+import { Dialog, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui/components/dialog"
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
-import {
-  IconSearch,
-  IconFolder,
-  IconTrash,
-  IconRefresh,
-  IconArrowsSort,
-  IconCheck,
-  IconEye,
-  IconEyeOff,
-  IconDeviceTv,
-  IconMovie,
-  IconListCheck,
-  IconFilter,
-} from "@tabler/icons-react"
+import { IconSearch, IconFolder, IconTrash, IconRefresh, IconArrowsSort, IconCheck, IconEye, IconEyeOff, IconDeviceTv, IconMovie, IconListCheck, IconFilter } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
 import { toast } from "sonner"
@@ -64,9 +38,7 @@ function formatDate(dateStr?: string | null): string {
   }
 }
 
-export function ServarrSeriesManageView({
-  provider,
-}: ServarrSeriesManageViewProps) {
+export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewProps) {
   const { data: session, status: authStatus } = useSession()
   const pageTitle = provider === "RADARR" ? "Radarr" : "Sonarr"
   const itemNoun = provider === "RADARR" ? "movie" : "series"
@@ -74,9 +46,7 @@ export function ServarrSeriesManageView({
   const [items, setItems] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
-  const [filter, setFilter] = useState<
-    "all" | "monitored" | "unmonitored" | "downloaded" | "missing"
-  >("all")
+  const [filter, setFilter] = useState<"all" | "monitored" | "unmonitored" | "downloaded" | "missing">("all")
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
 
   // Modal states for File Manager and Interactive Search
@@ -181,18 +151,11 @@ export function ServarrSeriesManageView({
     setIsBulkOperating(true)
     try {
       const ids = Array.from(selectedIds)
-      const payload =
-        app === "radarr"
-          ? { movieIds: ids, ...patch }
-          : { seriesIds: ids, ...patch }
-      const res = await servarrRequest(
-        app,
-        app === "radarr" ? "/movie/editor" : "/series/editor",
-        {
-          method: "PUT",
-          body: JSON.stringify(payload),
-        }
-      )
+      const payload = app === "radarr" ? { movieIds: ids, ...patch } : { seriesIds: ids, ...patch }
+      const res = await servarrRequest(app, app === "radarr" ? "/movie/editor" : "/series/editor", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      })
       if (!res.ok) throw new Error(res.error || "Bulk update failed")
       toast.success(`Updated ${ids.length} ${itemNoun}(s)`)
       await loadMedia(true, true)
@@ -232,12 +195,7 @@ export function ServarrSeriesManageView({
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim()
-      list = list.filter(
-        (i) =>
-          i.title?.toLowerCase().includes(q) ||
-          i.originalTitle?.toLowerCase().includes(q) ||
-          i.year?.toString().includes(q)
-      )
+      list = list.filter((i) => i.title?.toLowerCase().includes(q) || i.originalTitle?.toLowerCase().includes(q) || i.year?.toString().includes(q))
     }
 
     if (filter === "monitored") {
@@ -280,27 +238,17 @@ export function ServarrSeriesManageView({
     try {
       let res: any
       if (provider === "RADARR") {
-        res = await elysia.servarr.radarr.manage.put(
-          { movieIds: ids, monitored },
-          { fetch: { credentials: "include" } }
-        )
+        res = await elysia.servarr.radarr.manage.put({ movieIds: ids, monitored }, { fetch: { credentials: "include" } })
       } else {
-        res = await elysia.servarr.sonarr.manage.put(
-          { seriesIds: ids, monitored },
-          { fetch: { credentials: "include" } }
-        )
+        res = await elysia.servarr.sonarr.manage.put({ seriesIds: ids, monitored }, { fetch: { credentials: "include" } })
       }
 
       if (res?.data?.success) {
-        toast.success(
-          `Set ${ids.length} ${itemNoun}s to ${monitored ? "Monitored" : "Unmonitored"}`
-        )
+        toast.success(`Set ${ids.length} ${itemNoun}s to ${monitored ? "Monitored" : "Unmonitored"}`)
         await loadMedia(true, true)
         setSelectedIds(new Set())
       } else {
-        toast.error(
-          (res?.data as any)?.message || "Failed to update monitored status"
-        )
+        toast.error((res?.data as any)?.message || "Failed to update monitored status")
       }
     } catch {
       toast.error("Bulk update failed")
@@ -356,20 +304,10 @@ export function ServarrSeriesManageView({
       {/* Header Toolbar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 border-b border-border/60 pb-3.5">
         <div className="flex items-center gap-2">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            {provider === "RADARR" ? (
-              <IconMovie className="size-5" />
-            ) : (
-              <IconDeviceTv className="size-5" />
-            )}
-          </div>
+          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">{provider === "RADARR" ? <IconMovie className="size-5" /> : <IconDeviceTv className="size-5" />}</div>
           <div>
-            <h2 className="text-sm font-bold text-foreground">
-              Manage {provider === "RADARR" ? "Movies" : "Series"}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Mass editor, disk file management, and interactive release search.
-            </p>
+            <h2 className="text-sm font-bold text-foreground">Manage {provider === "RADARR" ? "Movies" : "Series"}</h2>
+            <p className="text-xs text-muted-foreground">Mass editor, disk file management, and interactive release search.</p>
           </div>
         </div>
 
@@ -378,13 +316,7 @@ export function ServarrSeriesManageView({
           {/* Search Input */}
           <div className="relative w-40 sm:w-56">
             <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder={`Filter ${itemNoun}s...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 ps-8 text-xs"
-            />
+            <Input type="text" placeholder={`Filter ${itemNoun}s...`} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 ps-8 text-xs" />
           </div>
 
           {/* Filter Toggle */}
@@ -401,24 +333,14 @@ export function ServarrSeriesManageView({
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={cn(
-                  "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                  filter === f.id
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
+                className={cn("cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none", filter === f.id ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
               >
                 {f.label}
               </button>
             ))}
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => loadMedia(true, true)}
-            className="h-8 gap-1.5 rounded-xl text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => loadMedia(true, true)} className="h-8 gap-1.5 rounded-xl text-xs">
             <IconRefresh className="size-3.5" />
             <span>Refresh</span>
           </Button>
@@ -429,27 +351,13 @@ export function ServarrSeriesManageView({
       {isLoading ? (
         <div className="flex flex-1 flex-col items-center justify-center py-24">
           <Spinner className="size-8 text-primary" />
-          <p className="mt-3 text-xs text-muted-foreground">
-            Loading {itemNoun}s for management...
-          </p>
+          <p className="mt-3 text-xs text-muted-foreground">Loading {itemNoun}s for management...</p>
         </div>
       ) : processedItems.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-border/50 bg-muted/40 text-muted-foreground">
-            {provider === "RADARR" ? (
-              <IconMovie className="size-6" />
-            ) : (
-              <IconDeviceTv className="size-6" />
-            )}
-          </div>
-          <h3 className="mt-3 text-sm font-semibold text-foreground">
-            No {itemNoun}s found
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            {searchQuery
-              ? `No items match "${searchQuery}".`
-              : `Your ${pageTitle} library currently has no media items.`}
-          </p>
+          <div className="flex size-12 items-center justify-center rounded-2xl border border-border/50 bg-muted/40 text-muted-foreground">{provider === "RADARR" ? <IconMovie className="size-6" /> : <IconDeviceTv className="size-6" />}</div>
+          <h3 className="mt-3 text-sm font-semibold text-foreground">No {itemNoun}s found</h3>
+          <p className="mt-1 max-w-sm text-xs text-muted-foreground">{searchQuery ? `No items match "${searchQuery}".` : `Your ${pageTitle} library currently has no media items.`}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border/40 bg-card text-card-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
@@ -457,13 +365,7 @@ export function ServarrSeriesManageView({
             <thead>
               <tr className="border-b border-border/40 bg-muted/40 font-semibold text-muted-foreground">
                 <th className="w-8 p-3.5 text-center">
-                  <Checkbox
-                    isSelected={
-                      selectedIds.size > 0 &&
-                      selectedIds.size === processedItems.length
-                    }
-                    onChange={toggleSelectAll}
-                  />
+                  <Checkbox isSelected={selectedIds.size > 0 && selectedIds.size === processedItems.length} onChange={toggleSelectAll} />
                 </th>
                 <th className="p-3.5 text-start">Title</th>
                 <th className="p-3.5 text-start">Year</th>
@@ -478,87 +380,42 @@ export function ServarrSeriesManageView({
                 const isSelected = selectedIds.has(Number(item.id))
 
                 return (
-                  <tr
-                    key={item.id}
-                    className={cn(
-                      "transition-colors",
-                      isSelected
-                        ? "bg-primary/5 dark:bg-primary/10"
-                        : "hover:bg-muted/30"
-                    )}
-                  >
-                    <td
-                      className="p-3.5 text-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Checkbox
-                        isSelected={isSelected}
-                        onChange={() => toggleSelect(Number(item.id))}
-                      />
+                  <tr key={item.id} className={cn("transition-colors", isSelected ? "bg-primary/5 dark:bg-primary/10" : "hover:bg-muted/30")}>
+                    <td className="p-3.5 text-center" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox isSelected={isSelected} onChange={() => toggleSelect(Number(item.id))} />
                     </td>
 
                     <td className="p-3.5 font-medium text-foreground">
                       <div className="flex items-center gap-2.5">
                         {item.posterUrl ? (
-                          <img
-                            src={item.posterUrl}
-                            alt={item.title}
-                            className="size-8 rounded-lg object-cover"
-                          />
+                          <img src={item.posterUrl} alt={item.title} className="size-8 rounded-lg object-cover" />
                         ) : (
-                          <div className="flex size-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-                            {provider === "RADARR" ? (
-                              <IconMovie className="size-4" />
-                            ) : (
-                              <IconDeviceTv className="size-4" />
-                            )}
-                          </div>
+                          <div className="flex size-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">{provider === "RADARR" ? <IconMovie className="size-4" /> : <IconDeviceTv className="size-4" />}</div>
                         )}
                         <div>
-                          <div className="max-w-xs truncate font-heading font-semibold text-foreground">
-                            {item.title}
-                          </div>
-                          {item.originalTitle &&
-                            item.originalTitle !== item.title && (
-                              <div className="max-w-xs truncate text-[10px] text-muted-foreground">
-                                {item.originalTitle}
-                              </div>
-                            )}
+                          <div className="max-w-xs truncate font-heading font-semibold text-foreground">{item.title}</div>
+                          {item.originalTitle && item.originalTitle !== item.title && <div className="max-w-xs truncate text-[10px] text-muted-foreground">{item.originalTitle}</div>}
                         </div>
                       </div>
                     </td>
 
-                    <td className="p-3.5 font-mono text-muted-foreground">
-                      {item.year || "—"}
-                    </td>
+                    <td className="p-3.5 font-mono text-muted-foreground">{item.year || "—"}</td>
 
                     <td className="p-3.5">
                       <Badge
                         variant="outline"
                         className={cn(
                           "py-0 text-[10px] font-semibold",
-                          item.hasFile
-                            ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
-                            : item.monitored
-                              ? "border-primary/20 bg-primary/10 text-primary"
-                              : "bg-muted text-muted-foreground"
+                          item.hasFile ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500" : item.monitored ? "border-primary/20 bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                         )}
                       >
-                        {item.hasFile
-                          ? "Downloaded"
-                          : item.monitored
-                            ? "Wanted"
-                            : "Unmonitored"}
+                        {item.hasFile ? "Downloaded" : item.monitored ? "Wanted" : "Unmonitored"}
                       </Badge>
                     </td>
 
-                    <td className="p-3.5 text-muted-foreground">
-                      {item.qualityProfile || "Any"}
-                    </td>
+                    <td className="p-3.5 text-muted-foreground">{item.qualityProfile || "Any"}</td>
 
-                    <td className="p-3.5 text-muted-foreground">
-                      {formatDate(item.added)}
-                    </td>
+                    <td className="p-3.5 text-muted-foreground">{formatDate(item.added)}</td>
 
                     <td className="p-3.5 text-end">
                       <div className="flex items-center justify-end gap-1.5">
@@ -609,41 +466,23 @@ export function ServarrSeriesManageView({
       {selectedIds.size > 0 && (
         <div className="fixed inset-x-0 bottom-6 z-30 flex justify-center px-4">
           <div className="flex max-w-5xl flex-wrap items-center gap-2 rounded-2xl border border-border/80 bg-popover/95 p-2 shadow-xl backdrop-blur-md">
-            <span className="ps-2 pe-1 text-xs font-bold text-foreground">
-              {selectedIds.size} Selected
-            </span>
+            <span className="ps-2 pe-1 text-xs font-bold text-foreground">{selectedIds.size} Selected</span>
 
             <div className="h-4 w-px bg-border/80" />
 
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isBulkOperating}
-              onClick={() => handleBulkMonitored(true)}
-              className="h-8 gap-1.5 rounded-xl text-xs"
-            >
+            <Button variant="outline" size="sm" disabled={isBulkOperating} onClick={() => handleBulkMonitored(true)} className="h-8 gap-1.5 rounded-xl text-xs">
               <IconEye className="size-3.5 text-primary" />
               <span>Monitor</span>
             </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isBulkOperating}
-              onClick={() => handleBulkMonitored(false)}
-              className="h-8 gap-1.5 rounded-xl text-xs"
-            >
+            <Button variant="outline" size="sm" disabled={isBulkOperating} onClick={() => handleBulkMonitored(false)} className="h-8 gap-1.5 rounded-xl text-xs">
               <IconEyeOff className="size-3.5 text-muted-foreground" />
               <span>Unmonitor</span>
             </Button>
 
             {qualityProfiles.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select
-                  selectedKey={bulkQualityId || null}
-                  onSelectionChange={(k) => setBulkQualityId(String(k ?? ""))}
-                  placeholder="Quality Profile"
-                >
+                <Select selectedKey={bulkQualityId || null} onSelectionChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder="Quality Profile">
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -662,7 +501,9 @@ export function ServarrSeriesManageView({
                   variant="outline"
                   disabled={!bulkQualityId || isBulkOperating}
                   onClick={() =>
-                    applyBulkEditorPatch({ qualityProfileId: Number(bulkQualityId) })
+                    applyBulkEditorPatch({
+                      qualityProfileId: Number(bulkQualityId),
+                    })
                   }
                   className="h-8 rounded-xl text-xs"
                 >
@@ -673,11 +514,7 @@ export function ServarrSeriesManageView({
 
             {rootFolders.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select
-                  selectedKey={bulkRootFolder || null}
-                  onSelectionChange={(k) => setBulkRootFolder(String(k ?? ""))}
-                  placeholder="Root Folder"
-                >
+                <Select selectedKey={bulkRootFolder || null} onSelectionChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder="Root Folder">
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -692,10 +529,7 @@ export function ServarrSeriesManageView({
                   </SelectContent>
                 </Select>
                 <label className="flex cursor-pointer items-center gap-1 text-[11px] text-muted-foreground">
-                  <Checkbox
-                    isSelected={moveFilesOnFolderChange}
-                    onChange={(v) => setMoveFilesOnFolderChange(Boolean(v))}
-                  />
+                  <Checkbox isSelected={moveFilesOnFolderChange} onChange={(v) => setMoveFilesOnFolderChange(Boolean(v))} />
                   <span>Move</span>
                 </label>
                 <Button
@@ -717,11 +551,7 @@ export function ServarrSeriesManageView({
 
             {tags.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select
-                  selectedKey={bulkTagId || null}
-                  onSelectionChange={(k) => setBulkTagId(String(k ?? ""))}
-                  placeholder="Tag"
-                >
+                <Select selectedKey={bulkTagId || null} onSelectionChange={(k) => setBulkTagId(String(k ?? ""))} placeholder="Tag">
                   <SelectTrigger className="h-8 w-28 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -754,11 +584,7 @@ export function ServarrSeriesManageView({
 
             {app === "radarr" && (
               <div className="flex items-center gap-1">
-                <Select
-                  selectedKey={bulkMinAvailability || null}
-                  onSelectionChange={(k) => setBulkMinAvailability(String(k ?? ""))}
-                  placeholder="Min Availability"
-                >
+                <Select selectedKey={bulkMinAvailability || null} onSelectionChange={(k) => setBulkMinAvailability(String(k ?? ""))} placeholder="Min Availability">
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -787,25 +613,13 @@ export function ServarrSeriesManageView({
             )}
 
             {app === "sonarr" && (
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={isBulkOperating}
-                onClick={() => setIsSeasonPassOpen(true)}
-                className="h-8 gap-1.5 rounded-xl text-xs"
-              >
+              <Button variant="outline" size="sm" disabled={isBulkOperating} onClick={() => setIsSeasonPassOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs">
                 <IconListCheck className="size-3.5 text-primary" />
                 <span>Season Pass</span>
               </Button>
             )}
 
-            <Button
-              variant="destructive"
-              size="sm"
-              disabled={isBulkOperating}
-              onClick={() => setIsDeleteDialogOpen(true)}
-              className="h-8 gap-1.5 rounded-xl text-xs"
-            >
+            <Button variant="destructive" size="sm" disabled={isBulkOperating} onClick={() => setIsDeleteDialogOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs">
               <IconTrash className="size-3.5" />
               <span>Delete</span>
             </Button>
@@ -814,24 +628,15 @@ export function ServarrSeriesManageView({
       )}
 
       {/* Sonarr Season Pass Modal */}
-      <Dialog
-        isOpen={isSeasonPassOpen}
-        onOpenChange={(open) => !open && setIsSeasonPassOpen(false)}
-        className="p-6 sm:max-w-md"
-      >
+      <Dialog isOpen={isSeasonPassOpen} onOpenChange={(open) => !open && setIsSeasonPassOpen(false)} className="p-6 sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Sonarr Season Pass</DialogTitle>
-          <DialogDescription>
-            Apply a season &amp; episode monitoring preset to {selectedIds.size} selected series.
-          </DialogDescription>
+          <DialogDescription>Apply a season &amp; episode monitoring preset to {selectedIds.size} selected series.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
           <div className="space-y-1.5">
             <Label className="text-xs">Monitoring Strategy</Label>
-            <Select
-              selectedKey={seasonPassMonitor}
-              onSelectionChange={(k) => setSeasonPassMonitor(String(k ?? "all"))}
-            >
+            <Select selectedKey={seasonPassMonitor} onSelectionChange={(k) => setSeasonPassMonitor(String(k ?? "all"))}>
               <SelectTrigger className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
@@ -852,52 +657,25 @@ export function ServarrSeriesManageView({
           </div>
         </div>
         <DialogFooter>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsSeasonPassOpen(false)}
-          >
+          <Button variant="outline" size="sm" onClick={() => setIsSeasonPassOpen(false)}>
             Cancel
           </Button>
-          <Button
-            size="sm"
-            disabled={isBulkOperating}
-            onClick={handleSeasonPassApply}
-          >
+          <Button size="sm" disabled={isBulkOperating} onClick={handleSeasonPassApply}>
             {isBulkOperating ? "Applying..." : "Apply Season Pass"}
           </Button>
         </DialogFooter>
       </Dialog>
 
       {/* Interactive Search Modal */}
-      {activeSearchItem && (
-        <ServarrInteractiveSearchDialog
-          isOpen={Boolean(activeSearchItem)}
-          onClose={() => setActiveSearchItem(null)}
-          provider={provider}
-          mediaId={activeSearchItem.id}
-          mediaTitle={activeSearchItem.title}
-        />
-      )}
+      {activeSearchItem && <ServarrInteractiveSearchDialog isOpen={Boolean(activeSearchItem)} onClose={() => setActiveSearchItem(null)} provider={provider} mediaId={activeSearchItem.id} mediaTitle={activeSearchItem.title} />}
 
       {/* File Manager Modal */}
       {activeFileItem && (
-        <ServarrFileManagerDialog
-          isOpen={Boolean(activeFileItem)}
-          onClose={() => setActiveFileItem(null)}
-          provider={provider}
-          mediaId={activeFileItem.id}
-          mediaTitle={activeFileItem.title}
-          onFileDeleted={() => loadMedia(true)}
-        />
+        <ServarrFileManagerDialog isOpen={Boolean(activeFileItem)} onClose={() => setActiveFileItem(null)} provider={provider} mediaId={activeFileItem.id} mediaTitle={activeFileItem.title} onFileDeleted={() => loadMedia(true)} />
       )}
 
       {/* Delete Confirmation Dialog */}
-      <Dialog
-        isOpen={isDeleteDialogOpen}
-        onOpenChange={(open) => !open && setIsDeleteDialogOpen(false)}
-        className="p-6 sm:max-w-md"
-      >
+      <Dialog isOpen={isDeleteDialogOpen} onOpenChange={(open) => !open && setIsDeleteDialogOpen(false)} className="p-6 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-rose-500">
             <IconTrash className="size-5" />
@@ -906,76 +684,34 @@ export function ServarrSeriesManageView({
             </span>
           </DialogTitle>
           <DialogDescription className="mt-1 text-xs text-muted-foreground">
-            Are you sure you want to remove the selected {itemNoun}s from{" "}
-            {pageTitle}?
+            Are you sure you want to remove the selected {itemNoun}s from {pageTitle}?
           </DialogDescription>
         </DialogHeader>
 
         <div className="my-2 space-y-2.5">
-          <label
-            htmlFor="bulk-exclusion-checkbox"
-            className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-muted/20 p-3.5 transition-colors hover:bg-muted/30"
-          >
+          <label htmlFor="bulk-exclusion-checkbox" className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-muted/20 p-3.5 transition-colors hover:bg-muted/30">
             <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">
-                Add List Exclusion
-              </div>
-              <div className="text-[11px] leading-normal text-muted-foreground">
-                Prevent selected {itemNoun}s from being re-added by lists
-              </div>
+              <div className="text-xs font-bold text-foreground">Add List Exclusion</div>
+              <div className="text-[11px] leading-normal text-muted-foreground">Prevent selected {itemNoun}s from being re-added by lists</div>
             </div>
-            <Checkbox
-              id="bulk-exclusion-checkbox"
-              isSelected={addImportListExclusion}
-              onChange={(selected: boolean) =>
-                setAddImportListExclusion(selected)
-              }
-              className="mt-0.5 shrink-0"
-            />
+            <Checkbox id="bulk-exclusion-checkbox" isSelected={addImportListExclusion} onChange={(selected: boolean) => setAddImportListExclusion(selected)} className="mt-0.5 shrink-0" />
           </label>
 
-          <label
-            htmlFor="bulk-delete-files-checkbox"
-            className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-muted/20 p-3.5 transition-colors hover:bg-muted/30"
-          >
+          <label htmlFor="bulk-delete-files-checkbox" className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-muted/20 p-3.5 transition-colors hover:bg-muted/30">
             <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">
-                Delete Media Files
-              </div>
-              <div className="text-[11px] leading-normal text-muted-foreground">
-                Delete all media files and folders from disk storage
-              </div>
+              <div className="text-xs font-bold text-foreground">Delete Media Files</div>
+              <div className="text-[11px] leading-normal text-muted-foreground">Delete all media files and folders from disk storage</div>
             </div>
-            <Checkbox
-              id="bulk-delete-files-checkbox"
-              isSelected={deleteFilesOnDisk}
-              onChange={(selected: boolean) => setDeleteFilesOnDisk(selected)}
-              className="mt-0.5 shrink-0"
-            />
+            <Checkbox id="bulk-delete-files-checkbox" isSelected={deleteFilesOnDisk} onChange={(selected: boolean) => setDeleteFilesOnDisk(selected)} className="mt-0.5 shrink-0" />
           </label>
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsDeleteDialogOpen(false)}
-            className="h-8 rounded-xl text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => setIsDeleteDialogOpen(false)} className="h-8 rounded-xl text-xs">
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            disabled={isBulkOperating}
-            onClick={handleBulkDelete}
-            className="h-8 gap-1.5 rounded-xl text-xs"
-          >
-            {isBulkOperating ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconTrash className="size-3.5" />
-            )}
+          <Button variant="destructive" size="sm" disabled={isBulkOperating} onClick={handleBulkDelete} className="h-8 gap-1.5 rounded-xl text-xs">
+            {isBulkOperating ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
             <span>Delete {selectedIds.size} Items</span>
           </Button>
         </div>

@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class ServarrExtendedServ` extends `BaseService` (L20)
+### `class ServarrExtendedServ` extends `BaseService` (L13)
 
-#### `withConnection(app, userId, fallbackMsg, fn)` (L21)
+#### `withConnection(app, userId, fallbackMsg, fn)` (L14)
 
 - **1.** `[Sequence]` Calls `ServarrServ.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || !ctx.adapter || !ctx.credentials`
@@ -48,7 +48,7 @@
     }
     ```
 
-#### `connectRealtime(app, userId)` (L71)
+#### `connectRealtime(app, userId)` (L59)
 
 - **1.** `[Sequence]` Calls `ServarrServ.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || !ctx.credentials?.hostUrl || !ctx.credentials?.apiKey`
@@ -58,7 +58,7 @@
       "success": true,
       "connected": false,
       "provider": "<ctx.provider>",
-      "realtimeStatus": "<'disconnected' as const>"
+      "realtimeStatus": "<\"disconnected\" as const>"
     }
     ```
 - **3.** `[Sequence]` Calls `ServarrRealtimeServ.ensureConnected` and stores result as `realtimeStatus`
@@ -72,7 +72,7 @@
   }
   ```
 
-#### `resolveBorealisHref(params)`: `Promise<{ href: string | null }>` (L102)
+#### `resolveBorealisHref(params)`: `Promise<{ href: string | null }>` (L86)
 
 - **1.** `[Try]` Try block
   - **1.1.** `[If]` `params.mediaType === 'movie' && params.tmdbId`
@@ -111,285 +111,287 @@
   }
   ```
 
-#### `getConfigSection(app, userId, section)` (L150)
+#### `getConfigSection(app, userId, section)` (L124)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to fetch ${section} settings`, ...)`
 
-#### `updateConfigSection(app, userId, section, body)` (L160)
+#### `updateConfigSection(app, userId, section, body)` (L128)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to update ${section} settings`, ...)`
 
-#### `getNamingExamples(app, userId)` (L171)
+#### `getNamingExamples(app, userId)` (L132)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch naming examples', ...)`
 
-#### `listProviderResources(app, userId, resource)` (L180)
+#### `listProviderResources(app, userId, resource)` (L139)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to list ${resource}`, ...)`
 
-#### `getProviderSchema(app, userId, resource)` (L190)
+#### `getProviderSchema(app, userId, resource)` (L143)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to fetch ${resource} schema`, ...)`
 
-#### `createProviderResource(app, userId, resource, body)` (L200)
+#### `createProviderResource(app, userId, resource, body)` (L147)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to create ${resource}`, ...)`
 
-#### `updateProviderResource(app, userId, resource, id, body)` (L211)
+#### `updateProviderResource(app, userId, resource, id, body)` (L151)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to update ${resource}`, ...)`
 
-#### `deleteProviderResource(app, userId, resource, id)` (L223)
+#### `deleteProviderResource(app, userId, resource, id)` (L155)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to delete ${resource}`, ...)`
 
-#### `bulkUpdateProviderResources(app, userId, resource, body)` (L234)
+#### `bulkUpdateProviderResources(app, userId, resource, body)` (L159)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to bulk update ${resource}`, ...)`
 
-#### `bulkDeleteProviderResources(app, userId, resource, ids)` (L245)
+#### `bulkDeleteProviderResources(app, userId, resource, ids)` (L163)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to bulk delete ${resource}`, ...)`
 
-#### `testProviderResource(app, userId, resource, body, forceTest = false)` (L256)
+#### `testProviderResource(app, userId, resource, body, forceTest = false)` (L167)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to test ${resource}`, ...)`
 
-#### `testAllProviderResources(app, userId, resource)` (L268)
+#### `testAllProviderResources(app, userId, resource)` (L171)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to test all ${resource}`, ...)`
 
-#### `runProviderAction(app, userId, resource, actionName, body)` (L278)
+#### `runProviderAction(app, userId, resource, actionName, body)` (L175)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to run ${resource} action`, ...)`
 
-#### `listGeneric(app, userId, resource, query)` (L293)
+#### `listGeneric(app, userId, resource, query)` (L182)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to list ${resource}`, ...)`
 
-#### `getSchemaGeneric(app, userId, resource)` (L304)
+#### `getSchemaGeneric(app, userId, resource)` (L186)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to fetch ${resource} schema`, ...)`
 
-#### `createGeneric(app, userId, resource, body)` (L314)
+#### `createGeneric(app, userId, resource, body)` (L190)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to create ${resource}`, ...)`
 
-#### `updateGeneric(app, userId, resource, id, body)` (L325)
+#### `updateGeneric(app, userId, resource, id, body)` (L194)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to update ${resource}`, ...)`
 
-#### `deleteGeneric(app, userId, resource, id)` (L337)
+#### `deleteGeneric(app, userId, resource, id)` (L198)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, `Failed to delete ${resource}`, ...)`
 
-#### `bulkUpdateQualityDefinitions(app, userId, definitions)` (L348)
+#### `bulkUpdateQualityDefinitions(app, userId, definitions)` (L202)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to update quality definitions', ...)`
 
-#### `getQualityDefinitionLimits(app, userId)` (L358)
+#### `getQualityDefinitionLimits(app, userId)` (L206)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch quality definition limits', ...)`
 
-#### `reorderDelayProfile(app, userId, id, moveTo)` (L366)
+#### `reorderDelayProfile(app, userId, id, moveTo)` (L210)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to reorder delay profile', ...)`
 
-#### `listExclusions(app, userId)` (L377)
+#### `listExclusions(app, userId)` (L214)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch import list exclusions', ...)`
 
-#### `createExclusion(app, userId, body)` (L383)
+#### `createExclusion(app, userId, body)` (L218)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to create exclusion', ...)`
 
-#### `deleteExclusion(app, userId, id)` (L393)
+#### `deleteExclusion(app, userId, id)` (L222)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to delete exclusion', ...)`
 
-#### `bulkDeleteExclusions(app, userId, ids)` (L399)
+#### `bulkDeleteExclusions(app, userId, ids)` (L226)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to bulk delete exclusions', ...)`
 
-#### `getTagsDetail(app, userId)` (L409)
+#### `getTagsDetail(app, userId)` (L230)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch tag details', ...)`
 
-#### `getDictionaries(app, userId)` (L415)
+#### `getDictionaries(app, userId)` (L234)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch dictionaries', ...)`
 
-#### `importMedia(app, userId, items)` (L432)
+#### `importMedia(app, userId, items)` (L250)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to import media', ...)`
 
-#### `getCredits(userId, movieId)` (L444)
+#### `getCredits(userId, movieId)` (L254)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to fetch credits', ...)`
 
-#### `getExtraFiles(userId, movieId)` (L450)
+#### `getExtraFiles(userId, movieId)` (L258)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to fetch extra files', ...)`
 
-#### `getAltTitles(userId, movieId)` (L456)
+#### `getAltTitles(userId, movieId)` (L262)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to fetch alternate titles', ...)`
 
-#### `getCollections(userId, tmdbId)` (L462)
+#### `getCollections(userId, tmdbId)` (L266)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to fetch collections', ...)`
 
-#### `updateCollection(userId, id, body)` (L471)
+#### `updateCollection(userId, id, body)` (L273)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to update collection', ...)`
 
-#### `getDiscoverMovies(userId, params)` (L481)
+#### `getDiscoverMovies(userId, params)` (L277)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to fetch discover movies', ...)`
 
-#### `addDiscoverMovies(userId, movies)` (L487)
+#### `addDiscoverMovies(userId, movies)` (L281)
 
 - **1.** `[Return]`  — `this.withConnection('radarr', userId, 'Failed to add discover movies', ...)`
 
-#### `updateSeriesSeason(userId, seriesId, body)` (L496)
+#### `updateSeriesSeason(userId, seriesId, body)` (L285)
 
 - **1.** `[Return]`  — `this.withConnection('sonarr', userId, 'Failed to update season', ...)`
 
-#### `runSeasonPass(userId, body)` (L506)
+#### `runSeasonPass(userId, body)` (L289)
 
 - **1.** `[Return]`  — `this.withConnection('sonarr', userId, 'Failed to execute Season Pass', ...)`
 
-#### `updateMediaFile(app, userId, id, body)` (L512)
+#### `updateMediaFile(app, userId, id, body)` (L293)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to update media file', ...)`
 
-#### `bulkDeleteMediaFiles(app, userId, fileIds)` (L525)
+#### `bulkDeleteMediaFiles(app, userId, fileIds)` (L297)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to delete media files', ...)`
 
-#### `parseRelease(app, userId, params)` (L537)
+#### `parseRelease(app, userId, params)` (L301)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to parse release', ...)`
 
-#### `getQueueDetails(app, userId, params)` (L550)
+#### `getQueueDetails(app, userId, params)` (L308)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch queue details', ...)`
 
-#### `grabQueueItem(app, userId, id)` (L560)
+#### `grabQueueItem(app, userId, id)` (L312)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to grab queue item', ...)`
 
-#### `grabQueueBulk(app, userId, ids)` (L566)
+#### `grabQueueBulk(app, userId, ids)` (L316)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to grab queue items', ...)`
 
-#### `deleteQueueBulk(app, userId, ids, options)` (L572)
+#### `deleteQueueBulk(app, userId, ids, options)` (L320)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to remove queue items', ...)`
 
-#### `markHistoryFailed(app, userId, id)` (L588)
+#### `markHistoryFailed(app, userId, id)` (L334)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to mark download as failed', ...)`
 
-#### `getScopedHistory(app, userId, params)` (L594)
+#### `getScopedHistory(app, userId, params)` (L338)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch scoped history', ...)`
 
-#### `pushRelease(app, userId, release)` (L632)
+#### `pushRelease(app, userId, release)` (L363)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to push release', ...)`
 
-#### `getSystemOverview(app, userId)` (L645)
+#### `getSystemOverview(app, userId)` (L370)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch system overview', ...)`
 
-#### `getCommands(app, userId)` (L671)
+#### `getCommands(app, userId)` (L393)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch commands', ...)`
 
-#### `cancelCommand(app, userId, id)` (L677)
+#### `cancelCommand(app, userId, id)` (L397)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to cancel command', ...)`
 
-#### `getBackups(app, userId)` (L683)
+#### `getBackups(app, userId)` (L401)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch backups', ...)`
 
-#### `restoreBackup(app, userId, id)` (L689)
+#### `restoreBackup(app, userId, id)` (L405)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to restore backup', ...)`
 
-#### `deleteBackup(app, userId, id)` (L695)
+#### `deleteBackup(app, userId, id)` (L409)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to delete backup', ...)`
 
-#### `uploadBackupRestore(app, userId, file)` (L701)
+#### `uploadBackupRestore(app, userId, file)` (L413)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to upload backup', ...)`
 
-#### `downloadBackup(app, userId, id)`: `Promise<Response>` (L713)
+#### `downloadBackup(app, userId, id)`: `Promise<Response>` (L421)
 
 - **1.** `[Sequence]` Calls `ServarrServ.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || !ctx.adapter || !ctx.credentials`
-  - **2.1.** `[Return]`  — `new Response('Connection not found', { status: 404 })`
+  - **2.1.** `[Return]`  — `new Response("Connection not found", { status: HTTP_STATUS.NOT_FOUND, })`
 - **3.** `[Sequence]` Calls `ctx.adapter.getBackups` and stores result as `backups`
 - **4.** `[Sequence]` Define `target`
   ```typescript
-  const target = Array.isArray(backups) ? backups.find((b: any) => Number(b.id) === Number(id)) : null
+  const target = Array.isArray(backups) ? backups.find((b) => Number(b.id) === Number(id)) : null
   ```
 - **5.** `[If]` `!target?.path`
-  - **5.1.** `[Return]`  — `new Response('Backup not found', { status: 404 })`
+  - **5.1.** `[Return]`  — `new Response("Backup not found", { status: HTTP_STATUS.NOT_FOUND })`
 - **6.** `[Sequence]` Calls `ctx.adapter.servarrFetchRaw` and stores result as `upstream`
-- **7.** `[Return]`  — `new Response(upstream.body, { status: 200, headers: { 'Content-Type': upstream.headers.get('content-type') || 'application/zip', 'Content-Disposition': `attachment; filename="${encodeURIComponent(target.name || `backup-${id}.zip`)}"`, }, ...`
+- **7.** `[Return]`  — `new Response(upstream.body, { status: HTTP_STATUS.OK, headers: { "Content-Type": upstream.headers.get("content-type") || "application/zip", "Content-Disposition": `attachment; filename="${encodeURIComponent(target.name || `backup-${id}.zip`)}"`, }, })`
 
-#### `restartSystem(app, userId)` (L745)
+#### `restartSystem(app, userId)` (L443)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to restart system', ...)`
 
-#### `shutdownSystem(app, userId)` (L751)
+#### `shutdownSystem(app, userId)` (L447)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to shutdown system', ...)`
 
-#### `getLogs(app, userId, params)` (L757)
+#### `getLogs(app, userId, params)` (L451)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch logs', ...)`
 
-#### `getLogFiles(app, userId, update = false)` (L767)
+#### `getLogFiles(app, userId, update = false)` (L455)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to fetch log files', ...)`
 
-#### `downloadLogFile(app, userId, filename, update = false)`: `Promise<Response>` (L777)
+#### `downloadLogFile(app, userId, filename, update = false)`: `Promise<Response>` (L459)
 
 - **1.** `[Sequence]` Calls `ServarrServ.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || !ctx.adapter || !ctx.credentials`
-  - **2.1.** `[Return]`  — `new Response('Connection not found', { status: 404 })`
+  - **2.1.** `[Return]`  — `new Response("Connection not found", { status: HTTP_STATUS.NOT_FOUND, })`
 - **3.** `[Sequence]` Calls `ctx.adapter.downloadLogFile` and stores result as `upstream`
-- **4.** `[Return]`  — `new Response(upstream.body, { status: 200, headers: { 'Content-Type': upstream.headers.get('content-type') || 'text/plain; charset=utf-8', 'Content-Disposition': `inline; filename="${encodeURIComponent(filename)}"`, }, ...`
+- **4.** `[Return]`  — `new Response(upstream.body, { status: HTTP_STATUS.OK, headers: { "Content-Type": upstream.headers.get("content-type") || "text/plain; charset=utf-8", "Content-Disposition": `inline; filename="${encodeURIComponent(filename)}"`, }, })`
 
-#### `browseFilesystem(app, userId, params)` (L802)
+#### `browseFilesystem(app, userId, params)` (L476)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to browse filesystem', ...)`
 
-#### `getFilesystemMediaFiles(app, userId, path)` (L816)
+#### `getFilesystemMediaFiles(app, userId, path)` (L488)
 
 - **1.** `[Return]`  — `this.withConnection(app, userId, 'Failed to list media files', ...)`
 
-#### `proxyMediaCover(app, userId, mediaId, filename)`: `Promise<Response>` (L826)
+#### `proxyMediaCover(app, userId, mediaId, filename)`: `Promise<Response>` (L492)
 
 - **1.** `[Sequence]` Calls `ServarrServ.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || !ctx.adapter || !ctx.credentials`
-  - **2.1.** `[Return]`  — `new Response('Connection not found', { status: 404 })`
+  - **2.1.** `[Return]`  — `new Response("Connection not found", { status: HTTP_STATUS.NOT_FOUND, })`
 - **3.** `[Try]` Try block
   - **3.1.** `[Sequence]` Calls `ctx.adapter.getMediaCover` and stores result as `upstream`
-  - **3.2.** `[Return]`  — `new Response(upstream.body, { status: 200, headers: { 'Content-Type': upstream.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'private, max-age=86400', }, ...`
+  - **3.2.** `[Return]`  — `new Response(upstream.body, { status: HTTP_STATUS.OK, headers: { "Content-Type": upstream.headers.get("content-type") || "image/jpeg", "Cache-Control": "private, max-age=86400", }, })`
 - **4.** `[Catch]` Catch (`err`)
-  - **4.1.** `[Return]`  — `new Response('Image not found', { status: 404 })`
+  - **4.1.** `[Return]`  — `new Response("Image not found", { status: HTTP_STATUS.NOT_FOUND })`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `HTTP_STATUS`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
-- [apps/servarr/core/servarr.serv.ts](../core/servarr.serv.md) ([[apps/servarr/core/servarr.serv]]) — `ServarrServ`, `extractServarrValidationErrors`, `formatServarrError`, `rewriteServarrImages`, `ServarrApp`, `ServarrConnectionContext`
+- [apps/servarr/core/servarr.serv.ts](../core/servarr.serv.md) ([[apps/servarr/core/servarr.serv]]) — `ServarrServ`, `extractServarrValidationErrors`, `formatServarrError`, `rewriteServarrImages`
+- [apps/servarr/core/servarr.serv.ts](../core/servarr.serv.md) ([[apps/servarr/core/servarr.serv]]) — `ServarrApp`, `ServarrConnectionContext`
 - [apps/servarr/realtime/servarr-realtime.serv.ts](../realtime/servarr-realtime.serv.md) ([[apps/servarr/realtime/servarr-realtime.serv]]) — `ServarrRealtimeServ`
 
 ### External / Workspace Packages

@@ -22,12 +22,7 @@ import { RecommendationsMediaTab } from "./tabs/recommendations-tab"
 import { MediaFooter } from "./media-footer"
 import { useMediaSection, pickList, type MediaSection } from "./use-media-section"
 import { addBrowseVisitToStore, type BrowseCategory } from "@NamelessLiberty/borealis/lib/browse-history"
-import type {
-  MediaTabItem,
-  MediaTabKey,
-  NormalizedMediaData,
-  SimilarMediaCardItem,
-} from "./media-types"
+import type { MediaTabItem, MediaTabKey, NormalizedMediaData, SimilarMediaCardItem } from "./media-types"
 
 function mapCharacter(c: any) {
   const d = c.characterData ?? c.character ?? {}
@@ -79,17 +74,11 @@ interface MediaDetailViewProps {
   isQueuedFetch?: boolean
 }
 
-export function MediaDetailView({
-  media,
-  similarList,
-  isQueuedFetch,
-}: MediaDetailViewProps) {
+export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDetailViewProps) {
   const { user } = useUser()
-  const titlePreference =
-    getMediaPreferences(user?.customization).title || "primary"
+  const titlePreference = getMediaPreferences(user?.customization).title || "primary"
   const searchParams = useSearchParams()
-  const initialTabFromUrl =
-    (searchParams.get("tab") as MediaTabKey) || "overview"
+  const initialTabFromUrl = (searchParams.get("tab") as MediaTabKey) || "overview"
 
   const [activeTab, setActiveTab] = useState<MediaTabKey>(initialTabFromUrl)
 
@@ -97,8 +86,7 @@ export function MediaDetailView({
   useEffect(() => {
     const handlePopState = () => {
       const url = new URL(window.location.href)
-      const tabParam =
-        (url.searchParams.get("tab") as MediaTabKey) || "overview"
+      const tabParam = (url.searchParams.get("tab") as MediaTabKey) || "overview"
       setActiveTab(tabParam)
     }
     window.addEventListener("popstate", handlePopState)
@@ -115,16 +103,9 @@ export function MediaDetailView({
     if (!media?.id || !media?.category) return
 
     const isMusic = media.category === "music"
-    const isAlbum =
-      isMusic &&
-      (media.format?.toUpperCase() === "ALBUM" ||
-        Boolean(media.tracks && media.tracks.length > 0))
+    const isAlbum = isMusic && (media.format?.toUpperCase() === "ALBUM" || Boolean(media.tracks && media.tracks.length > 0))
 
-    const year =
-      media.seasonYear ??
-      media.startDateYear ??
-      media.releaseDateYear ??
-      null
+    const year = media.seasonYear ?? media.startDateYear ?? media.releaseDateYear ?? null
 
     addBrowseVisitToStore(media.category as BrowseCategory, {
       id: media.id,
@@ -174,68 +155,32 @@ export function MediaDetailView({
     const cat = media.category
     const isMusic = cat === "music"
 
-    if (
-      cat === "anime" ||
-      cat === "manga" ||
-      (cat === "other" && (media.hasRelations || (media.relations?.length ?? 0) > 0))
-    ) {
+    if (cat === "anime" || cat === "manga" || (cat === "other" && (media.hasRelations || (media.relations?.length ?? 0) > 0))) {
       tabs.push({ key: "relations", label: "Relations" })
     }
 
-    if (
-      (isMusic || cat === "other") &&
-      (media.hasTracks || (media.tracks && media.tracks.length > 0))
-    ) {
+    if ((isMusic || cat === "other") && (media.hasTracks || (media.tracks && media.tracks.length > 0))) {
       tabs.push({ key: "tracks", label: "Tracks" })
     }
-    if (
-      (isMusic || cat === "other") &&
-      (media.hasLyrics || media.lyrics || media.syncedLyrics)
-    ) {
+    if ((isMusic || cat === "other") && (media.hasLyrics || media.lyrics || media.syncedLyrics)) {
       tabs.push({ key: "lyrics", label: "Lyrics" })
     }
-    if (
-      (cat !== "other" && !isMusic) ||
-      (cat === "other" && (media.hasCharacters || (media.characters?.length ?? 0) > 0))
-    ) {
+    if ((cat !== "other" && !isMusic) || (cat === "other" && (media.hasCharacters || (media.characters?.length ?? 0) > 0))) {
       tabs.push({ key: "characters", label: "Characters" })
     }
-    if (
-      cat !== "other" ||
-      (cat === "other" && (media.hasStaff || (media.staff?.length ?? 0) > 0))
-    ) {
+    if (cat !== "other" || (cat === "other" && (media.hasStaff || (media.staff?.length ?? 0) > 0))) {
       tabs.push({ key: "staff", label: isMusic ? "Credits" : "Staff" })
     }
-    if (
-      cat === "anime" ||
-      cat === "tv" ||
-      (cat === "other" &&
-        (media.hasEpisodes ||
-          (media.episodes?.length ?? 0) > 0 ||
-          (media.seasons?.length ?? 0) > 0))
-    ) {
+    if (cat === "anime" || cat === "tv" || (cat === "other" && (media.hasEpisodes || (media.episodes?.length ?? 0) > 0 || (media.seasons?.length ?? 0) > 0))) {
       tabs.push({ key: "episodes", label: "Episodes" })
     }
-    if (
-      cat !== "other" ||
-      (cat === "other" &&
-        (media.hasImages ||
-          Boolean(media.images || media.coverImage || media.bannerImage)))
-    ) {
+    if (cat !== "other" || (cat === "other" && (media.hasImages || Boolean(media.images || media.coverImage || media.bannerImage)))) {
       tabs.push({ key: "images", label: "Images" })
     }
-    if (
-      !isMusic &&
-      (media.hasTrailers || (media.trailers?.length ?? 0) > 0)
-    ) {
+    if (!isMusic && (media.hasTrailers || (media.trailers?.length ?? 0) > 0)) {
       tabs.push({ key: "trailers", label: "Trailers" })
     }
-    tabs.push(
-      { key: "stats", label: "Stats" },
-      { key: "friends", label: "Friends" },
-      { key: "people", label: "People" },
-      { key: "recommendations", label: "Recommendations" }
-    )
+    tabs.push({ key: "stats", label: "Stats" }, { key: "friends", label: "Friends" }, { key: "people", label: "People" }, { key: "recommendations", label: "Recommendations" })
     return tabs
   }, [
     media.category,
@@ -268,53 +213,34 @@ export function MediaDetailView({
 
   // Lazy per-tab data (cached across tab switches)
   const hasSections = true
-  const sec = (name: MediaSection, tabs: MediaTabKey[]) =>
-    useMediaSection(
-      media.category,
-      media.id,
-      name,
-      hasSections && tabs.includes(validActiveTab)
-    )
+  const sec = (name: MediaSection, tabs: MediaTabKey[]) => useMediaSection(media.category, media.id, name, hasSections && tabs.includes(validActiveTab))
   const similarSec = sec("similar", ["overview"])
   const charactersSec = sec("characters", ["characters"])
   const relationsSec = sec("relations", ["relations"])
   const staffSec = sec("staff", ["staff"])
   const episodesSec = sec("episodes", ["episodes"])
-  const seasonsSec = useMediaSection(
-    media.category,
-    media.id,
-    "seasons",
-    media.category === "tv" && validActiveTab === "episodes"
-  )
+  const seasonsSec = useMediaSection(media.category, media.id, "seasons", media.category === "tv" && validActiveTab === "episodes")
   const imagesSec = sec("images", ["images"])
   const statsSec = sec("stats", ["stats"])
 
   const fullMedia = useMemo<NormalizedMediaData>(() => {
     const m: NormalizedMediaData = {
       ...media,
-      characters: (media.characters ?? []).map((c: any) =>
-        c.characterData ? mapCharacter(c) : c
-      ),
+      characters: (media.characters ?? []).map((c: any) => (c.characterData ? mapCharacter(c) : c)),
       staff: media.staff ?? [],
       relations: media.relations ?? [],
     }
     if (charactersSec.data) {
-      m.characters = pickList(charactersSec.data, ["characters", "items"]).map(
-        mapCharacter
-      )
+      m.characters = pickList(charactersSec.data, ["characters", "items"]).map(mapCharacter)
     }
     if (staffSec.data) {
       m.staff = pickList(staffSec.data, ["staff", "items"]).map(mapStaff)
     }
     if (relationsSec.data) {
-      m.relations = pickList(relationsSec.data, ["relations", "items"]).map(
-        (r: any) => ({ ...r, target: r.target ?? r.data ?? null })
-      )
+      m.relations = pickList(relationsSec.data, ["relations", "items"]).map((r: any) => ({ ...r, target: r.target ?? r.data ?? null }))
     }
     if (episodesSec.data) {
-      m.episodes = pickList(episodesSec.data, ["episodes", "items"]).map(
-        (e: any) => ({ ...e, number: e.number ?? e.episodeNumber })
-      )
+      m.episodes = pickList(episodesSec.data, ["episodes", "items"]).map((e: any) => ({ ...e, number: e.number ?? e.episodeNumber }))
     }
     if (seasonsSec.data) {
       m.seasons = pickList(seasonsSec.data, ["seasons", "items"])
@@ -328,16 +254,7 @@ export function MediaDetailView({
       Object.assign(m, d)
     }
     return m
-  }, [
-    media,
-    charactersSec.data,
-    staffSec.data,
-    relationsSec.data,
-    episodesSec.data,
-    seasonsSec.data,
-    imagesSec.data,
-    statsSec.data,
-  ])
+  }, [media, charactersSec.data, staffSec.data, relationsSec.data, episodesSec.data, seasonsSec.data, imagesSec.data, statsSec.data])
 
   const similarItems = useMemo<SimilarMediaCardItem[]>(() => {
     if (!similarSec.data) return similarList ?? []
@@ -360,66 +277,26 @@ export function MediaDetailView({
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       {/* Top Hero Section with Navigation Tabs integrated at the bottom */}
-      <MediaHero
-        media={media}
-        isQueuedFetch={isQueuedFetch}
-        tabs={availableTabs}
-        activeTab={validActiveTab}
-        onSelectTab={setActiveTab}
-      />
+      <MediaHero media={media} isQueuedFetch={isQueuedFetch} tabs={availableTabs} activeTab={validActiveTab} onSelectTab={setActiveTab} />
 
       {/* Main Tab Content Pane */}
       <main className="w-full flex-1 px-4 pt-4 pb-8 sm:px-6 lg:px-8">
         {validActiveTab === "overview" && (
-          <OverviewTab
-            media={fullMedia}
-            similarList={similarItems}
-            onViewAllCharacters={() => setActiveTab("characters")}
-            onViewAllTracks={() => setActiveTab("tracks")}
-            onViewAllLyrics={() => setActiveTab("lyrics")}
-          />
+          <OverviewTab media={fullMedia} similarList={similarItems} onViewAllCharacters={() => setActiveTab("characters")} onViewAllTracks={() => setActiveTab("tracks")} onViewAllLyrics={() => setActiveTab("lyrics")} />
         )}
 
-        {validActiveTab === "relations" && (
-          <RelationsTab
-            relations={fullMedia.relations ?? []}
-            titlePreference={titlePreference}
-          />
-        )}
+        {validActiveTab === "relations" && <RelationsTab relations={fullMedia.relations ?? []} titlePreference={titlePreference} />}
 
-        {validActiveTab === "tracks" && (
-          <TracksTab
-            tracks={media.tracks ?? []}
-            albumTitle={media.titlePrimary}
-            albumArtistPersonId={media.artistPersonId}
-            disableTrackLinks={media.category === "other"}
-          />
-        )}
+        {validActiveTab === "tracks" && <TracksTab tracks={media.tracks ?? []} albumTitle={media.titlePrimary} albumArtistPersonId={media.artistPersonId} disableTrackLinks={media.category === "other"} />}
 
-        {validActiveTab === "lyrics" && (
-          <LyricsTab
-            lyrics={media.lyrics}
-            syncedLyrics={media.syncedLyrics}
-            title={media.titlePrimary}
-            artist={media.artist}
-          />
-        )}
+        {validActiveTab === "lyrics" && <LyricsTab lyrics={media.lyrics} syncedLyrics={media.syncedLyrics} title={media.titlePrimary} artist={media.artist} />}
 
-        {validActiveTab === "characters" && (
-          <CharactersTab characters={fullMedia.characters} />
-        )}
+        {validActiveTab === "characters" && <CharactersTab characters={fullMedia.characters} />}
 
         {validActiveTab === "staff" && <StaffTab staff={fullMedia.staff} />}
 
         {validActiveTab === "episodes" && (
-          <EpisodesTab
-            episodes={fullMedia.episodes ?? []}
-            seasons={fullMedia.seasons}
-            airingSchedule={media.airingSchedule}
-            nextAiringEpisodeNumber={media.nextAiringEpisodeNumber}
-            nextAiringAt={media.nextAiringAt}
-            status={media.status}
-          />
+          <EpisodesTab episodes={fullMedia.episodes ?? []} seasons={fullMedia.seasons} airingSchedule={media.airingSchedule} nextAiringEpisodeNumber={media.nextAiringEpisodeNumber} nextAiringAt={media.nextAiringAt} status={media.status} />
         )}
 
         {validActiveTab === "images" && (
@@ -434,23 +311,15 @@ export function MediaDetailView({
           />
         )}
 
-        {validActiveTab === "trailers" && (
-          <TrailersTab trailers={media.trailers ?? null} />
-        )}
+        {validActiveTab === "trailers" && <TrailersTab trailers={media.trailers ?? null} />}
 
         {validActiveTab === "stats" && <StatsTab media={fullMedia} />}
 
-        {validActiveTab === "friends" && (
-          <FriendsMediaTab mediaCategory={media.category} mediaId={media.id} />
-        )}
+        {validActiveTab === "friends" && <FriendsMediaTab mediaCategory={media.category} mediaId={media.id} />}
 
-        {validActiveTab === "people" && (
-          <PeopleTab mediaCategory={media.category} mediaId={media.id} />
-        )}
+        {validActiveTab === "people" && <PeopleTab mediaCategory={media.category} mediaId={media.id} />}
 
-        {validActiveTab === "recommendations" && (
-          <RecommendationsMediaTab media={media} />
-        )}
+        {validActiveTab === "recommendations" && <RecommendationsMediaTab media={media} />}
       </main>
 
       {/* Sources & Footer */}

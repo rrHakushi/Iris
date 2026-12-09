@@ -1,7 +1,365 @@
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { BaseMediaProvider } from '../_shared/base-provider'
+import { BOREALIS_PROVIDERS, TIME, BOREALIS_LIMITS } from "../constants"
+import { API_URLS, HTTP_STATUS } from "../../../constants"
+import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory('Borealis:Provider:AniList')
+const ANIME_DETAILS_QUERY = `
+      query GetAnimeDetails($id: Int) {
+        Media(id: $id, type: ANIME) {
+          id
+          idMal
+          updatedAt
+          title {
+            userPreferred
+            romaji
+            english
+            native
+          }
+          coverImage {
+            extraLarge
+            large
+            medium
+            color
+          }
+          bannerImage
+          description(asHtml: false)
+          hashtag
+          countryOfOrigin
+          episodes
+          duration
+          startDate {
+            year
+            month
+            day
+          }
+          endDate {
+            year
+            month
+            day
+          }
+          genres
+          source
+          format
+          status
+          season
+          seasonYear
+          averageScore
+          popularity
+          favourites
+          isAdult
+          synonyms
+          siteUrl
+          externalLinks {
+            id
+            url
+            site
+            type
+            icon
+            color
+            language
+            notes
+            isDisabled
+          }
+          trailer {
+            id
+            site
+          }
+          nextAiringEpisode {
+            episode
+            airingAt
+          }
+          streamingEpisodes {
+            title
+            thumbnail
+            url
+            site
+          }
+          airingSchedule(notYetAired: false, perPage: 100) {
+            nodes {
+              id
+              episode
+              airingAt
+            }
+          }
+          studios {
+            edges {
+              isMain
+              node {
+                id
+                name
+                isAnimationStudio
+                siteUrl
+              }
+            }
+          }
+          characters(page: 1, perPage: 50, sort: [ROLE, RELEVANCE]) {
+            edges {
+              role
+              node {
+                id
+                name {
+                  full
+                  native
+                  alternative
+                }
+                image {
+                  medium
+                  large
+                }
+                description
+                gender
+                age
+                height {
+                  initial {
+                    metric
+                    imperial
+                  }
+                  min {
+                    metric
+                    imperial
+                  }
+                  max {
+                    metric
+                    imperial
+                  }
+                }
+                bloodType
+                dateOfBirth {
+                  year
+                  month
+                  day
+                }
+                favourites
+              }
+              voiceActors(language: JAPANESE, sort: [RELEVANCE]) {
+                id
+                name {
+                  full
+                  native
+                }
+                image {
+                  medium
+                  large
+                }
+                height {
+                  initial {
+                    metric
+                    imperial
+                  }
+                  min {
+                    metric
+                    imperial
+                  }
+                  max {
+                    metric
+                    imperial
+                  }
+                }
+                languageV2
+              }
+            }
+          }
+          staff(page: 1, perPage: 50) {
+            edges {
+              role
+              node {
+                id
+                name {
+                  full
+                  native
+                  alternative
+                }
+                image {
+                  medium
+                  large
+                }
+                description
+                height {
+                  initial {
+                    metric
+                    imperial
+                  }
+                  min {
+                    metric
+                    imperial
+                  }
+                  max {
+                    metric
+                    imperial
+                  }
+                }
+                primaryOccupations
+              }
+            }
+          }
+          relations {
+            edges {
+              relationType
+              node {
+                id
+                type
+                format
+                title {
+                  userPreferred
+                  romaji
+                  english
+                  native
+                }
+                coverImage {
+                  extraLarge
+                  large
+                  medium
+                }
+              }
+            }
+          }
+        }
+      }
+    `
+
+const MANGA_DETAILS_QUERY = `
+      query GetMangaDetails($id: Int) {
+        Media(id: $id, type: MANGA) {
+          id
+          idMal
+          updatedAt
+          title {
+            userPreferred
+            romaji
+            english
+            native
+          }
+          coverImage {
+            extraLarge
+            large
+            medium
+            color
+          }
+          bannerImage
+          description(asHtml: false)
+          hashtag
+          countryOfOrigin
+          chapters
+          volumes
+          startDate {
+            year
+            month
+            day
+          }
+          endDate {
+            year
+            month
+            day
+          }
+          genres
+          source
+          format
+          status
+          averageScore
+          popularity
+          favourites
+          isAdult
+          synonyms
+          siteUrl
+          externalLinks {
+            id
+            url
+            site
+            type
+            icon
+            color
+            language
+            notes
+            isDisabled
+          }
+          characters(page: 1, perPage: 50, sort: [ROLE, RELEVANCE]) {
+            edges {
+              role
+              node {
+                id
+                name {
+                  full
+                  native
+                  alternative
+                }
+                image {
+                  medium
+                  large
+                }
+                description
+                gender
+                age
+                height {
+                  initial {
+                    metric
+                    imperial
+                  }
+                  min {
+                    metric
+                    imperial
+                  }
+                  max {
+                    metric
+                    imperial
+                  }
+                }
+              }
+            }
+          }
+          staff(page: 1, perPage: 50) {
+            edges {
+              role
+              node {
+                id
+                name {
+                  full
+                  native
+                }
+                image {
+                  medium
+                  large
+                }
+                description
+                height {
+                  initial {
+                    metric
+                    imperial
+                  }
+                  min {
+                    metric
+                    imperial
+                  }
+                  max {
+                    metric
+                    imperial
+                  }
+                }
+              }
+            }
+          }
+          relations {
+            edges {
+              relationType
+              node {
+                id
+                type
+                format
+                title {
+                  userPreferred
+                  romaji
+                  english
+                  native
+                }
+                coverImage {
+                  extraLarge
+                  large
+                  medium
+                }
+              }
+            }
+          }
+        }
+      }
+    `
 
 export interface AniListHeightValue {
   metric?: number | null
@@ -16,7 +374,7 @@ export interface AniListHeight {
 
 export interface AniListMediaRelationNode {
   id: number
-  type: 'ANIME' | 'MANGA'
+  type: "ANIME" | "MANGA"
   format?: string
   status?: string
   title: {
@@ -321,12 +679,12 @@ export interface AniListStaffPayload {
 
 export class AniListProvider extends BaseMediaProvider {
   constructor() {
-    super('AniList')
+    super("AniList")
   }
-  private readonly endpoint = 'https://graphql.anilist.co'
+  private readonly endpoint = API_URLS.anilistGraphql
   private lastRequestTime = 0
-  private readonly minDelayMs = 2000 // ~30 requests/min safe pacing (AniList degraded rate limit)
-  private rateLimitRemaining = 30
+  private readonly minDelayMs = BOREALIS_PROVIDERS.ANILIST_DELAY_MS // ~30 requests/min safe pacing (AniList degraded rate limit)
+  private rateLimitRemaining: number = BOREALIS_PROVIDERS.ANILIST_RATE_LIMIT
   private rateLimitResetTimestamp = 0
   private pauseUntil = 0
   private last429LogTime = 0
@@ -340,29 +698,32 @@ export class AniListProvider extends BaseMediaProvider {
     if (!clientId || !clientSecret) return null
 
     const now = Date.now()
-    if (this.appToken && this.tokenExpiresAt > now + 60000) {
+    if (this.appToken && this.tokenExpiresAt > now + TIME.MS_PER_MINUTE) {
       return this.appToken
     }
 
     try {
-      const res = await fetch('https://anilist.co/api/v2/oauth/token', {
-        method: 'POST',
+      const res = await fetch(API_URLS.anilistOAuthToken, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify({
-          grant_type: 'client_credentials',
+          grant_type: "client_credentials",
           client_id: clientId,
           client_secret: clientSecret,
         }),
       })
 
       if (res.ok) {
-        const data = (await res.json()) as { access_token: string; expires_in: number }
+        const data = (await res.json()) as {
+          access_token: string
+          expires_in: number
+        }
         if (data.access_token) {
           this.appToken = data.access_token
-          this.tokenExpiresAt = now + (data.expires_in || 31536000) * 1000
+          this.tokenExpiresAt = now + (data.expires_in || TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY) * TIME.MS_PER_SECOND
           return this.appToken
         }
       }
@@ -384,13 +745,13 @@ export class AniListProvider extends BaseMediaProvider {
 
     const currentNow = Date.now()
     if (this.rateLimitRemaining <= 2 && this.rateLimitResetTimestamp > 0) {
-      const waitMs = Math.max(0, this.rateLimitResetTimestamp * 1000 - currentNow + 1000)
-      if (waitMs > 0 && waitMs < 120000) {
-        const sec = (waitMs / 1000).toFixed(1)
+      const waitMs = Math.max(0, this.rateLimitResetTimestamp * TIME.MS_PER_SECOND - currentNow + TIME.MS_PER_SECOND)
+      if (waitMs > 0 && waitMs < TIME.MS_PER_MINUTE * 2) {
+        const sec = (waitMs / TIME.MS_PER_SECOND).toFixed(1)
         const now2 = Date.now()
-        if (now2 - this.last429LogTime > 4000) {
+        if (now2 - this.last429LogTime > BOREALIS_PROVIDERS.ANILIST_DELAY_MS * 2) {
           this.last429LogTime = now2
-          logger.warn(`AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`)
+          console.warn(`AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`)
         }
         await new Promise((r) => setTimeout(r, waitMs))
       }
@@ -406,7 +767,11 @@ export class AniListProvider extends BaseMediaProvider {
     const queuePromise = this.requestQueue.then(async () => {
       return await this.performGraphQLRequest<T>(query, variables)
     })
-    this.requestQueue = queuePromise.then(() => {}).catch(() => {})
+    this.requestQueue = queuePromise
+      .then(() => undefined)
+      .catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
     return queuePromise
   }
 
@@ -414,26 +779,26 @@ export class AniListProvider extends BaseMediaProvider {
     await this.waitForRateLimit()
 
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'User-Agent': 'IRIS-Platform/1.0 (https://iris.app)',
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "IRIS-Platform/1.0 (https://iris.app)",
     }
 
     const token = await this.getAppToken()
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`
+      headers.Authorization = `Bearer ${token}`
     }
 
     const res = await fetch(this.endpoint, {
-      method: 'POST',
+      method: "POST",
       headers,
       body: JSON.stringify({ query, variables }),
     })
 
     this.lastRequestTime = Date.now()
 
-    const remainingHeader = res.headers.get('x-ratelimit-remaining')
-    const resetHeader = res.headers.get('x-ratelimit-reset')
+    const remainingHeader = res.headers.get("x-ratelimit-remaining")
+    const resetHeader = res.headers.get("x-ratelimit-reset")
     if (remainingHeader !== null) {
       const parsedRemaining = parseInt(remainingHeader, 10)
       if (!isNaN(parsedRemaining)) this.rateLimitRemaining = parsedRemaining
@@ -443,11 +808,11 @@ export class AniListProvider extends BaseMediaProvider {
       if (!isNaN(parsedReset)) this.rateLimitResetTimestamp = parsedReset
     }
 
-    if (res.status === 429) {
-      const retryAfter = Number(res.headers.get('Retry-After')) || 60
-      this.pauseUntil = Date.now() + retryAfter * 1000
-      logger.warn(`AniList HTTP 429. Pausing for ${retryAfter}s...`)
-      await new Promise((r) => setTimeout(r, retryAfter * 1000))
+    if (res.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
+      const retryAfter = Number(res.headers.get("Retry-After")) || TIME.SECONDS_PER_MINUTE
+      this.pauseUntil = Date.now() + retryAfter * TIME.MS_PER_SECOND
+      console.warn(`AniList HTTP 429. Pausing for ${retryAfter}s...`)
+      await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
       return this.performGraphQLRequest<T>(query, variables)
     }
 
@@ -456,13 +821,16 @@ export class AniListProvider extends BaseMediaProvider {
       throw new Error(`AniList GraphQL failed HTTP ${res.status}: ${text}`)
     }
 
-    const json = (await res.json()) as { data?: T; errors?: Array<{ message: string }> }
+    const json = (await res.json()) as {
+      data?: T
+      errors?: Array<{ message: string }>
+    }
     if (json.errors && json.errors.length > 0) {
-      throw new Error(`AniList GraphQL Error: ${json.errors[0]?.message || 'Unknown error'}`)
+      throw new Error(`AniList GraphQL Error: ${json.errors[0]?.message || "Unknown error"}`)
     }
 
     if (!json.data) {
-      throw new Error('AniList GraphQL response contained no data payload')
+      throw new Error("AniList GraphQL response contained no data payload")
     }
 
     return json.data
@@ -471,7 +839,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for anime by title/query and returns minimal search preview items.
    */
-  async searchAnime(query: string, limit: number = 25): Promise<AniListAnimeSearchPreview[]> {
+  async searchAnime(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListAnimeSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -503,11 +871,14 @@ export class AniListProvider extends BaseMediaProvider {
     try {
       const data = await this.executeGraphQL<{
         Page?: { media?: AniListAnimeSearchPreview[] }
-      }>(gqlQuery, { search: clean, perPage: Math.min(limit, 50) })
+      }>(gqlQuery, {
+        search: clean,
+        perPage: Math.min(limit, BOREALIS_LIMITS.PROVIDER_SEARCH_MAX),
+      })
 
       return data.Page?.media || []
-    } catch (err: any) {
-      logger.error(`searchAnime failed: ${err.message}`)
+    } catch (err) {
+      console.error(`searchAnime failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -515,7 +886,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for manga by title/query and returns minimal search preview items.
    */
-  async searchManga(query: string, limit: number = 25): Promise<AniListMangaSearchPreview[]> {
+  async searchManga(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListMangaSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -548,11 +919,14 @@ export class AniListProvider extends BaseMediaProvider {
     try {
       const data = await this.executeGraphQL<{
         Page?: { media?: AniListMangaSearchPreview[] }
-      }>(gqlQuery, { search: clean, perPage: Math.min(limit, 50) })
+      }>(gqlQuery, {
+        search: clean,
+        perPage: Math.min(limit, BOREALIS_LIMITS.PROVIDER_SEARCH_MAX),
+      })
 
       return data.Page?.media || []
-    } catch (err: any) {
-      logger.error(`searchManga failed: ${err.message}`)
+    } catch (err) {
+      console.error(`searchManga failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -561,219 +935,7 @@ export class AniListProvider extends BaseMediaProvider {
    * Fetches rich anime details from AniList by ID.
    */
   async fetchAnime(anilistId: number): Promise<AniListAnimePayload> {
-    const query = `
-      query GetAnimeDetails($id: Int) {
-        Media(id: $id, type: ANIME) {
-          id
-          idMal
-          updatedAt
-          title {
-            userPreferred
-            romaji
-            english
-            native
-          }
-          coverImage {
-            extraLarge
-            large
-            medium
-            color
-          }
-          bannerImage
-          description(asHtml: false)
-          hashtag
-          countryOfOrigin
-          episodes
-          duration
-          startDate {
-            year
-            month
-            day
-          }
-          endDate {
-            year
-            month
-            day
-          }
-          genres
-          source
-          format
-          status
-          season
-          seasonYear
-          averageScore
-          popularity
-          favourites
-          isAdult
-          synonyms
-          siteUrl
-          externalLinks {
-            id
-            url
-            site
-            type
-            icon
-            color
-            language
-            notes
-            isDisabled
-          }
-          trailer {
-            id
-            site
-          }
-          nextAiringEpisode {
-            episode
-            airingAt
-          }
-          streamingEpisodes {
-            title
-            thumbnail
-            url
-            site
-          }
-          airingSchedule(notYetAired: false, perPage: 100) {
-            nodes {
-              id
-              episode
-              airingAt
-            }
-          }
-          studios {
-            edges {
-              isMain
-              node {
-                id
-                name
-                isAnimationStudio
-                siteUrl
-              }
-            }
-          }
-          characters(page: 1, perPage: 50, sort: [ROLE, RELEVANCE]) {
-            edges {
-              role
-              node {
-                id
-                name {
-                  full
-                  native
-                  alternative
-                }
-                image {
-                  medium
-                  large
-                }
-                description
-                gender
-                age
-                height {
-                  initial {
-                    metric
-                    imperial
-                  }
-                  min {
-                    metric
-                    imperial
-                  }
-                  max {
-                    metric
-                    imperial
-                  }
-                }
-                bloodType
-                dateOfBirth {
-                  year
-                  month
-                  day
-                }
-                favourites
-              }
-              voiceActors(language: JAPANESE, sort: [RELEVANCE]) {
-                id
-                name {
-                  full
-                  native
-                }
-                image {
-                  medium
-                  large
-                }
-                height {
-                  initial {
-                    metric
-                    imperial
-                  }
-                  min {
-                    metric
-                    imperial
-                  }
-                  max {
-                    metric
-                    imperial
-                  }
-                }
-                languageV2
-              }
-            }
-          }
-          staff(page: 1, perPage: 50) {
-            edges {
-              role
-              node {
-                id
-                name {
-                  full
-                  native
-                  alternative
-                }
-                image {
-                  medium
-                  large
-                }
-                description
-                height {
-                  initial {
-                    metric
-                    imperial
-                  }
-                  min {
-                    metric
-                    imperial
-                  }
-                  max {
-                    metric
-                    imperial
-                  }
-                }
-                primaryOccupations
-              }
-            }
-          }
-          relations {
-            edges {
-              relationType
-              node {
-                id
-                type
-                format
-                title {
-                  userPreferred
-                  romaji
-                  english
-                  native
-                }
-                coverImage {
-                  extraLarge
-                  large
-                  medium
-                }
-              }
-            }
-          }
-        }
-      }
-    `
+    const query = ANIME_DETAILS_QUERY
 
     const data = await this.executeGraphQL<{ Media: AniListAnimePayload }>(query, { id: anilistId })
     return data.Media
@@ -783,150 +945,7 @@ export class AniListProvider extends BaseMediaProvider {
    * Fetches rich manga details from AniList by ID.
    */
   async fetchManga(anilistId: number): Promise<AniListMangaPayload> {
-    const query = `
-      query GetMangaDetails($id: Int) {
-        Media(id: $id, type: MANGA) {
-          id
-          idMal
-          updatedAt
-          title {
-            userPreferred
-            romaji
-            english
-            native
-          }
-          coverImage {
-            extraLarge
-            large
-            medium
-            color
-          }
-          bannerImage
-          description(asHtml: false)
-          hashtag
-          countryOfOrigin
-          chapters
-          volumes
-          startDate {
-            year
-            month
-            day
-          }
-          endDate {
-            year
-            month
-            day
-          }
-          genres
-          source
-          format
-          status
-          averageScore
-          popularity
-          favourites
-          isAdult
-          synonyms
-          siteUrl
-          externalLinks {
-            id
-            url
-            site
-            type
-            icon
-            color
-            language
-            notes
-            isDisabled
-          }
-          characters(page: 1, perPage: 50, sort: [ROLE, RELEVANCE]) {
-            edges {
-              role
-              node {
-                id
-                name {
-                  full
-                  native
-                  alternative
-                }
-                image {
-                  medium
-                  large
-                }
-                description
-                gender
-                age
-                height {
-                  initial {
-                    metric
-                    imperial
-                  }
-                  min {
-                    metric
-                    imperial
-                  }
-                  max {
-                    metric
-                    imperial
-                  }
-                }
-              }
-            }
-          }
-          staff(page: 1, perPage: 50) {
-            edges {
-              role
-              node {
-                id
-                name {
-                  full
-                  native
-                }
-                image {
-                  medium
-                  large
-                }
-                description
-                height {
-                  initial {
-                    metric
-                    imperial
-                  }
-                  min {
-                    metric
-                    imperial
-                  }
-                  max {
-                    metric
-                    imperial
-                  }
-                }
-              }
-            }
-          }
-          relations {
-            edges {
-              relationType
-              node {
-                id
-                type
-                format
-                title {
-                  userPreferred
-                  romaji
-                  english
-                  native
-                }
-                coverImage {
-                  extraLarge
-                  large
-                  medium
-                }
-              }
-            }
-          }
-        }
-      }
-    `
+    const query = MANGA_DETAILS_QUERY
 
     const data = await this.executeGraphQL<{ Media: AniListMangaPayload }>(query, { id: anilistId })
     return data.Media
@@ -979,10 +998,12 @@ export class AniListProvider extends BaseMediaProvider {
     `
 
     try {
-      const data = await this.executeGraphQL<{ Character?: AniListCharacterPayload }>(query, { id: anilistId })
+      const data = await this.executeGraphQL<{
+        Character?: AniListCharacterPayload
+      }>(query, { id: anilistId })
       return data.Character || null
-    } catch (err: any) {
-      logger.error(`fetchCharacter failed for AniList #${anilistId}: ${err.message}`)
+    } catch (err) {
+      console.error(`fetchCharacter failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`)
       return null
     }
   }
@@ -990,7 +1011,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for characters by name/query with medium & large images.
    */
-  async searchCharacters(query: string, limit: number = 25): Promise<AniListCharacterPayload[]> {
+  async searchCharacters(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListCharacterPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -1034,11 +1055,14 @@ export class AniListProvider extends BaseMediaProvider {
     try {
       const data = await this.executeGraphQL<{
         Page?: { characters?: AniListCharacterPayload[] }
-      }>(gqlQuery, { search: clean, perPage: Math.min(limit, 50) })
+      }>(gqlQuery, {
+        search: clean,
+        perPage: Math.min(limit, BOREALIS_LIMITS.PROVIDER_SEARCH_MAX),
+      })
 
       return data.Page?.characters || []
-    } catch (err: any) {
-      logger.error(`searchCharacters failed: ${err.message}`)
+    } catch (err) {
+      console.error(`searchCharacters failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -1091,8 +1115,8 @@ export class AniListProvider extends BaseMediaProvider {
     try {
       const data = await this.executeGraphQL<{ Staff?: AniListStaffPayload }>(query, { id: anilistId })
       return data.Staff || null
-    } catch (err: any) {
-      logger.error(`fetchStaff failed for AniList #${anilistId}: ${err.message}`)
+    } catch (err) {
+      console.error(`fetchStaff failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`)
       return null
     }
   }
@@ -1100,7 +1124,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for staff/people by name/query with medium & large images.
    */
-  async searchStaff(query: string, limit: number = 25): Promise<AniListStaffPayload[]> {
+  async searchStaff(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListStaffPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -1143,13 +1167,15 @@ export class AniListProvider extends BaseMediaProvider {
     try {
       const data = await this.executeGraphQL<{
         Page?: { staff?: AniListStaffPayload[] }
-      }>(gqlQuery, { search: clean, perPage: Math.min(limit, 50) })
+      }>(gqlQuery, {
+        search: clean,
+        perPage: Math.min(limit, BOREALIS_LIMITS.PROVIDER_SEARCH_MAX),
+      })
 
       return data.Page?.staff || []
-    } catch (err: any) {
-      logger.error(`searchStaff failed: ${err.message}`)
+    } catch (err) {
+      console.error(`searchStaff failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
 }
-

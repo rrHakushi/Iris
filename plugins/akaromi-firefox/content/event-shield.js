@@ -24,17 +24,7 @@
     },
   }
 
-  const SHIELDED_EVENTS = [
-    "keydown",
-    "keyup",
-    "keypress",
-    "beforeinput",
-    "input",
-    "paste",
-    "compositionstart",
-    "compositionupdate",
-    "compositionend",
-  ]
+  const SHIELDED_EVENTS = ["keydown", "keyup", "keypress", "beforeinput", "input", "paste", "compositionstart", "compositionupdate", "compositionend"]
 
   for (const evtName of SHIELDED_EVENTS) {
     window.addEventListener(

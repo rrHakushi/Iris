@@ -3,26 +3,28 @@
 import React from "react"
 import { useTranslations } from "next-intl"
 import {
-  IconAlertCircle,
-  IconArrowRight,
-  IconDeviceMobile,
-  IconEye,
-  IconEyeOff,
-  IconFingerprint,
-} from "@tabler/icons-react"
-import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { Button } from "@workspace/ui/components/button"
-import {
+  Alert,
+  AlertBody,
+  AlertIcon,
+  Button,
   Field,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { cn } from "@workspace/ui/lib/utils"
+  Input,
+  PasswordInput,
+  Spinner,
+  cn,
+} from "@NamelessLiberty/hephaestus"
+import { IconArrowRight, IconDeviceMobile, IconFingerprint } from "@NamelessLiberty/hephaestus/icons"
 
-interface LoginCredentialsProps {
+export interface OAuthLoginProviderItem {
+  id: string
+  name: string
+  icon?: string
+}
+
+export interface LoginCredentialsProps {
   identifier: string
   setIdentifier: (val: string) => void
   password: string
@@ -35,8 +37,20 @@ interface LoginCredentialsProps {
   onSubmit: (e: React.FormEvent) => void
   onPasskeyLogin: () => void
   onGenerateQuickConnect: () => void
+  oauthProviders?: OAuthLoginProviderItem[]
+  onOAuthLogin?: (providerId: string) => void
   header?: React.ReactNode
   footer?: React.ReactNode
+  className?: string
+  showContinueWith?: boolean
+  showPasskey?: boolean
+  showQuickConnect?: boolean
+  showOAuth?: boolean
+  showApiUrl?: boolean
+  apiUrl?: string
+  onApiUrlChange?: (val: string) => void
+  apiUrlLabel?: string
+  apiUrlPlaceholder?: string
 }
 
 export function LoginCredentials({
@@ -52,33 +66,60 @@ export function LoginCredentials({
   onSubmit,
   onPasskeyLogin,
   onGenerateQuickConnect,
+  oauthProviders = [],
+  onOAuthLogin,
   header,
   footer,
+  className,
+  showContinueWith = true,
+  showPasskey = true,
+  showQuickConnect = true,
+  showOAuth = true,
+  showApiUrl = false,
+  apiUrl = "",
+  onApiUrlChange,
+  apiUrlLabel = "API URL",
+  apiUrlPlaceholder = "https://iris.example.com/elysia",
 }: LoginCredentialsProps) {
   const t = useTranslations("auth.login")
+  const hasAlternateMethods =
+    showContinueWith && (showPasskey || showQuickConnect || (showOAuth && oauthProviders.length > 0 && Boolean(onOAuthLogin)))
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col justify-center gap-6">
+    <form onSubmit={onSubmit} className={cn("flex flex-col justify-center gap-5", className)}>
       {header}
 
-      <FieldGroup className="gap-4">
+      <FieldGroup className="gap-3.5">
         {credentialsError && (
-          <Alert
-            variant="destructive"
-            className="rounded-xl border-destructive/40 bg-destructive/10 py-2.5 text-destructive"
-          >
-            <IconAlertCircle className="size-4" />
-            <AlertDescription className="text-xs font-medium">
-              {credentialsError}
-            </AlertDescription>
+          <Alert priority="ultra" className="items-center">
+            <AlertIcon appearance="plain" />
+            <AlertBody className="font-medium">{credentialsError}</AlertBody>
           </Alert>
         )}
 
+        {/* Optional API URL Field */}
+        {showApiUrl && (
+          <Field>
+            <FieldLabel htmlFor="login-api-url">{apiUrlLabel}</FieldLabel>
+            <Input
+              id="login-api-url"
+              type="url"
+              placeholder={apiUrlPlaceholder}
+              disabled={loading}
+              suppressHydrationWarning
+              value={apiUrl}
+              onChange={(e) => {
+                onApiUrlChange?.(e.target.value)
+                if (credentialsError) setCredentialsError(null)
+              }}
+              autoComplete="url"
+            />
+          </Field>
+        )}
+
         {/* Identifier Field */}
-        <Field data-invalid={Boolean(credentialsError)}>
-          <FieldLabel htmlFor="identifier" className="text-xs font-medium text-foreground/90 sm:text-sm">
-            {t("emailOrUsername")}
-          </FieldLabel>
+        <Field invalid={Boolean(credentialsError)}>
+          <FieldLabel htmlFor="identifier">{t("emailOrUsername")}</FieldLabel>
           <Input
             id="identifier"
             type="text"
@@ -86,107 +127,81 @@ export function LoginCredentials({
             required
             disabled={loading}
             suppressHydrationWarning
-            aria-invalid={Boolean(credentialsError)}
+            invalid={Boolean(credentialsError)}
             value={identifier}
             onChange={(e) => {
               setIdentifier(e.target.value)
               if (credentialsError) setCredentialsError(null)
             }}
             autoComplete="username"
-            className={cn(
-              "h-11 rounded-xl text-sm",
-              credentialsError &&
-                "border-destructive focus-visible:ring-destructive/30"
-            )}
           />
         </Field>
 
         {/* Password Field */}
-        <Field data-invalid={Boolean(credentialsError)}>
-          <FieldLabel htmlFor="password" className="text-xs font-medium text-foreground/90 sm:text-sm">
-            {t("password")}
-          </FieldLabel>
-          <div className="relative">
-            <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              placeholder={t("passwordPlaceholder")}
-              required
-              disabled={loading}
-              suppressHydrationWarning
-              aria-invalid={Boolean(credentialsError)}
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value)
-                if (credentialsError) setCredentialsError(null)
-              }}
-              autoComplete="current-password"
-              className={cn(
-                "h-11 rounded-xl pe-10 text-sm",
-                credentialsError &&
-                  "border-destructive focus-visible:ring-destructive/30"
-              )}
-            />
-            <button
-              type="button"
-              tabIndex={-1}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
-              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-            >
-              {showPassword ? (
-                <IconEyeOff className="size-4" />
-              ) : (
-                <IconEye className="size-4" />
-              )}
-            </button>
-          </div>
+        <Field invalid={Boolean(credentialsError)}>
+          <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+          <PasswordInput
+            id="password"
+            placeholder={t("passwordPlaceholder")}
+            required
+            disabled={loading}
+            suppressHydrationWarning
+            invalid={Boolean(credentialsError)}
+            revealed={showPassword}
+            onRevealedChange={setShowPassword}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              if (credentialsError) setCredentialsError(null)
+            }}
+            autoComplete="current-password"
+          />
         </Field>
 
         {/* Primary Submit */}
         <Field className="pt-1">
-          <Button
-            type="submit"
-            isDisabled={loading}
-            className="h-11 w-full gap-2 rounded-xl text-sm font-semibold"
-          >
-            {loading ? (
-              <Spinner className="size-4" />
-            ) : (
-              <IconArrowRight className="size-4" />
-            )}
+          <Button type="submit" disabled={loading} fullWidth>
+            {loading ? <Spinner size="s" /> : <IconArrowRight className="size-4" />}
             <span>{loading ? t("loggingIn") : t("login")}</span>
           </Button>
         </Field>
 
-        <FieldSeparator className="my-0.5 *:data-[slot=field-separator-content]:bg-card">
-          {t("orContinueWith")}
-        </FieldSeparator>
+        {hasAlternateMethods && <FieldSeparator>{t("orContinueWith")}</FieldSeparator>}
 
         {/* Alternate Auth Methods */}
-        <Field className="grid grid-cols-2 gap-2.5">
-          <Button
-            variant="outline"
-            type="button"
-            isDisabled={loading}
-            onClick={onPasskeyLogin}
-            className="h-10 w-full gap-2 rounded-xl px-3 text-xs font-medium sm:text-sm"
-          >
-            <IconFingerprint className="size-4 shrink-0" />
-            <span className="truncate">{t("passkey")}</span>
-          </Button>
-          <Button
-            variant="outline"
-            type="button"
-            isDisabled={loading}
-            onClick={onGenerateQuickConnect}
-            className="h-10 w-full gap-2 rounded-xl px-3 text-xs font-medium sm:text-sm"
-          >
-            <IconDeviceMobile className="size-4 shrink-0" />
-            <span className="truncate">{t("loginWithCode")}</span>
-          </Button>
-        </Field>
+        {showContinueWith && (showPasskey || showQuickConnect) && (
+          <Field className={cn("grid gap-2.5", showPasskey && showQuickConnect ? "grid-cols-2" : "grid-cols-1")}>
+            {showPasskey && (
+              <Button variant="outline" type="button" disabled={loading} onClick={onPasskeyLogin} fullWidth>
+                <IconFingerprint className="size-4 shrink-0" />
+                <span className="truncate">{t("passkey")}</span>
+              </Button>
+            )}
+            {showQuickConnect && (
+              <Button variant="outline" type="button" disabled={loading} onClick={onGenerateQuickConnect} fullWidth>
+                <IconDeviceMobile className="size-4 shrink-0" />
+                <span className="truncate">{t("loginWithCode")}</span>
+              </Button>
+            )}
+          </Field>
+        )}
+
+        {showContinueWith && showOAuth && oauthProviders.length > 0 && onOAuthLogin && (
+          <Field className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {oauthProviders.map((provider) => (
+              <Button
+                key={provider.id}
+                variant="outline"
+                type="button"
+                disabled={loading}
+                onClick={() => onOAuthLogin(provider.id)}
+                fullWidth
+              >
+                <span className="truncate">{provider.name}</span>
+              </Button>
+            ))}
+          </Field>
+        )}
 
         {footer}
       </FieldGroup>

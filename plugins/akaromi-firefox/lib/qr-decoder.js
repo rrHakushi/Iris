@@ -9,7 +9,7 @@
   /**
    * Scan an HTMLImageElement, ImageBitmap, OffscreenCanvas, or HTMLCanvasElement
    */
-    // Step 1: Image Source Ingestion & Native Acceleration
+  // Step 1: Image Source Ingestion & Native Acceleration
   // Step 1.1: Native BarcodeDetector Mediation & Canvas ImageData Extraction
   IrisQrDecoder.scanImage = async function (source) {
     if (!source) return null
@@ -57,33 +57,71 @@
   }
 
   // QR Alignment pattern positions table for versions 1 to 10
-  const ALIGNMENT_PATTERN_POSITIONS = [
-    [],
-    [],
-    [6, 18],
-    [6, 22],
-    [6, 26],
-    [6, 30],
-    [6, 34],
-    [6, 22, 38],
-    [6, 24, 42],
-    [6, 26, 46],
-    [6, 28, 50],
-  ]
+  const ALIGNMENT_PATTERN_POSITIONS = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]]
 
   // QR Code specification block and EC parameters table (versions 1-10)
   // [totalCodewords, [[ecCodewordsPerBlock, numBlocksGroup1, dataCodewordsGroup1, numBlocksGroup2, dataCodewordsGroup2], ... for L, M, Q, H]]
   const QR_BLOCK_TABLE = {
-    1: [[7, 1, 19], [10, 1, 16], [13, 1, 13], [17, 1, 9]],
-    2: [[10, 1, 34], [16, 1, 28], [22, 1, 22], [28, 1, 16]],
-    3: [[15, 1, 55], [26, 1, 44], [18, 2, 17], [22, 2, 13]],
-    4: [[20, 1, 80], [18, 2, 32], [26, 2, 24], [16, 4, 9]],
-    5: [[26, 1, 108], [24, 2, 43], [18, 2, 15, 2, 16], [22, 2, 11, 2, 12]],
-    6: [[18, 2, 68], [16, 4, 27], [24, 4, 19], [28, 4, 15]],
-    7: [[20, 2, 78], [18, 4, 31], [18, 2, 14, 4, 15], [26, 4, 13, 1, 14]],
-    8: [[24, 2, 97], [22, 2, 38, 2, 39], [22, 4, 18, 2, 19], [26, 4, 14, 2, 15]],
-    9: [[30, 2, 116], [22, 3, 36, 2, 37], [20, 4, 16, 4, 17], [24, 4, 12, 4, 13]],
-    10: [[18, 2, 68, 2, 69], [26, 4, 43, 1, 44], [24, 6, 19, 2, 20], [28, 6, 15, 2, 16]],
+    1: [
+      [7, 1, 19],
+      [10, 1, 16],
+      [13, 1, 13],
+      [17, 1, 9],
+    ],
+    2: [
+      [10, 1, 34],
+      [16, 1, 28],
+      [22, 1, 22],
+      [28, 1, 16],
+    ],
+    3: [
+      [15, 1, 55],
+      [26, 1, 44],
+      [18, 2, 17],
+      [22, 2, 13],
+    ],
+    4: [
+      [20, 1, 80],
+      [18, 2, 32],
+      [26, 2, 24],
+      [16, 4, 9],
+    ],
+    5: [
+      [26, 1, 108],
+      [24, 2, 43],
+      [18, 2, 15, 2, 16],
+      [22, 2, 11, 2, 12],
+    ],
+    6: [
+      [18, 2, 68],
+      [16, 4, 27],
+      [24, 4, 19],
+      [28, 4, 15],
+    ],
+    7: [
+      [20, 2, 78],
+      [18, 4, 31],
+      [18, 2, 14, 4, 15],
+      [26, 4, 13, 1, 14],
+    ],
+    8: [
+      [24, 2, 97],
+      [22, 2, 38, 2, 39],
+      [22, 4, 18, 2, 19],
+      [26, 4, 14, 2, 15],
+    ],
+    9: [
+      [30, 2, 116],
+      [22, 3, 36, 2, 37],
+      [20, 4, 16, 4, 17],
+      [24, 4, 12, 4, 13],
+    ],
+    10: [
+      [18, 2, 68, 2, 69],
+      [26, 4, 43, 1, 44],
+      [24, 6, 19, 2, 20],
+      [28, 6, 15, 2, 16],
+    ],
   }
 
   // Galois Field GF(256) for Reed-Solomon Error Correction
@@ -270,11 +308,7 @@
         const x2 = Math.min(width, x + s2)
         const count = (x2 - x1) * (y2 - y1)
 
-        const sum =
-          integral[y2 * (width + 1) + x2] -
-          integral[y1 * (width + 1) + x2] -
-          integral[y2 * (width + 1) + x1] +
-          integral[y1 * (width + 1) + x1]
+        const sum = integral[y2 * (width + 1) + x2] - integral[y1 * (width + 1) + x2] - integral[y2 * (width + 1) + x1] + integral[y1 * (width + 1) + x1]
 
         const localAvg = sum / count
         binarized[rowOffset + x] = grays[rowOffset + x] < localAvg * (1 - t) ? 1 : 0
@@ -312,19 +346,37 @@
     function checkVertical(startX, startY, maxCount, originalTotal) {
       const vState = [0, 0, 0, 0, 0]
       let y = startY
-      while (y >= 0 && getPixel(startX, y)) { vState[2]++; y-- }
+      while (y >= 0 && getPixel(startX, y)) {
+        vState[2]++
+        y--
+      }
       if (y < 0) return NaN
-      while (y >= 0 && !getPixel(startX, y) && vState[1] <= maxCount) { vState[1]++; y-- }
+      while (y >= 0 && !getPixel(startX, y) && vState[1] <= maxCount) {
+        vState[1]++
+        y--
+      }
       if (y < 0 || vState[1] > maxCount) return NaN
-      while (y >= 0 && getPixel(startX, y) && vState[0] <= maxCount) { vState[0]++; y-- }
+      while (y >= 0 && getPixel(startX, y) && vState[0] <= maxCount) {
+        vState[0]++
+        y--
+      }
       if (vState[0] > maxCount) return NaN
 
       y = startY + 1
-      while (y < height && getPixel(startX, y)) { vState[2]++; y++ }
+      while (y < height && getPixel(startX, y)) {
+        vState[2]++
+        y++
+      }
       if (y >= height) return NaN
-      while (y < height && !getPixel(startX, y) && vState[3] <= maxCount) { vState[3]++; y++ }
+      while (y < height && !getPixel(startX, y) && vState[3] <= maxCount) {
+        vState[3]++
+        y++
+      }
       if (y >= height || vState[3] > maxCount) return NaN
-      while (y < height && getPixel(startX, y) && vState[4] <= maxCount) { vState[4]++; y++ }
+      while (y < height && getPixel(startX, y) && vState[4] <= maxCount) {
+        vState[4]++
+        y++
+      }
       if (vState[4] > maxCount) return NaN
 
       const total = vState[0] + vState[1] + vState[2] + vState[3] + vState[4]
@@ -335,7 +387,11 @@
 
     // Horizontal row scanning for finders
     for (let y = 0; y < height; y += 2) {
-      stateCount[0] = 0; stateCount[1] = 0; stateCount[2] = 0; stateCount[3] = 0; stateCount[4] = 0
+      stateCount[0] = 0
+      stateCount[1] = 0
+      stateCount[2] = 0
+      stateCount[3] = 0
+      stateCount[4] = 0
       let currentState = 0
 
       for (let x = 0; x < width; x++) {
@@ -361,7 +417,12 @@
                     }
                   }
                   if (!found) {
-                    possibleCenters.push({ x: centerCol, y: centerRow, size: estModuleSize, count: 1 })
+                    possibleCenters.push({
+                      x: centerCol,
+                      y: centerRow,
+                      size: estModuleSize,
+                      count: 1,
+                    })
                   }
                 }
               }
@@ -399,17 +460,21 @@
 
     let topLeft, topRight, bottomLeft
     if (d12 >= d01 && d12 >= d02) {
-      topLeft = patterns[0]; topRight = patterns[1]; bottomLeft = patterns[2]
+      topLeft = patterns[0]
+      topRight = patterns[1]
+      bottomLeft = patterns[2]
     } else if (d02 >= d01 && d02 >= d12) {
-      topLeft = patterns[1]; topRight = patterns[0]; bottomLeft = patterns[2]
+      topLeft = patterns[1]
+      topRight = patterns[0]
+      bottomLeft = patterns[2]
     } else {
-      topLeft = patterns[2]; topRight = patterns[0]; bottomLeft = patterns[1]
+      topLeft = patterns[2]
+      topRight = patterns[0]
+      bottomLeft = patterns[1]
     }
 
     // Orient top-right vs bottom-left via cross product
-    const crossProduct =
-      (topRight.x - topLeft.x) * (bottomLeft.y - topLeft.y) -
-      (topRight.y - topLeft.y) * (bottomLeft.x - topLeft.x)
+    const crossProduct = (topRight.x - topLeft.x) * (bottomLeft.y - topLeft.y) - (topRight.y - topLeft.y) * (bottomLeft.x - topLeft.x)
     if (crossProduct < 0) {
       const temp = topRight
       topRight = bottomLeft
@@ -439,17 +504,9 @@
       for (let c = 0; c < gridDimension; c++) {
         const u = (c - 3) / span // relative position along horizontal axis
 
-        const px =
-          (1 - u) * (1 - v) * topLeft.x +
-          u * (1 - v) * topRight.x +
-          (1 - u) * v * bottomLeft.x +
-          u * v * (topRight.x + bottomLeft.x - topLeft.x)
+        const px = (1 - u) * (1 - v) * topLeft.x + u * (1 - v) * topRight.x + (1 - u) * v * bottomLeft.x + u * v * (topRight.x + bottomLeft.x - topLeft.x)
 
-        const py =
-          (1 - u) * (1 - v) * topLeft.y +
-          u * (1 - v) * topRight.y +
-          (1 - u) * v * bottomLeft.y +
-          u * v * (topRight.y + bottomLeft.y - topLeft.y)
+        const py = (1 - u) * (1 - v) * topLeft.y + u * (1 - v) * topRight.y + (1 - u) * v * bottomLeft.y + u * v * (topRight.y + bottomLeft.y - topLeft.y)
 
         grid[r][c] = getPixel(Math.round(px), Math.round(py))
       }
@@ -472,15 +529,24 @@
 
     function isMasked(row, col, pattern) {
       switch (pattern) {
-        case 0: return (row + col) % 2 === 0
-        case 1: return row % 2 === 0
-        case 2: return col % 3 === 0
-        case 3: return (row + col) % 3 === 0
-        case 4: return (((row / 2) | 0) + ((col / 3) | 0)) % 2 === 0
-        case 5: return ((row * col) % 2) + ((row * col) % 3) === 0
-        case 6: return (((row * col) % 2) + ((row * col) % 3)) % 2 === 0
-        case 7: return (((row + col) % 2) + ((row * col) % 3)) % 2 === 0
-        default: return false
+        case 0:
+          return (row + col) % 2 === 0
+        case 1:
+          return row % 2 === 0
+        case 2:
+          return col % 3 === 0
+        case 3:
+          return (row + col) % 3 === 0
+        case 4:
+          return (((row / 2) | 0) + ((col / 3) | 0)) % 2 === 0
+        case 5:
+          return ((row * col) % 2) + ((row * col) % 3) === 0
+        case 6:
+          return (((row * col) % 2) + ((row * col) % 3)) % 2 === 0
+        case 7:
+          return (((row + col) % 2) + ((row * col) % 3)) % 2 === 0
+        default:
+          return false
       }
     }
 

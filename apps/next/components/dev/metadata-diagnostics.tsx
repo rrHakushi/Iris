@@ -1,34 +1,16 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import {
-  IconCircleCheck,
-  IconAlertTriangle,
-  IconAlertCircle,
-  IconInfoCircle,
-  IconCopy,
-  IconCheck,
-  IconSearch,
-  IconCode,
-} from "@tabler/icons-react"
-import type {
-  PageMetadataInfo,
-  DiagnosticItem,
-  DiagnosticStatus,
-} from "./types"
+import { IconCircleCheck, IconAlertTriangle, IconAlertCircle, IconInfoCircle, IconCopy, IconCheck, IconSearch, IconCode } from "@NamelessLiberty/hephaestus/icons"
+import type { PageMetadataInfo, DiagnosticItem, DiagnosticStatus } from "./types"
 
 interface MetadataDiagnosticsProps {
   metadata: PageMetadataInfo
   diagnostics: DiagnosticItem[]
 }
 
-export function MetadataDiagnostics({
-  metadata,
-  diagnostics,
-}: MetadataDiagnosticsProps) {
-  const [activeSubTab, setActiveSubTab] = useState<"checklist" | "raw">(
-    "checklist"
-  )
+export function MetadataDiagnostics({ metadata, diagnostics }: MetadataDiagnosticsProps) {
+  const [activeSubTab, setActiveSubTab] = useState<"checklist" | "raw">("checklist")
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [searchFilter, setSearchFilter] = useState("")
 
@@ -46,12 +28,7 @@ export function MetadataDiagnostics({
   const filteredTags = useMemo(() => {
     if (!searchFilter.trim()) return metadata.rawTags
     const q = searchFilter.toLowerCase()
-    return metadata.rawTags.filter(
-      (t) =>
-        t.key.toLowerCase().includes(q) ||
-        t.value.toLowerCase().includes(q) ||
-        t.rawHtml.toLowerCase().includes(q)
-    )
+    return metadata.rawTags.filter((t) => t.key.toLowerCase().includes(q) || t.value.toLowerCase().includes(q) || t.rawHtml.toLowerCase().includes(q))
   }, [metadata.rawTags, searchFilter])
 
   // Generate Next.js Metadata snippet
@@ -65,21 +42,13 @@ export const metadata: Metadata = {
     title: ${JSON.stringify(metadata.openGraph.title || metadata.title || "")},
     description: ${JSON.stringify(metadata.openGraph.description || metadata.description || "")},
     siteName: ${JSON.stringify(metadata.openGraph.siteName || "IRIS")},
-    ${
-      metadata.openGraph.image
-        ? `images: [{ url: ${JSON.stringify(metadata.openGraph.image)} }],`
-        : `// images: [{ url: "/og-image.png" }],`
-    }
+    ${metadata.openGraph.image ? `images: [{ url: ${JSON.stringify(metadata.openGraph.image)} }],` : `// images: [{ url: "/og-image.png" }],`}
   },
   twitter: {
     card: ${JSON.stringify(metadata.twitter.card || "summary_large_image")},
     title: ${JSON.stringify(metadata.twitter.title || metadata.title || "")},
     description: ${JSON.stringify(metadata.twitter.description || metadata.description || "")},
-    ${
-      metadata.twitter.image
-        ? `images: [${JSON.stringify(metadata.twitter.image)}],`
-        : `// images: ["/og-image.png"],`
-    }
+    ${metadata.twitter.image ? `images: [${JSON.stringify(metadata.twitter.image)}],` : `// images: ["/og-image.png"],`}
   },
 }`
   }, [metadata])
@@ -97,22 +66,14 @@ export const metadata: Metadata = {
           <button
             type="button"
             onClick={() => setActiveSubTab("checklist")}
-            className={`rounded-lg px-3 py-1 font-medium transition-all ${
-              activeSubTab === "checklist"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            className={`rounded-lg px-3 py-1 font-medium transition-all ${activeSubTab === "checklist" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
           >
             Health Checklist ({diagnostics.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveSubTab("raw")}
-            className={`rounded-lg px-3 py-1 font-medium transition-all ${
-              activeSubTab === "raw"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            className={`rounded-lg px-3 py-1 font-medium transition-all ${activeSubTab === "raw" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
           >
             Raw &lt;head&gt; Tags ({metadata.rawTags.length})
           </button>
@@ -126,14 +87,8 @@ export const metadata: Metadata = {
             className="flex items-center gap-1 rounded-lg border border-border/50 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             title="Copy as Next.js Metadata TypeScript object"
           >
-            {copiedKey === "nextjs" ? (
-              <IconCheck className="size-3 text-emerald-500" />
-            ) : (
-              <IconCode className="size-3" />
-            )}
-            <span>
-              {copiedKey === "nextjs" ? "Copied Next.js!" : "Copy Next.js"}
-            </span>
+            {copiedKey === "nextjs" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCode className="size-3" />}
+            <span>{copiedKey === "nextjs" ? "Copied Next.js!" : "Copy Next.js"}</span>
           </button>
 
           <button
@@ -142,11 +97,7 @@ export const metadata: Metadata = {
             className="flex items-center gap-1 rounded-lg border border-border/50 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             title="Copy all raw HTML meta tags"
           >
-            {copiedKey === "html" ? (
-              <IconCheck className="size-3 text-emerald-500" />
-            ) : (
-              <IconCopy className="size-3" />
-            )}
+            {copiedKey === "html" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCopy className="size-3" />}
             <span>{copiedKey === "html" ? "Copied HTML!" : "Copy HTML"}</span>
           </button>
         </div>
@@ -169,25 +120,15 @@ export const metadata: Metadata = {
               }`}
             >
               <div className="mt-0.5 shrink-0">
-                {item.status === "pass" && (
-                  <IconCircleCheck className="size-4 text-emerald-500" />
-                )}
-                {item.status === "warn" && (
-                  <IconAlertTriangle className="size-4 text-amber-500" />
-                )}
-                {item.status === "fail" && (
-                  <IconAlertCircle className="size-4 text-rose-500" />
-                )}
-                {item.status === "info" && (
-                  <IconInfoCircle className="size-4 text-blue-500" />
-                )}
+                {item.status === "pass" && <IconCircleCheck className="size-4 text-emerald-500" />}
+                {item.status === "warn" && <IconAlertTriangle className="size-4 text-amber-500" />}
+                {item.status === "fail" && <IconAlertCircle className="size-4 text-rose-500" />}
+                {item.status === "info" && <IconInfoCircle className="size-4 text-blue-500" />}
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-foreground">
-                    {item.label}
-                  </span>
+                  <span className="text-xs font-semibold text-foreground">{item.label}</span>
                   <span
                     className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
                       item.status === "pass"
@@ -203,21 +144,11 @@ export const metadata: Metadata = {
                   </span>
                 </div>
 
-                <div className="leading-relaxed text-muted-foreground">
-                  {item.message}
-                </div>
+                <div className="leading-relaxed text-muted-foreground">{item.message}</div>
 
-                {item.value && (
-                  <div className="max-w-full truncate rounded border border-border/50 bg-background/80 px-2 py-1 font-mono text-[11px] text-foreground/80">
-                    {item.value}
-                  </div>
-                )}
+                {item.value && <div className="max-w-full truncate rounded border border-border/50 bg-background/80 px-2 py-1 font-mono text-[11px] text-foreground/80">{item.value}</div>}
 
-                {item.recommendation && (
-                  <div className="mt-0.5 text-[11px] text-muted-foreground/80 italic">
-                    💡 {item.recommendation}
-                  </div>
-                )}
+                {item.recommendation && <div className="mt-0.5 text-[11px] text-muted-foreground/80 italic">💡 {item.recommendation}</div>}
               </div>
             </div>
           ))}
@@ -242,24 +173,13 @@ export const metadata: Metadata = {
           {/* Tags list */}
           <div className="flex max-h-[460px] flex-col gap-1.5 overflow-y-auto pe-1">
             {filteredTags.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground">
-                No matching tags found.
-              </div>
+              <div className="py-8 text-center text-xs text-muted-foreground">No matching tags found.</div>
             ) : (
               filteredTags.map((tag) => (
-                <div
-                  key={tag.id}
-                  className="group flex items-start justify-between gap-2 rounded-lg border border-border/40 bg-card/60 p-2 transition-colors hover:border-border hover:bg-card"
-                >
+                <div key={tag.id} className="group flex items-start justify-between gap-2 rounded-lg border border-border/40 bg-card/60 p-2 transition-colors hover:border-border hover:bg-card">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate font-mono text-[11px] font-semibold text-rose-500 dark:text-rose-400">
-                      {tag.key}
-                    </span>
-                    <span className="font-mono text-xs break-all text-foreground">
-                      {tag.value || (
-                        <em className="text-muted-foreground">empty</em>
-                      )}
-                    </span>
+                    <span className="truncate font-mono text-[11px] font-semibold text-rose-500 dark:text-rose-400">{tag.key}</span>
+                    <span className="font-mono text-xs break-all text-foreground">{tag.value || <em className="text-muted-foreground">empty</em>}</span>
                   </div>
 
                   <button
@@ -268,11 +188,7 @@ export const metadata: Metadata = {
                     className="rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground"
                     title="Copy tag HTML"
                   >
-                    {copiedKey === tag.id ? (
-                      <IconCheck className="size-3.5 text-emerald-500" />
-                    ) : (
-                      <IconCopy className="size-3.5" />
-                    )}
+                    {copiedKey === tag.id ? <IconCheck className="size-3.5 text-emerald-500" /> : <IconCopy className="size-3.5" />}
                   </button>
                 </div>
               ))

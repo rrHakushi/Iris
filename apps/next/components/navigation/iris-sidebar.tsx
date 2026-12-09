@@ -8,6 +8,18 @@ import { useTranslations } from "next-intl"
 import { hasPermission } from "@NamelessLiberty/permissions"
 import { cn } from "@workspace/ui/lib/utils"
 import {
+  Badge,
+  Button,
+  ButtonGroup,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownLabel,
+  DropdownSeparator,
+  DropdownSub,
+  DropdownSubContent,
+  DropdownSubTrigger,
+  DropdownTrigger,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -15,138 +27,75 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   useSidebar,
-} from "@workspace/ui/components/sidebar"
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-} from "@workspace/ui/components/dropdown-menu"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import {
-  IconChevronDown,
-  IconAdjustmentsHorizontal,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus"
+import { IconChevronDown, IconAdjustmentsHorizontal } from "@NamelessLiberty/hephaestus/icons"
 import { useUser } from "@/context/user-context"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
-import {
-  applySidebarCustomization,
-  hasActiveDescendant,
-  isRouteActive,
-} from "@/lib/navigation"
-import {
-  getAppSidebarCustomization,
-  type AppSidebarCustomization,
-} from "@NamelessLiberty/shared"
-import type {
-  SidebarConfig,
-  SidebarItem,
-  SidebarItemChild,
-  SidebarSection,
-} from "@/types/sidebar-config"
-import { formatBadgeNumber } from "@/lib/numbers"
+import { applySidebarCustomization, hasActiveDescendant, isRouteActive } from "@/lib/navigation"
+import { getAppSidebarCustomization, type AppSidebarCustomization } from "@NamelessLiberty/shared"
+import type { SidebarConfig, SidebarItem, SidebarItemChild, SidebarSection } from "@/types/sidebar-config"
+import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { useIrisSidebar } from "./sidebar-provider"
 import { IrisBottomDock } from "./iris-bottom-dock"
 import { IrisAppMenu } from "./iris-app-menu"
 import { IrisUserMenu, openSettingsModal } from "./iris-user-menu"
-import { useDragScroll } from "@/hooks/use-drag-scroll"
-
+import { useDragScroll } from "@NamelessLiberty/hephaestus/hooks/use-drag-scroll"
 
 function formatBadge(badge: string | number | undefined): string | null {
   if (badge === undefined || badge === null || badge === "") return null
   if (typeof badge === "number") {
-    return formatBadgeNumber(badge, 2)
+    return NumberUtils.formatBadge(badge, 2)
   }
   const numeric = Number(badge)
   if (!isNaN(numeric) && String(badge).trim() !== "") {
-    return formatBadgeNumber(numeric, 2)
+    return NumberUtils.formatBadge(numeric, 2)
   }
   return String(badge)
 }
 
 const MAX_NAV_DEPTH = 5
 
-function renderHorizontalSubDropdowns(
-  children: SidebarItemChild[],
-  pathname: string,
-  searchParams: ReturnType<typeof useSearchParams>,
-  onNavigate: (child: SidebarItemChild) => void,
-  depth = 2
-): React.ReactNode {
+function renderHorizontalSubDropdowns(children: SidebarItemChild[], pathname: string, searchParams: ReturnType<typeof useSearchParams>, onNavigate: (child: SidebarItemChild) => void, depth = 2): React.ReactNode {
   return children.map((child, cIdx) => {
-    const isSubActive =
-      child.isActive !== undefined
-        ? child.isActive
-        : isRouteActive(pathname, child.href, searchParams)
-    const nested =
-      depth < MAX_NAV_DEPTH && child.children && child.children.length > 0
-        ? child.children
-        : undefined
-    const isDescActive =
-      !!nested && hasActiveDescendant(child, pathname, searchParams, MAX_NAV_DEPTH, depth + 1)
+    const isSubActive = child.isActive !== undefined ? child.isActive : isRouteActive(pathname, child.href, searchParams)
+    const nested = depth < MAX_NAV_DEPTH && child.children && child.children.length > 0 ? child.children : undefined
+    const isDescActive = !!nested && hasActiveDescendant(child, pathname, searchParams, MAX_NAV_DEPTH, depth + 1)
 
     if (nested) {
       return (
-        <DropdownMenuSub key={cIdx}>
-          <DropdownMenuSubTrigger
-            textValue={child.label}
-            className={cn(
-              "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs",
-              (isSubActive || isDescActive) && "bg-primary/10 font-bold text-primary"
-            )}
-          >
+        <DropdownSub key={cIdx}>
+          <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", (isSubActive || isDescActive) && "bg-primary/10 font-bold text-primary")}>
             <span className="flex items-center gap-2">
               {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
               <span>{child.label}</span>
             </span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent
-            placement="end top"
-            offset={6}
-            className="min-w-44 rounded-2xl p-1.5 shadow-xl"
-          >
+          </DropdownSubTrigger>
+          <DropdownSubContent className="min-w-44 rounded-2xl p-1.5 shadow-xl">
             {child.href && (
-              <DropdownMenuItem
-                textValue={child.label}
-                className={cn(
-                  "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs",
-                  isSubActive && "bg-primary/10 font-bold text-primary"
-                )}
-                onAction={() => onNavigate(child)}
+              <DropdownItem
+                className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary/10 font-bold text-primary")}
+                onClick={() => onNavigate(child)}
               >
                 <span className="flex items-center gap-2">
                   {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
                   <span>{child.label}</span>
                 </span>
-              </DropdownMenuItem>
+              </DropdownItem>
             )}
             {renderHorizontalSubDropdowns(nested, pathname, searchParams, onNavigate, depth + 1)}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+          </DropdownSubContent>
+        </DropdownSub>
       )
     }
 
     return (
-      <DropdownMenuItem
+      <DropdownItem
         key={cIdx}
-        textValue={child.label}
-        className={cn(
-          "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs",
-          isSubActive && "bg-primary/10 font-bold text-primary"
-        )}
-        onAction={() => onNavigate(child)}
+        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary/10 font-bold text-primary")}
+        onClick={() => onNavigate(child)}
       >
         <span className="flex items-center gap-2">
           {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
@@ -157,7 +106,7 @@ function renderHorizontalSubDropdowns(
             {formatBadge(child.badge)}
           </Badge>
         )}
-      </DropdownMenuItem>
+      </DropdownItem>
     )
   })
 }
@@ -169,66 +118,46 @@ function renderVerticalSubMenu(
   searchParams: ReturnType<typeof useSearchParams>,
   openItems: Record<string, boolean>,
   toggleItem: (key: string) => void,
-  handleNavClick: (
-    e: React.MouseEvent,
-    href?: string,
-    customOnClick?: (e: React.MouseEvent) => void
-  ) => void,
+  handleNavClick: (e: React.MouseEvent, href?: string, customOnClick?: (e: React.MouseEvent) => void) => void,
   depth = 2
 ): React.ReactNode {
   return (
-    <SidebarMenuSub className="ms-3.5 me-0 mt-1 border-s border-sidebar-border/60 ps-2 pe-0">
+    <ul className="ms-3.5 me-0 mt-1 flex flex-col gap-0.5 border-s border-(--border)/60 ps-2 pe-0">
       {children.map((child, childIdx) => {
         if (child.component) {
-          return <SidebarMenuSubItem key={childIdx}>{child.component}</SidebarMenuSubItem>
+          return <SidebarMenuItem key={childIdx}>{child.component}</SidebarMenuItem>
         }
 
         const subKey = `${parentKey}:${child.dataKey || child.label || childIdx}`
-        const isSubDirectActive =
-          child.isActive !== undefined
-            ? child.isActive
-            : isRouteActive(pathname, child.href, searchParams)
-        const nested =
-          depth < MAX_NAV_DEPTH && child.children && child.children.length > 0
-            ? child.children
-            : undefined
-        const isNestedActive =
-          !!nested && hasActiveDescendant(child, pathname, searchParams, MAX_NAV_DEPTH, depth + 1)
-        const isSubOpen =
-          openItems[subKey] !== undefined ? openItems[subKey] : isNestedActive
+        const isSubDirectActive = child.isActive !== undefined ? child.isActive : isRouteActive(pathname, child.href, searchParams)
+        const nested = depth < MAX_NAV_DEPTH && child.children && child.children.length > 0 ? child.children : undefined
+        const isNestedActive = !!nested && hasActiveDescendant(child, pathname, searchParams, MAX_NAV_DEPTH, depth + 1)
+        const isSubOpen = openItems[subKey] !== undefined ? openItems[subKey] : isNestedActive
 
         if (nested) {
           return (
-            <SidebarMenuSubItem key={childIdx}>
+            <SidebarMenuItem key={childIdx}>
               <div className="flex items-center gap-0.5">
                 {child.href && !child.preventRedirect ? (
-                  <SidebarMenuSubButton
+                  <SidebarMenuButton
+                    size="s"
                     href={child.href}
                     isActive={isSubDirectActive}
-                    className={cn(
-                      "min-w-0 flex-1 justify-between gap-2",
-                      isSubDirectActive
-                        ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary"
-                        : isNestedActive
-                          ? "font-medium text-foreground"
-                          : ""
-                    )}
+                    className={cn("min-w-0 flex-1 justify-between gap-2", isSubDirectActive ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary" : isNestedActive ? "font-medium text-foreground" : "")}
                     onClick={(e) => handleNavClick(e, child.href, child.onClick)}
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       {child.icon && <span className="shrink-0">{child.icon}</span>}
                       <span className="truncate">{child.label}</span>
                     </span>
-                  </SidebarMenuSubButton>
+                  </SidebarMenuButton>
                 ) : (
                   <button
                     type="button"
                     onClick={() => toggleItem(subKey)}
                     className={cn(
                       "flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 text-start text-xs transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                      isSubDirectActive || isNestedActive
-                        ? "font-medium text-foreground"
-                        : "text-sidebar-foreground/80"
+                      isSubDirectActive || isNestedActive ? "font-medium text-foreground" : "text-sidebar-foreground/80"
                     )}
                   >
                     {child.icon && <span className="shrink-0">{child.icon}</span>}
@@ -241,39 +170,21 @@ function renderVerticalSubMenu(
                   onClick={() => toggleItem(subKey)}
                   className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                 >
-                  <IconChevronDown
-                    className={cn(
-                      "size-3.5 transition-transform duration-200",
-                      isSubOpen && "rotate-180"
-                    )}
-                  />
+                  <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isSubOpen && "rotate-180")} />
                 </button>
               </div>
-              {isSubOpen &&
-                renderVerticalSubMenu(
-                  nested,
-                  subKey,
-                  pathname,
-                  searchParams,
-                  openItems,
-                  toggleItem,
-                  handleNavClick,
-                  depth + 1
-                )}
-            </SidebarMenuSubItem>
+              {isSubOpen && renderVerticalSubMenu(nested, subKey, pathname, searchParams, openItems, toggleItem, handleNavClick, depth + 1)}
+            </SidebarMenuItem>
           )
         }
 
         return (
-          <SidebarMenuSubItem key={childIdx}>
-            <SidebarMenuSubButton
+          <SidebarMenuItem key={childIdx}>
+            <SidebarMenuButton
+              size="s"
               href={child.href || "#"}
               isActive={isSubDirectActive}
-              className={cn(
-                "w-full justify-between gap-2",
-                isSubDirectActive &&
-                  "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary"
-              )}
+              className={cn("w-full justify-between gap-2", isSubDirectActive && "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary")}
               onClick={(e) => {
                 handleNavClick(e, child.href, child.onClick)
               }}
@@ -283,37 +194,25 @@ function renderVerticalSubMenu(
                 <span className="truncate">{child.label}</span>
               </span>
               {child.badge && (
-                <Badge
-                  variant="secondary"
-                  className="ms-auto h-4 shrink-0 px-1.5 text-[10px]"
-                >
+                <Badge variant="secondary" className="ms-auto h-4 shrink-0 px-1.5 text-[10px]">
                   {formatBadge(child.badge)}
                 </Badge>
               )}
-            </SidebarMenuSubButton>
-          </SidebarMenuSubItem>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         )
       })}
-    </SidebarMenuSub>
+    </ul>
   )
 }
 
-export interface IrisSidebarProps extends Omit<
-  React.ComponentProps<typeof Sidebar>,
-  "children"
-> {
+export interface IrisSidebarProps extends Omit<React.ComponentProps<typeof Sidebar>, "children"> {
   initialConfig?: SidebarConfig
   onOpenSettings?: () => void
   appId?: string
 }
 
-export function IrisSidebar({
-  initialConfig,
-  onOpenSettings,
-  className,
-  variant = "inset",
-  ...props
-}: IrisSidebarProps): React.JSX.Element {
+export function IrisSidebar({ initialConfig, onOpenSettings, className, variant = "inset", ...props }: IrisSidebarProps): React.JSX.Element {
   const t = useTranslations("navigation.sidebar")
   const tSettings = useTranslations("navigation.sidebarSettings")
   const { data: session } = useSession()
@@ -324,20 +223,13 @@ export function IrisSidebar({
   const router = useRouter()
   const { isMobile, setOpenMobile, state } = useSidebar()
   const { sidebarConfig, position } = useIrisSidebar(initialConfig)
-  const activeConfig =
-    initialConfig !== undefined && initialConfig.length === 0
-      ? []
-      : sidebarConfig && sidebarConfig.length > 0
-        ? sidebarConfig
-        : initialConfig || []
+  const activeConfig = initialConfig !== undefined && initialConfig.length === 0 ? [] : sidebarConfig && sidebarConfig.length > 0 ? sidebarConfig : initialConfig || []
 
   // Track expanded state of menu items with submenus
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({})
 
   // Track expanded state for sections (open by default)
-  const [expandedSections, setExpandedSections] = useState<
-    Record<string, boolean>
-  >({})
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
 
   const toggleSection = (secKey: string) => {
     setExpandedSections((prev) => ({
@@ -362,10 +254,7 @@ export function IrisSidebar({
         const secName = section.section?.toLowerCase() || ""
         // Exclude mobile-only dock sections (starting with #$) from desktop sidebar
         if (secName.startsWith("#$")) return false
-        if (
-          section.permissions &&
-          !hasPermission(userPermissions, section.permissions, "any")
-        ) {
+        if (section.permissions && !hasPermission(userPermissions, section.permissions, "any")) {
           return false
         }
         return true
@@ -373,29 +262,22 @@ export function IrisSidebar({
       .map((section: SidebarSection) => {
         const filteredItems = section.items
           .filter((item: SidebarItem) => {
-            if (
-              item.permissions &&
-              !hasPermission(userPermissions, item.permissions, "any")
-            ) {
+            if (item.permissions && !hasPermission(userPermissions, item.permissions, "any")) {
               return false
             }
             return true
           })
           .map((item: SidebarItem) => {
             if (!item.children) return item
-            const filterChildPerms = (
-              children: SidebarItemChild[],
-              depth = 2
-            ): SidebarItemChild[] =>
+            const filterChildPerms = (children: SidebarItemChild[], depth = 2): SidebarItemChild[] =>
               children
-                .filter(
-                  (ch) =>
-                    !ch.permissions ||
-                    hasPermission(userPermissions, ch.permissions, "any")
-                )
+                .filter((ch) => !ch.permissions || hasPermission(userPermissions, ch.permissions, "any"))
                 .map((ch) =>
                   ch.children && depth < MAX_NAV_DEPTH
-                    ? { ...ch, children: filterChildPerms(ch.children, depth + 1) }
+                    ? {
+                        ...ch,
+                        children: filterChildPerms(ch.children, depth + 1),
+                      }
                     : ch
                 )
             return { ...item, children: filterChildPerms(item.children, 2) }
@@ -437,19 +319,17 @@ export function IrisSidebar({
     (pathname.startsWith("/akaromi") || pathname.startsWith("/IRIS-pass")
       ? "akaromi"
       : pathname.startsWith("/eleuthia") || pathname.startsWith("/IRIS-account")
-      ? "eleuthia"
-      : pathname.startsWith("/kiroshi") || pathname.startsWith("/IRIS-search")
-      ? "kiroshi"
-      : pathname.startsWith("/tesseract")
-      ? "tesseract"
-      : pathname.startsWith("/reliquary")
-      ? "reliquary"
-      : "borealis")
+        ? "eleuthia"
+        : pathname.startsWith("/kiroshi") || pathname.startsWith("/IRIS-search")
+          ? "kiroshi"
+          : pathname.startsWith("/tesseract")
+            ? "tesseract"
+            : pathname.startsWith("/reliquary")
+              ? "reliquary"
+              : "borealis")
 
   // Real-time synchronization of per-app sidebar layout customization
-  const [appCustomization, setAppCustomization] = useState<
-    AppSidebarCustomization | undefined
-  >(() => {
+  const [appCustomization, setAppCustomization] = useState<AppSidebarCustomization | undefined>(() => {
     if (user?.customization) {
       return getAppSidebarCustomization(user.customization, currentAppId)
     }
@@ -467,60 +347,37 @@ export function IrisSidebar({
 
   useEffect(() => {
     if (user?.customization) {
-      setAppCustomization(
-        getAppSidebarCustomization(user.customization, currentAppId)
-      )
+      setAppCustomization(getAppSidebarCustomization(user.customization, currentAppId))
     }
   }, [user?.customization, currentAppId])
 
   useEffect(() => {
     const handleCustChange = (e: Event) => {
-      const customEvent = e as CustomEvent<
-        Record<string, AppSidebarCustomization>
-      >
+      const customEvent = e as CustomEvent<Record<string, AppSidebarCustomization>>
       if (customEvent.detail?.[currentAppId]) {
         setAppCustomization(customEvent.detail[currentAppId])
       }
     }
     window.addEventListener("iris-sidebar-customization-changed", handleCustChange)
     return () => {
-      window.removeEventListener(
-        "iris-sidebar-customization-changed",
-        handleCustChange
-      )
+      window.removeEventListener("iris-sidebar-customization-changed", handleCustChange)
     }
   }, [currentAppId])
 
   const handleNavClick = useCallback(
-    (
-      e: React.MouseEvent,
-      href?: string,
-      customOnClick?: (e: React.MouseEvent) => void
-    ) => {
+    (e: React.MouseEvent, href?: string, customOnClick?: (e: React.MouseEvent) => void) => {
       if (customOnClick) {
         customOnClick(e)
       }
 
-      if (
-        !href ||
-        href === "#" ||
-        href.startsWith("http://") ||
-        href.startsWith("https://")
-      ) {
+      if (!href || href === "#" || href.startsWith("http://") || href.startsWith("https://")) {
         if ((!href || href === "#") && customOnClick) {
           e.preventDefault()
         }
         return
       }
 
-      if (
-        e.defaultPrevented ||
-        e.button !== 0 ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.shiftKey
-      ) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) {
         return
       }
 
@@ -532,25 +389,47 @@ export function IrisSidebar({
 
   // Resolved hierarchy with user customizations applied
   const customizedConfig = useMemo(() => {
-    return applySidebarCustomization(
-      resolvedConfig,
-      appCustomization,
-      allAppConfigs
-    )
+    return applySidebarCustomization(resolvedConfig, appCustomization, allAppConfigs)
   }, [resolvedConfig, appCustomization, allAppConfigs])
 
+  const allItemHrefs = useMemo(() => {
+    const hrefs: string[] = []
+    const collect = (items: SidebarItemChild[]) => {
+      for (const it of items) {
+        if (it.href && it.href !== "#") {
+          hrefs.push(it.href.split("#")[0] ?? "")
+        }
+        if (it.children) collect(it.children)
+      }
+    }
+    for (const sec of customizedConfig) {
+      collect(sec.items)
+    }
+    return hrefs
+  }, [customizedConfig])
+
+  const isBestRouteMatch = useCallback(
+    (href?: string) => {
+      if (!isRouteActive(pathname, href, searchParams)) return false
+      if (!href || href === "#") return true
+      const cleanHref = href.split("#")[0] ?? ""
+      const [targetPath = "", targetQuery = ""] = cleanHref.split("?")
+      return !allItemHrefs.some((other) => {
+        if (other === cleanHref || !isRouteActive(pathname, other, searchParams)) return false
+        const [otherPath = "", otherQuery = ""] = other.split("?")
+        if (otherPath.length > targetPath.length) return true
+        return otherPath === targetPath && otherQuery.length > targetQuery.length
+      })
+    },
+    [pathname, searchParams, allItemHrefs]
+  )
 
   // Ensure parent items of active children are opened on route change
   useEffect(() => {
     customizedConfig.forEach((section) => {
       section.items.forEach((item) => {
         if (item.children && item.children.length > 0) {
-          const hasActiveChild = hasActiveDescendant(
-            item,
-            pathname,
-            searchParams,
-            5
-          )
+          const hasActiveChild = hasActiveDescendant(item, pathname, searchParams, 5)
           if (hasActiveChild) {
             const key = item.dataKey || item.label
             setOpenItems((prev) => {
@@ -568,15 +447,13 @@ export function IrisSidebar({
     return (
       <header
         className={cn(
-          "sticky z-40 flex h-14 w-full shrink-0 items-center justify-between border-b border-border/60 bg-background/80 backdrop-blur-xl px-4 sm:px-6 lg:px-8 select-none transition-colors",
-          isTop
-            ? "top-0 md:rounded-t-2xl"
-            : "bottom-0 mt-auto md:rounded-b-2xl border-t border-b-0",
+          "sticky z-40 flex h-14 w-full shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-xl transition-colors select-none sm:px-6 lg:px-8",
+          isTop ? "top-0 md:rounded-t-2xl" : "bottom-0 mt-auto border-t border-b-0 md:rounded-b-2xl",
           className
         )}
       >
         {/* Left: App Branding Switcher */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex shrink-0 items-center gap-3">
           <div className="w-[240px] shrink-0">
             <IrisAppMenu />
           </div>
@@ -587,425 +464,308 @@ export function IrisSidebar({
           <nav
             ref={horizontalNavDragScroll.ref}
             {...horizontalNavDragScroll.events}
-            className={cn(
-              "flex min-w-0 flex-1 items-center justify-start overflow-x-auto no-scrollbar scrollbar-none px-2 py-1 select-none",
-              horizontalNavDragScroll.isDragging
-                ? "cursor-grabbing"
-                : "cursor-grab"
-            )}
+            className={cn("no-scrollbar flex min-w-0 flex-1 scrollbar-none items-center justify-start overflow-x-auto px-2 py-1 select-none", horizontalNavDragScroll.isDragging ? "cursor-grabbing" : "cursor-grab")}
           >
-            <div className="flex items-center gap-1 rounded-2xl border border-border/60 bg-muted/30 p-1 shadow-2xs backdrop-blur-md shrink-0 mx-auto">
-            {customizedConfig.map((section: SidebarSection, sectionIdx: number) => {
-              const visibleItems = section.items.filter(
-                (item: SidebarItem) => (item.position ?? 0) >= 0
-              )
-              if (visibleItems.length === 0) return null
+            <div className="mx-auto flex shrink-0 items-center gap-1 rounded-2xl border border-border/60 bg-muted/30 p-1 shadow-2xs backdrop-blur-md">
+              {customizedConfig.map((section: SidebarSection, sectionIdx: number) => {
+                const visibleItems = section.items.filter((item: SidebarItem) => (item.position ?? 0) >= 0)
+                if (visibleItems.length === 0) return null
 
-              const hasSectionTitle = Boolean(
-                section.section && section.section.trim() !== ""
-              )
+                const hasSectionTitle = Boolean(section.section && section.section.trim() !== "")
 
-              // CASE 1: Dropdown by section (if label not empty)
-              if (hasSectionTitle) {
-                const isSectionActive = visibleItems.some((item) => {
-                  if (item.isActive) return true
-                  if (isRouteActive(pathname, item.href, searchParams)) return true
-                  if (
-                    hasActiveDescendant(item, pathname, searchParams, 5)
-                  )
-                    return true
-                  return false
-                })
+                // CASE 1: Dropdown by section (if label not empty)
+                if (hasSectionTitle) {
+                  const isSectionActive = visibleItems.some((item) => {
+                    if (item.isActive) return true
+                    if (isRouteActive(pathname, item.href, searchParams)) return true
+                    if (hasActiveDescendant(item, pathname, searchParams, 5)) return true
+                    return false
+                  })
 
-                const sectionHref = (section as any).href as string | undefined
-                const hasValidSectionHref = Boolean(
-                  sectionHref && sectionHref !== "#"
-                )
+                  const sectionHref = (section as any).href as string | undefined
+                  const hasValidSectionHref = Boolean(sectionHref && sectionHref !== "#")
 
-                const menuContent = (
-                  <DropdownMenu
-                    placement={isBottom ? "top start" : "bottom start"}
-                    offset={8}
-                    className="min-w-48 rounded-2xl p-1.5 shadow-xl"
-                  >
-                    <DropdownMenuLabel className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                      {section.section}
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
+                  const menuContent = (
+                    <DropdownContent side={isBottom ? "top" : "bottom"} align="start" offset={8} className="min-w-48 rounded-2xl p-1.5 shadow-xl">
+                      <DropdownLabel className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{section.section}</DropdownLabel>
+                      <DropdownSeparator />
 
-                    {visibleItems.map((item, itemIdx) => {
-                      const isDirectActive =
-                        item.isActive !== undefined
-                          ? item.isActive
-                          : isRouteActive(pathname, item.href, searchParams)
-                      const hasChildren = Boolean(
-                        item.children && item.children.length > 0
-                      )
-                      const isChildActive =
-                        hasChildren &&
-                        hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
-                      const isActive = isDirectActive || isChildActive
+                      {visibleItems.map((item, itemIdx) => {
+                        const isDirectActive = item.isActive !== undefined ? item.isActive : isRouteActive(pathname, item.href, searchParams)
+                        const hasChildren = Boolean(item.children && item.children.length > 0)
+                        const isChildActive = hasChildren && hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
+                        const isActive = isDirectActive || isChildActive
 
-                      if (item.component) {
-                        return (
-                          <div key={itemIdx} className="p-1">
-                            {item.component}
-                          </div>
-                        )
-                      }
+                        if (item.component) {
+                          return (
+                            <div key={itemIdx} className="p-1">
+                              {item.component}
+                            </div>
+                          )
+                        }
 
-                      if (hasChildren) {
-                        return (
-                          <DropdownMenuSub key={itemIdx}>
-                            <DropdownMenuSubTrigger
-                              textValue={item.label}
-                              className={cn(
-                                "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs",
-                                isChildActive &&
-                                  "bg-primary/10 font-bold text-primary"
-                              )}
-                            >
-                              <span className="flex items-center gap-2">
-                                {item.icon && (
-                                  <span className="size-3.5 shrink-0">
-                                    {item.icon}
-                                  </span>
+                        if (hasChildren) {
+                          return (
+                            <DropdownSub key={itemIdx}>
+                              <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isChildActive && "bg-primary/10 font-bold text-primary")}>
+                                <span className="flex items-center gap-2">
+                                  {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
+                                  <span>{item.label}</span>
+                                </span>
+                              </DropdownSubTrigger>
+                              <DropdownSubContent className="min-w-44 rounded-2xl p-1.5 shadow-xl">
+                                {renderHorizontalSubDropdowns(
+                                  item.children!,
+                                  pathname,
+                                  searchParams,
+                                  (child) => {
+                                    if (child.href) router.push(child.href)
+                                    else child.onClick?.()
+                                  },
+                                  2
                                 )}
-                                <span>{item.label}</span>
-                              </span>
-                            </DropdownMenuSubTrigger>
-                            <DropdownMenuSubContent
-                              placement="end top"
-                              offset={6}
-                              className="min-w-44 rounded-2xl p-1.5 shadow-xl"
-                            >
-                              {renderHorizontalSubDropdowns(
-                                item.children!,
-                                pathname,
-                                searchParams,
-                                (child) => {
-                                  if (child.href) router.push(child.href)
-                                  else child.onClick?.()
-                                },
-                                2
-                              )}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuSub>
-                        )
-                      }
+                              </DropdownSubContent>
+                            </DropdownSub>
+                          )
+                        }
 
-                      return (
-                        <DropdownMenuItem
-                          key={itemIdx}
-                          textValue={item.label}
-                          className={cn(
-                            "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs",
-                            isActive && "bg-primary/10 font-bold text-primary"
-                          )}
-                          onAction={() => {
-                            if (item.href) router.push(item.href)
-                            else item.onClick?.()
-                          }}
-                        >
-                          <span className="flex items-center gap-2">
-                            {item.icon && (
-                              <span className="size-3.5 shrink-0">
-                                {item.icon}
-                              </span>
+                        return (
+                          <DropdownItem
+                            key={itemIdx}
+                            className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isActive && "bg-primary/10 font-bold text-primary")}
+                            onClick={() => {
+                              if (item.href) router.push(item.href)
+                              else item.onClick?.()
+                            }}
+                          >
+                            <span className="flex items-center gap-2">
+                              {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
+                              <span>{item.label}</span>
+                            </span>
+                            {item.badge && (
+                              <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
+                                {formatBadge(item.badge)}
+                              </Badge>
                             )}
-                            <span>{item.label}</span>
-                          </span>
-                          {item.badge && (
-                            <Badge
-                              variant="secondary"
-                              className="h-4 px-1.5 text-[9px]"
-                            >
-                              {formatBadge(item.badge)}
-                            </Badge>
-                          )}
-                        </DropdownMenuItem>
-                      )
-                    })}
-                  </DropdownMenu>
-                )
-
-                if (hasValidSectionHref) {
-                  return (
-                    <div
-                      key={sectionIdx}
-                      className={cn(
-                        "group flex shrink-0 items-center rounded-xl transition-all duration-200 border",
-                        isSectionActive
-                          ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20"
-                          : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                      )}
-                    >
-                      <Link
-                        href={sectionHref!}
-                        draggable={false}
-                        className={cn(
-                          "flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors select-none",
-                          isRouteActive(pathname, sectionHref, searchParams)
-                            ? "font-bold text-primary"
-                            : "text-inherit hover:text-foreground"
-                        )}
-                      >
-                        <span>{section.section}</span>
-                      </Link>
-                      <span
-                        className={cn(
-                          "h-3.5 w-px shrink-0 transition-colors",
-                          isSectionActive ? "bg-primary/30" : "bg-border/60"
-                        )}
-                      />
-                      <DropdownMenuTrigger>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className={cn(
-                            "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
-                            isSectionActive
-                              ? "hover:bg-primary/20 text-primary"
-                              : "hover:bg-muted/80 text-muted-foreground hover:text-foreground"
-                          )}
-                          aria-label={`${section.section} options`}
-                        >
-                          <IconChevronDown className="size-3.5 opacity-70" />
-                        </Button>
-                        {menuContent}
-                      </DropdownMenuTrigger>
-                    </div>
-                  )
-                }
-
-                return (
-                  <DropdownMenuTrigger key={sectionIdx}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={cn(
-                        "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
-                        isSectionActive
-                          ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
-                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent"
-                      )}
-                    >
-                      <span>{section.section}</span>
-                      <IconChevronDown className="size-3.5 opacity-60" />
-                    </Button>
-                    {menuContent}
-                  </DropdownMenuTrigger>
-                )
-              }
-
-              // CASE 2: Section label is empty -> Render items directly as pills in the segmented bar!
-              return visibleItems.map((item, itemIdx) => {
-                const hasChildren = Boolean(
-                  item.children && item.children.length > 0
-                )
-                const isChildActive =
-                  hasChildren &&
-                  hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
-                const isDirectActive =
-                  item.isActive !== undefined
-                    ? item.isActive
-                    : isRouteActive(pathname, item.href, searchParams)
-                const isActive = isDirectActive || isChildActive
-                const hasValidHref = Boolean(item.href && item.href !== "#")
-
-                if (item.component) {
-                  return (
-                    <div key={itemIdx} className="shrink-0">
-                      {item.component}
-                    </div>
-                  )
-                }
-
-                if (hasChildren) {
-                  const childrenMenu = (
-                    <DropdownMenu
-                      placement={isBottom ? "top start" : "bottom start"}
-                      offset={8}
-                      className="min-w-44 rounded-2xl p-1.5 shadow-xl"
-                    >
-                      {renderHorizontalSubDropdowns(
-                        item.children!,
-                        pathname,
-                        searchParams,
-                        (child) => {
-                          if (child.href) router.push(child.href)
-                          else child.onClick?.()
-                        },
-                        2
-                      )}
-                    </DropdownMenu>
+                          </DropdownItem>
+                        )
+                      })}
+                    </DropdownContent>
                   )
 
-                  if (hasValidHref) {
+                  if (hasValidSectionHref) {
                     return (
                       <div
-                        key={itemIdx}
+                        key={sectionIdx}
                         className={cn(
-                          "group flex shrink-0 items-center rounded-xl transition-all duration-200 border",
-                          isActive
-                            ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20"
-                            : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          "group flex shrink-0 items-center rounded-xl border transition-all duration-200",
+                          isSectionActive ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         )}
                       >
                         <Link
-                          href={item.href!}
+                          href={sectionHref!}
                           draggable={false}
-                          onClick={item.onClick}
                           className={cn(
                             "flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors select-none",
-                            isDirectActive
-                              ? "font-bold text-primary"
-                              : "text-inherit hover:text-foreground"
+                            isRouteActive(pathname, sectionHref, searchParams) ? "font-bold text-primary" : "text-inherit hover:text-foreground"
                           )}
                         >
-                          {item.icon && (
-                            <span className="size-3.5 shrink-0">{item.icon}</span>
-                          )}
-                          <span>{item.label}</span>
-                          {item.badge && (
-                            <Badge
-                              variant="secondary"
-                              className="h-4 px-1.5 text-[9px]"
-                            >
-                              {formatBadge(item.badge)}
-                            </Badge>
-                          )}
+                          <span>{section.section}</span>
                         </Link>
-
-                        <span
-                          className={cn(
-                            "h-3.5 w-px shrink-0 transition-colors",
-                            isActive ? "bg-primary/30" : "bg-border/60"
-                          )}
-                        />
-
-                        <DropdownMenuTrigger>
-                          <Button
+                        <span className={cn("h-3.5 w-px shrink-0 transition-colors", isSectionActive ? "bg-primary/30" : "bg-border/60")} />
+                        <Dropdown>
+                          <DropdownTrigger
                             variant="ghost"
-                            size="sm"
+                            size="s"
                             className={cn(
                               "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
-                              isActive
-                                ? "hover:bg-primary/20 text-primary"
-                                : "hover:bg-muted/80 text-muted-foreground hover:text-foreground"
+                              isSectionActive ? "text-primary hover:bg-primary/20" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                             )}
-                            aria-label={`${item.label} options`}
+                            aria-label={`${section.section} options`}
                           >
                             <IconChevronDown className="size-3.5 opacity-70" />
-                          </Button>
-                          {childrenMenu}
-                        </DropdownMenuTrigger>
+                          </DropdownTrigger>
+                          {menuContent}
+                        </Dropdown>
                       </div>
                     )
                   }
 
                   return (
-                    <DropdownMenuTrigger key={itemIdx}>
-                      <Button
+                    <Dropdown key={sectionIdx}>
+                      <DropdownTrigger
                         variant="ghost"
-                        size="sm"
+                        size="s"
                         className={cn(
                           "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
-                          isActive
-                            ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
-                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent"
+                          isSectionActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         )}
                       >
-                        {item.icon && (
-                          <span className="size-3.5 shrink-0">{item.icon}</span>
+                        <span>{section.section}</span>
+                        <IconChevronDown className="size-3.5 opacity-60" />
+                      </DropdownTrigger>
+                      {menuContent}
+                    </Dropdown>
+                  )
+                }
+
+                // CASE 2: Section label is empty -> Render items directly as pills in the segmented bar!
+                return visibleItems.map((item, itemIdx) => {
+                  const hasChildren = Boolean(item.children && item.children.length > 0)
+                  const isChildActive = hasChildren && hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
+                  const isDirectActive = item.isActive !== undefined ? item.isActive : isRouteActive(pathname, item.href, searchParams)
+                  const isActive = isDirectActive || isChildActive
+                  const hasValidHref = Boolean(item.href && item.href !== "#")
+
+                  if (item.component) {
+                    return (
+                      <div key={itemIdx} className="shrink-0">
+                        {item.component}
+                      </div>
+                    )
+                  }
+
+                  if (hasChildren) {
+                    const childrenMenu = (
+                      <DropdownContent side={isBottom ? "top" : "bottom"} align="start" offset={8} className="min-w-44 rounded-2xl p-1.5 shadow-xl">
+                        {renderHorizontalSubDropdowns(
+                          item.children!,
+                          pathname,
+                          searchParams,
+                          (child) => {
+                            if (child.href) router.push(child.href)
+                            else child.onClick?.()
+                          },
+                          2
                         )}
+                      </DropdownContent>
+                    )
+
+                    if (hasValidHref) {
+                      return (
+                        <div
+                          key={itemIdx}
+                          className={cn(
+                            "group flex shrink-0 items-center rounded-xl border transition-all duration-200",
+                            isActive ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          )}
+                        >
+                          <Link
+                            href={item.href!}
+                            draggable={false}
+                            onClick={item.onClick}
+                            className={cn(
+                              "flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors select-none",
+                              isDirectActive ? "font-bold text-primary" : "text-inherit hover:text-foreground"
+                            )}
+                          >
+                            {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
+                            <span>{item.label}</span>
+                            {item.badge && (
+                              <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
+                                {formatBadge(item.badge)}
+                              </Badge>
+                            )}
+                          </Link>
+
+                          <span className={cn("h-3.5 w-px shrink-0 transition-colors", isActive ? "bg-primary/30" : "bg-border/60")} />
+
+                          <Dropdown>
+                            <DropdownTrigger
+                              variant="ghost"
+                              size="s"
+                              className={cn(
+                                "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
+                                isActive ? "text-primary hover:bg-primary/20" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                              )}
+                              aria-label={`${item.label} options`}
+                            >
+                              <IconChevronDown className="size-3.5 opacity-70" />
+                            </DropdownTrigger>
+                            {childrenMenu}
+                          </Dropdown>
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <Dropdown key={itemIdx}>
+                        <DropdownTrigger
+                          variant="ghost"
+                          size="s"
+                          className={cn(
+                            "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
+                            isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          )}
+                        >
+                          {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
+                          <span>{item.label}</span>
+                          {item.badge && (
+                            <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
+                              {formatBadge(item.badge)}
+                            </Badge>
+                          )}
+                          <IconChevronDown className="size-3.5 opacity-60" />
+                        </DropdownTrigger>
+                        {childrenMenu}
+                      </Dropdown>
+                    )
+                  }
+
+                  // Standard Pill Button / Link
+                  if (hasValidHref) {
+                    return (
+                      <Link
+                        key={itemIdx}
+                        href={item.href!}
+                        draggable={false}
+                        className={cn(
+                          "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none",
+                          isDirectActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        )}
+                        onClick={item.onClick}
+                      >
+                        {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
                         <span>{item.label}</span>
                         {item.badge && (
-                          <Badge
-                            variant="secondary"
-                            className="h-4 px-1.5 text-[9px]"
-                          >
+                          <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
                             {formatBadge(item.badge)}
                           </Badge>
                         )}
-                        <IconChevronDown className="size-3.5 opacity-60" />
-                      </Button>
-                      {childrenMenu}
-                    </DropdownMenuTrigger>
-                  )
-                }
+                      </Link>
+                    )
+                  }
 
-                // Standard Pill Button / Link
-                if (hasValidHref) {
                   return (
-                    <Link
+                    <button
                       key={itemIdx}
-                      href={item.href!}
+                      type="button"
                       draggable={false}
+                      onClick={item.onClick}
                       className={cn(
                         "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none",
-                        isDirectActive
-                          ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
-                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent"
+                        isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                       )}
-                      onClick={item.onClick}
                     >
-                      {item.icon && (
-                        <span className="size-3.5 shrink-0">{item.icon}</span>
-                      )}
+                      {item.icon && <span className="pointer-events-none size-3.5 shrink-0">{item.icon}</span>}
                       <span>{item.label}</span>
                       {item.badge && (
-                        <Badge
-                          variant="secondary"
-                          className="h-4 px-1.5 text-[9px]"
-                        >
+                        <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
                           {formatBadge(item.badge)}
                         </Badge>
                       )}
-                    </Link>
+                    </button>
                   )
-                }
-
-                return (
-                  <button
-                    key={itemIdx}
-                    type="button"
-                    draggable={false}
-                    onClick={item.onClick}
-                    className={cn(
-                      "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none",
-                      isActive
-                        ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent"
-                    )}
-                  >
-                    {item.icon && (
-                      <span className="size-3.5 shrink-0 pointer-events-none">{item.icon}</span>
-                    )}
-                    <span>{item.label}</span>
-                    {item.badge && (
-                      <Badge
-                        variant="secondary"
-                        className="h-4 px-1.5 text-[9px]"
-                      >
-                        {formatBadge(item.badge)}
-                      </Badge>
-                    )}
-                  </button>
-                )
-              })
-            })}
-          </div>
-        </nav>
-      </div>
+                })
+              })}
+            </div>
+          </nav>
+        </div>
 
         {/* Right: Merged User Menu Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-[240px] shrink-0 flex justify-end">
-            <IrisUserMenu
-              onOpenSettings={onOpenSettings}
-              placement={isBottom ? "top end" : "bottom end"}
-            />
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="flex w-[240px] shrink-0 justify-end">
+            <IrisUserMenu onOpenSettings={onOpenSettings} placement={isBottom ? "top end" : "bottom end"} />
           </div>
         </div>
       </header>
@@ -1015,12 +775,7 @@ export function IrisSidebar({
   // --- VERTICAL SIDEBAR MODE (LEFT / RIGHT) ---
   return (
     <>
-      <Sidebar
-        side={isRight ? "right" : "left"}
-        variant={variant}
-        className={cn(className)}
-        {...props}
-      >
+      <Sidebar position={isRight ? "right" : "left"} variant={variant} className={cn(className)} {...props}>
         {/* Header: App Context Switcher */}
         <SidebarHeader className="border-b border-sidebar-border/60 p-2">
           <IrisAppMenu />
@@ -1029,22 +784,17 @@ export function IrisSidebar({
         {/* Content: Categorized Menu Sections */}
         <SidebarContent className="no-scrollbar">
           {customizedConfig.map((section: SidebarSection, sectionIdx: number) => {
-            const visibleItems = section.items.filter(
-              (item: SidebarItem) => (item.position ?? 0) >= 0
-            )
+            const visibleItems = section.items.filter((item: SidebarItem) => (item.position ?? 0) >= 0)
             if (visibleItems.length === 0) return null
 
-            const secKey =
-              section.dataKey || section.section || `sec-${sectionIdx}`
-            const isExpanded =
-              state === "collapsed" ? true : (expandedSections[secKey] ?? true)
+            const secKey = section.dataKey || section.section || `sec-${sectionIdx}`
+            const isExpanded = state === "collapsed" ? true : (expandedSections[secKey] ?? true)
             const isCustomSec = secKey.startsWith("group-sec:")
 
             return (
               <SidebarGroup key={sectionIdx} className="space-y-1 px-2 py-1">
                 {section.section && (
                   <SidebarGroupLabel
-                    elementType="div"
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -1059,20 +809,14 @@ export function IrisSidebar({
                     <div className="flex items-center gap-1.5 truncate">
                       <span className="truncate">{section.section}</span>
                       {isCustomSec && (
-                        <Badge
-                          variant="secondary"
-                          className="h-3.5 px-1 text-[8px] uppercase tracking-normal"
-                        >
+                        <Badge variant="secondary" className="h-3.5 px-1 text-[8px] tracking-normal uppercase">
                           {tSettings("customBadge")}
                         </Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-1">
                       {section.sectionActions && (
-                        <div
-                          className="flex items-center gap-0.5"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                        <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
                           {section.sectionActions}
                         </div>
                       )}
@@ -1082,74 +826,59 @@ export function IrisSidebar({
                           e.stopPropagation()
                           openSettingsModal("sidebar")
                         }}
-                        className="opacity-0 group-hover/section:opacity-100 p-0.5 rounded text-muted-foreground hover:text-foreground transition-opacity"
+                        className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
                         title={tSettings("customizeSidebar")}
                         aria-label={tSettings("customizeSidebar")}
                       >
                         <IconAdjustmentsHorizontal className="size-3" />
                       </button>
-                      <IconChevronDown
-                        className={cn(
-                          "size-3.5 transition-transform duration-200",
-                          !isExpanded && "-rotate-90"
-                        )}
-                      />
+                      <IconChevronDown className={cn("size-3.5 transition-transform duration-200", !isExpanded && "-rotate-90")} />
                     </div>
                   </SidebarGroupLabel>
                 )}
 
                 {isExpanded && (
-                  <SidebarMenu className="gap-1 rounded-2xl border border-border/50 bg-card/50 p-1.5 shadow-xs transition-all group-data-[collapsible=icon]:border-border/40 group-data-[collapsible=icon]:bg-card/40 group-data-[collapsible=icon]:p-1">
+                  <SidebarMenu className="gap-1 shadow-xs transition-all group-data-[collapsible=icon]:p-1">
                     {visibleItems.map((item: SidebarItem, itemIdx: number) => {
                       const itemKey = item.dataKey || item.label
-                      const hasChildren = !!(
-                        item.children && item.children.length > 0
-                      )
-                      const isChildActive =
-                        hasChildren &&
-                        hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
-                      const isDirectActive =
-                        item.isActive !== undefined
-                          ? item.isActive
-                          : isRouteActive(pathname, item.href, searchParams)
+                      const hasChildren = !!(item.children && item.children.length > 0)
+                      const isChildActive = hasChildren && hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
+                      const isDirectActive = item.isActive !== undefined ? item.isActive : isBestRouteMatch(item.href)
                       const isActive = isDirectActive || isChildActive
 
-                      const isOpen =
-                        openItems[itemKey] !== undefined
-                          ? openItems[itemKey]
-                          : isChildActive
+                      const isOpen = openItems[itemKey] !== undefined ? openItems[itemKey] : isChildActive
 
                       // If item is a custom component, render it directly
                       if (item.component) {
-                        return (
-                          <SidebarMenuItem key={itemIdx}>
-                            {item.component}
-                          </SidebarMenuItem>
-                        )
+                        return <SidebarMenuItem key={itemIdx}>{item.component}</SidebarMenuItem>
                       }
 
                       return (
                         <SidebarMenuItem key={itemIdx}>
                           {hasChildren ? (
                             <div className="flex w-full flex-col">
-                              <div className="relative flex w-full items-center">
-                                <SidebarMenuButton
+                              <ButtonGroup
+                                size="m"
+                                attached
+                                className={cn(
+                                  "w-full rounded-(--radius-md)",
+                                  isDirectActive &&
+                                    "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)] text-(--color-primary-vibrant)"
+                                )}
+                              >
+                                <Button
                                   href={item.href}
-                                  isActive={isActive}
-                                  tooltip={
-                                    state === "collapsed"
-                                      ? item.label
-                                      : undefined
-                                  }
+                                  variant="ghost"
+                                  startIcon={item.icon}
                                   className={cn(
-                                    "w-full justify-between gap-2 pe-7",
+                                    "h-9 min-w-0 flex-1 justify-start gap-2.5 px-2.5 text-sm",
                                     isDirectActive
-                                      ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary"
+                                      ? "font-semibold text-(--color-primary-vibrant) hover:bg-transparent hover:text-(--color-primary-vibrant)"
                                       : isChildActive
                                         ? "font-medium text-foreground"
-                                        : ""
+                                        : "text-foreground/80"
                                   )}
-                                  onClick={(e) => {
+                                  onClick={(e: React.MouseEvent) => {
                                     if (item.href) {
                                       handleNavClick(e, item.href)
                                     } else {
@@ -1157,77 +886,45 @@ export function IrisSidebar({
                                     }
                                   }}
                                 >
-                                  <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                                    {item.icon && (
-                                      <span className="shrink-0">
-                                        {item.icon}
-                                      </span>
-                                    )}
-                                    <span className="truncate">
-                                      {item.label}
-                                    </span>
-                                  </span>
+                                  <span className="truncate">{item.label}</span>
                                   {item.badge && (
-                                    <Badge
-                                      variant="secondary"
-                                      className="h-4 shrink-0 px-1.5 text-[10px]"
-                                    >
+                                    <Badge variant="secondary" className="ms-auto h-4 shrink-0 px-1.5 text-[10px]">
                                       {formatBadge(item.badge)}
                                     </Badge>
                                   )}
-                                </SidebarMenuButton>
-
-                                {/* Dedicated Chevron button to expand/collapse */}
-                                <SidebarMenuAction
-                                  showOnHover={false}
-                                  className="cursor-pointer"
-                                  onClick={(e) => {
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  iconOnly
+                                  className={cn(
+                                    "h-9 w-9",
+                                    isDirectActive
+                                      ? "text-(--color-primary-vibrant) hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_10%,transparent)] hover:text-(--color-primary-vibrant)"
+                                      : "text-muted-foreground hover:text-foreground"
+                                  )}
+                                  onClick={(e: React.MouseEvent) => {
                                     e.preventDefault()
                                     e.stopPropagation()
                                     toggleItem(itemKey, isOpen)
                                   }}
-                                  aria-label={
-                                    isOpen ? t("collapse") : t("expand")
-                                  }
+                                  aria-label={isOpen ? t("collapse") : t("expand")}
                                 >
-                                  <IconChevronDown
-                                    className={cn(
-                                      "size-3.5 transition-transform duration-200",
-                                      isOpen && "rotate-180"
-                                    )}
-                                  />
-                                </SidebarMenuAction>
-                              </div>
+                                  <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isOpen && "rotate-180")} />
+                                </Button>
+                              </ButtonGroup>
 
-                              {isOpen &&
-                                renderVerticalSubMenu(
-                                  item.children!,
-                                  itemKey,
-                                  pathname,
-                                  searchParams,
-                                  openItems,
-                                  toggleItem,
-                                  handleNavClick,
-                                  2
-                                )}
+                              {isOpen && renderVerticalSubMenu(item.children!, itemKey, pathname, searchParams, openItems, toggleItem, handleNavClick, 2)}
                             </div>
                           ) : (
                             <SidebarMenuButton
                               href={item.href || "#"}
                               isActive={isDirectActive}
-                              tooltip={
-                                state === "collapsed" ? item.label : undefined
-                              }
-                              className={cn(
-                                "w-full justify-between gap-2",
-                                isDirectActive &&
-                                  "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary"
-                              )}
+                              tooltip={state === "collapsed" ? item.label : undefined}
+                              className={cn("w-full justify-between gap-2", isDirectActive && "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary")}
                               onClick={(e) => {
                                 handleNavClick(e, item.href, item.onClick)
                               }}
-                              {...(item.dataKey?.startsWith("link:") &&
-                              item.href?.startsWith("http")
+                              {...(item.dataKey?.startsWith("link:") && item.href?.startsWith("http")
                                 ? {
                                     target: "_blank",
                                     rel: "noopener noreferrer",
@@ -1235,16 +932,11 @@ export function IrisSidebar({
                                 : {})}
                             >
                               <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                                {item.icon && (
-                                  <span className="shrink-0">{item.icon}</span>
-                                )}
+                                {item.icon && <span className="shrink-0">{item.icon}</span>}
                                 <span className="truncate">{item.label}</span>
                               </span>
                               {item.badge && (
-                                <Badge
-                                  variant="secondary"
-                                  className="ml-auto h-4 shrink-0 px-1.5 text-[10px]"
-                                >
+                                <Badge variant="secondary" className="ml-auto h-4 shrink-0 px-1.5 text-[10px]">
                                   {formatBadge(item.badge)}
                                 </Badge>
                               )}
@@ -1271,23 +963,12 @@ export function IrisSidebar({
               </div>
             ))}
 
-          <IrisUserMenu
-            onOpenSettings={onOpenSettings}
-            placement={isMobile ? "top" : undefined}
-          />
+          <IrisUserMenu onOpenSettings={onOpenSettings} placement={isMobile ? "top" : undefined} />
         </SidebarFooter>
       </Sidebar>
 
       {/* Mobile Bottom Dock (rendered on phones only) */}
-      {isMobile ? (
-        <IrisBottomDock
-          pathname={pathname}
-          searchParams={searchParams}
-          navConfig={activeConfig}
-          setOpenMobile={setOpenMobile}
-          onOpenSettings={onOpenSettings}
-        />
-      ) : null}
+      {isMobile ? <IrisBottomDock pathname={pathname} searchParams={searchParams} navConfig={activeConfig} setOpenMobile={setOpenMobile} onOpenSettings={onOpenSettings} /> : null}
     </>
   )
 }

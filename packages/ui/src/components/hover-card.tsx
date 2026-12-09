@@ -1,12 +1,7 @@
 "use client"
 
 import { cn } from "cn"
-import {
-  Popover as PopoverPrimitive,
-  PreviewTrigger as PreviewTriggerPrimitive,
-  type PopoverProps as PopoverPrimitiveProps,
-  type PreviewTriggerProps,
-} from "react-aria-components"
+import { Popover as PopoverPrimitive, PreviewTrigger as PreviewTriggerPrimitive, type PopoverProps as PopoverPrimitiveProps, type PreviewTriggerProps } from "react-aria-components"
 
 function HoverCardTrigger({ children, ...props }: PreviewTriggerProps) {
   return (

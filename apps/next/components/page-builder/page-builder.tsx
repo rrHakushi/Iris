@@ -23,24 +23,14 @@ import {
   IconTemplate,
   IconUpload,
   IconX,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 
-import {
-  IrisPage,
-  type IrisNode,
-  type IrisPageSchema,
-} from "@/components/iris-page"
+import { IrisPage, type IrisNode, type IrisPageSchema } from "@/components/iris-page"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { Textarea } from "@workspace/ui/components/textarea"
-import {
-  DropdownMenu,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
+import { DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
 
 import type { BuilderMode, NodePath, ViewportMode } from "./types"
 import { BUILDER_TEMPLATES } from "./templates"
@@ -49,19 +39,7 @@ import { PropertiesPanel } from "./properties-panel"
 import { NodePropertiesModal } from "./node-properties-modal"
 import { type InspectorTab } from "./node-inspector"
 import { ComponentPickerModal } from "./component-picker-modal"
-import {
-  createSectionPreset,
-  deleteNodeByPath,
-  duplicateNodeByPath,
-  getNodeByPath,
-  getNodeParentPath,
-  insertChildNode,
-  insertNodeAdjacent,
-  moveNodeByPath,
-  type SectionPresetType,
-  updateNodeByPath,
-  updateNodeTextSafely,
-} from "./ast-utils"
+import { createSectionPreset, deleteNodeByPath, duplicateNodeByPath, getNodeByPath, getNodeParentPath, insertChildNode, insertNodeAdjacent, moveNodeByPath, type SectionPresetType, updateNodeByPath, updateNodeTextSafely } from "./ast-utils"
 
 const DRAFT_STORAGE_KEY = "iris_page_builder_draft"
 
@@ -87,20 +65,10 @@ function clampValidPath(root: IrisNode, path: NodePath): NodePath {
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName.toLowerCase()
-  return (
-    tag === "input" ||
-    tag === "textarea" ||
-    tag === "select" ||
-    target.isContentEditable
-  )
+  return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable
 }
 
-export function PageBuilder({
-  initialSchema,
-  onExit,
-  onSave,
-  embedded = false,
-}: PageBuilderProps = {}) {
+export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }: PageBuilderProps = {}) {
   // 1. Schema & History State
   const [schema, setSchema] = React.useState<IrisPageSchema>(() => {
     if (initialSchema) return initialSchema
@@ -146,10 +114,8 @@ export function PageBuilder({
   const [viewport, setViewport] = React.useState<ViewportMode>("desktop")
   const [wireframeMode, setWireframeMode] = React.useState<boolean>(true)
   const [isInspectorOpen, setIsInspectorOpen] = React.useState<boolean>(true)
-  const [inspectorTab, setInspectorTab] =
-    React.useState<InspectorTab>("content")
-  const [isMobilePropertiesOpen, setIsMobilePropertiesOpen] =
-    React.useState(false)
+  const [inspectorTab, setInspectorTab] = React.useState<InspectorTab>("content")
+  const [isMobilePropertiesOpen, setIsMobilePropertiesOpen] = React.useState(false)
 
   const [pickerTarget, setPickerTarget] = React.useState<{
     path: NodePath
@@ -162,13 +128,9 @@ export function PageBuilder({
   const [isExitConfirmOpen, setIsExitConfirmOpen] = React.useState(false)
   const [isSaving, setIsSaving] = React.useState(false)
 
-  const [codeJsonText, setCodeJsonText] = React.useState(() =>
-    JSON.stringify(schema, null, 2)
-  )
+  const [codeJsonText, setCodeJsonText] = React.useState(() => JSON.stringify(schema, null, 2))
   const [codeError, setCodeError] = React.useState<string | null>(null)
-  const lastCommittedCodeRef = React.useRef<string>(
-    JSON.stringify(schema, null, 2)
-  )
+  const lastCommittedCodeRef = React.useRef<string>(JSON.stringify(schema, null, 2))
   const prevModeRef = React.useRef<BuilderMode>(mode)
 
   const isDirty = React.useMemo(() => {
@@ -192,10 +154,8 @@ export function PageBuilder({
   // Sync code JSON text only when entering Code mode or when schema changes outside the code editor
   React.useEffect(() => {
     const formatted = JSON.stringify(schema, null, 2)
-    const enteredCodeMode =
-      mode === "code" && prevModeRef.current !== "code"
-    const changedExternally =
-      mode === "code" && formatted !== lastCommittedCodeRef.current
+    const enteredCodeMode = mode === "code" && prevModeRef.current !== "code"
+    const changedExternally = mode === "code" && formatted !== lastCommittedCodeRef.current
 
     if (enteredCodeMode || changedExternally) {
       setCodeJsonText(formatted)
@@ -204,9 +164,7 @@ export function PageBuilder({
     }
 
     if (prevModeRef.current === "code" && mode !== "code" && codeError) {
-      toast.warning(
-        "JSON Code contained syntax errors; last valid schema was preserved."
-      )
+      toast.warning("JSON Code contained syntax errors; last valid schema was preserved.")
       setCodeError(null)
     }
 
@@ -216,44 +174,34 @@ export function PageBuilder({
   /**
    * Commit a new schema with strict-mode-safe undo/redo history and optional typing coalescing.
    */
-  const commitSchema = React.useCallback(
-    (
-      nextSchema: IrisPageSchema | ((prev: IrisPageSchema) => IrisPageSchema),
-      options?: { nextSelectedPath?: NodePath; coalesceKey?: string }
-    ) => {
-      const current = schemaRef.current
-      const resolved =
-        typeof nextSchema === "function" ? nextSchema(current) : nextSchema
-      if (resolved === current) {
-        if (options?.nextSelectedPath !== undefined) {
-          setSelectedPath(options.nextSelectedPath)
-        }
-        return
-      }
-
-      const now = Date.now()
-      const shouldCoalesce =
-        Boolean(options?.coalesceKey) &&
-        options?.coalesceKey === historyMetaRef.current.coalesceKey &&
-        now - historyMetaRef.current.timestamp < 900
-
-      schemaRef.current = resolved
-      setSchema(resolved)
-      if (!shouldCoalesce) {
-        setPast((p) => [...p.slice(-29), current])
-      }
-      setFuture([])
-      historyMetaRef.current = {
-        coalesceKey: options?.coalesceKey,
-        timestamp: now,
-      }
-
+  const commitSchema = React.useCallback((nextSchema: IrisPageSchema | ((prev: IrisPageSchema) => IrisPageSchema), options?: { nextSelectedPath?: NodePath; coalesceKey?: string }) => {
+    const current = schemaRef.current
+    const resolved = typeof nextSchema === "function" ? nextSchema(current) : nextSchema
+    if (resolved === current) {
       if (options?.nextSelectedPath !== undefined) {
         setSelectedPath(options.nextSelectedPath)
       }
-    },
-    []
-  )
+      return
+    }
+
+    const now = Date.now()
+    const shouldCoalesce = Boolean(options?.coalesceKey) && options?.coalesceKey === historyMetaRef.current.coalesceKey && now - historyMetaRef.current.timestamp < 900
+
+    schemaRef.current = resolved
+    setSchema(resolved)
+    if (!shouldCoalesce) {
+      setPast((p) => [...p.slice(-29), current])
+    }
+    setFuture([])
+    historyMetaRef.current = {
+      coalesceKey: options?.coalesceKey,
+      timestamp: now,
+    }
+
+    if (options?.nextSelectedPath !== undefined) {
+      setSelectedPath(options.nextSelectedPath)
+    }
+  }, [])
 
   const handleUndo = React.useCallback(() => {
     if (past.length === 0) return
@@ -292,11 +240,7 @@ export function PageBuilder({
         return
       }
       const current = schemaRef.current
-      const { newRoot, newPath } = insertChildNode(
-        getSafeRoot(current),
-        parentPath,
-        newNode
-      )
+      const { newRoot, newPath } = insertChildNode(getSafeRoot(current), parentPath, newNode)
       commitSchema({ ...current, root: newRoot }, { nextSelectedPath: newPath })
       toast.success(`Added <${newNode.type}>`)
     },
@@ -310,12 +254,7 @@ export function PageBuilder({
         return
       }
       const current = schemaRef.current
-      const { newRoot, newPath } = insertNodeAdjacent(
-        getSafeRoot(current),
-        targetPath,
-        position,
-        newNode
-      )
+      const { newRoot, newPath } = insertNodeAdjacent(getSafeRoot(current), targetPath, position, newNode)
       commitSchema({ ...current, root: newRoot }, { nextSelectedPath: newPath })
       toast.success(`Inserted <${newNode.type}> ${position}`)
     },
@@ -326,11 +265,7 @@ export function PageBuilder({
     (type: SectionPresetType = "3-col") => {
       const sectionNode = createSectionPreset(type)
       const current = schemaRef.current
-      const { newRoot, newPath } = insertChildNode(
-        getSafeRoot(current),
-        [],
-        sectionNode
-      )
+      const { newRoot, newPath } = insertChildNode(getSafeRoot(current), [], sectionNode)
       commitSchema({ ...current, root: newRoot }, { nextSelectedPath: newPath })
       toast.success(`Added ${type} section`)
     },
@@ -392,10 +327,7 @@ export function PageBuilder({
     (path: NodePath) => {
       if (path.length === 0) return
       const current = schemaRef.current
-      const { newRoot, newPath } = duplicateNodeByPath(
-        getSafeRoot(current),
-        path
-      )
+      const { newRoot, newPath } = duplicateNodeByPath(getSafeRoot(current), path)
       commitSchema({ ...current, root: newRoot }, { nextSelectedPath: newPath })
       toast.success("Node duplicated")
     },
@@ -405,11 +337,7 @@ export function PageBuilder({
   const handleMoveNode = React.useCallback(
     (path: NodePath, direction: "up" | "down") => {
       const current = schemaRef.current
-      const { newRoot, newPath } = moveNodeByPath(
-        getSafeRoot(current),
-        path,
-        direction
-      )
+      const { newRoot, newPath } = moveNodeByPath(getSafeRoot(current), path, direction)
       commitSchema({ ...current, root: newRoot }, { nextSelectedPath: newPath })
     },
     [commitSchema]
@@ -423,8 +351,7 @@ export function PageBuilder({
   const handleToggleFullWidth = React.useCallback(() => {
     const current = schemaRef.current
     const currentCls = String(current.root?.props?.className || "")
-    const isClamped =
-      currentCls.includes("max-w-") || currentCls.includes("mx-auto")
+    const isClamped = currentCls.includes("max-w-") || currentCls.includes("mx-auto")
     let newCls = currentCls
     if (isClamped) {
       newCls = currentCls
@@ -480,16 +407,8 @@ export function PageBuilder({
   const handleApplyImport = () => {
     try {
       const parsed = JSON.parse(importJsonText)
-      if (
-        !parsed ||
-        typeof parsed !== "object" ||
-        !parsed.root ||
-        typeof parsed.root !== "object" ||
-        typeof parsed.root.type !== "string"
-      ) {
-        throw new Error(
-          "Schema must be a JSON object with a valid 'root' node containing a 'type'."
-        )
+      if (!parsed || typeof parsed !== "object" || !parsed.root || typeof parsed.root !== "object" || typeof parsed.root.type !== "string") {
+        throw new Error("Schema must be a JSON object with a valid 'root' node containing a 'type'.")
       }
       commitSchema(parsed as IrisPageSchema, { nextSelectedPath: [] })
       setIsImportModalOpen(false)
@@ -497,8 +416,7 @@ export function PageBuilder({
       setImportError(null)
       toast.success("Document schema imported")
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Invalid JSON syntax"
+      const message = err instanceof Error ? err.message : "Invalid JSON syntax"
       setImportError(message)
       toast.error(`Import failed: ${message}`)
     }
@@ -509,17 +427,8 @@ export function PageBuilder({
     setCodeJsonText(text)
     try {
       const parsed = JSON.parse(text)
-      if (
-        !parsed ||
-        typeof parsed !== "object" ||
-        Array.isArray(parsed) ||
-        !parsed.root ||
-        typeof parsed.root !== "object" ||
-        typeof parsed.root.type !== "string"
-      ) {
-        setCodeError(
-          "Schema must be an object containing a valid 'root' node with a string 'type'."
-        )
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !parsed.root || typeof parsed.root !== "object" || typeof parsed.root.type !== "string") {
+        setCodeError("Schema must be an object containing a valid 'root' node with a string 'type'.")
         return
       }
       setCodeError(null)
@@ -575,12 +484,7 @@ export function PageBuilder({
   // Keyboard Shortcuts (Undo, Redo, Save, Duplicate, Delete, Parent Escape)
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        pickerTarget ||
-        isImportModalOpen ||
-        isExitConfirmOpen ||
-        isMobilePropertiesOpen
-      ) {
+      if (pickerTarget || isImportModalOpen || isExitConfirmOpen || isMobilePropertiesOpen) {
         return
       }
 
@@ -617,10 +521,7 @@ export function PageBuilder({
         return
       }
 
-      if (
-        (e.key === "Delete" || e.key === "Backspace") &&
-        selectedPath.length > 0
-      ) {
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedPath.length > 0) {
         e.preventDefault()
         handleDeleteNode(selectedPath)
         return
@@ -634,20 +535,7 @@ export function PageBuilder({
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [
-    mode,
-    selectedPath,
-    pickerTarget,
-    isImportModalOpen,
-    isExitConfirmOpen,
-    isMobilePropertiesOpen,
-    onSave,
-    handleSave,
-    handleUndo,
-    handleRedo,
-    handleDuplicateNode,
-    handleDeleteNode,
-  ])
+  }, [mode, selectedPath, pickerTarget, isImportModalOpen, isExitConfirmOpen, isMobilePropertiesOpen, onSave, handleSave, handleUndo, handleRedo, handleDuplicateNode, handleDeleteNode])
 
   // Escape & backdrop helpers for Import & Exit modals
   React.useEffect(() => {
@@ -675,9 +563,7 @@ export function PageBuilder({
   return (
     <div
       className={`flex w-full flex-col overflow-hidden bg-background text-foreground ${
-        embedded
-          ? "relative h-full min-h-[540px] max-h-[calc(100svh-1rem)] flex-1 rounded-[min(var(--radius-4xl),24px)] border border-border/60 shadow-lg"
-          : "h-svh"
+        embedded ? "relative h-full max-h-[calc(100svh-1rem)] min-h-[540px] flex-1 rounded-[min(var(--radius-4xl),24px)] border border-border/60 shadow-lg" : "h-svh"
       }`}
     >
       {/* 1. Studio Top Bar */}
@@ -688,11 +574,7 @@ export function PageBuilder({
             <button
               type="button"
               onClick={() => setMode("visual")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
-                mode === "visual"
-                  ? "bg-background font-semibold text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "visual" ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               <IconLayoutDashboard className="size-3.5" />
               <span>Builder</span>
@@ -701,11 +583,7 @@ export function PageBuilder({
             <button
               type="button"
               onClick={() => setMode("preview")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
-                mode === "preview"
-                  ? "bg-background font-semibold text-primary shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "preview" ? "bg-background font-semibold text-primary shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               <IconEye className="size-3.5" />
               <span>Preview</span>
@@ -714,11 +592,7 @@ export function PageBuilder({
             <button
               type="button"
               onClick={() => setMode("code")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
-                mode === "code"
-                  ? "bg-background font-semibold text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "code" ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               <IconCode className="size-3.5" />
               <span>JSON</span>
@@ -729,32 +603,17 @@ export function PageBuilder({
           {(mode === "visual" || mode === "preview") && (
             <div className="hidden items-center rounded-xl border border-border/60 bg-muted/40 p-0.5 sm:flex">
               <span title="Desktop viewport" className="inline-flex">
-                <Button
-                  size="icon-xs"
-                  variant={viewport === "desktop" ? "default" : "ghost"}
-                  onPress={() => setViewport("desktop")}
-                  aria-label="Desktop viewport"
-                >
+                <Button size="icon-xs" variant={viewport === "desktop" ? "default" : "ghost"} onPress={() => setViewport("desktop")} aria-label="Desktop viewport">
                   <IconDeviceDesktop className="size-3.5" />
                 </Button>
               </span>
               <span title="Tablet viewport" className="inline-flex">
-                <Button
-                  size="icon-xs"
-                  variant={viewport === "tablet" ? "default" : "ghost"}
-                  onPress={() => setViewport("tablet")}
-                  aria-label="Tablet viewport"
-                >
+                <Button size="icon-xs" variant={viewport === "tablet" ? "default" : "ghost"} onPress={() => setViewport("tablet")} aria-label="Tablet viewport">
                   <IconDeviceTablet className="size-3.5" />
                 </Button>
               </span>
               <span title="Mobile viewport" className="inline-flex">
-                <Button
-                  size="icon-xs"
-                  variant={viewport === "mobile" ? "default" : "ghost"}
-                  onPress={() => setViewport("mobile")}
-                  aria-label="Mobile viewport"
-                >
+                <Button size="icon-xs" variant={viewport === "mobile" ? "default" : "ghost"} onPress={() => setViewport("mobile")} aria-label="Mobile viewport">
                   <IconDeviceMobile className="size-3.5" />
                 </Button>
               </span>
@@ -763,28 +622,14 @@ export function PageBuilder({
 
           {mode === "visual" && (
             <div className="flex items-center gap-1.5">
-              <Button
-                size="xs"
-                variant={wireframeMode ? "default" : "outline"}
-                onPress={() => setWireframeMode(!wireframeMode)}
-                className="gap-1 text-xs"
-                aria-label="Toggle Wireframes"
-              >
+              <Button size="xs" variant={wireframeMode ? "default" : "outline"} onPress={() => setWireframeMode(!wireframeMode)} className="gap-1 text-xs" aria-label="Toggle Wireframes">
                 <IconBoxPadding className="size-3.5" />
                 <span className="hidden md:inline">Wireframes</span>
               </Button>
 
-              <Button
-                size="xs"
-                variant={isRootFullWidth ? "default" : "outline"}
-                onPress={handleToggleFullWidth}
-                className="gap-1 text-xs"
-                aria-label="Toggle Full Width"
-              >
+              <Button size="xs" variant={isRootFullWidth ? "default" : "outline"} onPress={handleToggleFullWidth} className="gap-1 text-xs" aria-label="Toggle Full Width">
                 <IconArrowsMaximize className="size-3.5" />
-                <span className="hidden xl:inline">
-                  {isRootFullWidth ? "Full Width" : "Boxed Width"}
-                </span>
+                <span className="hidden xl:inline">{isRootFullWidth ? "Full Width" : "Boxed Width"}</span>
               </Button>
 
               <Button
@@ -808,25 +653,13 @@ export function PageBuilder({
         {/* Right: History, Templates, Inspector, Import/Export & Save */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span title="Undo (Ctrl+Z)" className="inline-flex">
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              isDisabled={past.length === 0}
-              onPress={handleUndo}
-              aria-label="Undo"
-            >
+            <Button size="icon-xs" variant="ghost" isDisabled={past.length === 0} onPress={handleUndo} aria-label="Undo">
               <IconArrowBackUp className="size-3.5" />
             </Button>
           </span>
 
           <span title="Redo (Ctrl+Shift+Z)" className="inline-flex">
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              isDisabled={future.length === 0}
-              onPress={handleRedo}
-              aria-label="Redo"
-            >
+            <Button size="icon-xs" variant="ghost" isDisabled={future.length === 0} onPress={handleRedo} aria-label="Redo">
               <IconArrowForwardUp className="size-3.5" />
             </Button>
           </span>
@@ -839,26 +672,13 @@ export function PageBuilder({
               <IconTemplate className="size-3.5" />
               <span className="hidden md:inline">Templates</span>
             </Button>
-            <DropdownMenu
-              className="w-64"
-              placement="bottom end"
-              onAction={(key) => handleLoadTemplate(String(key))}
-            >
+            <DropdownMenu className="w-64" placement="bottom end" onAction={(key) => handleLoadTemplate(String(key))}>
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Document Templates</DropdownMenuLabel>
                 {BUILDER_TEMPLATES.map((tpl) => (
-                  <DropdownMenuItem
-                    key={tpl.id}
-                    id={tpl.id}
-                    textValue={tpl.name}
-                    className="flex flex-col items-start gap-0.5 py-2"
-                  >
-                    <span className="text-xs font-semibold text-foreground">
-                      {tpl.name}
-                    </span>
-                    <span className="line-clamp-1 text-[11px] text-muted-foreground">
-                      {tpl.description}
-                    </span>
+                  <DropdownMenuItem key={tpl.id} id={tpl.id} textValue={tpl.name} className="flex flex-col items-start gap-0.5 py-2">
+                    <span className="text-xs font-semibold text-foreground">{tpl.name}</span>
+                    <span className="line-clamp-1 text-[11px] text-muted-foreground">{tpl.description}</span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
@@ -900,23 +720,12 @@ export function PageBuilder({
           </span>
 
           <span title="Copy JSON" className="inline-flex">
-            <Button
-              size="xs"
-              variant="outline"
-              onPress={() => void handleCopyJson()}
-              aria-label="Copy JSON to Clipboard"
-            >
+            <Button size="xs" variant="outline" onPress={() => void handleCopyJson()} aria-label="Copy JSON to Clipboard">
               <IconCopy className="size-3.5" />
             </Button>
           </span>
 
-          <Button
-            size="xs"
-            variant="outline"
-            onPress={handleDownloadJson}
-            aria-label="Download Schema JSON"
-            className="gap-1"
-          >
+          <Button size="xs" variant="outline" onPress={handleDownloadJson} aria-label="Download Schema JSON" className="gap-1">
             <IconDownload className="size-3.5" />
             <span className="hidden xl:inline">Export</span>
           </Button>
@@ -924,37 +733,19 @@ export function PageBuilder({
           {onSave && (
             <>
               {isDirty && (
-                <Badge
-                  variant="secondary"
-                  className="hidden h-5 px-1.5 text-[10px] font-medium text-amber-600 sm:inline-flex dark:text-amber-400"
-                >
+                <Badge variant="secondary" className="hidden h-5 px-1.5 text-[10px] font-medium text-amber-600 sm:inline-flex dark:text-amber-400">
                   Unsaved
                 </Badge>
               )}
-              <Button
-                size="xs"
-                variant="default"
-                isDisabled={isSaving}
-                onPress={() => void handleSave()}
-                className="gap-1 bg-primary font-semibold text-primary-foreground"
-              >
-                {isSaving ? (
-                  <IconLoader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <IconDeviceFloppy className="size-3.5" />
-                )}
+              <Button size="xs" variant="default" isDisabled={isSaving} onPress={() => void handleSave()} className="gap-1 bg-primary font-semibold text-primary-foreground">
+                {isSaving ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconDeviceFloppy className="size-3.5" />}
                 <span>{isSaving ? "Saving..." : "Save"}</span>
               </Button>
             </>
           )}
 
           {onExit && (
-            <Button
-              size="xs"
-              variant="outline"
-              onPress={handleRequestExit}
-              className="gap-1 text-xs text-muted-foreground hover:text-foreground"
-            >
+            <Button size="xs" variant="outline" onPress={handleRequestExit} className="gap-1 text-xs text-muted-foreground hover:text-foreground">
               <IconX className="size-3.5" />
               <span>Exit</span>
             </Button>
@@ -1020,27 +811,14 @@ export function PageBuilder({
               onDuplicateNode={handleDuplicateNode}
             />
 
-            <ComponentPickerModal
-              isOpen={pickerTarget !== null}
-              positionLabel={pickerPositionLabel}
-              onClose={() => setPickerTarget(null)}
-              onSelectComponent={handleSelectPickerComponent}
-            />
+            <ComponentPickerModal isOpen={pickerTarget !== null} positionLabel={pickerPositionLabel} onClose={() => setPickerTarget(null)} onSelectComponent={handleSelectPickerComponent} />
           </>
         )}
 
         {/* Mode B: Live Interactive Preview */}
         {mode === "preview" && (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-muted/20 p-4 md:p-6 lg:p-8">
-            <div
-              className={`flex-1 transition-all duration-200 ${
-                viewport === "mobile"
-                  ? "mx-auto w-full max-w-sm"
-                  : viewport === "tablet"
-                    ? "mx-auto w-full max-w-2xl"
-                    : "w-full"
-              }`}
-            >
+            <div className={`flex-1 transition-all duration-200 ${viewport === "mobile" ? "mx-auto w-full max-w-sm" : viewport === "tablet" ? "mx-auto w-full max-w-2xl" : "w-full"}`}>
               <div className="flex min-h-full flex-col rounded-[min(var(--radius-4xl),24px)] border border-border/60 bg-card p-6 shadow-sm">
                 <IrisPage schema={schema} showEditButton={false} />
               </div>
@@ -1055,18 +833,12 @@ export function PageBuilder({
               <div className="flex shrink-0 items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   {codeError ? (
-                    <Badge
-                      variant="destructive"
-                      className="gap-1 font-mono text-[10px]"
-                    >
+                    <Badge variant="destructive" className="gap-1 font-mono text-[10px]">
                       <IconAlertTriangle className="size-3" />
                       <span>Syntax Error</span>
                     </Badge>
                   ) : (
-                    <Badge
-                      variant="secondary"
-                      className="gap-1 font-mono text-[10px] text-emerald-600 dark:text-emerald-400"
-                    >
+                    <Badge variant="secondary" className="gap-1 font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
                       <IconCheck className="size-3" />
                       <span>Valid JSON Schema</span>
                     </Badge>
@@ -1093,17 +865,13 @@ export function PageBuilder({
                 </Button>
               </div>
 
-              {codeError && (
-                <div className="shrink-0 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">
-                  {codeError}
-                </div>
-              )}
+              {codeError && <div className="shrink-0 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">{codeError}</div>}
 
               <div className="min-h-0 w-full flex-1 overflow-hidden">
                 <Textarea
                   value={codeJsonText}
                   onChange={handleCodeJsonChange}
-                  className="h-full w-full field-sizing-fixed resize-none overflow-auto rounded-xl border border-input/60 bg-muted/20 p-4 font-mono text-xs leading-relaxed whitespace-pre focus-visible:ring-primary"
+                  className="field-sizing-fixed h-full w-full resize-none overflow-auto rounded-xl border border-input/60 bg-muted/20 p-4 font-mono text-xs leading-relaxed whitespace-pre focus-visible:ring-primary"
                   spellCheck={false}
                   aria-label="Raw JSON Schema Editor"
                 />
@@ -1121,33 +889,18 @@ export function PageBuilder({
           }}
           className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-black/50 p-4 backdrop-blur-xs duration-100 fade-in"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="flex w-full max-w-xl flex-col space-y-4 rounded-[min(var(--radius-4xl),24px)] border border-border/80 bg-background p-6 shadow-2xl"
-          >
+          <div role="dialog" aria-modal="true" className="flex w-full max-w-xl flex-col space-y-4 rounded-[min(var(--radius-4xl),24px)] border border-border/80 bg-background p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div>
                 <h3 className="text-sm font-semibold">Import Document JSON</h3>
-                <p className="text-xs text-muted-foreground">
-                  Paste any valid IrisPage schema JSON to load into the builder.
-                </p>
+                <p className="text-xs text-muted-foreground">Paste any valid IrisPage schema JSON to load into the builder.</p>
               </div>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                onPress={() => setIsImportModalOpen(false)}
-                aria-label="Close"
-              >
+              <Button size="icon-xs" variant="ghost" onPress={() => setIsImportModalOpen(false)} aria-label="Close">
                 <IconX className="size-4" />
               </Button>
             </div>
 
-            {importError && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                {importError}
-              </div>
-            )}
+            {importError && <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">{importError}</div>}
 
             <Textarea
               value={importJsonText}
@@ -1156,17 +909,13 @@ export function PageBuilder({
                 if (importError) setImportError(null)
               }}
               placeholder='Paste JSON schema here... { "title": "My Document", "root": { ... } }'
-              className="h-64 field-sizing-fixed rounded-xl font-mono text-xs"
+              className="field-sizing-fixed h-64 rounded-xl font-mono text-xs"
               spellCheck={false}
               aria-label="Paste JSON Schema"
             />
 
             <div className="flex justify-end gap-2 border-t border-border/40 pt-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onPress={() => setIsImportModalOpen(false)}
-              >
+              <Button size="sm" variant="ghost" onPress={() => setIsImportModalOpen(false)}>
                 Cancel
               </Button>
               <Button size="sm" variant="default" onPress={handleApplyImport}>
@@ -1185,32 +934,19 @@ export function PageBuilder({
           }}
           className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-black/50 p-4 backdrop-blur-xs duration-100 fade-in"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="flex w-full max-w-md flex-col space-y-4 rounded-[min(var(--radius-4xl),24px)] border border-border/80 bg-background p-6 shadow-2xl"
-          >
+          <div role="dialog" aria-modal="true" className="flex w-full max-w-md flex-col space-y-4 rounded-[min(var(--radius-4xl),24px)] border border-border/80 bg-background p-6 shadow-2xl">
             <div className="flex items-start gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                 <IconAlertTriangle className="size-5" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Unsaved Changes
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  You have unsaved edits in this document. Save your changes
-                  before exiting or discard them.
-                </p>
+                <h3 className="text-sm font-semibold text-foreground">Unsaved Changes</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">You have unsaved edits in this document. Save your changes before exiting or discard them.</p>
               </div>
             </div>
 
             <div className="flex flex-wrap justify-end gap-2 border-t border-border/40 pt-3">
-              <Button
-                size="sm"
-                variant="ghost"
-                onPress={() => setIsExitConfirmOpen(false)}
-              >
+              <Button size="sm" variant="ghost" onPress={() => setIsExitConfirmOpen(false)}>
                 Keep Editing
               </Button>
               <Button

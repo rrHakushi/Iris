@@ -1,35 +1,28 @@
 import React from "react"
 import Link from "next/link"
-import { FieldDescription } from "@workspace/ui/components/field"
-import { cn } from "@workspace/ui/lib/utils"
+import { FieldDescription, cn } from "@NamelessLiberty/hephaestus"
 
-interface AuthFooterLinkProps {
+export interface AuthFooterLinkProps {
   promptText: string
   linkText: string
   href: string
   className?: string
+  linkClassName?: string
 }
 
 /**
- * Server-rendered footer prompt and navigation link.
+ * Footer prompt and navigation link for authentication cards.
  */
-export function AuthFooterLink({
-  promptText,
-  linkText,
-  href,
-  className,
-}: AuthFooterLinkProps) {
+export function AuthFooterLink({ promptText, linkText, href, className, linkClassName }: AuthFooterLinkProps) {
   return (
-    <FieldDescription
-      className={cn(
-        "border-t border-border/50 pt-4 text-center text-xs text-muted-foreground sm:text-sm",
-        className
-      )}
-    >
+    <FieldDescription className={cn("border-t border-(--border)/50 pt-3.5 text-center text-xs text-(--color-dim-pastel) sm:text-sm", className)}>
       <span className="inline-block">{promptText}</span>{" "}
       <Link
         href={href}
-        className="font-semibold whitespace-nowrap text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+        className={cn(
+          "font-semibold whitespace-nowrap text-(--foreground) underline decoration-(--border) underline-offset-4 transition-colors hover:decoration-(--foreground)",
+          linkClassName
+        )}
       >
         {linkText}
       </Link>

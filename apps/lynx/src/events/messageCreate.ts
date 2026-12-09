@@ -1,8 +1,7 @@
-import { Events, Message, TextChannel } from "discord.js";
-import { LynxClient } from "../client/client";
-import { Event } from "../structures/Event";
-import { rewindBuffer } from "../services/rewindBufferService";
-
+import { Events, Message, TextChannel } from "discord.js"
+import { LynxClient } from "../client/client"
+import { Event } from "../structures/Event"
+import { rewindBuffer } from "../services/rewindBufferService"
 
 export default class MessageCreateEvent extends Event {
   constructor(client: LynxClient) {
@@ -14,21 +13,21 @@ export default class MessageCreateEvent extends Event {
       description: "Triggered when a message is created.",
       docs: `### Summary
 Triggered when a message is created in a guild channel.`,
-    });
+    })
   }
 
   public async eventExecute(message: Message) {
-    if (message.author.bot) return;
+    if (message.author.bot) return
 
     if (message.guildId) {
-      const mentionsCount = message.mentions.users.size;
-      const attachmentsCount = message.attachments.size;
-      const mediaCount = message.attachments.filter((a) => a.contentType?.startsWith("image/") || a.contentType?.startsWith("video/")).size;
-      const stickersCount = message.stickers.size;
-      const gifAttachmentCount = message.attachments.filter((a) => a.contentType === "image/gif" || a.name?.toLowerCase().endsWith(".gif")).size;
-      const gifUrlMatches = message.content.match(/https?:\/\/\S*(?:tenor\.com|giphy\.com|\.gif(?:\?|\b))\S*/gi) || [];
-      const gifsCount = gifAttachmentCount + gifUrlMatches.length;
-      const linksCount = (message.content.match(/https?:\/\/[^\s]+/gi) || []).length;
+      const mentionsCount = message.mentions.users.size
+      const attachmentsCount = message.attachments.size
+      const mediaCount = message.attachments.filter((a) => a.contentType?.startsWith("image/") || a.contentType?.startsWith("video/")).size
+      const stickersCount = message.stickers.size
+      const gifAttachmentCount = message.attachments.filter((a) => a.contentType === "image/gif" || a.name?.toLowerCase().endsWith(".gif")).size
+      const gifUrlMatches = message.content.match(/https?:\/\/\S*(?:tenor\.com|giphy\.com|\.gif(?:\?|\b))\S*/gi) || []
+      const gifsCount = gifAttachmentCount + gifUrlMatches.length
+      const linksCount = (message.content.match(/https?:\/\/[^\s]+/gi) || []).length
 
       rewindBuffer.recordMessageSent({
         guildId: message.guildId,
@@ -41,16 +40,16 @@ Triggered when a message is created in a guild channel.`,
         stickersCount,
         gifsCount,
         linksCount,
-      });
+      })
 
       for (const [mentionedId] of message.mentions.users) {
         if (mentionedId !== message.author.id) {
-          rewindBuffer.recordMentionReceived(message.guildId, mentionedId, 1);
+          rewindBuffer.recordMentionReceived(message.guildId, mentionedId, 1)
         }
       }
     }
 
-    if (!(message.channel instanceof TextChannel)) return;
+    if (!(message.channel instanceof TextChannel)) return
 
     // Emit a custom event on the client that the SSE API can listen to
     this.client.emit("message_create_socket", {
@@ -77,7 +76,6 @@ Triggered when a message is created in a guild channel.`,
         url: e.url,
         color: e.color,
       })),
-    });
+    })
   }
 }
-

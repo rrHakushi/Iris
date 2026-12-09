@@ -1,4 +1,4 @@
-import type { Models } from '@NamelessLiberty/db'
+import type { Models } from "@NamelessLiberty/db"
 
 export interface MediaRelationItem {
   id: number
@@ -7,7 +7,7 @@ export interface MediaRelationItem {
   targetType: string
   targetId: number
   type: string
-  target: any | null
+  target: unknown | null
 }
 
 export interface SimilarMediaTitles {
@@ -32,8 +32,8 @@ export const animeInclude = {
       actor: true,
     },
   },
-  airingSchedule: { orderBy: { episodeNumber: 'asc' } },
-  episodes: { orderBy: { number: 'asc' } },
+  airingSchedule: { orderBy: { episodeNumber: "asc" } },
+  episodes: { orderBy: { number: "asc" } },
   genres: true,
   tags: true,
   staff: {
@@ -74,7 +74,7 @@ export const movieInclude = {
   },
 } as const
 
-export type MovieDetails = Omit<Models.public_Movie, 'budget' | 'revenue'> & {
+export type MovieDetails = Omit<Models.public_Movie, "budget" | "revenue"> & {
   budget: number | bigint | null
   revenue: number | bigint | null
   relations: MediaRelationItem[]
@@ -102,11 +102,11 @@ export const tvInclude = {
   },
   seasons: {
     orderBy: {
-      seasonNumber: 'asc',
+      seasonNumber: "asc",
     },
   },
   episodes: {
-    orderBy: [{ seasonNumber: 'asc' }, { episodeNumber: 'asc' }],
+    orderBy: [{ seasonNumber: "asc" }, { episodeNumber: "asc" }],
   },
 } as const
 
@@ -175,7 +175,6 @@ export const bookInclude = {
 export type BookDetails = Models.public_Book & {
   relations: MediaRelationItem[]
 }
-
 
 export interface EntityHeightValue {
   metric?: number | null
@@ -317,7 +316,7 @@ export interface CharacterDetails {
   nameAlternative: string[]
   nameAlternativeSpoiler: string[]
   image: string | null
-  images: any | null
+  images: unknown | null
   description: string | null
   gender: string | null
   age: string | null
@@ -428,11 +427,11 @@ export interface StaffRoleItem {
   role: string
   customRole: string | null
   year: number | null
-  anime: any | null
-  manga: any | null
-  movie: any | null
-  tv: any | null
-  book: any | null
+  anime: unknown | null
+  manga: unknown | null
+  movie: unknown | null
+  tv: unknown | null
+  book: unknown | null
 }
 
 export interface MediaStaffItem {
@@ -442,12 +441,12 @@ export interface MediaStaffItem {
   personId: number
   role: string
   customRole: string | null
-  anime?: any | null
-  manga?: any | null
-  movie?: any | null
-  tv?: any | null
-  book?: any | null
-  music?: any | null
+  anime?: unknown | null
+  manga?: unknown | null
+  movie?: unknown | null
+  tv?: unknown | null
+  book?: unknown | null
+  music?: unknown | null
 }
 
 export interface PersonDetails {
@@ -470,7 +469,7 @@ export interface PersonDetails {
   givenName?: string | null
   familyName?: string | null
   image: string | null
-  images: any | null
+  images: unknown | null
   description: string | null
   gender: string | null
   height?: EntityHeight | null
@@ -491,13 +490,13 @@ export interface PersonDetails {
   nbFan?: number | null
   primaryOccupations: string[]
   favorites: number | null
-  sources?: any | null
+  sources?: unknown | null
   createdAt: Date | string
   updatedAt: Date | string
   voicedCharacters: VoicedCharacterItem[]
   staffRoles: StaffRoleItem[]
   mediaStaff: MediaStaffItem[]
-  musicTracks?: any[]
+  musicTracks?: unknown[]
 }
 
 // 9. Studio
@@ -527,7 +526,7 @@ export interface StudioDetails {
   siteUrl: string | null
   favorites: number | null
   alFavorites: number | null
-  sources: any | null
+  sources: unknown | null
   creationsCount: number
   creations: StudioCreationItem[]
   pagination: {
@@ -570,7 +569,7 @@ export interface MusicStaffMember {
 
 export interface MusicDetails {
   id: number
-  type?: 'ALBUM' | 'TRACK'
+  type?: "ALBUM" | "TRACK"
   deezerId?: string | null
   spotifyId: string | null
   appleMusicId: string | null

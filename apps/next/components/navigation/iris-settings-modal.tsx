@@ -3,13 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react"
 import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
-import {
-  Dialog,
-  DialogDescription,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
+import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogTitle, cn } from "@NamelessLiberty/hephaestus"
 import {
   IconUser,
   IconInfoCircle,
@@ -35,126 +29,50 @@ import {
   IconSearch,
   IconDeviceDesktop,
   IconServer,
-} from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
+} from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { useUser } from "@/context/user-context"
 
 // Account Tabs (lazy-loaded on demand)
-const ProfileSettingsTab = dynamic(
-  () => import("./settings-tabs/account/profile-tab").then((m) => m.ProfileSettingsTab),
-  { ssr: false }
-)
-const InfoSettingsTab = dynamic(
-  () => import("./settings-tabs/account/info-tab").then((m) => m.InfoSettingsTab),
-  { ssr: false }
-)
-const SecuritySettingsTab = dynamic(
-  () => import("./settings-tabs/account/security-tab").then((m) => m.SecuritySettingsTab),
-  { ssr: false }
-)
-const ApiKeysSettingsTab = dynamic(
-  () => import("./settings-tabs/account/api-keys-tab").then((m) => m.ApiKeysSettingsTab),
-  { ssr: false }
-)
-const ConnectionsSettingsTab = dynamic(
-  () => import("./settings-tabs/account/connections-tab").then((m) => m.ConnectionsSettingsTab),
-  { ssr: false }
-)
-const PrivacySettingsTab = dynamic(
-  () => import("./settings-tabs/account/privacy-tab").then((m) => m.PrivacySettingsTab),
-  { ssr: false }
-)
-const OAuthAppsSettingsTab = dynamic(
-  () => import("./settings-tabs/account/oauth-apps-tab").then((m) => m.OAuthAppsSettingsTab),
-  { ssr: false }
-)
-const AuthorizedAppsSettingsTab = dynamic(
-  () => import("./settings-tabs/account/authorized-apps-tab").then((m) => m.AuthorizedAppsSettingsTab),
-  { ssr: false }
-)
+const ProfileSettingsTab = dynamic(() => import("./settings-tabs/account/profile-tab").then((m) => m.ProfileSettingsTab), { ssr: false })
+const InfoSettingsTab = dynamic(() => import("./settings-tabs/account/info-tab").then((m) => m.InfoSettingsTab), { ssr: false })
+const SecuritySettingsTab = dynamic(() => import("./settings-tabs/account/security-tab").then((m) => m.SecuritySettingsTab), { ssr: false })
+const ApiKeysSettingsTab = dynamic(() => import("./settings-tabs/account/api-keys-tab").then((m) => m.ApiKeysSettingsTab), { ssr: false })
+const ConnectionsSettingsTab = dynamic(() => import("./settings-tabs/account/connections-tab").then((m) => m.ConnectionsSettingsTab), { ssr: false })
+const PrivacySettingsTab = dynamic(() => import("./settings-tabs/account/privacy-tab").then((m) => m.PrivacySettingsTab), { ssr: false })
+const OAuthAppsSettingsTab = dynamic(() => import("./settings-tabs/account/oauth-apps-tab").then((m) => m.OAuthAppsSettingsTab), { ssr: false })
+const AuthorizedAppsSettingsTab = dynamic(() => import("./settings-tabs/account/authorized-apps-tab").then((m) => m.AuthorizedAppsSettingsTab), { ssr: false })
 // @app:akaromi:start
-const PassSettingsTab = dynamic(
-  () => import("@NamelessLiberty/akaromi/settings/pass-tab").then((m) => m.PassSettingsTab),
-  { ssr: false }
-)
+const PassSettingsTab = dynamic(() => import("@NamelessLiberty/akaromi/settings/pass-tab").then((m) => m.PassSettingsTab), { ssr: false })
 // @app:akaromi:end
 
 // Customization Tabs
-const AppearanceSettingsTab = dynamic(
-  () => import("./settings-tabs/customization/appearance-tab").then((m) => m.AppearanceSettingsTab),
-  { ssr: false }
-)
-const SidebarSettingsTab = dynamic(
-  () => import("./settings-tabs/customization/sidebar-tab").then((m) => m.SidebarSettingsTab),
-  { ssr: false }
-)
-const DockSettingsTab = dynamic(
-  () => import("./settings-tabs/customization/dock-tab").then((m) => m.DockSettingsTab),
-  { ssr: false }
-)
+const AppearanceSettingsTab = dynamic(() => import("./settings-tabs/customization/appearance-tab").then((m) => m.AppearanceSettingsTab), { ssr: false })
+const SidebarSettingsTab = dynamic(() => import("./settings-tabs/customization/sidebar-tab").then((m) => m.SidebarSettingsTab), { ssr: false })
+const DockSettingsTab = dynamic(() => import("./settings-tabs/customization/dock-tab").then((m) => m.DockSettingsTab), { ssr: false })
 // @app:borealis:start
-const MediaPreferencesSettingsTab = dynamic(
-  () => import("@NamelessLiberty/borealis/settings/media-preferences-tab").then((m) => m.MediaPreferencesSettingsTab),
-  { ssr: false }
-)
-const ListsImportSettingsTab = dynamic(
-  () => import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then((m) => m.ListsImportSettingsTab),
-  { ssr: false }
-)
-const ListsExportSettingsTab = dynamic(
-  () => import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then((m) => m.ListsExportSettingsTab),
-  { ssr: false }
-)
+const MediaPreferencesSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/media-preferences-tab").then((m) => m.MediaPreferencesSettingsTab), { ssr: false })
+const ListsImportSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then((m) => m.ListsImportSettingsTab), { ssr: false })
+const ListsExportSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then((m) => m.ListsExportSettingsTab), { ssr: false })
 // @app:borealis:end
 
 // Email Tabs
-const EmailAccountsSettingsTab = dynamic(
-  () => import("./settings-tabs/email/email-accounts-tab").then((m) => m.EmailAccountsSettingsTab),
-  { ssr: false }
-)
+const EmailAccountsSettingsTab = dynamic(() => import("./settings-tabs/email/email-accounts-tab").then((m) => m.EmailAccountsSettingsTab), { ssr: false })
 
 // @app:kiroshi:start
-const SearchSettingsTab = dynamic(
-  () => import("@NamelessLiberty/kiroshi/settings/search-tab").then((m) => m.SearchSettingsTab),
-  { ssr: false }
-)
+const SearchSettingsTab = dynamic(() => import("@NamelessLiberty/kiroshi/settings/search-tab").then((m) => m.SearchSettingsTab), { ssr: false })
 // @app:kiroshi:end
 
 // Tauri App Tab
-const AppSettingsTab = dynamic(
-  () => import("./settings-tabs/tauri/app-tab").then((m) => m.AppSettingsTab),
-  { ssr: false }
-)
+const AppSettingsTab = dynamic(() => import("./settings-tabs/tauri/app-tab").then((m) => m.AppSettingsTab), { ssr: false })
 
 // Server Tab (Admin only)
-const ServerSettingsTab = dynamic(
-  () => import("./settings-tabs/server/server-tab").then((m) => m.ServerSettingsTab),
-  { ssr: false }
-)
+const ServerSettingsTab = dynamic(() => import("./settings-tabs/server/server-tab").then((m) => m.ServerSettingsTab), { ssr: false })
 
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { useDevice } from "@NamelessLiberty/hephaestus"
 
 export type IrisSettingsCategory =
-  | "profile"
-  | "info"
-  | "security"
-  | "pass"
-  | "apiKeys"
-  | "connections"
-  | "privacy"
-  | "oauthApps"
-  | "authorizedApps"
-  | "appearance"
-  | "sidebar"
-  | "dock"
-  | "mediaPreferences"
-  | "import"
-  | "export"
-  | "accounts"
-  | "search"
-  | "app"
-  | "server"
+  "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "import" | "export" | "accounts" | "search" | "app" | "server"
 
 export interface SettingItemMeta {
   id: IrisSettingsCategory
@@ -163,146 +81,52 @@ export interface SettingItemMeta {
   group: string
 }
 
-function renderTabContent(
-  category: IrisSettingsCategory,
-  onOpenChange: (open: boolean) => void,
-  setFooterContent: (node: React.ReactNode | null) => void
-) {
+function renderTabContent(category: IrisSettingsCategory, onOpenChange: (open: boolean) => void, setFooterContent: (node: React.ReactNode | null) => void) {
   switch (category) {
     case "profile":
-      return (
-        <ProfileSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <ProfileSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "info":
-      return (
-        <InfoSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <InfoSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "security":
-      return (
-        <SecuritySettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <SecuritySettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     // @app:akaromi:start
     case "pass":
-      return (
-        <PassSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <PassSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     // @app:akaromi:end
     case "apiKeys":
-      return (
-        <ApiKeysSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <ApiKeysSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "connections":
-      return (
-        <ConnectionsSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <ConnectionsSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "privacy":
-      return (
-        <PrivacySettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <PrivacySettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "oauthApps":
-      return (
-        <OAuthAppsSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <OAuthAppsSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "authorizedApps":
-      return (
-        <AuthorizedAppsSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <AuthorizedAppsSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "appearance":
-      return (
-        <AppearanceSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <AppearanceSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "sidebar":
-      return (
-        <SidebarSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <SidebarSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "dock":
-      return (
-        <DockSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <DockSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     // @app:borealis:start
     case "mediaPreferences":
-      return (
-        <MediaPreferencesSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <MediaPreferencesSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "import":
-      return (
-        <ListsImportSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <ListsImportSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "export":
-      return (
-        <ListsExportSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <ListsExportSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     // @app:borealis:end
     case "accounts":
-      return (
-        <EmailAccountsSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <EmailAccountsSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     // @app:kiroshi:start
     case "search":
-      return (
-        <SearchSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <SearchSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     // @app:kiroshi:end
     case "app":
       return <AppSettingsTab />
     case "server":
-      return (
-        <ServerSettingsTab
-          onOpenChange={onOpenChange}
-          setFooterContent={setFooterContent}
-        />
-      )
+      return <ServerSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     default:
       return null
   }
@@ -314,22 +138,15 @@ export interface IrisSettingsModalProps {
   defaultCategory?: IrisSettingsCategory | null
 }
 
-export function IrisSettingsModal({
-  open,
-  onOpenChange,
-  defaultCategory = "profile",
-}: IrisSettingsModalProps): React.JSX.Element {
+export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profile" }: IrisSettingsModalProps): React.JSX.Element {
   const t = useTranslations("navigation.settings")
   const { user } = useUser()
   const isAdmin = hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR)
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const [isTauri, setIsTauri] = useState(false)
 
   useEffect(() => {
-    setIsTauri(
-      typeof window !== "undefined" &&
-        Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__)
-    )
+    setIsTauri(typeof window !== "undefined" && Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__))
   }, [])
 
   const navItems: SettingItemMeta[] = useMemo(
@@ -473,14 +290,9 @@ export function IrisSettingsModal({
     [t, isTauri, isAdmin]
   )
 
-  const [desktopCategory, setDesktopCategory] = useState<IrisSettingsCategory>(
-    defaultCategory || "profile"
-  )
-  const [mobileCategory, setMobileCategory] =
-    useState<IrisSettingsCategory | null>(null)
-  const [footerContent, setFooterContent] = useState<React.ReactNode | null>(
-    null
-  )
+  const [desktopCategory, setDesktopCategory] = useState<IrisSettingsCategory>(defaultCategory || "profile")
+  const [mobileCategory, setMobileCategory] = useState<IrisSettingsCategory | null>(null)
+  const [footerContent, setFooterContent] = useState<React.ReactNode | null>(null)
 
   // When modal opens, reset desktop to default and mobile to root list
   useEffect(() => {
@@ -494,9 +306,7 @@ export function IrisSettingsModal({
     setFooterContent(null)
   }, [desktopCategory, mobileCategory])
 
-  const activeMobileItem = mobileCategory
-    ? (navItems.find((item) => item.id === mobileCategory) ?? null)
-    : null
+  const activeMobileItem = mobileCategory ? (navItems.find((item) => item.id === mobileCategory) ?? null) : null
 
   const groupedNavItems = useMemo(() => {
     const groups: { group: string; items: SettingItemMeta[] }[] = []
@@ -513,29 +323,25 @@ export function IrisSettingsModal({
 
   return (
     <Dialog
-      isOpen={open}
+      open={open}
       onOpenChange={onOpenChange}
-      showCloseButton={false}
-      isDismissable={false}
-      className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden"
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
     >
-      <DialogTitle className="sr-only">{t("title")}</DialogTitle>
-      <DialogDescription className="sr-only">
-        {t("description")}
-      </DialogDescription>
+      <DialogContent className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden">
+        <DialogTitle className="sr-only">{t("title")}</DialogTitle>
+        <DialogDescription className="sr-only">{t("description")}</DialogDescription>
 
       {/* ========================================================================= */}
       {/* 1. DESKTOP VIEW (md:flex) -> Left Sidebar + Right Tab Content            */}
       {/* ========================================================================= */}
       <div className="relative hidden h-full min-h-0 w-full flex-row overflow-hidden rounded-3xl border border-border bg-background md:flex">
         {/* Left Sidebar */}
-        <aside className="flex h-full min-h-0 w-60 min-w-56 shrink-0 flex-col border-r border-border/60 bg-card/60">
+        <aside className="flex h-full min-h-0 w-60 min-w-56 shrink-0 flex-col border-r border-border/60 bg-(--surface)/60">
           <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-3">
             {groupedNavItems.map((group) => (
               <div key={group.group} className="space-y-0.5">
-                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-muted-foreground/75 uppercase">
-                  {group.group}
-                </div>
+                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon
@@ -549,19 +355,10 @@ export function IrisSettingsModal({
                         }}
                         className={cn(
                           "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-xs font-medium transition-all",
-                          isSelected
-                            ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs"
-                            : "border-transparent text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-(--color-dim-pastel) hover:bg-primary/10 hover:text-primary"
                         )}
                       >
-                        <Icon
-                          className={cn(
-                            "size-4 shrink-0 transition-colors",
-                            isSelected
-                              ? "text-primary"
-                              : "text-primary/75 group-hover:text-primary"
-                          )}
-                        />
+                        <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary" : "text-primary/75 group-hover:text-primary")} />
                         <span className="truncate">{item.name}</span>
                       </button>
                     )
@@ -576,39 +373,24 @@ export function IrisSettingsModal({
         <main className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
           {/* Active Tab Scrollable Content */}
           <div className="no-scrollbar flex-1 overflow-y-auto p-6">
-            <div className="h-full w-full">
-              {!isMobile &&
-                renderTabContent(
-                  desktopCategory,
-                  onOpenChange,
-                  setFooterContent
-                )}
-            </div>
+            <div className="h-full w-full">{!isMobile && renderTabContent(desktopCategory, onOpenChange, setFooterContent)}</div>
           </div>
 
           {/* Desktop Pinned Footer */}
-          <footer className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-border/60 bg-card/40 px-6 py-3">
-            <div className="flex flex-1 items-center justify-between min-w-0">
+          <footer className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-border/60 bg-(--surface)/40 px-6 py-3">
+            <div className="flex min-w-0 flex-1 items-center justify-between">
               {footerContent ? (
                 footerContent
               ) : (
                 <div className="flex items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    className="h-4 px-1.5 py-0 text-[10px]"
-                  >
+                  <Badge variant="outline">
                     IRIS
                   </Badge>
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                className="cursor-pointer rounded-xl text-xs"
-                onPress={() => onOpenChange(false)}
-              >
+            <div className="flex shrink-0 items-center gap-2">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
                 {t("close")}
               </Button>
             </div>
@@ -621,15 +403,10 @@ export function IrisSettingsModal({
       {/* ========================================================================= */}
       <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-none border-0 bg-background md:hidden">
         {/* Mobile Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-muted/10 px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-(--accent)/10 px-4">
           {activeMobileItem ? (
             <div className="flex min-w-0 items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={() => setMobileCategory(null)}
-                className="-ml-2 shrink-0 cursor-pointer gap-1.5 rounded-xl px-2 text-xs text-muted-foreground hover:text-foreground"
-              >
+              <Button variant="ghost" onClick={() => setMobileCategory(null)}>
                 <IconChevronLeft className="size-4" />
                 <span className="font-medium">{t("back")}</span>
               </Button>
@@ -640,9 +417,7 @@ export function IrisSettingsModal({
               </div>
             </div>
           ) : (
-            <h2 className="text-sm font-bold tracking-tight text-foreground">
-              {t("title")}
-            </h2>
+            <h2 className="text-sm font-bold tracking-tight text-foreground">{t("title")}</h2>
           )}
         </header>
 
@@ -650,18 +425,14 @@ export function IrisSettingsModal({
         <main className="no-scrollbar min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
           {isMobile && mobileCategory ? (
             /* Sub-View: Active Tab Content */
-            <div className="animate-in p-4 duration-200 fade-in slide-in-from-right-4">
-              {renderTabContent(mobileCategory, onOpenChange, setFooterContent)}
-            </div>
+            <div className="animate-in p-4 duration-200 fade-in slide-in-from-right-4">{renderTabContent(mobileCategory, onOpenChange, setFooterContent)}</div>
           ) : (
             /* Root View: Grouped List */
             <div className="animate-in space-y-5 p-4 duration-200 fade-in slide-in-from-left-4">
               {groupedNavItems.map((group) => (
                 <div key={group.group} className="space-y-2">
-                  <div className="px-2 text-[10px] font-bold tracking-wider text-muted-foreground/75 uppercase">
-                    {group.group}
-                  </div>
-                  <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-card/60 shadow-2xs">
+                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
+                  <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-(--surface)/60 shadow-2xs">
                     {group.items.map((item) => {
                       const Icon = item.icon
                       return (
@@ -677,7 +448,7 @@ export function IrisSettingsModal({
                             <Icon className="size-4.5 shrink-0 text-primary/75 transition-colors group-hover:text-primary" />
                             <span className="truncate">{item.name}</span>
                           </div>
-                          <IconChevronRight className="size-4 shrink-0 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
+                          <IconChevronRight className="size-4 shrink-0 text-(--color-dim-pastel)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
                         </button>
                       )
                     })}
@@ -690,39 +461,30 @@ export function IrisSettingsModal({
 
         {/* Mobile Pinned Footer */}
         {isMobile && (
-          <footer className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-card/40 px-4 py-3">
-            <div className="flex flex-1 items-center justify-between min-w-0">
+          <footer className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-(--surface)/40 px-4 py-3">
+            <div className="flex min-w-0 flex-1 items-center justify-between">
               {footerContent ? (
                 footerContent
               ) : (
-                <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
+                <Badge variant="outline">
                   IRIS
                 </Badge>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               {mobileCategory && !footerContent && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="cursor-pointer rounded-xl text-xs"
-                  onPress={() => setMobileCategory(null)}
-                >
+                <Button variant="ghost" onClick={() => setMobileCategory(null)}>
                   {t("back")}
                 </Button>
               )}
-              <Button
-                variant="outline"
-                size="sm"
-                className="cursor-pointer rounded-xl text-xs"
-                onPress={() => onOpenChange(false)}
-              >
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
                 {t("close")}
               </Button>
             </div>
           </footer>
         )}
       </div>
+      </DialogContent>
     </Dialog>
   )
 }

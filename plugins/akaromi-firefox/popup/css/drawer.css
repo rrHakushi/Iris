@@ -231,7 +231,8 @@
 
 /* Display Name Effect Animations */
 @keyframes glitchPulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: translate(0);
   }
@@ -244,7 +245,6 @@
 .effect-glitch {
   animation: glitchPulse 2s ease-in-out infinite;
 }
-
 
 .drawer-menu {
   flex: 1;

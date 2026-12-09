@@ -40,7 +40,7 @@ import {
   IconTerminal2,
   IconUser,
   IconWorld,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 
 const CURATED_TABLER_ICONS: Record<string, React.ComponentType<any>> = {
   IconAlertCircle,
@@ -86,13 +86,8 @@ const CURATED_TABLER_ICONS: Record<string, React.ComponentType<any>> = {
 export const TABLER_ICON_MAP = new Map<string, React.ComponentType<any>>()
 export const ALL_TABLER_ICON_NAMES: string[] = []
 
-function isValidIconComponent(
-  value: unknown
-): value is React.ComponentType<any> {
-  return (
-    typeof value === "function" ||
-    (typeof value === "object" && value !== null && "$$typeof" in value)
-  )
+function isValidIconComponent(value: unknown): value is React.ComponentType<any> {
+  return typeof value === "function" || (typeof value === "object" && value !== null && "$$typeof" in value)
 }
 
 function registerIcon(exportName: string, Component: React.ComponentType<any>) {
@@ -114,13 +109,13 @@ let catalogPromise: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
 /**
- * Lazily loads the full @tabler/icons-react catalog into a separate async chunk
- * only when needed (e.g. PageBuilder icon picker or un-curated dynamic icon).
+ * Lazily loads the full Hephaestus icon catalog into a separate async chunk
+ * when needed (e.g. PageBuilder icon picker or un-curated dynamic icon).
  */
 export function loadTablerIconCatalog(): Promise<void> {
   if (catalogLoaded) return Promise.resolve()
   if (!catalogPromise) {
-    catalogPromise = import("@tabler/icons-react")
+    catalogPromise = import("@NamelessLiberty/hephaestus/icons")
       .then((mod) => {
         for (const [exportName, Component] of Object.entries(mod)) {
           if (!exportName.startsWith("Icon") || !isValidIconComponent(Component)) {
@@ -166,23 +161,17 @@ export function useTablerIconCatalogLoaded(enabled = true): boolean {
 /**
  * Resolves a Tabler icon by variation ("IconSparkles", "Sparkles", "sparkles", "icon-chevron-right").
  */
-export function resolveTablerIcon(
-  name: string
-): React.ComponentType<any> | undefined {
+export function resolveTablerIcon(name: string): React.ComponentType<any> | undefined {
   if (!name) return undefined
 
   const direct = CURATED_TABLER_ICONS[name]
   if (direct) return direct
 
-  const pascalWithIcon = name.startsWith("Icon")
-    ? name
-    : `Icon${name.charAt(0).toUpperCase()}${name.slice(1)}`
+  const pascalWithIcon = name.startsWith("Icon") ? name : `Icon${name.charAt(0).toUpperCase()}${name.slice(1)}`
   if (CURATED_TABLER_ICONS[pascalWithIcon]) {
     return CURATED_TABLER_ICONS[pascalWithIcon]
   }
 
   const normalized = name.replace(/[-_\s]/g, "").toLowerCase()
-  return (
-    TABLER_ICON_MAP.get(normalized) || TABLER_ICON_MAP.get(`icon${normalized}`)
-  )
+  return TABLER_ICON_MAP.get(normalized) || TABLER_ICON_MAP.get(`icon${normalized}`)
 }

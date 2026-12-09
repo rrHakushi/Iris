@@ -1,9 +1,6 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
+import { ApplicationCommandOptionType, ChatInputCommandInteraction } from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
 
 export default class EleuthiaCommand extends Command {
   constructor() {
@@ -116,12 +113,10 @@ Manage Eleuthia account connections and view Eleuthia profiles directly from Dis
 - **activity**: Browse a user's recent Eleuthia activity feed.
 - **favorites**: Browse a user's favorites split into category tabs.
 - **stats**: View a user's media consumption statistics.`,
-    });
+    })
   }
 
-  public async slashCommandExecute(
-    _interaction: ChatInputCommandInteraction,
-  ): Promise<void> {
+  public async slashCommandExecute(_interaction: ChatInputCommandInteraction): Promise<void> {
     // Logic is handled by subcommands
   }
 }

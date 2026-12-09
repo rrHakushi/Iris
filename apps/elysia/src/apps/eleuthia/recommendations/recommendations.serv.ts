@@ -1,26 +1,15 @@
-import { prisma, and, or, countOf, toDate, type MediaType } from '@NamelessLiberty/db'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { BaseService } from '../../../core/base/base.serv'
-import { NotFound, BadRequest, Forbidden } from '../../../core/errors/http-errors'
-import { ActivityServ } from '../activity/activity.serv'
+import { ELEUTHIA_LIMITS } from "../constants"
+import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { BaseService } from "../../../core/base/base.serv"
+import { NotFound, BadRequest, Forbidden } from "../../../core/errors/http-errors"
+import { ActivityServ } from "../activity/activity.serv"
 
-export const VALID_RECOMMENDATION_MEDIA_TYPES = [
-  'ANIME',
-  'MANGA',
-  'MOVIE',
-  'TV',
-  'GAME',
-  'BOOK',
-  'MUSIC',
-  'MUSIC_ALBUM',
-  'MUSIC_TRACK',
-  'OTHER',
-  'UNKNOWN',
-] as const
+export const VALID_RECOMMENDATION_MEDIA_TYPES = ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "MUSIC_ALBUM", "MUSIC_TRACK", "OTHER", "UNKNOWN"] as const
 
-export type ValidRecommendationMediaType =
-  (typeof VALID_RECOMMENDATION_MEDIA_TYPES)[number]
+export type ValidRecommendationMediaType = (typeof VALID_RECOMMENDATION_MEDIA_TYPES)[number]
 
 export class EleuthiaRecommendationsServ extends BaseService {
   /**
@@ -28,14 +17,8 @@ export class EleuthiaRecommendationsServ extends BaseService {
    */
   public static parseMediaType(rawType: string): MediaType {
     const normalized = rawType.trim().toUpperCase()
-    if (
-      !VALID_RECOMMENDATION_MEDIA_TYPES.includes(
-        normalized as ValidRecommendationMediaType
-      )
-    ) {
-      throw new BadRequest(
-        `Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(', ')}`
-      )
+    if (!VALID_RECOMMENDATION_MEDIA_TYPES.includes(normalized as ValidRecommendationMediaType)) {
+      throw new BadRequest(`Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(", ")}`)
     }
     return normalized as MediaType
   }
@@ -43,19 +26,14 @@ export class EleuthiaRecommendationsServ extends BaseService {
   /**
    * Helper to format an author profile summary.
    */
-  public static formatAuthor(user: {
-    id: string
-    username: string
-    customization?: any
-  }) {
+  public static formatAuthor(user: { id: string; username: string; customization?: Parameters<typeof getProfileCustomization>[0] }) {
     const profile = getProfileCustomization(user.customization)
-    const trimmedDisplayName =
-      typeof profile.displayName === 'string' ? profile.displayName.trim() : ''
+    const trimmedDisplayName = typeof profile.displayName === "string" ? profile.displayName.trim() : ""
 
     return {
       id: user.id,
       username: user.username,
-      displayName: trimmedDisplayName !== '' ? trimmedDisplayName : null,
+      displayName: trimmedDisplayName !== "" ? trimmedDisplayName : null,
       avatarUrl: profile.avatarUrl ?? null,
       avatarFrame: profile.avatarFrame ?? null,
       bannerUrl: profile.bannerUrl ?? null,
@@ -77,12 +55,12 @@ export class EleuthiaRecommendationsServ extends BaseService {
       upvotes: number
       downvotes: number
       score: number
-      createdAt: any
-      updatedAt: any
+      createdAt: Parameters<typeof toDate>[0]
+      updatedAt: Parameters<typeof toDate>[0]
       user: {
         id: string
         username: string
-        customization?: any
+        customization?: Parameters<typeof getProfileCustomization>[0]
       }
     },
     userVote?: string | null
@@ -121,11 +99,8 @@ export class EleuthiaRecommendationsServ extends BaseService {
     const normSourceType = this.parseMediaType(body.sourceType)
     const normTargetType = this.parseMediaType(body.targetType)
 
-    if (
-      normSourceType === normTargetType &&
-      body.sourceId === body.targetId
-    ) {
-      throw new BadRequest('Cannot recommend a media item to itself')
+    if (normSourceType === normTargetType && body.sourceId === body.targetId) {
+      throw new BadRequest("Cannot recommend a media item to itself")
     }
 
     const trimmedBody = body.body?.trim() || null
@@ -141,8 +116,9 @@ export class EleuthiaRecommendationsServ extends BaseService {
     const isNewRecommendation = !rec
 
     if (rec) {
-      rec = await prisma.orm.public.MediaRecommendation.where({ id: rec.id })
-        .update({ body: trimmedBody })
+      rec = await prisma.orm.public.MediaRecommendation.where({
+        id: rec.id,
+      }).update({ body: trimmedBody })
     } else {
       rec = await prisma.orm.public.MediaRecommendation.create({
         userId,
@@ -155,7 +131,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
     }
 
     if (!rec) {
-      throw new BadRequest('Failed to save recommendation')
+      throw new BadRequest("Failed to save recommendation")
     }
 
     if (isNewRecommendation) {
@@ -169,18 +145,20 @@ export class EleuthiaRecommendationsServ extends BaseService {
       })
     }
 
-    const recWithUser = await prisma.orm.public.MediaRecommendation.where({ id: rec.id })
-      .include('user')
+    const recWithUser = await prisma.orm.public.MediaRecommendation.where({
+      id: rec.id,
+    })
+      .include("user")
       .first()
 
     if (!recWithUser) {
-      throw new NotFound('Recommendation not found')
+      throw new NotFound("Recommendation not found")
     }
 
     return {
       success: true,
       recommendation: this.formatRecommendation(recWithUser),
-      message: 'Recommendation submitted successfully',
+      message: "Recommendation submitted successfully",
     }
   }
 
@@ -188,23 +166,13 @@ export class EleuthiaRecommendationsServ extends BaseService {
    * Get recommendations for media (10 per page default).
    * Finds recommendations where media is either source or target.
    */
-  public static async getMediaRecommendations(
-    type: string,
-    id: number,
-    query?: { page?: number; limit?: number },
-    requestingUserId?: string
-  ) {
+  public static async getMediaRecommendations(type: string, id: number, query?: { page?: number; limit?: number }, requestingUserId?: string) {
     const normType = this.parseMediaType(type)
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
-    const recQuery = prisma.orm.public.MediaRecommendation.where((r) =>
-      or(
-        and(r.sourceType.eq(normType), r.sourceId.eq(id)),
-        and(r.targetType.eq(normType), r.targetId.eq(id))
-      )
-    )
+    const recQuery = prisma.orm.public.MediaRecommendation.where((r) => or(and(r.sourceType.eq(normType), r.sourceId.eq(id)), and(r.targetType.eq(normType), r.targetId.eq(id))))
 
     const [total, rawRecommendations] = await Promise.all([
       countOf(recQuery),
@@ -212,16 +180,18 @@ export class EleuthiaRecommendationsServ extends BaseService {
         .orderBy([(r) => r.score.desc(), (r) => r.createdAt.desc()])
         .offset(skip)
         .limit(limit)
-        .include('user')
+        .include("user")
         .all(),
     ])
 
     const voteMap = new Map<number, string>()
     if (requestingUserId && rawRecommendations.length > 0) {
       const recIds = rawRecommendations.map((r) => r.id)
-      const votes = await prisma.orm.public.MediaRecommendationVote.where({ userId: requestingUserId })
+      const votes = await prisma.orm.public.MediaRecommendationVote.where({
+        userId: requestingUserId,
+      })
         .where((v) => v.recommendationId.in(recIds))
-        .select('recommendationId', 'voteType')
+        .select("recommendationId", "voteType")
         .all()
 
       for (const v of votes) {
@@ -232,12 +202,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
 
-    const recommendations = rawRecommendations.map((r) =>
-      this.formatRecommendation(
-        r,
-        requestingUserId ? (voteMap.get(r.id) ?? null) : null
-      )
-    )
+    const recommendations = rawRecommendations.map((r) => this.formatRecommendation(r, requestingUserId ? (voteMap.get(r.id) ?? null) : null))
 
     return {
       success: true,
@@ -257,21 +222,20 @@ export class EleuthiaRecommendationsServ extends BaseService {
    * Delete recommendation strictly by recommendation ID.
    * Allowed for recommendation author or system administrator.
    */
-  public static async deleteRecommendation(
-    user: { id: string; permissions: number[] },
-    id: number
-  ) {
-    const recommendation = await prisma.orm.public.MediaRecommendation.where({ id }).first()
+  public static async deleteRecommendation(user: { id: string; permissions: number[] }, id: number) {
+    const recommendation = await prisma.orm.public.MediaRecommendation.where({
+      id,
+    }).first()
 
     if (!recommendation) {
-      throw new NotFound('Recommendation not found')
+      throw new NotFound("Recommendation not found")
     }
 
     const isAuthor = recommendation.userId === user.id
     const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isAdmin) {
-      throw new Forbidden('You do not have permission to delete this recommendation')
+      throw new Forbidden("You do not have permission to delete this recommendation")
     }
 
     await prisma.orm.public.MediaRecommendation.where({ id }).delete()
@@ -279,7 +243,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
     return {
       success: true,
       id,
-      message: 'Recommendation deleted successfully',
+      message: "Recommendation deleted successfully",
     }
   }
 
@@ -287,18 +251,16 @@ export class EleuthiaRecommendationsServ extends BaseService {
    * Vote on recommendation (UPVOTE, DOWNVOTE, or NONE).
    * Recalculates and updates upvotes, downvotes, and net score.
    */
-  public static async voteRecommendation(
-    userId: string,
-    id: number,
-    voteType: 'UPVOTE' | 'DOWNVOTE' | 'NONE'
-  ) {
-    const recommendation = await prisma.orm.public.MediaRecommendation.where({ id }).first()
+  public static async voteRecommendation(userId: string, id: number, voteType: "UPVOTE" | "DOWNVOTE" | "NONE") {
+    const recommendation = await prisma.orm.public.MediaRecommendation.where({
+      id,
+    }).first()
 
     if (!recommendation) {
-      throw new NotFound('Recommendation not found')
+      throw new NotFound("Recommendation not found")
     }
 
-    if (voteType === 'NONE') {
+    if (voteType === "NONE") {
       await prisma.orm.public.MediaRecommendationVote.where({
         recommendationId: id,
         userId,
@@ -310,7 +272,9 @@ export class EleuthiaRecommendationsServ extends BaseService {
       }).first()
 
       if (existingVote) {
-        await prisma.orm.public.MediaRecommendationVote.where({ id: existingVote.id }).update({
+        await prisma.orm.public.MediaRecommendationVote.where({
+          id: existingVote.id,
+        }).update({
           voteType,
         })
       } else {
@@ -326,13 +290,13 @@ export class EleuthiaRecommendationsServ extends BaseService {
       countOf(
         prisma.orm.public.MediaRecommendationVote.where({
           recommendationId: id,
-          voteType: 'UPVOTE',
+          voteType: "UPVOTE",
         })
       ),
       countOf(
         prisma.orm.public.MediaRecommendationVote.where({
           recommendationId: id,
-          voteType: 'DOWNVOTE',
+          voteType: "DOWNVOTE",
         })
       ),
     ])
@@ -351,12 +315,8 @@ export class EleuthiaRecommendationsServ extends BaseService {
       upvotes,
       downvotes,
       score,
-      userVote: voteType === 'NONE' ? null : voteType,
-      message:
-        voteType === 'NONE'
-          ? 'Vote removed successfully'
-          : `Recommendation ${voteType.toLowerCase()}d successfully`,
+      userVote: voteType === "NONE" ? null : voteType,
+      message: voteType === "NONE" ? "Vote removed successfully" : `Recommendation ${voteType.toLowerCase()}d successfully`,
     }
   }
 }
-

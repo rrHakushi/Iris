@@ -7,14 +7,10 @@ import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
 import { useUser } from "@/context/user-context"
 import dynamic from "next/dynamic"
-import {
-  getMediaPreferences,
-  type UserProfileCustomization,
-} from "@NamelessLiberty/shared"
+import { getMediaPreferences, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import {
   UserListBanner,
   UserListToolbar,
-  UserListFilterSheet,
   type UserListFilterState,
   DEFAULT_USER_LIST_FILTER_STATE,
   type UserListFilterFacets,
@@ -27,33 +23,15 @@ import {
 import { MediaListGrid } from "./media-list-grid"
 import { matchesAnyFuzzy } from "../lib/fuzzy-search"
 
-const ListCommentsTab = dynamic(
-  () => import("./list-comments-tab").then((m) => m.ListCommentsTab),
-  { ssr: false }
-)
-const ListActivityTab = dynamic(
-  () => import("./list-activity-tab").then((m) => m.ListActivityTab),
-  { ssr: false }
-)
-const MediaStatsTab = dynamic(
-  () => import("./stats/media-stats-tab").then((m) => m.MediaStatsTab),
-  { ssr: false }
-)
-const CreateOtherItemDialog = dynamic(
-  () =>
-    import("./other/create-other-item-dialog").then(
-      (m) => m.CreateOtherItemDialog
-    ),
-  { ssr: false }
-)
-import { IconPlus } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
+const ListCommentsTab = dynamic(() => import("./list-comments-tab").then((m) => m.ListCommentsTab), { ssr: false })
+const ListActivityTab = dynamic(() => import("./list-activity-tab").then((m) => m.ListActivityTab), { ssr: false })
+const MediaStatsTab = dynamic(() => import("./stats/media-stats-tab").then((m) => m.MediaStatsTab), { ssr: false })
+const ListInsightsTab = dynamic(() => import("./list-insights-tab").then((m) => m.ListInsightsTab), { ssr: false })
+const CreateOtherItemDialog = dynamic(() => import("./other/create-other-item-dialog").then((m) => m.CreateOtherItemDialog), { ssr: false })
+import { IconPlus } from "@NamelessLiberty/hephaestus/icons"
+import { Button } from "@NamelessLiberty/hephaestus"
 import { invalidateClientStats } from "./stats/media-stats-tab"
-import type {
-  MediaListType,
-  StatusKey,
-  ListEntryData,
-} from "./types"
+import type { MediaListType, StatusKey, ListEntryData } from "./types"
 
 export interface UserListViewProps {
   username: string
@@ -75,10 +53,7 @@ const DEFAULT_FACETS: UserListFilterFacets = {
   countries: [],
 }
 
-function matchesMediaSearch(
-  media: ListEntryData["media"],
-  query: string
-): boolean {
+function matchesMediaSearch(media: ListEntryData["media"], query: string): boolean {
   if (!query) return true
 
   return matchesAnyFuzzy(query, [
@@ -92,9 +67,7 @@ function matchesMediaSearch(
     media.name,
     media.artist,
     media.artistName,
-    ...(Array.isArray(media.synonyms)
-      ? media.synonyms.filter((s: unknown): s is string => typeof s === "string")
-      : []),
+    ...(Array.isArray(media.synonyms) ? media.synonyms.filter((s: unknown): s is string => typeof s === "string") : []),
   ])
 }
 
@@ -147,12 +120,7 @@ function getStatusOrder(status?: string): number {
   return STATUS_PRIORITY_ORDER[status.toUpperCase()] ?? 99
 }
 
-function sortListItems(
-  items: ListEntryData[],
-  sortBy: SortByOption,
-  sortOrder: SortOrderOption,
-  preserveStatusPriority = false
-): ListEntryData[] {
+function sortListItems(items: ListEntryData[], sortBy: SortByOption, sortOrder: SortOrderOption, preserveStatusPriority = false): ListEntryData[] {
   const isAsc = sortOrder === "asc"
 
   return [...items].sort((a, b) => {
@@ -168,12 +136,8 @@ function sortListItems(
 
     switch (sortBy) {
       case "updatedAt": {
-        const timeA = new Date(
-          a.entry.updatedAt || a.entry.createdAt || 0
-        ).getTime()
-        const timeB = new Date(
-          b.entry.updatedAt || b.entry.createdAt || 0
-        ).getTime()
+        const timeA = new Date(a.entry.updatedAt || a.entry.createdAt || 0).getTime()
+        const timeB = new Date(b.entry.updatedAt || b.entry.createdAt || 0).getTime()
         diff = timeA - timeB
         break
       }
@@ -198,45 +162,27 @@ function sortListItems(
       }
       case "priority": {
         const priorityOrder: Record<string, number> = {
-          ULTRA: 4,
+          EXTREME: 6,
+          ULTRA: 5,
+          HIGHER: 4,
           HIGH: 3,
           MEDIUM: 2,
           LOW: 1,
         }
-        const rankA =
-          priorityOrder[(a.entry.priority || "LOW").toUpperCase()] ?? 1
-        const rankB =
-          priorityOrder[(b.entry.priority || "LOW").toUpperCase()] ?? 1
+        const rankA = priorityOrder[(a.entry.priority || "LOW").toUpperCase()] ?? 1
+        const rankB = priorityOrder[(b.entry.priority || "LOW").toUpperCase()] ?? 1
         diff = rankA - rankB
         break
       }
       case "title": {
-        const titleA = (
-          a.media.titlePrimary ||
-          a.media.titleEnglish ||
-          a.media.titleRomaji ||
-          a.media.title ||
-          a.media.name ||
-          ""
-        ).toLowerCase()
-        const titleB = (
-          b.media.titlePrimary ||
-          b.media.titleEnglish ||
-          b.media.titleRomaji ||
-          b.media.title ||
-          b.media.name ||
-          ""
-        ).toLowerCase()
+        const titleA = (a.media.titlePrimary || a.media.titleEnglish || a.media.titleRomaji || a.media.title || a.media.name || "").toLowerCase()
+        const titleB = (b.media.titlePrimary || b.media.titleEnglish || b.media.titleRomaji || b.media.title || b.media.name || "").toLowerCase()
         diff = titleA.localeCompare(titleB)
         return isAsc ? diff : -diff
       }
       default: {
-        const timeA = new Date(
-          a.entry.updatedAt || a.entry.createdAt || 0
-        ).getTime()
-        const timeB = new Date(
-          b.entry.updatedAt || b.entry.createdAt || 0
-        ).getTime()
+        const timeA = new Date(a.entry.updatedAt || a.entry.createdAt || 0).getTime()
+        const timeB = new Date(b.entry.updatedAt || b.entry.createdAt || 0).getTime()
         diff = timeA - timeB
         break
       }
@@ -250,29 +196,15 @@ function sortListItems(
   })
 }
 
-export function UserListView({
-  username,
-  userId,
-  mediaType,
-  initialProfile,
-}: UserListViewProps): React.JSX.Element {
+export function UserListView({ username, userId, mediaType, initialProfile }: UserListViewProps): React.JSX.Element {
   const { data: session } = useSession()
   const { user: currentUser } = useUser()
 
-  const isOwner = Boolean(
-    session?.user?.username &&
-      session.user.username.toLowerCase() === username.toLowerCase()
-  )
+  const isOwner = Boolean(session?.user?.username && session.user.username.toLowerCase() === username.toLowerCase())
 
-  const resolvedUserId =
-    userId ||
-    (isOwner
-      ? currentUser?.id || (session?.user as any)?.id
-      : undefined)
+  const resolvedUserId = userId || (isOwner ? currentUser?.id || (session?.user as any)?.id : undefined)
 
-  const [targetUserId, setTargetUserId] = useState<string | undefined>(
-    resolvedUserId
-  )
+  const [targetUserId, setTargetUserId] = useState<string | undefined>(resolvedUserId)
 
   useEffect(() => {
     if (resolvedUserId) {
@@ -291,18 +223,14 @@ export function UserListView({
   }, [resolvedUserId, username])
 
   // Use current user's profile if owner for reactive live updates, else SSR profile
-  const profileToDisplay =
-    isOwner && currentUser?.profile ? currentUser.profile : initialProfile
+  const profileToDisplay = isOwner && currentUser?.profile ? currentUser.profile : initialProfile
 
-  const mediaTitlePreference =
-    getMediaPreferences(currentUser?.customization).title || "primary"
+  const mediaTitlePreference = getMediaPreferences(currentUser?.customization).title || "primary"
 
   // ---------------------------------------------------------------------------
   // Filter States
   // ---------------------------------------------------------------------------
-  const [filterState, setFilterState] = useState<UserListFilterState>(
-    DEFAULT_USER_LIST_FILTER_STATE
-  )
+  const [filterState, setFilterState] = useState<UserListFilterState>(DEFAULT_USER_LIST_FILTER_STATE)
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -316,12 +244,7 @@ export function UserListView({
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search)
       const tabParam = params.get("tab")
-      if (
-        tabParam === "list" ||
-        tabParam === "comments" ||
-        tabParam === "stats" ||
-        tabParam === "activity"
-      ) {
+      if (tabParam === "list" || tabParam === "comments" || tabParam === "stats" || tabParam === "activity") {
         setActiveTab(tabParam)
       }
       const qParam = params.get("q")
@@ -338,12 +261,7 @@ export function UserListView({
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search)
       const tabParam = params.get("tab")
-      if (
-        tabParam === "list" ||
-        tabParam === "comments" ||
-        tabParam === "stats" ||
-        tabParam === "activity"
-      ) {
+      if (tabParam === "list" || tabParam === "comments" || tabParam === "stats" || tabParam === "activity") {
         setActiveTab(tabParam)
       } else {
         setActiveTab("list")
@@ -425,11 +343,7 @@ export function UserListView({
       if (!username || !mediaType) return
 
       const facetsKey = `${username}:${targetUserId || ""}:${mediaType}`
-      if (
-        !force &&
-        (lastFetchedFacetsKeyRef.current === facetsKey ||
-          isFetchingFacetsRef.current)
-      ) {
+      if (!force && (lastFetchedFacetsKeyRef.current === facetsKey || isFetchingFacetsRef.current)) {
         return
       }
 
@@ -484,34 +398,16 @@ export function UserListView({
         statusParam = filterState.statuses.join(",")
       }
 
-      const formatsParam =
-        filterState.formats.length > 0
-          ? filterState.formats.join(",")
-          : undefined
-      const mediaStatusesParam =
-        filterState.mediaStatuses.length > 0
-          ? filterState.mediaStatuses.join(",")
-          : undefined
-      const genresParam =
-        filterState.genres.length > 0
-          ? filterState.genres.join(",")
-          : undefined
-      const yearsParam =
-        filterState.years.length > 0
-          ? filterState.years.join(",")
-          : undefined
-      const prioritiesParam =
-        filterState.priorities.length > 0
-          ? filterState.priorities.join(",")
-          : undefined
+      const formatsParam = filterState.formats.length > 0 ? filterState.formats.join(",") : undefined
+      const mediaStatusesParam = filterState.mediaStatuses.length > 0 ? filterState.mediaStatuses.join(",") : undefined
+      const genresParam = filterState.genres.length > 0 ? filterState.genres.join(",") : undefined
+      const yearsParam = filterState.years.length > 0 ? filterState.years.join(",") : undefined
+      const prioritiesParam = filterState.priorities.length > 0 ? filterState.priorities.join(",") : undefined
 
       const cleanSearch = debouncedSearch.trim()
       const queryKey = `${username}:${targetUserId || ""}:${mediaType}:${statusParam}:${formatsParam}:${mediaStatusesParam}:${genresParam}:${yearsParam}:${prioritiesParam}:${sortBy}:${sortOrder}:${cleanSearch}`
 
-      if (
-        !force &&
-        (lastFetchedItemsKeyRef.current === queryKey || isFetchingRef.current)
-      ) {
+      if (!force && (lastFetchedItemsKeyRef.current === queryKey || isFetchingRef.current)) {
         return
       }
 
@@ -558,20 +454,7 @@ export function UserListView({
         isFetchingRef.current = false
       }
     },
-    [
-      username,
-      targetUserId,
-      mediaType,
-      filterState.statuses,
-      filterState.formats,
-      filterState.mediaStatuses,
-      filterState.genres,
-      filterState.years,
-      filterState.priorities,
-      sortBy,
-      sortOrder,
-      debouncedSearch,
-    ]
+    [username, targetUserId, mediaType, filterState.statuses, filterState.formats, filterState.mediaStatuses, filterState.genres, filterState.years, filterState.priorities, sortBy, sortOrder, debouncedSearch]
   )
 
   useEffect(() => {
@@ -596,26 +479,11 @@ export function UserListView({
         statusParam = filterState.statuses.join(",")
       }
 
-      const formatsParam =
-        filterState.formats.length > 0
-          ? filterState.formats.join(",")
-          : undefined
-      const mediaStatusesParam =
-        filterState.mediaStatuses.length > 0
-          ? filterState.mediaStatuses.join(",")
-          : undefined
-      const genresParam =
-        filterState.genres.length > 0
-          ? filterState.genres.join(",")
-          : undefined
-      const yearsParam =
-        filterState.years.length > 0
-          ? filterState.years.join(",")
-          : undefined
-      const prioritiesParam =
-        filterState.priorities.length > 0
-          ? filterState.priorities.join(",")
-          : undefined
+      const formatsParam = filterState.formats.length > 0 ? filterState.formats.join(",") : undefined
+      const mediaStatusesParam = filterState.mediaStatuses.length > 0 ? filterState.mediaStatuses.join(",") : undefined
+      const genresParam = filterState.genres.length > 0 ? filterState.genres.join(",") : undefined
+      const yearsParam = filterState.years.length > 0 ? filterState.years.join(",") : undefined
+      const prioritiesParam = filterState.priorities.length > 0 ? filterState.priorities.join(",") : undefined
 
       const cleanSearch = debouncedSearch.trim()
       const nextPage = page + 1
@@ -650,30 +518,14 @@ export function UserListView({
       setIsLoadingMore(false)
       isFetchingMoreRef.current = false
     }
-  }, [
-    hasMore,
-    isLoading,
-    mediaType,
-    filterState.statuses,
-    filterState.formats,
-    filterState.mediaStatuses,
-    filterState.genres,
-    filterState.years,
-    filterState.priorities,
-    debouncedSearch,
-    page,
-    sortBy,
-    sortOrder,
-    targetUserId,
-  ])
+  }, [hasMore, isLoading, mediaType, filterState.statuses, filterState.formats, filterState.mediaStatuses, filterState.genres, filterState.years, filterState.priorities, debouncedSearch, page, sortBy, sortOrder, targetUserId])
 
   // ---------------------------------------------------------------------------
   // 3b. Background Pre-fetching for Personal Lists
   // ---------------------------------------------------------------------------
   useEffect(() => {
     if (filterState.statuses.length > 0 || debouncedSearch.trim()) return
-    if (!hasMore || isLoading || isLoadingMore || isFetchingMoreRef.current)
-      return
+    if (!hasMore || isLoading || isLoadingMore || isFetchingMoreRef.current) return
     if (items.length >= 1000) return
 
     const timer = setTimeout(() => {
@@ -681,15 +533,7 @@ export function UserListView({
     }, 60)
 
     return () => clearTimeout(timer)
-  }, [
-    filterState.statuses,
-    debouncedSearch,
-    hasMore,
-    isLoading,
-    isLoadingMore,
-    items.length,
-    handleLoadMore,
-  ])
+  }, [filterState.statuses, debouncedSearch, hasMore, isLoading, isLoadingMore, items.length, handleLoadMore])
 
   // ---------------------------------------------------------------------------
   // 4. Quick Increment (+1) Handler for Owner
@@ -700,38 +544,24 @@ export function UserListView({
       const mediaId = item.media.id
       const maxCount: number | null = (() => {
         if (mediaType === "manga") {
-          if (
-            typeof (item.media as any).chapterCount === "number" &&
-            (item.media as any).chapterCount > 0
-          ) {
+          if (typeof (item.media as any).chapterCount === "number" && (item.media as any).chapterCount > 0) {
             return (item.media as any).chapterCount
           }
-          if (
-            typeof (item.media as any).chapters === "number" &&
-            (item.media as any).chapters > 0
-          ) {
+          if (typeof (item.media as any).chapters === "number" && (item.media as any).chapters > 0) {
             return (item.media as any).chapters
           }
           return null
         }
         if (mediaType === "anime" || mediaType === "tv") {
-          const isOngoing =
-            (item.media as any)?.status === "RELEASING" ||
-            !(item.media as any)?.episodeCount
+          const isOngoing = (item.media as any)?.status === "RELEASING" || !(item.media as any)?.episodeCount
           if (isOngoing) return null
-          if (
-            typeof (item.media as any).episodeCount === "number" &&
-            (item.media as any).episodeCount > 0
-          ) {
+          if (typeof (item.media as any).episodeCount === "number" && (item.media as any).episodeCount > 0) {
             return (item.media as any).episodeCount
           }
           return null
         }
         if (mediaType === "book") {
-          if (
-            typeof (item.media as any).chapterCount === "number" &&
-            (item.media as any).chapterCount > 0
-          ) {
+          if (typeof (item.media as any).chapterCount === "number" && (item.media as any).chapterCount > 0) {
             return (item.media as any).chapterCount
           }
           return null
@@ -754,9 +584,7 @@ export function UserListView({
         ...item.entry,
         progress: nextProgress,
         status: nextStatus,
-        completedAt: willComplete
-          ? new Date().toISOString()
-          : item.entry.completedAt,
+        completedAt: willComplete ? new Date().toISOString() : item.entry.completedAt,
       })
 
       try {
@@ -765,46 +593,30 @@ export function UserListView({
 
         switch (mediaType) {
           case "anime":
-            res = await elysia.borealis.lists
-              .anime({ animeId: numMediaId })
-              .increment.post({ count })
+            res = await elysia.borealis.lists.anime({ animeId: numMediaId }).increment.post({ count })
             break
           case "manga":
-            res = await elysia.borealis.lists
-              .manga({ mangaId: numMediaId })
-              .increment.post({ count, type: "chapter" })
+            res = await elysia.borealis.lists.manga({ mangaId: numMediaId }).increment.post({ count, type: "chapter" })
             break
           case "tv":
-            res = await elysia.borealis.lists
-              .tv({ tvId: numMediaId })
-              .increment.post({ count })
+            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).increment.post({ count })
             break
           case "game":
-            res = await elysia.borealis.lists
-              .games({ gameId: numMediaId })
-              .increment.post({ count })
+            res = await elysia.borealis.lists.games({ gameId: numMediaId }).increment.post({ count })
             break
           case "book":
-            res = await elysia.borealis.lists
-              .books({ bookId: numMediaId })
-              .increment.post({ count, type: "chapter" })
+            res = await elysia.borealis.lists.books({ bookId: numMediaId }).increment.post({ count, type: "chapter" })
             break
           case "music":
-            res = await elysia.borealis.lists
-              .music({ musicId: numMediaId })
-              .increment.post({ count })
+            res = await elysia.borealis.lists.music({ musicId: numMediaId }).increment.post({ count })
             break
           default:
-            res = await elysia.borealis.lists
-              .other({ otherId: numMediaId })
-              .increment.post({ count })
+            res = await elysia.borealis.lists.other({ otherId: numMediaId }).increment.post({ count })
             break
         }
 
         if (res?.error) {
-          throw new Error(
-            res.error.value?.message || "Failed to update progress"
-          )
+          throw new Error(res.error.value?.message || "Failed to update progress")
         }
 
         toast.success(`Progress updated (+${count})`)
@@ -822,41 +634,30 @@ export function UserListView({
   // ---------------------------------------------------------------------------
   // 5. Update / Edit Entry Handlers
   // ---------------------------------------------------------------------------
-  const handleItemUpdated = useCallback(
-    (entryId: number, updatedEntry: any | null) => {
-      setItems((prevItems) => {
-        if (!updatedEntry) {
-          return prevItems.filter((i) => i.entry.id !== entryId)
-        }
-        return prevItems.map((item) => {
-          if (item.entry.id === entryId) {
-            return {
-              ...item,
-              entry: {
-                ...item.entry,
-                ...updatedEntry,
-              },
-            }
+  const handleItemUpdated = useCallback((entryId: number, updatedEntry: any | null) => {
+    setItems((prevItems) => {
+      if (!updatedEntry) {
+        return prevItems.filter((i) => i.entry.id !== entryId)
+      }
+      return prevItems.map((item) => {
+        if (item.entry.id === entryId) {
+          return {
+            ...item,
+            entry: {
+              ...item.entry,
+              ...updatedEntry,
+            },
           }
-          return item
-        })
+        }
+        return item
       })
-    },
-    []
-  )
+    })
+  }, [])
 
   const handleScoreChange = useCallback(
     async (item: ListEntryData, newScore: number | null) => {
       const entryId = item.entry.id
-      const numMediaId = Number(
-        item.media?.id ||
-          (item.entry as any)?.animeId ||
-          (item.entry as any)?.mangaId ||
-          (item.entry as any)?.tvId ||
-          (item.entry as any)?.movieId ||
-          (item.entry as any)?.gameId ||
-          (item.entry as any)?.bookId
-      )
+      const numMediaId = Number(item.media?.id || (item.entry as any)?.animeId || (item.entry as any)?.mangaId || (item.entry as any)?.tvId || (item.entry as any)?.movieId || (item.entry as any)?.gameId || (item.entry as any)?.bookId)
 
       handleItemUpdated(entryId, {
         ...item.entry,
@@ -867,44 +668,28 @@ export function UserListView({
         let res: { error?: any }
         switch (mediaType) {
           case "anime":
-            res = await elysia.borealis.lists
-              .anime({ animeId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.anime({ animeId: numMediaId }).post({ score: newScore })
             break
           case "manga":
-            res = await elysia.borealis.lists
-              .manga({ mangaId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.manga({ mangaId: numMediaId }).post({ score: newScore })
             break
           case "movie":
-            res = await elysia.borealis.lists
-              .movies({ movieId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.movies({ movieId: numMediaId }).post({ score: newScore })
             break
           case "tv":
-            res = await elysia.borealis.lists
-              .tv({ tvId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({ score: newScore })
             break
           case "game":
-            res = await elysia.borealis.lists
-              .games({ gameId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.games({ gameId: numMediaId }).post({ score: newScore })
             break
           case "book":
-            res = await elysia.borealis.lists
-              .books({ bookId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.books({ bookId: numMediaId }).post({ score: newScore })
             break
           case "music":
-            res = await elysia.borealis.lists
-              .music({ musicId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.music({ musicId: numMediaId }).post({ score: newScore })
             break
           case "other":
-            res = await elysia.borealis.lists
-              .other({ otherId: numMediaId })
-              .post({ score: newScore })
+            res = await elysia.borealis.lists.other({ otherId: numMediaId }).post({ score: newScore })
             break
           default:
             res = {}
@@ -912,13 +697,9 @@ export function UserListView({
         }
 
         if (res?.error) {
-          throw new Error(
-            res.error.value?.message || "Failed to update score"
-          )
+          throw new Error(res.error.value?.message || "Failed to update score")
         }
-        toast.success(
-          newScore !== null ? `Score updated to ${newScore}/10` : "Rating cleared"
-        )
+        toast.success(newScore !== null ? `Score updated to ${newScore}/10` : "Rating cleared")
         invalidateClientStats(username, mediaType)
       } catch (err) {
         console.error("[UserListView] Failed to update score:", err)
@@ -932,37 +713,24 @@ export function UserListView({
   const handleStatusChange = useCallback(
     async (item: ListEntryData, newStatus: ListStatus) => {
       const entryId = item.entry.id
-      const numMediaId = Number(
-        item.media?.id ||
-          (item.entry as any)?.animeId ||
-          (item.entry as any)?.mangaId ||
-          (item.entry as any)?.tvId ||
-          (item.entry as any)?.movieId ||
-          (item.entry as any)?.gameId ||
-          (item.entry as any)?.bookId
-      )
+      const numMediaId = Number(item.media?.id || (item.entry as any)?.animeId || (item.entry as any)?.mangaId || (item.entry as any)?.tvId || (item.entry as any)?.movieId || (item.entry as any)?.gameId || (item.entry as any)?.bookId)
 
       const m: any = item.media ?? {}
-      const epMax =
-        newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0
-          ? m.episodeCount
-          : undefined
-      const chMax =
-        newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0
-          ? m.chapterCount
-          : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0
-            ? m.pageCount
-            : undefined
-      const volMax =
-        newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0
-          ? m.volumeCount
-          : undefined
+      const epMax = newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0 ? m.episodeCount : undefined
+      const chMax = newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0 ? m.chapterCount : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0 ? m.pageCount : undefined
+      const volMax = newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0 ? m.volumeCount : undefined
 
       handleItemUpdated(entryId, {
         ...item.entry,
         status: newStatus,
         ...(epMax !== undefined ? { progress: epMax } : {}),
-        ...(chMax !== undefined ? { chaptersProgress: chMax, progressChapters: chMax, progress: chMax } : {}),
+        ...(chMax !== undefined
+          ? {
+              chaptersProgress: chMax,
+              progressChapters: chMax,
+              progress: chMax,
+            }
+          : {}),
         ...(volMax !== undefined ? { volumesProgress: volMax, progressVolumes: volMax } : {}),
       } as any)
 
@@ -970,47 +738,39 @@ export function UserListView({
         let res: { error?: any }
         switch (mediaType) {
           case "anime":
-            res = await elysia.borealis.lists
-              .anime({ animeId: numMediaId })
-              .post({ status: newStatus, ...(epMax !== undefined ? { progress: epMax } : {}) })
+            res = await elysia.borealis.lists.anime({ animeId: numMediaId }).post({
+              status: newStatus,
+              ...(epMax !== undefined ? { progress: epMax } : {}),
+            })
             break
           case "manga":
-            res = await elysia.borealis.lists
-              .manga({ mangaId: numMediaId })
-              .post({
-                status: newStatus,
-                ...(chMax !== undefined ? { chaptersProgress: chMax } : {}),
-                ...(volMax !== undefined ? { volumesProgress: volMax } : {}),
-              })
+            res = await elysia.borealis.lists.manga({ mangaId: numMediaId }).post({
+              status: newStatus,
+              ...(chMax !== undefined ? { chaptersProgress: chMax } : {}),
+              ...(volMax !== undefined ? { volumesProgress: volMax } : {}),
+            })
             break
           case "movie":
-            res = await elysia.borealis.lists
-              .movies({ movieId: numMediaId })
-              .post({ status: newStatus })
+            res = await elysia.borealis.lists.movies({ movieId: numMediaId }).post({ status: newStatus })
             break
           case "tv":
-            res = await elysia.borealis.lists
-              .tv({ tvId: numMediaId })
-              .post({ status: newStatus, ...(epMax !== undefined ? { progress: epMax } : {}) })
+            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({
+              status: newStatus,
+              ...(epMax !== undefined ? { progress: epMax } : {}),
+            })
             break
           case "game":
-            res = await elysia.borealis.lists
-              .games({ gameId: numMediaId })
-              .post({ status: newStatus })
+            res = await elysia.borealis.lists.games({ gameId: numMediaId }).post({ status: newStatus })
             break
           case "book":
-            res = await elysia.borealis.lists
-              .books({ bookId: numMediaId })
-              .post({
-                status: newStatus,
-                ...(chMax !== undefined ? { progressChapters: chMax } : {}),
-                ...(volMax !== undefined ? { progressVolumes: volMax } : {}),
-              })
+            res = await elysia.borealis.lists.books({ bookId: numMediaId }).post({
+              status: newStatus,
+              ...(chMax !== undefined ? { progressChapters: chMax } : {}),
+              ...(volMax !== undefined ? { progressVolumes: volMax } : {}),
+            })
             break
           case "other":
-            res = await elysia.borealis.lists
-              .other({ otherId: numMediaId })
-              .post({ status: newStatus })
+            res = await elysia.borealis.lists.other({ otherId: numMediaId }).post({ status: newStatus })
             break
           default:
             res = {}
@@ -1018,13 +778,9 @@ export function UserListView({
         }
 
         if (res?.error) {
-          throw new Error(
-            res.error.value?.message || "Failed to update status"
-          )
+          throw new Error(res.error.value?.message || "Failed to update status")
         }
-        toast.success(
-          `Status changed to ${getMediaListStatusText(newStatus, mediaType)}`
-        )
+        toast.success(`Status changed to ${getMediaListStatusText(newStatus, mediaType)}`)
         invalidateClientStats(username, mediaType)
         fetchFacets(true)
       } catch (err) {
@@ -1050,14 +806,10 @@ export function UserListView({
 
       try {
         if (mediaType === "manga") {
-          const { error } = await elysia.borealis.lists
-            .manga({ mangaId: mediaId })
-            .increment.post({ count, type: "volume" })
+          const { error } = await elysia.borealis.lists.manga({ mangaId: mediaId }).increment.post({ count, type: "volume" })
           if (error) throw new Error("Failed to increment volume")
         } else if (mediaType === "book") {
-          const { error } = await elysia.borealis.lists
-            .books({ bookId: mediaId })
-            .increment.post({ count, type: "volume" })
+          const { error } = await elysia.borealis.lists.books({ bookId: mediaId }).increment.post({ count, type: "volume" })
           if (error) throw new Error("Failed to increment volume")
         }
         toast.success(`Volume updated (+${count})`)
@@ -1080,122 +832,95 @@ export function UserListView({
 
     // 1. Statuses
     if (filterState.statuses.length > 0) {
-      const selected = new Set(
-        filterState.statuses.map((s) => s.toUpperCase())
-      )
-      result = result.filter(({ entry }) =>
-        selected.has((entry.status || "").toUpperCase())
-      )
+      const selected = new Set(filterState.statuses.map((s) => s.toUpperCase()))
+      result = result.filter(({ entry }) => selected.has((entry.status || "").toUpperCase()))
     }
 
     // 2. Progress Min / Max
     if (filterState.progressMin !== null && filterState.progressMin !== undefined) {
-      result = result.filter(
-        ({ entry }) => (entry.progress ?? 0) >= filterState.progressMin!
-      )
+      result = result.filter(({ entry }) => (entry.progress ?? 0) >= filterState.progressMin!)
     }
     if (filterState.progressMax !== null && filterState.progressMax !== undefined) {
-      result = result.filter(
-        ({ entry }) => (entry.progress ?? 0) <= filterState.progressMax!
-      )
+      result = result.filter(({ entry }) => (entry.progress ?? 0) <= filterState.progressMax!)
     }
 
     // 3. Secondary Progress (Volumes / Chapters) Min / Max
-    if (
-      filterState.secondaryProgressMin !== null &&
-      filterState.secondaryProgressMin !== undefined
-    ) {
-      result = result.filter(
-        ({ entry }) =>
-          (entry.volumesProgress ?? entry.chaptersProgress ?? 0) >=
-          filterState.secondaryProgressMin!
-      )
+    if (filterState.secondaryProgressMin !== null && filterState.secondaryProgressMin !== undefined) {
+      result = result.filter(({ entry }) => (entry.volumesProgress ?? entry.chaptersProgress ?? 0) >= filterState.secondaryProgressMin!)
     }
-    if (
-      filterState.secondaryProgressMax !== null &&
-      filterState.secondaryProgressMax !== undefined
-    ) {
-      result = result.filter(
-        ({ entry }) =>
-          (entry.volumesProgress ?? entry.chaptersProgress ?? 0) <=
-          filterState.secondaryProgressMax!
-      )
+    if (filterState.secondaryProgressMax !== null && filterState.secondaryProgressMax !== undefined) {
+      result = result.filter(({ entry }) => (entry.volumesProgress ?? entry.chaptersProgress ?? 0) <= filterState.secondaryProgressMax!)
     }
 
     // 4. Rewatch / Reread / Replay Min / Max
     if (filterState.rewatchMin !== null && filterState.rewatchMin !== undefined) {
       result = result.filter(({ entry }) => {
-        const count =
-          entry.rewatched ??
-          entry.reread ??
-          entry.replayed ??
-          entry.playCount ??
-          0
+        const count = entry.rewatched ?? entry.reread ?? entry.replayed ?? entry.playCount ?? 0
         return count >= filterState.rewatchMin!
       })
     }
     if (filterState.rewatchMax !== null && filterState.rewatchMax !== undefined) {
       result = result.filter(({ entry }) => {
-        const count =
-          entry.rewatched ??
-          entry.reread ??
-          entry.replayed ??
-          entry.playCount ??
-          0
+        const count = entry.rewatched ?? entry.reread ?? entry.replayed ?? entry.playCount ?? 0
         return count <= filterState.rewatchMax!
       })
     }
 
     // 5. Rating / Score Min / Max
     if (filterState.ratingMin !== null && filterState.ratingMin !== undefined) {
-      result = result.filter(
-        ({ entry }) => (entry.score ?? 0) >= filterState.ratingMin!
-      )
+      result = result.filter(({ entry }) => (entry.score ?? 0) >= filterState.ratingMin!)
     }
     if (filterState.ratingMax !== null && filterState.ratingMax !== undefined) {
-      result = result.filter(
-        ({ entry }) => (entry.score ?? 0) <= filterState.ratingMax!
-      )
+      result = result.filter(({ entry }) => (entry.score ?? 0) <= filterState.ratingMax!)
     }
 
     // 6. Priority
     if (filterState.priorities.length > 0) {
-      const selectedPriorities = new Set(
-        filterState.priorities.map((p) => p.toUpperCase())
-      )
-      result = result.filter(({ entry }) =>
-        selectedPriorities.has((entry.priority || "LOW").toUpperCase())
-      )
+      const selectedPriorities = new Set(filterState.priorities.map((p) => p.toUpperCase()))
+      result = result.filter(({ entry }) => selectedPriorities.has((entry.priority || "LOW").toUpperCase()))
     }
 
     // 7. Dates (Started / Completed)
-    if (filterState.startedAfter) {
-      const afterTime = new Date(filterState.startedAfter).getTime()
+    const END_OF_DAY_MS = 86_399_999
+    if (filterState.startedAfter && !filterState.startedBefore && !filterState.completedAfter) {
+      const fromTime = new Date(filterState.startedAfter).getTime()
+      const toTime = filterState.completedBefore ? new Date(filterState.completedBefore).getTime() + END_OF_DAY_MS : null
       result = result.filter(({ entry }) => {
-        if (!entry.startedAt) return false
-        return new Date(entry.startedAt).getTime() >= afterTime
+        const start = entry.startedAt ? new Date(entry.startedAt).getTime() : null
+        const end = entry.completedAt ? new Date(entry.completedAt).getTime() : null
+        const startMatches = start !== null && start >= fromTime && (toTime === null || start <= toTime)
+        const endMatches = end !== null && end >= fromTime && (toTime === null || end <= toTime)
+        return startMatches || endMatches
       })
-    }
-    if (filterState.startedBefore) {
-      const beforeTime = new Date(filterState.startedBefore).getTime()
-      result = result.filter(({ entry }) => {
-        if (!entry.startedAt) return false
-        return new Date(entry.startedAt).getTime() <= beforeTime
-      })
-    }
-    if (filterState.completedAfter) {
-      const afterTime = new Date(filterState.completedAfter).getTime()
-      result = result.filter(({ entry }) => {
-        if (!entry.completedAt) return false
-        return new Date(entry.completedAt).getTime() >= afterTime
-      })
-    }
-    if (filterState.completedBefore) {
-      const beforeTime = new Date(filterState.completedBefore).getTime()
-      result = result.filter(({ entry }) => {
-        if (!entry.completedAt) return false
-        return new Date(entry.completedAt).getTime() <= beforeTime
-      })
+    } else {
+      if (filterState.startedAfter) {
+        const afterTime = new Date(filterState.startedAfter).getTime()
+        result = result.filter(({ entry }) => {
+          if (!entry.startedAt) return false
+          return new Date(entry.startedAt).getTime() >= afterTime
+        })
+      }
+      if (filterState.startedBefore) {
+        const beforeTime = new Date(filterState.startedBefore).getTime() + END_OF_DAY_MS
+        result = result.filter(({ entry }) => {
+          if (!entry.startedAt) return false
+          return new Date(entry.startedAt).getTime() <= beforeTime
+        })
+      }
+      if (filterState.completedAfter) {
+        const afterTime = new Date(filterState.completedAfter).getTime()
+        result = result.filter(({ entry }) => {
+          if (!entry.completedAt) return false
+          return new Date(entry.completedAt).getTime() >= afterTime
+        })
+      }
+      if (filterState.completedBefore) {
+        const beforeTime = new Date(filterState.completedBefore).getTime() + END_OF_DAY_MS
+        result = result.filter(({ entry }) => {
+          if (!entry.completedAt) return false
+          return new Date(entry.completedAt).getTime() <= beforeTime
+        })
+      }
     }
 
     // 8. Privacy
@@ -1207,67 +932,44 @@ export function UserListView({
 
     // 9. Notes
     if (filterState.notes === "withNotes") {
-      result = result.filter(
-        ({ entry }) => Boolean(entry.notes && entry.notes.trim())
-      )
+      result = result.filter(({ entry }) => Boolean(entry.notes && entry.notes.trim()))
     } else if (filterState.notes === "withoutNotes") {
-      result = result.filter(
-        ({ entry }) => !entry.notes || !entry.notes.trim()
-      )
+      result = result.filter(({ entry }) => !entry.notes || !entry.notes.trim())
     }
 
     // 10. Connections (Has / Doesn't have)
     if (filterState.connections.length > 0) {
-      const connSet = new Set(
-        filterState.connections.map((c) => c.toLowerCase())
-      )
+      const connSet = new Set(filterState.connections.map((c) => c.toLowerCase()))
       result = result.filter(({ entry }) => {
         if (!entry.connections || typeof entry.connections !== "object") {
           return false
         }
-        return Object.entries(entry.connections).some(
-          ([k, v]) => connSet.has(k.toLowerCase()) && Boolean(v)
-        )
+        return Object.entries(entry.connections).some(([k, v]) => connSet.has(k.toLowerCase()) && Boolean(v))
       })
     }
 
-    if (
-      filterState.excludeConnections &&
-      filterState.excludeConnections.length > 0
-    ) {
-      const excSet = new Set(
-        filterState.excludeConnections.map((c) => c.toLowerCase())
-      )
+    if (filterState.excludeConnections && filterState.excludeConnections.length > 0) {
+      const excSet = new Set(filterState.excludeConnections.map((c) => c.toLowerCase()))
       result = result.filter(({ entry }) => {
         if (!entry.connections || typeof entry.connections !== "object") {
           return true
         }
-        return !Object.entries(entry.connections).some(
-          ([k, v]) => excSet.has(k.toLowerCase()) && Boolean(v)
-        )
+        return !Object.entries(entry.connections).some(([k, v]) => excSet.has(k.toLowerCase()) && Boolean(v))
       })
     }
 
     // 11. Formats
     if (filterState.formats.length > 0) {
-      const lower = new Set(
-        filterState.formats.map((f) => f.toLowerCase())
-      )
+      const lower = new Set(filterState.formats.map((f) => f.toLowerCase()))
       result = result.filter(({ media }) => {
-        const fmt = (
-          (media as any)?.format ||
-          (media as any)?.type ||
-          ""
-        ).toLowerCase()
+        const fmt = ((media as any)?.format || (media as any)?.type || "").toLowerCase()
         return fmt && lower.has(fmt)
       })
     }
 
     // 12. Media Statuses
     if (filterState.mediaStatuses.length > 0) {
-      const upper = new Set(
-        filterState.mediaStatuses.map((s) => s.toUpperCase())
-      )
+      const upper = new Set(filterState.mediaStatuses.map((s) => s.toUpperCase()))
       result = result.filter(({ media }) => {
         const st = (media as any)?.status?.toUpperCase()
         return st && upper.has(st)
@@ -1276,9 +978,7 @@ export function UserListView({
 
     // 13. Genres
     if (filterState.genres.length > 0) {
-      const lowerGenres = new Set(
-        filterState.genres.map((g) => g.toLowerCase())
-      )
+      const lowerGenres = new Set(filterState.genres.map((g) => g.toLowerCase()))
       result = result.filter(({ media }) => {
         const rawGenres = (media as any)?.genres
         if (!Array.isArray(rawGenres)) return false
@@ -1291,19 +991,14 @@ export function UserListView({
 
     // 14. Companies (Studios / Publishers / Developers / Networks / Label)
     if (filterState.companies.length > 0) {
-      const lowerCompanies = new Set(
-        filterState.companies.map((c) => c.toLowerCase())
-      )
+      const lowerCompanies = new Set(filterState.companies.map((c) => c.toLowerCase()))
       result = result.filter(({ media }) => {
         const m = media as any
         const companyList: string[] = []
         const pushList = (val: unknown) => {
           if (Array.isArray(val)) {
             val.forEach((item: any) => {
-              const name =
-                typeof item === "string"
-                  ? item
-                  : item?.studio?.name || item?.name
+              const name = typeof item === "string" ? item : item?.studio?.name || item?.name
               if (name) companyList.push(String(name).toLowerCase())
             })
           } else if (val) {
@@ -1323,61 +1018,29 @@ export function UserListView({
     }
 
     // 15. Series Progress (Episodes / Chapters) Min / Max
-    if (
-      filterState.seriesProgressMin !== null &&
-      filterState.seriesProgressMin !== undefined
-    ) {
+    if (filterState.seriesProgressMin !== null && filterState.seriesProgressMin !== undefined) {
       result = result.filter(({ media }) => {
-        const units =
-          (media as any)?.episodes ??
-          (media as any)?.episodeCount ??
-          (media as any)?.chapters ??
-          (media as any)?.chapterCount ??
-          0
+        const units = (media as any)?.episodes ?? (media as any)?.episodeCount ?? (media as any)?.chapters ?? (media as any)?.chapterCount ?? 0
         return units >= filterState.seriesProgressMin!
       })
     }
-    if (
-      filterState.seriesProgressMax !== null &&
-      filterState.seriesProgressMax !== undefined
-    ) {
+    if (filterState.seriesProgressMax !== null && filterState.seriesProgressMax !== undefined) {
       result = result.filter(({ media }) => {
-        const units =
-          (media as any)?.episodes ??
-          (media as any)?.episodeCount ??
-          (media as any)?.chapters ??
-          (media as any)?.chapterCount ??
-          0
+        const units = (media as any)?.episodes ?? (media as any)?.episodeCount ?? (media as any)?.chapters ?? (media as any)?.chapterCount ?? 0
         return units <= filterState.seriesProgressMax!
       })
     }
 
     // 15b. Series Secondary Progress (Volumes / Seasons) Min / Max
-    if (
-      filterState.seriesSecondaryProgressMin !== null &&
-      filterState.seriesSecondaryProgressMin !== undefined
-    ) {
+    if (filterState.seriesSecondaryProgressMin !== null && filterState.seriesSecondaryProgressMin !== undefined) {
       result = result.filter(({ media }) => {
-        const units =
-          (media as any)?.volumes ??
-          (media as any)?.volumeCount ??
-          (media as any)?.seasons?.length ??
-          (media as any)?.seasonCount ??
-          0
+        const units = (media as any)?.volumes ?? (media as any)?.volumeCount ?? (media as any)?.seasons?.length ?? (media as any)?.seasonCount ?? 0
         return units >= filterState.seriesSecondaryProgressMin!
       })
     }
-    if (
-      filterState.seriesSecondaryProgressMax !== null &&
-      filterState.seriesSecondaryProgressMax !== undefined
-    ) {
+    if (filterState.seriesSecondaryProgressMax !== null && filterState.seriesSecondaryProgressMax !== undefined) {
       result = result.filter(({ media }) => {
-        const units =
-          (media as any)?.volumes ??
-          (media as any)?.volumeCount ??
-          (media as any)?.seasons?.length ??
-          (media as any)?.seasonCount ??
-          0
+        const units = (media as any)?.volumes ?? (media as any)?.volumeCount ?? (media as any)?.seasons?.length ?? (media as any)?.seasonCount ?? 0
         return units <= filterState.seriesSecondaryProgressMax!
       })
     }
@@ -1390,31 +1053,15 @@ export function UserListView({
     }
 
     // 16b. Series Rating Min / Max
-    if (
-      filterState.seriesScoreMin !== null &&
-      filterState.seriesScoreMin !== undefined
-    ) {
+    if (filterState.seriesScoreMin !== null && filterState.seriesScoreMin !== undefined) {
       result = result.filter(({ media }) => {
-        const score = Number(
-          (media as any)?.score ??
-            (media as any)?.averageScore ??
-            (media as any)?.meanScore ??
-            0
-        )
+        const score = Number((media as any)?.score ?? (media as any)?.averageScore ?? (media as any)?.meanScore ?? 0)
         return score >= filterState.seriesScoreMin!
       })
     }
-    if (
-      filterState.seriesScoreMax !== null &&
-      filterState.seriesScoreMax !== undefined
-    ) {
+    if (filterState.seriesScoreMax !== null && filterState.seriesScoreMax !== undefined) {
       result = result.filter(({ media }) => {
-        const score = Number(
-          (media as any)?.score ??
-            (media as any)?.averageScore ??
-            (media as any)?.meanScore ??
-            0
-        )
+        const score = Number((media as any)?.score ?? (media as any)?.averageScore ?? (media as any)?.meanScore ?? 0)
         return score <= filterState.seriesScoreMax!
       })
     }
@@ -1427,12 +1074,7 @@ export function UserListView({
         if (!Array.isArray(staffList)) return false
         return staffQueries.every((q) =>
           staffList.some((st: any) => {
-            const name = (
-              st.name ||
-              st.person?.name ||
-              st.person?.nameNative ||
-              ""
-            ).toLowerCase()
+            const name = (st.name || st.person?.name || st.person?.nameNative || "").toLowerCase()
             return name.includes(q)
           })
         )
@@ -1444,12 +1086,9 @@ export function UserListView({
       const yearSet = new Set(filterState.years.map(Number))
       result = result.filter(({ media }) => {
         let yr: number | null = null
-        if ((media as any)?.startDateYear)
-          yr = Number((media as any).startDateYear)
-        else if ((media as any)?.releaseDateYear)
-          yr = Number((media as any).releaseDateYear)
-        else if ((media as any)?.firstAiredYear)
-          yr = Number((media as any).firstAiredYear)
+        if ((media as any)?.startDateYear) yr = Number((media as any).startDateYear)
+        else if ((media as any)?.releaseDateYear) yr = Number((media as any).releaseDateYear)
+        else if ((media as any)?.firstAiredYear) yr = Number((media as any).firstAiredYear)
         else if ((media as any)?.year) yr = Number((media as any).year)
         else if ((media as any)?.startDate) {
           const parsed = new Date((media as any).startDate).getFullYear()
@@ -1461,48 +1100,30 @@ export function UserListView({
 
     // 18. Seasons
     if (filterState.seasons.length > 0) {
-      const seasonSet = new Set(
-        filterState.seasons.map((s) => s.toUpperCase())
-      )
+      const seasonSet = new Set(filterState.seasons.map((s) => s.toUpperCase()))
       result = result.filter(({ media }) => {
-        const season = (
-          (media as any)?.season ?? (media as any)?.seasonSeason
-        )?.toUpperCase()
+        const season = ((media as any)?.season ?? (media as any)?.seasonSeason)?.toUpperCase()
         return season && seasonSet.has(season)
       })
     }
 
     // 19. Countries
     if (filterState.countries.length > 0) {
-      const countrySet = new Set(
-        filterState.countries.map((c) => c.toUpperCase())
-      )
+      const countrySet = new Set(filterState.countries.map((c) => c.toUpperCase()))
       result = result.filter(({ media }) => {
-        const country = (
-          (media as any)?.countryOfOrigin ||
-          (media as any)?.country ||
-          ""
-        ).toUpperCase()
+        const country = ((media as any)?.countryOfOrigin || (media as any)?.country || "").toUpperCase()
         return country && countrySet.has(country)
       })
     }
 
     // 20. Search Query Filter
     if (normalizedSearch) {
-      result = result.filter(({ media }) =>
-        matchesMediaSearch(media, normalizedSearch)
-      )
+      result = result.filter(({ media }) => matchesMediaSearch(media, normalizedSearch))
     }
 
     // 21. Sorting
     return sortListItems(result, sortBy, sortOrder)
-  }, [
-    items,
-    filterState,
-    normalizedSearch,
-    sortBy,
-    sortOrder,
-  ])
+  }, [items, filterState, normalizedSearch, sortBy, sortOrder])
 
   const [, startTransition] = useTransition()
 
@@ -1518,12 +1139,7 @@ export function UserListView({
 
   const deferredFilteredItems = useDeferredValue(filteredItems)
 
-  const isSearching = Boolean(
-    searchQuery.trim() &&
-      (isLoading ||
-        isFetchingRef.current ||
-        searchQuery.trim() !== debouncedSearch)
-  )
+  const isSearching = Boolean(searchQuery.trim() && (isLoading || isFetchingRef.current || searchQuery.trim() !== debouncedSearch))
 
   const activeGridStatus = useMemo<StatusKey>(() => {
     if (filterState.statuses.length === 1) {
@@ -1533,110 +1149,99 @@ export function UserListView({
   }, [filterState.statuses])
 
   return (
-    <div className="flex min-h-svh w-full flex-col bg-background text-foreground">
-      {/* 1. Header Banner with Avatar and User Info */}
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
+      {/* 1. Header Banner with Avatar, User Info & View Tabs */}
       <UserListBanner
         username={username || "User"}
         profile={profileToDisplay}
         currentMediaType={mediaType}
-        extended
+        activeTab={!isOwner && activeTab === "insights" ? "list" : activeTab}
+        onTabChange={handleTabChange}
+        isOwner={isOwner}
         className="shrink-0"
       />
 
       {/* 2. Main Content Area */}
-      <main className="relative z-20 -mt-16 sm:-mt-20 w-full flex-1 space-y-6 px-4 pb-6 pt-2 sm:px-6 lg:px-8">
-        {/* Sleek Glassmorphic Toolbar */}
-        <UserListToolbar
-          className="sticky top-2 z-30"
-          mediaType={mediaType}
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          isSearching={isSearching}
-          sortBy={sortBy}
-          onSortByChange={setSortBy}
-          sortOrder={sortOrder}
-          onSortOrderChange={setSortOrder}
-          filters={filterState}
-          onFiltersChange={handleFiltersChange}
-          onOpenFilterSheet={handleOpenFilterSheet}
-          action={
-            mediaType === "other" && isOwner ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onPress={() => setIsCreateDialogOpen(true)}
-                className="h-8 gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/20"
-              >
-                <IconPlus className="size-3.5" />
-                <span>Create Item</span>
-              </Button>
-            ) : undefined
-          }
-        />
-
-        {/* Right-sliding Filter Sheet */}
-        <UserListFilterSheet
-          isOpen={isFilterSheetOpen}
-          onOpenChange={setIsFilterSheetOpen}
-          filters={filterState}
-          onFiltersChange={handleFiltersChange}
-          facets={facets}
-          mediaType={mediaType}
-        />
-
-        {/* Media Grid when List is selected */}
+      <main className="mx-auto w-full max-w-[84rem] flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        {/* Control Bar (only on List view) */}
         {activeTab === "list" && (
-          <MediaListGrid
+          <UserListToolbar
+            className="sticky top-2 z-30"
             mediaType={mediaType}
-            activeStatus={activeGridStatus}
-            items={deferredFilteredItems}
-            isLoading={isLoading}
-            isLoadingMore={isLoadingMore}
-            hasMore={hasMore}
-            onLoadMore={handleLoadMore}
-            isOwner={isOwner}
-            onItemUpdated={handleItemUpdated}
-            onIncrementProgress={isOwner ? handleIncrementProgress : undefined}
-            onIncrementVolume={isOwner ? handleIncrementVolume : undefined}
-            onStatusChange={isOwner ? handleStatusChange : undefined}
-            onScoreChange={isOwner ? handleScoreChange : undefined}
-            mediaTitlePreference={mediaTitlePreference}
-            searchQuery={debouncedSearch.trim()}
-            facets={facets as any}
-            totalCount={totalCount}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            isSearching={isSearching}
+            sortBy={sortBy}
+            onSortByChange={setSortBy}
+            sortOrder={sortOrder}
+            onSortOrderChange={setSortOrder}
+            filters={filterState}
+            onFiltersChange={handleFiltersChange}
+            facets={facets}
+            action={
+              mediaType === "other" && isOwner ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="s"
+                  borderRadius="xl"
+                  startIcon={<IconPlus className="size-3.5" />}
+                  onClick={() => setIsCreateDialogOpen(true)}
+                  className="rounded-full"
+                >
+                  Create Item
+                </Button>
+              ) : undefined
+            }
           />
         )}
 
-        {/* Comments Tab */}
-        {activeTab === "comments" && (
-          <ListCommentsTab
-            username={username}
-            userId={targetUserId}
-            mediaType={mediaType}
-            isOwner={isOwner}
-          />
-        )}
+        <div className="mx-auto w-full max-w-6xl">
+          {/* Media Grid when List is selected */}
+          {activeTab === "list" && (
+            <MediaListGrid
+              mediaType={mediaType}
+              activeStatus={activeGridStatus}
+              items={deferredFilteredItems}
+              isLoading={isLoading}
+              isLoadingMore={isLoadingMore}
+              hasMore={hasMore}
+              onLoadMore={handleLoadMore}
+              isOwner={isOwner}
+              onItemUpdated={handleItemUpdated}
+              onIncrementProgress={isOwner ? handleIncrementProgress : undefined}
+              onIncrementVolume={isOwner ? handleIncrementVolume : undefined}
+              onStatusChange={isOwner ? handleStatusChange : undefined}
+              onScoreChange={isOwner ? handleScoreChange : undefined}
+              mediaTitlePreference={mediaTitlePreference}
+              searchQuery={debouncedSearch.trim()}
+              facets={facets as any}
+              totalCount={totalCount}
+            />
+          )}
 
-        {/* Activity Tab */}
-        {activeTab === "activity" && (
-          <ListActivityTab
-            username={username}
-            userId={targetUserId}
-            mediaType={mediaType}
-            isOwner={isOwner}
-          />
-        )}
+          {/* Comments Tab */}
+          {activeTab === "comments" && <ListCommentsTab username={username} userId={targetUserId} mediaType={mediaType} isOwner={isOwner} />}
 
-        {/* Detailed Media Stats Tab */}
-        {activeTab === "stats" && (
-          <MediaStatsTab
-            username={username}
-            userId={targetUserId}
-            mediaType={mediaType}
-          />
-        )}
+          {/* Activity Tab */}
+          {activeTab === "activity" && <ListActivityTab username={username} userId={targetUserId} mediaType={mediaType} isOwner={isOwner} />}
+
+          {/* Detailed Media Stats Tab */}
+          {activeTab === "stats" && <MediaStatsTab username={username} userId={targetUserId} mediaType={mediaType} />}
+
+          {/* Owner Insights Tab */}
+          {activeTab === "insights" && isOwner && (
+            <ListInsightsTab
+              mediaType={mediaType}
+              items={items}
+              isLoadingList={isLoading}
+              mediaTitlePreference={mediaTitlePreference}
+              onItemUpdated={handleItemUpdated}
+            />
+          )}
+        </div>
 
         {/* Create Custom Item Modal */}
         {mediaType === "other" && isOwner && (

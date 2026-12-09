@@ -2,21 +2,9 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconLock,
-  IconEye,
-  IconEyeOff,
-  IconCheck,
-  IconAlertTriangle,
-} from "@tabler/icons-react"
-import {
-  PasswordChecklist,
-  type PasswordCriteria,
-} from "@/components/shared/password-checklist"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button, Input, Spinner, cn } from "@NamelessLiberty/hephaestus"
+import { IconLock, IconEye, IconEyeOff, IconCheck, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
+import { PasswordChecklist, type PasswordCriteria } from "@/components/shared/password-checklist"
 
 export interface PasswordCardProps {
   currentPassword: string
@@ -32,19 +20,7 @@ export interface PasswordCardProps {
   onSubmit: (e: React.FormEvent) => Promise<void>
 }
 
-export function PasswordCard({
-  currentPassword,
-  setCurrentPassword,
-  newPassword,
-  setNewPassword,
-  confirmPassword,
-  setConfirmPassword,
-  isSaving,
-  errorMessage,
-  successMessage,
-  onClear,
-  onSubmit,
-}: PasswordCardProps): React.JSX.Element {
+export function PasswordCard({ currentPassword, setCurrentPassword, newPassword, setNewPassword, confirmPassword, setConfirmPassword, isSaving, errorMessage, successMessage, onClear, onSubmit }: PasswordCardProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.security")
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
@@ -66,19 +42,14 @@ export function PasswordCard({
   const hasInput = Boolean(currentPassword || newPassword || confirmPassword)
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="space-y-3.5 rounded-2xl border border-border/60 bg-muted/20 p-4 shadow-2xs sm:space-y-4 sm:p-5"
-    >
+    <form onSubmit={onSubmit} className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
             <IconLock className="size-4" />
           </div>
           <div>
-            <h4 className="text-sm font-semibold text-foreground">
-              {t("changePassword")}
-            </h4>
+            <h4 className="text-sm font-semibold text-foreground">{t("changePassword")}</h4>
           </div>
         </div>
       </div>
@@ -100,41 +71,31 @@ export function PasswordCard({
       <div className="space-y-3 pt-1">
         {/* Current Password Field */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-foreground/80">
-            {t("currentPassword")}
-          </label>
+          <label className="text-xs font-medium text-foreground/80">{t("currentPassword")}</label>
           <div className="relative">
             <Input
               type={showCurrentPassword ? "text" : "password"}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder={t("enterCurrentPasswordPlaceholder")}
-              className="h-10 rounded-xl bg-background/70 pe-10 text-xs"
+              className="pe-10"
             />
             <button
               type="button"
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowCurrentPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-muted-foreground transition-colors hover:text-foreground"
-              aria-label={
-                showCurrentPassword ? t("hidePassword") : t("showPassword")
-              }
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              aria-label={showCurrentPassword ? t("hidePassword") : t("showPassword")}
             >
-              {showCurrentPassword ? (
-                <IconEyeOff className="size-3.5" />
-              ) : (
-                <IconEye className="size-3.5" />
-              )}
+              {showCurrentPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
             </button>
           </div>
         </div>
 
         {/* New Password Field */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-foreground/80">
-            {t("newPassword")}
-          </label>
+          <label className="text-xs font-medium text-foreground/80">{t("newPassword")}</label>
           <div className="relative">
             <Input
               type={showNewPassword ? "text" : "password"}
@@ -143,105 +104,61 @@ export function PasswordCard({
               onBlur={() => setIsNewPasswordFocused(false)}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t("enterNewPasswordPlaceholder")}
-              className="h-10 rounded-xl bg-background/70 pe-10 text-xs"
+              className="pe-10"
             />
             <button
               type="button"
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowNewPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-muted-foreground transition-colors hover:text-foreground"
-              aria-label={
-                showNewPassword ? t("hidePassword") : t("showPassword")
-              }
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              aria-label={showNewPassword ? t("hidePassword") : t("showPassword")}
             >
-              {showNewPassword ? (
-                <IconEyeOff className="size-3.5" />
-              ) : (
-                <IconEye className="size-3.5" />
-              )}
+              {showNewPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
             </button>
           </div>
 
           {/* Password Visualizer Checklist */}
-          {(isNewPasswordFocused ||
-            (newPassword.length > 0 && !isPasswordValid)) && (
+          {(isNewPasswordFocused || (newPassword.length > 0 && !isPasswordValid)) && (
             <div className="animate-in pt-1 duration-150 fade-in-50">
-              <PasswordChecklist
-                criteria={criteria}
-                strengthScore={strengthScore}
-              />
+              <PasswordChecklist criteria={criteria} strengthScore={strengthScore} />
             </div>
           )}
         </div>
 
         {/* Confirm New Password Field */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-foreground/80">
-            {t("confirmNewPassword")}
-          </label>
+          <label className="text-xs font-medium text-foreground/80">{t("confirmNewPassword")}</label>
           <div className="relative">
             <Input
               type={showConfirmPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder={t("reenterNewPasswordPlaceholder")}
-              className={cn(
-                "h-10 rounded-xl bg-background/70 pe-10 text-xs",
-                confirmPassword &&
-                  !isMatch &&
-                  "border-destructive focus-visible:border-destructive"
-              )}
+              className={cn("pe-10", confirmPassword && !isMatch && "border-destructive focus-visible:border-destructive")}
             />
             <button
               type="button"
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-muted-foreground transition-colors hover:text-foreground"
-              aria-label={
-                showConfirmPassword ? t("hidePassword") : t("showPassword")
-              }
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
             >
-              {showConfirmPassword ? (
-                <IconEyeOff className="size-3.5" />
-              ) : (
-                <IconEye className="size-3.5" />
-              )}
+              {showConfirmPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
             </button>
           </div>
-          {confirmPassword && !isMatch && (
-            <p className="pt-0.5 text-[11px] text-destructive">
-              {t("passwordsDoNotMatch")}
-            </p>
-          )}
+          {confirmPassword && !isMatch && <p className="pt-0.5 text-[11px] text-destructive">{t("passwordsDoNotMatch")}</p>}
         </div>
       </div>
 
       {hasInput && (
         <div className="flex animate-in items-center justify-end gap-2.5 pt-2 fade-in-50">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClear}
-            className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
+          <Button type="button" variant="ghost" onClick={onClear}>
             {t("clear")}
           </Button>
-          <Button
-            type="submit"
-            size="sm"
-            disabled={
-              isSaving || !currentPassword || !isPasswordValid || !isMatch
-            }
-            className="h-8 gap-1.5 rounded-xl px-4 text-xs font-semibold"
-          >
-            {isSaving ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconCheck className="size-3.5" />
-            )}
+          <Button type="submit" disabled={isSaving || !currentPassword || !isPasswordValid || !isMatch}>
+            {isSaving ? <Spinner className="size-3.5" /> : <IconCheck className="size-3.5" />}
             <span>{t("updatePassword")}</span>
           </Button>
         </div>

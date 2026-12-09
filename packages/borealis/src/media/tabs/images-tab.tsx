@@ -1,78 +1,46 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import { IconCheck, IconCopy, IconDownload } from "@tabler/icons-react"
+import { IconCheck, IconCopy, IconDownload } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { toast } from "sonner"
 
 interface ImagesTabProps {
   coverImage: string | null
   bannerImage: string | null
   images: Record<string, string[] | string | null> | null
-  characters?: Array<{ image?: string | null; actor?: { image?: string | null } | null }>
-  staff?: Array<{ image?: string | null; person?: { image?: string | null } | null }>
+  characters?: Array<{
+    image?: string | null
+    actor?: { image?: string | null } | null
+  }>
+  staff?: Array<{
+    image?: string | null
+    person?: { image?: string | null } | null
+  }>
   seasons?: Array<{ posterImage?: string | null; image?: string | null }>
   episodes?: Array<{ thumbnail?: string | null; image?: string | null }>
 }
 
-type ImageCategoryKey =
-  | "all"
-  | "posters"
-  | "backgrounds"
-  | "banners"
-  | "screencaps"
-  | "seasons"
-  | "episodes"
-  | "characters"
-  | "people"
+type ImageCategoryKey = "all" | "posters" | "backgrounds" | "banners" | "screencaps" | "seasons" | "episodes" | "characters" | "people"
 
-function classifyImageUrl(
-  url: string,
-  context?: Exclude<ImageCategoryKey, "all">
-): Exclude<ImageCategoryKey, "all"> {
+function classifyImageUrl(url: string, context?: Exclude<ImageCategoryKey, "all">): Exclude<ImageCategoryKey, "all"> {
   if (context) return context
 
   const lower = url.toLowerCase()
   if (lower.includes("/character/")) return "characters"
   if (lower.includes("/staff/") || lower.includes("/person")) return "people"
   if (lower.includes("/seasons/")) return "seasons"
-  if (
-    lower.includes("/posters/") ||
-    lower.includes("/poster") ||
-    lower.includes("/cover/") ||
-    lower.includes("cover") ||
-    lower.includes("cdn.myanimelist.net/images/anime")
-  ) {
+  if (lower.includes("/posters/") || lower.includes("/poster") || lower.includes("/cover/") || lower.includes("cover") || lower.includes("cdn.myanimelist.net/images/anime")) {
     return "posters"
   }
-  if (
-    lower.includes("/backgrounds/") ||
-    lower.includes("/background/") ||
-    lower.includes("background") ||
-    lower.includes("fanart") ||
-    lower.includes("wallpaper")
-  ) {
+  if (lower.includes("/backgrounds/") || lower.includes("/background/") || lower.includes("background") || lower.includes("fanart") || lower.includes("wallpaper")) {
     return "backgrounds"
   }
-  if (
-    lower.includes("/banners/") ||
-    lower.includes("/banner/") ||
-    lower.includes("banner")
-  ) {
+  if (lower.includes("/banners/") || lower.includes("/banner/") || lower.includes("banner")) {
     return "banners"
   }
-  if (
-    lower.includes("/screencap") ||
-    lower.includes("screenshot") ||
-    lower.includes("/still/") ||
-    lower.includes("episode")
-  ) {
+  if (lower.includes("/screencap") || lower.includes("screenshot") || lower.includes("/still/") || lower.includes("episode")) {
     return "screencaps"
   }
   return "posters"
@@ -97,10 +65,7 @@ export function extractMediaImages(
   const result: ProcessedMediaImage[] = []
   const seen = new Set<string>()
 
-  const collectCandidate = (
-    url?: string | null,
-    context?: Exclude<ImageCategoryKey, "all">
-  ) => {
+  const collectCandidate = (url?: string | null, context?: Exclude<ImageCategoryKey, "all">) => {
     if (!url || typeof url !== "string") return
     const trimmed = url.trim()
     if (!trimmed) return
@@ -134,8 +99,7 @@ export function extractMediaImages(
         if (typeof item === "string") {
           collectCandidate(item)
         } else if (item && typeof item === "object") {
-          const u =
-            (item as any).url || (item as any).image || (item as any).original
+          const u = (item as any).url || (item as any).image || (item as any).original
           if (typeof u === "string") collectCandidate(u)
         }
       }
@@ -149,24 +113,15 @@ export function extractMediaImages(
         else if (lKey.includes("episode")) context = "episodes"
         else if (lKey.includes("season")) context = "seasons"
         else if (lKey.includes("character")) context = "characters"
-        else if (lKey.includes("people") || lKey.includes("staff"))
-          context = "people"
-        else if (
-          lKey.includes("cover") ||
-          lKey.includes("poster") ||
-          lKey.includes("mal")
-        )
-          context = "posters"
+        else if (lKey.includes("people") || lKey.includes("staff")) context = "people"
+        else if (lKey.includes("cover") || lKey.includes("poster") || lKey.includes("mal")) context = "posters"
 
         if (Array.isArray(val)) {
           for (const item of val) {
             if (typeof item === "string") {
               collectCandidate(item, context)
             } else if (item && typeof item === "object") {
-              const u =
-                (item as any).url ||
-                (item as any).image ||
-                (item as any).original
+              const u = (item as any).url || (item as any).image || (item as any).original
               if (typeof u === "string") collectCandidate(u, context)
             }
           }
@@ -210,10 +165,7 @@ export function extractMediaImages(
     // AniList: if /cover/large/ or /cover/extra-large/ exists, drop /cover/medium/
     if (item.url.includes("/cover/medium/")) {
       const largeRes = item.url.replace("/cover/medium/", "/cover/large/")
-      const extraLargeRes = item.url.replace(
-        "/cover/medium/",
-        "/cover/extra-large/"
-      )
+      const extraLargeRes = item.url.replace("/cover/medium/", "/cover/extra-large/")
       if (seen.has(largeRes) || seen.has(extraLargeRes)) return false
     }
     return true
@@ -222,15 +174,7 @@ export function extractMediaImages(
   return filtered
 }
 
-export function ImagesTab({
-  coverImage,
-  bannerImage,
-  images,
-  characters,
-  staff,
-  seasons,
-  episodes,
-}: ImagesTabProps) {
+export function ImagesTab({ coverImage, bannerImage, images, characters, staff, seasons, episodes }: ImagesTabProps) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [activeCategory, setActiveCategory] = useState<ImageCategoryKey>("all")
 
@@ -242,8 +186,7 @@ export function ImagesTab({
       seasons,
       episodes,
     })
-    const byCat = (cat: Exclude<ImageCategoryKey, "all">) =>
-      list.filter((i) => i.category === cat).map((i) => i.url)
+    const byCat = (cat: Exclude<ImageCategoryKey, "all">) => list.filter((i) => i.category === cat).map((i) => i.url)
 
     return {
       all: list.map((i) => i.url),
@@ -273,8 +216,7 @@ export function ImagesTab({
       { key: "characters", label: "Characters" },
       { key: "people", label: "People" },
     ]
-    const tabs: Array<{ key: ImageCategoryKey; label: string; count: number }> =
-      [{ key: "all", label: "All", count: categorizedImages.all.length }]
+    const tabs: Array<{ key: ImageCategoryKey; label: string; count: number }> = [{ key: "all", label: "All", count: categorizedImages.all.length }]
 
     for (const d of defs) {
       const len = categorizedImages[d.key].length
@@ -287,15 +229,10 @@ export function ImagesTab({
   }, [categorizedImages])
 
   // Current list based on active category
-  const displayedImages =
-    categorizedImages[activeCategory] || categorizedImages.all
+  const displayedImages = categorizedImages[activeCategory] || categorizedImages.all
 
   if (categorizedImages.all.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-        No images available for this title.
-      </div>
-    )
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No images available for this title.</div>
   }
 
   return (
@@ -311,15 +248,11 @@ export function ImagesTab({
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors outline-none select-none ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  isActive ? "bg-primary text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                 }`}
               >
                 {cat.label}
-                <span className="ms-1.5 text-[10px] tabular-nums opacity-70">
-                  ({cat.count})
-                </span>
+                <span className="ms-1.5 text-[10px] tabular-nums opacity-70">({cat.count})</span>
               </button>
             )
           })}
@@ -327,7 +260,7 @@ export function ImagesTab({
       )}
 
       {/* Masonry Layout: Natural aspect ratios without vertical gaps */}
-      <div className="columns-2 gap-3 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6 min-[2000px]:columns-7">
+      <div className="columns-2 gap-3 min-[2000px]:columns-7 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6">
         {displayedImages.map((url, idx) => (
           <div key={idx} className="mb-3 break-inside-avoid">
             <button
@@ -335,35 +268,19 @@ export function ImagesTab({
               onClick={() => setSelectedImage(url)}
               className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border/40 bg-card/60 p-1 text-start transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-border/80 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <img
-                src={url}
-                alt={`Artwork ${idx + 1}`}
-                loading="lazy"
-                className="block h-auto w-full rounded-xl object-contain"
-              />
+              <img src={url} alt={`Artwork ${idx + 1}`} loading="lazy" className="block h-auto w-full rounded-xl object-contain" />
             </button>
           </div>
         ))}
       </div>
 
       {/* Full Image Popup Modal */}
-      {selectedImage && (
-        <ImagePreviewDialog
-          imageUrl={selectedImage}
-          onClose={() => setSelectedImage(null)}
-        />
-      )}
+      {selectedImage && <ImagePreviewDialog imageUrl={selectedImage} onClose={() => setSelectedImage(null)} />}
     </div>
   )
 }
 
-function ImagePreviewDialog({
-  imageUrl,
-  onClose,
-}: {
-  imageUrl: string
-  onClose: () => void
-}) {
+function ImagePreviewDialog({ imageUrl, onClose }: { imageUrl: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
 
@@ -386,8 +303,7 @@ function ImagePreviewDialog({
       const blob = await res.blob()
       const objectUrl = URL.createObjectURL(blob)
       const ext = blob.type.split("/")[1]?.split(";")[0] || "png"
-      const filename =
-        imageUrl.split("/").pop()?.split("?")[0] || `artwork.${ext}`
+      const filename = imageUrl.split("/").pop()?.split("?")[0] || `artwork.${ext}`
       const a = document.createElement("a")
       a.href = objectUrl
       a.download = filename
@@ -408,45 +324,22 @@ function ImagePreviewDialog({
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose()
       }}
-      className="w-max max-w-[95vw] sm:max-w-[95vw] gap-2.5 p-3"
+      className="w-max max-w-[95vw] gap-2.5 p-3 sm:max-w-[95vw]"
     >
       <DialogHeader className="border-b border-border/40 pb-2">
-        <DialogTitle className="text-sm font-semibold">
-          Artwork Preview
-        </DialogTitle>
+        <DialogTitle className="text-sm font-semibold">Artwork Preview</DialogTitle>
       </DialogHeader>
 
       <div className="relative flex min-h-0 min-w-0 items-center justify-center rounded-xl bg-black/40">
-        <img
-          src={imageUrl}
-          alt="Artwork preview"
-          className="block max-h-[78vh] max-w-[calc(95vw-1.5rem)] w-auto h-auto rounded-lg object-contain"
-        />
+        <img src={imageUrl} alt="Artwork preview" className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain" />
       </div>
 
-      <DialogFooter className="border-t border-border/40 pt-2.5 flex-row justify-end gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void handleCopy()}
-          className="gap-1.5 cursor-pointer"
-        >
-          {copied ? (
-            <IconCheck className="size-3.5 text-emerald-400" />
-          ) : (
-            <IconCopy className="size-3.5" />
-          )}
+      <DialogFooter className="flex-row justify-end gap-2 border-t border-border/40 pt-2.5">
+        <Button type="button" variant="outline" size="sm" onClick={() => void handleCopy()} className="cursor-pointer gap-1.5">
+          {copied ? <IconCheck className="size-3.5 text-emerald-400" /> : <IconCopy className="size-3.5" />}
           <span>{copied ? "Copied" : "Copy Link"}</span>
         </Button>
-        <Button
-          type="button"
-          variant="default"
-          size="sm"
-          isDisabled={downloading}
-          onClick={() => void handleDownload()}
-          className="gap-1.5 cursor-pointer"
-        >
+        <Button type="button" variant="default" size="sm" isDisabled={downloading} onClick={() => void handleDownload()} className="cursor-pointer gap-1.5">
           <IconDownload className="size-3.5" />
           <span>{downloading ? "Downloading..." : "Download"}</span>
         </Button>

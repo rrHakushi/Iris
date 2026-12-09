@@ -11,11 +11,7 @@ export interface ReliquaryIconPickerProps {
   className?: string
 }
 
-export function ReliquaryIconPicker({
-  value,
-  onChange,
-  className,
-}: ReliquaryIconPickerProps) {
+export function ReliquaryIconPicker({ value, onChange, className }: ReliquaryIconPickerProps) {
   return (
     <div className={cn("grid grid-cols-6 gap-1.5", className)}>
       {RELIQUARY_ICON_OPTIONS.map((iconName) => {
@@ -28,9 +24,7 @@ export function ReliquaryIconPicker({
             onClick={() => onChange(iconName)}
             className={cn(
               "flex h-9 cursor-pointer items-center justify-center rounded-xl border transition-colors",
-              selected
-                ? "border-primary bg-primary/15 text-primary"
-                : "border-border/60 bg-background/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+              selected ? "border-primary bg-primary/15 text-primary" : "border-border/60 bg-background/60 text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
             <DynamicIcon name={iconName} size={17} />

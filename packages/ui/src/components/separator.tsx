@@ -3,11 +3,7 @@
 import { cn } from "cn"
 import { Separator as SeparatorPrimitive } from "react-aria-components"
 
-function Separator({
-  className,
-  orientation = "horizontal",
-  ...props
-}: React.ComponentProps<typeof SeparatorPrimitive>) {
+function Separator({ className, orientation = "horizontal", ...props }: React.ComponentProps<typeof SeparatorPrimitive>) {
   return (
     <SeparatorPrimitive
       data-slot="separator"

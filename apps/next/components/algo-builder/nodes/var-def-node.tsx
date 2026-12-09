@@ -20,16 +20,10 @@ export function formatVarDefCode(node: AlgoNode): string {
       })
       .join("\n")
   }
-  if (
-    node.varName !== undefined ||
-    node.varType !== undefined ||
-    node.varValue !== undefined ||
-    node.varMutable !== undefined
-  ) {
+  if (node.varName !== undefined || node.varType !== undefined || node.varValue !== undefined || node.varMutable !== undefined) {
     const kw = node.varMutable ? "let" : "const"
     const typePart = node.varType ? `: ${node.varType}` : ""
-    const valPart =
-      node.varValue !== undefined && node.varValue !== "" ? ` = ${node.varValue}` : ""
+    const valPart = node.varValue !== undefined && node.varValue !== "" ? ` = ${node.varValue}` : ""
     return `${kw} ${node.varName || "variable"}${typePart}${valPart}`
   }
   return ""
@@ -65,13 +59,7 @@ export function VarDefNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
 
       <div className="space-y-1">
         <label className="text-[11px] font-medium text-muted-foreground">Description</label>
-        <Textarea
-          value={node.description ?? ""}
-          onChange={(e) => onChange({ ...node, description: e.target.value })}
-          placeholder="Describe these variables..."
-          rows={2}
-          className="text-xs"
-        />
+        <Textarea value={node.description ?? ""} onChange={(e) => onChange({ ...node, description: e.target.value })} placeholder="Describe these variables..." rows={2} className="text-xs" />
       </div>
     </div>
   )

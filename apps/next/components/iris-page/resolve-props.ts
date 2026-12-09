@@ -13,10 +13,7 @@ export function isIrisSlot(val: any): val is IrisSlot {
  * - Slots: { $slot: IrisNode } -> React elements
  * - Passthrough pure properties, class names, variants, icons, and texts.
  */
-export function resolveProps(
-  rawProps: Record<string, IrisPropValue> | undefined,
-  renderSubtree: (node: any) => React.ReactNode
-): Record<string, any> {
+export function resolveProps(rawProps: Record<string, IrisPropValue> | undefined, renderSubtree: (node: any) => React.ReactNode): Record<string, any> {
   if (!rawProps) return {}
   const resolved: Record<string, any> = {}
 

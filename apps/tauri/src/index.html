@@ -30,7 +30,12 @@
         flex-direction: column;
         background: var(--bg);
         color: var(--text);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
       }
 
       .titlebar {
@@ -233,22 +238,37 @@
     <header class="titlebar">
       <div class="titlebar-group">
         <button id="tb-back" type="button" class="tb-btn" title="Back" aria-label="Back" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12l14 0" />
+            <path d="M5 12l6 6" />
+            <path d="M5 12l6 -6" />
+          </svg>
         </button>
         <button id="tb-forward" type="button" class="tb-btn" title="Forward" aria-label="Forward" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12l14 0" />
+            <path d="M13 18l6 -6" />
+            <path d="M13 6l6 6" />
+          </svg>
         </button>
       </div>
       <div class="titlebar-drag" data-tauri-drag-region>NamelessLiberty</div>
       <div class="titlebar-group">
         <button id="tb-min" type="button" class="tb-btn" title="Minimize" aria-label="Minimize">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12l14 0" />
+          </svg>
         </button>
         <button id="tb-max" type="button" class="tb-btn" title="Maximize" aria-label="Maximize">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+          </svg>
         </button>
         <button id="tb-close" type="button" class="tb-btn close" title="Close" aria-label="Close">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6l-12 12" />
+            <path d="M6 6l12 12" />
+          </svg>
         </button>
       </div>
     </header>
@@ -267,9 +287,7 @@
         <section id="view-unreachable" class="hidden">
           <span class="badge">SERVER UNREACHABLE</span>
           <h1>Can't reach this server</h1>
-          <p id="unreachable-reason" class="subtitle">
-            The configured server did not respond. Make sure it is running or update the server URL.
-          </p>
+          <p id="unreachable-reason" class="subtitle">The configured server did not respond. Make sure it is running or update the server URL.</p>
           <div id="unreachable-url" class="url-pill"></div>
           <div class="actions">
             <button id="retry-btn" type="button" class="btn btn-primary">Retry</button>
@@ -280,33 +298,20 @@
         <!-- View 3: Server URL Setup Form -->
         <section id="view-setup" class="hidden">
           <h1>NamelessLiberty</h1>
-          <p class="subtitle">
-            Enter the URL of your IRIS / Next.js server to connect. This will be saved for future launches.
-          </p>
+          <p class="subtitle">Enter the URL of your IRIS / Next.js server to connect. This will be saved for future launches.</p>
 
           <form id="server-form">
             <label for="server-url">Server URL</label>
-            <input
-              id="server-url"
-              name="serverUrl"
-              type="text"
-              placeholder="http://localhost:3000"
-              autocomplete="url"
-              required
-            />
+            <input id="server-url" name="serverUrl" type="text" placeholder="http://localhost:3000" autocomplete="url" required />
 
             <div class="presets">
-              <button type="button" class="preset-btn" data-url="http://localhost:3000">
-                Local Dev (localhost:3000)
-              </button>
+              <button type="button" class="preset-btn" data-url="http://localhost:3000">Local Dev (localhost:3000)</button>
             </div>
 
             <div id="error" class="error" role="alert"></div>
 
             <div class="actions">
-              <button id="submit-btn" type="submit" class="btn btn-primary">
-                Save &amp; Connect
-              </button>
+              <button id="submit-btn" type="submit" class="btn btn-primary">Save &amp; Connect</button>
             </div>
           </form>
         </section>
@@ -351,10 +356,7 @@
           await invoke()("connect_saved_server")
         } catch (err) {
           unreachableUrlEl.textContent = savedUrl
-          unreachableReasonEl.textContent =
-            typeof err === "string"
-              ? err
-              : "The configured server did not respond. Make sure it is running or change the URL."
+          unreachableReasonEl.textContent = typeof err === "string" ? err : "The configured server did not respond. Make sure it is running or change the URL."
           showView("unreachable")
         }
       }

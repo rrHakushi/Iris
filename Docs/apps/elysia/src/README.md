@@ -9,6 +9,6 @@
 
 | Module | Role | Routes | Exports |
 | :--- | :--- | :--- | :--- |
+| [constants.ts](./constants.md) ([[constants]]) | Module / Helper | 0 | `HTTP_STATUS`, `WS_CLOSE_CODE`, `TIME`, `CACHE_TTL` |
 | [index.ts](./index.md) ([[index]]) | Application Entrypoint | 0 | — |
-| [load-env.ts](./load-env.md) ([[load-env]]) | Module / Helper | 0 | `ensureEnvLoaded` |
 | [server.ts](./server.md) ([[server]]) | Application Entrypoint | 0 | `app`, `App`, `startServer` |

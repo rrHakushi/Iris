@@ -3,8 +3,7 @@ import { ServarrWantedView } from "@NamelessLiberty/borealis"
 
 export const metadata: Metadata = {
   title: "Borealis | Servarr > Sonarr > Wanted Episodes",
-  description:
-    "Browse missing monitored episodes and quality cutoff unmet releases in Sonarr.",
+  description: "Browse missing monitored episodes and quality cutoff unmet releases in Sonarr.",
 }
 
 export default function SonarrWantedPage() {

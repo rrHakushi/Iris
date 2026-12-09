@@ -1,19 +1,10 @@
 "use client"
 
 import React, { useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconCheck,
-  IconCloudDownload,
-  IconArrowRight,
-} from "@tabler/icons-react"
+import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconCloudDownload, IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import type { UserConnectionItem } from "../../account/connections/types"
-import {
-  ImportMediaDialog,
-  type ImportMediaTypeOption,
-} from "./import-media-dialog"
+import { ImportMediaDialog, type ImportMediaTypeOption } from "./import-media-dialog"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { useTranslations } from "next-intl"
@@ -35,11 +26,7 @@ interface ProviderImportCardProps {
   onRefreshConnections: () => void
 }
 
-export function ProviderImportCard({
-  config,
-  connection,
-  onOpenManualConnect,
-}: ProviderImportCardProps): React.JSX.Element {
+export function ProviderImportCard({ config, connection, onOpenManualConnect }: ProviderImportCardProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.lists.import")
   const [importDialogOpen, setImportDialogOpen] = useState(false)
   const [isConnecting, setIsConnecting] = useState(false)
@@ -56,22 +43,15 @@ export function ProviderImportCard({
 
     setIsConnecting(true)
     try {
-      const returnTo =
-        typeof window !== "undefined"
-          ? window.location.href
-          : "/settings?tab=lists"
+      const returnTo = typeof window !== "undefined" ? window.location.href : "/settings?tab=lists"
 
-      const { data, error } = await elysia.eleuthia
-        .connections({ connectionId: config.id })
-        .auth.get({
-          query: { returnTo },
-          fetch: { credentials: "include" },
-        })
+      const { data, error } = await elysia.eleuthia.connections({ connectionId: config.id }).auth.get({
+        query: { returnTo },
+        fetch: { credentials: "include" },
+      })
 
       if (error || !data?.url) {
-        throw new Error(
-          (error as any)?.value?.message || "Failed to initiate authorization"
-        )
+        throw new Error((error as any)?.value?.message || "Failed to initiate authorization")
       }
 
       window.location.href = data.url
@@ -85,21 +65,15 @@ export function ProviderImportCard({
   const handleStartImport = async (selectedTypes: string[]) => {
     setIsStartingImport(true)
     try {
-      const { data, error } = await elysia.eleuthia
-        .connections({ connectionId: config.id })
-        .sync.post(undefined, {
-          fetch: { credentials: "include" },
-        })
+      const { data, error } = await elysia.eleuthia.connections({ connectionId: config.id }).sync.post(undefined, {
+        fetch: { credentials: "include" },
+      })
 
       if (error || !data?.success) {
-        throw new Error(
-          (error as any)?.value?.message || "Failed to start import"
-        )
+        throw new Error((error as any)?.value?.message || "Failed to start import")
       }
 
-      toast.info(
-        `Import started for ${config.name}. You will receive a notification as each list finishes importing.`
-      )
+      toast.info(`Import started for ${config.name}. You will receive a notification as each list finishes importing.`)
     } catch (err: unknown) {
       toast.error((err as Error).message || "Could not start import")
       throw err
@@ -110,24 +84,17 @@ export function ProviderImportCard({
 
   return (
     <>
-      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           {/* Top Row: Provider Logo, Name & Connection Status */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/40 bg-muted/40 p-2">
-                <img
-                  src={config.iconUrl}
-                  alt={config.name}
-                  className="h-6 w-6 object-contain"
-                  loading="lazy"
-                />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/40 p-2">
+                <img src={config.iconUrl} alt={config.name} className="h-6 w-6 object-contain" loading="lazy" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h4 className="text-sm font-semibold text-foreground">
-                    {config.name}
-                  </h4>
+                  <h4 className="text-sm font-semibold text-foreground">{config.name}</h4>
                 </div>
                 <div className="mt-0.5 flex items-center gap-2">
                   {isConnected ? (
@@ -136,8 +103,8 @@ export function ProviderImportCard({
                       <span>{connection?.displayName || t("connected")}</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
+                    <div className="flex items-center gap-1 text-[11px] text-(--color-dim-pastel)">
+                      <span className="h-1.5 w-1.5 rounded-full bg-(--color-dim-pastel)/40" />
                       <span>{t("notConnected")}</span>
                     </div>
                   )}
@@ -147,23 +114,14 @@ export function ProviderImportCard({
 
             {/* Top Action or Status Badge */}
             {isConnected ? (
-              <Badge
-                variant="outline"
-                className="border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              >
+              <Badge variant="positive">
                 <IconCheck className="me-1 h-3 w-3" />
                 {t("connected")}
               </Badge>
             ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleConnect}
-                disabled={isConnecting}
-                className="h-8 gap-1.5 text-xs"
-              >
+              <Button variant="outline" onClick={handleConnect} disabled={isConnecting}>
                 {isConnecting ? (
-                  <Spinner className="h-3.5 w-3.5" />
+                  <Spinner />
                 ) : (
                   <>
                     <span>{t("connect")}</span>
@@ -177,11 +135,7 @@ export function ProviderImportCard({
           {/* Supported Media Categories Badges */}
           <div className="flex flex-wrap gap-1.5 pt-1">
             {config.availableMediaTypes.map((type) => (
-              <Badge
-                key={type.id}
-                variant="secondary"
-                className="gap-1 bg-muted/60 px-2 py-0.5 text-[11px] font-normal text-muted-foreground"
-              >
+              <Badge key={type.id} variant="secondary">
                 <type.icon className="h-3 w-3 text-foreground/70" />
                 {type.label}
               </Badge>
@@ -192,18 +146,8 @@ export function ProviderImportCard({
         {/* Bottom Actions */}
         <div className="mt-4 flex items-center justify-end gap-2 border-t border-border/40 pt-3">
           {isConnected && (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => setImportDialogOpen(true)}
-              disabled={isStartingImport}
-              className="h-8 gap-1.5 text-xs"
-            >
-              {isStartingImport ? (
-                <Spinner className="h-3.5 w-3.5" />
-              ) : (
-                <IconCloudDownload className="h-3.5 w-3.5" />
-              )}
+            <Button onClick={() => setImportDialogOpen(true)} disabled={isStartingImport}>
+              {isStartingImport ? <Spinner /> : <IconCloudDownload className="h-3.5 w-3.5" />}
               <span>{t("startImport")}</span>
             </Button>
           )}

@@ -6,7 +6,7 @@
 
   if (window !== window.top) return
 
-  const ext = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : global.AkaromiExt || global.browser || global.chrome)
+  const ext = typeof browser !== "undefined" ? browser : typeof chrome !== "undefined" ? chrome : global.AkaromiExt || global.browser || global.chrome
 
   const domParser = new DOMParser()
   function safeSetTemplate(element, htmlString) {
@@ -58,9 +58,7 @@
 
   function filterCiphersByQuery(ciphers, rawQuery) {
     if (!rawQuery || !rawQuery.trim()) return ciphers
-    const tokens = (rawQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || [])
-      .map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase())
-      .filter(Boolean)
+    const tokens = (rawQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase()).filter(Boolean)
     if (tokens.length === 0) return ciphers
 
     return ciphers.filter((c) => {
@@ -92,18 +90,12 @@
           const val = tok.replace(/^notes?:/, "")
           return matchesSearchPattern(notes, val)
         }
-        return (
-          matchesSearchPattern(title, tok) ||
-          matchesSearchPattern(username, tok) ||
-          matchesSearchPattern(email, tok) ||
-          urisList.some((u) => matchesSearchPattern(u, tok)) ||
-          matchesSearchPattern(notes, tok)
-        )
+        return matchesSearchPattern(title, tok) || matchesSearchPattern(username, tok) || matchesSearchPattern(email, tok) || urisList.some((u) => matchesSearchPattern(u, tok)) || matchesSearchPattern(notes, tok)
       })
     })
   }
 
-    // Step 2: Floating Dropdown Lifecycle & Viewport Clamping
+  // Step 2: Floating Dropdown Lifecycle & Viewport Clamping
   // Step 2.1: Dropdown Container Construction & Boundary Clamping
   async function showFieldDropdown(targetInput) {
     if (!targetInput) return
@@ -257,9 +249,7 @@
           })
         }
 
-        let filtered = showAllPool
-          ? (lastSearchedKey === desiredKey && searchedVaultLogins ? searchedVaultLogins : filterCiphersByQuery(siteMatches, currentQuery))
-          : filterCiphersByQuery(siteMatches, currentQuery)
+        let filtered = showAllPool ? (lastSearchedKey === desiredKey && searchedVaultLogins ? searchedVaultLogins : filterCiphersByQuery(siteMatches, currentQuery)) : filterCiphersByQuery(siteMatches, currentQuery)
 
         if (isTotpTarget) {
           const totpOnly = filtered.filter((m) => m.hasTotp)
@@ -336,17 +326,16 @@
         const subtitle = domainHint ? `${username} · ${domainHint}` : username
         const additional = m.data?.additionalPasswords || []
 
-        const iconHtml = (typeof IrisIcons !== "undefined")
-          ? IrisIcons.get("key", "tabler-icon", 'style="width:16px;height:16px;"')
-          : ""
+        const iconHtml = typeof IrisIcons !== "undefined" ? IrisIcons.get("key", "tabler-icon", 'style="width:16px;height:16px;"') : ""
 
-        const chevronHtml = additional.length > 0
-          ? `<button type="button" class="akaromi-sub-toggle-btn" title="Additional Passwords (${additional.length})" aria-label="Toggle additional passwords" aria-expanded="false" style="all: unset !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important; border-radius: 6px !important; cursor: pointer !important; color: #71717a !important; margin-inline-start: auto !important; flex-shrink: 0 !important; transition: all 0.15s ease !important; box-sizing: border-box !important;">
+        const chevronHtml =
+          additional.length > 0
+            ? `<button type="button" class="akaromi-sub-toggle-btn" title="Additional Passwords (${additional.length})" aria-label="Toggle additional passwords" aria-expanded="false" style="all: unset !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important; border-radius: 6px !important; cursor: pointer !important; color: #71717a !important; margin-inline-start: auto !important; flex-shrink: 0 !important; transition: all 0.15s ease !important; box-sizing: border-box !important;">
               <svg class="tabler-icon akaromi-sub-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px !important; height: 14px !important; min-width: 14px !important; max-width: 14px !important; flex-shrink: 0 !important; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.12s ease !important; display: block !important;">
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </button>`
-          : ""
+            : ""
 
         safeSetTemplate(
           item,
@@ -443,7 +432,8 @@
             const subItem = document.createElement("button")
             subItem.type = "button"
             subItem.className = "akaromi-sub-btn"
-            subItem.style.cssText = "all: unset !important; display: flex !important; align-items: center !important; justify-content: space-between !important; padding: 5px 8px !important; border-radius: 6px !important; background: #18181b !important; border: 1px solid #27272a !important; color: #fafafa !important; font-size: 11px !important; cursor: pointer !important; transition: all 0.12s ease !important; width: 100% !important; box-sizing: border-box !important; margin: 0 !important;"
+            subItem.style.cssText =
+              "all: unset !important; display: flex !important; align-items: center !important; justify-content: space-between !important; padding: 5px 8px !important; border-radius: 6px !important; background: #18181b !important; border: 1px solid #27272a !important; color: #fafafa !important; font-size: 11px !important; cursor: pointer !important; transition: all 0.12s ease !important; width: 100% !important; box-sizing: border-box !important; margin: 0 !important;"
             safeSetTemplate(
               subItem,
               `<span class="sub-label" style="font-weight: 500 !important; color: #e4e4e7 !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;">${escapeHtml(ap.name || "Code")}</span>
@@ -490,12 +480,7 @@
 
   function escapeHtml(str) {
     if (!str) return ""
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
   }
 
   // Dismiss dropdown when clicking outside

@@ -1,41 +1,68 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { HTTP_STATUS } from "../../../constants"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 
 export const PublicAssetsModel = {
   // Path wildcard param
   wildcardParam: t.Object({
-    '*': t.String({
+    "*": t.String({
       minLength: 1,
-      description: 'Asset key or relative path to static file',
+      description: "Asset key or relative path to static file",
     }),
   }),
 
   // Detailed RFC 9457 Error Schemas
-  badRequestError: t.Object({
-    type: t.String({ description: 'Slug identifying problem type ("bad-request")' }),
-    title: t.String({ description: 'Short summary ("Bad Request")' }),
-    status: t.Literal(400, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Detailed failure explanation' }),
-    code: t.String({ description: 'Machine-readable token ("bad-request")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Bad request or path traversal detected' }),
+  badRequestError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying problem type ("bad-request")',
+      }),
+      title: t.String({ description: 'Short summary ("Bad Request")' }),
+      status: t.Literal(HTTP_STATUS.BAD_REQUEST, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({ description: "Detailed failure explanation" }),
+      code: t.String({ description: 'Machine-readable token ("bad-request")' }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    { description: "Bad request or path traversal detected" }
+  ),
 
-  notFoundError: t.Object({
-    type: t.String({ description: 'Slug identifying problem type ("not-found")' }),
-    title: t.String({ description: 'Short summary ("Not Found")' }),
-    status: t.Literal(404, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Detailed missing asset explanation' }),
-    code: t.String({ description: 'Machine-readable token ("not-found")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Asset not found' }),
+  notFoundError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying problem type ("not-found")',
+      }),
+      title: t.String({ description: 'Short summary ("Not Found")' }),
+      status: t.Literal(HTTP_STATUS.NOT_FOUND, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({ description: "Detailed missing asset explanation" }),
+      code: t.String({ description: 'Machine-readable token ("not-found")' }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    { description: "Asset not found" }
+  ),
 
-  validationError: t.Object({
-    type: t.String({ description: 'Slug identifying validation failure ("validation")' }),
-    title: t.String({ description: 'Short summary ("Unprocessable Content")' }),
-    status: t.Literal(422, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Field validation error details from TypeBox validator' }),
-    code: t.String({ description: 'Machine-readable token ("validation")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Request payload validation failed' }),
+  validationError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying validation failure ("validation")',
+      }),
+      title: t.String({
+        description: 'Short summary ("Unprocessable Content")',
+      }),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({
+        description: "Field validation error details from TypeBox validator",
+      }),
+      code: t.String({ description: 'Machine-readable token ("validation")' }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    { description: "Request payload validation failed" }
+  ),
 } as const
 
 export type PublicAssetsModel = {

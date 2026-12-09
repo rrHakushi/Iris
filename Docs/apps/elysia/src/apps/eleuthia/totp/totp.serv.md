@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaTotpServ` extends `BaseMfaService` (L15)
+### `class EleuthiaTotpServ` extends `BaseMfaService` (L11)
 
-#### `constructor()` (L18)
+#### `constructor()` (L14)
 
 - _No executable statements_
 
-#### `setupTotp(userId)` (L24)
+#### `setupTotp(userId)` (L20)
 Generate a new TOTP secret and QR code for authenticator setup.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -22,7 +22,7 @@ Generate a new TOTP secret and QR code for authenticator setup.
 - **4.** `[Sequence]` Define `isDev`, `issuer`, `label`
   ```typescript
   const isDev = Bun.env.BUN_ENV === 'development'
-  const issuer = isDev ? 'Eleuthia Dev' : 'Eleuthia'
+  const issuer = isDev ? "Eleuthia Dev" : "Eleuthia"
   const label = user.email ? `${user.username} (${user.email})` : user.username
   ```
 - **5.** `[Sequence]` Calls `generateURI` and stores result as `otpauthUrl`
@@ -37,61 +37,65 @@ Generate a new TOTP secret and QR code for authenticator setup.
   }
   ```
 
-#### `verifyTotp(userId, body)` (L65)
+#### `verifyTotpTicketLogin(mfaTicket, code)` (L61)
 Verify the TOTP code. Handles either an active login challenge (via mfaTicket) or setup verification (authenticated).
 
-- **1.** `[If]` `body.mfaTicket`
-  - **1.1.** `[Sequence]` Cache `get` -> `ticketData`
-  - **1.2.** `[If]` `!ticketData?.userId`
-    - **1.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Invalid or expired MFA session ticket.'
-  - **1.3.** `[Sequence]` Database `first` on `User` and stores it as `user`
-  - **1.4.** `[If]` `!user || !user.TOTPSecret || !user.TOTPEnabled`
-    - **1.4.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'TOTP is not configured or active on this account.'
-  - **1.5.** `[Sequence]` Calls `decryptSecret` and stores result as `decryptedSecret`
-  - **1.6.** `[Sequence]` Define `isCodeValid`
+- **1.** `[Sequence]` Cache `get` -> `ticketData`
+- **2.** `[If]` `!ticketData?.userId`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Invalid or expired MFA session ticket.'
+- **3.** `[Sequence]` Database `first` on `User` and stores it as `user`
+- **4.** `[If]` `!user || !user.TOTPSecret || !user.TOTPEnabled`
+  - **4.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'TOTP is not configured or active on this account.'
+- **5.** `[Sequence]` Calls `decryptSecret` and stores result as `decryptedSecret`
+- **6.** `[Sequence]` Define `isCodeValid`
+  ```typescript
+  let isCodeValid: boolean
+  ```
+- **7.** `[Try]` Try block
+  - **7.1.** `[Sequence]` Calls `verifyTotpCode` and stores result as `verifyResult`
+  - **7.2.** `[Sequence]` Assign `isCodeValid`
     ```typescript
-    let isCodeValid = false
+    isCodeValid = verifyResult.valid
     ```
-  - **1.7.** `[Try]` Try block
-    - **1.7.1.** `[Sequence]` Calls `verifyTotpCode` and stores result as `verifyResult`
-    - **1.7.2.** `[Sequence]` Assign `isCodeValid`
-      ```typescript
-      isCodeValid = verifyResult.valid
-      ```
-  - **1.8.** `[Catch]` Catch (`err`)
-    - **1.8.1.** `[Sequence]` Assign `isCodeValid`
-      ```typescript
-      isCodeValid = false
-      ```
-  - **1.9.** `[If]` `!isCodeValid`
-    - **1.9.1.** `[Sequence]` Define `attemptKey`
-      ```typescript
-      const attemptKey = `auth:mfa-ticket:attempts:${body.mfaTicket}`
-      ```
-    - **1.9.2.** `[Sequence]` Cache `get` -> `attempts`
-    - **1.9.3.** `[If]` `attempts >= 4`
-      - **1.9.3.1.** `[Sequence]` Cache `del`
-      - **1.9.3.2.** `[Sequence]` Cache `del`
-      - **1.9.3.3.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Too many failed verification attempts. Please log in again.'
-    - **1.9.4.** `[Sequence]` Cache `set`
-    - **1.9.5.** `[Error]` Throws `Unauthorized` (HTTP 401) — `Invalid verification code. ${4 - attempts} attempt(s) remaining.`
-  - **1.10.** `[Sequence]` Calls `EleuthiaTotpServ.instance.clearMfaTicket`
-  - **1.11.** `[Sequence]` Calls `toDate` and stores result as `pwdChangedAt`
-  - **1.12.** `[Sequence]` Calls `EleuthiaTotpServ.instance.issueMfaSessionToken` and stores result as `token`
-  - **1.13.** `[Return]` 
-    ```json
-    {
-      "success": true,
-      "message": "Successfully verified and logged in",
-      "token": "<token>",
-      "user": {
-        "id": "<user.id>",
-        "username": "<user.username.trim()>",
-        "email": "<user.email>",
-        "passwordChangedAt": "<pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / 1000) : null>"
-      }
+- **8.** `[Catch]` Catch (`err`)
+  - **8.1.** `[Sequence]` Assign `isCodeValid`
+    ```typescript
+    isCodeValid = false
+    ```
+- **9.** `[If]` `!isCodeValid`
+  - **9.1.** `[Sequence]` Define `attemptKey`
+    ```typescript
+    const attemptKey = `auth:mfa-ticket:attempts:${mfaTicket}`
+    ```
+  - **9.2.** `[Sequence]` Cache `get` -> `attempts`
+  - **9.3.** `[If]` `attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS`
+    - **9.3.1.** `[Sequence]` Cache `del`
+    - **9.3.2.** `[Sequence]` Cache `del`
+    - **9.3.3.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Too many failed verification attempts. Please log in again.'
+  - **9.4.** `[Sequence]` Cache `set`
+  - **9.5.** `[Error]` Throws `Unauthorized` (HTTP 401) — `Invalid verification code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
+- **10.** `[Sequence]` Calls `EleuthiaTotpServ.instance.clearMfaTicket`
+- **11.** `[Sequence]` Calls `toDate` and stores result as `pwdChangedAt`
+- **12.** `[Sequence]` Calls `EleuthiaTotpServ.instance.issueMfaSessionToken` and stores result as `token`
+- **13.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "message": "Successfully verified and logged in",
+    "token": "<token>",
+    "user": {
+      "id": "<user.id>",
+      "username": "<user.username.trim()>",
+      "email": "<user.email>",
+      "passwordChangedAt": "<pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND) : null>"
     }
-    ```
+  }
+  ```
+
+#### `verifyTotp(userId, body)` (L119)
+
+- **1.** `[If]` `body.mfaTicket`
+  - **1.1.** `[Return]`  — `await this.verifyTotpTicketLogin(body.mfaTicket, body.code)`
 - **2.** `[If]` `!userId`
   - **2.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Authentication required or valid mfaTicket required.'
 - **3.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -102,7 +106,7 @@ Verify the TOTP code. Handles either an active login challenge (via mfaTicket) o
   - **6.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'TOTP setup session expired or was not initiated. Please generate a new QR code.'
 - **7.** `[Sequence]` Define `isCodeValid`
   ```typescript
-  let isCodeValid = false
+  let isCodeValid: boolean
   ```
 - **8.** `[Try]` Try block
   - **8.1.** `[Sequence]` Calls `verifyTotpCode` and stores result as `verifyResult`
@@ -146,7 +150,7 @@ Verify the TOTP code. Handles either an active login challenge (via mfaTicket) o
   }
   ```
 
-#### `deleteTotp(userId, body)` (L203)
+#### `deleteTotp(userId, body)` (L191)
 Remove TOTP authenticator from user account.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -162,7 +166,7 @@ Remove TOTP authenticator from user account.
   - **5.1.** `[Sequence]` Calls `decryptSecret` and stores result as `decryptedSecret`
   - **5.2.** `[Sequence]` Define `isCodeValid`
     ```typescript
-    let isCodeValid = false
+    let isCodeValid: boolean
     ```
   - **5.3.** `[Try]` Try block
     - **5.3.1.** `[Sequence]` Calls `verifyTotpCode` and stores result as `verifyResult`
@@ -224,6 +228,7 @@ Remove TOTP authenticator from user account.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `CACHE_TTL`, `ELEUTHIA_MFA`, `TIME`
 - [apps/eleuthia/_shared/base-mfa.serv.ts](../_shared/base-mfa.serv.md) ([[apps/eleuthia/_shared/base-mfa.serv]]) — `BaseMfaService`
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `encryptSecret`, `decryptSecret`, `verifyPassword`, `generateBackupCodes`

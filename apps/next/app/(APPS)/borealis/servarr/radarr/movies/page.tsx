@@ -4,17 +4,9 @@ import { ServarrMediaView } from "@NamelessLiberty/borealis"
 
 export const metadata: Metadata = {
   title: "Borealis | Servarr > Radarr > Movies",
-  description:
-    "Browse and manage added movies from your connected Radarr instance.",
+  description: "Browse and manage added movies from your connected Radarr instance.",
 }
 
 export default function RadarrMoviesPage() {
-  return (
-    <ServarrMediaView
-      provider="RADARR"
-      pageTitle="Radarr"
-      subtitle="Connected movie library & monitoring"
-    />
-  )
+  return <ServarrMediaView provider="RADARR" pageTitle="Radarr" subtitle="Connected movie library & monitoring" />
 }
-

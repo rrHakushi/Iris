@@ -1,54 +1,16 @@
 "use client"
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import type {
-  TesseractDirectOfferPayload,
-  TesseractPeer,
-  TesseractServerEvent,
-} from "@NamelessLiberty/shared"
+import type { TesseractDirectOfferPayload, TesseractPeer, TesseractServerEvent } from "@NamelessLiberty/shared"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
-import {
-  detectDeviceMetadata,
-  isLikelyUrl,
-  type DroppedFolderSpec,
-} from "@NamelessLiberty/tesseract/lib/device-info"
-import {
-  createDirectoryWriterSink,
-  createSingleFileSink,
-  createStreamingZipSink,
-  pickSaveFileHandle,
-  pickTargetDirectoryHandle,
-  supportsSaveFilePicker,
-  UserCancelledSaveError,
-} from "@NamelessLiberty/tesseract/lib/download-writer"
+import { detectDeviceMetadata, isLikelyUrl, type DroppedFolderSpec } from "@NamelessLiberty/tesseract/lib/device-info"
+import { createDirectoryWriterSink, createSingleFileSink, createStreamingZipSink, pickSaveFileHandle, pickTargetDirectoryHandle, supportsSaveFilePicker, UserCancelledSaveError } from "@NamelessLiberty/tesseract/lib/download-writer"
 import { TesseractSignalingClient } from "@NamelessLiberty/tesseract/lib/signaling-client"
-import {
-  buildTransferItemMetaList,
-  TesseractWebRtcMesh,
-  type DirectTextDeliverPayload,
-  type PullDecisionPayload,
-  type PullRequestPayload,
-} from "@NamelessLiberty/tesseract/lib/webrtc-mesh"
-import type {
-  IncomingShelfApprovalRequest,
-  OutgoingTransferFileSpec,
-  PeerConnectionDiagnostics,
-  RemoteShelfItem,
-  SharedLocalFileEntry,
-  SharedLocalItem,
-  TransferTask,
-} from "@NamelessLiberty/tesseract/lib/types"
+import { buildTransferItemMetaList, TesseractWebRtcMesh, type DirectTextDeliverPayload, type PullDecisionPayload, type PullRequestPayload } from "@NamelessLiberty/tesseract/lib/webrtc-mesh"
+import type { IncomingShelfApprovalRequest, OutgoingTransferFileSpec, PeerConnectionDiagnostics, RemoteShelfItem, SharedLocalFileEntry, SharedLocalItem, TransferTask } from "@NamelessLiberty/tesseract/lib/types"
 
 const STORAGE_KEY_ALIAS = "iris:tesseract:alias"
 const STORAGE_KEY_APPROVAL = "iris:tesseract:require-shelf-approval"
@@ -145,31 +107,10 @@ export interface TesseractContextValue {
   addTextToShelf: (content: string, title?: string) => void
   removeLocalItem: (itemId: string) => void
   clearLocalShelf: () => void
-  handleDataTransferDropOrPaste: (
-    dataTransfer: DataTransfer,
-    source?: "drop" | "paste"
-  ) => Promise<boolean>
-  pullItemsFromPeer: (options: {
-    peerId: string
-    itemIds: string[]
-    fileIds?: string[]
-    saveMode?: "auto" | "zip" | "directory"
-    summaryName: string
-    fileCount: number
-    totalBytes: number
-    singleFileName?: string
-  }) => Promise<void>
-  sendDirectToPeer: (options: {
-    peerId: string
-    files: File[]
-    folders: DroppedFolderSpec[]
-    texts: Array<{ content: string; title?: string }>
-  }) => Promise<boolean>
-  respondToDirectOffer: (
-    offerId: string,
-    accepted: boolean,
-    saveMode?: "auto" | "zip" | "directory"
-  ) => Promise<void>
+  handleDataTransferDropOrPaste: (dataTransfer: DataTransfer, source?: "drop" | "paste") => Promise<boolean>
+  pullItemsFromPeer: (options: { peerId: string; itemIds: string[]; fileIds?: string[]; saveMode?: "auto" | "zip" | "directory"; summaryName: string; fileCount: number; totalBytes: number; singleFileName?: string }) => Promise<void>
+  sendDirectToPeer: (options: { peerId: string; files: File[]; folders: DroppedFolderSpec[]; texts: Array<{ content: string; title?: string }> }) => Promise<boolean>
+  respondToDirectOffer: (offerId: string, accepted: boolean, saveMode?: "auto" | "zip" | "directory") => Promise<void>
   respondToShelfApproval: (requestId: string, approved: boolean) => void
   cancelTransfer: (transferId: string) => void
   clearCompletedTransfers: () => void
@@ -253,28 +194,16 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   const [selfDeviceId, setSelfDeviceId] = useState<string>("")
   const [selfTabId, setSelfTabId] = useState<string>("")
   const [peers, setPeers] = useState<TesseractPeer[]>([])
-  const [transportState, setTransportState] = useState<
-    "connecting" | "connected" | "disconnected"
-  >("connecting")
+  const [transportState, setTransportState] = useState<"connecting" | "connected" | "disconnected">("connecting")
   const [transportMode, setTransportMode] = useState<"ws" | "sse">("ws")
 
-  const [peerDiagnostics, setPeerDiagnostics] = useState<
-    Record<string, PeerConnectionDiagnostics>
-  >({})
+  const [peerDiagnostics, setPeerDiagnostics] = useState<Record<string, PeerConnectionDiagnostics>>({})
   const [sharedByYou, setSharedByYou] = useState<SharedLocalItem[]>([])
-  const [remoteShelves, setRemoteShelves] = useState<
-    Record<string, RemoteShelfItem[]>
-  >({})
+  const [remoteShelves, setRemoteShelves] = useState<Record<string, RemoteShelfItem[]>>({})
   const [transfers, setTransfers] = useState<TransferTask[]>([])
-  const [pendingDirectOffers, setPendingDirectOffers] = useState<
-    TesseractDirectOfferPayload[]
-  >([])
-  const [pendingShelfApprovals, setPendingShelfApprovals] = useState<
-    IncomingShelfApprovalRequest[]
-  >([])
-  const [receivedDirectTexts, setReceivedDirectTexts] = useState<
-    DirectReceivedTextNotification[]
-  >([])
+  const [pendingDirectOffers, setPendingDirectOffers] = useState<TesseractDirectOfferPayload[]>([])
+  const [pendingShelfApprovals, setPendingShelfApprovals] = useState<IncomingShelfApprovalRequest[]>([])
+  const [receivedDirectTexts, setReceivedDirectTexts] = useState<DirectReceivedTextNotification[]>([])
 
   // Refs to avoid stale closures across WebRTC & WebSocket callbacks
   const tRef = useRef(t)
@@ -298,18 +227,10 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   selfDeviceIdRef.current = selfDeviceId
 
   const fileLookupRef = useRef<Map<string, OutgoingTransferFileSpec>>(new Map())
-  const pendingReceivePlansRef = useRef<Map<string, PendingReceivePlan>>(
-    new Map()
-  )
-  const pendingOutgoingPullsRef = useRef<
-    Map<string, PendingOutgoingPullData>
-  >(new Map())
-  const pendingOutgoingDirectRef = useRef<
-    Map<string, PendingOutgoingDirectData>
-  >(new Map())
-  const speedTrackerRef = useRef<
-    Map<string, { lastBytes: number; lastTime: number; ewmaSpeed: number }>
-  >(new Map())
+  const pendingReceivePlansRef = useRef<Map<string, PendingReceivePlan>>(new Map())
+  const pendingOutgoingPullsRef = useRef<Map<string, PendingOutgoingPullData>>(new Map())
+  const pendingOutgoingDirectRef = useRef<Map<string, PendingOutgoingDirectData>>(new Map())
+  const speedTrackerRef = useRef<Map<string, { lastBytes: number; lastTime: number; ewmaSpeed: number }>>(new Map())
 
   const signalingRef = useRef<TesseractSignalingClient | null>(null)
   const meshRef = useRef<TesseractWebRtcMesh | null>(null)
@@ -318,18 +239,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const meta = detectDeviceMetadata()
     setDeviceInfo(meta)
-    setSelfDeviceId(
-      getOrCreateStorageId(
-        typeof localStorage !== "undefined" ? localStorage : undefined,
-        STORAGE_KEY_DEVICE_ID
-      )
-    )
-    setSelfTabId(
-      getOrCreateStorageId(
-        typeof sessionStorage !== "undefined" ? sessionStorage : undefined,
-        STORAGE_KEY_TAB_ID
-      )
-    )
+    setSelfDeviceId(getOrCreateStorageId(typeof localStorage !== "undefined" ? localStorage : undefined, STORAGE_KEY_DEVICE_ID))
+    setSelfTabId(getOrCreateStorageId(typeof sessionStorage !== "undefined" ? sessionStorage : undefined, STORAGE_KEY_TAB_ID))
 
     let resolvedAlias = meta.defaultAlias
     try {
@@ -371,19 +282,12 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const patchTransferTask = useCallback(
-    (transferId: string, updater: (prev: TransferTask) => TransferTask) => {
-      setTransfers((prev) =>
-        prev.map((item) => (item.id === transferId ? updater(item) : item))
-      )
-    },
-    []
-  )
+  const patchTransferTask = useCallback((transferId: string, updater: (prev: TransferTask) => TransferTask) => {
+    setTransfers((prev) => prev.map((item) => (item.id === transferId ? updater(item) : item)))
+  }, [])
 
   const getPeerAlias = useCallback((peerId: string) => {
-    return (
-      peersRef.current.find((p) => p.peerId === peerId)?.alias || "Local Peer"
-    )
+    return peersRef.current.find((p) => p.peerId === peerId)?.alias || "Local Peer"
   }, [])
 
   // Build WebRTC mesh once on mount
@@ -578,8 +482,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           const dBytes = transferredBytes - tracker.lastBytes
           if (dt >= 0.05 && dBytes >= 0) {
             const instant = dBytes / dt
-            ewmaSpeed =
-              ewmaSpeed > 0 ? 0.35 * instant + 0.65 * ewmaSpeed : instant
+            ewmaSpeed = ewmaSpeed > 0 ? 0.35 * instant + 0.65 * ewmaSpeed : instant
             speedTrackerRef.current.set(transferId, {
               lastBytes: transferredBytes,
               lastTime: now,
@@ -658,11 +561,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     if (selfPeerIdRef.current && peer.peerId === selfPeerIdRef.current) {
       return true
     }
-    if (
-      selfDeviceIdRef.current &&
-      peer.deviceId &&
-      peer.deviceId === selfDeviceIdRef.current
-    ) {
+    if (selfDeviceIdRef.current && peer.deviceId && peer.deviceId === selfDeviceIdRef.current) {
       return true
     }
     return false
@@ -674,24 +573,12 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
 
       switch (event.event) {
         case "room:joined": {
-          const {
-            selfPeerId: nextSelfId,
-            selfPeer: nextSelf,
-            peers: peerList,
-          } = event.data
+          const { selfPeerId: nextSelfId, selfPeer: nextSelf, peers: peerList } = event.data
 
           selfPeerIdRef.current = nextSelfId
           setSelfPeerId(nextSelfId)
           setSelfPeer(nextSelf)
-          const visiblePeers = peerList.filter(
-            (p) =>
-              p.peerId !== nextSelfId &&
-              !(
-                selfDeviceIdRef.current &&
-                p.deviceId &&
-                p.deviceId === selfDeviceIdRef.current
-              )
-          )
+          const visiblePeers = peerList.filter((p) => p.peerId !== nextSelfId && !(selfDeviceIdRef.current && p.deviceId && p.deviceId === selfDeviceIdRef.current))
           setPeers(visiblePeers)
           setRemoteShelves({})
           setPeerDiagnostics({})
@@ -711,11 +598,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           if (isSameDevicePeer(joinedPeer)) break
           setPeers((prev) => {
             const exists = prev.some((p) => p.peerId === joinedPeer.peerId)
-            return exists
-              ? prev.map((p) =>
-                  p.peerId === joinedPeer.peerId ? joinedPeer : p
-                )
-              : [...prev, joinedPeer]
+            return exists ? prev.map((p) => (p.peerId === joinedPeer.peerId ? joinedPeer : p)) : [...prev, joinedPeer]
           })
           mesh?.ensurePeerConnection(joinedPeer.peerId, false)
           break
@@ -724,9 +607,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         case "peer:updated": {
           const updated = event.data.peer
           if (isSameDevicePeer(updated)) break
-          setPeers((prev) =>
-            prev.map((p) => (p.peerId === updated.peerId ? updated : p))
-          )
+          setPeers((prev) => prev.map((p) => (p.peerId === updated.peerId ? updated : p)))
           break
         }
 
@@ -743,12 +624,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
             delete next[leftPeerId]
             return next
           })
-          setPendingDirectOffers((prev) =>
-            prev.filter((o) => o.fromPeerId !== leftPeerId)
-          )
-          setPendingShelfApprovals((prev) =>
-            prev.filter((r) => r.fromPeerId !== leftPeerId)
-          )
+          setPendingDirectOffers((prev) => prev.filter((o) => o.fromPeerId !== leftPeerId))
+          setPendingShelfApprovals((prev) => prev.filter((r) => r.fromPeerId !== leftPeerId))
           mesh?.removePeer(leftPeerId)
           break
         }
@@ -762,26 +639,15 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           break
 
         case "rtc:ice":
-          void mesh?.handleIceSignal(
-            event.data.fromPeerId,
-            event.data.candidate
-          )
+          void mesh?.handleIceSignal(event.data.fromPeerId, event.data.candidate)
           break
 
         case "relay:ctrl":
-          mesh?.handleRelayCtrlSignal(
-            event.data.fromPeerId,
-            event.data.payload
-          )
+          mesh?.handleRelayCtrlSignal(event.data.fromPeerId, event.data.payload)
           break
 
         case "relay:xfer":
-          mesh?.handleRelayXferSignal(
-            event.data.fromPeerId,
-            event.data.transferId,
-            event.data.frameType,
-            event.data.data
-          )
+          mesh?.handleRelayXferSignal(event.data.fromPeerId, event.data.transferId, event.data.frameType, event.data.data)
           break
 
         case "direct:offer": {
@@ -797,15 +663,10 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
             return
           }
 
-          const sameAccount =
-            Boolean(offer.fromUserId) &&
-            Boolean(currentUserIdRef.current) &&
-            offer.fromUserId === currentUserIdRef.current
+          const sameAccount = Boolean(offer.fromUserId) && Boolean(currentUserIdRef.current) && offer.fromUserId === currentUserIdRef.current
 
           if (sameAccount && autoAcceptOwnRef.current) {
-            const hasMultiple =
-              offer.items.some((i) => i.kind === "folder") ||
-              offer.items.filter((i) => i.kind !== "text").length > 1
+            const hasMultiple = offer.items.some((i) => i.kind === "folder") || offer.items.filter((i) => i.kind !== "text").length > 1
             const fileItems = offer.items.filter((i) => i.kind !== "text")
 
             if (fileItems.length > 0) {
@@ -823,12 +684,11 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
                 peerId: offer.fromPeerId,
                 peerAlias: offer.fromAlias,
                 itemsSummary:
-                  fileItems.map((i) => i.name).slice(0, 2).join(", ") ||
-                  "Direct Transfer",
-                fileCount: fileItems.reduce(
-                  (acc, i) => acc + (i.fileCount ?? 1),
-                  0
-                ),
+                  fileItems
+                    .map((i) => i.name)
+                    .slice(0, 2)
+                    .join(", ") || "Direct Transfer",
+                fileCount: fileItems.reduce((acc, i) => acc + (i.fileCount ?? 1), 0),
                 totalBytes: offer.totalBytes,
                 transferredBytes: 0,
                 speedBytesPerSec: 0,
@@ -963,16 +823,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     }
     // Reconnect signaling cleanly on auth/device metadata change; live alias/approval changes use peer:update
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    mounted,
-    sessionStatus,
-    currentUserId,
-    selfDeviceId,
-    selfTabId,
-    deviceInfo.deviceType,
-    deviceInfo.os,
-    deviceInfo.browser,
-  ])
+  }, [mounted, sessionStatus, currentUserId, selfDeviceId, selfTabId, deviceInfo.deviceType, deviceInfo.os, deviceInfo.browser])
 
   const setAlias = useCallback((nextAlias: string) => {
     const cleaned = nextAlias.trim().slice(0, 48)
@@ -1117,13 +968,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const handleDataTransferDropOrPaste = useCallback(
-    async (
-      dataTransfer: DataTransfer,
-      source: "drop" | "paste" = "drop"
-    ): Promise<boolean> => {
-      const { extractDroppedDataTransfer } = await import(
-        "@NamelessLiberty/tesseract/lib/device-info"
-      )
+    async (dataTransfer: DataTransfer, source: "drop" | "paste" = "drop"): Promise<boolean> => {
+      const { extractDroppedDataTransfer } = await import("@NamelessLiberty/tesseract/lib/device-info")
       const extracted = await extractDroppedDataTransfer(dataTransfer)
       let added = false
 
@@ -1134,15 +980,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
 
       if (extracted.files.length > 0) {
         const processedFiles = extracted.files.map((file) => {
-          if (
-            source === "paste" &&
-            file.name === "image.png" &&
-            file.type.startsWith("image/")
-          ) {
-            const stamp = new Date()
-              .toTimeString()
-              .slice(0, 8)
-              .replace(/:/g, "")
+          if (source === "paste" && file.name === "image.png" && file.type.startsWith("image/")) {
+            const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, "")
             return new File([file], `clipboard-${stamp}.png`, {
               type: file.type,
               lastModified: file.lastModified,
@@ -1170,20 +1009,15 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     const onPaste = (ev: ClipboardEvent) => {
       const active = document.activeElement
       const tag = active?.tagName?.toLowerCase()
-      const isEditable =
-        tag === "input" ||
-        tag === "textarea" ||
-        (active as HTMLElement | null)?.isContentEditable
+      const isEditable = tag === "input" || tag === "textarea" || (active as HTMLElement | null)?.isContentEditable
       if (isEditable) return
 
       if (ev.clipboardData) {
-        void handleDataTransferDropOrPaste(ev.clipboardData, "paste").then(
-          (didAdd) => {
-            if (didAdd) {
-              toast.success(tRef.current("toasts.pastedToShelf"))
-            }
+        void handleDataTransferDropOrPaste(ev.clipboardData, "paste").then((didAdd) => {
+          if (didAdd) {
+            toast.success(tRef.current("toasts.pastedToShelf"))
           }
-        )
+        })
       }
     }
     window.addEventListener("paste", onPaste)
@@ -1191,23 +1025,13 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   }, [mounted, handleDataTransferDropOrPaste])
 
   const pullItemsFromPeer = useCallback(
-    async (options: {
-      peerId: string
-      itemIds: string[]
-      fileIds?: string[]
-      saveMode?: "auto" | "zip" | "directory"
-      summaryName: string
-      fileCount: number
-      totalBytes: number
-      singleFileName?: string
-    }) => {
+    async (options: { peerId: string; itemIds: string[]; fileIds?: string[]; saveMode?: "auto" | "zip" | "directory"; summaryName: string; fileCount: number; totalBytes: number; singleFileName?: string }) => {
       const mesh = meshRef.current
       if (!mesh) return
 
       const transferId = generateUuid()
       const requestId = generateUuid()
-      const resolvedMode =
-        options.saveMode ?? (options.fileCount > 1 ? "zip" : "auto")
+      const resolvedMode = options.saveMode ?? (options.fileCount > 1 ? "zip" : "auto")
 
       let fileHandle: FileSystemFileHandle | null = null
       let directoryHandle: FileSystemDirectoryHandle | null = null
@@ -1238,9 +1062,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         directoryHandle,
       })
 
-      const targetPeer = peersRef.current.find(
-        (p) => p.peerId === options.peerId
-      )
+      const targetPeer = peersRef.current.find((p) => p.peerId === options.peerId)
 
       upsertTransferTask({
         id: transferId,
@@ -1254,9 +1076,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         transferredBytes: 0,
         speedBytesPerSec: 0,
         etaSeconds: null,
-        status: targetPeer?.requireShelfApproval
-          ? "pending-approval"
-          : "active",
+        status: targetPeer?.requireShelfApproval ? "pending-approval" : "active",
         startedAt: Date.now(),
       })
 
@@ -1277,37 +1097,23 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         patchTransferTask(transferId, (prev) => ({
           ...prev,
           status: "failed",
-          error:
-            err instanceof Error
-              ? err.message
-              : tRef.current("toasts.transferFailed"),
+          error: err instanceof Error ? err.message : tRef.current("toasts.transferFailed"),
           completedAt: Date.now(),
         }))
-        toast.error(
-          err instanceof Error
-            ? err.message
-            : tRef.current("toasts.transferFailed")
-        )
+        toast.error(err instanceof Error ? err.message : tRef.current("toasts.transferFailed"))
       }
     },
     [patchTransferTask, upsertTransferTask]
   )
 
   const sendDirectToPeer = useCallback(
-    async (options: {
-      peerId: string
-      files: File[]
-      folders: DroppedFolderSpec[]
-      texts: Array<{ content: string; title?: string }>
-    }): Promise<boolean> => {
+    async (options: { peerId: string; files: File[]; folders: DroppedFolderSpec[]; texts: Array<{ content: string; title?: string }> }): Promise<boolean> => {
       if (!isAuthenticatedRef.current) {
         toast.info(tRef.current("errors.directRequiresAccount"))
         return false
       }
 
-      const targetPeer = peersRef.current.find(
-        (p) => p.peerId === options.peerId
-      )
+      const targetPeer = peersRef.current.find((p) => p.peerId === options.peerId)
       if (!targetPeer) {
         toast.error(tRef.current("errors.peerDisconnected"))
         return false
@@ -1431,11 +1237,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   )
 
   const respondToDirectOffer = useCallback(
-    async (
-      offerId: string,
-      accepted: boolean,
-      saveMode: "auto" | "zip" | "directory" = "auto"
-    ) => {
+    async (offerId: string, accepted: boolean, saveMode: "auto" | "zip" | "directory" = "auto") => {
       const offer = pendingDirectOffers.find((o) => o.offerId === offerId)
       if (!offer) return
 
@@ -1443,9 +1245,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
       const hasFolders = offer.items.some((i) => i.kind === "folder")
 
       if (!accepted) {
-        setPendingDirectOffers((prev) =>
-          prev.filter((o) => o.offerId !== offerId)
-        )
+        setPendingDirectOffers((prev) => prev.filter((o) => o.offerId !== offerId))
         signalingRef.current?.send({
           type: "direct:response",
           toPeerId: offer.fromPeerId,
@@ -1459,12 +1259,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
       if (fileItems.length > 0) {
         let fileHandle: FileSystemFileHandle | null = null
         let directoryHandle: FileSystemDirectoryHandle | null = null
-        const resolvedMode =
-          saveMode === "directory"
-            ? "directory"
-            : hasFolders || fileItems.length > 1 || saveMode === "zip"
-              ? "zip"
-              : "auto"
+        const resolvedMode = saveMode === "directory" ? "directory" : hasFolders || fileItems.length > 1 || saveMode === "zip" ? "zip" : "auto"
         const firstFileName = fileItems[0]?.name || "tesseract-download"
         const zipFilename = `${firstFileName}.zip`
 
@@ -1497,7 +1292,10 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           mode: "direct",
           peerId: offer.fromPeerId,
           peerAlias: offer.fromAlias,
-          itemsSummary: fileItems.map((i) => i.name).slice(0, 2).join(", "),
+          itemsSummary: fileItems
+            .map((i) => i.name)
+            .slice(0, 2)
+            .join(", "),
           fileCount: fileItems.reduce((acc, i) => acc + (i.fileCount ?? 1), 0),
           totalBytes: offer.totalBytes,
           transferredBytes: 0,
@@ -1508,9 +1306,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         })
       }
 
-      setPendingDirectOffers((prev) =>
-        prev.filter((o) => o.offerId !== offerId)
-      )
+      setPendingDirectOffers((prev) => prev.filter((o) => o.offerId !== offerId))
 
       signalingRef.current?.send({
         type: "direct:response",
@@ -1524,9 +1320,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
 
   const respondToShelfApproval = useCallback(
     (requestId: string, approved: boolean) => {
-      setPendingShelfApprovals((prev) =>
-        prev.filter((r) => r.requestId !== requestId)
-      )
+      setPendingShelfApprovals((prev) => prev.filter((r) => r.requestId !== requestId))
       const pending = pendingOutgoingPullsRef.current.get(requestId)
       if (!pending) return
       pendingOutgoingPullsRef.current.delete(requestId)
@@ -1551,9 +1345,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         mode: "pull",
         peerId: pending.peerId,
         peerAlias: getPeerAlias(pending.peerId),
-        itemsSummary:
-          pending.request.itemNames.slice(0, 2).join(", ") ||
-          pending.fileSpecs[0]!.name,
+        itemsSummary: pending.request.itemNames.slice(0, 2).join(", ") || pending.fileSpecs[0]!.name,
         fileCount: pending.fileSpecs.length,
         totalBytes,
         transferredBytes: 0,
@@ -1580,11 +1372,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
       pendingOutgoingDirectRef.current.delete(transferId)
       pendingReceivePlansRef.current.delete(transferId)
       const target = transfers.find((item) => item.id === transferId)
-      meshRef.current?.cancelTransfer(
-        transferId,
-        target?.peerId,
-        tRef.current("transfers.cancelledByUser")
-      )
+      meshRef.current?.cancelTransfer(transferId, target?.peerId, tRef.current("transfers.cancelledByUser"))
       patchTransferTask(transferId, (prev) => ({
         ...prev,
         status: "cancelled",
@@ -1596,11 +1384,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   )
 
   const clearCompletedTransfers = useCallback(() => {
-    setTransfers((prev) =>
-      prev.filter(
-        (item) => item.status === "active" || item.status === "pending-approval"
-      )
-    )
+    setTransfers((prev) => prev.filter((item) => item.status === "active" || item.status === "pending-approval"))
   }, [])
 
   const retryPeerConnection = useCallback((peerId: string) => {
@@ -1611,10 +1395,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     setReceivedDirectTexts((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
-  const visiblePeers = useMemo(
-    () => peers.filter((p) => !isSameDevicePeer(p)),
-    [peers, isSameDevicePeer]
-  )
+  const visiblePeers = useMemo(() => peers.filter((p) => !isSameDevicePeer(p)), [peers, isSameDevicePeer])
 
   const filteredPeers = useMemo(() => {
     if (!myDevicesOnly || !currentUserId) return visiblePeers
@@ -1711,11 +1492,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     ]
   )
 
-  return (
-    <TesseractContext.Provider value={value}>
-      {children}
-    </TesseractContext.Provider>
-  )
+  return <TesseractContext.Provider value={value}>{children}</TesseractContext.Provider>
 }
 
 export function useTesseract(): TesseractContextValue {

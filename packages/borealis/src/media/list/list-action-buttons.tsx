@@ -3,36 +3,13 @@
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
-import {
-  IconBookmark,
-  IconPlus,
-  IconCheck,
-  IconLoader2,
-  IconEye,
-  IconBook,
-  IconPlayerPlay,
-  IconHeadphones,
-  IconPlayerPause,
-  IconX,
-  IconClock,
-  IconActivity,
-  IconHelpCircle,
-} from "@tabler/icons-react"
+import { IconBookmark, IconPlus, IconCheck, IconLoader2, IconEye, IconBook, IconPlayerPlay, IconHeadphones, IconPlayerPause, IconX, IconClock, IconActivity, IconHelpCircle } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import type { NormalizedMediaData } from "../media-types"
-import type {
-  CanonicalMediaCategory,
-  MediaListEntryData,
-  MediaListStatus,
-} from "./types"
-import {
-  toCanonicalCategory,
-  toBackendMediaType,
-  getInProgressStatus,
-  parseRewatchHistory,
-} from "./types"
+import type { CanonicalMediaCategory, MediaListEntryData, MediaListStatus } from "./types"
+import { toCanonicalCategory, toBackendMediaType, getInProgressStatus, parseRewatchHistory } from "./types"
 import { MediaListModal } from "./media-list-modal"
 import type { TvSeasonItem } from "./media-list-tv-tab"
 
@@ -41,14 +18,10 @@ interface ListActionButtonsProps {
   className?: string
 }
 
-export function ListActionButtons({
-  media,
-  className,
-}: ListActionButtonsProps) {
+export function ListActionButtons({ media, className }: ListActionButtonsProps) {
   const { data: session, status: authStatus } = useSession()
   const { user } = useUser()
-  const username =
-    user?.username || (session?.user as { username?: string })?.username
+  const username = user?.username || (session?.user as { username?: string })?.username
   const isAuthenticated = authStatus === "authenticated" && Boolean(username)
 
   const category: CanonicalMediaCategory = toCanonicalCategory(media.category)
@@ -105,18 +78,8 @@ export function ListActionButtons({
 
       if (!res.error && res.data?.inList && res.data.entry) {
         const e = res.data.entry as any
-        const rewatchedCount =
-          e.rewatched ??
-          e.reread ??
-          e.replayed ??
-          e.playCount ??
-          0
-        const history = parseRewatchHistory(
-          e.rewatchHistory ??
-            e.rereadHistory ??
-            e.replayHistory ??
-            e.listenHistory
-        )
+        const rewatchedCount = e.rewatched ?? e.reread ?? e.replayed ?? e.playCount ?? 0
+        const history = parseRewatchHistory(e.rewatchHistory ?? e.rereadHistory ?? e.replayHistory ?? e.listenHistory)
         setEntry({
           id: e.id,
           status: e.status as MediaListStatus,
@@ -183,44 +146,28 @@ export function ListActionButtons({
 
       switch (category) {
         case "anime":
-          res = await elysia.borealis.lists
-            .anime({ animeId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.anime({ animeId: numericId }).post({ status: "PLANNED" })
           break
         case "manga":
-          res = await elysia.borealis.lists
-            .manga({ mangaId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.manga({ mangaId: numericId }).post({ status: "PLANNED" })
           break
         case "movie":
-          res = await elysia.borealis.lists
-            .movies({ movieId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.movies({ movieId: numericId }).post({ status: "PLANNED" })
           break
         case "tv":
-          res = await elysia.borealis.lists
-            .tv({ tvId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.tv({ tvId: numericId }).post({ status: "PLANNED" })
           break
         case "game":
-          res = await elysia.borealis.lists
-            .games({ gameId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.games({ gameId: numericId }).post({ status: "PLANNED" })
           break
         case "book":
-          res = await elysia.borealis.lists
-            .books({ bookId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.books({ bookId: numericId }).post({ status: "PLANNED" })
           break
         case "music":
-          res = await elysia.borealis.lists
-            .music({ musicId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.music({ musicId: numericId }).post({ status: "PLANNED" })
           break
         case "other":
-          res = await elysia.borealis.lists
-            .other({ otherId: numericId })
-            .post({ status: "PLANNED" })
+          res = await elysia.borealis.lists.other({ otherId: numericId }).post({ status: "PLANNED" })
           break
       }
 
@@ -230,11 +177,8 @@ export function ListActionButtons({
 
       if (res.data?.entry) {
         const e = res.data.entry as any
-        const rewatchedCount =
-          e.rewatched ?? e.reread ?? e.replayed ?? e.playCount ?? 0
-        const history = parseRewatchHistory(
-          e.rewatchHistory ?? e.rereadHistory ?? e.replayHistory
-        )
+        const rewatchedCount = e.rewatched ?? e.reread ?? e.replayed ?? e.playCount ?? 0
+        const history = parseRewatchHistory(e.rewatchHistory ?? e.rereadHistory ?? e.replayHistory)
         setEntry({
           id: e.id,
           status: (e.status as MediaListStatus) || initialStatus,
@@ -258,10 +202,7 @@ export function ListActionButtons({
         })
       }
 
-      toast.success(
-        res.data?.message ||
-          `Added ${media.titlePrimary} to Planning`
-      )
+      toast.success(res.data?.message || `Added ${media.titlePrimary} to Planning`)
     } catch (err: any) {
       // Revert optimistic state
       setEntry(null)
@@ -279,8 +220,7 @@ export function ListActionButtons({
         return {
           icon: IconClock,
           label: "Planning",
-          btnClass:
-            "border-border bg-muted/60 text-muted-foreground hover:bg-muted/90",
+          btnClass: "border-border bg-muted/60 text-muted-foreground hover:bg-muted/90",
         }
       case "IN_PROGRESS":
       case "WATCHING" as any:
@@ -293,55 +233,34 @@ export function ListActionButtons({
         const isMusic = category === "music"
         const isOther = category === "other"
         return {
-          icon: isManga
-            ? IconBook
-            : isGame
-              ? IconPlayerPlay
-              : isMusic
-                ? IconHeadphones
-                : isOther
-                  ? IconActivity
-                  : IconEye,
-          label: isManga
-            ? "Reading"
-            : isGame
-              ? "Playing"
-              : isMusic
-                ? "Listening"
-                : isOther
-                  ? "Tracking"
-                  : "Watching",
-          btnClass:
-            "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
+          icon: isManga ? IconBook : isGame ? IconPlayerPlay : isMusic ? IconHeadphones : isOther ? IconActivity : IconEye,
+          label: isManga ? "Reading" : isGame ? "Playing" : isMusic ? "Listening" : isOther ? "Tracking" : "Watching",
+          btnClass: "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
         }
       }
       case "COMPLETED":
         return {
           icon: IconCheck,
           label: "Completed",
-          btnClass:
-            "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
+          btnClass: "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
         }
       case "ON_HOLD":
         return {
           icon: IconPlayerPause,
           label: "On Hold",
-          btnClass:
-            "border-border bg-muted/60 text-muted-foreground hover:bg-muted/90",
+          btnClass: "border-border bg-muted/60 text-muted-foreground hover:bg-muted/90",
         }
       case "DROPPED":
         return {
           icon: IconX,
           label: "Dropped",
-          btnClass:
-            "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20",
+          btnClass: "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20",
         }
       case "MAYBE":
         return {
           icon: IconHelpCircle,
           label: "Maybe",
-          btnClass:
-            "border-purple-500/40 bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20",
+          btnClass: "border-purple-500/40 bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20",
         }
     }
   }
@@ -377,12 +296,7 @@ export function ListActionButtons({
       <div className={`flex shrink-0 items-center gap-2 ${className || ""}`}>
         {/* Main Action Button: If in list, shows transformed status button; if not, shows "Add to List" */}
         {inList && statusMeta ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onPress={() => setIsModalOpen(true)}
-            className={`h-8 gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all ${statusMeta.btnClass}`}
-          >
+          <Button variant="outline" size="sm" onPress={() => setIsModalOpen(true)} className={`h-8 gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all ${statusMeta.btnClass}`}>
             <StatusIcon className="size-3.5" aria-hidden="true" />
             <span>
               {statusMeta.label} {formatProgressSummary()}
@@ -408,31 +322,15 @@ export function ListActionButtons({
 
         {/* Quick Add Button: Only visible when NOT in list */}
         {!inList && (
-          <Button
-            variant="secondary"
-            size="sm"
-            isDisabled={isQuickAdding}
-            onPress={handleQuickAdd}
-            className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium"
-          >
-            {isQuickAdding ? (
-              <IconLoader2 className="size-3.5 animate-spin" />
-            ) : (
-              <IconPlus className="size-3.5" aria-hidden="true" />
-            )}
+          <Button variant="secondary" size="sm" isDisabled={isQuickAdding} onPress={handleQuickAdd} className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium">
+            {isQuickAdding ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconPlus className="size-3.5" aria-hidden="true" />}
             <span>Quick Add</span>
           </Button>
         )}
       </div>
 
       {/* Add / Edit List Modal & Mobile Drawer */}
-      <MediaListModal
-        isOpen={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        media={media}
-        initialEntry={entry}
-        onEntryUpdated={(updated) => setEntry(updated)}
-      />
+      <MediaListModal isOpen={isModalOpen} onOpenChange={setIsModalOpen} media={media} initialEntry={entry} onEntryUpdated={(updated) => setEntry(updated)} />
     </>
   )
 }

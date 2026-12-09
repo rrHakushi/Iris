@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaQcServ` extends `BaseService` (L17)
+### `class EleuthiaQcServ` extends `BaseService` (L18)
 
-#### `generateSession(body)` (L21)
+#### `generateSession(body)` (L22)
 Generate an 8-character human-readable pairing code and 256-bit polling session token.
 
 - **1.** `[Sequence]` Define `CHARS`
@@ -20,18 +20,18 @@ Generate an 8-character human-readable pairing code and 256-bit polling session 
   ```typescript
   let rawCode = ''
   ```
-- **4.** `[Loop]` Loop `i < 8`
+- **4.** `[Loop]` Loop `i < ELEUTHIA_QC.CODE_LENGTH`
   - **4.1.** `[Sequence]` Assign `rawCode`
     ```typescript
     rawCode += CHARS[bytes[i]! % CHARS.length]
     ```
 - **5.** `[Sequence]` Define `code`, `sessionToken`, `baseUrl`, `qrPayload`, `sessionData`
   ```typescript
-  const code = `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`
-  const sessionToken = randomBytes(32).toString('hex')
+  const code = `${rawCode.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${rawCode.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}`
+  const sessionToken = randomBytes(ELEUTHIA_QC.SESSION_TOKEN_BYTES).toString('hex')
   const baseUrl = getDomainConfig().url
-  const qrPayload = `${baseUrl.replace(/\/$/, '')}/qc?code=${code}`
-  const sessionData: QuickConnectSessionData = { status: 'pending', code, deviceName: body?.deviceName ?? 'Device', userId: null, }
+  const qrPayload = `${baseUrl.replace(/\/$/, "")}/qc?code=${code}`
+  const sessionData: QuickConnectSessionData = { status: "pending", code, deviceName: body?.deviceName ?? "Device", userId: null, }
   ```
 - **6.** `[Sequence]` Cache `set`
 - **7.** `[Return]` 
@@ -44,7 +44,7 @@ Generate an 8-character human-readable pairing code and 256-bit polling session 
   }
   ```
 
-#### `approveSession(userId, body)` (L60)
+#### `approveSession(userId, body)` (L58)
 Approve a device pairing session using an authenticated user session.
 
 - **1.** `[Sequence]` Define `raw`
@@ -54,7 +54,7 @@ Approve a device pairing session using an authenticated user session.
 - **2.** `[Sequence]` Calls `raw.replaceAll` and stores result as `cleanNoDash`
 - **3.** `[Sequence]` Define `formattedCode`
   ```typescript
-  const formattedCode = cleanNoDash.length === 8 ? `${cleanNoDash.slice(0, 4)}-${cleanNoDash.slice(4, 8)}` : raw
+  const formattedCode = cleanNoDash.length === ELEUTHIA_QC.CODE_LENGTH ? `${cleanNoDash.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${cleanNoDash.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}` : raw
   ```
 - **4.** `[Sequence]` Cache `get` -> `sessionToken`
 - **5.** `[If]` `!sessionToken`
@@ -72,7 +72,7 @@ Approve a device pairing session using an authenticated user session.
   }
   ```
 
-#### `checkStatus(sessionToken)` (L115)
+#### `checkStatus(sessionToken)` (L100)
 Poll quick connect pairing session status and retrieve JWT once approved.
 
 - **1.** `[Sequence]` Cache `get` -> `sessionData`
@@ -80,7 +80,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
   - **2.1.** `[Return]` 
     ```json
     {
-      "status": "<'expired' as const>",
+      "status": "<\"expired\" as const>",
       "user": null,
       "token": null
     }
@@ -89,7 +89,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
   - **3.1.** `[Return]` 
     ```json
     {
-      "status": "<'pending' as const>",
+      "status": "<\"pending\" as const>",
       "user": null,
       "token": null
     }
@@ -100,7 +100,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
   - **5.2.** `[Return]` 
     ```json
     {
-      "status": "<'expired' as const>",
+      "status": "<\"expired\" as const>",
       "user": null,
       "token": null
     }
@@ -114,12 +114,12 @@ Poll quick connect pairing session status and retrieve JWT once approved.
 - **9.** `[Return]` 
   ```json
   {
-    "status": "<'approved' as const>",
+    "status": "<\"approved\" as const>",
     "user": {
       "id": "<user.id>",
       "username": "<user.username.trim()>",
       "email": "<user.email>",
-      "passwordChangedAt": "<passwordChangedDate ? Math.floor(passwordChangedDate.getTime() / 1000) : null>"
+      "passwordChangedAt": "<passwordChangedDate ? Math.floor(passwordChangedDate.getTime() / TIME.MS_PER_SECOND) : null>"
     },
     "token": "<token>"
   }
@@ -128,6 +128,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `CACHE_TTL`, `ELEUTHIA_QC`, `TIME`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `signUserJwt`

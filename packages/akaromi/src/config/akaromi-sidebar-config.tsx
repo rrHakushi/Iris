@@ -3,23 +3,25 @@
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
 import {
-  IconLayoutDashboard,
-  IconShieldLock,
-  IconKey,
-  IconNote,
+  IconCertificate,
+  IconCode,
   IconCreditCard,
-  IconTerminal2,
+  IconHash,
+  IconHome,
   IconId,
-  IconStar,
-  IconTrash,
+  IconKey,
+  IconLock,
+  IconNote,
+  IconShieldLock,
   IconSparkles,
-} from "@tabler/icons-react"
+  IconStar,
+  IconTerminal2,
+  IconTrash,
+  IconTypography,
+} from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@/context/session-context"
 
-export function getAkaromiSidebarConfig(
-  session: Session | null,
-  t?: (key: string) => string
-): SidebarConfig {
+export function getAkaromiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {
   const tr = (key: string, fallback: string) => {
     if (!t) return fallback
     try {
@@ -39,10 +41,10 @@ export function getAkaromiSidebarConfig(
       dataKey: "mobile-dock",
       items: [
         {
-          label: tr("dashboard", "Dashboard"),
-          dataKey: "phone-dashboard",
+          label: tr("home", "Home"),
+          dataKey: "phone-home",
           href: "/akaromi",
-          icon: <IconLayoutDashboard className="size-5" />,
+          icon: <IconHome className="size-5" />,
           position: 1,
         },
         {
@@ -67,9 +69,9 @@ export function getAkaromiSidebarConfig(
           position: 4,
         },
         {
-          label: tr("generator", "Generator"),
-          dataKey: "phone-generator",
-          href: "/akaromi/generator",
+          label: tr("tools", "Tools"),
+          dataKey: "phone-tools",
+          href: "/akaromi/tools/password",
           icon: <IconSparkles className="size-5" />,
           position: 5,
         },
@@ -77,17 +79,17 @@ export function getAkaromiSidebarConfig(
     },
 
     // ----------------------------------------------------
-    // Overview Section
+    // Home Section
     // ----------------------------------------------------
     {
-      section: tr("overview", "Overview"),
-      dataKey: "overview-section",
+      section: "",
+      dataKey: "home-section",
       items: [
         {
-          label: tr("dashboard", "Dashboard"),
-          dataKey: "nav-dashboard",
+          label: tr("home", "Home"),
+          dataKey: "nav-home",
           href: "/akaromi",
-          icon: <IconLayoutDashboard className="size-4" />,
+          icon: <IconHome className="size-4" />,
           position: 1,
         },
       ],
@@ -167,11 +169,53 @@ export function getAkaromiSidebarConfig(
       dataKey: "tools-section",
       items: [
         {
-          label: tr("generator", "Generator"),
-          dataKey: "tool-generator",
-          href: "/akaromi/generator",
-          icon: <IconSparkles className="size-4" />,
+          label: tr("passwordGenerator", "Password"),
+          dataKey: "tool-password",
+          href: "/akaromi/tools/password",
+          icon: <IconKey className="size-4" />,
           position: 1,
+        },
+        {
+          label: tr("passphraseGenerator", "Passphrase"),
+          dataKey: "tool-passphrase",
+          href: "/akaromi/tools/passphrase",
+          icon: <IconTypography className="size-4" />,
+          position: 2,
+        },
+        {
+          label: tr("base64Tool", "Base64"),
+          dataKey: "tool-base64",
+          href: "/akaromi/tools/base64",
+          icon: <IconCode className="size-4" />,
+          position: 3,
+        },
+        {
+          label: tr("rsaTool", "RSA"),
+          dataKey: "tool-rsa",
+          href: "/akaromi/tools/rsa",
+          icon: <IconCertificate className="size-4" />,
+          position: 4,
+        },
+        {
+          label: tr("opensslTool", "OpenSSL"),
+          dataKey: "tool-openssl",
+          href: "/akaromi/tools/openssl",
+          icon: <IconLock className="size-4" />,
+          position: 5,
+        },
+        {
+          label: tr("hashTool", "Hash & HMAC"),
+          dataKey: "tool-hash",
+          href: "/akaromi/tools/hash",
+          icon: <IconHash className="size-4" />,
+          position: 6,
+        },
+        {
+          label: tr("sshTool", "SSH Key"),
+          dataKey: "tool-ssh",
+          href: "/akaromi/tools/ssh",
+          icon: <IconTerminal2 className="size-4" />,
+          position: 7,
         },
       ],
     },

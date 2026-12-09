@@ -1,22 +1,6 @@
-import type {
-  TesseractDeviceType,
-  TesseractDirectOfferPayload,
-  TesseractDirectResponsePayload,
-  TesseractPeer,
-  TesseractPeerUser,
-  TesseractRoomInfo,
-  TesseractTransferItemMeta,
-} from "@NamelessLiberty/shared"
+import type { TesseractDeviceType, TesseractDirectOfferPayload, TesseractDirectResponsePayload, TesseractPeer, TesseractPeerUser, TesseractRoomInfo, TesseractTransferItemMeta } from "@NamelessLiberty/shared"
 
-export type {
-  TesseractDeviceType,
-  TesseractDirectOfferPayload,
-  TesseractDirectResponsePayload,
-  TesseractPeer,
-  TesseractPeerUser,
-  TesseractRoomInfo,
-  TesseractTransferItemMeta,
-}
+export type { TesseractDeviceType, TesseractDirectOfferPayload, TesseractDirectResponsePayload, TesseractPeer, TesseractPeerUser, TesseractRoomInfo, TesseractTransferItemMeta }
 
 export interface SharedLocalFileEntry {
   id: string
@@ -56,10 +40,7 @@ export interface SharedLocalTextItem {
   createdAt: number
 }
 
-export type SharedLocalItem =
-  | SharedLocalFileItem
-  | SharedLocalFolderItem
-  | SharedLocalTextItem
+export type SharedLocalItem = SharedLocalFileItem | SharedLocalFolderItem | SharedLocalTextItem
 
 export interface RemoteFileEntry {
   id: string
@@ -105,13 +86,7 @@ export interface PeerConnectionDiagnostics {
   errorReason?: string
 }
 
-export type TransferStatus =
-  | "pending-approval"
-  | "active"
-  | "completed"
-  | "declined"
-  | "cancelled"
-  | "failed"
+export type TransferStatus = "pending-approval" | "active" | "completed" | "declined" | "cancelled" | "failed"
 
 export interface TransferTask {
   id: string
@@ -148,4 +123,3 @@ export interface OutgoingTransferFileSpec {
   mimeType: string
   file: File
 }
-

@@ -27,35 +27,9 @@ import {
   type ImageFilterPreset,
   type ReactiveBackgroundVariantProps,
 } from "@/components/reactive-backgrounds"
-import {
-  AquariusIcon,
-  AriesIcon,
-  CancerIcon,
-  CapricornIcon,
-  GeminiIcon,
-  LeoIcon,
-  LibraIcon,
-  PiscesIcon,
-  SagittariusIcon,
-  ScorpioIcon,
-  TaurusIcon,
-  VirgoIcon,
-  type ReactiveIconVariantProps,
-} from "@/components/reactive-icons"
+import { AquariusIcon, AriesIcon, CancerIcon, CapricornIcon, GeminiIcon, LeoIcon, LibraIcon, PiscesIcon, SagittariusIcon, ScorpioIcon, TaurusIcon, VirgoIcon, type ReactiveIconVariantProps } from "@/components/reactive-icons"
 
-export type ZodiacId =
-  | "aries"
-  | "taurus"
-  | "gemini"
-  | "cancer"
-  | "leo"
-  | "virgo"
-  | "libra"
-  | "scorpio"
-  | "sagittarius"
-  | "capricorn"
-  | "aquarius"
-  | "pisces"
+export type ZodiacId = "aries" | "taurus" | "gemini" | "cancer" | "leo" | "virgo" | "libra" | "scorpio" | "sagittarius" | "capricorn" | "aquarius" | "pisces"
 
 export type FullZodiacBackgroundId = `${ZodiacId}-full`
 
@@ -240,20 +214,14 @@ const FULL_BODY_BY_ZODIAC: Partial<Record<ZodiacId, BackgroundEntry>> = {
   },
 }
 
-export const BACKGROUND_VARIANTS: readonly BackgroundEntry[] =
-  ZODIAC_VARIANTS.flatMap((entry): BackgroundEntry[] => {
-    const fullEntry = FULL_BODY_BY_ZODIAC[entry.id]
-    return fullEntry ? [entry, fullEntry] : [entry]
-  })
+export const BACKGROUND_VARIANTS: readonly BackgroundEntry[] = ZODIAC_VARIANTS.flatMap((entry): BackgroundEntry[] => {
+  const fullEntry = FULL_BODY_BY_ZODIAC[entry.id]
+  return fullEntry ? [entry, fullEntry] : [entry]
+})
 
-export const ZODIAC_BY_ID: Record<ZodiacId, ZodiacEntry> = Object.fromEntries(
-  ZODIAC_VARIANTS.map((entry) => [entry.id, entry])
-) as Record<ZodiacId, ZodiacEntry>
+export const ZODIAC_BY_ID: Record<ZodiacId, ZodiacEntry> = Object.fromEntries(ZODIAC_VARIANTS.map((entry) => [entry.id, entry])) as Record<ZodiacId, ZodiacEntry>
 
-export const BACKGROUND_BY_ID: Record<BackgroundId, BackgroundEntry> =
-  Object.fromEntries(
-    BACKGROUND_VARIANTS.map((entry) => [entry.id, entry])
-  ) as Record<BackgroundId, BackgroundEntry>
+export const BACKGROUND_BY_ID: Record<BackgroundId, BackgroundEntry> = Object.fromEntries(BACKGROUND_VARIANTS.map((entry) => [entry.id, entry])) as Record<BackgroundId, BackgroundEntry>
 
 export const IMAGE_FILTER_OPTIONS: ReadonlyArray<{
   id: ImageFilterPreset

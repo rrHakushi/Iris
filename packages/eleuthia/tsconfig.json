@@ -6,6 +6,8 @@
       "@workspace/ui/*": ["../ui/src/*"],
       "@NamelessLiberty/eleuthia": ["./src/index.ts"],
       "@NamelessLiberty/eleuthia/*": ["./src/*"],
+      "@NamelessLiberty/akaromi": ["../akaromi/src/index.ts"],
+      "@NamelessLiberty/akaromi/*": ["../akaromi/src/*"],
       "@NamelessLiberty/borealis": ["../borealis/src/index.ts"],
       "@NamelessLiberty/borealis/*": ["../borealis/src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],

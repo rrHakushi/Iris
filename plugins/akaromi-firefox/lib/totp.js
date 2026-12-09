@@ -7,7 +7,7 @@
   // Base32 Alphabet RFC 4648
   const BASE32_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 
-    // Step 1: Base32 Encoding & Secret Sanitization
+  // Step 1: Base32 Encoding & Secret Sanitization
   // Step 1.1: RFC 4648 Base32 Decoding
   function base32Decode(str) {
     const clean = str.toUpperCase().replace(/[\s\-_=]/g, "")
@@ -42,11 +42,14 @@
       const parsed = IrisTotp.parseOtpAuthUri(trimmed)
       return parsed?.secret || ""
     }
-    return trimmed.replace(/^secret:\s*/i, "").replace(/[\s\-_=]/g, "").toUpperCase()
+    return trimmed
+      .replace(/^secret:\s*/i, "")
+      .replace(/[\s\-_=]/g, "")
+      .toUpperCase()
   }
 
   // Pure JS SHA-1 implementation (RFC 3174) for synchronous TOTP computation
-    // Step 2: Synchronous RFC 3174 SHA-1 & HMAC-SHA1 Engine
+  // Step 2: Synchronous RFC 3174 SHA-1 & HMAC-SHA1 Engine
   // Step 2.1: Synchronous Pure-JS SHA-1 Block Processing
   function sha1(bytes) {
     const K = [0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6]
@@ -153,7 +156,7 @@
    * Synchronously generates a 6-digit TOTP token from base32 secret or otpauth:// URI
    * Supports optional timeOffsetSeconds to compute future/next codes (e.g. +30s)
    */
-    // Step 3: TOTP Token Calculation & Countdown
+  // Step 3: TOTP Token Calculation & Countdown
   // Step 3.1: Epoch Counter Calculation & Dynamic Truncation
   IrisTotp.generateTotpSync = function (secretOrUri, timeStepSeconds = 30, timeOffsetSeconds = 0) {
     if (!secretOrUri) return ""
@@ -174,11 +177,7 @@
 
       const hashBytes = hmacSha1(keyBytes, counterBuffer)
       const offset = hashBytes[hashBytes.length - 1] & 0xf
-      const binary =
-        ((hashBytes[offset] & 0x7f) << 24) |
-        ((hashBytes[offset + 1] & 0xff) << 16) |
-        ((hashBytes[offset + 2] & 0xff) << 8) |
-        (hashBytes[offset + 3] & 0xff)
+      const binary = ((hashBytes[offset] & 0x7f) << 24) | ((hashBytes[offset + 1] & 0xff) << 16) | ((hashBytes[offset + 2] & 0xff) << 8) | (hashBytes[offset + 3] & 0xff)
 
       const otp = binary % 1000000
       return otp.toString().padStart(6, "0")
@@ -211,7 +210,7 @@
    * Parses an otpauth:// URL or raw Base32 secret string into its parameters.
    * Format: otpauth://totp/Issuer:account?secret=XYZ&issuer=Issuer
    */
-    // Step 4: otpauth:// URI Parser
+  // Step 4: otpauth:// URI Parser
   // Step 4.1: URI Parameter Parsing & Validation
   IrisTotp.parseOtpAuthUri = function (uri) {
     if (!uri || typeof uri !== "string") return null
@@ -219,7 +218,10 @@
       const trimmed = uri.trim()
       if (!trimmed.toLowerCase().startsWith("otpauth://")) {
         // If user provided raw secret key instead of URI
-        const cleanSecret = trimmed.replace(/^secret:\s*/i, "").replace(/[\s\-_=]/g, "").toUpperCase()
+        const cleanSecret = trimmed
+          .replace(/^secret:\s*/i, "")
+          .replace(/[\s\-_=]/g, "")
+          .toUpperCase()
         if (/^[A-Z2-7]+=*$/.test(cleanSecret)) {
           return { secret: cleanSecret, digits: 6, period: 30 }
         }
@@ -254,4 +256,3 @@
 
   root.IrisTotp = IrisTotp
 })(typeof self !== "undefined" ? self : this)
-

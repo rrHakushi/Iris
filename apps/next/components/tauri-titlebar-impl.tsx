@@ -2,17 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import {
-  IconActivity,
-  IconArrowLeft,
-  IconArrowRight,
-  IconCopy,
-  IconMinus,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconSquare,
-  IconX,
-} from "@tabler/icons-react"
+import { IconActivity, IconArrowLeft, IconArrowRight, IconCopy, IconMinus, IconPlayerPause, IconPlayerPlay, IconSquare, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { GlassCard } from "@NamelessLiberty/borealis/components/glass-card"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -28,10 +18,7 @@ interface TauriGlobal {
     invoke?: <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>
   }
   event?: {
-    listen?: <T = unknown>(
-      event: string,
-      handler: (event: { payload: T }) => void
-    ) => Promise<() => void>
+    listen?: <T = unknown>(event: string, handler: (event: { payload: T }) => void) => Promise<() => void>
   }
   window?: {
     getCurrentWindow?: () => TauriWindowHandle
@@ -55,11 +42,7 @@ interface TrackerHourPayload {
   pendingSyncHours: number
 }
 
-async function syncPendingEntryHours(
-  mediaType: string,
-  mediaId: number,
-  count: number
-): Promise<void> {
+async function syncPendingEntryHours(mediaType: string, mediaId: number, count: number): Promise<void> {
   const invoke = getTauri()?.core?.invoke
   if (!invoke || count <= 0 || !mediaId) return
 
@@ -76,15 +59,7 @@ async function syncPendingEntryHours(
   }
 }
 
-const KNOWN_APPS = new Set([
-  "akaromi",
-  "borealis",
-  "eleuthia",
-  "kiroshi",
-  "reliquary",
-  "runa",
-  "tesseract",
-])
+const KNOWN_APPS = new Set(["akaromi", "borealis", "eleuthia", "kiroshi", "reliquary", "runa", "tesseract"])
 
 function resolveActiveAppId(pathname: string | null): string {
   const segment = pathname?.split("/").filter(Boolean)[0]?.toLowerCase()
@@ -131,9 +106,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
     const win = getTauriWindow()
     if (!win) return
 
-    const isMobilePlatform = /Android|iPhone|iPad|iPod/i.test(
-      navigator.userAgent
-    )
+    const isMobilePlatform = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     setIsTauri(true)
     setIsDesktopTauri(!isMobilePlatform)
 
@@ -231,10 +204,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
     if (!trackerOpen) return
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (
-        trackerContainerRef.current &&
-        !trackerContainerRef.current.contains(e.target as Node)
-      ) {
+      if (trackerContainerRef.current && !trackerContainerRef.current.contains(e.target as Node)) {
         setTrackerOpen(false)
       }
     }
@@ -271,11 +241,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
         if (entries) setTrackedEntries(entries)
         for (const entry of entries ?? []) {
           if (entry.pendingSyncHours > 0) {
-            await syncPendingEntryHours(
-              entry.mediaType,
-              entry.mediaId,
-              entry.pendingSyncHours
-            ).catch(() => {})
+            await syncPendingEntryHours(entry.mediaType, entry.mediaId, entry.pendingSyncHours).catch(() => {})
           }
         }
       } catch {
@@ -354,8 +320,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
   const win = getTauriWindow()
   const canGoBack = navState.index > 0
   const canGoForward = navState.index < navState.maxIndex
-  const hasActiveTracking =
-    !globalPaused && trackedEntries.some((e) => e.isRunning && !e.isPaused)
+  const hasActiveTracking = !globalPaused && trackedEntries.some((e) => e.isRunning && !e.isPaused)
 
   const handleBack = () => {
     if (!canGoBack) return
@@ -386,19 +351,13 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
       title: entry.title,
     })
       .then((updated) => {
-        setTrackedEntries((prev) =>
-          prev.map((item) =>
-            item.mediaType === updated.mediaType && item.mediaId === updated.mediaId
-              ? updated
-              : item
-          )
-        )
+        setTrackedEntries((prev) => prev.map((item) => (item.mediaType === updated.mediaType && item.mediaId === updated.mediaId ? updated : item)))
       })
       .catch(() => {})
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-9 w-full shrink-0 select-none items-center justify-between border-b border-zinc-800 bg-zinc-950 text-zinc-400">
+    <header className="sticky top-0 z-50 flex h-9 w-full shrink-0 items-center justify-between border-b border-zinc-800 bg-zinc-950 text-zinc-400 select-none">
       <div className="flex h-full items-center">
         <button
           type="button"
@@ -422,10 +381,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
         </button>
       </div>
 
-      <div
-        data-tauri-drag-region
-        className="flex h-full flex-1 items-center justify-center truncate px-2 text-xs font-medium text-zinc-400"
-      >
+      <div data-tauri-drag-region className="flex h-full flex-1 items-center justify-center truncate px-2 text-xs font-medium text-zinc-400">
         {pageTitle}
       </div>
 
@@ -438,7 +394,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
               title="Tracking"
               aria-label="Tracking"
               className={cn(
-                "relative inline-flex h-full w-9 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100 cursor-pointer",
+                "relative inline-flex h-full w-9 cursor-pointer items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100",
                 trackerOpen && "bg-zinc-800 text-zinc-100",
                 globalPaused && "text-amber-400",
                 hasActiveTracking && "text-emerald-400"
@@ -448,10 +404,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
             </button>
 
             {trackerOpen && (
-              <GlassCard
-                variant="tinted"
-                className="absolute top-10 end-1 z-50 w-80 p-3 text-xs"
-              >
+              <GlassCard variant="tinted" className="absolute end-1 top-10 z-50 w-80 p-3 text-xs">
                 <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-white/10 pb-2">
                   <div className="flex items-center gap-1.5 font-semibold text-zinc-100">
                     <IconActivity className="size-3.5 text-primary" />
@@ -461,10 +414,8 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                     type="button"
                     onClick={handleToggleGlobalPause}
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
-                      globalPaused
-                        ? "border-amber-500/40 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25"
-                        : "border-white/15 bg-zinc-900/70 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                      "inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                      globalPaused ? "border-amber-500/40 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25" : "border-white/15 bg-zinc-900/70 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
                     )}
                   >
                     {globalPaused ? (
@@ -482,41 +433,23 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                 </div>
 
                 {trackedEntries.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-zinc-400">
-                    No tracked games or apps yet. Link a process from any game&apos;s hover card.
-                  </p>
+                  <p className="py-4 text-center text-[11px] text-zinc-400">No tracked games or apps yet. Link a process from any game&apos;s hover card.</p>
                 ) : (
                   <div className="max-h-72 space-y-2 overflow-y-auto pe-0.5">
                     {trackedEntries.map((entry) => {
                       const paused = globalPaused || entry.isPaused
-                      const pct = Math.min(
-                        100,
-                        Math.round((entry.accumulatedSeconds / 3600) * 100)
-                      )
-                      const statusLabel = paused
-                        ? "PAUSED"
-                        : entry.isRunning
-                          ? "TRACKING"
-                          : "STOPPED"
+                      const pct = Math.min(100, Math.round((entry.accumulatedSeconds / 3600) * 100))
+                      const statusLabel = paused ? "PAUSED" : entry.isRunning ? "TRACKING" : "STOPPED"
 
                       return (
-                        <div
-                          key={`${entry.mediaType}-${entry.mediaId}`}
-                          className="rounded-xl border border-white/10 bg-zinc-950/50 p-2.5"
-                        >
+                        <div key={`${entry.mediaType}-${entry.mediaId}`} className="rounded-xl border border-white/10 bg-zinc-950/50 p-2.5">
                           <div className="mb-1.5 flex items-center justify-between gap-2">
-                            <span className="truncate font-medium text-zinc-100">
-                              {entry.title || `#${entry.mediaId}`}
-                            </span>
+                            <span className="truncate font-medium text-zinc-100">{entry.title || `#${entry.mediaId}`}</span>
                             <div className="flex shrink-0 items-center gap-1.5">
                               <span
                                 className={cn(
                                   "rounded-full border px-1.5 py-0.5 text-[9px] font-semibold",
-                                  paused
-                                    ? "border-amber-500/40 bg-amber-500/15 text-amber-400"
-                                    : entry.isRunning
-                                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
-                                      : "border-zinc-700 bg-zinc-800/70 text-zinc-400"
+                                  paused ? "border-amber-500/40 bg-amber-500/15 text-amber-400" : entry.isRunning ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400" : "border-zinc-700 bg-zinc-800/70 text-zinc-400"
                                 )}
                               >
                                 {statusLabel}
@@ -526,13 +459,9 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                                 onClick={() => handleToggleEntryPause(entry)}
                                 title={entry.isPaused ? "Resume" : "Pause"}
                                 aria-label={entry.isPaused ? "Resume" : "Pause"}
-                                className="inline-flex size-6 items-center justify-center rounded-md border border-white/10 bg-zinc-900/80 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-100 cursor-pointer"
+                                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-zinc-900/80 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
                               >
-                                {entry.isPaused ? (
-                                  <IconPlayerPlay className="size-3" />
-                                ) : (
-                                  <IconPlayerPause className="size-3" />
-                                )}
+                                {entry.isPaused ? <IconPlayerPlay className="size-3" /> : <IconPlayerPause className="size-3" />}
                               </button>
                             </div>
                           </div>
@@ -541,21 +470,11 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                             <span className="font-mono">
                               {formatDuration(entry.accumulatedSeconds)} / 60m ({pct}%)
                             </span>
-                            {entry.pendingSyncHours > 0 && (
-                              <span className="text-primary">
-                                +{entry.pendingSyncHours}h queued
-                              </span>
-                            )}
+                            {entry.pendingSyncHours > 0 && <span className="text-primary">+{entry.pendingSyncHours}h queued</span>}
                           </div>
 
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all duration-300",
-                                paused ? "bg-amber-500/80" : "bg-primary"
-                              )}
-                              style={{ width: `${pct}%` }}
-                            />
+                            <div className={cn("h-full rounded-full transition-all duration-300", paused ? "bg-amber-500/80" : "bg-primary")} style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                       )
@@ -567,13 +486,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => void win?.minimize()}
-          title="Minimize"
-          aria-label="Minimize"
-          className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100"
-        >
+        <button type="button" onClick={() => void win?.minimize()} title="Minimize" aria-label="Minimize" className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100">
           <IconMinus className="size-4" />
         </button>
         <button
@@ -583,19 +496,9 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
           aria-label={isMaximized ? "Restore" : "Maximize"}
           className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100"
         >
-          {isMaximized ? (
-            <IconCopy className="size-3.5" />
-          ) : (
-            <IconSquare className="size-3.5" />
-          )}
+          {isMaximized ? <IconCopy className="size-3.5" /> : <IconSquare className="size-3.5" />}
         </button>
-        <button
-          type="button"
-          onClick={() => void win?.close()}
-          title="Close"
-          aria-label="Close"
-          className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-red-600 hover:text-white"
-        >
+        <button type="button" onClick={() => void win?.close()} title="Close" aria-label="Close" className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-red-600 hover:text-white">
           <IconX className="size-4" />
         </button>
       </div>

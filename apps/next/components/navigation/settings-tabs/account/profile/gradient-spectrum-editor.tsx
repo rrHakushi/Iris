@@ -2,17 +2,8 @@
 
 import React, { useRef, useState, useCallback, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { cn } from "@workspace/ui/lib/utils"
-import {
-  IconColorSwatch,
-  IconArrowsHorizontal,
-  IconPlus,
-  IconTrash,
-  IconChevronLeft,
-  IconChevronRight,
-} from "@tabler/icons-react"
+import { Button, Input, cn } from "@NamelessLiberty/hephaestus"
+import { IconColorSwatch, IconArrowsHorizontal, IconPlus, IconTrash, IconChevronLeft, IconChevronRight } from "@NamelessLiberty/hephaestus/icons"
 
 export interface GradientSpectrumEditorProps {
   title: string
@@ -59,9 +50,7 @@ export function GradientSpectrumEditor({
       if (typeof p === "number" && !isNaN(p)) {
         return Math.max(0, Math.min(100, Math.round(p)))
       }
-      return colors.length <= 1
-        ? 0
-        : Math.round((i / (colors.length - 1)) * 100)
+      return colors.length <= 1 ? 0 : Math.round((i / (colors.length - 1)) * 100)
     })
   }, [colors, positions])
 
@@ -103,9 +92,7 @@ export function GradientSpectrumEditor({
         if (!trackRef.current) return
         const rect = trackRef.current.getBoundingClientRect()
         const rawX = clientX - rect.left
-        const percent = Math.round(
-          Math.max(0, Math.min(100, (rawX / rect.width) * 100))
-        )
+        const percent = Math.round(Math.max(0, Math.min(100, (rawX / rect.width) * 100)))
         handleUpdatePosition(index, percent)
       }
 
@@ -137,9 +124,7 @@ export function GradientSpectrumEditor({
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (disabled || !trackRef.current) return
       const rect = trackRef.current.getBoundingClientRect()
-      const clickPercent = Math.round(
-        Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100))
-      )
+      const clickPercent = Math.round(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)))
 
       // Find closest stop to the click
       let closestIdx = 0
@@ -194,35 +179,18 @@ export function GradientSpectrumEditor({
           <span title={t("distributeEvenly")}>
             <Button
               type="button"
-              size="sm"
               variant="ghost"
               disabled={disabled}
               onClick={onResetPositions}
               aria-label={t("distributeEvenly")}
-              className="h-7 gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <IconArrowsHorizontal className="size-3" />
               <span className="hidden sm:inline">{t("distributeEvenly")}</span>
             </Button>
           </span>
-          <span className="text-[11px] font-medium text-muted-foreground">
-            {t("stopsCount", { count: colors.length, max: maxStops })}
-          </span>
-          <span
-            title={
-              colors.length >= maxStops
-                ? t("maxStopsReached")
-                : t("addStop")
-            }
-          >
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={disabled || colors.length >= maxStops}
-              onClick={handleAddStopAndSelect}
-              className="h-7 gap-1 rounded-lg px-2 text-xs font-semibold shadow-2xs cursor-pointer"
-            >
+          <span className="text-[11px] font-medium text-(--color-dim-pastel)">{t("stopsCount", { count: colors.length, max: maxStops })}</span>
+          <span title={colors.length >= maxStops ? t("maxStopsReached") : t("addStop")}>
+            <Button type="button" variant="outline" disabled={disabled || colors.length >= maxStops} onClick={handleAddStopAndSelect}>
               <IconPlus className="size-3" />
               <span>{t("addStop")}</span>
             </Button>
@@ -231,7 +199,7 @@ export function GradientSpectrumEditor({
       </div>
 
       {/* Interactive Gradient Spectrum Bar with Photoshop-style Draggable Dots */}
-      <div className="pt-2 pb-1 px-3">
+      <div className="px-3 pt-2 pb-1">
         <div
           ref={trackRef}
           onClick={handleTrackClick}
@@ -257,12 +225,10 @@ export function GradientSpectrumEditor({
                   setActiveStopIndex(idx)
                 }}
                 className={cn(
-                  "group absolute top-1/2 -translate-x-1/2 -translate-y-1/2 size-5.5 rounded-full border-2 transition-[transform,box-shadow]",
+                  "group absolute top-1/2 size-5.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-[transform,box-shadow]",
                   "touch-none select-none focus:outline-none",
                   isDragging && isActive ? "cursor-grabbing" : "cursor-grab",
-                  isActive
-                    ? "z-30 scale-120 border-white ring-2 ring-primary ring-offset-2 ring-offset-background shadow-lg"
-                    : "z-10 border-white/90 shadow-md hover:scale-110 hover:z-20 hover:border-white"
+                  isActive ? "z-30 scale-120 border-white shadow-lg ring-2 ring-primary ring-offset-2 ring-offset-background" : "z-10 border-white/90 shadow-md hover:z-20 hover:scale-110 hover:border-white"
                 )}
                 style={{
                   left: `${pos}%`,
@@ -270,9 +236,7 @@ export function GradientSpectrumEditor({
                 }}
               >
                 {/* Visual center indicator for active stop */}
-                {isActive && (
-                  <span className="block size-1.5 rounded-full bg-white mx-auto shadow-xs" />
-                )}
+                {isActive && <span className="mx-auto block size-1.5 rounded-full bg-white shadow-xs" />}
               </button>
             )
           })}
@@ -284,29 +248,23 @@ export function GradientSpectrumEditor({
         {/* Left: Active stop indicator & Prev/Next switcher */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <div
-              className="size-4 rounded-full border border-border shadow-xs shrink-0"
-              style={{ backgroundColor: activeColor }}
-            />
-            <span className="text-xs font-semibold text-foreground">
-              {t("stopNumber", { number: activeStopIndex + 1 })}
-            </span>
+            <div className="size-4 shrink-0 rounded-full border border-border shadow-xs" style={{ backgroundColor: activeColor }} />
+            <span className="text-xs font-semibold text-foreground">{t("stopNumber", { number: activeStopIndex + 1 })}</span>
           </div>
 
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[10px] text-(--color-dim-pastel)">
             ({activeStopIndex + 1}/{colors.length})
           </span>
 
-          <div className="flex items-center gap-0.5 ms-1">
+          <div className="ms-1 flex items-center gap-0.5">
             <span title="Previous Stop">
               <Button
                 type="button"
-                size="sm"
+                iconOnly
                 variant="ghost"
                 disabled={disabled || activeStopIndex === 0}
                 onClick={() => setActiveStopIndex((prev) => prev - 1)}
                 aria-label="Previous Stop"
-                className="h-6 w-6 p-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer disabled:opacity-30"
               >
                 <IconChevronLeft className="size-3.5" />
               </Button>
@@ -314,12 +272,11 @@ export function GradientSpectrumEditor({
             <span title="Next Stop">
               <Button
                 type="button"
-                size="sm"
+                iconOnly
                 variant="ghost"
                 disabled={disabled || activeStopIndex === colors.length - 1}
                 onClick={() => setActiveStopIndex((prev) => prev + 1)}
                 aria-label="Next Stop"
-                className="h-6 w-6 p-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer disabled:opacity-30"
               >
                 <IconChevronRight className="size-3.5" />
               </Button>
@@ -336,7 +293,7 @@ export function GradientSpectrumEditor({
               disabled={disabled}
               value={activeColor.startsWith("#") ? activeColor : "#ffffff"}
               onChange={(e) => handleUpdateColor(activeStopIndex, e.target.value)}
-              className="size-7 cursor-pointer rounded-md border border-border bg-transparent shrink-0"
+              className="size-7 shrink-0 cursor-pointer rounded-md border border-border bg-transparent"
               title={t("customColorTitle")}
             />
             <Input
@@ -346,15 +303,13 @@ export function GradientSpectrumEditor({
               onChange={(e) => handleUpdateColor(activeStopIndex, e.target.value)}
               maxLength={7}
               placeholder="#FFFFFF"
-              className="h-7 w-20 rounded-lg bg-background/50 font-mono text-[11px] uppercase"
+              className="w-20 font-mono uppercase"
             />
           </div>
 
           {/* Manual Percentage Input */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-muted-foreground">
-              %
-            </span>
+            <span className="text-[11px] font-medium text-(--color-dim-pastel)">%</span>
             <div className="relative flex items-center">
               <Input
                 type="number"
@@ -369,37 +324,22 @@ export function GradientSpectrumEditor({
                     handleUpdatePosition(activeStopIndex, val)
                   }
                 }}
-                className="h-7 w-16 rounded-lg bg-background/50 pe-4 font-mono text-xs text-end"
+                className="w-16 pe-4 text-end font-mono"
               />
-              <span className="pointer-events-none absolute end-1.5 text-[10px] font-semibold text-muted-foreground">
-                %
-              </span>
+              <span className="pointer-events-none absolute end-1.5 text-[10px] font-semibold text-(--color-dim-pastel)">%</span>
             </div>
           </div>
 
           {/* Delete Stop Button */}
-          <span
-            title={
-              colors.length <= minStops
-                ? t("minStopsReached")
-                : t("removeStop")
-            }
-          >
+          <span title={colors.length <= minStops ? t("minStopsReached") : t("removeStop")}>
             <Button
               type="button"
-              size="sm"
+              iconOnly
               variant="ghost"
               disabled={disabled || colors.length <= minStops}
               onClick={handleRemoveActiveStop}
-              aria-label={
-                colors.length <= minStops
-                  ? t("minStopsReached")
-                  : t("removeStop")
-              }
-              className={cn(
-                "h-7 w-7 p-0 rounded-lg text-muted-foreground hover:border-destructive/60 hover:bg-destructive/10 hover:text-destructive cursor-pointer",
-                colors.length <= minStops && "cursor-not-allowed opacity-30"
-              )}
+              aria-label={colors.length <= minStops ? t("minStopsReached") : t("removeStop")}
+              className="hover:bg-destructive/10 hover:text-destructive"
             >
               <IconTrash className="size-3.5" />
             </Button>

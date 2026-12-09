@@ -19,10 +19,10 @@ Stores permissions as an array of 32-bit integers (`Int[]` in PostgreSQL/Prisma)
 
 ## 2. Flags & Permissions
 
-| Flag | BigInt Value | Raw DB Value (`Int[]`) | Description |
-|---|---|---|---|
-| `ADMINISTRATOR` | `1n << 0n` | `[1]` | Grants unrestricted administrative access across all IRIS systems and endpoints. |
-| `SDUI_ELYSIA_CALLS` | `1n << 1n` | `[2]` | Grants authorization to author, add, and save Elysia API calls in the IrisPage SDUI editor and page builder. |
+| Flag                | BigInt Value | Raw DB Value (`Int[]`) | Description                                                                                                  |
+| ------------------- | ------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ADMINISTRATOR`     | `1n << 0n`   | `[1]`                  | Grants unrestricted administrative access across all IRIS systems and endpoints.                             |
+| `SDUI_ELYSIA_CALLS` | `1n << 1n`   | `[2]`                  | Grants authorization to author, add, and save Elysia API calls in the IrisPage SDUI editor and page builder. |
 
 ---
 
@@ -33,36 +33,36 @@ Stores permissions as an array of 32-bit integers (`Int[]` in PostgreSQL/Prisma)
 In Next.js Server Components, Route Handlers, or services:
 
 ```typescript
-import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions";
+import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 
 // From database user: user.permissions = [1]
-const isAdmin = hasPermission(user.permissions, IRISFlags.ADMINISTRATOR);
+const isAdmin = hasPermission(user.permissions, IRISFlags.ADMINISTRATOR)
 // true
 
 // Unauthenticated / null user:
-const isAuth = hasPermission(null, IRISFlags.ADMINISTRATOR);
+const isAuth = hasPermission(null, IRISFlags.ADMINISTRATOR)
 // false
 ```
 
 ### Direct `IRISBitField` Class Usage
 
 ```typescript
-import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions";
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 
 // Create from database raw integer array
-const bitfield = IRISBitField.fromRaw(user.permissions);
+const bitfield = IRISBitField.fromRaw(user.permissions)
 
 // Check permission
 if (bitfield.has(IRISFlags.ADMINISTRATOR)) {
-  console.log("User is an administrator");
+  console.log("User is an administrator")
 }
 
 // Mutate permissions
-bitfield.add(IRISFlags.ADMINISTRATOR);
-console.log(bitfield.raw); // [1]
+bitfield.add(IRISFlags.ADMINISTRATOR)
+console.log(bitfield.raw) // [1]
 
-bitfield.remove(IRISFlags.ADMINISTRATOR);
-console.log(bitfield.raw); // []
+bitfield.remove(IRISFlags.ADMINISTRATOR)
+console.log(bitfield.raw) // []
 ```
 
 ---
@@ -72,9 +72,9 @@ console.log(bitfield.raw); // []
 ### Endpoint Authorization with `@RequirePermissions()`
 
 ```typescript
-import { Controller, Get, UseGuards } from "@nestjs/common";
-import { IRISFlags } from "@NamelessLiberty/permissions";
-import { RequirePermissions, PermissionsGuard } from "@NamelessLiberty/permissions/nestjs";
+import { Controller, Get, UseGuards } from "@nestjs/common"
+import { IRISFlags } from "@NamelessLiberty/permissions"
+import { RequirePermissions, PermissionsGuard } from "@NamelessLiberty/permissions/nestjs"
 
 @Controller("admin")
 @UseGuards(PermissionsGuard)
@@ -82,7 +82,7 @@ export class AdminController {
   @Get("metrics")
   @RequirePermissions(IRISFlags.ADMINISTRATOR)
   public getSystemMetrics() {
-    return { status: "operational" };
+    return { status: "operational" }
   }
 }
 ```

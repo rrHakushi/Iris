@@ -7,14 +7,7 @@ const __dirname = path.dirname(__filename)
 
 const APP_ROOT = path.resolve(__dirname, "..")
 const LOCALES_DIR = path.resolve(APP_ROOT, "locales")
-const SOURCE_DIRS = [
-  path.resolve(APP_ROOT, "app"),
-  path.resolve(APP_ROOT, "components"),
-  path.resolve(APP_ROOT, "lib"),
-  path.resolve(APP_ROOT, "hooks"),
-  path.resolve(APP_ROOT, "context"),
-  path.resolve(APP_ROOT, "config"),
-]
+const SOURCE_DIRS = [path.resolve(APP_ROOT, "app"), path.resolve(APP_ROOT, "components"), path.resolve(APP_ROOT, "lib"), path.resolve(APP_ROOT, "hooks"), path.resolve(APP_ROOT, "context"), path.resolve(APP_ROOT, "config")]
 const BASE_LOCALE = "en"
 
 interface TranslationObject {
@@ -47,10 +40,7 @@ interface DictPlaceholderViolation {
 /**
  * Flattens a nested object into dot-separated paths (e.g., "auth.login.welcomeBack").
  */
-function flattenKeys(
-  obj: TranslationObject,
-  prefix = ""
-): Record<string, string> {
+function flattenKeys(obj: TranslationObject, prefix = ""): Record<string, string> {
   const result: Record<string, string> = {}
   for (const [key, value] of Object.entries(obj)) {
     const fullPath = prefix ? `${prefix}.${key}` : key
@@ -125,8 +115,7 @@ function extractKeysFromCode(sourceFiles: string[]): {
     const varNamespaces: Record<string, string> = {}
 
     // Standard pattern: const varName = useTranslations("namespace")
-    const bindingRegex =
-      /(?:const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\s*\(\s*(?:["'`]([^"'`]+)["'`])?\s*\)/g
+    const bindingRegex = /(?:const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\s*\(\s*(?:["'`]([^"'`]+)["'`])?\s*\)/g
     let bMatch
     while ((bMatch = bindingRegex.exec(content)) !== null) {
       const varName = bMatch[1]!
@@ -135,10 +124,7 @@ function extractKeysFromCode(sourceFiles: string[]): {
     }
 
     // Default fallback if "t" is used with useTranslations
-    if (
-      !Object.keys(varNamespaces).length &&
-      /useTranslations|getTranslations/.test(content)
-    ) {
+    if (!Object.keys(varNamespaces).length && /useTranslations|getTranslations/.test(content)) {
       varNamespaces["t"] = ""
     }
 
@@ -148,10 +134,7 @@ function extractKeysFromCode(sourceFiles: string[]): {
 
       for (const [varName, ns] of Object.entries(varNamespaces)) {
         // Matches varName("key") or varName('key') or varName(`key`) or varName.rich("key") etc.
-        const callRegex = new RegExp(
-          `\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]`,
-          "g"
-        )
+        const callRegex = new RegExp(`\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]`, "g")
         let cMatch
         while ((cMatch = callRegex.exec(lineText)) !== null) {
           const subKey = cMatch[1]!
@@ -167,10 +150,7 @@ function extractKeysFromCode(sourceFiles: string[]): {
 
         // Check for disallowed default values:
         // A) Second argument is a string literal: t("key", "Default value")
-        const stringDefaultRegex = new RegExp(
-          `\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]\\s*,\\s*(["'\`])((?:\\\\.|(?!\\2)[^\\\\])*)\\2`,
-          "g"
-        )
+        const stringDefaultRegex = new RegExp(`\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]\\s*,\\s*(["'\`])((?:\\\\.|(?!\\2)[^\\\\])*)\\2`, "g")
         let sMatch
         while ((sMatch = stringDefaultRegex.exec(lineText)) !== null) {
           const subKey = sMatch[1]!
@@ -186,10 +166,7 @@ function extractKeysFromCode(sourceFiles: string[]): {
         }
 
         // B) Options object with defaultMessage / default / fallback: t("key", { defaultMessage: "..." })
-        const objDefaultRegex = new RegExp(
-          `\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]\\s*,\\s*\\{[^}]*\\b(?:defaultMessage|default|fallback)\\s*:\\s*(["'\`])((?:\\\\.|(?!\\1)[^\\\\])*)\\1`,
-          "g"
-        )
+        const objDefaultRegex = new RegExp(`\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]\\s*,\\s*\\{[^}]*\\b(?:defaultMessage|default|fallback)\\s*:\\s*(["'\`])((?:\\\\.|(?!\\1)[^\\\\])*)\\1`, "g")
         let oMatch
         while ((oMatch = objDefaultRegex.exec(lineText)) !== null) {
           const subKey = oMatch[1]!
@@ -206,8 +183,7 @@ function extractKeysFromCode(sourceFiles: string[]): {
       }
 
       // Also support direct inline calls like useTranslations("ns")("key")
-      const inlineRegex =
-        /(?:useTranslations|getTranslations)\s*\(\s*(?:["'`]([^"'`]+)["'`])?\s*\)\s*(?:\.(?:rich|raw|has|markup))?\s*\(\s*["'`]([^"'`]+)["'`]/g
+      const inlineRegex = /(?:useTranslations|getTranslations)\s*\(\s*(?:["'`]([^"'`]+)["'`])?\s*\)\s*(?:\.(?:rich|raw|has|markup))?\s*\(\s*["'`]([^"'`]+)["'`]/g
       let inlineMatch
       while ((inlineMatch = inlineRegex.exec(lineText)) !== null) {
         const ns = inlineMatch[1] || ""
@@ -265,9 +241,7 @@ export function runI18nManager() {
     .map((f) => path.basename(f, ".json"))
 
   if (!localeFiles.includes(BASE_LOCALE)) {
-    console.error(
-      `❌ Base locale '${BASE_LOCALE}.json' not found in ${LOCALES_DIR}`
-    )
+    console.error(`❌ Base locale '${BASE_LOCALE}.json' not found in ${LOCALES_DIR}`)
     process.exit(1)
   }
 
@@ -287,26 +261,21 @@ export function runI18nManager() {
         newFlat[k] = `[${lang.toUpperCase()}] ${v}`
       }
       saveLocaleFile(targetPath, unflattenKeys(newFlat))
-      console.log(
-        `✅ Created new language file: ${lang}.json with ${Object.keys(newFlat).length} keys.`
-      )
+      console.log(`✅ Created new language file: ${lang}.json with ${Object.keys(newFlat).length} keys.`)
       localeFiles.push(lang)
     }
   }
 
   const base = loadLocaleFile(BASE_LOCALE)
   const baseKeys = Object.keys(base.flat)
-  console.log(
-    `📖 Base dictionary (${BASE_LOCALE}.json): ${baseKeys.length} keys loaded.`
-  )
+  console.log(`📖 Base dictionary (${BASE_LOCALE}.json): ${baseKeys.length} keys loaded.`)
 
   // 1. Scan source code and verify all called keys exist in base dictionary
   console.log("\n🔍 Scanning source code for translation calls...")
   const sourceFiles = Array.from(new Set(SOURCE_DIRS.flatMap(getSourceFiles)))
   console.log(`📁 Scanned ${sourceFiles.length} source code files.`)
 
-  const { references: codeReferences, defaultViolations } =
-    extractKeysFromCode(sourceFiles)
+  const { references: codeReferences, defaultViolations } = extractKeysFromCode(sourceFiles)
   const usedKeySet = new Set<string>()
 
   // Deduplicate and group missing keys
@@ -326,15 +295,11 @@ export function runI18nManager() {
   const missingKeyEntries = Object.entries(missingFromBase)
   if (missingKeyEntries.length > 0) {
     codeErrorCount = missingKeyEntries.length
-    console.log(
-      `\n❌ ERROR: Found ${codeErrorCount} missing translation key(s) called in code:`
-    )
+    console.log(`\n❌ ERROR: Found ${codeErrorCount} missing translation key(s) called in code:`)
     for (const [missingKey, refs] of missingKeyEntries) {
       console.log(`\n   🔑 "${missingKey}"`)
       for (const r of refs) {
-        console.log(
-          `      ↳ called at ${r.file}:${r.line} via t("${r.subKey}")`
-        )
+        console.log(`      ↳ called at ${r.file}:${r.line} via t("${r.subKey}")`)
       }
 
       if (isSync) {
@@ -345,13 +310,9 @@ export function runI18nManager() {
 
     if (isSync) {
       saveLocaleFile(base.filePath, unflattenKeys(base.flat))
-      console.log(
-        `\n   ✅ Automatically stubbed missing keys in ${BASE_LOCALE}.json!`
-      )
+      console.log(`\n   ✅ Automatically stubbed missing keys in ${BASE_LOCALE}.json!`)
     } else {
-      console.log(
-        `\n   💡 Run with '--sync' to automatically add placeholders for these keys.`
-      )
+      console.log(`\n   💡 Run with '--sync' to automatically add placeholders for these keys.`)
     }
   } else {
     console.log("✅ All keys called in source code exist in base dictionary!")
@@ -361,13 +322,9 @@ export function runI18nManager() {
   let codeDefaultErrorCount = 0
   if (defaultViolations.length > 0) {
     codeDefaultErrorCount = defaultViolations.length
-    console.log(
-      `\n❌ ERROR: Found ${codeDefaultErrorCount} translation call(s) with disallowed default values in code:`
-    )
+    console.log(`\n❌ ERROR: Found ${codeDefaultErrorCount} translation call(s) with disallowed default values in code:`)
     for (const v of defaultViolations) {
-      console.log(
-        `   🚫 "${v.fullKey}" at ${v.file}:${v.line} has default value: "${v.defaultValue}"`
-      )
+      console.log(`   🚫 "${v.fullKey}" at ${v.file}:${v.line} has default value: "${v.defaultValue}"`)
     }
   } else {
     console.log("✅ No default values found in source code translation calls!")
@@ -382,18 +339,13 @@ export function runI18nManager() {
     if (locale === BASE_LOCALE) continue
     const target = loadLocaleFile(locale)
     const missingKeys = currentBaseKeys.filter((k) => !(k in target.flat))
-    const extraKeys = Object.keys(target.flat).filter(
-      (k) => !(k in refreshedBase.flat)
-    )
+    const extraKeys = Object.keys(target.flat).filter((k) => !(k in refreshedBase.flat))
 
     if (missingKeys.length > 0) {
       totalMissingInLocales += missingKeys.length
-      console.log(
-        `\n⚠️  [${locale}.json] Missing ${missingKeys.length} translation keys:`
-      )
+      console.log(`\n⚠️  [${locale}.json] Missing ${missingKeys.length} translation keys:`)
       missingKeys.slice(0, 10).forEach((k) => console.log(`   - ${k}`))
-      if (missingKeys.length > 10)
-        console.log(`   ...and ${missingKeys.length - 10} more`)
+      if (missingKeys.length > 10) console.log(`   ...and ${missingKeys.length - 10} more`)
 
       if (isSync) {
         for (const k of missingKeys) {
@@ -407,9 +359,7 @@ export function runI18nManager() {
     }
 
     if (extraKeys.length > 0) {
-      console.log(
-        `ℹ️  [${locale}.json] Has ${extraKeys.length} extra keys not in base.`
-      )
+      console.log(`ℹ️  [${locale}.json] Has ${extraKeys.length} extra keys not in base.`)
       if (isPrune) {
         for (const k of extraKeys) {
           delete target.flat[k]
@@ -458,29 +408,20 @@ export function runI18nManager() {
   let dictPlaceholderErrorCount = 0
   if (dictPlaceholderViolations.length > 0) {
     dictPlaceholderErrorCount = dictPlaceholderViolations.length
-    console.log(
-      `\n❌ ERROR: Found ${dictPlaceholderErrorCount} placeholder/default value(s) in dictionary files:`
-    )
+    console.log(`\n❌ ERROR: Found ${dictPlaceholderErrorCount} placeholder/default value(s) in dictionary files:`)
     for (const p of dictPlaceholderViolations) {
-      console.log(
-        `   ⚠️ [${p.locale}.json] "${p.key}" => "${p.value}" (${p.reason})`
-      )
+      console.log(`   ⚠️ [${p.locale}.json] "${p.key}" => "${p.value}" (${p.reason})`)
     }
   } else {
-    console.log(
-      "✅ All dictionary entries are fully translated with no placeholder/default values!"
-    )
+    console.log("✅ All dictionary entries are fully translated with no placeholder/default values!")
   }
 
   // 5. Detect and optionally prune unused keys
   const unusedKeys = currentBaseKeys.filter((k) => !usedKeySet.has(k))
   if (unusedKeys.length > 0) {
-    console.log(
-      `\n⚠️  Found ${unusedKeys.length} unused translation keys in dictionary:`
-    )
+    console.log(`\n⚠️  Found ${unusedKeys.length} unused translation keys in dictionary:`)
     unusedKeys.slice(0, 15).forEach((k) => console.log(`   - ${k}`))
-    if (unusedKeys.length > 15)
-      console.log(`   ...and ${unusedKeys.length - 15} more`)
+    if (unusedKeys.length > 15) console.log(`   ...and ${unusedKeys.length - 15} more`)
 
     if (isPrune) {
       for (const locale of localeFiles) {
@@ -490,13 +431,9 @@ export function runI18nManager() {
         }
         saveLocaleFile(item.filePath, unflattenKeys(item.flat))
       }
-      console.log(
-        `✂️ Successfully pruned ${unusedKeys.length} unused keys from all locale files.`
-      )
+      console.log(`✂️ Successfully pruned ${unusedKeys.length} unused keys from all locale files.`)
     } else {
-      console.log(
-        "\n💡 Run with '--prune' to automatically remove unused keys."
-      )
+      console.log("\n💡 Run with '--prune' to automatically remove unused keys.")
     }
   } else {
     console.log("✅ All dictionary keys are actively in use!")
@@ -505,11 +442,7 @@ export function runI18nManager() {
   console.log("\n✨ [IRIS i18n Manager] Finished.")
 
   // Exit with failure code if there are missing keys in code, code default values, or dict placeholders
-  const totalErrors =
-    codeErrorCount +
-    codeDefaultErrorCount +
-    dictPlaceholderErrorCount +
-    totalMissingInLocales
+  const totalErrors = codeErrorCount + codeDefaultErrorCount + dictPlaceholderErrorCount + totalMissingInLocales
   if (totalErrors > 0 && !isSync) {
     process.exit(1)
   }

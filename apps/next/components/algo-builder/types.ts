@@ -1,22 +1,6 @@
-export type AlgoNodeKind =
-  | "step"
-  | "sequence"
-  | "selection"
-  | "iteration"
-  | "warning"
-  | "error"
-  | "try_catch_finally"
-  | "var_def"
-  | "alg_call"
-  | "return"
+export type AlgoNodeKind = "step" | "sequence" | "selection" | "iteration" | "warning" | "error" | "try_catch_finally" | "var_def" | "alg_call" | "return"
 
-export type AlgoBranchKey =
-  | "children"
-  | "thenBranch"
-  | "elseBranch"
-  | "tryBlock"
-  | "catchBlock"
-  | "finallyBlock"
+export type AlgoBranchKey = "children" | "thenBranch" | "elseBranch" | "tryBlock" | "catchBlock" | "finallyBlock"
 
 export interface AlgoSwitchCase {
   id: string
@@ -206,18 +190,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
   },
 }
 
-export const ALL_ALGO_KINDS: AlgoNodeKind[] = [
-  "step",
-  "sequence",
-  "selection",
-  "iteration",
-  "var_def",
-  "alg_call",
-  "try_catch_finally",
-  "warning",
-  "error",
-  "return",
-]
+export const ALL_ALGO_KINDS: AlgoNodeKind[] = ["step", "sequence", "selection", "iteration", "var_def", "alg_call", "try_catch_finally", "warning", "error", "return"]
 
 export function generateAlgoId(prefix = "algo"): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}`

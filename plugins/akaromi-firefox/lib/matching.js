@@ -24,7 +24,7 @@
   }
   IrisMatching.BITWARDEN_MATCH_LABELS = BITWARDEN_MATCH_LABELS
 
-    // Step 2: Bitwarden Matching Strategy Normalization
+  // Step 2: Bitwarden Matching Strategy Normalization
   // Step 2.1: Strategy Enum & Case-Insensitive Normalization
   function normalizeMatchStrategy(strategy) {
     if (typeof strategy === "number") return strategy
@@ -44,14 +44,12 @@
   /**
    * Extracts hostname from a URL string safely
    */
-    // Step 1: URL Normalization & Domain Extraction
+  // Step 1: URL Normalization & Domain Extraction
   // Step 1.1: Safe Hostname Extraction
   IrisMatching.extractHost = function (urlString) {
     if (!urlString) return ""
     try {
-      const url = new URL(
-        urlString.includes("://") ? urlString : `https://${urlString}`
-      )
+      const url = new URL(urlString.includes("://") ? urlString : `https://${urlString}`)
       return url.hostname.toLowerCase()
     } catch {
       const bare = urlString.toLowerCase().split("/")[0] || ""
@@ -61,24 +59,70 @@
 
   // Multi-tenant and compound public suffixes
   const PUBLIC_SUFFIXES = [
-    "co.uk", "org.uk", "me.uk", "gov.uk", "ac.uk",
-    "co.jp", "ne.jp", "ac.jp", "go.jp",
-    "com.au", "net.au", "org.au", "edu.au", "gov.au",
-    "co.nz", "net.nz", "org.nz", "govt.nz",
-    "com.br", "net.br", "org.br",
-    "co.in", "net.in", "org.in", "gov.in",
-    "com.mx", "org.mx", "gob.mx",
-    "com.sg", "net.sg", "org.sg", "gov.sg",
-    "co.za", "org.za", "gov.za",
-    "com.tr", "org.tr", "edu.tr", "gov.tr",
-    "co.kr", "ne.kr", "or.kr", "go.kr",
-    "com.tw", "org.tw", "gov.tw",
-    "github.io", "gitlab.io", "pages.dev", "vercel.app",
-    "netlify.app", "azurewebsites.net", "herokuapp.com",
-    "cloudfront.net", "s3.amazonaws.com",
-    "workers.dev", "fly.dev", "onrender.com", "web.app",
-    "firebaseapp.com", "ngrok-free.app", "ngrok.io",
-    "duckdns.org", "supabase.co"
+    "co.uk",
+    "org.uk",
+    "me.uk",
+    "gov.uk",
+    "ac.uk",
+    "co.jp",
+    "ne.jp",
+    "ac.jp",
+    "go.jp",
+    "com.au",
+    "net.au",
+    "org.au",
+    "edu.au",
+    "gov.au",
+    "co.nz",
+    "net.nz",
+    "org.nz",
+    "govt.nz",
+    "com.br",
+    "net.br",
+    "org.br",
+    "co.in",
+    "net.in",
+    "org.in",
+    "gov.in",
+    "com.mx",
+    "org.mx",
+    "gob.mx",
+    "com.sg",
+    "net.sg",
+    "org.sg",
+    "gov.sg",
+    "co.za",
+    "org.za",
+    "gov.za",
+    "com.tr",
+    "org.tr",
+    "edu.tr",
+    "gov.tr",
+    "co.kr",
+    "ne.kr",
+    "or.kr",
+    "go.kr",
+    "com.tw",
+    "org.tw",
+    "gov.tw",
+    "github.io",
+    "gitlab.io",
+    "pages.dev",
+    "vercel.app",
+    "netlify.app",
+    "azurewebsites.net",
+    "herokuapp.com",
+    "cloudfront.net",
+    "s3.amazonaws.com",
+    "workers.dev",
+    "fly.dev",
+    "onrender.com",
+    "web.app",
+    "firebaseapp.com",
+    "ngrok-free.app",
+    "ngrok.io",
+    "duckdns.org",
+    "supabase.co",
   ]
   IrisMatching.PUBLIC_SUFFIXES = PUBLIC_SUFFIXES
 
@@ -151,13 +195,9 @@
   /**
    * Tests whether targetUrl matches vaultUri according to Bitwarden match strategy
    */
-    // Step 3: Match Evaluation Engine (Exact, Starts With, Host, Regex, Base Domain, Never)
+  // Step 3: Match Evaluation Engine (Exact, Starts With, Host, Regex, Base Domain, Never)
   // Step 3.1: Multi-Strategy Match Evaluation
-  IrisMatching.isUriMatch = function (
-    targetUrl,
-    vaultUri,
-    matchStrategy = BitwardenUriMatch.BASE_DOMAIN
-  ) {
+  IrisMatching.isUriMatch = function (targetUrl, vaultUri, matchStrategy = BitwardenUriMatch.BASE_DOMAIN) {
     if (!targetUrl || !vaultUri) return false
     const strategy = normalizeMatchStrategy(matchStrategy)
     if (strategy === BitwardenUriMatch.NEVER) return false

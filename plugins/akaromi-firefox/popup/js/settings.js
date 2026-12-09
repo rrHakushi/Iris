@@ -16,6 +16,37 @@
   const toggleDefaultPm = document.getElementById("toggle-default-pm")
   const settingServerUrl = document.getElementById("setting-server-url")
   const btnSaveSettingsServer = document.getElementById("btn-save-settings-server")
+  const themePickerGrid = document.getElementById("theme-picker-grid")
+
+  function applyTheme(theme) {
+    const valid = ["system", "dark", "amoled", "light"]
+    const normalized = valid.includes(theme) ? theme : "dark"
+    state.theme = normalized
+    document.documentElement.setAttribute("data-theme", normalized)
+    if (themePickerGrid) {
+      themePickerGrid.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === normalized)
+      })
+    }
+  }
+
+  async function loadTheme() {
+    try {
+      const res = await storage.get("akaromi_theme")
+      applyTheme(res?.akaromi_theme || "dark")
+    } catch {
+      applyTheme("dark")
+    }
+  }
+
+  themePickerGrid?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-theme-choice]")
+    if (!btn) return
+    const choice = btn.dataset.themeChoice
+    applyTheme(choice)
+    await storage.set({ akaromi_theme: choice }).catch(() => {})
+    showToast(`Theme: ${choice.charAt(0).toUpperCase() + choice.slice(1)}`)
+  })
 
   // PIN Elements
   const togglePinUnlock = document.getElementById("toggle-pin-unlock")
@@ -44,7 +75,7 @@
   // ----------------------------------------------------
   // Drawer Interactions
   // ----------------------------------------------------
-    // Step 1: Navigation Drawer & User Profile
+  // Step 1: Navigation Drawer & User Profile
   // Step 1.1: Sliding Drawer Animation, Lock, Sync & Logout Triggers
   async function openDrawer() {
     if (drawerBackdrop) drawerBackdrop.style.display = "block"
@@ -92,12 +123,7 @@
   async function loadSettings() {
     applyManifestInfo()
     try {
-      const data = await storage.get([
-        "autoLockMinutes",
-        "isDefaultPasswordManager",
-        "serverUrl",
-        "pinUnlockEnabled",
-      ])
+      const data = await storage.get(["autoLockMinutes", "isDefaultPasswordManager", "serverUrl", "pinUnlockEnabled"])
 
       if (selectAutoLock) {
         const val = data.autoLockMinutes !== undefined ? String(data.autoLockMinutes) : "15"
@@ -109,7 +135,7 @@
       }
 
       if (settingServerUrl) {
-        settingServerUrl.value = data.serverUrl || "http://localhost:4000"
+        settingServerUrl.value = data.serverUrl || "http://localhost:3000/elysia"
       }
 
       const status = await ext.runtime.sendMessage({ action: "GET_STATUS" }).catch(() => null)
@@ -128,6 +154,7 @@
 
   async function openSettings() {
     closeDrawer()
+    await loadTheme()
     await loadSettings()
     if (modalSettings) modalSettings.style.display = "flex"
   }
@@ -140,7 +167,7 @@
   btnSettingsClose?.addEventListener("click", closeSettings)
 
   // Auto-lock option
-    // Step 2: Security Preferences Configuration
+  // Step 2: Security Preferences Configuration
   // Step 2.1: Auto-Lock Timeout, Clipboard Countdown & Default PM Handover
   selectAutoLock?.addEventListener("change", async (e) => {
     const minutes = parseInt(e.target.value, 10)
@@ -153,10 +180,12 @@
   toggleDefaultPm?.addEventListener("change", async (e) => {
     const isDefault = e.target.checked
     await storage.set({ isDefaultPasswordManager: isDefault })
-    ext.runtime.sendMessage({
-      action: "SET_DEFAULT_PM",
-      payload: { isDefault },
-    }).catch(() => {})
+    ext.runtime
+      .sendMessage({
+        action: "SET_DEFAULT_PM",
+        payload: { isDefault },
+      })
+      .catch(() => {})
     showToast(isDefault ? "Set as default manager" : "Disabled default manager")
   })
 
@@ -244,7 +273,7 @@
     }
   })
 
-    // Step 3: Cryptographic PIN Setup & Deconfiguration
+  // Step 3: Cryptographic PIN Setup & Deconfiguration
   // Step 3.1: PIN Setup Modal, Change & Removal Workflows
   formPinSetup?.addEventListener("submit", async (e) => {
     e.preventDefault()
@@ -321,7 +350,10 @@
     closeDrawer()
     showToast("Syncing vault...")
     try {
-      await ext.runtime.sendMessage({ action: "SYNC_VAULT", payload: { force: true } })
+      await ext.runtime.sendMessage({
+        action: "SYNC_VAULT",
+        payload: { force: true },
+      })
       await global.AkaromiVault?.loadVaultData()
       showToast("Vault up to date")
     } catch (err) {
@@ -339,13 +371,13 @@
     const nameToShow = profile.displayName || user.displayName || user.name || user.username || "Akaromi User"
     const initials = nameToShow.trim().charAt(0).toUpperCase() || "A"
     const statusText = profile.statusText || user.statusText || ""
-    const username = user.username ? `@${user.username}` : (user.email || "")
+    const username = user.username ? `@${user.username}` : user.email || ""
 
     const activeNameplate = profile.nameplateUrl || user.sidebarCardBackgroundUrl || user.nameplateUrl
     const avatarUrl = profile.avatarUrl || user.avatarUrl
     const avatarFrame = profile.avatarFrame || user.avatarFrame
 
-    const cleanServer = (serverUrl || "localhost:4000").replace(/^https?:\/\//, "").replace(/\/$/, "")
+    const cleanServer = (serverUrl || "localhost:3000/elysia").replace(/^https?:\/\//, "").replace(/\/$/, "")
 
     // 1. Nameplate Background & Overlay
     const nameplateEl = document.getElementById("user-card-nameplate")
@@ -468,5 +500,7 @@
     closeSettings,
     updateDrawerUserInfo,
     loadSettings,
+    applyTheme,
+    loadTheme,
   }
 })(typeof window !== "undefined" ? window : globalThis)

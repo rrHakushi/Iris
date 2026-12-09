@@ -12,10 +12,7 @@ import { VarDefNodeFields } from "./var-def-node"
 import { WarningNodeFields } from "./warning-node"
 import type { AlgoNodeFieldsProps } from "./types"
 
-export const ALGO_NODE_FIELD_COMPONENTS: Record<
-  AlgoNodeKind,
-  React.ComponentType<AlgoNodeFieldsProps>
-> = {
+export const ALGO_NODE_FIELD_COMPONENTS: Record<AlgoNodeKind, React.ComponentType<AlgoNodeFieldsProps>> = {
   step: StepNodeFields,
   sequence: SequenceNodeFields,
   selection: SelectionNodeFields,
@@ -28,16 +25,4 @@ export const ALGO_NODE_FIELD_COMPONENTS: Record<
   return: ReturnNodeFields,
 }
 
-export {
-  AlgCallNodeFields,
-  ErrorNodeFields,
-  IterationNodeFields,
-  ReturnNodeFields,
-  SelectionNodeFields,
-  SequenceNodeFields,
-  StepNodeFields,
-  TryCatchFinallyNodeFields,
-  VarDefNodeFields,
-  WarningNodeFields,
-  type AlgoNodeFieldsProps,
-}
+export { AlgCallNodeFields, ErrorNodeFields, IterationNodeFields, ReturnNodeFields, SelectionNodeFields, SequenceNodeFields, StepNodeFields, TryCatchFinallyNodeFields, VarDefNodeFields, WarningNodeFields, type AlgoNodeFieldsProps }

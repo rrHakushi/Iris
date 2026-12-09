@@ -1,14 +1,18 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { HTTP_STATUS } from "../../../constants"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 
 /**
  * Reusable pagination metadata schema
  */
 export const PaginationMetaSchema = t.Object({
-  page: t.Number({ description: 'Current page number' }),
-  limit: t.Number({ description: 'Items per page limit' }),
-  total: t.Number({ description: 'Total number of items' }),
-  totalPages: t.Number({ description: 'Total number of pages available' }),
-  hasMore: t.Boolean({ description: 'Whether additional pages exist beyond this one' }),
+  page: t.Number({ description: "Current page number" }),
+  limit: t.Number({ description: "Items per page limit" }),
+  total: t.Number({ description: "Total number of items" }),
+  totalPages: t.Number({ description: "Total number of pages available" }),
+  hasMore: t.Boolean({
+    description: "Whether additional pages exist beyond this one",
+  }),
 })
 
 export const EleuthiaNotificationsModel = {
@@ -19,59 +23,72 @@ export const EleuthiaNotificationsModel = {
   notificationParam: t.Object({
     notificationId: t.String({
       minLength: 1,
-      description: 'Notification unique database ID (UUID)',
+      description: "Notification unique database ID (UUID)",
     }),
   }),
 
   // Shared notification item representation (Post-Quantum Encrypted)
   notificationItem: t.Object({
-    id: t.String({ description: 'Notification unique identifier (UUID)' }),
-    userId: t.String({ description: 'Recipient user ID (UUID)' }),
-    app: t.String({ description: 'Source application origin (e.g. IRIS, eleuthia)' }),
-    category: t.String({ description: 'Notification category identifier' }),
-    type: t.String({ description: 'Notification type (INFO, ACTION_CONFIRM, ACTION_INPUT, ACTION_SELECT)' }),
-    priority: t.String({ description: 'Priority level (LOW, NORMAL, HIGH, URGENT)' }),
-    isRead: t.Boolean({ description: 'Whether notification has been marked as read' }),
-    readAt: t.Nullable(t.String({ description: 'ISO timestamp when marked as read, or null' })),
-    actionStatus: t.Nullable(t.String({ description: 'Current interactive action status, or null' })),
-    actionPayload: t.Nullable(t.Any({ description: 'Dynamic action payload, or null' })),
-    actionHandler: t.Nullable(t.String({ description: 'Server action handler route identifier, or null' })),
-    encryptedKey: t.String({ description: 'RSA-OAEP encrypted symmetric key (Base64)' }),
-    encryptedData: t.String({ description: 'AES-256-GCM symmetric ciphertext format (iv:authTag:cipher hex)' }),
-    expiresAt: t.Nullable(t.String({ description: 'Expiration ISO timestamp, or null' })),
-    createdAt: t.String({ description: 'Creation ISO timestamp' }),
-    updatedAt: t.String({ description: 'Last update ISO timestamp' }),
+    id: t.String({ description: "Notification unique identifier (UUID)" }),
+    userId: t.String({ description: "Recipient user ID (UUID)" }),
+    app: t.String({
+      description: "Source application origin (e.g. IRIS, eleuthia)",
+    }),
+    category: t.String({ description: "Notification category identifier" }),
+    type: t.String({
+      description: "Notification type (INFO, ACTION_CONFIRM, ACTION_INPUT, ACTION_SELECT)",
+    }),
+    priority: t.String({
+      description: "Priority level (LOW, NORMAL, HIGH, URGENT)",
+    }),
+    isRead: t.Boolean({
+      description: "Whether notification has been marked as read",
+    }),
+    readAt: t.Nullable(t.String({ description: "ISO timestamp when marked as read, or null" })),
+    actionStatus: t.Nullable(t.String({ description: "Current interactive action status, or null" })),
+    actionPayload: t.Nullable(t.Any({ description: "Dynamic action payload, or null" })),
+    actionHandler: t.Nullable(
+      t.String({
+        description: "Server action handler route identifier, or null",
+      })
+    ),
+    encryptedKey: t.String({
+      description: "RSA-OAEP encrypted symmetric key (Base64)",
+    }),
+    encryptedData: t.String({
+      description: "AES-256-GCM symmetric ciphertext format (iv:authTag:cipher hex)",
+    }),
+    expiresAt: t.Nullable(t.String({ description: "Expiration ISO timestamp, or null" })),
+    createdAt: t.String({ description: "Creation ISO timestamp" }),
+    updatedAt: t.String({ description: "Last update ISO timestamp" }),
   }),
 
   // --- GET /eleuthia/notifications (Get notifications - 10 per page default) ---
   listNotificationsQuery: t.Object({
-    page: t.Optional(t.Number({ default: 1, minimum: 1, description: 'Page number' })),
-    limit: t.Optional(t.Number({ default: 10, minimum: 1, maximum: 50, description: 'Notifications per page' })),
-    isRead: t.Optional(t.Boolean({ description: 'Filter by read status' })),
-    app: t.Optional(t.String({ description: 'Filter by source app' })),
-    category: t.Optional(t.String({ description: 'Filter by category' })),
-    priority: t.Optional(
-      t.Union([
-        t.Literal('LOW'),
-        t.Literal('NORMAL'),
-        t.Literal('HIGH'),
-        t.Literal('URGENT'),
-      ], { description: 'Filter by priority' })
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
+    limit: t.Optional(
+      t.Number({
+        default: 10,
+        minimum: 1,
+        maximum: 50,
+        description: "Notifications per page",
+      })
     ),
-    type: t.Optional(
-      t.Union([
-        t.Literal('INFO'),
-        t.Literal('ACTION_CONFIRM'),
-        t.Literal('ACTION_INPUT'),
-        t.Literal('ACTION_SELECT'),
-      ], { description: 'Filter by notification type' })
-    ),
+    isRead: t.Optional(t.Boolean({ description: "Filter by read status" })),
+    app: t.Optional(t.String({ description: "Filter by source app" })),
+    category: t.Optional(t.String({ description: "Filter by category" })),
+    priority: t.Optional(t.Union([t.Literal("LOW"), t.Literal("NORMAL"), t.Literal("HIGH"), t.Literal("URGENT")], { description: "Filter by priority" })),
+    type: t.Optional(t.Union([t.Literal("INFO"), t.Literal("ACTION_CONFIRM"), t.Literal("ACTION_INPUT"), t.Literal("ACTION_SELECT")], { description: "Filter by notification type" })),
   }),
 
   listNotificationsResponse: t.Object({
     success: t.Boolean(),
-    total: t.Number({ description: 'Total number of notifications matching filters' }),
-    unreadCount: t.Number({ description: 'Total number of unread notifications for user' }),
+    total: t.Number({
+      description: "Total number of notifications matching filters",
+    }),
+    unreadCount: t.Number({
+      description: "Total number of unread notifications for user",
+    }),
     notifications: t.Array(
       t.Object({
         id: t.String(),
@@ -97,13 +114,18 @@ export const EleuthiaNotificationsModel = {
 
   // --- DELETE /eleuthia/notifications (Delete all notifications) ---
   deleteNotificationsQuery: t.Object({
-    onlyRead: t.Optional(t.Boolean({ default: false, description: 'Delete only read notifications' })),
+    onlyRead: t.Optional(
+      t.Boolean({
+        default: false,
+        description: "Delete only read notifications",
+      })
+    ),
   }),
 
   deleteNotificationsResponse: t.Object({
     success: t.Boolean(),
-    deletedCount: t.Number({ description: 'Number of notifications removed' }),
-    unreadCount: t.Number({ description: 'Remaining unread count' }),
+    deletedCount: t.Number({ description: "Number of notifications removed" }),
+    unreadCount: t.Number({ description: "Remaining unread count" }),
     message: t.String(),
   }),
 
@@ -140,14 +162,19 @@ export const EleuthiaNotificationsModel = {
 
   // --- POST /eleuthia/notifications/:notificationId/action (Execute action) ---
   actionBody: t.Object({
-    action: t.String({ minLength: 1, description: 'Action identifier (e.g. CONFIRM, REJECT, SUBMIT)' }),
-    payload: t.Optional(t.Any({ description: 'Optional dynamic user input or response data' })),
+    action: t.String({
+      minLength: 1,
+      description: "Action identifier (e.g. CONFIRM, REJECT, SUBMIT)",
+    }),
+    payload: t.Optional(t.Any({ description: "Optional dynamic user input or response data" })),
   }),
 
   actionResponse: t.Object({
     success: t.Boolean(),
     id: t.String(),
-    actionStatus: t.String({ description: 'New action status (CONFIRMED, REJECTED, SUBMITTED)' }),
+    actionStatus: t.String({
+      description: "New action status (CONFIRMED, REJECTED, SUBMITTED)",
+    }),
     actionPayload: t.Nullable(t.Any()),
     isRead: t.Boolean(),
     unreadCount: t.Number(),
@@ -167,47 +194,87 @@ export const EleuthiaNotificationsModel = {
   // --- POST /eleuthia/notifications/read (Mark all as read) ---
   readAllResponse: t.Object({
     success: t.Boolean(),
-    markedCount: t.Number({ description: 'Number of notifications marked as read' }),
+    markedCount: t.Number({
+      description: "Number of notifications marked as read",
+    }),
     unreadCount: t.Literal(0),
     message: t.String(),
   }),
 
   // --- Detailed Error Responses (RFC 9457) ---
-  badRequestError: t.Object({
-    type: t.String({ description: 'Slug identifying problem type ("bad-request")' }),
-    title: t.String({ description: 'Short summary ("Bad Request")' }),
-    status: t.Literal(400, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Detailed failure explanation' }),
-    code: t.String({ description: 'Machine-readable token ("bad-request")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Bad request or invalid parameters' }),
+  badRequestError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying problem type ("bad-request")',
+      }),
+      title: t.String({ description: 'Short summary ("Bad Request")' }),
+      status: t.Literal(HTTP_STATUS.BAD_REQUEST, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({ description: "Detailed failure explanation" }),
+      code: t.String({ description: 'Machine-readable token ("bad-request")' }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    { description: "Bad request or invalid parameters" }
+  ),
 
-  unauthorizedError: t.Object({
-    type: t.String({ description: 'Slug identifying problem type ("unauthorized")' }),
-    title: t.String({ description: 'Short summary ("Unauthorized")' }),
-    status: t.Literal(401, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Detailed unauthorized explanation' }),
-    code: t.String({ description: 'Machine-readable token ("unauthorized")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Unauthorized request or invalid authentication credentials' }),
+  unauthorizedError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying problem type ("unauthorized")',
+      }),
+      title: t.String({ description: 'Short summary ("Unauthorized")' }),
+      status: t.Literal(HTTP_STATUS.UNAUTHORIZED, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({ description: "Detailed unauthorized explanation" }),
+      code: t.String({
+        description: 'Machine-readable token ("unauthorized")',
+      }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    {
+      description: "Unauthorized request or invalid authentication credentials",
+    }
+  ),
 
-  notFoundError: t.Object({
-    type: t.String({ description: 'Slug identifying problem type ("not-found")' }),
-    title: t.String({ description: 'Short summary ("Not Found")' }),
-    status: t.Literal(404, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Detailed missing notification explanation' }),
-    code: t.String({ description: 'Machine-readable token ("not-found")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Notification not found' }),
+  notFoundError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying problem type ("not-found")',
+      }),
+      title: t.String({ description: 'Short summary ("Not Found")' }),
+      status: t.Literal(HTTP_STATUS.NOT_FOUND, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({
+        description: "Detailed missing notification explanation",
+      }),
+      code: t.String({ description: 'Machine-readable token ("not-found")' }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    { description: "Notification not found" }
+  ),
 
-  validationError: t.Object({
-    type: t.String({ description: 'Slug identifying validation failure ("validation")' }),
-    title: t.String({ description: 'Short summary ("Unprocessable Content")' }),
-    status: t.Literal(422, { description: 'HTTP status code' }),
-    detail: t.String({ description: 'Field validation error details from TypeBox schema validator' }),
-    code: t.String({ description: 'Machine-readable token ("validation")' }),
-    instance: t.Optional(t.String({ description: 'Specific request URI' })),
-  }, { description: 'Request payload validation failed' }),
+  validationError: t.Object(
+    {
+      type: t.String({
+        description: 'Slug identifying validation failure ("validation")',
+      }),
+      title: t.String({
+        description: 'Short summary ("Unprocessable Content")',
+      }),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY, {
+        description: "HTTP status code",
+      }),
+      detail: t.String({
+        description: "Field validation error details from TypeBox schema validator",
+      }),
+      code: t.String({ description: 'Machine-readable token ("validation")' }),
+      instance: t.Optional(t.String({ description: "Specific request URI" })),
+    },
+    { description: "Request payload validation failed" }
+  ),
 } as const
 
 export type EleuthiaNotificationsModel = {

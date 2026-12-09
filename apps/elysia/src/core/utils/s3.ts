@@ -1,13 +1,8 @@
-import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-  DeleteObjectCommand,
-  HeadBucketCommand,
-  CreateBucketCommand,
-} from "@aws-sdk/client-s3"
+import { API_URLS, HTTP_STATUS } from "../../constants"
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadBucketCommand, CreateBucketCommand } from "@aws-sdk/client-s3"
+import type { GetObjectCommandOutput } from "@aws-sdk/client-s3"
 
-const RUSTFS_URL = Bun.env.RUSTFS_URL
+const RUSTFS_URL = API_URLS.rustFs
 const RUSTFS_REGION = Bun.env.RUSTFS_REGION
 const RUSTFS_ACCESS_KEY = Bun.env.RUSTFS_ACCESS_KEY
 const RUSTFS_SECRET_KEY = Bun.env.RUSTFS_SECRET_KEY
@@ -15,13 +10,7 @@ export const PUBLIC_BUCKET = Bun.env.RUSTFS_PUBLIC_BUCKET!
 export const ENCRYPTED_BUCKET = Bun.env.RUSTFS_ENCRYPTED_BUCKET
 
 if (!RUSTFS_URL || !RUSTFS_REGION || !RUSTFS_ACCESS_KEY || !RUSTFS_SECRET_KEY || !PUBLIC_BUCKET) {
-  const missing = [
-    !RUSTFS_URL && "RUSTFS_URL",
-    !RUSTFS_REGION && "RUSTFS_REGION",
-    !RUSTFS_ACCESS_KEY && "RUSTFS_ACCESS_KEY",
-    !RUSTFS_SECRET_KEY && "RUSTFS_SECRET_KEY",
-    !PUBLIC_BUCKET && "RUSTFS_PUBLIC_BUCKET",
-  ].filter(Boolean)
+  const missing = [!RUSTFS_URL && "RUSTFS_URL", !RUSTFS_REGION && "RUSTFS_REGION", !RUSTFS_ACCESS_KEY && "RUSTFS_ACCESS_KEY", !RUSTFS_SECRET_KEY && "RUSTFS_SECRET_KEY", !PUBLIC_BUCKET && "RUSTFS_PUBLIC_BUCKET"].filter(Boolean)
   throw new Error(`Missing required RustFS environment variable(s): ${missing.join(", ")}`)
 }
 
@@ -42,32 +31,27 @@ export async function ensurePublicBucketExists(): Promise<void> {
   try {
     await s3Client.send(new HeadBucketCommand({ Bucket: PUBLIC_BUCKET }))
     bucketChecked = true
-  } catch (err: any) {
-    if (err?.name === "NotFound" || err?.$metadata?.httpStatusCode === 404) {
+  } catch (err) {
+    const s3Err = err as {
+      name?: string
+      $metadata?: { httpStatusCode?: number }
+      message?: string
+    }
+    if (s3Err?.name === "NotFound" || s3Err?.$metadata?.httpStatusCode === HTTP_STATUS.NOT_FOUND) {
       try {
         await s3Client.send(new CreateBucketCommand({ Bucket: PUBLIC_BUCKET }))
         bucketChecked = true
       } catch (createErr) {
-        console.warn(
-          `[RustFS] Warning creating bucket ${PUBLIC_BUCKET}:`,
-          createErr
-        )
+        console.warn(`[RustFS] Warning creating bucket ${PUBLIC_BUCKET}:`, createErr)
       }
     } else {
       // If error is other (e.g. connection refused in offline testing), log softly
-      console.warn(
-        `[RustFS] S3 HeadBucket info for ${PUBLIC_BUCKET}:`,
-        err?.message || err
-      )
+      console.warn(`[RustFS] S3 HeadBucket info for ${PUBLIC_BUCKET}:`, s3Err?.message || err)
     }
   }
 }
 
-export async function uploadPublicAsset(params: {
-  key: string
-  body: Uint8Array | Buffer
-  contentType: string
-}): Promise<{ key: string; publicUrl: string }> {
+export async function uploadPublicAsset(params: { key: string; body: Uint8Array | Buffer; contentType: string }): Promise<{ key: string; publicUrl: string }> {
   await ensurePublicBucketExists()
 
   await s3Client.send(
@@ -86,7 +70,7 @@ export async function uploadPublicAsset(params: {
 }
 
 export async function getPublicAsset(key: string): Promise<{
-  body: ReadableStream | any
+  body: GetObjectCommandOutput["Body"]
   contentType?: string
   contentLength?: number
 } | null> {
@@ -103,21 +87,21 @@ export async function getPublicAsset(key: string): Promise<{
       contentType: response.ContentType || "application/octet-stream",
       contentLength: response.ContentLength,
     }
-  } catch (err: any) {
-    if (err?.name === "NoSuchKey" || err?.$metadata?.httpStatusCode === 404) {
+  } catch (err) {
+    const s3Err = err as {
+      name?: string
+      $metadata?: { httpStatusCode?: number }
+    }
+    if (s3Err?.name === "NoSuchKey" || s3Err?.$metadata?.httpStatusCode === HTTP_STATUS.NOT_FOUND) {
       return null
     }
     return null
   }
 }
 
-export function extractS3Key(
-  urlOrKey: string | null | undefined
-): string | null {
+export function extractS3Key(urlOrKey: string | null | undefined): string | null {
   if (!urlOrKey || typeof urlOrKey !== "string") return null
-  const clean = urlOrKey
-    .replace(/^(?:https?:\/\/[^/]+)?\/public\//, "")
-    .replace(/^\/+/, "")
+  const clean = urlOrKey.replace(/^(?:https?:\/\/[^/]+)?\/public\//, "").replace(/^\/+/, "")
   return clean.startsWith("users/") ? clean : null
 }
 

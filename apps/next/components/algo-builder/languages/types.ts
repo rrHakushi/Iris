@@ -1,23 +1,6 @@
-export type AlgoLanguageId =
-  | "typescript"
-  | "java"
-  | "python"
-  | "go"
-  | "dart"
-  | "rust"
-  | "csharp"
-  | "json"
+export type AlgoLanguageId = "typescript" | "java" | "python" | "go" | "dart" | "rust" | "csharp" | "json"
 
-export type AlgoTokenKind =
-  | "keyword"
-  | "type"
-  | "builtin"
-  | "string"
-  | "number"
-  | "comment"
-  | "operator"
-  | "punctuation"
-  | "plain"
+export type AlgoTokenKind = "keyword" | "type" | "builtin" | "string" | "number" | "comment" | "operator" | "punctuation" | "plain"
 
 export interface AlgoToken {
   kind: AlgoTokenKind

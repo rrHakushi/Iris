@@ -1,26 +1,27 @@
-import './core/typebox/setup'
-import { Elysia, NotFound, ValidationError } from 'elysia'
-import { openapi } from '@elysia/openapi'
-import { cors } from '@elysia/cors'
-import { compress } from '@elysia/compress'
-import { cron, Patterns } from '@elysia/cron'
-import { serverTiming } from '@elysia/server-timing'
-import { opentelemetry } from '@elysia/opentelemetry'
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-node'
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto'
-import { rateLimit, memoryStore, firstOf, header, custom, ip, type RedisClientLike } from 'elysia-nazli'
-import { redisStore } from 'elysia-nazli/redis'
-import Redis from 'ioredis'
-import { generateControllersManifest, isElysiaAppEnabled } from './core/plugins/controllers'
-import { resolveSessionFromRequest } from './core/plugins/session'
-import { isHttpError } from './core/errors/http-errors'
-import { LogFactory } from '@NamelessLiberty/logger'
-import { wsHub } from './core/ws/ws.serv'
-import { isPrivateLanOrigin, tesseractServ } from './apps/tesseract/signaling/tesseract.serv'
-import { ActivityServ } from './apps/eleuthia/activity/activity.serv'
-import { MediaQueueManager } from './apps/borealis/sync/media.queue'
-import { controllers, type ControllersApp } from './apps/controllers.generated'
-import { websocket } from 'elysia/websocket'
+import "./core/typebox/setup"
+import { Elysia, NotFound, ValidationError } from "elysia"
+import { openapi } from "@elysia/openapi"
+import { cors } from "@elysia/cors"
+import { compress } from "@elysia/compress"
+import { cron, Patterns } from "@elysia/cron"
+import { serverTiming } from "@elysia/server-timing"
+import { opentelemetry } from "@elysia/opentelemetry"
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node"
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
+import { rateLimit, memoryStore, firstOf, header, custom, ip } from "elysia-nazli"
+import type { RedisClientLike } from "elysia-nazli"
+import { redisStore } from "elysia-nazli/redis"
+import { RedisClient } from "bun"
+import { resolveSessionFromRequest } from "./core/plugins/session"
+import { isHttpError } from "./core/errors/http-errors"
+import { wsHub } from "./core/ws/ws.serv"
+import type { IrisWebSocket } from "./core/ws/ws.serv"
+import { isPrivateLanOrigin, tesseractServ } from "./apps/tesseract/signaling/tesseract.serv"
+import { API_URLS, HTTP_STATUS, IS_PROD, IS_TEST, SERVER_LIMITS, TIME, WS_CLOSE_CODE } from "./constants"
+import { ActivityServ } from "./apps/eleuthia/activity/activity.serv"
+import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
+import { apps } from "./apps"
+import { websocket } from "elysia/websocket"
 
 declare global {
   interface BigInt {
@@ -28,165 +29,133 @@ declare global {
   }
 }
 
-if (!('toJSON' in BigInt.prototype)) {
-  ;(BigInt.prototype as any).toJSON = function () {
+if (!("toJSON" in BigInt.prototype)) {
+  ;(BigInt.prototype as unknown as { toJSON?: () => number | string }).toJSON = function toJSON() {
     const num = Number(this)
     return Number.isSafeInteger(num) ? num : this.toString()
   }
 }
 
-const logger = new LogFactory('Elysia:Server')
 const authTimeouts = new WeakMap<object, ReturnType<typeof setTimeout>>()
 
-const isTest = Bun.env.BUN_ENV === 'test' || Bun.env.NODE_ENV === 'test'
-const isDev = Bun.env.BUN_ENV !== 'production'
-
-// In development, auto-sync static controllers manifest when running against source
-if (isDev && !isTest) {
-  try {
-    generateControllersManifest()
-  } catch (err: any) {
-    logger.warn(`Failed to auto-sync controllers manifest: ${err?.message || err}`)
-  }
-}
+const isDev = !IS_PROD
 
 function extractPathname(url: string): string {
-  const schemeIdx = url.indexOf('://')
-  const start = schemeIdx !== -1 ? url.indexOf('/', schemeIdx + 3) : 0
-  if (start === -1) return '/'
-  const qIdx = url.indexOf('?', start)
+  const schemeIdx = url.indexOf("://")
+  const start = schemeIdx !== -1 ? url.indexOf("/", schemeIdx + "://".length) : 0
+  if (start === -1) return "/"
+  const qIdx = url.indexOf("?", start)
   return qIdx === -1 ? url.slice(start) : url.slice(start, qIdx)
 }
 
 function isWsRoute(pathname: string): boolean {
-  return (
-    pathname === '/ws' ||
-    pathname.startsWith('/ws/') ||
-    pathname === '/tesseract/ws' ||
-    pathname === '/tesseract/events'
-  )
+  return pathname === "/ws" || pathname.startsWith("/ws/") || pathname === "/tesseract/ws" || pathname === "/tesseract/events"
 }
 
 const allowedOrigins = new Set<string>()
-if (Bun.env.NEXT_PUBLIC_URL) {
+if (API_URLS.next) {
   try {
-    allowedOrigins.add(new URL(Bun.env.NEXT_PUBLIC_URL).origin)
-  } catch {}
+    allowedOrigins.add(new URL(API_URLS.next).origin)
+  } catch {
+    /* ignored */
+  }
 }
-if (isDev) {
-  allowedOrigins.add('http://localhost:3000')
-  allowedOrigins.add('http://127.0.0.1:3000')
-  allowedOrigins.add('http://localhost:4000')
-  allowedOrigins.add('http://127.0.0.1:4000')
-}
-
-const ELYSIA_APP_PREFIXES = new Set([
-  'akaromi',
-  'borealis',
-  'eleuthia',
-  'kiroshi',
-  'reliquary',
-  'servarr',
-  'tesseract',
-])
 
 function createRateLimitPlugin() {
   const redisHost = Bun.env.REDIS_HOST
-  const redisPort = Number(Bun.env.REDIS_PORT || 0)
+  const redisPortRaw = Bun.env.REDIS_PORT
+  const redisPort = redisPortRaw ? Number(redisPortRaw) : NaN
 
-  const useRedis = !isTest && Boolean(redisHost && redisPort)
+  const useRedis = !IS_TEST && Boolean(redisHost && Number.isFinite(redisPort) && redisPort > 0)
+  const auth = Bun.env.REDIS_PASSWORD ? `:${encodeURIComponent(Bun.env.REDIS_PASSWORD)}@` : ""
+  const dbRaw = Bun.env.REDIS_DB
+  const db = dbRaw !== undefined && dbRaw !== "" ? Number(dbRaw) : undefined
+  const dbPath = db !== undefined && Number.isFinite(db) ? `/${db}` : ""
+  const redisUrl = `redis://${auth}${redisHost}:${redisPort}${dbPath}`
+
   const store = useRedis
     ? redisStore({
-        client: new Redis({
-          host: redisHost,
-          port: redisPort,
-          ...(Bun.env.REDIS_PASSWORD ? { password: Bun.env.REDIS_PASSWORD } : {}),
-          db: Number(Bun.env.REDIS_DB || 0),
-          lazyConnect: true,
-          maxRetriesPerRequest: 1,
-          enableReadyCheck: false,
+        client: new RedisClient(redisUrl, {
+          maxRetries: 1,
+          enableOfflineQueue: false,
         }) as unknown as RedisClientLike,
-        prefix: 'iris:rl',
-        adapter: 'ioredis',
+        prefix: "iris:rl",
+        adapter: "bun",
       })
     : memoryStore({ maxEntries: 50_000 })
 
   return rateLimit({
-    pluginName: 'iris-rate-limiter',
-    algorithm: 'gcra',
+    pluginName: "iris-rate-limiter",
+    algorithm: "gcra",
     limit: 200,
-    window: '1m',
+    window: "1m",
     store,
     ...(useRedis
       ? {
-          fallbackStore: { type: 'memory', maxEntries: 50_000 },
-          storeTimeout: '250ms',
-          onStoreError: 'allow' as const,
+          fallbackStore: { type: "memory", maxEntries: 50_000 },
+          storeTimeout: "250ms",
+          onStoreError: "allow" as const,
         }
       : {}),
     hashKeys: true,
     trustProxy: true,
     key: firstOf(
-      header('x-api-key'),
-      header('apikey'),
-      header('x-api'),
+      header("x-api-key"),
+      header("apikey"),
+      header("x-api"),
       custom((ctx) => {
-        const auth = ctx.request.headers.get('authorization')
-        if (auth?.startsWith('Bearer ')) return `bearer:${auth.slice(7).trim()}`
-        if (auth?.startsWith('ApiKey ')) return `apikey:${auth.slice(7).trim()}`
+        const auth = ctx.request.headers.get("authorization")
+        if (auth?.startsWith("Bearer ")) {
+          return `bearer:${auth.slice("Bearer ".length).trim()}`
+        }
+        if (auth?.startsWith("ApiKey ")) {
+          return `apikey:${auth.slice("ApiKey ".length).trim()}`
+        }
         return undefined
       }),
       ip({ trustProxy: true })
     ),
     skip: (ctx) => {
       const pathname = extractPathname(ctx.request.url)
-      return (
-        isWsRoute(pathname) ||
-        pathname.startsWith('/public/') ||
-        pathname.startsWith('/openapi')
-      )
+      return isWsRoute(pathname) || pathname.startsWith("/public/") || pathname.startsWith("/openapi")
     },
   })
 }
 
-const baseApp = new Elysia()
-  .use(compress())
-  .use(serverTiming({ enabled: isDev }))
+const baseApp = new Elysia().use(compress()).use(serverTiming({ enabled: isDev }))
 
-if (!isTest) {
+if (!IS_TEST) {
   baseApp.use(
     opentelemetry({
-      serviceName: 'iris-elysia',
+      serviceName: "iris-elysia",
       spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter())],
     })
   )
 
-  if (isElysiaAppEnabled('eleuthia')) {
-    baseApp.use(
-      cron({
-        name: 'activity-retention-cleanup',
-        pattern: Patterns.everyDayAt('03:00'),
-        run: async () => {
-          try {
-            await ActivityServ.purgeOldActivities(30)
-          } catch (err: any) {
-            logger.warn(`Activity retention cron failed: ${err?.message || err}`)
-          }
-        },
-      })
-    )
-  }
+  baseApp.use(
+    cron({
+      name: "activity-retention-cleanup",
+      pattern: Patterns.everyDayAt("03:00"),
+      run: async () => {
+        try {
+          await ActivityServ.purgeOldActivities(TIME.DAYS_PER_MONTH)
+        } catch (err) {
+          console.warn(`Activity retention cron failed: ${err instanceof Error ? err.message : err}`)
+        }
+      },
+    })
+  )
 
-  if (isElysiaAppEnabled('borealis') && !isDev) {
+  if (!isDev) {
     baseApp.use(
       cron({
-        name: 'borealis-weekly-active-sync',
-        pattern: Patterns.everyWeekOn(Patterns.SUNDAY, '03:00'),
+        name: "borealis-weekly-active-sync",
+        pattern: Patterns.everyWeekOn(Patterns.SUNDAY, "03:00"),
         run: async () => {
           try {
             await MediaQueueManager.triggerActiveMediaSync()
-          } catch (err: any) {
-            logger.warn(`Borealis weekly active sync cron failed: ${err?.message || err}`)
+          } catch (err) {
+            console.warn(`Borealis weekly active sync cron failed: ${err instanceof Error ? err.message : err}`)
           }
         },
       })
@@ -195,33 +164,21 @@ if (!isTest) {
 }
 
 export const app = baseApp
-  .onRequest(({ request, set }) => {
-    const pathname = extractPathname(request.url)
-    const slashIdx = pathname.indexOf('/', 1)
-    const seg = (slashIdx === -1 ? pathname.slice(1) : pathname.slice(1, slashIdx)).toLowerCase()
-    if (seg && ELYSIA_APP_PREFIXES.has(seg) && !isElysiaAppEnabled(seg)) {
-      set.status = 404
-      return new Response(JSON.stringify({ error: 'App is disabled' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
-  })
   .use(
     cors({
       origin: (request: Request): boolean => {
-        const origin = request.headers.get('origin')
+        const origin = request.headers.get("origin")
         if (!origin) return true
         if (allowedOrigins.has(origin)) return true
         if (isPrivateLanOrigin(origin)) {
           if (isDev) return true
-          if (extractPathname(request.url).startsWith('/tesseract')) return true
+          if (extractPathname(request.url).startsWith("/tesseract")) return true
         }
         return false
       },
       credentials: true,
-      methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'apikey', 'x-device-id'],
+      methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "apikey", "x-device-id", "x-client-type", "x-device-name"],
     })
   )
   .use(createRateLimitPlugin())
@@ -230,141 +187,155 @@ export const app = baseApp
 
     // 1. Custom RFC 9457 HttpErrors (4xx, 5xx)
     if (isHttpError(error)) {
-      if (error.status >= 500) {
-        logger.error(
-          `${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`,
-          error.cause ?? error.stack
-        )
+      if (error.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+        console.error(`${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`, error.cause ?? error.stack)
       } else {
-        logger.warn(`${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`)
+        console.warn(`${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`)
       }
       return error.toResponse()
     }
 
     // 2. TypeBox / Schema Validation errors
     if (error instanceof ValidationError) {
-      logger.warn(`${method} ${url} -> 422 [validation]: ${error.message}`)
-      set.status = 422
+      console.warn(`${method} ${url} -> 422 [validation]: ${error.message}`)
+      set.status = HTTP_STATUS.UNPROCESSABLE_ENTITY
       return {
-        type: 'validation',
-        title: 'Unprocessable Content',
-        status: 422,
-        code: 'validation',
+        type: "validation",
+        title: "Unprocessable Content",
+        status: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+        code: "validation",
         detail: error.message,
       }
     }
 
     // 3. Built-in 404 Route Not Found
     if (error instanceof NotFound) {
-      logger.warn(`${method} ${url} -> 404 [not-found]: Route not found`)
+      console.warn(`${method} ${url} -> 404 [not-found]: Route not found`)
       return error.toResponse()
     }
 
     // 4. Uncaught server exceptions
-    logger.error(`${method} ${url} -> 500 [internal-error]:`, error)
-    set.status = 500
+    console.error(`${method} ${url} -> 500 [internal-error]:`, error)
+    set.status = HTTP_STATUS.INTERNAL_SERVER_ERROR
     return {
-      type: 'internal-server-error',
-      title: 'Internal Server Error',
-      status: 500,
-      code: 'internal-server-error',
-      detail:
-        Bun.env.BUN_ENV === 'production'
-          ? 'An unexpected internal server error occurred.'
-          : error instanceof Error
-            ? error.message
-            : String(error),
+      type: "internal-server-error",
+      title: "Internal Server Error",
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      code: "internal-server-error",
+      detail: IS_PROD ? "An unexpected internal server error occurred." : error instanceof Error ? error.message : String(error),
     }
   })
-  .use(controllers as any)
+  .use(apps)
   .use(
     openapi({
-      provider: 'scalar',
+      provider: "scalar",
       scalar: {
         darkMode: true,
       },
       documentation: {
         servers: [
           {
-            url: `${Bun.env.NEXT_PUBLIC_URL}/elysia`,
-            description: 'Proxied API URL',
+            url: `${API_URLS.next}/elysia`,
+            description: "Proxied API URL",
           },
         ],
       },
     })
   )
   .use(websocket())
-  .ws('/ws', {
-    async open(ws: any) {
-      const conn = ws.raw ?? ws
-      const request = ws.request
+  .ws("/ws", {
+    async open(ws) {
+      const wsObj = ws as unknown as {
+        raw?: IrisWebSocket
+        request?: Request
+        close?: (code?: number, reason?: string) => void
+      }
+      const conn = wsObj.raw ?? (wsObj as unknown as IrisWebSocket)
+      const request = wsObj.request
       let authenticatedUserId: string | null = null
 
       if (request) {
         try {
-          const rawUrl = typeof request.url === 'string' ? request.url : ''
+          const rawUrl = typeof request.url === "string" ? request.url : ""
           let token: string | undefined
           if (rawUrl) {
-            const parsedUrl = new URL(rawUrl, 'http://localhost:4000')
-            token = parsedUrl.searchParams.get('token') || parsedUrl.searchParams.get('bearer') || undefined
+            const qIdx = rawUrl.indexOf("?")
+            const searchParams = new URLSearchParams(qIdx === -1 ? "" : rawUrl.slice(qIdx + 1))
+            token = searchParams.get("token") || searchParams.get("bearer") || undefined
           }
           const { user } = await resolveSessionFromRequest(request, undefined, token)
           if (user?.id) {
             authenticatedUserId = user.id
           }
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
 
       if (authenticatedUserId) {
-        wsHub.register(conn as any, authenticatedUserId)
+        wsHub.register(conn, authenticatedUserId)
         if (isDev) {
-          logger.info(`WebSocket connected: user ${authenticatedUserId}`)
+          console.info(`WebSocket connected: user ${authenticatedUserId}`)
         }
-        wsHub.send(conn as any, 'auth:success', { userId: authenticatedUserId })
+        wsHub.send(conn, "auth:success", { userId: authenticatedUserId })
       } else {
         // Allow a 5-second grace period for client to authenticate via auth message frame
         const authTimeout = setTimeout(() => {
-          if (!wsHub.hasConnection(conn as any)) {
+          if (!wsHub.hasConnection(conn)) {
             try {
-              ws.close?.(4401, 'Unauthorized')
-            } catch {}
+              ws.close?.(WS_CLOSE_CODE.UNAUTHORIZED, "Unauthorized")
+            } catch {
+              /* ignored */
+            }
           }
-        }, 5000)
+        }, SERVER_LIMITS.SHUTDOWN_TIMEOUT_MS)
         authTimeouts.set(conn, authTimeout)
       }
     },
-    async message(ws: any, message: any) {
-      const conn = ws.raw ?? ws
-      await wsHub.handleMessage(conn as any, message)
+    async message(ws, message) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? (wsObj as unknown as IrisWebSocket)
+      await wsHub.handleMessage(conn, message)
     },
-    close(ws: any) {
-      const conn = ws.raw ?? ws
+    close(ws) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? (wsObj as unknown as IrisWebSocket)
       const authTimeout = authTimeouts.get(conn)
       if (authTimeout) {
         clearTimeout(authTimeout)
         authTimeouts.delete(conn)
       }
-      const hadUser = wsHub.hasConnection(conn as any)
-      wsHub.unregister(conn as any)
+      const hadUser = wsHub.hasConnection(conn)
+      wsHub.unregister(conn)
       if (hadUser && isDev) {
-        logger.info('WebSocket disconnected')
+        console.info("WebSocket disconnected")
       }
     },
   })
-  .ws('/tesseract/ws', {
-    async open(ws: any) {
-      const conn = ws.raw ?? ws
+  .ws("/tesseract/ws", {
+    async open(ws) {
+      const wsObj = ws as unknown as {
+        raw?: IrisWebSocket
+        request?: Request
+        remoteAddress?: string
+        send: (data: string) => void
+        close?: (code?: number, reason?: string) => void
+      }
+      const conn = wsObj.raw ?? wsObj
       const request = ws.request as Request | undefined
       if (!request) {
-        ws.close?.(4400, 'Missing request context')
+        ws.close?.(WS_CLOSE_CODE.BAD_REQUEST, "Missing request context")
         return
       }
 
       let queryParams: URLSearchParams | null = null
       try {
-        const rawUrl = typeof request.url === 'string' ? request.url : ''
-        queryParams = new URL(rawUrl, 'http://localhost:4000').searchParams
-      } catch {}
+        const rawUrl = typeof request.url === "string" ? request.url : ""
+        const qIdx = rawUrl.indexOf("?")
+        queryParams = new URLSearchParams(qIdx === -1 ? "" : rawUrl.slice(qIdx + 1))
+      } catch {
+        /* ignored */
+      }
 
       await tesseractServ.connectPeer({
         transport: {
@@ -374,41 +345,38 @@ export const app = baseApp
         transportKey: conn,
         request,
         remoteAddress: ws.remoteAddress ?? conn?.remoteAddress ?? null,
-        deviceId: queryParams?.get('deviceId'),
-        tabId: queryParams?.get('tabId'),
-        alias: queryParams?.get('alias'),
-        deviceType: queryParams?.get('deviceType'),
-        os: queryParams?.get('os'),
-        browser: queryParams?.get('browser'),
-        requireShelfApproval: queryParams?.get('approval') === 'true',
+        deviceId: queryParams?.get("deviceId"),
+        tabId: queryParams?.get("tabId"),
+        alias: queryParams?.get("alias"),
+        deviceType: queryParams?.get("deviceType"),
+        os: queryParams?.get("os"),
+        browser: queryParams?.get("browser"),
+        requireShelfApproval: queryParams?.get("approval") === "true",
       })
     },
-    async message(ws: any, message: any) {
-      const conn = ws.raw ?? ws
+    async message(ws, message) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? wsObj
       const peerId = tesseractServ.getPeerIdByTransportKey(conn)
       if (!peerId) return
-      await tesseractServ.handleClientSignal(peerId, message)
+      await tesseractServ.handleClientSignal(peerId, message as Parameters<typeof tesseractServ.handleClientSignal>[1])
     },
-    async close(ws: any) {
-      const conn = ws.raw ?? ws
+    async close(ws) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? wsObj
       await tesseractServ.disconnectPeer(conn)
     },
   })
 
-export type App = ControllersApp
+export type App = typeof app
 
 /**
  * Starts listening for incoming HTTP connections.
  */
 export function startServer(port?: number) {
   const resolvedPort = port ?? Number(Bun.env.ELYSIA_PORT)
-  if (
-    resolvedPort === undefined ||
-    resolvedPort === null ||
-    Number.isNaN(resolvedPort) ||
-    resolvedPort < 0
-  ) {
-    throw new Error('Missing or invalid environment variable: ELYSIA_PORT')
+  if (resolvedPort === undefined || resolvedPort === null || Number.isNaN(resolvedPort) || resolvedPort < 0) {
+    throw new Error("Missing or invalid environment variable: ELYSIA_PORT")
   }
 
   return app.listen(
@@ -416,10 +384,9 @@ export function startServer(port?: number) {
       port: resolvedPort,
     },
     ({ hostname, port }) => {
-      const host = hostname === '0.0.0.0' ? 'localhost' : hostname
-      logger.info(`Server ${process.pid} listening on http://${host}:${port}`)
-      logger.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
-      logger.info(`OpenAPI docs available at http://${host}:${port}/openapi`)
+      console.info(`Server ${process.pid} listening on http://${hostname}:${port}`)
+      console.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
+      console.info(`OpenAPI docs available at http://${hostname}:${port}/openapi`)
     }
   )
 }

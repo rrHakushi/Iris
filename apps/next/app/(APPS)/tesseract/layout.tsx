@@ -1,9 +1,6 @@
 import type { Metadata } from "next"
 import React from "react"
-import {
-  IrisTesseractNavProvider,
-  TesseractProvider,
-} from "@NamelessLiberty/tesseract"
+import { IrisTesseractNavProvider, TesseractProvider } from "@NamelessLiberty/tesseract"
 
 export const metadata: Metadata = {
   title: {
@@ -13,8 +10,7 @@ export const metadata: Metadata = {
   description: "Local-network-only peer-to-peer file, folder, and text sharing",
   openGraph: {
     title: "Tesseract",
-    description:
-      "Local-network-only peer-to-peer file, folder, and text sharing",
+    description: "Local-network-only peer-to-peer file, folder, and text sharing",
     siteName: "IRIS",
     images: [
       {
@@ -29,8 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Tesseract",
-    description:
-      "Local-network-only peer-to-peer file, folder, and text sharing",
+    description: "Local-network-only peer-to-peer file, folder, and text sharing",
     images: ["/banners/tesseract.png"],
   },
 }
@@ -48,4 +43,3 @@ export default function TesseractLayout({
     </div>
   )
 }
-

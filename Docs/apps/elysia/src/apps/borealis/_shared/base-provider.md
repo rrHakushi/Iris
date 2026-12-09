@@ -10,19 +10,17 @@
 
 Abstract base class for external metadata providers (AniList, TVDB, IGDB, Deezer, Google Books, AnimeMapping). Provides unified structured logging, timeout-bounded HTTP JSON fetching, and normalized error handling.
 
-#### `constructor(providerName)` (L10)
+#### `constructor(providerName)` (L8)
+Abstract base class for external metadata providers (AniList, TVDB, IGDB, Deezer, Google Books, AnimeMapping). Provides unified structured logging, timeout-bounded HTTP JSON fetching, and normalized error handling.
 
-- **1.** `[Sequence]` Assign `this.logger`
-  ```typescript
-  this.logger = new LogFactory(`Provider:${providerName}`)
-  ```
+- _No executable statements_
 
-#### `requestJson(url, init)`: `Promise<{ ok: boolean; status: number; data: T | null }>` (L17)
+#### `requestJson(url, init)`: `Promise<{ ok: boolean; status: number; data: T | null }>` (L13)
 Executes a timeout-bounded HTTP request and parses JSON, returning null on non-OK status when `allowNotFound` is set.
 
-- **1.** `[Sequence]` Define `{ timeoutMs = 15_000, ...requestInit }`
+- **1.** `[Sequence]` Define `{ timeoutMs = BOREALIS_PROVIDERS.FETCH_TIMEOUT_MS, ...requestInit }`
   ```typescript
-  const { timeoutMs = 15_000, ...requestInit } = init ?? {}
+  const { timeoutMs = BOREALIS_PROVIDERS.FETCH_TIMEOUT_MS, ...requestInit } = init ?? {}
   ```
 - **2.** `[Try]` Try block
   - **2.1.** `[Sequence]` Calls `fetch` and stores result as `response`
@@ -61,10 +59,10 @@ Executes a timeout-bounded HTTP request and parses JSON, returning null on non-O
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `BOREALIS_PROVIDERS`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/logger` — `LogFactory`
+- _None_
 
 ### Called By / Imported By
 - [apps/borealis/providers/anilist.provider.ts](../providers/anilist.provider.md) ([[apps/borealis/providers/anilist.provider]]) — `BaseMediaProvider`

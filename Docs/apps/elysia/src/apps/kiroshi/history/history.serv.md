@@ -6,19 +6,19 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class KiroshiHistoryServ` extends `BaseService` (L6)
+### `class KiroshiHistoryServ` extends `BaseService` (L7)
 
-#### `constructor()` (L9)
+#### `constructor()` (L10)
 
 - _No executable statements_
 
-#### `recordClick(userId, data)` (L15)
+#### `recordClick(userId, data)` (L16)
 Records a clicked site, image, or video in the user's search history.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `dbUser`
 - **2.** `[Sequence]` Define `userSettings`, `historyEnabled`
   ```typescript
-  const userSettings = dbUser?.settings as any || {}
+  const userSettings = dbUser?.settings as { search?: { historyEnabled?: boolean } } || {}
   const historyEnabled = userSettings?.search?.historyEnabled !== false
   ```
 - **3.** `[If]` `!historyEnabled`
@@ -36,9 +36,9 @@ Records a clicked site, image, or video in the user's search history.
 - **5.** `[Sequence]` Database `create` on `SearchHistory` and stores it as `record`
 - **6.** `[Sequence]` Define `thirtyDaysAgo`
   ```typescript
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const thirtyDaysAgo = new Date(Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY)
   ```
-- **7.** `[Sequence]` Database `deleteAll` on `SearchHistory`
+- **7.** `[Warning]` Logs warning — (err) => { console.warn("Background operation failed:", err) }
 - **8.** `[Return]` 
   ```json
   {
@@ -47,13 +47,13 @@ Records a clicked site, image, or video in the user's search history.
   }
   ```
 
-#### `getHistory(userId, options)` (L65)
+#### `getHistory(userId, options)` (L67)
 Retrieves decrypted search query and visited site history for the user, with 30-day retention and query deduplication.
 
 - **1.** `[Sequence]` Calls `Math.min` and stores result as `limit`
 - **2.** `[Sequence]` Define `thirtyDaysAgo`, `typeFilter`, `categoryFilter`
   ```typescript
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const thirtyDaysAgo = new Date(Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY)
   const typeFilter = options?.type
   const categoryFilter = options?.category
   ```
@@ -147,6 +147,7 @@ Deletes an individual history record by ID.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/kiroshi/constants.ts](../constants.md) ([[apps/kiroshi/constants]]) — `KIROSHI`, `MATH`, `PAGINATION`, `TIME`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`
 

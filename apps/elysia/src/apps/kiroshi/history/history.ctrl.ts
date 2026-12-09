@@ -1,24 +1,25 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { KiroshiHistoryModel } from './history.model'
-import { KiroshiHistoryServ } from './history.serv'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { KiroshiHistoryModel } from "./history.model"
+import { KiroshiHistoryServ } from "./history.serv"
 
-export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
+export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
   .use(session())
 
   // --- 1. GET /kiroshi/history (Get user web search history) ---
   .get(
-    '/',
+    "/",
     {
       query: KiroshiHistoryModel.historyQuery,
       detail: {
-        summary: 'Get decrypted web search history for the authenticated user',
-        tags: ['Kiroshi History'],
+        summary: "Get decrypted web search history for the authenticated user",
+        tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.historyResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.historyResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -29,17 +30,17 @@ export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
 
   // --- 2. POST /kiroshi/history/track (Track clicked site, image, or video) ---
   .post(
-    '/track',
+    "/track",
     {
       body: KiroshiHistoryModel.trackClickBody,
       detail: {
-        summary: 'Track clicked site or media link in search history',
-        tags: ['Kiroshi History'],
+        summary: "Track clicked site or media link in search history",
+        tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.trackClickResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.trackClickResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -50,18 +51,18 @@ export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
 
   // --- 2. DELETE /kiroshi/history (Clear all search history or by query ?id=) ---
   .delete(
-    '/',
+    "/",
     {
       query: KiroshiHistoryModel.historyDeleteQuery,
       detail: {
-        summary: 'Clear all user search history or delete specific entry if query ?id is provided',
-        tags: ['Kiroshi History'],
+        summary: "Clear all user search history or delete specific entry if query ?id is provided",
+        tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.deleteHistoryResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        404: KiroshiHistoryModel.notFoundError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.deleteHistoryResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: KiroshiHistoryModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -75,18 +76,18 @@ export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
 
   // --- 3. DELETE /kiroshi/history/:id (Delete individual search history item) ---
   .delete(
-    '/:id',
+    "/:id",
     {
       params: KiroshiHistoryModel.historyParam,
       detail: {
-        summary: 'Delete individual search history item by ID',
-        tags: ['Kiroshi History'],
+        summary: "Delete individual search history item by ID",
+        tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.deleteHistoryResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        404: KiroshiHistoryModel.notFoundError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.deleteHistoryResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: KiroshiHistoryModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

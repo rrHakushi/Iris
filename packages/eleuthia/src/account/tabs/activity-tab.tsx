@@ -1,11 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import {
-  ActivityFeed,
-  ActivityPostComposer,
-  type ActivityItem,
-} from "@NamelessLiberty/borealis"
+import { ActivityFeed, ActivityPostComposer, type ActivityItem } from "@NamelessLiberty/borealis"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
 
@@ -15,14 +11,8 @@ export interface ActivityTabProps {
   isOwner?: boolean
 }
 
-export function ActivityTab({
-  username,
-  userId,
-  isOwner = false,
-}: ActivityTabProps): React.JSX.Element {
-  const [resolvedUserId, setResolvedUserId] = useState<string | undefined>(
-    userId
-  )
+export function ActivityTab({ username, userId, isOwner = false }: ActivityTabProps): React.JSX.Element {
+  const [resolvedUserId, setResolvedUserId] = useState<string | undefined>(userId)
 
   useEffect(() => {
     setResolvedUserId(userId)
@@ -45,21 +35,15 @@ export function ActivityTab({
         }
       }
 
-      const { data, error } = await elysia.eleuthia
-        .users({ userId: targetId })
-        .activity.get({
-          query: {
-            page,
-            limit,
-          },
-        })
+      const { data, error } = await elysia.eleuthia.users({ userId: targetId }).activity.get({
+        query: {
+          page,
+          limit,
+        },
+      })
 
       if (error || !data) {
-        throw new Error(
-          (error?.value as any)?.detail ||
-            (error?.value as any)?.message ||
-            "Failed to load profile activity"
-        )
+        throw new Error((error?.value as any)?.detail || (error?.value as any)?.message || "Failed to load profile activity")
       }
 
       return {
@@ -75,11 +59,7 @@ export function ActivityTab({
       fetchPage={fetchPage}
       resetKey={resolvedUserId || username}
       limit={20}
-      renderComposer={
-        isOwner
-          ? (prependItem) => <ActivityPostComposer onCreated={prependItem} />
-          : undefined
-      }
+      renderComposer={isOwner ? (prependItem) => <ActivityPostComposer onCreated={prependItem} /> : undefined}
       emptyTitle="No activity recorded yet"
       emptyDescription={`@${username} doesn't have any activity logs recorded on their profile yet.`}
     />

@@ -9,9 +9,17 @@
 
 ### `interface SessionUser` (L12)
 
-### `class Session` (L19)
+### `function invalidateUserSessionCache` (L36)
 
-#### `constructor(user, token = null)` (L24)
+- **1.** `[Sequence]` Cache `del`
+
+### `function invalidateApiKeyCache` (L40)
+
+- **1.** `[Sequence]` Cache `del`
+
+### `class Session` (L44)
+
+#### `constructor(user, token = null)` (L49)
 
 - **1.** `[Sequence]` Assign `this.user`
   ```typescript
@@ -26,135 +34,102 @@
   this.token = token
   ```
 
-#### `getUser()`: `SessionUser | null` (L30)
+#### `getUser()`: `SessionUser | null` (L55)
 
 - **1.** `[Return]`  — `this.user`
 
-#### `requireUser()`: `SessionUser` (L34)
+#### `requireUser()`: `SessionUser` (L59)
 
 - **1.** `[If]` `!this.user`
   - **1.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Authentication required'
 - **2.** `[Return]`  — `this.user`
 
-### `function resolveSessionFromRequest` (L51)
+### `function resolveSessionFromRequest` (L172)
 
-Resolves an authenticated user session from a Request. Supports: 1. Bearer Token (`Authorization: Bearer <jwt>`) 2. Session Cookie (`Cookie: session=<jwt>`) 3. OAuth 2.0 Access Token (`Authorization: Bearer <oauth_token>`) 4. API Key (`x-api-key`, `apikey`, `x-api`, `Authorization: ApiKey <key>`)
-
-- **1.** `[Sequence]` Define `secret`
-  ```typescript
-  const secret = Bun.env.JWT_SECRET
-  ```
-- **2.** `[If]` `!secret`
-  - **2.1.** `[Error]` Throws `Error` — 'JWT_SECRET environment variable is required'
-- **3.** `[Sequence]` Calls `request.headers.get` and stores result as `authHeader`
-- **4.** `[Sequence]` Define `rawToken`
-  ```typescript
-  let rawToken: string | null = null
-  ```
-- **5.** `[If]` `injectedBearer && injectedBearer.trim().length > 0`
-  - **5.1.** `[Sequence]` Assign `rawToken`
-    ```typescript
-    rawToken = injectedBearer.trim()
-    ```
-- **6.** `[Else]` Otherwise
-  - **6.1.** `[If]` `authHeader?.startsWith('Bearer ')`
-    - **6.1.1.** `[Sequence]` Assign `rawToken`
-      ```typescript
-      rawToken = authHeader.slice(7).trim()
-      ```
-- **7.** `[If]` `!rawToken`
-  - **7.1.** `[If]` `injectedSessionCookie && injectedSessionCookie.trim().length > 0`
-    - **7.1.1.** `[Sequence]` Assign `rawToken`
-      ```typescript
-      rawToken = injectedSessionCookie.trim()
-      ```
-  - **7.2.** `[Else]` Otherwise
-    - **7.2.1.** `[Sequence]` Calls `request.headers.get` and stores result as `cookieHeader`
-    - **7.2.2.** `[If]` `cookieHeader`
-      - **7.2.2.1.** `[Sequence]` Calls `Object.fromEntries` and stores result as `cookies`
-      - **7.2.2.2.** `[If]` `cookies.session`
-        - **7.2.2.2.1.** `[Sequence]` Assign `rawToken`
-          ```typescript
-          rawToken = cookies.session
-          ```
-- **8.** `[If]` `rawToken`
-  - **8.1.** `[Try]` Try block
-    - **8.1.1.** `[Sequence]` Calls `new TextEncoder().encode` and stores result as `secretKey`
-    - **8.1.2.** `[Sequence]` Calls `jwtVerify` and stores result as `{ payload }`
-    - **8.1.3.** `[If]` `payload && payload.id`
-      - **8.1.3.1.** `[Sequence]` Database `first` on `User` and stores it as `dbUser`
-      - **8.1.3.2.** `[If]` `dbUser`
-        - **8.1.3.2.1.** `[Sequence]` Define `isRevoked`
-          ```typescript
-          let isRevoked = false
-          ```
-        - **8.1.3.2.2.** `[If]` `dbUser.passwordChangedAt && payload.iat`
-          - **8.1.3.2.2.1.** `[Sequence]` Calls `Math.floor` and stores result as `pwdChangedSeconds`
-          - **8.1.3.2.2.2.** `[If]` `payload.iat as number < pwdChangedSeconds`
-            - **8.1.3.2.2.2.1.** `[Sequence]` Assign `isRevoked`
-              ```typescript
-              isRevoked = true
-              ```
-        - **8.1.3.2.3.** `[If]` `!isRevoked`
-          - **8.1.3.2.3.1.** `[Return]` 
+- **1.** `[Sequence]` Calls `extractRequestCredentials` and stores result as `{ rawToken, fromBearerOrCookie, candidateJwt }`
+- **2.** `[If]` `candidateJwt`
+  - **2.1.** `[Try]` Try block
+    - **2.1.1.** `[Sequence]` Calls `verifyJwtToken` and stores result as `payload`
+    - **2.1.2.** `[If]` `payload`
+      - **2.1.2.1.** `[If]` `payload.type === 'apikey' && typeofpayload.keyId === 'string'`
+        - **2.1.2.1.1.** `[Sequence]` Calls `getCachedApiKeyRecord` and stores result as `cachedKey`
+        - **2.1.2.1.2.** `[If]` `cachedKey && cachedKey.hash === hashApiKey(candidateJwt) && !cachedKey.expiresAt || cachedKey.expiresAt > Date.now()`
+          - **2.1.2.1.2.1.** `[Return]` 
             ```json
             {
               "user": {
-                "id": "<dbUser.id>",
-                "username": "<dbUser.username>",
-                "email": "<dbUser.email>",
-                "permissions": [
-                  "<...dbUser.permissions>"
-                ]
+                "id": "<String(payload.id)>",
+                "username": "<String(payload.username ?? '').trim()>",
+                "email": "<typeof payload.email === \"string\" && payload.email.length > 0 ? payload.email : null>",
+                "permissions": "<Array.isArray(payload.permissions) ? [...payload.permissions] : []>"
               },
-              "token": "<rawToken>"
+              "token": null
             }
             ```
-  - **8.2.** `[Catch]` Catch (`err`)
-  - **8.3.** `[Try]` Try block
-    - **8.3.1.** `[Sequence]` Database `first` on `OAuthAccessToken` and stores it as `oauthToken`
-    - **8.3.2.** `[If]` `oauthToken && oauthToken.user && !oauthToken.revokedAt && toDate(oauthToken.expiresAt).getTime() > Date.now()`
-      - **8.3.2.1.** `[Return]` 
-        ```json
-        {
-          "user": {
-            "id": "<oauthToken.user.id>",
-            "username": "<oauthToken.user.username.trim()>",
-            "email": "<oauthToken.user.email>",
-            "permissions": [
-              "<...oauthToken.user.permissions>"
-            ]
-          },
-          "token": "<rawToken>"
-        }
-        ```
-  - **8.4.** `[Catch]` Catch (`err`)
-- **9.** `[Sequence]` Define `xApiKey`
-  ```typescript
-  const xApiKey = request.headers.get('x-api-key') || request.headers.get('apikey') || request.headers.get('x-api') || authHeader?.startsWith('ApiKey ') ? authHeader.slice(7).trim() : null
-  ```
-- **10.** `[If]` `xApiKey && xApiKey.trim().length > 0`
-  - **10.1.** `[Try]` Try block
-    - **10.1.1.** `[Sequence]` Calls `hashApiKey` and stores result as `keyHash`
-    - **10.1.2.** `[Sequence]` Database `first` on `ApiKey` and stores it as `keyRecord`
-    - **10.1.3.** `[If]` `keyRecord && keyRecord.user && !keyRecord.expiresAt || toDate(keyRecord.expiresAt).getTime() > Date.now()`
-      - **10.1.3.1.** `[Sequence]` Database `update` on `ApiKey`
-      - **10.1.3.2.** `[Return]` 
-        ```json
-        {
-          "user": {
-            "id": "<keyRecord.user.id>",
-            "username": "<keyRecord.user.username.trim()>",
-            "email": "<keyRecord.user.email>",
-            "permissions": [
-              "<...keyRecord.user.permissions>"
-            ]
-          },
-          "token": null
-        }
-        ```
-  - **10.2.** `[Catch]` Catch (`err`)
-- **11.** `[Return]` 
+        - **2.1.2.1.3.** `[Return]` 
+          ```json
+          {
+            "user": null,
+            "token": null
+          }
+          ```
+      - **2.1.2.2.** `[If]` `typeofpayload.id === 'string' && payload.id.length > 0`
+        - **2.1.2.2.1.** `[Sequence]` Calls `getCachedSessionUser` and stores result as `dbUser`
+        - **2.1.2.2.2.** `[If]` `dbUser`
+          - **2.1.2.2.2.1.** `[Sequence]` Define `isRevoked`
+            ```typescript
+            let isRevoked = false
+            ```
+          - **2.1.2.2.2.2.** `[If]` `dbUser.passwordChangedAt && typeofpayload.iat === 'number'`
+            - **2.1.2.2.2.2.1.** `[Sequence]` Calls `Math.floor` and stores result as `pwdChangedSeconds`
+            - **2.1.2.2.2.2.2.** `[If]` `payload.iat < pwdChangedSeconds`
+              - **2.1.2.2.2.2.2.1.** `[Sequence]` Assign `isRevoked`
+                ```typescript
+                isRevoked = true
+                ```
+          - **2.1.2.2.2.3.** `[If]` `!isRevoked`
+            - **2.1.2.2.2.3.1.** `[Return]` 
+              ```json
+              {
+                "user": {
+                  "id": "<dbUser.id>",
+                  "username": "<dbUser.username>",
+                  "email": "<dbUser.email>",
+                  "permissions": [
+                    "<...dbUser.permissions>"
+                  ]
+                },
+                "token": "<candidateJwt>"
+              }
+              ```
+        - **2.1.2.2.3.** `[Return]` 
+          ```json
+          {
+            "user": null,
+            "token": null
+          }
+          ```
+  - **2.2.** `[Catch]` Catch (`err`)
+  - **2.3.** `[If]` `fromBearerOrCookie && rawToken`
+    - **2.3.1.** `[Try]` Try block
+      - **2.3.1.1.** `[Sequence]` Database `first` on `OAuthAccessToken` and stores it as `oauthToken`
+      - **2.3.1.2.** `[If]` `oauthToken && oauthToken.user && !oauthToken.revokedAt && toDate(oauthToken.expiresAt).getTime() > Date.now()`
+        - **2.3.1.2.1.** `[Return]` 
+          ```json
+          {
+            "user": {
+              "id": "<oauthToken.user.id>",
+              "username": "<oauthToken.user.username.trim()>",
+              "email": "<oauthToken.user.email>",
+              "permissions": [
+                "<...oauthToken.user.permissions>"
+              ]
+            },
+            "token": "<rawToken>"
+          }
+          ```
+    - **2.3.2.** `[Catch]` Catch (`err`)
+- **3.** `[Return]` 
   ```json
   {
     "user": null,
@@ -162,33 +137,48 @@ Resolves an authenticated user session from a Request. Supports: 1. Bearer Token
   }
   ```
 
-### `interface SessionPluginOptions` (L202)
+### `interface SessionPluginOptions` (L257)
 
-### `const session` (L209)
+### `const session` (L292)
 
-Elysia session plugin providing request-scoped session resolution.
+Elysia session plugin providing plugin-scoped session resolution. Reuses a singleton plugin instance when called without custom options.
 
-- **1.** `[Sequence]` Define `secret`
-  ```typescript
-  const secret = Bun.env.JWT_SECRET
-  ```
-- **2.** `[If]` `!secret`
-  - **2.1.** `[Error]` Throws `Error` — 'JWT_SECRET environment variable is required'
-- **3.** `[Return]`  — `new Elysia({ name: 'iris-session' }).use(bearer()).use(jwt({ name: 'jwt', secret, exp: '365d' })).derive('global', async ({ request, bearer: bearerToken, cookie }) => { const { user, token } = await resolveSessionFromRequest( request, options?.prisma ?? defaultPrisma, bearerToken, cookie?.session?.value as string | undefined ) ...)`
+- **Scope (`"plugin"`):** Only runs on controllers that call `.use(session())` (and their children), without leaking to sibling controllers or parent apps.
+- **Per-route opt-out (`skipSession: true`):** Pass `{ skipSession: true }` in a route's options to skip `resolveSessionFromRequest` on that route (the `transform` macro marks the `Request` in a `WeakSet`, and `derive` returns `new Session(null, null)`).
+
+```ts
+export const exampleCtrl = new Elysia({ prefix: "/example" })
+  .use(session())
+  .post(
+    "/public-action",
+    {
+      skipSession: true,
+      body: ExampleModel.body,
+    },
+    async ({ body }) => {
+      // Session extraction is skipped for this route
+      return { ok: true }
+    }
+  )
+```
+
+- **1.** `[If]` `options?.prisma && options.prisma !== defaultPrisma`
+  - **1.1.** `[Return]`  — `createSessionPlugin(options.prisma)`
+- **2.** `[Return]`  — `sharedSessionPlugin`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- [load-env.ts](../../load-env.md) ([[load-env]])
+- [constants.ts](../../constants.md) ([[constants]]) — `CACHE_TTL`, `IS_TEST`, `TIME`
 - [core/errors/http-errors.ts](../errors/http-errors.md) ([[core/errors/http-errors]]) — `Unauthorized`
-- [core/utils/auth-crypto.ts](../utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashApiKey`
+- [core/utils/auth-crypto.ts](../utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashApiKey`, `verifyJwtToken`
+- [core/utils/cache.ts](../utils/cache.md) ([[core/utils/cache]]) — `cache`
 
 ### External / Workspace Packages
 - `elysia` — `Elysia`
 - `@elysia/bearer` — `bearer`
-- `@elysia/jwt` — `jwt`
-- `jose` — `jwtVerify`
-- `@NamelessLiberty/db` — `defaultPrisma`, `PrismaClient`, `toDate`
+- `@NamelessLiberty/db` — `defaultPrisma`, `toDate`
+- `@NamelessLiberty/db` — `PrismaClient`
 
 ### Called By / Imported By
 - [apps/akaromi/ciphers/ciphers.ctrl.ts](../../apps/akaromi/ciphers/ciphers.ctrl.md) ([[apps/akaromi/ciphers/ciphers.ctrl]]) — `session`
@@ -204,10 +194,13 @@ Elysia session plugin providing request-scoped session resolution.
 - [apps/borealis/music/music.ctrl.ts](../../apps/borealis/music/music.ctrl.md) ([[apps/borealis/music/music.ctrl]]) — `session`
 - [apps/borealis/other/other.ctrl.ts](../../apps/borealis/other/other.ctrl.md) ([[apps/borealis/other/other.ctrl]]) — `session`
 - [apps/borealis/playlists/playlists.ctrl.ts](../../apps/borealis/playlists/playlists.ctrl.md) ([[apps/borealis/playlists/playlists.ctrl]]) — `session`
+- [apps/borealis/sync/full-update.ctrl.ts](../../apps/borealis/sync/full-update.ctrl.md) ([[apps/borealis/sync/full-update.ctrl]]) — `session`
 - [apps/borealis/tv/tv.ctrl.ts](../../apps/borealis/tv/tv.ctrl.md) ([[apps/borealis/tv/tv.ctrl]]) — `session`
 - [apps/eleuthia/activity/activity.ctrl.ts](../../apps/eleuthia/activity/activity.ctrl.md) ([[apps/eleuthia/activity/activity.ctrl]]) — `session`
 - [apps/eleuthia/apikeys/apikeys.ctrl.ts](../../apps/eleuthia/apikeys/apikeys.ctrl.md) ([[apps/eleuthia/apikeys/apikeys.ctrl]]) — `session`
+- [apps/eleuthia/apikeys/apikeys.serv.ts](../../apps/eleuthia/apikeys/apikeys.serv.md) ([[apps/eleuthia/apikeys/apikeys.serv]]) — `invalidateApiKeyCache`
 - [apps/eleuthia/auth/auth.ctrl.ts](../../apps/eleuthia/auth/auth.ctrl.md) ([[apps/eleuthia/auth/auth.ctrl]]) — `session`
+- [apps/eleuthia/auth/auth.serv.ts](../../apps/eleuthia/auth/auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `invalidateUserSessionCache`
 - [apps/eleuthia/backupcodes/backupcodes.ctrl.ts](../../apps/eleuthia/backupcodes/backupcodes.ctrl.md) ([[apps/eleuthia/backupcodes/backupcodes.ctrl]]) — `session`
 - [apps/eleuthia/bookmarks/bookmarks.ctrl.ts](../../apps/eleuthia/bookmarks/bookmarks.ctrl.md) ([[apps/eleuthia/bookmarks/bookmarks.ctrl]]) — `session`
 - [apps/eleuthia/comments/comments.ctrl.ts](../../apps/eleuthia/comments/comments.ctrl.md) ([[apps/eleuthia/comments/comments.ctrl]]) — `session`
@@ -226,9 +219,9 @@ Elysia session plugin providing request-scoped session resolution.
 - [apps/kiroshi/history/history.ctrl.ts](../../apps/kiroshi/history/history.ctrl.md) ([[apps/kiroshi/history/history.ctrl]]) — `session`
 - [apps/kiroshi/search/search.ctrl.ts](../../apps/kiroshi/search/search.ctrl.md) ([[apps/kiroshi/search/search.ctrl]]) — `session`
 - [apps/kiroshi/settings/settings.ctrl.ts](../../apps/kiroshi/settings/settings.ctrl.md) ([[apps/kiroshi/settings/settings.ctrl]]) — `session`
+- [apps/reliquary/reliquary.ctrl.ts](../../apps/reliquary/reliquary.ctrl.md) ([[apps/reliquary/reliquary.ctrl]]) — `session`
 - [apps/servarr/core/servarr.ctrl.ts](../../apps/servarr/core/servarr.ctrl.md) ([[apps/servarr/core/servarr.ctrl]]) — `session`
 - [apps/servarr/extended/servarr-extended.ctrl.ts](../../apps/servarr/extended/servarr-extended.ctrl.md) ([[apps/servarr/extended/servarr-extended.ctrl]]) — `session`
 - [apps/tesseract/signaling/tesseract.ctrl.ts](../../apps/tesseract/signaling/tesseract.ctrl.md) ([[apps/tesseract/signaling/tesseract.ctrl]]) — `session`
 - [apps/tesseract/signaling/tesseract.serv.ts](../../apps/tesseract/signaling/tesseract.serv.md) ([[apps/tesseract/signaling/tesseract.serv]]) — `resolveSessionFromRequest`
-- [core/plugins/rate-limiter.ts](./rate-limiter.md) ([[core/plugins/rate-limiter]]) — `Session`
 - [server.ts](../../server.md) ([[server]]) — `resolveSessionFromRequest`

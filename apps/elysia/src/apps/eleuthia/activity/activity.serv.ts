@@ -1,36 +1,15 @@
-import {
-  prisma,
-  and,
-  countOf,
-  toDate,
-  type ActivityType,
-  type MediaType,
-} from '@NamelessLiberty/db'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { getBadgeById, getProfileCustomization } from '@NamelessLiberty/shared'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { BaseService } from '../../../core/base/base.serv'
-import { BadRequest, Forbidden, NotFound } from '../../../core/errors/http-errors'
+import { COMPLETED_MILESTONE_THRESHOLDS, ELEUTHIA_LIMITS, MATH, PAGINATION, TIME } from "../constants"
+import { prisma, and, countOf, toDate } from "@NamelessLiberty/db"
+import type { ActivityType, MediaType } from "@NamelessLiberty/db"
+import { getBadgeById, getProfileCustomization } from "@NamelessLiberty/shared"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { BaseService } from "../../../core/base/base.serv"
+import { BadRequest, Forbidden, NotFound } from "../../../core/errors/http-errors"
 
-const logger = new LogFactory('ActivityServ')
-
-export type MediaListAction =
-  | 'ADDED'
-  | 'STATUS_CHANGED'
-  | 'PROGRESS_CHANGED'
-  | 'SCORE_CHANGED'
-  | 'COMPLETED'
-  | 'REWATCH_STARTED'
-  | 'REMOVED'
+export type MediaListAction = "ADDED" | "STATUS_CHANGED" | "PROGRESS_CHANGED" | "SCORE_CHANGED" | "COMPLETED" | "REWATCH_STARTED" | "REMOVED"
 
 export type ActivityDiffChange = {
-  field:
-    | 'status'
-    | 'progress'
-    | 'progressVolumes'
-    | 'progressPages'
-    | 'score'
-    | 'rewatched'
+  field: "status" | "progress" | "progressVolumes" | "progressPages" | "score" | "rewatched"
   from?: string | number | null
   to?: string | number | null
 }
@@ -63,20 +42,12 @@ export interface RecordMediaListActivityInput {
   changes?: ActivityDiffChange[]
   isPrivate?: boolean
   isSpoiler?: boolean
-  listModel?:
-    | 'AnimeList'
-    | 'MangaList'
-    | 'MovieList'
-    | 'TvList'
-    | 'GameList'
-    | 'BookList'
-    | 'MusicList'
-    | 'OtherList'
+  listModel?: "AnimeList" | "MangaList" | "MovieList" | "TvList" | "GameList" | "BookList" | "MusicList" | "OtherList"
 }
 
 export interface RecordFavoriteActivityInput {
   userId: string
-  action: 'FAVORITE_ADDED' | 'FAVORITE_REMOVED'
+  action: "FAVORITE_ADDED" | "FAVORITE_REMOVED"
   favoriteType: string
   targetId: number
   title?: string | null
@@ -112,7 +83,7 @@ export interface RecordRecommendationActivityInput {
 export interface RecordMilestoneActivityInput {
   userId: string
   milestoneKey: string
-  milestoneKind: 'BADGE' | 'COMPLETION_COUNT'
+  milestoneKind: "BADGE" | "COMPLETION_COUNT"
   title: string
   content?: string | null
   mediaType?: MediaType | null
@@ -126,7 +97,7 @@ export interface RecordMilestoneActivityInput {
 
 export interface RecordImportOrSyncSummaryInput {
   userId: string
-  source: 'BULK_IMPORT' | 'CONNECTION_SYNC'
+  source: "BULK_IMPORT" | "CONNECTION_SYNC"
   provider?: string | null
   importedCount: number
   updatedCount: number
@@ -142,26 +113,24 @@ export interface ResolvedMediaSummary {
   format: string | null
 }
 
-const COMPLETED_MILESTONE_THRESHOLDS = [10, 25, 50, 100, 250, 500, 1000] as const
-
 const MEDIA_MODEL_BY_TYPE: Record<
   string,
   {
-    model: 'Anime' | 'Manga' | 'Movie' | 'Tv' | 'Game' | 'Book' | 'Music' | 'Other'
+    model: "Anime" | "Manga" | "Movie" | "Tv" | "Game" | "Book" | "Music" | "Other"
     hasBanner: boolean
-    formatField?: 'format' | 'type'
+    formatField?: "format" | "type"
   }
 > = {
-  ANIME: { model: 'Anime', hasBanner: true, formatField: 'format' },
-  MANGA: { model: 'Manga', hasBanner: true, formatField: 'format' },
-  MOVIE: { model: 'Movie', hasBanner: true },
-  TV: { model: 'Tv', hasBanner: true },
-  GAME: { model: 'Game', hasBanner: true },
-  BOOK: { model: 'Book', hasBanner: true },
-  MUSIC: { model: 'Music', hasBanner: false, formatField: 'type' },
-  MUSIC_ALBUM: { model: 'Music', hasBanner: false, formatField: 'type' },
-  MUSIC_TRACK: { model: 'Music', hasBanner: false, formatField: 'type' },
-  OTHER: { model: 'Other', hasBanner: true, formatField: 'format' },
+  ANIME: { model: "Anime", hasBanner: true, formatField: "format" },
+  MANGA: { model: "Manga", hasBanner: true, formatField: "format" },
+  MOVIE: { model: "Movie", hasBanner: true },
+  TV: { model: "Tv", hasBanner: true },
+  GAME: { model: "Game", hasBanner: true },
+  BOOK: { model: "Book", hasBanner: true },
+  MUSIC: { model: "Music", hasBanner: false, formatField: "type" },
+  MUSIC_ALBUM: { model: "Music", hasBanner: false, formatField: "type" },
+  MUSIC_TRACK: { model: "Music", hasBanner: false, formatField: "type" },
+  OTHER: { model: "Other", hasBanner: true, formatField: "format" },
 }
 
 export function normalizeDisplayScore(score: number | null | undefined): number | null {
@@ -170,26 +139,19 @@ export function normalizeDisplayScore(score: number | null | undefined): number 
   }
   const num = Number(score)
   if (num <= 0) return null
-  const normalized = num > 10 ? num / 10 : num
-  return Math.round(normalized * 10) / 10
+  const normalized = num > MATH.SCORE_SCALE_MAX ? num / MATH.SCORE_SCALE_MAX : num
+  return Math.round(normalized * MATH.SCORE_SCALE_MAX) / MATH.SCORE_SCALE_MAX
 }
 
 export function toActivityScoreInt(score: number | null | undefined): number | null {
   const displayScore = normalizeDisplayScore(score)
   if (displayScore === null) return null
-  return Math.round(displayScore * 10)
+  return Math.round(displayScore * MATH.SCORE_SCALE_MAX)
 }
 
-export function formatActivityAuthor(user: {
-  id: string
-  username: string
-  customization?: any
-}) {
+export function formatActivityAuthor(user: { id: string; username: string; customization?: Parameters<typeof getProfileCustomization>[0] }) {
   const profile = getProfileCustomization(user.customization)
-  const displayName =
-    typeof profile.displayName === 'string' && profile.displayName.trim() !== ''
-      ? profile.displayName.trim()
-      : null
+  const displayName = typeof profile.displayName === "string" && profile.displayName.trim() !== "" ? profile.displayName.trim() : null
 
   return {
     id: user.id,
@@ -215,7 +177,7 @@ export class ActivityServ extends BaseService {
   private static instance: ActivityServ
 
   private constructor() {
-    super('ActivityServ')
+    super("ActivityServ")
   }
 
   public static getInstance(): ActivityServ {
@@ -232,10 +194,8 @@ export class ActivityServ extends BaseService {
     setImmediate(async () => {
       try {
         await task()
-      } catch (err: any) {
-        logger.warn(
-          `${c.red(`⚠️ [${context}]`)} Failed to record activity log asynchronously: ${err?.message || err}`
-        )
+      } catch (err) {
+        console.warn(`${`⚠️ [${context}]`} Failed to record activity log asynchronously: ${err instanceof Error ? err.message : err}`)
       }
     })
   }
@@ -243,15 +203,34 @@ export class ActivityServ extends BaseService {
   /**
    * Resolves canonical title/cover/banner/format for any catalog media or profile entity.
    */
-  public static async resolveEntitySummary(
-    entityType: string,
-    targetId: number
-  ): Promise<ResolvedMediaSummary> {
+  public static async resolveEntitySummary(entityType: string, targetId: number): Promise<ResolvedMediaSummary> {
     const upper = entityType.toUpperCase()
     try {
       const mediaSpec = MEDIA_MODEL_BY_TYPE[upper]
       if (mediaSpec) {
-        const table = (prisma.orm.public as any)[mediaSpec.model]
+        const table = (
+          prisma.orm.public as unknown as Record<
+            string,
+            {
+              where?: (filter: Record<string, number | string | boolean>) => {
+                first: () => Promise<{
+                  titlePrimary?: string | null
+                  titleSecondary?: string | null
+                  titleNative?: string | null
+                  namePrimary?: string | null
+                  nameSecondary?: string | null
+                  coverImage?: string | null
+                  bannerImage?: string | null
+                  image?: string | null
+                  format?: string | null
+                  name?: string | null
+                  description?: string | null
+                } | null>
+                aggregate: (fn: (agg: never) => never) => Promise<Record<string, number | null>>
+              }
+            }
+          >
+        )[mediaSpec.model]
         if (table?.where) {
           const item = await table.where({ id: targetId }).first()
           if (item) {
@@ -263,8 +242,10 @@ export class ActivityServ extends BaseService {
             }
           }
         }
-      } else if (upper === 'CHARACTER') {
-        const ch = await prisma.orm.public.Character.where({ id: targetId }).first()
+      } else if (upper === "CHARACTER") {
+        const ch = await prisma.orm.public.Character.where({
+          id: targetId,
+        }).first()
         if (ch) {
           return {
             title: ch.namePrimary ?? null,
@@ -273,7 +254,7 @@ export class ActivityServ extends BaseService {
             format: null,
           }
         }
-      } else if (upper === 'PERSON') {
+      } else if (upper === "PERSON") {
         const p = await prisma.orm.public.Person.where({ id: targetId }).first()
         if (p) {
           return {
@@ -283,7 +264,7 @@ export class ActivityServ extends BaseService {
             format: null,
           }
         }
-      } else if (upper === 'STUDIO') {
+      } else if (upper === "STUDIO") {
         const s = await prisma.orm.public.Studio.where({ id: targetId }).first()
         if (s) {
           return {
@@ -294,7 +275,9 @@ export class ActivityServ extends BaseService {
           }
         }
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return { title: null, coverImage: null, bannerImage: null, format: null }
   }
@@ -303,7 +286,29 @@ export class ActivityServ extends BaseService {
    * Formats raw ActivityLog rows into unified API payload with full author profile and viewer like state.
    */
   public static async formatActivityEntries(
-    rawActivities: any[],
+    rawActivities: Array<{
+      id: string
+      userId: string
+      type: ActivityType
+      mediaType?: MediaType | null
+      mediaId?: number | null
+      mediaTitle?: string | null
+      mediaCover?: string | null
+      content?: string | null
+      metadata?: unknown
+      isPrivate?: boolean
+      isSpoiler?: boolean
+      status?: string | null
+      progress?: number | null
+      progressVolumes?: number | null
+      score?: number | null
+      title?: string | null
+      likeCount?: number
+      replyCount?: number
+      createdAt: Parameters<typeof toDate>[0]
+      updatedAt?: Parameters<typeof toDate>[0]
+      user?: Parameters<typeof formatActivityAuthor>[0] | null
+    }>,
     options?: {
       viewerUserId?: string | null
       isOwner?: boolean
@@ -315,31 +320,31 @@ export class ActivityServ extends BaseService {
 
     if (viewerUserId && rawActivities.length > 0) {
       try {
-        const activityLikeTable = (prisma as any)?.orm?.public?.ActivityLike
+        const activityLikeTable = prisma.orm.public.ActivityLike
         if (activityLikeTable?.where) {
           const ids = rawActivities.map((a) => a.id).filter(Boolean)
           if (ids.length > 0) {
             const likes = await activityLikeTable
-              .where((l: any) => and(l.userId.eq(viewerUserId), l.activityId.in(ids)))
-              .select('activityId')
+              .where((l) => and(l.userId.eq(viewerUserId), l.activityId.in(ids)))
+              .select("activityId")
               .all()
             for (const like of likes) {
               likedIds.add(like.activityId)
             }
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
 
     return rawActivities.map((a) => {
-      const canDelete =
-        Boolean(options?.isAdmin) ||
-        (viewerUserId ? a.userId === viewerUserId : Boolean(options?.isOwner))
+      const canDelete = Boolean(options?.isAdmin) || (viewerUserId ? a.userId === viewerUserId : Boolean(options?.isOwner))
       const userObj = a.user
         ? formatActivityAuthor(a.user)
         : {
             id: a.userId,
-            username: 'Unknown',
+            username: "Unknown",
             displayName: null,
             avatarUrl: null,
             avatarFrame: null,
@@ -380,73 +385,93 @@ export class ActivityServ extends BaseService {
    * Ensures viewer has access to read or engage with an activity item.
    */
   public static async assertCanViewActivity(
-    activity: any,
+    activity: {
+      isPrivate?: boolean
+      userId?: string
+      metadata?: unknown
+    } | null,
     viewer?: { id: string; permissions?: number[] } | null
   ): Promise<void> {
     if (!activity) {
-      throw new NotFound('Activity item not found')
+      throw new NotFound("Activity item not found")
     }
     if (!activity.isPrivate) return
 
     const isOwner = viewer?.id === activity.userId
-    const isAdmin = viewer?.permissions
-      ? new IRISBitField(viewer.permissions).has(IRISFlags.ADMINISTRATOR)
-      : false
+    const isAdmin = viewer?.permissions ? new IRISBitField(viewer.permissions).has(IRISFlags.ADMINISTRATOR) : false
 
     if (isOwner || isAdmin) return
 
-    const customListId = (activity.metadata as any)?.customListId
+    const customListId = (activity.metadata as { customListId?: string } | null)?.customListId
     if (customListId && viewer?.id) {
-      const list = await prisma.orm.public.CustomList
-        .where({ id: customListId })
-        .include('collaborators', (c) => c.select('userId'))
+      const list = await prisma.orm.public.CustomList.where({
+        id: customListId,
+      })
+        .include("collaborators", (c) => c.select("userId"))
         .first()
 
       if (list) {
-        const isCollab = (list.collaborators as any[])?.some(
-          (c) => c.userId === viewer.id
-        )
+        const isCollab = (list.collaborators as Array<{ userId: string }> | undefined)?.some((c) => c.userId === viewer.id)
         if (list.userId === viewer.id || isCollab || !list.isPrivate) {
           return
         }
       }
     }
 
-    throw new Forbidden('You do not have permission to view this private activity')
+    throw new Forbidden("You do not have permission to view this private activity")
   }
 
   /**
    * Evaluates and records a USER_MILESTONE activity when completing a round count of titles.
    */
-  private static async checkCompletedMilestone(input: {
-    userId: string
-    mediaType: MediaType
-    listModel: NonNullable<RecordMediaListActivityInput['listModel']>
-    isPrivate: boolean
-  }): Promise<void> {
-    const listTable = (prisma.orm.public as any)[input.listModel]
+  private static async checkCompletedMilestone(input: { userId: string; mediaType: MediaType; listModel: NonNullable<RecordMediaListActivityInput["listModel"]>; isPrivate: boolean }): Promise<void> {
+    const listTable = (
+      prisma.orm.public as unknown as Record<
+        string,
+        {
+          where?: (filter: Record<string, number | string | boolean>) => {
+            first: () => Promise<{
+              titlePrimary?: string | null
+              titleSecondary?: string | null
+              titleNative?: string | null
+              namePrimary?: string | null
+              nameSecondary?: string | null
+              coverImage?: string | null
+              bannerImage?: string | null
+              image?: string | null
+              format?: string | null
+              name?: string | null
+              description?: string | null
+            } | null>
+            aggregate: (fn: (agg: never) => never) => Promise<Record<string, number | null>>
+          }
+        }
+      >
+    )[input.listModel]
     if (!listTable?.where) return
 
     const completedQuery = input.isPrivate
-      ? listTable.where({ userId: input.userId, status: 'COMPLETED' })
-      : listTable.where({ userId: input.userId, status: 'COMPLETED', private: false })
+      ? listTable.where({ userId: input.userId, status: "COMPLETED" })
+      : listTable.where({
+          userId: input.userId,
+          status: "COMPLETED",
+          private: false,
+        })
 
-    const completedCount = await countOf(completedQuery)
-    const threshold = [...COMPLETED_MILESTONE_THRESHOLDS]
-      .reverse()
-      .find((t) => completedCount === t)
+    const completedCount = await countOf(completedQuery as unknown as Parameters<typeof countOf>[0])
+    const threshold = [...COMPLETED_MILESTONE_THRESHOLDS].reverse().find((t) => completedCount === t)
 
     if (!threshold) return
 
     const domainLabelMap: Record<string, string> = {
-      ANIME: 'Anime',
-      MANGA: 'Manga',
-      MOVIE: 'Movies',
-      TV: 'TV Shows',
-      GAME: 'Games',
-      BOOK: 'Books',
-      MUSIC: 'Music Releases',
-      OTHER: 'Custom Titles',
+      ANIME: "Anime",
+      MANGA: "Manga",
+      MOVIE: "Movies",
+      TV: "TV Shows",
+      GAME: "Games",
+      BOOK: "Books",
+      MUSIC: "Music Releases",
+      OTHER: "Custom Titles",
     }
     const label = domainLabelMap[input.mediaType] || input.mediaType
     const milestoneKey = `COMPLETED:${input.mediaType}:${threshold}`
@@ -454,7 +479,7 @@ export class ActivityServ extends BaseService {
     await this.recordMilestoneActivitySync({
       userId: input.userId,
       milestoneKey,
-      milestoneKind: 'COMPLETION_COUNT',
+      milestoneKind: "COMPLETION_COUNT",
       title: `Completed ${threshold} ${label}`,
       content: `Reached ${threshold} completed ${label.toLowerCase()} in collection`,
       mediaType: input.mediaType,
@@ -466,22 +491,20 @@ export class ActivityServ extends BaseService {
   /**
    * Records a USER_MILESTONE activity if no matching milestoneKey already exists for the user.
    */
-  public static async recordMilestoneActivitySync(
-    input: RecordMilestoneActivityInput
-  ): Promise<boolean> {
-    const existingMilestones = await prisma.orm.public.ActivityLog
-      .where({ userId: input.userId, type: 'USER_MILESTONE' })
-      .select('id', 'metadata')
+  public static async recordMilestoneActivitySync(input: RecordMilestoneActivityInput): Promise<boolean> {
+    const existingMilestones = await prisma.orm.public.ActivityLog.where({
+      userId: input.userId,
+      type: "USER_MILESTONE",
+    })
+      .select("id", "metadata")
       .all()
 
-    const alreadyLogged = existingMilestones.some(
-      (m: any) => (m.metadata as any)?.milestoneKey === input.milestoneKey
-    )
+    const alreadyLogged = existingMilestones.some((m) => (m.metadata as { milestoneKey?: string } | null)?.milestoneKey === input.milestoneKey)
     if (alreadyLogged) return false
 
     await prisma.orm.public.ActivityLog.create({
       userId: input.userId,
-      type: 'USER_MILESTONE',
+      type: "USER_MILESTONE",
       mediaType: input.mediaType ?? null,
       mediaId: null,
       title: input.title,
@@ -512,7 +535,7 @@ export class ActivityServ extends BaseService {
       await this.recordMilestoneActivitySync({
         userId,
         milestoneKey: `BADGE:${badge.id}`,
-        milestoneKind: 'BADGE',
+        milestoneKind: "BADGE",
         title: `Unlocked "${badge.name}" badge`,
         content: badge.description,
         badgeId: badge.id,
@@ -531,29 +554,29 @@ export class ActivityServ extends BaseService {
     let type: ActivityType
 
     switch (input.action) {
-      case 'ADDED':
-        type = 'LIST_ITEM_ADDED'
+      case "ADDED":
+        type = "LIST_ITEM_ADDED"
         break
-      case 'COMPLETED':
-        type = 'LIST_COMPLETED'
+      case "COMPLETED":
+        type = "LIST_COMPLETED"
         break
-      case 'STATUS_CHANGED':
-        type = 'LIST_STATUS_UPDATED'
+      case "STATUS_CHANGED":
+        type = "LIST_STATUS_UPDATED"
         break
-      case 'PROGRESS_CHANGED':
-        type = 'LIST_PROGRESS_UPDATED'
+      case "PROGRESS_CHANGED":
+        type = "LIST_PROGRESS_UPDATED"
         break
-      case 'SCORE_CHANGED':
-        type = 'LIST_SCORE_UPDATED'
+      case "SCORE_CHANGED":
+        type = "LIST_SCORE_UPDATED"
         break
-      case 'REWATCH_STARTED':
-        type = 'LIST_REWATCH_STARTED'
+      case "REWATCH_STARTED":
+        type = "LIST_REWATCH_STARTED"
         break
-      case 'REMOVED':
-        type = 'LIST_ITEM_REMOVED'
+      case "REMOVED":
+        type = "LIST_ITEM_REMOVED"
         break
       default:
-        type = 'LIST_STATUS_UPDATED'
+        type = "LIST_STATUS_UPDATED"
     }
 
     const scoreInt = toActivityScoreInt(input.score)
@@ -594,11 +617,7 @@ export class ActivityServ extends BaseService {
         isSpoiler: input.isSpoiler ?? false,
       })
 
-      if (
-        input.listModel &&
-        (input.action === 'COMPLETED' ||
-          (input.action === 'ADDED' && input.status === 'COMPLETED'))
-      ) {
+      if (input.listModel && (input.action === "COMPLETED" || (input.action === "ADDED" && input.status === "COMPLETED"))) {
         await this.checkCompletedMilestone({
           userId: input.userId,
           mediaType: input.mediaType,
@@ -613,32 +632,25 @@ export class ActivityServ extends BaseService {
    * Records a user favorite addition or removal event.
    */
   public static recordFavoriteActivity(input: RecordFavoriteActivityInput): void {
-    const isAdded = input.action === 'FAVORITE_ADDED'
-    const verb = isAdded ? 'Added' : 'Removed'
+    const isAdded = input.action === "FAVORITE_ADDED"
+    const verb = isAdded ? "Added" : "Removed"
 
     this.runNonBlocking(async () => {
       let title = input.title ?? null
       let coverImage = input.coverImage ?? null
       let mediaType: MediaType | null = input.mediaType ?? null
 
-      if (
-        !mediaType &&
-        ['ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'OTHER'].includes(
-          input.favoriteType
-        )
-      ) {
+      if (!mediaType && ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "OTHER"].includes(input.favoriteType)) {
         mediaType = input.favoriteType as MediaType
       }
 
       if (!title) {
         const resolved = await this.resolveEntitySummary(input.favoriteType, input.targetId)
         title = resolved.title
-        coverImage = coverImage ?? resolved.coverImage
+        coverImage ??= resolved.coverImage
       }
 
-      const displayTitle = title
-        ? `${verb} ${title} ${isAdded ? 'to' : 'from'} favorites`
-        : `${verb} ${input.favoriteType} #${input.targetId} ${isAdded ? 'to' : 'from'} favorites`
+      const displayTitle = title ? `${verb} ${title} ${isAdded ? "to" : "from"} favorites` : `${verb} ${input.favoriteType} #${input.targetId} ${isAdded ? "to" : "from"} favorites`
 
       await prisma.orm.public.ActivityLog.create({
         userId: input.userId,
@@ -664,8 +676,8 @@ export class ActivityServ extends BaseService {
     this.runNonBlocking(async () => {
       await prisma.orm.public.ActivityLog.create({
         userId: input.userId,
-        type: 'FRIEND_ADDED',
-        title: `Became friends with ${input.friendDisplayName || input.friendUsername || 'a user'}`,
+        type: "FRIEND_ADDED",
+        title: `Became friends with ${input.friendDisplayName || input.friendUsername || "a user"}`,
         metadata: {
           friendId: input.friendId,
           friendUsername: input.friendUsername ?? null,
@@ -674,7 +686,7 @@ export class ActivityServ extends BaseService {
         },
         isPrivate: input.isPrivate ?? false,
       })
-    }, 'FriendActivity:FRIEND_ADDED')
+    }, "FriendActivity:FRIEND_ADDED")
   }
 
   /**
@@ -702,12 +714,11 @@ export class ActivityServ extends BaseService {
       ])
 
       const sourceTitle = sourceSummary.title || `${input.mediaType} #${input.mediaId}`
-      const targetTitle =
-        targetSummary.title || `${input.targetMediaType} #${input.targetMediaId}`
+      const targetTitle = targetSummary.title || `${input.targetMediaType} #${input.targetMediaId}`
 
       await prisma.orm.public.ActivityLog.create({
         userId: input.userId,
-        type: 'RECOMMENDATION_POSTED',
+        type: "RECOMMENDATION_POSTED",
         mediaType: input.mediaType,
         mediaId: input.mediaId,
         title: `Recommended ${targetTitle} if you liked ${sourceTitle}`,
@@ -725,28 +736,23 @@ export class ActivityServ extends BaseService {
         isPrivate: input.isPrivate ?? false,
         isSpoiler: input.isSpoiler ?? false,
       })
-    }, 'RecommendationActivity:RECOMMENDATION_POSTED')
+    }, "RecommendationActivity:RECOMMENDATION_POSTED")
   }
 
   /**
    * Records a single concise summary activity entry for bulk list imports or connection syncs.
    */
-  public static recordImportOrSyncSummaryActivity(
-    input: RecordImportOrSyncSummaryInput
-  ): void {
+  public static recordImportOrSyncSummaryActivity(input: RecordImportOrSyncSummaryInput): void {
     const totalTouched = input.importedCount + input.updatedCount
     if (totalTouched <= 0) return
 
     const providerLabel = input.provider ? input.provider.toUpperCase() : null
-    const verb =
-      input.source === 'CONNECTION_SYNC'
-        ? `Synced ${totalTouched} item${totalTouched === 1 ? '' : 's'}${providerLabel ? ` from ${providerLabel}` : ''}`
-        : `Imported ${totalTouched} list item${totalTouched === 1 ? '' : 's'}`
+    const verb = input.source === "CONNECTION_SYNC" ? `Synced ${totalTouched} item${totalTouched === 1 ? "" : "s"}${providerLabel ? ` from ${providerLabel}` : ""}` : `Imported ${totalTouched} list item${totalTouched === 1 ? "" : "s"}`
 
     this.runNonBlocking(async () => {
       await prisma.orm.public.ActivityLog.create({
         userId: input.userId,
-        type: 'LIST_ITEM_ADDED',
+        type: "LIST_ITEM_ADDED",
         mediaType: input.mediaType ?? null,
         mediaId: null,
         title: verb,
@@ -783,10 +789,10 @@ export class ActivityServ extends BaseService {
   ) {
     const content = body.content?.trim()
     if (!content) {
-      throw new BadRequest('Status post cannot be empty')
+      throw new BadRequest("Status post cannot be empty")
     }
-    if (content.length > 2000) {
-      throw new BadRequest('Status post cannot exceed 2000 characters')
+    if (content.length > ELEUTHIA_LIMITS.ACTIVITY_MAX_BODY_LENGTH) {
+      throw new BadRequest("Status post cannot exceed 2000 characters")
     }
 
     let mediaType: MediaType | null = null
@@ -798,12 +804,10 @@ export class ActivityServ extends BaseService {
       if (!MEDIA_MODEL_BY_TYPE[upper]) {
         throw new BadRequest(`Unsupported media type "${body.mediaType}"`)
       }
-      mediaType = (upper === 'MUSIC_ALBUM' || upper === 'MUSIC_TRACK'
-        ? 'MUSIC'
-        : upper) as MediaType
+      mediaType = (upper === "MUSIC_ALBUM" || upper === "MUSIC_TRACK" ? "MUSIC" : upper) as MediaType
       mediaId = Number(body.mediaId)
       if (!Number.isInteger(mediaId) || mediaId < 1) {
-        throw new BadRequest('Invalid mediaId')
+        throw new BadRequest("Invalid mediaId")
       }
       mediaSummary = await this.resolveEntitySummary(mediaType, mediaId)
       if (!mediaSummary.title) {
@@ -813,7 +817,7 @@ export class ActivityServ extends BaseService {
 
     const created = await prisma.orm.public.ActivityLog.create({
       userId,
-      type: 'STATUS_POST',
+      type: "STATUS_POST",
       mediaType,
       mediaId,
       title: mediaSummary?.title ?? null,
@@ -830,9 +834,10 @@ export class ActivityServ extends BaseService {
       isSpoiler: Boolean(body.isSpoiler),
     })
 
-    const hydrated = await prisma.orm.public.ActivityLog
-      .where({ id: created.id })
-      .include('user')
+    const hydrated = await prisma.orm.public.ActivityLog.where({
+      id: created.id,
+    })
+      .include("user")
       .first()
 
     const [formatted] = await this.formatActivityEntries([hydrated || created], {
@@ -842,7 +847,7 @@ export class ActivityServ extends BaseService {
     })
 
     if (!formatted) {
-      throw new NotFound('Created activity entry could not be loaded')
+      throw new NotFound("Created activity entry could not be loaded")
     }
 
     return {
@@ -854,19 +859,18 @@ export class ActivityServ extends BaseService {
   /**
    * Toggles a like on any visible ActivityLog entry and syncs likeCount.
    */
-  public static async toggleLike(
-    userId: string,
-    permissions: number[],
-    activityId: string
-  ) {
-    const activity = await prisma.orm.public.ActivityLog.where({ id: activityId }).first()
+  public static async toggleLike(userId: string, permissions: number[], activityId: string) {
+    const activity = await prisma.orm.public.ActivityLog.where({
+      id: activityId,
+    }).first()
     await this.assertCanViewActivity(activity, { id: userId, permissions })
 
-    const existing = await prisma.orm.public.ActivityLike
-      .where({ activityId, userId })
-      .first()
+    const existing = await prisma.orm.public.ActivityLike.where({
+      activityId,
+      userId,
+    }).first()
 
-    let liked = false
+    let liked: boolean
     if (existing) {
       await prisma.orm.public.ActivityLike.where({ id: existing.id }).delete()
       liked = false
@@ -878,12 +882,10 @@ export class ActivityServ extends BaseService {
       liked = true
     }
 
-    const likeCount = await countOf(
-      prisma.orm.public.ActivityLike.where({ activityId })
-    )
-    await prisma.orm.public.ActivityLog
-      .where({ id: activityId })
-      .update({ likeCount })
+    const likeCount = await countOf(prisma.orm.public.ActivityLike.where({ activityId }))
+    await prisma.orm.public.ActivityLog.where({ id: activityId }).update({
+      likeCount,
+    })
 
     return {
       success: true,
@@ -895,16 +897,14 @@ export class ActivityServ extends BaseService {
   /**
    * Lists replies for an ActivityLog entry ordered oldest-first.
    */
-  public static async getReplies(
-    activityId: string,
-    query?: { page?: number; limit?: number },
-    viewer?: { id: string; permissions: number[] } | null
-  ) {
-    const activity = await prisma.orm.public.ActivityLog.where({ id: activityId }).first()
+  public static async getReplies(activityId: string, query?: { page?: number; limit?: number }, viewer?: { id: string; permissions: number[] } | null) {
+    const activity = await prisma.orm.public.ActivityLog.where({
+      id: activityId,
+    }).first()
     await this.assertCanViewActivity(activity, viewer)
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 20))
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? PAGINATION.DEFAULT_LIMIT))
     const skip = (page - 1) * limit
 
     const replyQuery = prisma.orm.public.ActivityReply.where({ activityId })
@@ -914,15 +914,13 @@ export class ActivityServ extends BaseService {
         .orderBy((r) => r.createdAt.asc())
         .offset(skip)
         .limit(limit)
-        .include('user')
+        .include("user")
         .all(),
     ])
 
-    const isAdmin = viewer
-      ? new IRISBitField(viewer.permissions).has(IRISFlags.ADMINISTRATOR)
-      : false
+    const isAdmin = viewer ? new IRISBitField(viewer.permissions).has(IRISFlags.ADMINISTRATOR) : false
 
-    const replies = rawReplies.map((r: any) => ({
+    const replies = rawReplies.map((r) => ({
       id: r.id,
       activityId: r.activityId,
       userId: r.userId,
@@ -934,7 +932,7 @@ export class ActivityServ extends BaseService {
         ? formatActivityAuthor(r.user)
         : {
             id: r.userId,
-            username: 'Unknown',
+            username: "Unknown",
             displayName: null,
             avatarUrl: null,
             avatarFrame: null,
@@ -945,9 +943,7 @@ export class ActivityServ extends BaseService {
             pronouns: null,
             displayNameStyle: null,
           },
-      canDelete:
-        isAdmin ||
-        (viewer ? r.userId === viewer.id || activity!.userId === viewer.id : false),
+      canDelete: isAdmin || (viewer ? r.userId === viewer.id || activity!.userId === viewer.id : false),
     }))
 
     const totalPages = Math.max(1, Math.ceil(total / limit))
@@ -967,21 +963,18 @@ export class ActivityServ extends BaseService {
   /**
    * Adds a reply to any visible ActivityLog entry and syncs replyCount.
    */
-  public static async createReply(
-    userId: string,
-    permissions: number[],
-    activityId: string,
-    body: { content: string }
-  ) {
-    const activity = await prisma.orm.public.ActivityLog.where({ id: activityId }).first()
+  public static async createReply(userId: string, permissions: number[], activityId: string, body: { content: string }) {
+    const activity = await prisma.orm.public.ActivityLog.where({
+      id: activityId,
+    }).first()
     await this.assertCanViewActivity(activity, { id: userId, permissions })
 
     const content = body.content?.trim()
     if (!content) {
-      throw new BadRequest('Reply content cannot be empty')
+      throw new BadRequest("Reply content cannot be empty")
     }
-    if (content.length > 1000) {
-      throw new BadRequest('Reply content cannot exceed 1000 characters')
+    if (content.length > ELEUTHIA_LIMITS.REPLY_MAX_LENGTH) {
+      throw new BadRequest("Reply content cannot exceed 1000 characters")
     }
 
     const created = await prisma.orm.public.ActivityReply.create({
@@ -990,17 +983,11 @@ export class ActivityServ extends BaseService {
       content,
     })
 
-    const [replyCount, hydrated] = await Promise.all([
-      countOf(prisma.orm.public.ActivityReply.where({ activityId })),
-      prisma.orm.public.ActivityReply
-        .where({ id: created.id })
-        .include('user')
-        .first(),
-    ])
+    const [replyCount, hydrated] = await Promise.all([countOf(prisma.orm.public.ActivityReply.where({ activityId })), prisma.orm.public.ActivityReply.where({ id: created.id }).include("user").first()])
 
-    await prisma.orm.public.ActivityLog
-      .where({ id: activityId })
-      .update({ replyCount })
+    await prisma.orm.public.ActivityLog.where({ id: activityId }).update({
+      replyCount,
+    })
 
     const row = hydrated || created
     return {
@@ -1013,11 +1000,17 @@ export class ActivityServ extends BaseService {
         likeCount: row.likeCount ?? 0,
         createdAt: toDate(row.createdAt).toISOString(),
         updatedAt: toDate(row.updatedAt).toISOString(),
-        user: (row as any).user
-          ? formatActivityAuthor((row as any).user)
+        user: (row as { user?: Parameters<typeof formatActivityAuthor>[0] | null }).user
+          ? formatActivityAuthor(
+              (
+                row as unknown as {
+                  user: Parameters<typeof formatActivityAuthor>[0]
+                }
+              ).user
+            )
           : {
               id: userId,
-              username: 'Unknown',
+              username: "Unknown",
               displayName: null,
               avatarUrl: null,
               avatarFrame: null,
@@ -1037,53 +1030,40 @@ export class ActivityServ extends BaseService {
   /**
    * Deletes an ActivityReply (reply author, activity owner, or admin) and syncs replyCount.
    */
-  public static async deleteReply(
-    userId: string,
-    permissions: number[],
-    activityId: string,
-    replyId: string
-  ) {
-    const [activity, reply] = await Promise.all([
-      prisma.orm.public.ActivityLog.where({ id: activityId }).first(),
-      prisma.orm.public.ActivityReply.where({ id: replyId }).first(),
-    ])
+  public static async deleteReply(userId: string, permissions: number[], activityId: string, replyId: string) {
+    const [activity, reply] = await Promise.all([prisma.orm.public.ActivityLog.where({ id: activityId }).first(), prisma.orm.public.ActivityReply.where({ id: replyId }).first()])
 
     if (!activity || !reply || reply.activityId !== activityId) {
-      throw new NotFound('Reply not found')
+      throw new NotFound("Reply not found")
     }
 
     const isAdmin = new IRISBitField(permissions).has(IRISFlags.ADMINISTRATOR)
-    const isAllowed =
-      isAdmin || reply.userId === userId || activity.userId === userId
+    const isAllowed = isAdmin || reply.userId === userId || activity.userId === userId
 
     if (!isAllowed) {
-      throw new Forbidden('You do not have permission to delete this reply')
+      throw new Forbidden("You do not have permission to delete this reply")
     }
 
     await prisma.orm.public.ActivityReply.where({ id: replyId }).delete()
 
-    const replyCount = await countOf(
-      prisma.orm.public.ActivityReply.where({ activityId })
-    )
-    await prisma.orm.public.ActivityLog
-      .where({ id: activityId })
-      .update({ replyCount })
+    const replyCount = await countOf(prisma.orm.public.ActivityReply.where({ activityId }))
+    await prisma.orm.public.ActivityLog.where({ id: activityId }).update({
+      replyCount,
+    })
 
     return {
       success: true,
       replyCount,
-      message: 'Reply deleted successfully',
+      message: "Reply deleted successfully",
     }
   }
 
   /**
    * Purges ALL activity log records older than the retention window (default: 30 days).
    */
-  public static async purgeOldActivities(daysToKeep = 30): Promise<number> {
-    const cutoff = new Date(Date.now() - daysToKeep * 24 * 60 * 60 * 1000)
-    return await prisma.orm.public.ActivityLog
-      .where((a) => a.createdAt.lt(cutoff))
-      .deleteAndCount()
+  public static async purgeOldActivities(daysToKeep: number = ELEUTHIA_LIMITS.DEFAULT_PURGE_DAYS): Promise<number> {
+    const cutoff = new Date(Date.now() - daysToKeep * TIME.MS_PER_DAY)
+    return await prisma.orm.public.ActivityLog.where((a) => a.createdAt.lt(cutoff)).deleteAndCount()
   }
 }
 

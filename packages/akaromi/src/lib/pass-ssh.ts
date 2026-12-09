@@ -77,35 +77,21 @@ export function calculateSshFingerprint(rawKeyBlob: Uint8Array): string {
 /**
  * Generates an Ed25519 or RSA SSH keypair directly in the browser using WebCrypto.
  */
-export async function generateSshKeypair(
-  algorithm: SshKeyAlgorithm = "ED25519",
-  comment: string = "user@iris"
-): Promise<GeneratedSshKey> {
+export async function generateSshKeypair(algorithm: SshKeyAlgorithm = "ED25519", comment: string = "user@iris"): Promise<GeneratedSshKey> {
   if (algorithm === "ED25519") {
     // Generate Ed25519 keypair
-    const keyPair = (await crypto.subtle.generateKey("Ed25519", true, [
-      "sign",
-      "verify",
-    ])) as CryptoKeyPair
+    const keyPair = (await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"])) as CryptoKeyPair
 
     // Export raw public key (32 bytes)
-    const rawPublicKey = new Uint8Array(
-      await crypto.subtle.exportKey("raw", keyPair.publicKey)
-    )
+    const rawPublicKey = new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey))
 
     // Export PKCS#8 private key
-    const pkcs8PrivateKey = await crypto.subtle.exportKey(
-      "pkcs8",
-      keyPair.privateKey
-    )
+    const pkcs8PrivateKey = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)
     const privateKeyPem = arrayBufferToPem(pkcs8PrivateKey, "PRIVATE KEY")
 
     // Construct OpenSSH wire format:
     // [string: "ssh-ed25519"] [string: 32-byte public key]
-    const wireFormat = concatUint8Arrays([
-      encodeSshString("ssh-ed25519"),
-      encodeSshString(rawPublicKey),
-    ])
+    const wireFormat = concatUint8Arrays([encodeSshString("ssh-ed25519"), encodeSshString(rawPublicKey)])
 
     const publicKeyOpenSsh = `ssh-ed25519 ${bytesToBase64(wireFormat)} ${comment}`
     const fingerprintSha256 = calculateSshFingerprint(wireFormat)
@@ -155,16 +141,9 @@ export async function generateSshKeypair(
       nBytes = padded
     }
 
-    const wireFormat = concatUint8Arrays([
-      encodeSshString("ssh-rsa"),
-      encodeSshString(eBytes),
-      encodeSshString(nBytes),
-    ])
+    const wireFormat = concatUint8Arrays([encodeSshString("ssh-rsa"), encodeSshString(eBytes), encodeSshString(nBytes)])
 
-    const pkcs8PrivateKey = await crypto.subtle.exportKey(
-      "pkcs8",
-      keyPair.privateKey
-    )
+    const pkcs8PrivateKey = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)
     const privateKeyPem = arrayBufferToPem(pkcs8PrivateKey, "RSA PRIVATE KEY")
 
     const publicKeyOpenSsh = `ssh-rsa ${bytesToBase64(wireFormat)} ${comment}`

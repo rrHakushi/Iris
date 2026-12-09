@@ -36,4 +36,3 @@ export default function EleuthiaLayout({
 }>) {
   return <>{children}</>
 }
-

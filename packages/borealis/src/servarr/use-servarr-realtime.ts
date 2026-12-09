@@ -5,10 +5,7 @@ import { useWebSocket } from "@/context/websocket-context"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 
 const connectInFlight = new Map<ServarrApp, Promise<any>>()
-const lastConnectResult = new Map<
-  ServarrApp,
-  { ts: number; realtimeStatus?: "connected" | "disconnected" }
->()
+const lastConnectResult = new Map<ServarrApp, { ts: number; realtimeStatus?: "connected" | "disconnected" }>()
 const CONNECT_DEDUP_MS = 5000
 
 function connectServarrRealtime(app: ServarrApp): Promise<any> {
@@ -49,17 +46,9 @@ export interface UseServarrRealtimeOptions {
  * `movie`, `series`, `episode`, etc.) without emitting UI toast notifications.
  * Falls back to adaptive polling only when WS or upstream SignalR is disconnected.
  */
-export function useServarrRealtime({
-  app,
-  topics,
-  onSync,
-  fallbackPollMs = 15000,
-  enabled = true,
-}: UseServarrRealtimeOptions) {
+export function useServarrRealtime({ app, topics, onSync, fallbackPollMs = 15000, enabled = true }: UseServarrRealtimeOptions) {
   const { isConnected, subscribe } = useWebSocket()
-  const [realtimeStatus, setRealtimeStatus] = useState<
-    "connected" | "disconnected"
-  >("disconnected")
+  const [realtimeStatus, setRealtimeStatus] = useState<"connected" | "disconnected">("disconnected")
   const onSyncRef = useRef(onSync)
   onSyncRef.current = onSync
   const topicsKey = topics.join(",")
@@ -88,11 +77,7 @@ export function useServarrRealtime({
       }
       if (payload?.app !== app || !payload?.name) return
       const topic = payload.name.toLowerCase()
-      if (
-        !topicSet.has("*") &&
-        !topicSet.has(topic) &&
-        !Array.from(topicSet).some((t) => topic.startsWith(t))
-      ) {
+      if (!topicSet.has("*") && !topicSet.has(topic) && !Array.from(topicSet).some((t) => topic.startsWith(t))) {
         return
       }
       if (debounceTimer) clearTimeout(debounceTimer)
@@ -106,7 +91,10 @@ export function useServarrRealtime({
     })
 
     const unsubStatus = subscribe("servarr:status", (msg) => {
-      const payload = msg.data as { app?: string; status?: "connected" | "disconnected" }
+      const payload = msg.data as {
+        app?: string
+        status?: "connected" | "disconnected"
+      }
       if (payload?.app === app && payload.status) {
         setRealtimeStatus(payload.status)
       }
@@ -138,4 +126,3 @@ export function useServarrRealtime({
     isLive: isConnected && realtimeStatus === "connected",
   }
 }
-

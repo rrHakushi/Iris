@@ -16,16 +16,16 @@
     "plugin:borealis:build": "python3 plugins/JellyBorealis/package.py",
     "plugin:borealis:release": "python3 plugins/JellyBorealis/package.py --ci",
     "tauri:dev": "bun --filter @NamelessLiberty/tauri dev",
-    "tauri:build": "bun --filter @NamelessLiberty/tauri build"
+    "tauri:build": "bun --filter @NamelessLiberty/tauri build",
+    "lint": "bun lint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check"
   },
   "devDependencies": {
     "@NamelessLiberty/db": "workspace:*",
-    "@types/bun": "^1.4.4",
-    "@workspace/eslint-config": "workspace:*",
+    "@types/bun": "^1.4.5",
     "@workspace/typescript-config": "workspace:*",
-    "prettier": "^3.10.1",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "turbo": "^2.11.12",
+    "turbo": "^2.11.13",
     "typescript": "^7.0.2"
   },
   "packageManager": "bun@1.4.3",
@@ -34,8 +34,12 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "plugins/akaromi-ext"
   ],
+  "overrides": {
+    "@peculiar/asn1-schema": "2.11.1"
+  },
   "trustedDependencies": [
     "@parcel/watcher",
     "@prisma/engines",

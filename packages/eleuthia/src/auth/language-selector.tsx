@@ -3,26 +3,15 @@
 import React, { useTransition } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectPopover,
-  SelectList,
-  SelectItem,
-} from "@workspace/ui/components/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, cn } from "@NamelessLiberty/hephaestus"
 import { locales, localeNames, type Locale } from "@/i18n/routing"
-import { cn } from "@workspace/ui/lib/utils"
 
-interface LanguageSelectorProps {
+export interface LanguageSelectorProps {
   variant?: "floating" | "inline"
   className?: string
 }
 
-export function LanguageSelector({
-  variant = "floating",
-  className,
-}: LanguageSelectorProps) {
+export function LanguageSelector({ variant = "floating", className }: LanguageSelectorProps) {
   const t = useTranslations("auth.languageSelector")
   const currentLocale = useLocale() as Locale
   const router = useRouter()
@@ -38,61 +27,38 @@ export function LanguageSelector({
     })
   }
 
+  const currentMeta = localeNames[currentLocale] ?? localeNames.en
+
   return (
-    <div
-      className={cn(
-        "z-50",
-        variant === "floating" && "fixed top-5 end-5 md:top-8 md:end-8",
-        className
-      )}
-    >
+    <div className={cn("z-50", variant === "floating" && "fixed end-5 top-5 md:end-8 md:top-8", className)}>
       <Select
-        selectedKey={currentLocale}
-        onSelectionChange={(key) => handleSelectLocale(key as Locale)}
-        aria-label={t("selectLanguage")}
-        isDisabled={isPending}
-        className="w-auto"
+        value={currentLocale}
+        onValueChange={(value) => handleSelectLocale(value as Locale)}
+        disabled={isPending}
       >
-        <SelectTrigger
-          size="sm"
-          className="gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground"
-        >
+        <SelectTrigger aria-label={t("selectLanguage")} className="w-auto">
           <SelectValue>
-            {() => {
-              const meta = localeNames[currentLocale] ?? localeNames.en
-              return (
-                <span className="flex items-center gap-1.5">
-                  <span className="text-sm">{meta.flag}</span>
-                  <span className="hidden font-mono text-[11px] text-muted-foreground uppercase sm:inline">
-                    {currentLocale}
-                  </span>
-                  <span>{meta.nativeName}</span>
-                </span>
-              )
-            }}
+            <span className="flex items-center gap-1.5">
+              <span className="text-sm">{currentMeta.flag}</span>
+              <span className="hidden font-mono text-[11px] text-(--color-dim-pastel) uppercase sm:inline">{currentLocale}</span>
+              <span>{currentMeta.nativeName}</span>
+            </span>
           </SelectValue>
         </SelectTrigger>
 
-        <SelectPopover className="w-44 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg">
-          <SelectList className="flex flex-col gap-0.5 p-0">
-            {locales.map((locale) => {
-              const meta = localeNames[locale]
-              return (
-                <SelectItem
-                  key={locale}
-                  id={locale}
-                  textValue={meta.nativeName}
-                  className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="text-sm">{meta.flag}</span>
-                    <span>{meta.nativeName}</span>
-                  </span>
-                </SelectItem>
-              )
-            })}
-          </SelectList>
-        </SelectPopover>
+        <SelectContent className="w-44">
+          {locales.map((locale) => {
+            const meta = localeNames[locale]
+            return (
+              <SelectItem key={locale} value={locale} textValue={meta.nativeName}>
+                <span className="flex items-center gap-2">
+                  <span className="text-sm">{meta.flag}</span>
+                  <span>{meta.nativeName}</span>
+                </span>
+              </SelectItem>
+            )
+          })}
+        </SelectContent>
       </Select>
     </div>
   )

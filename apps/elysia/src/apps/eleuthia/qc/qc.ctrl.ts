@@ -1,24 +1,26 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaQcModel } from './qc.model'
-import { EleuthiaQcServ } from './qc.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
+import { EleuthiaQcModel } from "./qc.model"
+import { EleuthiaQcServ } from "./qc.serv"
 
-export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
+export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
   .use(session())
 
   // POST /eleuthia/auth/qc/generate
   .post(
-    '/generate',
+    "/generate",
     {
       body: EleuthiaQcModel.generateBody,
       detail: {
-        summary: 'Generate quick connect session/code',
-        tags: ['Eleuthia Quick Connect'],
+        summary: "Generate quick connect session/code",
+        tags: ["Eleuthia Quick Connect"],
       },
       response: {
-        200: EleuthiaQcModel.generateResponse,
-        422: EleuthiaQcModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaQcModel.generateResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
     async ({ body }) => {
@@ -28,18 +30,18 @@ export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
 
   // POST /eleuthia/auth/qc/approve
   .post(
-    '/approve',
+    "/approve",
     {
       body: EleuthiaQcModel.approveBody,
       detail: {
-        summary: 'Approve quick connect login',
-        tags: ['Eleuthia Quick Connect'],
+        summary: "Approve quick connect login",
+        tags: ["Eleuthia Quick Connect"],
       },
       response: {
-        200: EleuthiaQcModel.approveResponse,
-        400: EleuthiaQcModel.badRequestError,
-        401: EleuthiaQcModel.unauthorizedError,
-        422: EleuthiaQcModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaQcModel.approveResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaQcModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaQcModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -50,30 +52,24 @@ export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
 
   // GET /eleuthia/auth/qc/status
   .get(
-    '/status',
+    "/status",
     {
       query: EleuthiaQcModel.statusQuery,
       detail: {
-        summary: 'Get quick connect session status',
-        tags: ['Eleuthia Quick Connect'],
+        summary: "Get quick connect session status",
+        tags: ["Eleuthia Quick Connect"],
       },
       response: {
-        200: EleuthiaQcModel.statusResponse,
-        422: EleuthiaQcModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaQcModel.statusResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
-    async ({ query, cookie: { session: sessionCookie } }) => {
-      const res = await EleuthiaQcServ.checkStatus(query.sessionToken)
-      if (res.status === 'approved' && res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+    async ({ query, request, cookie }) => {
+      const res = await EleuthiaQcServ.checkStatus(query.sessionToken, request)
+      if (res.status === "approved" && res.token && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res

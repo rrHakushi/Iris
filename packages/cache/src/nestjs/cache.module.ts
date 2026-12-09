@@ -1,14 +1,8 @@
-import {
-  type DynamicModule,
-  type ModuleMetadata,
-  Module,
-  type Provider,
-  type Type,
-} from '@nestjs/common';
-import { CacheManager } from '../core/cache-manager.js';
-import type { CacheOptions } from '../types.js';
-import { CACHE_MANAGER, CACHE_OPTIONS, CACHE_SERVICE } from './cache.constants.js';
-import { CacheService } from './cache.service.js';
+import { type DynamicModule, type ModuleMetadata, Module, type Provider, type Type } from "@nestjs/common"
+import { CacheManager } from "../core/cache-manager.js"
+import type { CacheOptions } from "../types.js"
+import { CACHE_MANAGER, CACHE_OPTIONS, CACHE_SERVICE } from "./cache.constants.js"
+import { CacheService } from "./cache.service.js"
 
 /**
  * Options for configuring CacheModule synchronously.
@@ -18,7 +12,7 @@ export interface CacheModuleOptions extends CacheOptions {
    * If true, registers the module globally across all NestJS modules.
    * @default true
    */
-  isGlobal?: boolean;
+  isGlobal?: boolean
 }
 
 /**
@@ -28,44 +22,44 @@ export interface CacheOptionsFactory {
   /**
    * Creates CacheOptions instance.
    */
-  createCacheOptions(): Promise<CacheOptions> | CacheOptions;
+  createCacheOptions(): Promise<CacheOptions> | CacheOptions
 }
 
 /**
  * Permissible types for factory arguments in async provider configurations.
  */
-export type CacheFactoryArg = object | string | number | boolean | symbol | Function;
+export type CacheFactoryArg = object | string | number | boolean | symbol | Function
 
 /**
  * Permissible injection tokens for NestJS DI.
  */
-export type CacheInjectionToken = string | symbol | Type<object> | Function;
+export type CacheInjectionToken = string | symbol | Type<object> | Function
 
 /**
  * Options for configuring CacheModule asynchronously (e.g. loading from ConfigService).
  */
-export interface CacheModuleAsyncOptions extends Pick<ModuleMetadata, 'imports'> {
+export interface CacheModuleAsyncOptions extends Pick<ModuleMetadata, "imports"> {
   /**
    * If true, registers the module globally across all NestJS modules.
    * @default true
    */
-  isGlobal?: boolean;
+  isGlobal?: boolean
   /**
    * Existing provider to reuse for creating options.
    */
-  useExisting?: Type<CacheOptionsFactory>;
+  useExisting?: Type<CacheOptionsFactory>
   /**
    * Class provider to instantiate for creating options.
    */
-  useClass?: Type<CacheOptionsFactory>;
+  useClass?: Type<CacheOptionsFactory>
   /**
    * Factory function that returns CacheOptions.
    */
-  useFactory?: (...args: CacheFactoryArg[]) => Promise<CacheOptions> | CacheOptions;
+  useFactory?: (...args: CacheFactoryArg[]) => Promise<CacheOptions> | CacheOptions
   /**
    * Providers to inject into the useFactory function.
    */
-  inject?: CacheInjectionToken[];
+  inject?: CacheInjectionToken[]
 }
 
 /**
@@ -110,7 +104,7 @@ export class CacheModule {
    * @returns DynamicModule definition
    */
   public static forRoot(options: CacheModuleOptions = {}): DynamicModule {
-    const { isGlobal = true, ...cacheOptions } = options;
+    const { isGlobal = true, ...cacheOptions } = options
 
     const providers: Provider[] = [
       {
@@ -131,14 +125,14 @@ export class CacheModule {
         provide: CACHE_SERVICE,
         useExisting: CacheService,
       },
-    ];
+    ]
 
     return {
       module: CacheModule,
       global: isGlobal,
       providers,
       exports: [CACHE_MANAGER, CACHE_SERVICE, CacheService],
-    };
+    }
   }
 
   /**
@@ -147,7 +141,7 @@ export class CacheModule {
    * @returns DynamicModule definition
    */
   public static forRootAsync(options: CacheModuleAsyncOptions): DynamicModule {
-    const asyncProviders = this.createAsyncProviders(options);
+    const asyncProviders = this.createAsyncProviders(options)
 
     const providers: Provider[] = [
       ...asyncProviders,
@@ -165,7 +159,7 @@ export class CacheModule {
         provide: CACHE_SERVICE,
         useExisting: CacheService,
       },
-    ];
+    ]
 
     return {
       module: CacheModule,
@@ -173,7 +167,7 @@ export class CacheModule {
       imports: options.imports ?? [],
       providers,
       exports: [CACHE_MANAGER, CACHE_SERVICE, CacheService],
-    };
+    }
   }
 
   /**
@@ -189,7 +183,7 @@ export class CacheModule {
           useFactory: options.useFactory,
           inject: options.inject ?? [],
         },
-      ];
+      ]
     }
 
     if (options.useClass) {
@@ -200,22 +194,20 @@ export class CacheModule {
         },
         {
           provide: CACHE_OPTIONS,
-          useFactory: async (optionsFactory: CacheOptionsFactory): Promise<CacheOptions> =>
-            await optionsFactory.createCacheOptions(),
+          useFactory: async (optionsFactory: CacheOptionsFactory): Promise<CacheOptions> => await optionsFactory.createCacheOptions(),
           inject: [options.useClass],
         },
-      ];
+      ]
     }
 
     if (options.useExisting) {
       return [
         {
           provide: CACHE_OPTIONS,
-          useFactory: async (optionsFactory: CacheOptionsFactory): Promise<CacheOptions> =>
-            await optionsFactory.createCacheOptions(),
+          useFactory: async (optionsFactory: CacheOptionsFactory): Promise<CacheOptions> => await optionsFactory.createCacheOptions(),
           inject: [options.useExisting],
         },
-      ];
+      ]
     }
 
     return [
@@ -223,6 +215,6 @@ export class CacheModule {
         provide: CACHE_OPTIONS,
         useValue: {},
       },
-    ];
+    ]
   }
 }

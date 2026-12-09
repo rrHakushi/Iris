@@ -7,26 +7,27 @@
 
 | Method | Path | Summary | Tags | Request Schemas | Responses | Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/.well-known/openid-configuration` | OpenID Connect discovery document | OAuth 2.0 Discovery | — | `200`: `EleuthiaOAuthModel.openidConfigResponse` | `EleuthiaOAuthServ.getOpenIdConfiguration` |
-| `GET` | `/.well-known/oauth-authorization-server` | OAuth 2.0 authorization server metadata | OAuth 2.0 Discovery | — | `200`: `EleuthiaOAuthModel.oauthServerConfigResponse` | `EleuthiaOAuthServ.getOAuthAuthorizationServerMetadata` |
+| `GET` | `/.well-known/openid-configuration` | OpenID Connect discovery document | OAuth 2.0 Discovery | — | — | `EleuthiaOAuthServ.getOpenIdConfiguration` |
+| `GET` | `/.well-known/oauth-authorization-server` | OAuth 2.0 authorization server metadata | OAuth 2.0 Discovery | — | — | `EleuthiaOAuthServ.getOAuthAuthorizationServerMetadata` |
 
-### `GET /.well-known/openid-configuration` (L5)
+### `GET /.well-known/openid-configuration` (L6)
 RFC 8414 & OpenID Connect 1.0 machine-readable discovery metadata.
 
 - **1.** `[Return]`  — `EleuthiaOAuthServ.getOpenIdConfiguration()`
 
-### `GET /.well-known/oauth-authorization-server` (L5)
+### `GET /.well-known/oauth-authorization-server` (L6)
 RFC 8414 OAuth 2.0 authorization server configuration metadata.
 
 - **1.** `[Return]`  — `EleuthiaOAuthServ.getOAuthAuthorizationServerMetadata()`
 
 ## Exported Types, Methods & Algorithms
 
-### `const eleuthiaOAuthDiscovery` (L5)
+### `const eleuthiaOAuthDiscovery` (L6)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `HTTP_STATUS`
 - `apps/eleuthia/oauth/oauth.model.ts` — `EleuthiaOAuthModel`
 - [apps/eleuthia/oauth/oauth.serv.ts](./oauth.serv.md) ([[apps/eleuthia/oauth/oauth.serv]]) — `EleuthiaOAuthServ`
 
@@ -34,4 +35,4 @@ RFC 8414 OAuth 2.0 authorization server configuration metadata.
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_27`
+- [apps/index.ts](../../index.md) ([[apps/index]]) — `eleuthiaOAuthDiscovery`

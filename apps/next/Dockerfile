@@ -14,7 +14,6 @@ RUN printf '#!/bin/sh\nexec bun "$@"\n' > /usr/local/bin/npm && chmod +x /usr/lo
 FROM base AS pruner
 WORKDIR /app
 COPY . .
-RUN bun apps/next/scripts/configure-apps.ts
 RUN bun x turbo prune @NamelessLiberty/next --docker --use-gitignore=false
 
 # ==========================================

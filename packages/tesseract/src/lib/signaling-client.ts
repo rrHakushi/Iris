@@ -1,7 +1,4 @@
-import type {
-  TesseractClientSignal,
-  TesseractServerEvent,
-} from "@NamelessLiberty/shared"
+import type { TesseractClientSignal, TesseractServerEvent } from "@NamelessLiberty/shared"
 
 export interface SignalingConnectOptions {
   deviceId?: string
@@ -229,12 +226,7 @@ export class TesseractSignalingClient {
       return
     }
 
-    if (
-      this.peerId &&
-      this.sseSecret &&
-      typeof navigator !== "undefined" &&
-      typeof navigator.sendBeacon === "function"
-    ) {
+    if (this.peerId && this.sseSecret && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       const blob = new Blob(
         [
           JSON.stringify({
@@ -272,4 +264,3 @@ export class TesseractSignalingClient {
     this.sseSecret = null
   }
 }
-

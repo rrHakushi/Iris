@@ -1,24 +1,25 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { BorealisMusicModel } from './music.model'
-import { BorealisMusicServ } from './music.serv'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { BorealisMusicModel } from "./music.model"
+import { BorealisMusicServ } from "./music.serv"
 
 // Split into small Elysia instances to avoid TS2589 (excessively deep type instantiation).
 const routes1 = new Elysia()
   .use(session())
 
   .get(
-    '',
+    "",
     {
       query: BorealisMusicModel.catalogQuery,
       response: {
-        200: BorealisMusicModel.catalogResponse,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get music catalog',
-        description: 'Retrieves paginated music tracks and albums with cursor or page, supporting comprehensive multi-field filtering.',
-        tags: ['Borealis - Music'],
+        summary: "Get music catalog",
+        description: "Retrieves paginated music tracks and albums with cursor or page, supporting comprehensive multi-field filtering.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ query }) => {
@@ -27,15 +28,15 @@ const routes1 = new Elysia()
   )
 
   .get(
-    '/filters',
+    "/filters",
     {
       response: {
-        200: BorealisMusicModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisMusicModel.filtersResponse,
       },
       detail: {
-        summary: 'Get music catalog filters',
-        description: 'Returns available filter facets and value counts for music catalog.',
-        tags: ['Borealis - Music'],
+        summary: "Get music catalog filters",
+        description: "Returns available filter facets and value counts for music catalog.",
+        tags: ["Borealis - Music"],
       },
     },
     async () => {
@@ -44,18 +45,18 @@ const routes1 = new Elysia()
   )
 
   .get(
-    '/:musicId',
+    "/:musicId",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.detailResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get music overview',
-        description: 'Retrieves complete metadata overview for a track or album by ID.',
-        tags: ['Borealis - Music'],
+        summary: "Get music overview",
+        description: "Retrieves complete metadata overview for a track or album by ID.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -64,19 +65,19 @@ const routes1 = new Elysia()
   )
 
   .post(
-    '/:musicId/refresh',
+    "/:musicId/refresh",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.refreshResponse,
-        401: BorealisMusicModel.unauthorizedError,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.refreshResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisMusicModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Refresh music metadata',
-        description: 'Enqueues background metadata refresh from external sources.',
-        tags: ['Borealis - Music'],
+        summary: "Refresh music metadata",
+        description: "Enqueues background metadata refresh from external sources.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId }, session: userSession }) => {
@@ -89,19 +90,19 @@ const routes2 = new Elysia()
   .use(session())
 
   .get(
-    '/:musicId/similar',
+    "/:musicId/similar",
     {
       params: BorealisMusicModel.param,
       query: BorealisMusicModel.similarQuery,
       response: {
-        200: BorealisMusicModel.similarResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get similar music',
-        description: 'Retrieves algorithmic similarity recommendations (default 24 items).',
-        tags: ['Borealis - Music'],
+        summary: "Get similar music",
+        description: "Retrieves algorithmic similarity recommendations (default 24 items).",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId }, query }) => {
@@ -110,18 +111,18 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:musicId/tracks',
+    "/:musicId/tracks",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.tracksResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.tracksResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get album tracks',
-        description: 'Retrieves tracklist of a music album.',
-        tags: ['Borealis - Music'],
+        summary: "Get album tracks",
+        description: "Retrieves tracklist of a music album.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -130,18 +131,18 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:musicId/lyrics',
+    "/:musicId/lyrics",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.lyricsResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.lyricsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get track lyrics',
-        description: 'Retrieves plain and synchronized lyrics for a track.',
-        tags: ['Borealis - Music'],
+        summary: "Get track lyrics",
+        description: "Retrieves plain and synchronized lyrics for a track.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -153,18 +154,18 @@ const routes3 = new Elysia()
   .use(session())
 
   .get(
-    '/:musicId/staff',
+    "/:musicId/staff",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.staffResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get music staff',
-        description: 'Retrieves artists, composers, lyricists, and producers.',
-        tags: ['Borealis - Music'],
+        summary: "Get music staff",
+        description: "Retrieves artists, composers, lyricists, and producers.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -173,18 +174,18 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:musicId/images',
+    "/:musicId/images",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.imagesResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get music images',
-        description: 'Retrieves cover artwork and image variations.',
-        tags: ['Borealis - Music'],
+        summary: "Get music images",
+        description: "Retrieves cover artwork and image variations.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -193,18 +194,18 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:musicId/stats',
+    "/:musicId/stats",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.statsResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get music statistics',
-        description: 'Retrieves listeners, play counts, and popularity metrics.',
-        tags: ['Borealis - Music'],
+        summary: "Get music statistics",
+        description: "Retrieves listeners, play counts, and popularity metrics.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -213,18 +214,18 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:musicId/friends',
+    "/:musicId/friends",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.friendsResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get friends tracking music',
-        description: 'Retrieves friends tracking status and standardized primary progress (playCount).',
-        tags: ['Borealis - Music'],
+        summary: "Get friends tracking music",
+        description: "Retrieves friends tracking status and standardized primary progress (playCount).",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId }, session: userSession }) => {
@@ -237,19 +238,19 @@ const routes4 = new Elysia()
   .use(session())
 
   .get(
-    '/:musicId/people',
+    "/:musicId/people",
     {
       params: BorealisMusicModel.param,
       query: BorealisMusicModel.peopleQuery,
       response: {
-        200: BorealisMusicModel.peopleResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get public people tracking music',
-        description: 'Retrieves paginated public user list entries for this music item.',
-        tags: ['Borealis - Music'],
+        summary: "Get public people tracking music",
+        description: "Retrieves paginated public user list entries for this music item.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId }, query }) => {
@@ -258,18 +259,18 @@ const routes4 = new Elysia()
   )
 
   .get(
-    '/:musicId/recommendations',
+    "/:musicId/recommendations",
     {
       params: BorealisMusicModel.param,
       response: {
-        200: BorealisMusicModel.recommendationsResponse,
-        404: BorealisMusicModel.notFoundError,
-        422: BorealisMusicModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMusicModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMusicModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMusicModel.validationError,
       },
       detail: {
-        summary: 'Get music recommendations',
-        description: 'Retrieves user community recommendations.',
-        tags: ['Borealis - Music'],
+        summary: "Get music recommendations",
+        description: "Retrieves user community recommendations.",
+        tags: ["Borealis - Music"],
       },
     },
     async ({ params: { musicId } }) => {
@@ -277,10 +278,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisMusic = new Elysia({ prefix: '/borealis/music' })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisMusic = new Elysia({ prefix: "/borealis/music" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisMusic

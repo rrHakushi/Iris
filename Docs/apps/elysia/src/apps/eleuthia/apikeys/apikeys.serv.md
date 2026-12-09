@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaApiKeysServ` extends `BaseService` (L28)
+### `class EleuthiaApiKeysServ` extends `BaseService` (L30)
 
-#### `listKeys(userId, query = {})` (L32)
+#### `listKeys(userId, query = {})` (L34)
 List API keys for the authenticated user with pagination (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -29,8 +29,8 @@ List API keys for the authenticated user with pagination (10 per page default).
   }
   ```
 
-#### `createKey(userId, body)` (L63)
-Create a new API key for the user. Generates a 24-byte entropy key (`iris-key-...`), stores SHA-256 hash, and returns raw token once.
+#### `createKey(userId, body)` (L61)
+Create a new JWT-signed API key for the user. Stores SHA-256 hash & prefix in PostgreSQL and returns the signed JWT once.
 
 - **1.** `[Sequence]` Define `rawName`
   ```typescript
@@ -38,13 +38,9 @@ Create a new API key for the user. Generates a 24-byte entropy key (`iris-key-..
   ```
 - **2.** `[If]` `!rawName`
   - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'API key name cannot be empty or contain only whitespace.'
-- **3.** `[Sequence]` Define `entropy`, `rawKey`, `prefix`
-  ```typescript
-  const entropy = randomBytes(24).toString('hex')
-  const rawKey = `iris-key-${entropy}`
-  const prefix = rawKey.slice(0, 17)
-  ```
-- **4.** `[Sequence]` Calls `hashApiKey` and stores result as `hash`
+- **3.** `[Sequence]` Database `first` on `User` and stores it as `user`
+- **4.** `[If]` `!user`
+  - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `User account '${userId}' was not found.`
 - **5.** `[Sequence]` Define `expiresAt`
   ```typescript
   let expiresAt: Date | null = null
@@ -52,19 +48,30 @@ Create a new API key for the user. Generates a 24-byte entropy key (`iris-key-..
 - **6.** `[If]` `typeofbody.expirationDays === 'number' && body.expirationDays > 0`
   - **6.1.** `[Sequence]` Assign `expiresAt`
     ```typescript
-    expiresAt = new Date( Date.now() + body.expirationDays * 24 * 60 * 60 * 1000 )
+    expiresAt = new Date(Date.now() + body.expirationDays * TIME.MS_PER_DAY)
     ```
-- **7.** `[Sequence]` Database `create` on `ApiKey` and stores it as `created`
-- **8.** `[Return]` 
+- **7.** `[Sequence]` Define `placeholderHash`
+  ```typescript
+  const placeholderHash = randomBytes(ELEUTHIA_API_KEY.SECRET_BYTES).toString('hex')
+  ```
+- **8.** `[Sequence]` Database `create` on `ApiKey` and stores it as `created`
+- **9.** `[Sequence]` Calls `signApiKeyJwt` and stores result as `rawKey`
+- **10.** `[Sequence]` Define `prefix`
+  ```typescript
+  const prefix = rawKey.slice(0, ELEUTHIA_API_KEY.PREFIX_LENGTH)
+  ```
+- **11.** `[Sequence]` Calls `hashApiKey` and stores result as `hash`
+- **12.** `[Sequence]` Database `update` on `ApiKey` and stores it as `updated`
+- **13.** `[Return]` 
   ```json
   {
     "success": true,
     "rawKey": "<rawKey>",
-    "apiKey": "<serializeApiKey(created)>"
+    "apiKey": "<serializeApiKey(updated ?? { ...created, prefix, hash })>"
   }
   ```
 
-#### `updateKey(userId, keyId, body)` (L102)
+#### `updateKey(userId, keyId, body)` (L112)
 Update display name of an existing API key.
 
 - **1.** `[Sequence]` Define `rawName`
@@ -87,14 +94,15 @@ Update display name of an existing API key.
   }
   ```
 
-#### `deleteKey(userId, keyId)` (L137)
+#### `deleteKey(userId, keyId)` (L144)
 Delete an existing API key.
 
 - **1.** `[Sequence]` Database `first` on `ApiKey` and stores it as `existing`
 - **2.** `[If]` `!existing`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `API key with ID '${keyId}' was not found.`
 - **3.** `[Sequence]` Database `delete` on `ApiKey`
-- **4.** `[Return]` 
+- **4.** `[Sequence]` Calls `invalidateApiKeyCache`
+- **5.** `[Return]` 
   ```json
   {
     "success": true,
@@ -102,23 +110,26 @@ Delete an existing API key.
   }
   ```
 
-#### `regenerateKey(userId, keyId)` (L160)
-Regenerate an API key token. Generates a new secret, updates database hash and prefix, resets lastUsedAt.
+#### `regenerateKey(userId, keyId)` (L168)
+Regenerate a JWT-signed API key token. Signs a fresh JWT, updates database hash and prefix, clears lastUsedAt, and invalidates cache.
 
 - **1.** `[Sequence]` Database `first` on `ApiKey` and stores it as `existing`
 - **2.** `[If]` `!existing`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `API key with ID '${keyId}' was not found.`
-- **3.** `[Sequence]` Define `entropy`, `rawKey`, `prefix`
+- **3.** `[Sequence]` Database `first` on `User` and stores it as `user`
+- **4.** `[If]` `!user`
+  - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `User account '${userId}' was not found.`
+- **5.** `[Sequence]` Calls `signApiKeyJwt` and stores result as `rawKey`
+- **6.** `[Sequence]` Define `prefix`
   ```typescript
-  const entropy = randomBytes(24).toString('hex')
-  const rawKey = `iris-key-${entropy}`
-  const prefix = rawKey.slice(0, 17)
+  const prefix = rawKey.slice(0, ELEUTHIA_API_KEY.PREFIX_LENGTH)
   ```
-- **4.** `[Sequence]` Calls `hashApiKey` and stores result as `hash`
-- **5.** `[Sequence]` Database `update` on `ApiKey` and stores it as `updated`
-- **6.** `[If]` `!updated`
-  - **6.1.** `[Error]` Throws `NotFound` (HTTP 404) — `API key with ID '${keyId}' was not found.`
-- **7.** `[Return]` 
+- **7.** `[Sequence]` Calls `hashApiKey` and stores result as `hash`
+- **8.** `[Sequence]` Database `update` on `ApiKey` and stores it as `updated`
+- **9.** `[If]` `!updated`
+  - **9.1.** `[Error]` Throws `NotFound` (HTTP 404) — `API key with ID '${keyId}' was not found.`
+- **10.** `[Sequence]` Calls `invalidateApiKeyCache`
+- **11.** `[Return]` 
   ```json
   {
     "success": true,
@@ -130,8 +141,10 @@ Regenerate an API key token. Generates a new secret, updates database hash and p
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `TIME`, `ELEUTHIA_API_KEY`, `ELEUTHIA_LIMITS`, `PAGINATION`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
-- [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashApiKey`
+- [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashApiKey`, `signApiKeyJwt`
+- [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `invalidateApiKeyCache`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `NotFound`
 - `apps/eleuthia/apikeys/apikeys.model.ts` — `EleuthiaApiKeysModel`
 

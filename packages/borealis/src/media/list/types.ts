@@ -1,20 +1,6 @@
-export type CanonicalMediaCategory =
-  | "anime"
-  | "manga"
-  | "movie"
-  | "tv"
-  | "game"
-  | "book"
-  | "music"
-  | "other"
+export type CanonicalMediaCategory = "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other"
 
-export type MediaListStatus =
-  | "PLANNED"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "ON_HOLD"
-  | "DROPPED"
-  | "MAYBE"
+export type MediaListStatus = "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "ON_HOLD" | "DROPPED" | "MAYBE"
 
 export interface StatusConfig {
   value: MediaListStatus
@@ -23,32 +9,16 @@ export interface StatusConfig {
   badgeClass: string
 }
 
-export function toCanonicalCategory(
-  rawCategory: string
-): CanonicalMediaCategory {
+export function toCanonicalCategory(rawCategory: string): CanonicalMediaCategory {
   const normalized = rawCategory.toLowerCase()
   if (normalized === "movies") return "movie"
   if (normalized === "games") return "game"
   if (normalized === "books") return "book"
   if (normalized === "other") return "other"
-  if (
-    normalized === "music_album" ||
-    normalized === "music_track" ||
-    normalized === "album" ||
-    normalized === "track" ||
-    normalized.startsWith("music")
-  ) {
+  if (normalized === "music_album" || normalized === "music_track" || normalized === "album" || normalized === "track" || normalized.startsWith("music")) {
     return "music"
   }
-  if (
-    normalized === "anime" ||
-    normalized === "manga" ||
-    normalized === "movie" ||
-    normalized === "tv" ||
-    normalized === "game" ||
-    normalized === "book" ||
-    normalized === "other"
-  ) {
+  if (normalized === "anime" || normalized === "manga" || normalized === "movie" || normalized === "tv" || normalized === "game" || normalized === "book" || normalized === "other") {
     return normalized
   }
   return "anime"
@@ -75,9 +45,7 @@ export function toBackendMediaType(category: CanonicalMediaCategory): string {
   }
 }
 
-export function getInProgressStatus(
-  _category?: CanonicalMediaCategory
-): MediaListStatus {
+export function getInProgressStatus(_category?: CanonicalMediaCategory): MediaListStatus {
   return "IN_PROGRESS"
 }
 
@@ -99,9 +67,7 @@ export function getInProgressLabel(category: CanonicalMediaCategory): string {
   }
 }
 
-export function getAvailableStatuses(
-  category: CanonicalMediaCategory
-): StatusConfig[] {
+export function getAvailableStatuses(category: CanonicalMediaCategory): StatusConfig[] {
   const inProgressLabel = getInProgressLabel(category)
 
   return [
@@ -167,7 +133,7 @@ export function getProgressUnitLabel(category: CanonicalMediaCategory): string {
 export interface MediaListEntryData {
   id?: number
   status: MediaListStatus
-  priority?: "LOW" | "MEDIUM" | "HIGH" | "ULTRA" | string
+  priority?: "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME" | string
   progress: number
   score: number | null
   notes: string | null

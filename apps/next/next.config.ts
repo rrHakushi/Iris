@@ -3,8 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin"
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts")
 
-const rawApiUrl =
-  (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) || "http://localhost:4000"
+const rawApiUrl = (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) || "http://localhost:4000"
 const apiUrl = rawApiUrl.replace(/\$\{ELYSIA_PORT\}|\$ELYSIA_PORT/g, "4000")
 
 const nextConfig: NextConfig = {
@@ -16,7 +15,6 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: [
-      "@tabler/icons-react",
       "recharts",
       "@workspace/ui",
       "@NamelessLiberty/shared",
@@ -24,20 +22,12 @@ const nextConfig: NextConfig = {
       "@NamelessLiberty/akaromi",
       "@NamelessLiberty/kiroshi",
       "@NamelessLiberty/eleuthia",
+      "@NamelessLiberty/hephaestus",
       "@NamelessLiberty/reliquary",
       "@NamelessLiberty/tesseract",
     ],
   },
-  transpilePackages: [
-    "@workspace/ui",
-    "@NamelessLiberty/akaromi",
-    "@NamelessLiberty/borealis",
-    "@NamelessLiberty/eleuthia",
-    "@NamelessLiberty/iris",
-    "@NamelessLiberty/kiroshi",
-    "@NamelessLiberty/reliquary",
-    "@NamelessLiberty/tesseract",
-  ],
+  transpilePackages: ["@workspace/ui", "@NamelessLiberty/akaromi", "@NamelessLiberty/borealis", "@NamelessLiberty/eleuthia", "@NamelessLiberty/hephaestus", "@NamelessLiberty/iris", "@NamelessLiberty/kiroshi", "@NamelessLiberty/reliquary", "@NamelessLiberty/tesseract"],
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 180, // 6 months (180 days)
@@ -65,6 +55,18 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      {
+        source: "/.well-known/openid-configuration",
+        destination: `${apiUrl}/.well-known/openid-configuration`,
+      },
+      {
+        source: "/.well-known/oauth-authorization-server",
+        destination: `${apiUrl}/.well-known/oauth-authorization-server`,
+      },
+      {
+        source: "/.well-known/jwks.json",
+        destination: `${apiUrl}/.well-known/jwks.json`,
+      },
       {
         source: "/public/:path*",
         destination: `${apiUrl}/public/:path*`,

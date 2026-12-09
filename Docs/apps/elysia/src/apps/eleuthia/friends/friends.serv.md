@@ -6,10 +6,28 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaFriendsServ` extends `BaseService` (L19)
+### `class EleuthiaFriendsServ` extends `BaseService` (L13)
 
-#### `listFriends(currentUserId, query)` (L23)
+#### `formatFriendProfile(u)` (L17)
 Get friends list for authenticated user with pagination.
+
+- **1.** `[Sequence]` Calls `getProfileCustomization` and stores result as `profile`
+- **2.** `[Return]` 
+  ```json
+  {
+    "id": "<u.id>",
+    "username": "<u.username>",
+    "displayName": "<profile.displayName || null>",
+    "avatarUrl": "<profile.avatarUrl || null>",
+    "avatarFrame": "<profile.avatarFrame || null>",
+    "badges": [
+      "<...u.badges>"
+    ],
+    "customization": "<u.customization>"
+  }
+  ```
+
+#### `listFriends(currentUserId, query)` (L30)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
@@ -23,10 +41,10 @@ Get friends list for authenticated user with pagination.
 - **7.** `[Sequence]` Define `hasMore`, `friends`, `incomingRequests`, `outgoingRequests`, `blockedUsers`
   ```typescript
   const hasMore = page < totalPages
-  const friends = rawFriends.map((f) => { const profile = getProfileCustomization(f.friend.customization) return { id: f.id, friendId: f.friendId, nickname: f.nickname, isPrivate: f.isPrivate, ...)
-  const incomingRequests = rawIncoming.map((r) => { const senderProfile = getProfileCustomization(r.sender.customization) return { id: r.id, senderId: r.senderId, message: r.message, createdAt: toDate(r.createdAt).toISOString(), ...)
-  const outgoingRequests = rawOutgoing.map((r) => { const receiverProfile = getProfileCustomization(r.receiver.customization) return { id: r.id, receiverId: r.receiverId, message: r.message, createdAt: toDate(r.createdAt).toISOString(), ...)
-  const blockedUsers = rawBlocked.map((b) => { const blockedProfile = getProfileCustomization(b.blocked.customization) return { id: b.id, blockedId: b.blockedId, createdAt: toDate(b.createdAt).toISOString(), blocked: { ...)
+  const friends = rawFriends.map((f) => ({ id: f.id, friendId: f.friendId, nickname: f.nickname, isPrivate: f.isPrivate, createdAt: toDate(f.createdAt).toISOString(), user: this.formatFriendProfile(f.friend), ...)
+  const incomingRequests = rawIncoming.map((r) => { const user = this.formatFriendProfile(r.sender) return { id: r.id, senderId: r.senderId, message: r.message, createdAt: toDate(r.createdAt).toISOString(), ...)
+  const outgoingRequests = rawOutgoing.map((r) => { const user = this.formatFriendProfile(r.receiver) return { id: r.id, receiverId: r.receiverId, message: r.message, createdAt: toDate(r.createdAt).toISOString(), ...)
+  const blockedUsers = rawBlocked.map((b) => ({ id: b.id, blockedId: b.blockedId, createdAt: toDate(b.createdAt).toISOString(), blocked: this.formatFriendProfile(b.blocked), }))
   ```
 - **8.** `[Return]` 
   ```json
@@ -46,7 +64,7 @@ Get friends list for authenticated user with pagination.
   }
   ```
 
-#### `updateFriend(currentUserId, friendId, body)` (L184)
+#### `updateFriend(currentUserId, friendId, body)` (L121)
 Update friend relationship (privacy, nickname).
 
 - **1.** `[Sequence]` Define `trimmedId`
@@ -73,7 +91,7 @@ Update friend relationship (privacy, nickname).
 - **7.** `[Sequence]` Database `update` on `Friend` and stores it as `updated`
 - **8.** `[If]` `body.isPrivate !== undefined`
   - **8.1.** `[Sequence]` Calls `Boolean` and stores result as `nextPrivate`
-  - **8.2.** `[Sequence]` Database `all` on `ActivityLog`
+  - **8.2.** `[Sequence]` Database `query` on `ActivityLog`
 - **9.** `[Return]` 
   ```json
   {
@@ -82,7 +100,7 @@ Update friend relationship (privacy, nickname).
   }
   ```
 
-#### `removeFriend(currentUserId, friendId)` (L236)
+#### `removeFriend(currentUserId, friendId)` (L164)
 Remove friend strictly by target friend user ID or friendship record ID.
 
 - **1.** `[Sequence]` Define `trimmedFriendId`
@@ -105,7 +123,7 @@ Remove friend strictly by target friend user ID or friendship record ID.
   }
   ```
 
-#### `listFriendRequests(currentUserId, query)` (L270)
+#### `listFriendRequests(currentUserId, query)` (L188)
 Get pending friend requests (incoming, outgoing, or all).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -125,7 +143,7 @@ Get pending friend requests (incoming, outgoing, or all).
   - **6.1.** `[If]` `type === 'all'`
     - **6.1.1.** `[Sequence]` Assign `requestsQuery`
       ```typescript
-      requestsQuery = requestsQuery.where((r) => or(r.receiverId.eq(currentUserId), r.senderId.eq(currentUserId)) )
+      requestsQuery = requestsQuery.where((r) => or(r.receiverId.eq(currentUserId), r.senderId.eq(currentUserId)))
       ```
   - **6.2.** `[Else]` Otherwise
     - **6.2.1.** `[Sequence]` Assign `requestsQuery`
@@ -154,8 +172,12 @@ Get pending friend requests (incoming, outgoing, or all).
   }
   ```
 
-#### `sendFriendRequest(currentUserId, body)` (L352)
+#### `acceptMutualRequest(currentUserId, targetUserId, existingIncomingId)` (L268)
 Send a friend request by target user ID (UUID) or username.
+
+- **1.** `[Sequence]` Calls `prisma.transaction`
+
+#### `sendFriendRequest(currentUserId, body)` (L288)
 
 - **1.** `[Sequence]` Define `targetUserId`
   ```typescript
@@ -187,7 +209,7 @@ Send a friend request by target user ID (UUID) or username.
   - **12.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Friend request already sent and pending'
 - **13.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `existingIncoming`
 - **14.** `[If]` `existingIncoming`
-  - **14.1.** `[Sequence]` Calls `prisma.transaction`
+  - **14.1.** `[Sequence]` Calls `this.acceptMutualRequest`
   - **14.2.** `[Return]` 
     ```json
     {
@@ -206,7 +228,7 @@ Send a friend request by target user ID (UUID) or username.
   }
   ```
 
-#### `acceptFriendRequest(currentUserId, requestId)` (L478)
+#### `acceptFriendRequest(currentUserId, requestId)` (L373)
 Accept a pending friend request by request ID.
 
 - **1.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `friendRequest`
@@ -231,7 +253,7 @@ Accept a pending friend request by request ID.
   }
   ```
 
-#### `declineFriendRequest(currentUserId, requestId)` (L549)
+#### `declineFriendRequest(currentUserId, requestId)` (L435)
 Decline a pending friend request by request ID.
 
 - **1.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `friendRequest`
@@ -246,7 +268,7 @@ Decline a pending friend request by request ID.
   }
   ```
 
-#### `respondFriendRequest(currentUserId, requestId, action)` (L572)
+#### `respondFriendRequest(currentUserId, requestId, action)` (L453)
 Respond to a friend request (ACCEPT, DECLINE, or BLOCK).
 
 - **1.** `[If]` `action === 'ACCEPT'`
@@ -272,7 +294,7 @@ Respond to a friend request (ACCEPT, DECLINE, or BLOCK).
     ```
 - **4.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid action "${action}"`
 
-#### `cancelFriendRequest(currentUserId, requestId)` (L607)
+#### `cancelFriendRequest(currentUserId, requestId)` (L482)
 Cancel an outgoing friend request by request ID.
 
 - **1.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `friendRequest`
@@ -287,7 +309,7 @@ Cancel an outgoing friend request by request ID.
   }
   ```
 
-#### `blockUser(currentUserId, body)` (L630)
+#### `blockUser(currentUserId, body)` (L500)
 Block a user by target user ID or username.
 
 - **1.** `[Sequence]` Define `targetUserId`
@@ -318,7 +340,7 @@ Block a user by target user ID or username.
   }
   ```
 
-#### `unblockUser(currentUserId, blockId)` (L695)
+#### `unblockUser(currentUserId, blockId)` (L548)
 Unblock a user by block record ID or blocked user ID.
 
 - **1.** `[Sequence]` Define `trimmed`
@@ -337,15 +359,19 @@ Unblock a user by block record ID or blocked user ID.
   }
   ```
 
-#### `getFriendsMediaTracking(currentUserId, mediaType, mediaId)` (L722)
+#### `collectFriendMediaEntries(normType, friendIds, mediaId, formatEntry)` (L567)
 Get friends tracking status for a media item.
+
+- **1.** `[Sequence]` Calls `this.collectFriendMediaEntries`
+
+#### `getFriendsMediaTracking(currentUserId, mediaType, mediaId)` (L576)
 
 - **1.** `[Sequence]` Define `normType`
   ```typescript
   const normType = mediaType.toLowerCase().trim() as ValidMediaType
   ```
 - **2.** `[If]` `!VALID_MEDIA_TYPES.includes(normType)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid media type "${mediaType}". Valid types: ${VALID_MEDIA_TYPES.join(', ')}`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid media type "${mediaType}". Valid types: ${VALID_MEDIA_TYPES.join(", ")}`
 - **3.** `[Sequence]` Database `all` on `Friend` and stores it as `friends`
 - **4.** `[If]` `friends.length === 0`
   - **4.1.** `[Return]` 
@@ -357,48 +383,14 @@ Get friends tracking status for a media item.
       "friends": []
     }
     ```
-- **5.** `[Sequence]` Define `friendIds`, `friendMap`, `trackingList`, `formatEntry`
+- **5.** `[Sequence]` Define `friendIds`, `friendMap`, `trackingList`
   ```typescript
   const friendIds = friends.map((f) => f.friendId)
   const friendMap = new Map(friends.map((f) => [f.friendId, f]))
   const trackingList: Array<{ id: string friendId: string nickname: string | null status: string progress: number | null progressVolumes: number | null ... = []
-  const formatEntry = ( userId: string, status: string, progress: number | null, progressVolumes: number | null, score: number | null, updatedAt: any ...
   ```
-- **6.** `[If]` `normType === 'anime'`
-  - **6.1.** `[Sequence]` Database `all` on `AnimeList` and stores it as `entries`
-  - **6.2.** `[Loop]` Iterate `const e` over `entries`
-    - **6.2.1.** `[Sequence]` Calls `formatEntry`
-- **7.** `[Else]` Otherwise
-  - **7.1.** `[If]` `normType === 'manga'`
-    - **7.1.1.** `[Sequence]` Database `all` on `MangaList` and stores it as `entries`
-    - **7.1.2.** `[Loop]` Iterate `const e` over `entries`
-      - **7.1.2.1.** `[Sequence]` Calls `formatEntry`
-  - **7.2.** `[Else]` Otherwise
-    - **7.2.1.** `[If]` `normType === 'movie'`
-      - **7.2.1.1.** `[Sequence]` Database `all` on `MovieList` and stores it as `entries`
-      - **7.2.1.2.** `[Loop]` Iterate `const e` over `entries`
-        - **7.2.1.2.1.** `[Sequence]` Calls `formatEntry`
-    - **7.2.2.** `[Else]` Otherwise
-      - **7.2.2.1.** `[If]` `normType === 'tv'`
-        - **7.2.2.1.1.** `[Sequence]` Database `all` on `TvList` and stores it as `entries`
-        - **7.2.2.1.2.** `[Loop]` Iterate `const e` over `entries`
-          - **7.2.2.1.2.1.** `[Sequence]` Calls `formatEntry`
-      - **7.2.2.2.** `[Else]` Otherwise
-        - **7.2.2.2.1.** `[If]` `normType === 'game'`
-          - **7.2.2.2.1.1.** `[Sequence]` Database `all` on `GameList` and stores it as `entries`
-          - **7.2.2.2.1.2.** `[Loop]` Iterate `const e` over `entries`
-            - **7.2.2.2.1.2.1.** `[Sequence]` Calls `formatEntry`
-        - **7.2.2.2.2.** `[Else]` Otherwise
-          - **7.2.2.2.2.1.** `[If]` `normType === 'book'`
-            - **7.2.2.2.2.1.1.** `[Sequence]` Database `all` on `BookList` and stores it as `entries`
-            - **7.2.2.2.2.1.2.** `[Loop]` Iterate `const e` over `entries`
-              - **7.2.2.2.2.1.2.1.** `[Sequence]` Calls `formatEntry`
-          - **7.2.2.2.2.2.** `[Else]` Otherwise
-            - **7.2.2.2.2.2.1.** `[If]` `normType === 'music'`
-              - **7.2.2.2.2.2.1.1.** `[Sequence]` Database `all` on `MusicList` and stores it as `entries`
-              - **7.2.2.2.2.2.1.2.** `[Loop]` Iterate `const e` over `entries`
-                - **7.2.2.2.2.2.1.2.1.** `[Sequence]` Calls `formatEntry`
-- **8.** `[Return]` 
+- **6.** `[Sequence]` Calls `this.collectFriendMediaEntries`
+- **7.** `[Return]` 
   ```json
   {
     "success": true,
@@ -408,7 +400,7 @@ Get friends tracking status for a media item.
   }
   ```
 
-#### `recommendToFriends(currentUserId, body)` (L876)
+#### `recommendToFriends(currentUserId, body)` (L652)
 Recommend media directly to friends strictly by user IDs (UUIDs).
 
 - **1.** `[Sequence]` Database `all` on `Friend` and stores it as `validFriends`
@@ -433,12 +425,14 @@ Recommend media directly to friends strictly by user IDs (UUIDs).
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `ELEUTHIA_LIMITS`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `NotFound`
 - [apps/eleuthia/activity/activity.serv.ts](../activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 
 ### Called By / Imported By

@@ -2,136 +2,116 @@
 
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import { usePass } from "@NamelessLiberty/akaromi/context/pass-context"
-import { cn } from "@workspace/ui/lib/utils"
+import { AkaromiUnlockCard } from "./akaromi-unlock-card"
 import { PassCipherList } from "./pass-cipher-list"
 import { PassCipherDetail } from "./pass-cipher-detail"
 import { PassCipherModal } from "./pass-cipher-modal"
 import { PassGeneratorDialog } from "./pass-generator-dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
 import {
-  IconLock,
-  IconLockOpen,
+  Button,
+  Card,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownLabel,
+  DropdownSeparator,
+  DropdownTrigger,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  Text,
+  cn,
+} from "@NamelessLiberty/hephaestus"
+import {
+  IconArrowsSort,
+  IconCheck,
+  IconCreditCard,
+  IconDots,
+  IconId,
   IconKey,
-  IconEye,
-  IconEyeOff,
-  IconAlertCircle,
+  IconLock,
+  IconNote,
+  IconPencil,
   IconPlus,
   IconRefresh,
-  IconTrash,
   IconSearch,
-  IconX,
-  IconUser,
-  IconPencil,
-  IconCreditCard,
+  IconShieldLock,
+  IconStar,
   IconTerminal2,
-  IconId,
-  IconDots,
-} from "@tabler/icons-react"
+  IconTrash,
+  IconUser,
+  IconX,
+} from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import type { AkaromiSubtype } from "@NamelessLiberty/akaromi/lib/pass-types"
+import type { AkaromiSubtype, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
 
 interface AkaromiVaultViewProps {
   filter?: string
+  hideToolbar?: boolean
 }
 
-export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
+const VAULT_CATEGORIES = [
+  { id: "all", label: "All Items", href: "/akaromi/vault", icon: IconShieldLock },
+  { id: "favorites", label: "Favorites", href: "/akaromi/vault/favorites", icon: IconStar },
+  { id: "logins", label: "Logins", href: "/akaromi/vault/logins", icon: IconKey },
+  { id: "notes", label: "Notes", href: "/akaromi/vault/notes", icon: IconNote },
+  { id: "cards", label: "Cards", href: "/akaromi/vault/cards", icon: IconCreditCard },
+  { id: "ssh", label: "SSH Keys", href: "/akaromi/vault/ssh", icon: IconTerminal2 },
+  { id: "identities", label: "Identities", href: "/akaromi/vault/identities", icon: IconId },
+  { id: "trash", label: "Trash", href: "/akaromi/vault/trash", icon: IconTrash },
+] as const
+
+export const SORT_OPTIONS: { id: PassSortOption; label: string }[] = [
+  { id: "title_asc", label: "Title (A \u2192 Z)" },
+  { id: "title_desc", label: "Title (Z \u2192 A)" },
+  { id: "favorites_first", label: "Favorites first" },
+  { id: "updated", label: "Recently updated" },
+  { id: "updated_asc", label: "Least recently updated" },
+  { id: "created_desc", label: "Created (Newest first)" },
+  { id: "created_asc", label: "Created (Oldest first)" },
+  { id: "recent_used", label: "Recently used" },
+  { id: "strength_asc", label: "Password strength (Weakest first)" },
+  { id: "strength_desc", label: "Password strength (Strongest first)" },
+  { id: "type", label: "Item type" },
+]
+
+export function AkaromiVaultView({ filter = "all", hideToolbar = false }: AkaromiVaultViewProps) {
+  const router = useRouter()
   const {
     isUnlocked,
     activeFilter,
     setActiveFilter,
     ciphers,
     lockVault,
-    unlockVault,
-    unlockWithPin,
-    isPinUnlockAvailable,
     refreshData,
     emptyTrash,
     selectedCipherId,
     setSelectedCipherId,
     searchQuery,
     setSearchQuery,
+    sortOption,
+    setSortOption,
     copySensitiveText,
   } = usePass()
 
-  // Sync route filter with activeFilter
   useEffect(() => {
     setActiveFilter(filter)
   }, [filter, setActiveFilter])
 
-  // Hydration safety
   const [isMounted, setIsMounted] = useState(false)
   useEffect(() => {
     setIsMounted(true)
   }, [])
 
-  // Modals / Drawer state
   const [modalOpen, setModalOpen] = useState(false)
   const [editCipherId, setEditCipherId] = useState<string | null>(null)
-  const [modalInitialSubtype, setModalInitialSubtype] =
-    useState<AkaromiSubtype>("login")
-  const [addMenuOpen, setAddMenuOpen] = useState(false)
+  const [modalInitialSubtype, setModalInitialSubtype] = useState<AkaromiSubtype>("login")
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
 
-  // Unlock state
-  const [unlockMode, setUnlockMode] = useState<"pin" | "password">("pin")
-  const [pin, setPin] = useState("")
-  const [showPin, setShowPin] = useState(false)
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [isUnlocking, setIsUnlocking] = useState(false)
-  const [unlockError, setUnlockError] = useState<string | null>(null)
-
-  // Auto-select PIN mode if available
-  useEffect(() => {
-    if (isPinUnlockAvailable) {
-      setUnlockMode("pin")
-    } else {
-      setUnlockMode("password")
-    }
-  }, [isPinUnlockAvailable])
-
-  // Handle PIN unlock
-  const handleUnlockPin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!pin.trim()) return
-
-    setIsUnlocking(true)
-    setUnlockError(null)
-
-    const result = await unlockWithPin(pin.trim())
-    setIsUnlocking(false)
-
-    if (result.success) {
-      setPin("")
-      toast.success("Vault unlocked")
-    } else {
-      setUnlockError(result.error || "Incorrect PIN. Please try again.")
-    }
-  }
-
-  // Handle Password unlock
-  const handleUnlockPassword = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!password.trim()) return
-
-    setIsUnlocking(true)
-    setUnlockError(null)
-
-    const result = await unlockVault(password)
-    setIsUnlocking(false)
-
-    if (result.success) {
-      setPassword("")
-      toast.success("Vault unlocked")
-    } else {
-      setUnlockError(result.error || "Incorrect account password. Please try again.")
-    }
-  }
-
-  // Handle Vault Sync
   const handleSync = async () => {
     setIsSyncing(true)
     try {
@@ -144,412 +124,218 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
     }
   }
 
-  // Pre-hydration placeholder
+  const openCreateModal = (subtype: AkaromiSubtype) => {
+    setEditCipherId(null)
+    setModalInitialSubtype(subtype)
+    setModalOpen(true)
+  }
+
   if (!isMounted) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center bg-background">
+      <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-muted">
-            <Image
-              src="/icons/akaromi.png"
-              alt="Akaromi"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
+          <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-(--accent)">
+            <Image src="/icons/akaromi.png" alt="Akaromi" width={24} height={24} className="object-contain" />
           </div>
-          <span className="animate-pulse text-xs text-muted-foreground">
-            Loading vault...
-          </span>
+          <span className="animate-pulse text-xs text-(--color-dim-pastel)">Loading vault...</span>
         </div>
       </div>
     )
   }
 
-  // ========================================================
-  // LOCKED SCREEN
-  // ========================================================
   if (!isUnlocked) {
-    return (
-      <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center bg-background/50 p-6 backdrop-blur-xs">
-        <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border/80 bg-card/90 p-8 shadow-2xl backdrop-blur-md">
-          {/* Locked Header */}
-          <div className="space-y-1.5 text-center">
-            <h1 className="font-heading text-xl font-bold tracking-tight text-foreground">
-              Akaromi is locked
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              {isPinUnlockAvailable && unlockMode === "pin"
-                ? "Enter your PIN to unlock your vault."
-                : "Enter your account password to unlock your vault."}
-            </p>
-          </div>
-
-          {/* Form */}
-          {isPinUnlockAvailable && unlockMode === "pin" ? (
-            <form onSubmit={handleUnlockPin} className="space-y-4">
-              {unlockError && (
-                <div className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
-                  <IconAlertCircle className="size-4 shrink-0" />
-                  <span>{unlockError}</span>
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <div className="relative">
-                  <Input
-                    type={showPin ? "text" : "password"}
-                    placeholder="••••"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    autoFocus
-                    maxLength={12}
-                    className="h-11 rounded-2xl pe-10 text-center font-mono text-base tracking-widest"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPin(!showPin)}
-                    className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showPin ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                isDisabled={isUnlocking || !pin.trim()}
-                className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md"
-              >
-                <IconKey className="me-2 size-4" />
-                {isUnlocking ? "Unlocking..." : "Unlock with PIN"}
-              </Button>
-
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUnlockMode("password")
-                    setUnlockError(null)
-                  }}
-                  className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
-                >
-                  Unlock with Account Password
-                </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleUnlockPassword} className="space-y-4">
-              {unlockError && (
-                <div className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
-                  <IconAlertCircle className="size-4 shrink-0" />
-                  <span>{unlockError}</span>
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <div className="relative">
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Account password..."
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoFocus
-                    className="h-11 rounded-2xl pe-10 text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                isDisabled={isUnlocking || !password.trim()}
-                className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md"
-              >
-                <IconLockOpen className="me-2 size-4" />
-                {isUnlocking ? "Decrypting..." : "Unlock Vault"}
-              </Button>
-
-              {isPinUnlockAvailable && (
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUnlockMode("pin")
-                      setUnlockError(null)
-                    }}
-                    className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
-                  >
-                    Use PIN instead
-                  </button>
-                </div>
-              )}
-            </form>
-          )}
-        </div>
-      </div>
-    )
+    return <AkaromiUnlockCard description="Enter your PIN or account password to unlock your vault." />
   }
 
-  // ========================================================
-  // UNLOCKED MAIN VIEW (FIREFOX EXTENSION HEADER DESIGN)
-  // ========================================================
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
-      {/* Top Header - Exact Firefox Extension Design */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/60 px-4 backdrop-blur-sm sm:px-6">
-        {/* Search in all items Pill Input */}
-        <div className="relative flex-1 max-w-xl">
-          <IconSearch className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search in all items..."
-            className="h-9 w-full rounded-full border-border/60 bg-muted/40 ps-9.5 pe-8 text-xs transition-colors focus:bg-background focus:border-border"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label="Clear search"
-            >
-              <IconX className="size-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Right Actions: Sync + (+) Create New Button */}
-        <div className="flex items-center gap-2">
-          {activeFilter === "trash" && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={async () => {
-                if (
-                  confirm(
-                    "Are you sure you want to permanently delete all items in the trash?"
-                  )
-                ) {
-                  await emptyTrash()
-                }
-              }}
-              isDisabled={
-                ciphers.filter((c) => c.deletedAt !== null).length === 0
-              }
-              className="h-9 cursor-pointer gap-1.5 rounded-full px-3 text-xs shadow-xs"
-            >
-              <IconTrash className="size-3.5" />
-              <span>Empty Trash</span>
-            </Button>
-          )}
-
-          {/* Sync Pill Button */}
-          <button
-            type="button"
-            onClick={handleSync}
-            disabled={isSyncing}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-secondary/80 px-3.5 text-xs font-medium text-secondary-foreground shadow-2xs transition-colors hover:bg-secondary disabled:opacity-60"
-            title="Sync Vault"
-          >
-            <IconRefresh className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-            <span>Sync</span>
-          </button>
-
-          {/* (+) Add Button with Popover Menu */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setAddMenuOpen(!addMenuOpen)}
-              className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs transition-transform hover:opacity-90 active:scale-95"
-              aria-label="Add item"
-              aria-haspopup="true"
-              aria-expanded={addMenuOpen}
-            >
-              <IconPlus className="size-4.5" strokeWidth={2.5} />
-            </button>
-
-            {addMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setAddMenuOpen(false)}
-                />
-                <div className="absolute end-0 top-11 z-50 w-48 rounded-2xl border border-border bg-popover p-1.5 shadow-2xl animate-in fade-in-0 zoom-in-95">
-                  <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    CREATE NEW
-                  </div>
-                  <button
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--background) text-(--foreground)">
+      <main className="mx-auto flex min-h-0 w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
+        {/* Borealis-style Header Card: Category Nav + Search Bar + Actions */}
+        <Card variant="default" size="m" borderRadius="xl" className="shrink-0 gap-3 p-4 sm:p-5">
+          {/* Category Pills */}
+          <nav aria-label="Vault categories" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
+            <div className="mx-auto flex w-max items-center gap-1.5">
+              {VAULT_CATEGORIES.map((cat) => {
+                const Icon = cat.icon
+                const isActive = activeFilter === cat.id
+                return (
+                  <Button
+                    key={cat.id}
                     type="button"
+                    variant={isActive ? "primary" : "outline"}
+                    size="s"
+                    borderRadius="xl"
+                    startIcon={<Icon className="size-3.5 shrink-0" aria-hidden="true" />}
                     onClick={() => {
-                      setAddMenuOpen(false)
-                      setEditCipherId(null)
-                      setModalInitialSubtype("login")
-                      setModalOpen(true)
+                      setActiveFilter(cat.id)
+                      router.push(cat.href)
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    className={cn(
+                      "shrink-0 rounded-full text-xs",
+                      !isActive && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                    )}
                   >
-                    <IconUser className="size-4 shrink-0 text-foreground" />
+                    {cat.label}
+                  </Button>
+                )
+              })}
+            </div>
+          </nav>
+
+          {/* Search Input + Action Buttons */}
+          {!hideToolbar && (
+            <div className="flex flex-wrap items-center gap-2.5">
+            <InputGroup size="m" borderRadius="xl" className="min-w-[200px] flex-1">
+              <InputGroupAddon align="inline-start">
+                <IconSearch className="size-4" aria-hidden="true" />
+              </InputGroupAddon>
+              <InputGroupInput
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search in vault items..."
+                className="text-xs sm:text-sm"
+              />
+              {searchQuery && (
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setSearchQuery("")} aria-label="Clear search">
+                    <IconX className="size-3.5" aria-hidden="true" />
+                  </InputGroupButton>
+                </InputGroupAddon>
+              )}
+            </InputGroup>
+
+            <div className="flex items-center gap-2">
+              {activeFilter === "trash" && (
+                <Button
+                  variant="destructive"
+                  size="s"
+                  borderRadius="xl"
+                  onClick={async () => {
+                    if (confirm("Are you sure you want to permanently delete all items in the trash?")) {
+                      await emptyTrash()
+                    }
+                  }}
+                  disabled={ciphers.filter((c) => c.deletedAt !== null).length === 0}
+                  startIcon={<IconTrash />}
+                >
+                  Empty Trash
+                </Button>
+              )}
+
+              <Dropdown>
+                <DropdownTrigger variant="outline" size="s" borderRadius="xl" startIcon={<IconArrowsSort />} aria-label="Sort items">
+                  Sort
+                </DropdownTrigger>
+                <DropdownContent align="end" className="w-64">
+                  <DropdownLabel>Sort By</DropdownLabel>
+                  {SORT_OPTIONS.map((opt) => {
+                    const isSelected = sortOption === opt.id
+                    return (
+                      <DropdownItem key={opt.id} onSelect={() => setSortOption(opt.id)} className="justify-between">
+                        <span>{opt.label}</span>
+                        {isSelected && <IconCheck className="size-3.5 shrink-0" />}
+                      </DropdownItem>
+                    )
+                  })}
+                </DropdownContent>
+              </Dropdown>
+
+              <Button
+                variant="outline"
+                size="s"
+                borderRadius="xl"
+                onClick={handleSync}
+                disabled={isSyncing}
+                startIcon={<IconRefresh className={isSyncing ? "animate-spin" : undefined} />}
+              >
+                Sync
+              </Button>
+
+              <Dropdown>
+                <DropdownTrigger size="s" borderRadius="xl" startIcon={<IconPlus strokeWidth={2.5} />} aria-label="Add item">
+                  New
+                </DropdownTrigger>
+                <DropdownContent align="end" className="w-48">
+                  <DropdownLabel>Create New</DropdownLabel>
+                  <DropdownItem onSelect={() => openCreateModal("login")}>
+                    <IconUser className="size-4 shrink-0" />
                     <span>Login</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMenuOpen(false)
-                      setEditCipherId(null)
-                      setModalInitialSubtype("note")
-                      setModalOpen(true)
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <IconPencil className="size-4 shrink-0 text-foreground" />
+                  </DropdownItem>
+                  <DropdownItem onSelect={() => openCreateModal("note")}>
+                    <IconPencil className="size-4 shrink-0" />
                     <span>Note</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMenuOpen(false)
-                      setEditCipherId(null)
-                      setModalInitialSubtype("card")
-                      setModalOpen(true)
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <IconCreditCard className="size-4 shrink-0 text-foreground" />
+                  </DropdownItem>
+                  <DropdownItem onSelect={() => openCreateModal("card")}>
+                    <IconCreditCard className="size-4 shrink-0" />
                     <span>Credit Card</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMenuOpen(false)
-                      setEditCipherId(null)
-                      setModalInitialSubtype("ssh")
-                      setModalOpen(true)
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <IconTerminal2 className="size-4 shrink-0 text-foreground" />
+                  </DropdownItem>
+                  <DropdownItem onSelect={() => openCreateModal("ssh")}>
+                    <IconTerminal2 className="size-4 shrink-0" />
                     <span>SSH Key</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMenuOpen(false)
-                      setEditCipherId(null)
-                      setModalInitialSubtype("identity")
-                      setModalOpen(true)
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <IconId className="size-4 shrink-0 text-foreground" />
+                  </DropdownItem>
+                  <DropdownItem onSelect={() => openCreateModal("identity")}>
+                    <IconId className="size-4 shrink-0" />
                     <span>Identity</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMenuOpen(false)
-                      setEditCipherId(null)
-                      setModalInitialSubtype("other")
-                      setModalOpen(true)
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <IconDots className="size-4 shrink-0 text-foreground" />
+                  </DropdownItem>
+                  <DropdownItem onSelect={() => openCreateModal("other")}>
+                    <IconDots className="size-4 shrink-0" />
                     <span>Other</span>
-                  </button>
-                  <div className="my-1 border-t border-border/50" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMenuOpen(false)
-                      setGeneratorOpen(true)
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                  >
-                    <IconKey className="size-4 shrink-0 text-foreground" />
+                  </DropdownItem>
+                  <DropdownSeparator />
+                  <DropdownItem onSelect={() => setGeneratorOpen(true)}>
+                    <IconKey className="size-4 shrink-0" />
                     <span>Password</span>
-                  </button>
-                </div>
-              </>
-            )}
+                  </DropdownItem>
+                </DropdownContent>
+              </Dropdown>
+
+              <Button
+                variant="ghost"
+                size="s"
+                iconOnly
+                borderRadius="xl"
+                onClick={() => {
+                  lockVault()
+                  toast.info("Vault locked")
+                }}
+                aria-label="Lock vault"
+              >
+                <IconLock />
+              </Button>
+            </div>
+            </div>
+          )}
+
+        </Card>
+
+        {/* Main Dual-Pane Vault Card */}
+        <Card variant="default" size="m" borderRadius="xl" className="min-h-0 flex-1 gap-0 overflow-hidden p-0">
+          <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
+            <div className={cn("h-full w-full shrink-0 flex-col overflow-hidden border-e border-(--border) sm:w-80 md:w-96 lg:w-[400px]", selectedCipherId ? "hidden sm:flex" : "flex")}>
+              <PassCipherList
+                onOpenNewCipher={(sub) => {
+                  setEditCipherId(null)
+                  if (sub) setModalInitialSubtype(sub)
+                  setModalOpen(true)
+                }}
+              />
+            </div>
+
+            <div className={cn("h-full min-w-0 flex-1 overflow-y-auto", selectedCipherId ? "flex" : "hidden sm:flex")}>
+              <PassCipherDetail
+                onEditCipher={(id) => {
+                  setEditCipherId(id)
+                  setModalOpen(true)
+                }}
+                onBack={() => setSelectedCipherId(null)}
+              />
+            </div>
           </div>
+        </Card>
+      </main>
 
-          {/* Lock Vault Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              lockVault()
-              toast.info("Vault locked")
-            }}
-            className="size-9 rounded-full text-muted-foreground hover:text-foreground"
-            aria-label="Lock vault"
-          >
-            <IconLock className="size-4" />
-          </Button>
-        </div>
-      </header>
+      <PassCipherModal open={modalOpen} onOpenChange={setModalOpen} editCipherId={editCipherId} initialSubtype={modalInitialSubtype} />
 
-      {/* Main Dual-Pane Content */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Column: Items List */}
-        <div
-          className={cn(
-            "h-full w-full shrink-0 flex-col overflow-hidden border-e border-border sm:w-80 md:w-96 lg:w-[420px]",
-            selectedCipherId ? "hidden sm:flex" : "flex"
-          )}
-        >
-          <PassCipherList
-            onOpenNewCipher={(sub) => {
-              setEditCipherId(null)
-              if (sub) setModalInitialSubtype(sub)
-              setModalOpen(true)
-            }}
-          />
-        </div>
-
-        {/* Right Column: Item Detail Pane */}
-        <div
-          className={cn(
-            "h-full flex-1 overflow-y-auto bg-card/10",
-            selectedCipherId ? "flex" : "hidden sm:flex"
-          )}
-        >
-          <PassCipherDetail
-            onEditCipher={(id) => {
-              setEditCipherId(id)
-              setModalOpen(true)
-            }}
-            onBack={() => setSelectedCipherId(null)}
-          />
-        </div>
-      </div>
-
-      {/* Create / Edit Cipher Drawer */}
-      <PassCipherModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        editCipherId={editCipherId}
-        initialSubtype={modalInitialSubtype}
-      />
-
-      {/* Password Generator Dialog */}
       <PassGeneratorDialog
         isOpen={generatorOpen}
         onOpenChange={setGeneratorOpen}

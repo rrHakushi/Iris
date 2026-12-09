@@ -7,9 +7,9 @@
 
 | Method | Path | Summary | Tags | Request Schemas | Responses | Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/borealis/calendar` | Media broadcast / release calendar | Borealis - Calendar | query: `BorealisCalendarModel.calendarQuery` | `200`: `BorealisCalendarModel.calendarResponse`<br>`422`: `BorealisCalendarModel.validationError` | `BorealisCalendarServ.getCalendar` |
+| `GET` | `/borealis/calendar` | Media broadcast / release calendar | Borealis - Calendar | query: `BorealisCalendarModel.calendarQuery` | — | `BorealisCalendarServ.getCalendar` |
 
-### `GET /borealis/calendar` (L6)
+### `GET /borealis/calendar` (L7)
 Fetches upcoming and past media releases across Anime (airing schedules), Manga (start/end dates), Games, Books, Movies, TV Episodes (air dates and seasons), and Music with list filtering.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisCalendarModel.calendarQuery`
@@ -18,11 +18,12 @@ Fetches upcoming and past media releases across Anime (airing schedules), Manga 
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisCalendar` (L6)
+### `const borealisCalendar` (L7)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `HTTP_STATUS`
 - [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `session`
 - `apps/borealis/calendar/calendar.model.ts` — `BorealisCalendarModel`
 - [apps/borealis/calendar/calendar.serv.ts](./calendar.serv.md) ([[apps/borealis/calendar/calendar.serv]]) — `BorealisCalendarServ`
@@ -31,4 +32,4 @@ Fetches upcoming and past media releases across Anime (airing schedules), Manga 
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_5`
+- [apps/index.ts](../../index.md) ([[apps/index]]) — `borealisCalendar`

@@ -6,7 +6,7 @@
 
   if (window !== window.top) return
 
-  const ext = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : global.AkaromiExt)
+  const ext = typeof browser !== "undefined" ? browser : typeof chrome !== "undefined" ? chrome : global.AkaromiExt
 
   function isElementVisible(el) {
     if (!el || !el.isConnected || el.disabled || el.readOnly) return false
@@ -25,7 +25,7 @@
     return true
   }
 
-    // Step 2: Synthetic Event Dispatching
+  // Step 2: Synthetic Event Dispatching
   // Step 2.1: Full Bubbling Event Chain Dispatch (focus -> input -> change -> blur)
   function dispatchInputEvents(element) {
     if (!element) return
@@ -37,7 +37,7 @@
     } catch {}
   }
 
-    // Step 1: Prototype Value Setter Invocation
+  // Step 1: Prototype Value Setter Invocation
   // Step 1.1: Native Prototype Setter Execution
   function setNativeValue(element, value) {
     const valueSetter = Object.getOwnPropertyDescriptor(element, "value")?.set
@@ -59,20 +59,17 @@
     return inputs.find((el) => global.AkaromiDetection?.isTotpInput?.(el) && isElementVisible(el)) || null
   }
 
-    // Step 3: Multi-Field Credential Injection
+  // Step 3: Multi-Field Credential Injection
   // Step 3.1: Username, Password & 2FA OTP Automatic Discovery
   function fillCredential(cipher, specificPassword = null, initialCode = "", targetInput = null) {
     if (!cipher) return
     const data = cipher.data || {}
     const username = data.username || data.email || ""
-    const password = specificPassword !== null ? specificPassword : (data.password || "")
+    const password = specificPassword !== null ? specificPassword : data.password || ""
 
-    const activeEl = (targetInput && targetInput.isConnected) ? targetInput : document.activeElement
+    const activeEl = targetInput && targetInput.isConnected ? targetInput : document.activeElement
     const targetIsTotp = Boolean(activeEl && global.AkaromiDetection?.isTotpInput?.(activeEl))
-    const form =
-      (activeEl && activeEl.form) ||
-      (activeEl && activeEl.closest('form, [role="form"], [class*="auth" i], [class*="login" i], [class*="signin" i], main')) ||
-      document
+    const form = (activeEl && activeEl.form) || (activeEl && activeEl.closest('form, [role="form"], [class*="auth" i], [class*="login" i], [class*="signin" i], main')) || document
 
     if (targetIsTotp) {
       if (initialCode) {
@@ -89,13 +86,11 @@
       if (activeEl && activeEl.tagName === "INPUT" && activeEl.type !== "password") {
         userInput = activeEl
       } else {
-        const textInputs = Array.from(
-          form.querySelectorAll('input[type="text"], input[type="email"], input:not([type])')
-        ).filter((el) => isElementVisible(el) && !global.AkaromiDetection?.isSearchInput(el) && !global.AkaromiDetection?.isTotpInput?.(el))
+        const textInputs = Array.from(form.querySelectorAll('input[type="text"], input[type="email"], input:not([type])')).filter(
+          (el) => isElementVisible(el) && !global.AkaromiDetection?.isSearchInput(el) && !global.AkaromiDetection?.isTotpInput?.(el)
+        )
 
-        userInput =
-          textInputs.find((el) => /user|login|email/i.test(el.name + " " + el.id + " " + el.placeholder)) ||
-          textInputs[0]
+        userInput = textInputs.find((el) => /user|login|email/i.test(el.name + " " + el.id + " " + el.placeholder)) || textInputs[0]
       }
 
       if (userInput) {

@@ -152,7 +152,7 @@ export const RESERVED_KEYWORDS = new Set<string>([
   "static",
   "assets",
   "public",
-]);
+])
 
 /**
  * Checks if a given username is in the reserved keywords blacklist.
@@ -162,6 +162,6 @@ export const RESERVED_KEYWORDS = new Set<string>([
  * @returns `true` if reserved, `false` otherwise.
  */
 export function isReservedKeyword(username: string): boolean {
-  if (!username) return false;
-  return RESERVED_KEYWORDS.has(username.trim().toLowerCase());
+  if (!username) return false
+  return RESERVED_KEYWORDS.has(username.trim().toLowerCase())
 }

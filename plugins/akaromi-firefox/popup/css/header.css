@@ -104,7 +104,9 @@
 }
 
 .search-input-wrap input:focus {
-  border-color: var(--ring);`n  background: var(--card);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .search-clear-btn {

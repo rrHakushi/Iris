@@ -8,21 +8,10 @@ import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Badge } from "@workspace/ui/components/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconCopy,
-  IconEdit,
-  IconFileImport,
-  IconPlus,
-  IconTrash,
-} from "@tabler/icons-react"
+import { IconCopy, IconEdit, IconFileImport, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrProviderModal, ServarrSchemaFields } from "../servarr-schema-form"
 
@@ -60,14 +49,10 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
   const handleSaveCf = async () => {
     if (!editingCf) return
     const isEdit = Boolean(editingCf.id)
-    await servarrRequest(
-      app,
-      isEdit ? `rules/customformat/${editingCf.id}` : "rules/customformat",
-      {
-        method: isEdit ? "PUT" : "POST",
-        body: JSON.stringify(editingCf),
-      }
-    )
+    await servarrRequest(app, isEdit ? `rules/customformat/${editingCf.id}` : "rules/customformat", {
+      method: isEdit ? "PUT" : "POST",
+      body: JSON.stringify(editingCf),
+    })
     setEditingCf(null)
     await load()
   }
@@ -103,15 +88,10 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
   return (
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
-        <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-sm text-zinc-200">Custom Formats</CardTitle>
           <div className="flex items-center gap-2">
-            <Button
-              size="xs"
-              variant="outline"
-              onPress={() => setImportOpen(true)}
-              className="gap-1"
-            >
+            <Button size="xs" variant="outline" onPress={() => setImportOpen(true)} className="gap-1">
               <IconFileImport className="size-3.5" />
               Import JSON
             </Button>
@@ -133,32 +113,16 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {formats.map((cf) => (
-            <div
-              key={cf.id}
-              className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs"
-            >
+            <div key={cf.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
               <div>
                 <div className="font-semibold text-zinc-100">{cf.name}</div>
-                <div className="text-zinc-400">
-                  {cf.specifications?.length ?? 0} conditions
-                </div>
+                <div className="text-zinc-400">{cf.specifications?.length ?? 0} conditions</div>
               </div>
               <div className="flex items-center gap-1">
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  onPress={() =>
-                    navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))
-                  }
-                  aria-label="Copy JSON"
-                >
+                <Button size="icon-xs" variant="ghost" onPress={() => navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))} aria-label="Copy JSON">
                   <IconCopy className="size-3.5" />
                 </Button>
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  onPress={() => setEditingCf(structuredClone(cf))}
-                >
+                <Button size="icon-xs" variant="ghost" onPress={() => setEditingCf(structuredClone(cf))}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
@@ -188,23 +152,15 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {autoTags.map((at) => (
-            <div
-              key={at.id}
-              className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs"
-            >
+            <div key={at.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
               <div>
                 <div className="font-semibold text-zinc-100">{at.name}</div>
                 <div className="text-zinc-400">
-                  {at.specifications?.length ?? 0} specs ·{" "}
-                  {at.removeTagsAutomatically ? "Auto-removes" : "Keep tags"}
+                  {at.specifications?.length ?? 0} specs · {at.removeTagsAutomatically ? "Auto-removes" : "Keep tags"}
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  onPress={() => setAtModalItem(at)}
-                >
+                <Button size="icon-xs" variant="ghost" onPress={() => setAtModalItem(at)}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
@@ -224,196 +180,159 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         </CardContent>
       </Card>
 
-      <Dialog
-        isOpen={Boolean(editingCf)}
-        onOpenChange={(o) => !o && setEditingCf(null)}
-        className="max-w-2xl bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
-      >
+      <Dialog isOpen={Boolean(editingCf)} onOpenChange={(o) => !o && setEditingCf(null)} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
-            <DialogTitle className="text-start">
-              {editingCf?.id ? `Edit ${editingCf.name}` : "New Custom Format"}
-            </DialogTitle>
-          </DialogHeader>
-          {editingCf && (
-            <ScrollArea className="max-h-[65vh] pe-2">
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Name</Label>
-                  <Input
-                    value={editingCf.name ?? ""}
-                    onChange={(e) =>
-                      setEditingCf((p: any) => ({ ...p, name: e.target.value }))
-                    }
-                    className="bg-zinc-900 border-zinc-800"
-                  />
-                </div>
-                <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
-                  <Label className="text-xs">Include Custom Format When Renaming</Label>
-                  <Switch
-                    isSelected={Boolean(editingCf.includeCustomFormatWhenRenaming)}
-                    onChange={(v) =>
-                      setEditingCf((p: any) => ({
-                        ...p,
-                        includeCustomFormatWhenRenaming: v,
-                      }))
-                    }
-                  />
-                </div>
+          <DialogTitle className="text-start">{editingCf?.id ? `Edit ${editingCf.name}` : "New Custom Format"}</DialogTitle>
+        </DialogHeader>
+        {editingCf && (
+          <ScrollArea className="max-h-[65vh] pe-2">
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Name</Label>
+                <Input value={editingCf.name ?? ""} onChange={(e) => setEditingCf((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
+                <Label className="text-xs">Include Custom Format When Renaming</Label>
+                <Switch
+                  isSelected={Boolean(editingCf.includeCustomFormatWhenRenaming)}
+                  onChange={(v) =>
+                    setEditingCf((p: any) => ({
+                      ...p,
+                      includeCustomFormatWhenRenaming: v,
+                    }))
+                  }
+                />
+              </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs">Conditions</Label>
-                    <div className="flex flex-wrap gap-1">
-                      {cfSchema.map((spec) => (
-                        <Button
-                          key={spec.implementation}
-                          size="xs"
-                          variant="outline"
-                          onPress={() =>
-                            setEditingCf((p: any) => ({
-                              ...p,
-                              specifications: [
-                                ...(p.specifications ?? []),
-                                {
-                                  ...structuredClone(spec),
-                                  name: spec.implementationName || spec.implementation,
-                                  negate: false,
-                                  required: false,
-                                },
-                              ],
-                            }))
-                          }
-                        >
-                          + {spec.implementationName || spec.implementation}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {(editingCf.specifications ?? []).map((spec: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Badge>{spec.implementationName || spec.implementation}</Badge>
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          onPress={() =>
-                            setEditingCf((p: any) => ({
-                              ...p,
-                              specifications: p.specifications.filter(
-                                (_: any, i: number) => i !== idx
-                              ),
-                            }))
-                          }
-                        >
-                          <IconTrash className="size-3.5 text-red-400" />
-                        </Button>
-                      </div>
-                      <Input
-                        value={spec.name ?? ""}
-                        onChange={(e) =>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">Conditions</Label>
+                  <div className="flex flex-wrap gap-1">
+                    {cfSchema.map((spec) => (
+                      <Button
+                        key={spec.implementation}
+                        size="xs"
+                        variant="outline"
+                        onPress={() =>
                           setEditingCf((p: any) => ({
                             ...p,
-                            specifications: p.specifications.map((s: any, i: number) =>
-                              i === idx ? { ...s, name: e.target.value } : s
-                            ),
+                            specifications: [
+                              ...(p.specifications ?? []),
+                              {
+                                ...structuredClone(spec),
+                                name: spec.implementationName || spec.implementation,
+                                negate: false,
+                                required: false,
+                              },
+                            ],
                           }))
                         }
-                        placeholder="Condition Name"
-                        className="bg-zinc-950 border-zinc-800"
-                      />
-                      <div className="flex gap-4">
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            isSelected={Boolean(spec.negate)}
-                            onChange={(v) =>
-                              setEditingCf((p: any) => ({
-                                ...p,
-                                specifications: p.specifications.map((s: any, i: number) =>
-                                  i === idx ? { ...s, negate: v } : s
-                                ),
-                              }))
-                            }
-                          />
-                          <Label className="text-xs">Negate</Label>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            isSelected={Boolean(spec.required)}
-                            onChange={(v) =>
-                              setEditingCf((p: any) => ({
-                                ...p,
-                                specifications: p.specifications.map((s: any, i: number) =>
-                                  i === idx ? { ...s, required: v } : s
-                                ),
-                              }))
-                            }
-                          />
-                          <Label className="text-xs">Required</Label>
-                        </div>
-                      </div>
-                      {Array.isArray(spec.fields) && (
-                        <ServarrSchemaFields
-                          app={app}
-                          fields={spec.fields}
-                          onChange={(fieldName, val) =>
+                      >
+                        + {spec.implementationName || spec.implementation}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                {(editingCf.specifications ?? []).map((spec: any, idx: number) => (
+                  <div key={idx} className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3">
+                    <div className="flex items-center justify-between">
+                      <Badge>{spec.implementationName || spec.implementation}</Badge>
+                      <Button
+                        size="icon-xs"
+                        variant="ghost"
+                        onPress={() =>
+                          setEditingCf((p: any) => ({
+                            ...p,
+                            specifications: p.specifications.filter((_: any, i: number) => i !== idx),
+                          }))
+                        }
+                      >
+                        <IconTrash className="size-3.5 text-red-400" />
+                      </Button>
+                    </div>
+                    <Input
+                      value={spec.name ?? ""}
+                      onChange={(e) =>
+                        setEditingCf((p: any) => ({
+                          ...p,
+                          specifications: p.specifications.map((s: any, i: number) => (i === idx ? { ...s, name: e.target.value } : s)),
+                        }))
+                      }
+                      placeholder="Condition Name"
+                      className="border-zinc-800 bg-zinc-950"
+                    />
+                    <div className="flex gap-4">
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          isSelected={Boolean(spec.negate)}
+                          onChange={(v) =>
                             setEditingCf((p: any) => ({
                               ...p,
-                              specifications: p.specifications.map((s: any, i: number) =>
-                                i === idx
-                                  ? {
-                                      ...s,
-                                      fields: s.fields.map((f: any) =>
-                                        f.name === fieldName ? { ...f, value: val } : f
-                                      ),
-                                    }
-                                  : s
-                              ),
+                              specifications: p.specifications.map((s: any, i: number) => (i === idx ? { ...s, negate: v } : s)),
                             }))
                           }
                         />
-                      )}
+                        <Label className="text-xs">Negate</Label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          isSelected={Boolean(spec.required)}
+                          onChange={(v) =>
+                            setEditingCf((p: any) => ({
+                              ...p,
+                              specifications: p.specifications.map((s: any, i: number) => (i === idx ? { ...s, required: v } : s)),
+                            }))
+                          }
+                        />
+                        <Label className="text-xs">Required</Label>
+                      </div>
                     </div>
-                  ))}
-                </div>
+                    {Array.isArray(spec.fields) && (
+                      <ServarrSchemaFields
+                        app={app}
+                        fields={spec.fields}
+                        onChange={(fieldName, val) =>
+                          setEditingCf((p: any) => ({
+                            ...p,
+                            specifications: p.specifications.map((s: any, i: number) =>
+                              i === idx
+                                ? {
+                                    ...s,
+                                    fields: s.fields.map((f: any) => (f.name === fieldName ? { ...f, value: val } : f)),
+                                  }
+                                : s
+                            ),
+                          }))
+                        }
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
-            </ScrollArea>
-          )}
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onPress={() => setEditingCf(null)}>
-              Cancel
-            </Button>
-            <Button onPress={handleSaveCf}>Save Custom Format</Button>
-          </DialogFooter>
+            </div>
+          </ScrollArea>
+        )}
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onPress={() => setEditingCf(null)}>
+            Cancel
+          </Button>
+          <Button onPress={handleSaveCf}>Save Custom Format</Button>
+        </DialogFooter>
       </Dialog>
 
-      <Dialog
-        isOpen={importOpen}
-        onOpenChange={setImportOpen}
-        className="max-w-lg bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
-      >
+      <Dialog isOpen={importOpen} onOpenChange={setImportOpen} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
-            <DialogTitle className="text-start">
-              Import Custom Format JSON (TRaSH Guides compatible)
-            </DialogTitle>
-          </DialogHeader>
-          <Textarea
-            rows={10}
-            value={importJson}
-            onChange={(e) => setImportJson(e.target.value)}
-            placeholder='{"name": "WEB Tier 01", "specifications": [...]}'
-            className="bg-zinc-900 border-zinc-800 font-mono text-xs"
-          />
-          {importErr && <p className="text-xs text-red-400">{importErr}</p>}
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onPress={() => setImportOpen(false)}>
-              Cancel
-            </Button>
-            <Button onPress={handleImportJson}>Import</Button>
-          </DialogFooter>
+          <DialogTitle className="text-start">Import Custom Format JSON (TRaSH Guides compatible)</DialogTitle>
+        </DialogHeader>
+        <Textarea rows={10} value={importJson} onChange={(e) => setImportJson(e.target.value)} placeholder='{"name": "WEB Tier 01", "specifications": [...]}' className="border-zinc-800 bg-zinc-900 font-mono text-xs" />
+        {importErr && <p className="text-xs text-red-400">{importErr}</p>}
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onPress={() => setImportOpen(false)}>
+            Cancel
+          </Button>
+          <Button onPress={handleImportJson}>Import</Button>
+        </DialogFooter>
       </Dialog>
 
       <ServarrProviderModal

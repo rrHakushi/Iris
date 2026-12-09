@@ -9,7 +9,6 @@ model OAuthClient {
     logoUrl        String?
     websiteUrl     String?
     redirectUris   String[]
-    allowedScopes  String[]                 @default(["identify", "profile"])
     isPublic       Boolean                  @default(false)
     isTrusted      Boolean                  @default(false)
     
@@ -30,13 +29,14 @@ model OAuthClient {
 
 model OAuthAuthorizationCode {
     id                  String      @id @onCreate(uuid())
-    code                String      @unique
+    codeHash            String      @unique
     clientId            String
     client              OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
     userId              String
     user                User        @relation("UserOAuthAuthorizationCodes", fields: [userId], references: [id], onDelete: Cascade)
     redirectUri         String
-    scopes              String[]
+    requestedScope      String?
+    nonce               String?
     codeChallenge       String?
     codeChallengeMethod String?
     expiresAt           DateTime
@@ -45,41 +45,40 @@ model OAuthAuthorizationCode {
 
     @@index([clientId])
     @@index([userId])
-    @@index([code])
+    @@index([codeHash])
 }
 
 model OAuthAccessToken {
     id        String      @id @onCreate(uuid())
-    token     String      @unique
+    tokenHash String      @unique
     clientId  String
     client    OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
     userId    String
     user      User        @relation("UserOAuthAccessTokens", fields: [userId], references: [id], onDelete: Cascade)
-    scopes    String[]
     expiresAt DateTime
     revokedAt DateTime?
     createdAt DateTime    @default(now())
 
     @@index([clientId])
     @@index([userId])
-    @@index([token])
+    @@index([tokenHash])
 }
 
 model OAuthRefreshToken {
-    id        String      @id @onCreate(uuid())
-    token     String      @unique
-    clientId  String
-    client    OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
-    userId    String
-    user      User        @relation("UserOAuthRefreshTokens", fields: [userId], references: [id], onDelete: Cascade)
-    scopes    String[]
-    expiresAt DateTime
-    revokedAt DateTime?
-    createdAt DateTime    @default(now())
+    id             String      @id @onCreate(uuid())
+    tokenHash      String      @unique
+    clientId       String
+    client         OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+    userId         String
+    user           User        @relation("UserOAuthRefreshTokens", fields: [userId], references: [id], onDelete: Cascade)
+    requestedScope String?
+    usedAt         DateTime?
+    revokedAt      DateTime?
+    createdAt      DateTime    @default(now())
 
     @@index([clientId])
     @@index([userId])
-    @@index([token])
+    @@index([tokenHash])
 }
 
 model OAuthConsent {
@@ -88,7 +87,6 @@ model OAuthConsent {
     user      User        @relation("UserOAuthConsents", fields: [userId], references: [id], onDelete: Cascade)
     clientId  String
     client    OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
-    scopes    String[]
     createdAt DateTime    @default(now())
     updatedAt DateTime    @onCreate(now()) @onUpdate(now())
 

@@ -1,8 +1,4 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -41,7 +37,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const raw = Bun.env.SIMKL_CLIENT_ID
-    if (!raw) throw new Error("Missing required environment variable: SIMKL_CLIENT_ID");
+    if (!raw) throw new Error("Missing required environment variable: SIMKL_CLIENT_ID")
     return raw
       .trim()
       .replace(/^["']|["']$/g, "")
@@ -50,7 +46,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
 
   private getClientSecret(): string {
     const raw = Bun.env.SIMKL_CLIENT_SECRET
-    if (!raw) throw new Error("Missing required environment variable: SIMKL_CLIENT_SECRET");
+    if (!raw) throw new Error("Missing required environment variable: SIMKL_CLIENT_SECRET")
     return raw
       .trim()
       .replace(/^["']|["']$/g, "")
@@ -72,10 +68,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -104,17 +97,12 @@ export class SimklAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = credentials.accessToken
     const clientId = this.getClientId()
 
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing access token for Simkl",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for Simkl", this.provider)
     }
 
     const data = await this.fetchJson<{
@@ -144,9 +132,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async testConnection(
-    credentials: ConnectionCredentials
-  ): Promise<{
+  async testConnection(credentials: ConnectionCredentials): Promise<{
     ok: boolean
     message?: string
     profile?: ConnectionUserProfile
@@ -162,11 +148,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     if (options?.type === "MANGA" || options?.type === "BOOK" || options?.type === "GAME") {
       return []
     }
@@ -175,9 +157,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
     if (!cleanQuery) return []
 
     // 1. Check for explicit Simkl ID prefixes or URLs (e.g., "id:40698", "simkl:40698", "#40698", or "https://simkl.com/anime/40698/...")
-    const explicitIdMatch = cleanQuery.match(
-      /^(?:id:|simkl:|#|https?:\/\/(?:www\.)?simkl\.com\/(?:anime|tv|movies)\/)(\d+)/i
-    )
+    const explicitIdMatch = cleanQuery.match(/^(?:id:|simkl:|#|https?:\/\/(?:www\.)?simkl\.com\/(?:anime|tv|movies)\/)(\d+)/i)
     if (explicitIdMatch && explicitIdMatch[1]) {
       const item = await this.getMediaById(cleanQuery, credentials, options)
       return item ? [item] : []
@@ -186,24 +166,9 @@ export class SimklAdapter extends BaseConnectionAdapter {
     const isPlainNumeric = /^\d+$/.test(cleanQuery)
 
     const clientId = this.getClientId()
-    const searchCategory =
-      options?.type === "MOVIE"
-        ? "movie"
-        : options?.type === "TV"
-          ? "tv"
-          : "anime"
-    const pathType =
-      options?.type === "MOVIE"
-        ? "movies"
-        : options?.type === "TV"
-          ? "tv"
-          : "anime"
-    const mediaType =
-      options?.type === "MOVIE"
-        ? "MOVIE"
-        : options?.type === "TV"
-          ? "TV"
-          : "ANIME"
+    const searchCategory = options?.type === "MOVIE" ? "movie" : options?.type === "TV" ? "tv" : "anime"
+    const pathType = options?.type === "MOVIE" ? "movies" : options?.type === "TV" ? "tv" : "anime"
+    const mediaType = options?.type === "MOVIE" ? "MOVIE" : options?.type === "TV" ? "TV" : "ANIME"
 
     const fetchCategory = async (type: string) => {
       const url = new URL(`https://api.simkl.com/search/${type}`)
@@ -243,20 +208,9 @@ export class SimklAdapter extends BaseConnectionAdapter {
       }
 
       return items.map((item: any) => {
-        const simklId =
-          item.ids?.simkl_id ??
-          item.ids?.simkl ??
-          item.ids?.id ??
-          item.simkl_id ??
-          item.simkl ??
-          item.id
+        const simklId = item.ids?.simkl_id ?? item.ids?.simkl ?? item.ids?.id ?? item.simkl_id ?? item.simkl ?? item.id
 
-        let validId =
-          simklId != null &&
-          String(simklId) !== "undefined" &&
-          String(simklId) !== "null"
-            ? String(simklId)
-            : ""
+        let validId = simklId != null && String(simklId) !== "undefined" && String(simklId) !== "null" ? String(simklId) : ""
 
         if (!validId && item.ids?.slug) {
           const slugMatch = String(item.ids.slug).match(/-(\d+)$/)
@@ -274,8 +228,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
           }
         }
 
-        const primaryTitle =
-          item.title_en || item.title || item.title_romaji || "Untitled"
+        const primaryTitle = item.title_en || item.title || item.title_romaji || "Untitled"
 
         return {
           id: validId || undefined,
@@ -289,30 +242,19 @@ export class SimklAdapter extends BaseConnectionAdapter {
           },
           description: item.overview,
           coverImage: {
-            large: item.poster
-              ? `https://simkl.in/posters/${item.poster}_m.jpg`
-              : undefined,
+            large: item.poster ? `https://simkl.in/posters/${item.poster}_m.jpg` : undefined,
           },
-          bannerImage: item.fanart
-            ? `https://simkl.in/fanart/${item.fanart}_medium.jpg`
-            : undefined,
+          bannerImage: item.fanart ? `https://simkl.in/fanart/${item.fanart}_medium.jpg` : undefined,
           releaseYear: item.year,
           format: item.type ? String(item.type).toUpperCase() : undefined,
           episodes: item.ep_count ?? undefined,
-          url: validId
-            ? `https://simkl.com/${pathType}/${validId}`
-            : item.url
-              ? `https://simkl.com${item.url}`
-              : undefined,
+          url: validId ? `https://simkl.com/${pathType}/${validId}` : item.url ? `https://simkl.com${item.url}` : undefined,
         }
       })
     }
 
     if (isPlainNumeric) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
         const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
@@ -324,35 +266,18 @@ export class SimklAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult | null> {
     const raw = externalId.trim()
-    const urlCategoryMatch = raw.match(
-      /^https?:\/\/(?:www\.)?simkl\.com\/(anime|tv|movies)\/(\d+)/i
-    )
-    const cleanId = urlCategoryMatch?.[2]
-      ? urlCategoryMatch[2]
-      : raw.replace(/^(?:id:|simkl:|#)/i, "").trim()
+    const urlCategoryMatch = raw.match(/^https?:\/\/(?:www\.)?simkl\.com\/(anime|tv|movies)\/(\d+)/i)
+    const cleanId = urlCategoryMatch?.[2] ? urlCategoryMatch[2] : raw.replace(/^(?:id:|simkl:|#)/i, "").trim()
 
     if (!cleanId || !/^\d+$/.test(cleanId)) return null
 
     const clientId = this.getClientId()
     const urlType = urlCategoryMatch?.[1]?.toLowerCase()
-    const primaryType =
-      urlType === "movies" || urlType === "tv" || urlType === "anime"
-        ? urlType
-        : options?.type === "MOVIE"
-          ? "movies"
-          : options?.type === "TV"
-            ? "tv"
-            : "anime"
+    const primaryType = urlType === "movies" || urlType === "tv" || urlType === "anime" ? urlType : options?.type === "MOVIE" ? "movies" : options?.type === "TV" ? "tv" : "anime"
 
-    const candidateTypes = Array.from(
-      new Set([primaryType, "anime", "tv", "movies"])
-    )
+    const candidateTypes = Array.from(new Set([primaryType, "anime", "tv", "movies"]))
 
     const headers: Record<string, string> = {}
     if (clientId) {
@@ -375,28 +300,15 @@ export class SimklAdapter extends BaseConnectionAdapter {
           continue
         }
 
-        const simklId =
-          item.ids?.simkl_id ??
-          item.ids?.simkl ??
-          item.ids?.id ??
-          item.simkl_id ??
-          item.simkl ??
-          item.id ??
-          cleanId
+        const simklId = item.ids?.simkl_id ?? item.ids?.simkl ?? item.ids?.id ?? item.simkl_id ?? item.simkl ?? item.id ?? cleanId
 
-        const primaryTitle =
-          item.title_en || item.title || item.title_romaji || "Untitled"
+        const primaryTitle = item.title_en || item.title || item.title_romaji || "Untitled"
 
         return {
           id: String(simklId),
           externalId: String(simklId),
           provider: "SIMKL",
-          mediaType:
-            catType === "movies"
-              ? "MOVIE"
-              : catType === "tv"
-                ? "TV"
-                : "ANIME",
+          mediaType: catType === "movies" ? "MOVIE" : catType === "tv" ? "TV" : "ANIME",
           title: {
             userPreferred: primaryTitle,
             english: item.title_en,
@@ -404,13 +316,9 @@ export class SimklAdapter extends BaseConnectionAdapter {
           },
           description: item.overview,
           coverImage: {
-            large: item.poster
-              ? `https://simkl.in/posters/${item.poster}_m.jpg`
-              : undefined,
+            large: item.poster ? `https://simkl.in/posters/${item.poster}_m.jpg` : undefined,
           },
-          bannerImage: item.fanart
-            ? `https://simkl.in/fanart/${item.fanart}_medium.jpg`
-            : undefined,
+          bannerImage: item.fanart ? `https://simkl.in/fanart/${item.fanart}_medium.jpg` : undefined,
           releaseYear: item.year,
           format: item.type ? String(item.type).toUpperCase() : undefined,
           episodes: item.ep_count ?? undefined,
@@ -424,15 +332,9 @@ export class SimklAdapter extends BaseConnectionAdapter {
     return null
   }
 
-  async scrobble(
-    credentials: ConnectionCredentials,
-    payload: ScrobblePayload
-  ): Promise<boolean> {
+  async scrobble(credentials: ConnectionCredentials, payload: ScrobblePayload): Promise<boolean> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for Simkl scrobble",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for Simkl scrobble", this.provider)
     }
 
     const clientId = this.getClientId()
@@ -470,23 +372,14 @@ export class SimklAdapter extends BaseConnectionAdapter {
     return true
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for Simkl update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for Simkl update", this.provider)
     }
 
     const clientId = this.getClientId()
     if (!clientId) {
-      throw new ConnectionError(
-        "Missing SIMKL_CLIENT_ID configuration",
-        this.provider
-      )
+      throw new ConnectionError("Missing SIMKL_CLIENT_ID configuration", this.provider)
     }
 
     if (payload.mediaType === "MANGA" || payload.mediaType === "BOOK" || payload.mediaType === "GAME") {
@@ -495,10 +388,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
 
     const providerId = Number(payload.mediaId)
     if (Number.isNaN(providerId) || providerId <= 0) {
-      throw new ConnectionError(
-        `Invalid Simkl media ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid Simkl media ID: ${payload.mediaId}`, this.provider)
     }
 
     const headers: Record<string, string> = {
@@ -568,11 +458,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
     }
 
     // 2. Sync Ratings/Score (if score > 0)
-    if (
-      payload.score !== undefined &&
-      payload.score !== null &&
-      payload.score > 0
-    ) {
+    if (payload.score !== undefined && payload.score !== null && payload.score > 0) {
       const ratingBody = isMovie
         ? {
             movies: [
@@ -600,10 +486,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
 
     // 3. Sync History / Progress
     if (isMovie) {
-      const isCompleted =
-        simklStatus === "completed" ||
-        payload.status?.toUpperCase() === "COMPLETED" ||
-        payload.completedAt != null
+      const isCompleted = simklStatus === "completed" || payload.status?.toUpperCase() === "COMPLETED" || payload.completedAt != null
 
       if (isCompleted) {
         await this.fetchJson("https://api.simkl.com/sync/history", {
@@ -613,19 +496,14 @@ export class SimklAdapter extends BaseConnectionAdapter {
             movies: [
               {
                 ids: { simkl: providerId },
-                watched_at: payload.completedAt
-                  ? new Date(payload.completedAt).toISOString()
-                  : new Date().toISOString(),
+                watched_at: payload.completedAt ? new Date(payload.completedAt).toISOString() : new Date().toISOString(),
               },
             ],
           }),
         })
       }
     } else {
-      if (
-        Array.isArray(payload.extra?.seasons) &&
-        payload.extra.seasons.length > 0
-      ) {
+      if (Array.isArray(payload.extra?.seasons) && payload.extra.seasons.length > 0) {
         await this.fetchJson("https://api.simkl.com/sync/history", {
           method: "POST",
           headers,
@@ -638,10 +516,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
             ],
           }),
         })
-      } else if (
-        payload.seasonNumber !== undefined &&
-        payload.episodeNumber !== undefined
-      ) {
+      } else if (payload.seasonNumber !== undefined && payload.episodeNumber !== undefined) {
         await this.fetchJson("https://api.simkl.com/sync/history", {
           method: "POST",
           headers,
@@ -664,17 +539,11 @@ export class SimklAdapter extends BaseConnectionAdapter {
             ],
           }),
         })
-      } else if (
-        payload.seasonNumber !== undefined &&
-        Array.isArray(payload.extra?.episodes) &&
-        payload.extra.episodes.length > 0
-      ) {
-        const episodesList = (payload.extra.episodes as number[]).map(
-          (epNum) => ({
-            number: epNum,
-            watched_at: new Date().toISOString(),
-          })
-        )
+      } else if (payload.seasonNumber !== undefined && Array.isArray(payload.extra?.episodes) && payload.extra.episodes.length > 0) {
+        const episodesList = (payload.extra.episodes as number[]).map((epNum) => ({
+          number: epNum,
+          watched_at: new Date().toISOString(),
+        }))
 
         await this.fetchJson("https://api.simkl.com/sync/history", {
           method: "POST",
@@ -693,17 +562,10 @@ export class SimklAdapter extends BaseConnectionAdapter {
             ],
           }),
         })
-      } else if (
-        payload.progress !== undefined &&
-        payload.progress !== null &&
-        payload.progress > 0
-      ) {
-        const episodes = Array.from(
-          { length: Number(payload.progress) },
-          (_, i) => ({
-            number: i + 1,
-          })
-        )
+      } else if (payload.progress !== undefined && payload.progress !== null && payload.progress > 0) {
+        const episodes = Array.from({ length: Number(payload.progress) }, (_, i) => ({
+          number: i + 1,
+        }))
 
         await this.fetchJson("https://api.simkl.com/sync/history", {
           method: "POST",

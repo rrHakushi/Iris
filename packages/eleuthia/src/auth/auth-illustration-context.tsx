@@ -12,19 +12,9 @@ const AuthIllustrationContext = createContext<AuthIllustrationContextValue>({
   setIllustration: () => {},
 })
 
-export function AuthIllustrationProvider({
-  initialSrc = "/images/auth/character/login-default.jpg",
-  children,
-}: {
-  initialSrc?: string
-  children: React.ReactNode
-}) {
+export function AuthIllustrationProvider({ initialSrc = "/images/auth/character/login-default.jpg", children }: { initialSrc?: string; children: React.ReactNode }) {
   const [illustration, setIllustration] = useState(initialSrc)
-  return (
-    <AuthIllustrationContext.Provider value={{ illustration, setIllustration }}>
-      {children}
-    </AuthIllustrationContext.Provider>
-  )
+  return <AuthIllustrationContext.Provider value={{ illustration, setIllustration }}>{children}</AuthIllustrationContext.Provider>
 }
 
 export function useAuthIllustration() {

@@ -3,8 +3,7 @@ import { ServarrSeriesDetailView } from "@NamelessLiberty/borealis"
 
 export const metadata: Metadata = {
   title: "Borealis | Servarr > Sonarr > Series Details",
-  description:
-    "View series seasons, episodes, files, codec specs, and run interactive release searches.",
+  description: "View series seasons, episodes, files, codec specs, and run interactive release searches.",
 }
 
 interface PageProps {

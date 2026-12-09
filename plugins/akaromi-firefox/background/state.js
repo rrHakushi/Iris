@@ -45,9 +45,7 @@ async function saveVaultKeyToSession() {
 async function clearVaultKeyFromSession() {
   pendingScannedTotpMemory = null
   if (ext.storage?.session) {
-    await ext.storage.session
-      .remove(["vaultKeyHex", "encryptedVaultKey", "lastActive", "pendingScannedTotp", "pinUnlockData", "pinUnlockEnabled"])
-      .catch(() => {})
+    await ext.storage.session.remove(["vaultKeyHex", "encryptedVaultKey", "lastActive", "pendingScannedTotp", "pinUnlockData", "pinUnlockEnabled"]).catch(() => {})
   }
 }
 
@@ -70,10 +68,7 @@ async function ensureVaultActive() {
 
       if (ext.storage?.session) {
         try {
-          const sessionData = await ext.storage.session.get([
-            "vaultKeyHex",
-            "lastActive",
-          ])
+          const sessionData = await ext.storage.session.get(["vaultKeyHex", "lastActive"])
           if (sessionData?.vaultKeyHex) {
             const settings = await storage.get(["autoLockMinutes"])
             const minutes = settings.autoLockMinutes ?? 15
@@ -81,9 +76,7 @@ async function ensureVaultActive() {
             if (minutes > 0 && sessionData.lastActive) {
               const elapsed = Date.now() - sessionData.lastActive
               if (elapsed >= minutes * 60 * 1000) {
-                console.log(
-                  "[Akaromi] Auto-lock expired while background worker was idle"
-                )
+                console.log("[Akaromi] Auto-lock expired while background worker was idle")
                 lockVault()
                 return false
               }
@@ -154,13 +147,10 @@ async function resetAutoLock(options = {}) {
       console.warn("[Akaromi] Could not create autoLock alarm:", e)
     }
 
-    autoLockTimer = setTimeout(
-      () => {
-        console.log("[Akaromi] Auto-locking vault due to inactivity")
-        lockVault()
-      },
-      remainingMs
-    )
+    autoLockTimer = setTimeout(() => {
+      console.log("[Akaromi] Auto-locking vault due to inactivity")
+      lockVault()
+    }, remainingMs)
   } else {
     try {
       ext.alarms?.clear("autoLock")
@@ -199,19 +189,9 @@ function lockVault() {
     ext.alarms?.clear("autoLock")
   } catch {}
   if (ext.storage?.session) {
-    ext.storage.session
-      .remove(["vaultKeyHex", "encryptedVaultKey", "lastActive", "pendingScannedTotp"])
-      .catch(() => {})
+    ext.storage.session.remove(["vaultKeyHex", "encryptedVaultKey", "lastActive", "pendingScannedTotp"]).catch(() => {})
   }
-  storage
-    .remove([
-      "sessionMasterKey",
-      "akaromi_auth_draft",
-      "akaromi_edit_draft",
-      "akaromi_gen_draft",
-      "pendingScannedTotp",
-    ])
-    .catch(() => {})
+  storage.remove(["sessionMasterKey", "akaromi_auth_draft", "akaromi_edit_draft", "akaromi_gen_draft", "pendingScannedTotp"]).catch(() => {})
   updateBadge()
   try {
     ext.runtime.sendMessage({ action: "VAULT_LOCKED" }).catch(() => {})

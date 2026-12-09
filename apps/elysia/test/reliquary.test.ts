@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
-import { Elysia, ValidationError } from 'elysia'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { prisma } from '@NamelessLiberty/db'
-import { reliquary } from '../src/apps/reliquary/reliquary.ctrl'
-import { ReliquaryServ } from '../src/apps/reliquary/reliquary.serv'
-import { isHttpError } from '../src/core/errors/http-errors'
-import { signUserJwt } from '../src/core/utils/auth-crypto'
-import { wsHub } from '../src/core/ws/ws.serv'
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test"
+import { Elysia, ValidationError } from "elysia"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { prisma } from "@NamelessLiberty/db"
+import { reliquary } from "../src/apps/reliquary/reliquary.ctrl"
+import { ReliquaryServ } from "../src/apps/reliquary/reliquary.serv"
+import { isHttpError } from "../src/core/errors/http-errors"
+import { createTestSessionToken as signUserJwt } from "./_helpers/mock-auth"
+import { wsHub } from "../src/core/ws/ws.serv"
 
 const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -23,9 +23,9 @@ interface MockDoc {
   title: string
   description: string | null
   icon: string | null
-  category: 'API_DOCS' | 'WIKI' | 'GUIDES' | 'TUTORIALS' | 'REFERENCE' | 'OTHER'
+  category: "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
   tags: string[]
-  visibility: 'PUBLIC' | 'UNLISTED' | 'PRIVATE'
+  visibility: "PUBLIC" | "UNLISTED" | "PRIVATE"
   creatorId: string
   sidebarConfig: unknown
   pageIds: string[]
@@ -56,7 +56,7 @@ interface MockCollab {
   id: string
   docId: string
   userId: string
-  role: 'EDITOR' | 'VIEWER'
+  role: "EDITOR" | "VIEWER"
   createdAt: Date
 }
 
@@ -77,50 +77,58 @@ interface MockVisit {
 
 const adminWord = Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
 
-function makeUserProxy(row: Record<string, any>) {
+function makeUserProxy(row: Record<string, unknown>) {
   return new Proxy(row, {
     get(target, prop) {
       return {
         eq: (val: unknown) => () => target[prop as string] === val,
         in: (vals: readonly unknown[]) => () => vals.includes(target[prop as string]),
         ilike: (pat: string) => () => {
-          const needle = pat.replace(/%/g, '').toLowerCase()
-          return String(target[prop as string] ?? '').toLowerCase().includes(needle)
+          const needle = pat.replace(/%/g, "").toLowerCase()
+          return String(target[prop as string] ?? "")
+            .toLowerCase()
+            .includes(needle)
         },
-        desc: () => ({ field: prop, dir: 'desc' }),
-        asc: () => ({ field: prop, dir: 'asc' }),
+        desc: () => ({ field: prop, dir: "desc" }),
+        asc: () => ({ field: prop, dir: "asc" }),
       }
     },
   })
 }
 
-function evalWhereAst(expr: any): boolean {
-  if (typeof expr === 'function') return Boolean(expr())
-  if (expr && typeof expr === 'object') {
-    if (expr.kind === 'and' && Array.isArray(expr.exprs)) {
-      return expr.exprs.every((sub: any) => evalWhereAst(sub))
+interface WhereAstNode {
+  op?: string
+  field?: string
+  value?: string | number | boolean | null
+  args?: WhereAstNode[]
+  left?: WhereAstNode
+  right?: WhereAstNode
+}
+
+function evalWhereAst(expr: WhereAstNode): boolean {
+  if (typeof expr === "function") return Boolean(expr())
+  if (expr && typeof expr === "object") {
+    if (expr.kind === "and" && Array.isArray(expr.exprs)) {
+      return expr.exprs.every((sub) => evalWhereAst(sub))
     }
-    if (expr.kind === 'or' && Array.isArray(expr.exprs)) {
-      return expr.exprs.some((sub: any) => evalWhereAst(sub))
+    if (expr.kind === "or" && Array.isArray(expr.exprs)) {
+      return expr.exprs.some((sub) => evalWhereAst(sub))
     }
   }
   return Boolean(expr)
 }
 
-function makeQuery<T extends Record<string, any>>(
-  rows: () => T[],
-  resolver: (row: T, rel: string) => any,
-  predicates: Array<((row: T) => boolean) | Record<string, unknown>> = [],
-  includes: string[] = []
-) {
+function makeQuery<T extends object>(rows: () => T[], resolver: (row: T, rel: string) => unknown, predicates: Array<((row: T) => boolean) | Record<string, unknown>> = [], includes: string[] = []) {
   const matches = (row: T) =>
     predicates.every((p) => {
-      if (typeof p === 'function') return p(row)
-      return Object.entries(p).every(([k, v]) => row[k] === v)
+      if (typeof p === "function") return p(row)
+      return Object.entries(p).every(([k, v]) => (row as Record<string, unknown>)[k] === v)
     })
 
   const hydrate = (row: T) => {
-    const out: any = { ...row }
+    const out: Record<string, unknown> = {
+      ...(row as unknown as Record<string, unknown>),
+    }
     for (const rel of includes) {
       out[rel] = resolver(row, rel)
     }
@@ -129,12 +137,9 @@ function makeQuery<T extends Record<string, any>>(
 
   let limitVal: number | undefined
   let offsetVal = 0
-  const chain: any = {
-    where(arg: any) {
-      const nextPred =
-        typeof arg === 'function'
-          ? (row: T) => evalWhereAst(arg(makeUserProxy(row)))
-          : arg
+  const chain: Record<string, (...args: never[]) => object | Promise<object | null>> = {
+    where(arg: WhereAstNode | Record<string, string | number | boolean | null>) {
+      const nextPred = typeof arg === "function" ? (row: T) => evalWhereAst(arg(makeUserProxy(row as unknown as Record<string, unknown>))) : arg
       return makeQuery(rows, resolver, [...predicates, nextPred], includes)
     },
     include(rel: string) {
@@ -155,12 +160,14 @@ function makeQuery<T extends Record<string, any>>(
       return chain
     },
     async all(arg?: Record<string, unknown>) {
-      const extra = arg ? [(r: T) => Object.entries(arg).every(([k, v]) => r[k] === v)] : []
-      const list = rows().filter((r) => matches(r) && extra.every((fn) => fn(r))).map(hydrate)
+      const extra = arg ? [(r: T) => Object.entries(arg).every(([k, v]) => (r as Record<string, unknown>)[k] === v)] : []
+      const list = rows()
+        .filter((r) => matches(r) && extra.every((fn) => fn(r)))
+        .map(hydrate)
       return limitVal !== undefined ? list.slice(offsetVal, offsetVal + limitVal) : list.slice(offsetVal)
     },
     async first(arg?: Record<string, unknown>) {
-      const extra = arg ? [(r: T) => Object.entries(arg).every(([k, v]) => r[k] === v)] : []
+      const extra = arg ? [(r: T) => Object.entries(arg).every(([k, v]) => (r as Record<string, unknown>)[k] === v)] : []
       const found = rows().find((r) => matches(r) && extra.every((fn) => fn(r)))
       return found ? hydrate(found) : null
     },
@@ -181,49 +188,49 @@ function makeQuery<T extends Record<string, any>>(
   return chain
 }
 
-describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
+describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
   let users: MockUser[]
   let docs: MockDoc[]
   let pages: MockPage[]
   let collabs: MockCollab[]
   let bookmarks: MockBookmark[]
   let visits: MockVisit[]
-  let originalOrm: any
-  let originalTx: any
+  let originalOrm: typeof prisma.orm
+  let originalTx: typeof prisma.transaction
   let broadcastSpy: ReturnType<typeof spyOn>
-  let app: any
+  let app: { handle: (req: Request) => Promise<Response> }
 
   const alice: MockUser = {
-    id: '01950000-0000-7000-8000-000000000001',
-    username: 'alice',
+    id: "01950000-0000-7000-8000-000000000001",
+    username: "alice",
     permissions: [],
-    customization: { profile: { displayName: 'Alice' } },
+    customization: { profile: { displayName: "Alice" } },
     passwordChangedAt: null,
   }
   const bob: MockUser = {
-    id: '01950000-0000-7000-8000-000000000002',
-    username: 'bob',
+    id: "01950000-0000-7000-8000-000000000002",
+    username: "bob",
     permissions: [],
-    customization: { profile: { displayName: 'Bob' } },
+    customization: { profile: { displayName: "Bob" } },
     passwordChangedAt: null,
   }
   const charlie: MockUser = {
-    id: '01950000-0000-7000-8000-000000000003',
-    username: 'charlie',
+    id: "01950000-0000-7000-8000-000000000003",
+    username: "charlie",
     permissions: [],
     customization: {},
     passwordChangedAt: null,
   }
   const admin: MockUser = {
-    id: '01950000-0000-7000-8000-000000000004',
-    username: 'iris_admin',
+    id: "01950000-0000-7000-8000-000000000004",
+    username: "iris_admin",
     permissions: [adminWord],
     customization: {},
     passwordChangedAt: null,
   }
 
   beforeEach(() => {
-    process.env.JWT_SECRET = process.env.JWT_SECRET || 'reliquary-test-secret-32-chars-minimum'
+    process.env.JWT_SECRET ||= "reliquary-test-secret-32-chars-minimum"
     users = [alice, bob, charlie, admin]
     docs = []
     pages = []
@@ -233,28 +240,34 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
 
     originalOrm = prisma.orm
     originalTx = prisma.transaction
-    broadcastSpy = spyOn(wsHub, 'broadcastChannel').mockImplementation(() => {})
+    broadcastSpy = spyOn(wsHub, "broadcastChannel").mockImplementation(() => undefined)
 
-    const publicMock: any = {
-      User: Object.assign(makeQuery(() => users, () => null), {}),
+    const publicMock: Record<string, object> = {
+      User: Object.assign(
+        makeQuery(
+          () => users,
+          () => null
+        ),
+        {}
+      ),
       ReliquaryDoc: Object.assign(
         makeQuery(
           () => docs,
           (d, rel) => {
-            if (rel === 'creator') return users.find((u) => u.id === d.creatorId) ?? null
-            if (rel === 'lockedBy') return d.lockedById ? users.find((u) => u.id === d.lockedById) ?? null : null
+            if (rel === "creator") return users.find((u) => u.id === d.creatorId) ?? null
+            if (rel === "lockedBy") return d.lockedById ? (users.find((u) => u.id === d.lockedById) ?? null) : null
             return null
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const now = new Date()
             const row: MockDoc = {
               description: null,
               icon: null,
-              category: 'GUIDES',
+              category: "GUIDES",
               tags: [],
-              visibility: 'PUBLIC',
+              visibility: "PUBLIC",
               sidebarConfig: [],
               pageIds: [],
               schema: {},
@@ -274,13 +287,13 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
         makeQuery(
           () => pages,
           (p, rel) => {
-            if (rel === 'lastEditedBy') return p.lastEditedById ? users.find((u) => u.id === p.lastEditedById) ?? null : null
-            if (rel === 'lockedBy') return p.lockedById ? users.find((u) => u.id === p.lockedById) ?? null : null
+            if (rel === "lastEditedBy") return p.lastEditedById ? (users.find((u) => u.id === p.lastEditedById) ?? null) : null
+            if (rel === "lockedBy") return p.lockedById ? (users.find((u) => u.id === p.lockedById) ?? null) : null
             return null
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const now = new Date()
             const row: MockPage = {
               icon: null,
@@ -301,10 +314,10 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
       ReliquaryCollaborator: Object.assign(
         makeQuery(
           () => collabs,
-          (c, rel) => (rel === 'user' ? users.find((u) => u.id === c.userId) ?? null : null)
+          (c, rel) => (rel === "user" ? (users.find((u) => u.id === c.userId) ?? null) : null)
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const row: MockCollab = { createdAt: new Date(), ...data }
             collabs.push(row)
             return row
@@ -315,7 +328,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
         makeQuery(
           () => bookmarks,
           (b, rel) => {
-            if (rel === 'doc') {
+            if (rel === "doc") {
               const doc = docs.find((d) => d.id === b.docId)
               return doc ? { ...doc, creator: users.find((u) => u.id === doc.creatorId) } : null
             }
@@ -323,7 +336,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const row: MockBookmark = { createdAt: new Date(), ...data }
             bookmarks.push(row)
             return row
@@ -334,18 +347,18 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
         makeQuery(
           () => visits,
           (v, rel) => {
-            if (rel === 'doc') {
+            if (rel === "doc") {
               const doc = docs.find((d) => d.id === v.docId)
               return doc ? { ...doc, creator: users.find((u) => u.id === doc.creatorId) } : null
             }
-            if (rel === 'page') {
-              return v.pageId ? pages.find((p) => p.id === v.pageId) ?? null : null
+            if (rel === "page") {
+              return v.pageId ? (pages.find((p) => p.id === v.pageId) ?? null) : null
             }
             return null
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const row: MockVisit = { visitedAt: new Date(), ...data }
             visits.push(row)
             return row
@@ -354,8 +367,8 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
       ),
     }
 
-    ;(prisma as any).orm = { public: publicMock }
-    ;(prisma as any).transaction = async (fn: (tx: any) => Promise<any>) => fn({ orm: { public: publicMock } })
+    ;(prisma as unknown as Record<string, unknown>).orm = { public: publicMock }
+    ;(prisma as unknown as Record<string, unknown>).transaction = async (fn: (tx: unknown) => Promise<unknown>) => fn({ orm: { public: publicMock } })
 
     app = new Elysia()
       .onError(({ error, set }) => {
@@ -367,7 +380,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
           set.status = error.status
           return error.toResponse()
         }
-        console.error('TEST 500:', error)
+        console.error("TEST 500:", error)
         set.status = 500
         return { status: 500, detail: String(error) }
       })
@@ -375,8 +388,8 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
   })
 
   afterEach(() => {
-    ;(prisma as any).orm = originalOrm
-    ;(prisma as any).transaction = originalTx
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm = originalOrm
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).transaction = originalTx
     broadcastSpy?.mockRestore()
   })
 
@@ -388,23 +401,23 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     })
     return {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     }
   }
 
-  it('creates Main Docs with UUID v7 and enforces PUBLIC / UNLISTED / PRIVATE visibility', async () => {
+  it("creates Main Docs with UUID v7 and enforces PUBLIC / UNLISTED / PRIVATE visibility", async () => {
     const aliceHeaders = await authHeaders(alice)
 
     const createRes = await app.handle(
-      new Request('http://localhost/reliquary/docs', {
-        method: 'POST',
+      new Request("http://localhost/reliquary/docs", {
+        method: "POST",
         headers: aliceHeaders,
         body: JSON.stringify({
-          title: 'Iris Architecture Book',
-          description: 'Internal architecture specs',
-          category: 'API_DOCS',
-          visibility: 'PRIVATE',
-          tags: ['backend', 'v2'],
+          title: "Iris Architecture Book",
+          description: "Internal architecture specs",
+          category: "API_DOCS",
+          visibility: "PRIVATE",
+          tags: ["backend", "v2"],
         }),
       })
     )
@@ -412,7 +425,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     const { doc } = await createRes.json()
     expect(doc.id).toMatch(UUID_V7_REGEX)
     expect(doc.creatorId).toBe(alice.id)
-    expect(doc.visibility).toBe('PRIVATE')
+    expect(doc.visibility).toBe("PRIVATE")
 
     // Guest blocked from PRIVATE doc
     const guestRes = await app.handle(new Request(`http://localhost/reliquary/docs/${doc.id}`))
@@ -439,54 +452,56 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
 
     // Unlisted doc is readable by direct link to guests, excluded from /browse
     const unlisted = await ReliquaryServ.createDoc(alice, {
-      title: 'Secret Unlisted Link',
-      visibility: 'UNLISTED',
-      category: 'WIKI',
+      title: "Secret Unlisted Link",
+      visibility: "UNLISTED",
+      category: "WIKI",
     })
-    const guestUnlisted = await app.handle(
-      new Request(`http://localhost/reliquary/docs/${unlisted.doc.id}`)
-    )
+    const guestUnlisted = await app.handle(new Request(`http://localhost/reliquary/docs/${unlisted.doc.id}`))
     expect(guestUnlisted.status).toBe(200)
 
-    const browseGuest = await app.handle(new Request('http://localhost/reliquary/docs'))
+    const browseGuest = await app.handle(new Request("http://localhost/reliquary/docs"))
     const browseBody = await browseGuest.json()
     expect(browseBody.docs).toHaveLength(0)
   })
 
-  it('performs title-only search across Main Docs and sub-pages without matching descriptions', async () => {
+  it("performs title-only search across Main Docs and sub-pages without matching descriptions", async () => {
     const publicDoc = await ReliquaryServ.createDoc(alice, {
-      title: 'Deployment Handbook',
-      description: 'Contains secretword inside description only',
-      category: 'GUIDES',
-      visibility: 'PUBLIC',
+      title: "Deployment Handbook",
+      description: "Contains secretword inside description only",
+      category: "GUIDES",
+      visibility: "PUBLIC",
     })
     await ReliquaryServ.createPage(alice, publicDoc.doc.id, {
-      title: 'Docker Compose Setup',
+      title: "Docker Compose Setup",
     })
 
     // Description text should NOT match
-    const descSearch = await ReliquaryServ.browseDocs(null, { q: 'secretword' })
+    const descSearch = await ReliquaryServ.browseDocs(null, { q: "secretword" })
     expect(descSearch.docs).toHaveLength(0)
 
     // Sub-page title SHOULD match and attach matchedPages
-    const pageTitleSearch = await ReliquaryServ.browseDocs(null, { q: 'Docker' })
+    const pageTitleSearch = await ReliquaryServ.browseDocs(null, {
+      q: "Docker",
+    })
     expect(pageTitleSearch.docs).toHaveLength(1)
-    expect(pageTitleSearch.docs[0]?.matchedPages?.[0]?.title).toBe('Docker Compose Setup')
+    expect(pageTitleSearch.docs[0]?.matchedPages?.[0]?.title).toBe("Docker Compose Setup")
   })
 
-  it('enforces 2-minute edit lease conflicts (409), expiry, save unlock, and creator force-unlock', async () => {
+  it("enforces 2-minute edit lease conflicts (409), expiry, save unlock, and creator force-unlock", async () => {
     const { doc } = await ReliquaryServ.createDoc(alice, {
-      title: 'Collaborative Book',
-      visibility: 'PRIVATE',
+      title: "Collaborative Book",
+      visibility: "PRIVATE",
     })
-    const createdPage = await ReliquaryServ.createPage(alice, doc.id, { title: 'Authentication' })
+    const createdPage = await ReliquaryServ.createPage(alice, doc.id, {
+      title: "Authentication",
+    })
     const pageId = createdPage.page.id
     expect(pageId).toMatch(UUID_V7_REGEX)
 
     // Grant Bob EDITOR role
     await ReliquaryServ.upsertCollaborator(alice, doc.id, {
       userId: bob.id,
-      role: 'EDITOR',
+      role: "EDITOR",
     })
 
     // Alice acquires lock on sub-page
@@ -495,7 +510,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
 
     const acqA = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/locks/acquire`, {
-        method: 'POST',
+        method: "POST",
         headers: aliceHeaders,
         body: JSON.stringify({ pageId }),
       })
@@ -506,7 +521,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Bob gets 409 Conflict when trying to acquire or save while Alice holds lock
     const acqB = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/locks/acquire`, {
-        method: 'POST',
+        method: "POST",
         headers: bobHeaders,
         body: JSON.stringify({ pageId }),
       })
@@ -515,9 +530,9 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
 
     const saveB = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/pages/${pageId}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: bobHeaders,
-        body: JSON.stringify({ schema: { title: 'Hijack' } }),
+        body: JSON.stringify({ schema: { title: "Hijack" } }),
       })
     )
     expect(saveB.status).toBe(409)
@@ -525,9 +540,12 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Alice saves and releases lock automatically
     const saveA = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/pages/${pageId}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: aliceHeaders,
-        body: JSON.stringify({ title: 'Authentication v2', schema: { title: 'Authentication v2' } }),
+        body: JSON.stringify({
+          title: "Authentication v2",
+          schema: { title: "Authentication v2" },
+        }),
       })
     )
     expect(saveA.status).toBe(200)
@@ -535,7 +553,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Now Bob acquires lock, then Alice force-unlocks it as creator
     const acqB2 = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/locks/acquire`, {
-        method: 'POST',
+        method: "POST",
         headers: bobHeaders,
         body: JSON.stringify({ pageId }),
       })
@@ -545,7 +563,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Bob (collaborator, not creator/admin) cannot force-unlock
     const forceB = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/locks/force-unlock`, {
-        method: 'POST',
+        method: "POST",
         headers: bobHeaders,
         body: JSON.stringify({ pageId }),
       })
@@ -555,7 +573,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Alice (creator) CAN force-unlock
     const forceA = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/locks/force-unlock`, {
-        method: 'POST',
+        method: "POST",
         headers: aliceHeaders,
         body: JSON.stringify({ pageId }),
       })
@@ -565,17 +583,19 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     expect(forceBody.lock.locked).toBe(false)
   })
 
-  it('tracks bookmarks/recent visits on /home, promotes children on page delete, and rejects depth > 5', async () => {
+  it("tracks bookmarks/recent visits on /home, promotes children on page delete, and rejects depth > 5", async () => {
     const aliceHeaders = await authHeaders(alice)
     const { doc } = await ReliquaryServ.createDoc(alice, {
-      title: 'Deep Hierarchy Guide',
-      visibility: 'PUBLIC',
+      title: "Deep Hierarchy Guide",
+      visibility: "PUBLIC",
     })
 
-    const p1 = await ReliquaryServ.createPage(alice, doc.id, { title: 'Level 1 Page' })
-    const p1NodeId = (p1.sidebarConfig[0] as any).id
+    const p1 = await ReliquaryServ.createPage(alice, doc.id, {
+      title: "Level 1 Page",
+    })
+    const p1NodeId = (p1.sidebarConfig[0] as { id: string }).id
     const p2 = await ReliquaryServ.createPage(alice, doc.id, {
-      title: 'Level 2 Child',
+      title: "Level 2 Child",
       parentNodeId: p1NodeId,
     })
 
@@ -588,25 +608,25 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Reject 6-level nesting via PUT /sidebar
     const depth6Tree = [
       {
-        id: '1',
-        label: '1',
+        id: "1",
+        label: "1",
         children: [
           {
-            id: '2',
-            label: '2',
+            id: "2",
+            label: "2",
             children: [
               {
-                id: '3',
-                label: '3',
+                id: "3",
+                label: "3",
                 children: [
                   {
-                    id: '4',
-                    label: '4',
+                    id: "4",
+                    label: "4",
                     children: [
                       {
-                        id: '5',
-                        label: '5',
-                        children: [{ id: '6', label: '6', pageId: p2.page.id }],
+                        id: "5",
+                        label: "5",
+                        children: [{ id: "6", label: "6", pageId: p2.page.id }],
                       },
                     ],
                   },
@@ -620,7 +640,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
 
     const badSidebarRes = await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/sidebar`, {
-        method: 'PUT',
+        method: "PUT",
         headers: aliceHeaders,
         body: JSON.stringify({ sidebarConfig: depth6Tree }),
       })
@@ -630,7 +650,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     // Bookmark and visit show up in GET /reliquary/home
     await app.handle(
       new Request(`http://localhost/reliquary/docs/${doc.id}/bookmark`, {
-        method: 'POST',
+        method: "POST",
         headers: aliceHeaders,
       })
     )
@@ -643,7 +663,7 @@ describe('Reliquary API, RBAC, 5-level Sidebar & Edit Locking', () => {
     await new Promise((r) => setTimeout(r, 20))
 
     const homeRes = await app.handle(
-      new Request('http://localhost/reliquary/home', {
+      new Request("http://localhost/reliquary/home", {
         headers: aliceHeaders,
       })
     )

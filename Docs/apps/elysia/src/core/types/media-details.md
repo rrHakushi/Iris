@@ -35,29 +35,35 @@
 
 ### `type BookDetails` (L175)
 
-### `interface MediaAppearanceItem` (L181)
+### `interface EntityHeightValue` (L179)
 
-### `interface CharacterDetails` (L249)
+### `interface EntityHeight` (L184)
 
-### `interface VoicedCharacterItem` (L275)
+### `interface EntityGenreRef` (L191)
 
-### `interface StaffRoleItem` (L330)
+### `interface MediaAppearanceItem` (L197)
 
-### `interface MediaStaffItem` (L342)
+### `interface CharacterDetails` (L307)
 
-### `interface PersonDetails` (L357)
+### `interface VoicedCharacterItem` (L334)
 
-### `interface StudioCreationItem` (L393)
+### `interface StaffRoleItem` (L425)
 
-### `interface StudioDetails` (L412)
+### `interface MediaStaffItem` (L437)
 
-### `interface StudioCreationsResponse` (L429)
+### `interface PersonDetails` (L452)
 
-### `interface MusicTrackSummary` (L439)
+### `interface StudioCreationItem` (L503)
 
-### `interface MusicStaffMember` (L449)
+### `interface StudioDetails` (L522)
 
-### `interface MusicDetails` (L460)
+### `interface StudioCreationsResponse` (L539)
+
+### `interface MusicTrackSummary` (L549)
+
+### `interface MusicStaffMember` (L559)
+
+### `interface MusicDetails` (L570)
 
 ## Dependencies & Call Graph
 

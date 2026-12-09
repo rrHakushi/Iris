@@ -5,18 +5,105 @@ export function getApiUrl(): string {
   if (typeof window !== "undefined") {
     return `${window.location.origin}/elysia`
   }
-  const url =
-    typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL
+  const url = typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL
   if (!url) {
     throw new Error("Missing required environment variable: ELYSIA_URL")
   }
   return url
 }
 
-export const API_URL =
-  typeof window !== "undefined"
-    ? `${window.location.origin}/elysia`
-    : (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) || ""
+export const API_URL = typeof window !== "undefined" ? `${window.location.origin}/elysia` : (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) || ""
+
+const AUTH_NO_REFRESH_PATHS = ["/eleuthia/auth/login", "/eleuthia/auth/refresh", "/eleuthia/auth/logout", "/eleuthia/auth/twofactor/"]
+
+let inFlightRefreshPromise: Promise<boolean> | null = null
+
+async function refreshBrowserSession(): Promise<boolean> {
+  if (inFlightRefreshPromise) {
+    return inFlightRefreshPromise
+  }
+
+  inFlightRefreshPromise = (async () => {
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      }
+      applyClientDeviceHeaders(headers)
+
+      const res = await globalThis.fetch(`${window.location.origin}/elysia/eleuthia/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        headers,
+        body: "{}",
+      })
+
+      if (!res.ok) {
+        window.dispatchEvent(new Event("iris-session-expired"))
+        return false
+      }
+      return true
+    } catch {
+      return false
+    } finally {
+      inFlightRefreshPromise = null
+    }
+  })()
+
+  return inFlightRefreshPromise
+}
+
+function applyClientDeviceHeaders(headers: Record<string, string>): void {
+  if (typeof window === "undefined") return
+  if ("__TAURI_INTERNALS__" in window) {
+    headers["x-client-type"] = "tauri"
+    const platform = (navigator.platform || "Desktop").trim()
+    headers["x-device-name"] = `IRIS Desktop (${platform})`
+  }
+}
+
+function normalizeHeaders(input?: HeadersInit): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (!input) return out
+  if (input instanceof Headers) {
+    input.forEach((v, k) => {
+      out[k] = v
+    })
+  } else if (Array.isArray(input)) {
+    for (const [k, v] of input) out[k] = v
+  } else {
+    Object.assign(out, input)
+  }
+  return out
+}
+
+function shouldAttemptRefresh(input: RequestInfo | URL): boolean {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
+  return !AUTH_NO_REFRESH_PATHS.some((path) => url.includes(path))
+}
+
+const browserAuthFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const headers = normalizeHeaders(init?.headers)
+  applyClientDeviceHeaders(headers)
+
+  const res = await globalThis.fetch(input, {
+    ...init,
+    headers,
+    credentials: "include",
+  })
+
+  if (res.status === 401 && shouldAttemptRefresh(input)) {
+    const refreshed = await refreshBrowserSession()
+    if (refreshed) {
+      return await globalThis.fetch(input, {
+        ...init,
+        headers,
+        credentials: "include",
+      })
+    }
+  }
+
+  return res
+}) as typeof fetch
 
 let browserClient: ReturnType<typeof treaty<App>> | null = null
 
@@ -24,6 +111,7 @@ function getClient(): ReturnType<typeof treaty<App>> {
   if (typeof window !== "undefined") {
     if (!browserClient) {
       browserClient = treaty<App>(`${window.location.origin}/elysia`, {
+        fetcher: browserAuthFetch,
         fetch: {
           credentials: "include",
         },
@@ -32,8 +120,7 @@ function getClient(): ReturnType<typeof treaty<App>> {
     return browserClient
   }
 
-  const url =
-    typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL
+  const url = typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL
   if (!url) {
     throw new Error("Missing required environment variable: ELYSIA_URL")
   }
@@ -44,15 +131,10 @@ function getClient(): ReturnType<typeof treaty<App>> {
   })
 }
 
-export const elysia: ReturnType<typeof treaty<App>> = new Proxy(
-  {} as ReturnType<typeof treaty<App>>,
-  {
-    get(_target, prop) {
-      return (getClient() as any)[prop]
-    },
-  }
-)
+export const elysia: ReturnType<typeof treaty<App>> = new Proxy({} as ReturnType<typeof treaty<App>>, {
+  get(_target, prop) {
+    return (getClient() as any)[prop]
+  },
+})
 
 export type ElysiaClient = ReturnType<typeof treaty<App>>
-
-

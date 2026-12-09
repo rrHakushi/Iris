@@ -6,26 +6,28 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `type ServarrApp` (L23)
+### `type ServarrApp` (L9)
 
-### `interface ServarrConnectionContext` (L25)
+### `type ServarrCombinedAdapter` (L13)
 
-### `interface SonarrAnimeConfig` (L34)
+### `interface ServarrConnectionContext` (L15)
 
-### `interface SonarrTvConfig` (L42)
+### `interface SonarrAnimeConfig` (L24)
 
-### `interface RadarrMovieConfig` (L49)
+### `interface SonarrTvConfig` (L32)
 
-### `interface RadarrAnimeConfig` (L56)
+### `interface RadarrMovieConfig` (L39)
 
-### `function getSourceExternalId` (L75)
+### `interface RadarrAnimeConfig` (L46)
+
+### `function getSourceExternalId` (L65)
 
 - **1.** `[If]` `!Array.isArray(sources)`
   - **1.1.** `[Return]`  — `undefined`
 - **2.** `[Sequence]` Calls `sources.find` and stores result as `match`
 - **3.** `[Return]`  — `match?.externalId ? String(match.externalId) : undefined`
 
-### `function resolveAnimeTvdbId` (L88)
+### `function resolveAnimeTvdbId` (L71)
 
 - **1.** `[If]` `anime.tvDBId && anime.tvDBId > 0`
   - **1.1.** `[Return]`  — `anime.tvDBId`
@@ -39,11 +41,11 @@
     - **3.2.1.** `[Return]`  — `parsed`
 - **4.** `[Return]`  — `undefined`
 
-### `function resolveAnimeImdbId` (L103)
+### `function resolveAnimeImdbId` (L81)
 
 - **1.** `[Return]`  — `getSourceExternalId(anime.sources, 'IMDB')`
 
-### `function resolveAnimeTmdbId` (L109)
+### `function resolveAnimeTmdbId` (L85)
 
 - **1.** `[Sequence]` Calls `getSourceExternalId` and stores result as `rawId`
 - **2.** `[If]` `rawId`
@@ -52,7 +54,7 @@
     - **2.2.1.** `[Return]`  — `parsed`
 - **3.** `[Return]`  — `undefined`
 
-### `function resolveTvTvdbId` (L120)
+### `function resolveTvTvdbId` (L94)
 
 - **1.** `[If]` `tv.tvDBId && tv.tvDBId > 0`
   - **1.1.** `[Return]`  — `tv.tvDBId`
@@ -66,7 +68,7 @@
     - **3.2.1.** `[Return]`  — `parsed`
 - **4.** `[Return]`  — `undefined`
 
-### `function resolveMovieTmdbId` (L135)
+### `function resolveMovieTmdbId` (L104)
 
 - **1.** `[If]` `movie.tmdbId && movie.tmdbId > 0`
   - **1.1.** `[Return]`  — `movie.tmdbId`
@@ -77,12 +79,9 @@
     - **3.2.1.** `[Return]`  — `parsed`
 - **4.** `[Return]`  — `undefined`
 
-### `function isSonarrEnabled` (L148)
+### `function isSonarrEnabled` (L146)
 
-- **1.** `[Sequence]` Define `servarr`
-  ```typescript
-  const servarr = (userSettings as any)?.servarr
-  ```
+- **1.** `[Sequence]` Calls `getServarrSettings` and stores result as `servarr`
 - **2.** `[If]` `!servarr`
   - **2.1.** `[Return]`  — `true`
 - **3.** `[If]` `typeofservarr.sonarrEnabled === 'boolean'`
@@ -91,12 +90,9 @@
   - **4.1.** `[Return]`  — `servarr.sonarr.enabled`
 - **5.** `[Return]`  — `true`
 
-### `function isRadarrEnabled` (L157)
+### `function isRadarrEnabled` (L154)
 
-- **1.** `[Sequence]` Define `servarr`
-  ```typescript
-  const servarr = (userSettings as any)?.servarr
-  ```
+- **1.** `[Sequence]` Calls `getServarrSettings` and stores result as `servarr`
 - **2.** `[If]` `!servarr`
   - **2.1.** `[Return]`  — `true`
 - **3.** `[If]` `typeofservarr.radarrEnabled === 'boolean'`
@@ -105,84 +101,84 @@
   - **4.1.** `[Return]`  — `servarr.radarr.enabled`
 - **5.** `[Return]`  — `true`
 
-### `function parseSonarrAnimeConfig` (L166)
+### `function parseSonarrAnimeConfig` (L162)
 
-- **1.** `[Sequence]` Define `servarr`, `cfg`
+- **1.** `[Sequence]` Calls `getServarrSettings` and stores result as `servarr`
+- **2.** `[Sequence]` Define `cfg`
   ```typescript
-  const servarr = (userSettings as any)?.servarr
   const cfg = servarr?.sonarrAnime ?? servarr?.sonarr?.anime
   ```
-- **2.** `[Return]` 
+- **3.** `[Return]` 
   ```json
   {
     "enabled": "<cfg?.enabled ?? true>",
     "monitored": "<cfg?.monitored ?? true>",
-    "listStatuses": "<listStatusesOr(cfg?.listStatuses, ['PLANNED', 'IN_PROGRESS'])>",
-    "animeStatuses": "<mediaStatusesOr(cfg?.animeStatuses, ['RELEASED', 'RELEASING'])>",
-    "animeFormats": "<Array.isArray(cfg?.animeFormats) && cfg.animeFormats.length > 0 ? cfg.animeFormats : (['TV', 'TV_SHORT'] as AnimeFormat[])>"
+    "listStatuses": "<listStatusesOr(cfg?.listStatuses, [\"PLANNED\", \"IN_PROGRESS\"])>",
+    "animeStatuses": "<mediaStatusesOr(cfg?.animeStatuses, [\"RELEASED\", \"RELEASING\"])>",
+    "animeFormats": "<Array.isArray(cfg?.animeFormats) && cfg.animeFormats.length > 0 ? cfg.animeFormats : ([\"TV\", \"TV_SHORT\"] as AnimeFormat[])>"
   }
   ```
 
-### `function parseSonarrTvConfig` (L183)
+### `function parseSonarrTvConfig` (L174)
 
-- **1.** `[Sequence]` Define `servarr`, `cfg`
+- **1.** `[Sequence]` Calls `getServarrSettings` and stores result as `servarr`
+- **2.** `[Sequence]` Define `cfg`
   ```typescript
-  const servarr = (userSettings as any)?.servarr
   const cfg = servarr?.sonarrTv ?? servarr?.sonarr?.tv
   ```
-- **2.** `[Return]` 
+- **3.** `[Return]` 
   ```json
   {
     "enabled": "<cfg?.enabled ?? true>",
     "monitored": "<cfg?.monitored ?? true>",
-    "listStatuses": "<listStatusesOr(cfg?.listStatuses, ['PLANNED', 'IN_PROGRESS'])>",
-    "tvStatuses": "<mediaStatusesOr(cfg?.tvStatuses, ['RELEASING', 'RELEASED'])>"
+    "listStatuses": "<listStatusesOr(cfg?.listStatuses, [\"PLANNED\", \"IN_PROGRESS\"])>",
+    "tvStatuses": "<mediaStatusesOr(cfg?.tvStatuses, [\"RELEASING\", \"RELEASED\"])>"
   }
   ```
 
-### `function parseRadarrMovieConfig` (L194)
+### `function parseRadarrMovieConfig` (L185)
 
-- **1.** `[Sequence]` Define `servarr`, `cfg`
+- **1.** `[Sequence]` Calls `getServarrSettings` and stores result as `servarr`
+- **2.** `[Sequence]` Define `cfg`
   ```typescript
-  const servarr = (userSettings as any)?.servarr
   const cfg = servarr?.radarrMovie ?? servarr?.radarr?.movie
   ```
-- **2.** `[Return]` 
+- **3.** `[Return]` 
   ```json
   {
     "enabled": "<cfg?.enabled ?? true>",
     "monitored": "<cfg?.monitored ?? true>",
-    "listStatuses": "<listStatusesOr(cfg?.listStatuses, ['PLANNED'])>",
-    "movieStatuses": "<mediaStatusesOr(cfg?.movieStatuses, ['RELEASED'])>"
+    "listStatuses": "<listStatusesOr(cfg?.listStatuses, [\"PLANNED\"])>",
+    "movieStatuses": "<mediaStatusesOr(cfg?.movieStatuses, [\"RELEASED\"])>"
   }
   ```
 
-### `function parseRadarrAnimeConfig` (L207)
+### `function parseRadarrAnimeConfig` (L196)
 
-- **1.** `[Sequence]` Define `servarr`, `cfg`
+- **1.** `[Sequence]` Calls `getServarrSettings` and stores result as `servarr`
+- **2.** `[Sequence]` Define `cfg`
   ```typescript
-  const servarr = (userSettings as any)?.servarr
   const cfg = servarr?.radarrAnime ?? servarr?.radarr?.anime
   ```
-- **2.** `[Return]` 
+- **3.** `[Return]` 
   ```json
   {
     "enabled": "<cfg?.enabled ?? true>",
     "monitored": "<cfg?.monitored ?? true>",
-    "listStatuses": "<listStatusesOr(cfg?.listStatuses, ['PLANNED'])>",
-    "animeStatuses": "<mediaStatusesOr(cfg?.animeStatuses, ['RELEASED', 'RELEASING'])>",
-    "animeMovieFormats": "<Array.isArray(cfg?.animeMovieFormats) && cfg.animeMovieFormats.length > 0 ? cfg.animeMovieFormats : (['MOVIE'] as AnimeFormat[])>"
+    "listStatuses": "<listStatusesOr(cfg?.listStatuses, [\"PLANNED\"])>",
+    "animeStatuses": "<mediaStatusesOr(cfg?.animeStatuses, [\"RELEASED\", \"RELEASING\"])>",
+    "animeMovieFormats": "<Array.isArray(cfg?.animeMovieFormats) && cfg.animeMovieFormats.length > 0 ? cfg.animeMovieFormats : ([\"MOVIE\"] as AnimeFormat[])>"
   }
   ```
 
-### `function findCoverUrl` (L224)
+### `function findCoverUrl` (L208)
 
 - **1.** `[If]` `!Array.isArray(images)`
   - **1.1.** `[Return]`  — `null`
 - **2.** `[Sequence]` Calls `images.find` and stores result as `match`
 - **3.** `[Return]`  — `match?.url || match?.remoteUrl || null`
 
-### `function rewriteServarrImages` (L240)
+### `function rewriteServarrImages` (L219)
 
 Rewrites *arr `images[]` paths to authenticated Elysia proxy routes (`/elysia/servarr/:app/mediacover/:id/:filename`) so browsers never talk directly to the upstream *arr host.
 
@@ -190,7 +186,7 @@ Rewrites *arr `images[]` paths to authenticated Elysia proxy routes (`/elysia/se
   - **1.1.** `[Return]`  — `item`
 - **2.** `[Sequence]` Define `images`
   ```typescript
-  const images = item.images.map((img: any) => { const rawUrl: string | undefined = img?.url let proxiedUrl = rawUrl if (rawUrl && typeof rawUrl === 'string') { const cleanPath = rawUrl.split('?')[0] ?? '' const filePart = cleanPath.split('/').pop() if (filePart && /\.(jpg|jpeg|png|gif|webp)$/i.test(filePart)) { ...)
+  const images = item.images.map((img) => { const rawUrl: string | undefined = img?.url let proxiedUrl = rawUrl if (rawUrl && typeof rawUrl === "string") { const cleanPath = rawUrl.split("?")[0] ?? "" const filePart = cleanPath.split("/").pop() if (filePart && /\.(jpg|jpeg|png|gif|webp)$/i.test(filePart)) { ...)
   ```
 - **3.** `[Return]` 
   ```json
@@ -200,7 +196,7 @@ Rewrites *arr `images[]` paths to authenticated Elysia proxy routes (`/elysia/se
   }
   ```
 
-### `function formatServarrError` (L265)
+### `function formatServarrError` (L246)
 
 - **1.** `[If]` `err instanceof ConnectionError`
   - **1.1.** `[If]` `typeoferr.rawError === 'string' && err.rawError.trim().startsWith('[')`
@@ -210,29 +206,29 @@ Rewrites *arr `images[]` paths to authenticated Elysia proxy routes (`/elysia/se
         const parsed = JSON.parse(err.rawError) as Array<{ propertyName?: string errorMessage?: string }>
         ```
       - **1.1.1.2.** `[If]` `Array.isArray(parsed) && parsed.length > 0`
-        - **1.1.1.2.1.** `[Return]`  — `parsed.map((e) => e.propertyName ? `${e.propertyName}: ${e.errorMessage}` : e.errorMessage).filter(Boolean).join('; ')`
+        - **1.1.1.2.1.** `[Return]`  — `parsed.map((e) => (e.propertyName ? `${e.propertyName}: ${e.errorMessage}` : e.errorMessage)).filter(Boolean).join('; ')`
     - **1.1.2.** `[Catch]` Catch (`err`)
   - **1.2.** `[Return]`  — `err.message || fallback`
-- **2.** `[Return]`  — `(err as Error)?.message || fallback`
+- **2.** `[Return]`  — `err instanceof Error ? err.message : String(err) || fallback`
 
-### `function extractServarrValidationErrors` (L288)
+### `function extractServarrValidationErrors` (L269)
 
 - **1.** `[If]` `err instanceof ConnectionError && typeoferr.rawError === 'string'`
   - **1.1.** `[Try]` Try block
     - **1.1.1.** `[Sequence]` Calls `JSON.parse` and stores result as `parsed`
     - **1.1.2.** `[If]` `Array.isArray(parsed)`
-      - **1.1.2.1.** `[Return]`  — `parsed.map((item: any) => ({ propertyName: String(item.propertyName || ''), errorMessage: String(item.errorMessage || item.message || ''), severity: item.severity ? String(item.severity) : undefined, }))`
+      - **1.1.2.1.** `[Return]`  — `parsed.map((item) => ({ propertyName: String(item.propertyName || ""), errorMessage: String(item.errorMessage || item.message || ""), severity: item.severity ? String(item.severity) : undefined, }))`
   - **1.2.** `[Catch]` Catch (`err`)
 - **2.** `[Return]`  — `[]`
 
-### `class ServarrServ` extends `BaseService` (L306)
+### `class ServarrServ` extends `BaseService` (L287)
 
-#### `getConnectionContext(app, userId)`: `Promise<ServarrConnectionContext>` (L310)
+#### `getConnectionContext(app, userId)`: `Promise<ServarrConnectionContext>` (L291)
 Resolves active connection credentials and adapter for a given servarr app and user.
 
 - **1.** `[Sequence]` Define `provider`
   ```typescript
-  const provider = app.toUpperCase() as 'RADARR' | 'SONARR'
+  const provider = app.toUpperCase() as "RADARR" | "SONARR"
   ```
 - **2.** `[Sequence]` Database `first` on `Connection` and stores it as `connection`
 - **3.** `[If]` `!connection`
@@ -248,8 +244,8 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Calls `decryptConnectionData` and stores result as `credentials`
   - **4.2.** `[Sequence]` Define `adapter`, `hostUrl`
     ```typescript
-    const adapter = getConnectionAdapter(provider) as any
-    const hostUrl = credentials.hostUrl || (connection.settings as any)?.hostUrl || connection.profileUrl || ''
+    const adapter = getConnectionAdapter(provider) as unknown as ServarrCombinedAdapter
+    const hostUrl = credentials.hostUrl || (connection.settings as { hostUrl?: string })?.hostUrl || connection.profileUrl || ''
     ```
   - **4.3.** `[Return]` 
     ```json
@@ -271,7 +267,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
     }
     ```
 
-#### `getBlocklist(app, userId, query)` (L363)
+#### `getBlocklist(app, userId, query)` (L328)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -302,7 +298,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Define `page`, `pageSize`, `sortKey`, `sortDirection`
     ```typescript
     const page = query?.page ? Number(query.page) : 1
-    const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+    const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
     const sortKey = query?.sortKey || 'date'
     const sortDirection = query?.sortDirection || 'descending'
     ```
@@ -310,7 +306,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.3.** `[Sequence]` Define `records`, `totalRecords`
     ```typescript
     const records = Array.isArray(data) ? data : data?.records || []
-    const totalRecords = typeof data?.totalRecords === 'number' ? data.totalRecords : records.length
+    const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
     ```
   - **4.4.** `[Return]` 
     ```json
@@ -333,11 +329,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "provider": "<ctx.provider>",
       "records": [],
       "totalRecords": 0,
-      "message": "<err.message || `Failed to fetch blocklist from ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to fetch blocklist from ${ctx.provider}`>"
     }
     ```
 
-#### `deleteBlocklist(app, userId, query, body)` (L435)
+#### `deleteBlocklist(app, userId, query, body)` (L397)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -381,16 +377,16 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "<ctx.provider>",
-      "message": "<err.message || 'Failed to remove item from blocklist'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to remove item from blocklist'>"
     }
     ```
 
-#### `executeCommand(app, userId, body)` (L483)
+#### `executeCommand(app, userId, body)` (L440)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[Sequence]` Define `commandName`
   ```typescript
-  const commandName = body.name || app === 'radarr' ? 'RefreshMovie' : 'RefreshSeries'
+  const commandName = body.name || app === "radarr" ? "RefreshMovie" : "RefreshSeries"
   ```
 - **3.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
   - **3.1.** `[Return]` 
@@ -409,19 +405,19 @@ Resolves active connection credentials and adapter for a given servarr app and u
 - **5.** `[If]` `body.command === 'refresh'`
   - **5.1.** `[Sequence]` Assign `payload`
     ```typescript
-    payload = { name: app === 'radarr' ? 'RefreshMovie' : 'RefreshSeries' }
+    payload = { name: app === "radarr" ? "RefreshMovie" : "RefreshSeries" }
     ```
 - **6.** `[Else]` Otherwise
   - **6.1.** `[If]` `body.command === 'rssSync'`
     - **6.1.1.** `[Sequence]` Assign `payload`
       ```typescript
-      payload = { name: 'RssSync' }
+      payload = { name: "RssSync" }
       ```
   - **6.2.** `[Else]` Otherwise
     - **6.2.1.** `[If]` `body.command === 'searchMissing'`
       - **6.2.1.1.** `[Sequence]` Assign `payload`
         ```typescript
-        payload = { name: app === 'radarr' ? 'MissingMoviesSearch' : 'MissingEpisodeSearch', }
+        payload = { name: app === "radarr" ? "MissingMoviesSearch" : "MissingEpisodeSearch", }
         ```
     - **6.2.2.** `[Else]` Otherwise
       - **6.2.2.1.** `[If]` `body.command === 'custom' && body.name`
@@ -448,11 +444,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "provider": "<ctx.provider>",
       "command": "<payload.name>",
-      "message": "<err?.message || `Failed to execute command on ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to execute command on ${ctx.provider}`>"
     }
     ```
 
-#### `getFiles(app, userId, query)` (L550)
+#### `getFiles(app, userId, query)` (L505)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[Sequence]` Define `movieId`, `seriesId`
@@ -475,7 +471,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
 - **4.** `[Try]` Try block
   - **4.1.** `[Sequence]` Define `files`
     ```typescript
-    let files: any[] = []
+    let files: Record<string, unknown>[] = []
     ```
   - **4.2.** `[If]` `app === 'radarr'`
     - **4.2.1.** `[If]` `!movieId`
@@ -530,11 +526,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "movieId": "<movieId>",
       "seriesId": "<seriesId>",
       "files": [],
-      "message": "<err?.message || 'Failed to fetch media files'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to fetch media files\">"
     }
     ```
 
-#### `deleteFile(app, userId, query, body)` (L617)
+#### `deleteFile(app, userId, query, body)` (L568)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -575,11 +571,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
     ```json
     {
       "success": false,
-      "message": "<err?.message || 'Failed to delete media file'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to delete media file\">"
     }
     ```
 
-#### `getHistory(app, userId, query)` (L662)
+#### `getHistory(app, userId, query)` (L608)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -610,7 +606,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Define `page`, `pageSize`, `sortKey`, `sortDirection`
     ```typescript
     const page = query?.page ? Number(query.page) : 1
-    const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+    const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
     const sortKey = query?.sortKey || 'date'
     const sortDirection = query?.sortDirection || 'descending'
     ```
@@ -618,7 +614,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.3.** `[Sequence]` Define `records`, `totalRecords`
     ```typescript
     const records = Array.isArray(data) ? data : data?.records || []
-    const totalRecords = typeof data?.totalRecords === 'number' ? data.totalRecords : records.length
+    const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
     ```
   - **4.4.** `[Return]` 
     ```json
@@ -641,11 +637,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "provider": "<ctx.provider>",
       "records": [],
       "totalRecords": 0,
-      "message": "<err.message || `Failed to fetch history from ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to fetch history from ${ctx.provider}`>"
     }
     ```
 
-#### `getIndexers(app, userId)` (L747)
+#### `getIndexers(app, userId)` (L690)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -675,11 +671,89 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "provider": "<ctx.provider>",
       "indexers": [],
-      "message": "<err?.message || 'Failed to fetch indexers'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to fetch indexers\">"
     }
     ```
 
-#### `getLibrary(app, userId)` (L778)
+#### `getRadarrLibrary(ctx)` (L721)
+
+- **1.** `[Try]` Try block
+  - **1.1.** `[Sequence]` Calls `Promise.all` and stores result as `[rawMovies, rawProfiles]`
+  - **1.2.** `[Sequence]` Define `profileMap`
+    ```typescript
+    const profileMap = new Map<number, string>()
+    ```
+  - **1.3.** `[If]` `Array.isArray(rawProfiles)`
+    - **1.3.1.** `[Sequence]` Calls `rawProfiles.forEach`
+  - **1.4.** `[Sequence]` Define `mapped`
+    ```typescript
+    const mapped = (Array.isArray(rawMovies) ? rawMovies : []) as Array< RadarrMovie & { qualityProfile?: { name?: string } sizeOnDisk?: number statistics?: { sizeOnDisk?: number } added?: string path?: string ....map((m) => { const rewritten = rewriteServarrImages(m, "radarr") const qualityName = (m.qualityProfileId ? profileMap.get(m.qualityProfileId) : null) || m.qualityProfile?.name || "Any" return { ...m, images: rewritten.images, id: m.id || m.tmdbId || m.title, ...)
+    ```
+  - **1.5.** `[Return]` 
+    ```json
+    {
+      "success": true,
+      "connected": true,
+      "provider": "<ctx.provider>",
+      "hostUrl": "<ctx.hostUrl>",
+      "items": "<mapped>",
+      "totalCount": "<mapped.length>"
+    }
+    ```
+- **2.** `[Catch]` Catch (`err`)
+  - **2.1.** `[Return]` 
+    ```json
+    {
+      "success": false,
+      "connected": true,
+      "provider": "<ctx.provider>",
+      "hostUrl": "<ctx.hostUrl>",
+      "items": [],
+      "totalCount": 0,
+      "message": "<formatServarrError(err, 'Failed to fetch movies from Radarr')>"
+    }
+    ```
+
+#### `getSonarrLibrary(ctx)` (L792)
+
+- **1.** `[Try]` Try block
+  - **1.1.** `[Sequence]` Calls `Promise.all` and stores result as `[rawSeries, rawProfiles]`
+  - **1.2.** `[Sequence]` Define `profileMap`
+    ```typescript
+    const profileMap = new Map<number, string>()
+    ```
+  - **1.3.** `[If]` `Array.isArray(rawProfiles)`
+    - **1.3.1.** `[Sequence]` Calls `rawProfiles.forEach`
+  - **1.4.** `[Sequence]` Define `mapped`
+    ```typescript
+    const mapped = (Array.isArray(rawSeries) ? rawSeries : []) as Array< SonarrSeries & { statistics?: { episodeCount?: number totalEpisodeCount?: number episodeFileCount?: number percentOfEpisodes?: number ....map((s) => { const rewritten = rewriteServarrImages(s, "sonarr") const qualityName = (s.qualityProfileId ? profileMap.get(s.qualityProfileId) : null) || "Any" const epCount = s.statistics?.episodeCount ?? s.statistics?.totalEpisodeCount ?? 0 const epFileCount = s.statistics?.episodeFileCount ?? 0 const hasAllFiles = epCount > 0 && epFileCount >= epCount return { ...)
+    ```
+  - **1.5.** `[Return]` 
+    ```json
+    {
+      "success": true,
+      "connected": true,
+      "provider": "<ctx.provider>",
+      "hostUrl": "<ctx.hostUrl>",
+      "items": "<mapped>",
+      "totalCount": "<mapped.length>"
+    }
+    ```
+- **2.** `[Catch]` Catch (`err`)
+  - **2.1.** `[Return]` 
+    ```json
+    {
+      "success": false,
+      "connected": true,
+      "provider": "<ctx.provider>",
+      "hostUrl": "<ctx.hostUrl>",
+      "items": [],
+      "totalCount": 0,
+      "message": "<formatServarrError(err, 'Failed to fetch series from Sonarr')>"
+    }
+    ```
+
+#### `getLibrary(app, userId)` (L874)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -706,82 +780,13 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "message": "<ctx.error>"
     }
     ```
-- **4.** `[If]` `app === 'radarr'`
-  - **4.1.** `[Try]` Try block
-    - **4.1.1.** `[Sequence]` Calls `Promise.all` and stores result as `[rawMovies, rawProfiles]`
-    - **4.1.2.** `[Sequence]` Define `profileMap`
-      ```typescript
-      const profileMap = new Map<number, string>()
-      ```
-    - **4.1.3.** `[If]` `Array.isArray(rawProfiles)`
-      - **4.1.3.1.** `[Sequence]` Calls `rawProfiles.forEach`
-    - **4.1.4.** `[Sequence]` Define `mapped`
-      ```typescript
-      const mapped = Array.isArray(rawMovies) ? rawMovies : [].map((m: any) => { const rewritten = rewriteServarrImages(m, 'radarr') const poster = findCoverUrl(rewritten.images, 'poster') const fanart = findCoverUrl(rewritten.images, 'fanart') const banner = findCoverUrl(rewritten.images, 'banner') const qualityName = (m.qualityProfileId ? profileMap.get(m.qualityProfileId) : null) || ...)
-      ```
-    - **4.1.5.** `[Return]` 
-      ```json
-      {
-        "success": true,
-        "connected": true,
-        "provider": "<ctx.provider>",
-        "hostUrl": "<ctx.hostUrl>",
-        "items": "<mapped>",
-        "totalCount": "<mapped.length>"
-      }
-      ```
-  - **4.2.** `[Catch]` Catch (`err`)
-    - **4.2.1.** `[Return]` 
-      ```json
-      {
-        "success": false,
-        "connected": true,
-        "provider": "<ctx.provider>",
-        "hostUrl": "<ctx.hostUrl>",
-        "items": [],
-        "totalCount": 0,
-        "message": "<formatServarrError(err, 'Failed to fetch movies from Radarr')>"
-      }
-      ```
-- **5.** `[Else]` Otherwise
-  - **5.1.** `[Try]` Try block
-    - **5.1.1.** `[Sequence]` Calls `Promise.all` and stores result as `[rawSeries, rawProfiles]`
-    - **5.1.2.** `[Sequence]` Define `profileMap`
-      ```typescript
-      const profileMap = new Map<number, string>()
-      ```
-    - **5.1.3.** `[If]` `Array.isArray(rawProfiles)`
-      - **5.1.3.1.** `[Sequence]` Calls `rawProfiles.forEach`
-    - **5.1.4.** `[Sequence]` Define `mapped`
-      ```typescript
-      const mapped = Array.isArray(rawSeries) ? rawSeries : [].map((s: any) => { const rewritten = rewriteServarrImages(s, 'sonarr') const poster = findCoverUrl(rewritten.images, 'poster') const fanart = findCoverUrl(rewritten.images, 'fanart') const banner = findCoverUrl(rewritten.images, 'banner') const qualityName = (s.qualityProfileId ? profileMap.get(s.qualityProfileId) : null) || ...)
-      ```
-    - **5.1.5.** `[Return]` 
-      ```json
-      {
-        "success": true,
-        "connected": true,
-        "provider": "<ctx.provider>",
-        "hostUrl": "<ctx.hostUrl>",
-        "items": "<mapped>",
-        "totalCount": "<mapped.length>"
-      }
-      ```
-  - **5.2.** `[Catch]` Catch (`err`)
-    - **5.2.1.** `[Return]` 
-      ```json
-      {
-        "success": false,
-        "connected": true,
-        "provider": "<ctx.provider>",
-        "hostUrl": "<ctx.hostUrl>",
-        "items": [],
-        "totalCount": 0,
-        "message": "<formatServarrError(err, 'Failed to fetch series from Sonarr')>"
-      }
-      ```
+- **4.** `[Sequence]` Define `readyCtx`
+  ```typescript
+  const readyCtx = { ...ctx, adapter: ctx.adapter, credentials: ctx.credentials, }
+  ```
+- **5.** `[Return]`  — `app === "radarr" ? await this.getRadarrLibrary(readyCtx) : await this.getSonarrLibrary(readyCtx)`
 
-#### `lookup(app, userId, query)` (L958)
+#### `lookup(app, userId, query)` (L908)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -810,7 +815,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Calls `Promise.all` and stores result as `[rootFolders, qualityProfiles]`
   - **4.2.** `[Sequence]` Define `records`
     ```typescript
-    let records: any[] = []
+    let records: Array<RadarrMovie | SonarrSeries> = []
     ```
   - **4.3.** `[If]` `query?.term && query.term.trim()`
     - **4.3.1.** `[Sequence]` Define `term`
@@ -819,7 +824,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
       ```
     - **4.3.2.** `[Sequence]` Assign `records`
       ```typescript
-      records = app === 'radarr' ? await ctx.adapter.lookupMovies(ctx.credentials, term) : await ctx.adapter.lookupSeries(ctx.credentials, term)
+      records = app === "radarr" ? await ctx.adapter.lookupMovies(ctx.credentials, term) : await ctx.adapter.lookupSeries(ctx.credentials, term)
       ```
   - **4.4.** `[Return]` 
     ```json
@@ -840,11 +845,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "connected": true,
       "provider": "<ctx.provider>",
       "records": [],
-      "message": "<err.message || `Failed to lookup items in ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to lookup items in ${ctx.provider}`>"
     }
     ```
 
-#### `addMedia(app, userId, body)` (L1017)
+#### `addMedia(app, userId, body)` (L957)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -889,11 +894,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "<ctx.provider>",
-      "message": "<err.message || `Failed to add media in ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to add media in ${ctx.provider}`>"
     }
     ```
 
-#### `bulkUpdate(app, userId, body)` (L1061)
+#### `bulkUpdate(app, userId, body)` (L1001)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -938,11 +943,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
     ```json
     {
       "success": false,
-      "message": "<err?.message || 'Failed to update library items'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to update library items\">"
     }
     ```
 
-#### `bulkDelete(app, userId, body)` (L1123)
+#### `bulkDelete(app, userId, body)` (L1063)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -985,11 +990,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
     ```json
     {
       "success": false,
-      "message": "<err?.message || 'Failed to delete library items'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to delete library items\">"
     }
     ```
 
-#### `getManualImport(app, userId, query)` (L1177)
+#### `getManualImport(app, userId, query)` (L1117)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1019,11 +1024,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "provider": "<ctx.provider>",
       "items": [],
-      "message": "<err?.message || 'Failed to scan manual import'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to scan manual import\">"
     }
     ```
 
-#### `executeManualImport(app, userId, body)` (L1222)
+#### `executeManualImport(app, userId, body)` (L1162)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1049,11 +1054,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
     ```json
     {
       "success": false,
-      "message": "<err?.message || 'Failed to execute manual import'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to execute manual import\">"
     }
     ```
 
-#### `getQueue(app, userId, query)` (L1256)
+#### `getQueue(app, userId, query)` (L1189)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -1084,7 +1089,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Define `page`, `pageSize`, `sortKey`, `sortDirection`
     ```typescript
     const page = query?.page ? Number(query.page) : 1
-    const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+    const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
     const sortKey = query?.sortKey
     const sortDirection = query?.sortDirection
     ```
@@ -1092,7 +1097,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.3.** `[Sequence]` Define `records`, `totalRecords`
     ```typescript
     const records = Array.isArray(data) ? data : data?.records || []
-    const totalRecords = typeof data?.totalRecords === 'number' ? data.totalRecords : records.length
+    const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
     ```
   - **4.4.** `[Return]` 
     ```json
@@ -1115,11 +1120,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "provider": "<ctx.provider>",
       "records": [],
       "totalRecords": 0,
-      "message": "<err?.message || `Failed to fetch ${ctx.provider} queue`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to fetch ${ctx.provider} queue`>"
     }
     ```
 
-#### `deleteQueue(app, userId, query, body)` (L1331)
+#### `deleteQueue(app, userId, query, body)` (L1261)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1163,11 +1168,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
     ```json
     {
       "success": false,
-      "message": "<err?.message || 'Failed to remove item from queue'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to remove item from queue\">"
     }
     ```
 
-#### `getReleases(app, userId, query)` (L1400)
+#### `getReleases(app, userId, query)` (L1320)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1197,11 +1202,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "provider": "<ctx.provider>",
       "releases": [],
-      "message": "<err?.message || 'Failed to fetch releases'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to fetch releases\">"
     }
     ```
 
-#### `grabRelease(app, userId, body)` (L1450)
+#### `grabRelease(app, userId, body)` (L1367)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1227,11 +1232,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
     ```json
     {
       "success": false,
-      "message": "<err?.message || 'Failed to grab release'>"
+      "message": "<err instanceof Error ? err.message : \"Failed to grab release\">"
     }
     ```
 
-#### `getRenamePreview(app, userId, query)` (L1489)
+#### `getRenamePreview(app, userId, query)` (L1406)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -1275,11 +1280,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "connected": true,
       "provider": "<ctx.provider>",
       "records": [],
-      "message": "<err.message || `Failed to preview ${ctx.provider} file rename`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to preview ${ctx.provider} file rename`>"
     }
     ```
 
-#### `executeRename(app, userId, body)` (L1541)
+#### `executeRename(app, userId, body)` (L1451)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1309,11 +1314,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "<ctx.provider>",
-      "message": "<err.message || `Failed to execute ${ctx.provider} file rename`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to execute ${ctx.provider} file rename`>"
     }
     ```
 
-#### `getWantedCutoff(app, userId, query)` (L1582)
+#### `getWantedCutoff(app, userId, query)` (L1488)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -1344,16 +1349,16 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Define `page`, `pageSize`, `sortKey`, `sortDirection`, `monitored`
     ```typescript
     const page = query?.page ? Number(query.page) : 1
-    const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+    const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
     const sortKey = query?.sortKey || 'title'
     const sortDirection = query?.sortDirection || 'ascending'
-    const monitored = query?.monitored !== undefined ? query.monitored === 'true' || query.monitored === true : true
+    const monitored = query?.monitored !== undefined ? query.monitored === "true" || query.monitored === true : true
     ```
   - **4.2.** `[Sequence]` Calls `ctx.adapter.getWantedCutoff` and stores result as `data`
   - **4.3.** `[Sequence]` Define `records`, `totalRecords`
     ```typescript
     const records = Array.isArray(data) ? data : data?.records || []
-    const totalRecords = typeof data?.totalRecords === 'number' ? data.totalRecords : records.length
+    const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
     ```
   - **4.4.** `[Return]` 
     ```json
@@ -1376,11 +1381,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "provider": "<ctx.provider>",
       "records": [],
       "totalRecords": 0,
-      "message": "<err.message || `Failed to fetch cutoff unmet items from ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to fetch cutoff unmet items from ${ctx.provider}`>"
     }
     ```
 
-#### `getWantedMissing(app, userId, query)` (L1661)
+#### `getWantedMissing(app, userId, query)` (L1560)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -1411,16 +1416,16 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **4.1.** `[Sequence]` Define `page`, `pageSize`, `sortKey`, `sortDirection`, `monitored`
     ```typescript
     const page = query?.page ? Number(query.page) : 1
-    const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+    const pageSize = query?.pageSize ? Number(query.pageSize) : SERVARR_DEFAULT_PAGE_SIZE
     const sortKey = query?.sortKey || 'title'
     const sortDirection = query?.sortDirection || 'ascending'
-    const monitored = query?.monitored !== undefined ? query.monitored === 'true' || query.monitored === true : true
+    const monitored = query?.monitored !== undefined ? query.monitored === "true" || query.monitored === true : true
     ```
   - **4.2.** `[Sequence]` Calls `ctx.adapter.getWantedMissing` and stores result as `data`
   - **4.3.** `[Sequence]` Define `records`, `totalRecords`
     ```typescript
     const records = Array.isArray(data) ? data : data?.records || []
-    const totalRecords = typeof data?.totalRecords === 'number' ? data.totalRecords : records.length
+    const totalRecords = typeof data?.totalRecords === "number" ? data.totalRecords : records.length
     ```
   - **4.4.** `[Return]` 
     ```json
@@ -1443,11 +1448,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "provider": "<ctx.provider>",
       "records": [],
       "totalRecords": 0,
-      "message": "<err.message || `Failed to fetch missing items from ${ctx.provider}`>"
+      "message": "<err instanceof Error ? err.message : String(err) || `Failed to fetch missing items from ${ctx.provider}`>"
     }
     ```
 
-#### `getRadarrMoviesFeed(userId)` (L1743)
+#### `getRadarrMoviesFeed(userId)` (L1635)
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
 - **2.** `[Sequence]` Calls `parseRadarrMovieConfig` and stores result as `config`
@@ -1465,7 +1470,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **6.3.** `[If]` `!tmdbId`
 - **7.** `[Return]`  — `results`
 
-#### `getRadarrAnimeMoviesFeed(userId)` (L1802)
+#### `getRadarrAnimeMoviesFeed(userId)` (L1677)
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
 - **2.** `[Sequence]` Calls `parseRadarrAnimeConfig` and stores result as `config`
@@ -1484,7 +1489,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **6.4.** `[If]` `!tmdbId && !imdbId`
 - **7.** `[Return]`  — `results`
 
-#### `getRadarrMovieById(userId, id)` (L1865)
+#### `getRadarrMovieById(userId, id)` (L1721)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -1527,11 +1532,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "RADARR",
-      "message": "<err.message || 'Failed to fetch Radarr movie details'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to fetch Radarr movie details'>"
     }
     ```
 
-#### `updateRadarrMovie(userId, id, body)` (L1908)
+#### `updateRadarrMovie(userId, id, body)` (L1761)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1563,11 +1568,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "RADARR",
-      "message": "<err.message || 'Failed to update Radarr movie'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to update Radarr movie'>"
     }
     ```
 
-#### `deleteRadarrMovie(userId, id, options)` (L1941)
+#### `deleteRadarrMovie(userId, id, options)` (L1794)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1598,19 +1603,19 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "RADARR",
-      "message": "<err.message || 'Failed to delete Radarr movie'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to delete Radarr movie'>"
     }
     ```
 
-#### `getQualityProfiles()` (L1979)
+#### `getQualityProfiles()` (L1823)
 
 - **1.** `[Return]`  — `SERVARR_QUALITY_PROFILES`
 
-#### `getSystemStatus()` (L1983)
+#### `getSystemStatus()` (L1827)
 
 - **1.** `[Return]`  — `SERVARR_SYSTEM_STATUS`
 
-#### `getSonarrAnimeFeed(userId)` (L1990)
+#### `getSonarrAnimeFeed(userId)` (L1834)
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
 - **2.** `[Sequence]` Calls `parseSonarrAnimeConfig` and stores result as `config`
@@ -1620,7 +1625,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
 - **5.** `[Sequence]` Define `filteredEntries`, `results`
   ```typescript
   const filteredEntries = animeEntries.filter((e) => !!e.anime && config.animeFormats.includes(e.anime.format) && config.animeStatuses.includes(e.anime.status))
-  const results: Array<{ title: string tvdbId: number imdbId?: string year?: number monitored: boolean seriesType: 'anime' | 'standard' ... = []
+  const results: Array<{ title: string tvdbId: number imdbId?: string year?: number monitored: boolean seriesType: "anime" | "standard" ... = []
   ```
 - **6.** `[Loop]` Iterate `const entry` over `filteredEntries`
   - **6.1.** `[If]` `!entry.anime`
@@ -1629,7 +1634,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **6.4.** `[Sequence]` Calls `resolveAnimeImdbId` and stores result as `imdbId`
 - **7.** `[Return]`  — `results`
 
-#### `getSonarrTvFeed(userId)` (L2056)
+#### `getSonarrTvFeed(userId)` (L1880)
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
 - **2.** `[Sequence]` Calls `parseSonarrTvConfig` and stores result as `config`
@@ -1639,7 +1644,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
 - **5.** `[Sequence]` Define `filteredEntries`, `results`
   ```typescript
   const filteredEntries = tvEntries.filter((e) => !!e.tv && config.tvStatuses.includes(e.tv.status))
-  const results: Array<{ title: string tvdbId: number imdbId?: string year?: number monitored: boolean seriesType: 'anime' | 'standard' ... = []
+  const results: Array<{ title: string tvdbId: number imdbId?: string year?: number monitored: boolean seriesType: "anime" | "standard" ... = []
   ```
 - **6.** `[Loop]` Iterate `const entry` over `filteredEntries`
   - **6.1.** `[If]` `!entry.tv`
@@ -1647,7 +1652,7 @@ Resolves active connection credentials and adapter for a given servarr app and u
   - **6.3.** `[If]` `!tvdbId`
 - **7.** `[Return]`  — `results`
 
-#### `getSonarrSeriesById(userId, id)` (L2117)
+#### `getSonarrSeriesById(userId, id)` (L1924)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected`
@@ -1691,11 +1696,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "SONARR",
-      "message": "<err.message || 'Failed to fetch Sonarr series details'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to fetch Sonarr series details'>"
     }
     ```
 
-#### `updateSonarrSeries(userId, id, body)` (L2162)
+#### `updateSonarrSeries(userId, id, body)` (L1969)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1727,11 +1732,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "SONARR",
-      "message": "<err.message || 'Failed to update Sonarr series'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to update Sonarr series'>"
     }
     ```
 
-#### `deleteSonarrSeries(userId, id, options)` (L2195)
+#### `deleteSonarrSeries(userId, id, options)` (L2002)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1762,11 +1767,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "SONARR",
-      "message": "<err.message || 'Failed to delete Sonarr series'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to delete Sonarr series'>"
     }
     ```
 
-#### `updateSonarrEpisode(userId, id, body)` (L2233)
+#### `updateSonarrEpisode(userId, id, body)` (L2031)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1798,11 +1803,11 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "SONARR",
-      "message": "<err.message || 'Failed to update Sonarr episode'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to update Sonarr episode'>"
     }
     ```
 
-#### `setEpisodeMonitoring(userId, episodeIds, monitored)` (L2266)
+#### `setEpisodeMonitoring(userId, episodeIds, monitored)` (L2064)
 
 - **1.** `[Sequence]` Calls `this.getConnectionContext` and stores result as `ctx`
 - **2.** `[If]` `!ctx.connected || ctx.error || !ctx.adapter || !ctx.credentials`
@@ -1832,20 +1837,24 @@ Resolves active connection credentials and adapter for a given servarr app and u
       "success": false,
       "connected": true,
       "provider": "SONARR",
-      "message": "<err.message || 'Failed to update episode monitoring'>"
+      "message": "<err instanceof Error ? err.message : String(err) || 'Failed to update episode monitoring'>"
     }
     ```
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/servarr/constants.ts](../constants.md) ([[apps/servarr/constants]]) — `SERVARR_DEFAULT_PAGE_SIZE`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - `apps/servarr/_shared/servarr.model.ts` — `SERVARR_QUALITY_PROFILES`, `SERVARR_SYSTEM_STATUS`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `toDate`, `normalizeListStatus`, `normalizeMediaStatus`, `AnimeFormat`, `ListStatus`, `MediaStatus`
-- `@NamelessLiberty/connections` — `getConnectionAdapter`, `decryptConnectionData`, `ConnectionError`, `ConnectionCredentials`
+- `@NamelessLiberty/db` — `prisma`, `and`, `normalizeListStatus`, `normalizeMediaStatus`
+- `@NamelessLiberty/db` — `AnimeFormat`, `ListStatus`, `MediaStatus`
+- `@NamelessLiberty/connections` — `getConnectionAdapter`, `decryptConnectionData`, `ConnectionError`
+- `@NamelessLiberty/connections` — `ConnectionCredentials`, `RadarrAdapter`, `SonarrAdapter`
 
 ### Called By / Imported By
 - [apps/servarr/core/servarr.ctrl.ts](./servarr.ctrl.md) ([[apps/servarr/core/servarr.ctrl]]) — `ServarrServ`
-- [apps/servarr/extended/servarr-extended.serv.ts](../extended/servarr-extended.serv.md) ([[apps/servarr/extended/servarr-extended.serv]]) — `ServarrServ`, `extractServarrValidationErrors`, `formatServarrError`, `rewriteServarrImages`, `ServarrApp`, `ServarrConnectionContext`
+- [apps/servarr/extended/servarr-extended.serv.ts](../extended/servarr-extended.serv.md) ([[apps/servarr/extended/servarr-extended.serv]]) — `ServarrServ`, `extractServarrValidationErrors`, `formatServarrError`, `rewriteServarrImages`
+- [apps/servarr/extended/servarr-extended.serv.ts](../extended/servarr-extended.serv.md) ([[apps/servarr/extended/servarr-extended.serv]]) — `ServarrApp`, `ServarrConnectionContext`

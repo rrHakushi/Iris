@@ -1,25 +1,29 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaPasskeysModel } from './passkeys.model'
-import { EleuthiaPasskeysServ } from './passkeys.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
+import { EleuthiaPasskeysModel } from "./passkeys.model"
+import { EleuthiaPasskeysServ } from "./passkeys.serv"
 
-export const eleuthiaPasskeys = new Elysia({ prefix: '/eleuthia/auth/twofactor/passkeys' })
+export const eleuthiaPasskeys = new Elysia({
+  prefix: "/eleuthia/auth/twofactor/passkeys",
+})
   .use(session())
 
   // GET /eleuthia/auth/twofactor/passkeys
   .get(
-    '',
+    "",
     {
       query: EleuthiaPasskeysModel.listQuery,
       detail: {
-        summary: 'Get all passkeys (10 per page)',
-        tags: ['Eleuthia Passkeys'],
+        summary: "Get all passkeys (10 per page)",
+        tags: ["Eleuthia Passkeys"],
       },
       response: {
-        200: EleuthiaPasskeysModel.listResponse,
-        401: EleuthiaPasskeysModel.unauthorizedError,
-        422: EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaPasskeysModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -30,16 +34,16 @@ export const eleuthiaPasskeys = new Elysia({ prefix: '/eleuthia/auth/twofactor/p
 
   // POST /eleuthia/auth/twofactor/passkeys (challenge)
   .post(
-    '',
+    "",
     {
       detail: {
-        summary: 'Create new passkey registration challenge',
-        tags: ['Eleuthia Passkeys'],
+        summary: "Create new passkey registration challenge",
+        tags: ["Eleuthia Passkeys"],
       },
       response: {
-        200: EleuthiaPasskeysModel.createChallengeResponse,
-        401: EleuthiaPasskeysModel.unauthorizedError,
-        404: EleuthiaPasskeysModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaPasskeysModel.createChallengeResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
       },
     },
     async ({ request, session: userSession }) => {
@@ -50,15 +54,15 @@ export const eleuthiaPasskeys = new Elysia({ prefix: '/eleuthia/auth/twofactor/p
 
   // POST /eleuthia/auth/twofactor/passkeys/login (challenge)
   .post(
-    '/login',
+    "/login",
     {
       body: EleuthiaPasskeysModel.loginBody,
       detail: {
-        summary: 'Generate passkey authentication/login challenge',
-        tags: ['Eleuthia Passkeys'],
+        summary: "Generate passkey authentication/login challenge",
+        tags: ["Eleuthia Passkeys"],
       },
       response: {
-        200: EleuthiaPasskeysModel.loginResponse,
+        [HTTP_STATUS.OK]: EleuthiaPasskeysModel.loginResponse,
       },
     },
     async ({ body, request }) => {
@@ -68,32 +72,26 @@ export const eleuthiaPasskeys = new Elysia({ prefix: '/eleuthia/auth/twofactor/p
 
   // POST /eleuthia/auth/twofactor/passkeys/login/verify
   .post(
-    '/login/verify',
+    "/login/verify",
     {
       body: EleuthiaPasskeysModel.verifyLoginBody,
       detail: {
-        summary: 'Verify passkey authentication assertion for passwordless login',
-        tags: ['Eleuthia Passkeys'],
+        summary: "Verify passkey authentication assertion for passwordless login",
+        tags: ["Eleuthia Passkeys"],
       },
       response: {
-        200: EleuthiaPasskeysModel.verifyLoginResponse,
-        400: EleuthiaPasskeysModel.badRequestError,
-        404: EleuthiaPasskeysModel.notFoundError,
-        422: EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaPasskeysModel.verifyLoginResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaPasskeysModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
-    async ({ body, request, cookie: { session: sessionCookie } }) => {
+    async ({ body, request, cookie }) => {
       const res = await EleuthiaPasskeysServ.verifyLogin(body, request)
-      if (res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+      if (res.token && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res
@@ -102,19 +100,19 @@ export const eleuthiaPasskeys = new Elysia({ prefix: '/eleuthia/auth/twofactor/p
 
   // POST /eleuthia/auth/twofactor/passkeys/verify
   .post(
-    '/verify',
+    "/verify",
     {
       body: EleuthiaPasskeysModel.verifyBody,
       detail: {
-        summary: 'Verify passkey registration',
-        tags: ['Eleuthia Passkeys'],
+        summary: "Verify passkey registration",
+        tags: ["Eleuthia Passkeys"],
       },
       response: {
-        200: EleuthiaPasskeysModel.verifyResponse,
-        400: EleuthiaPasskeysModel.badRequestError,
-        401: EleuthiaPasskeysModel.unauthorizedError,
-        404: EleuthiaPasskeysModel.notFoundError,
-        422: EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaPasskeysModel.verifyResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaPasskeysModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ body, request, session: userSession }) => {
@@ -125,18 +123,18 @@ export const eleuthiaPasskeys = new Elysia({ prefix: '/eleuthia/auth/twofactor/p
 
   // DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId
   .delete(
-    '/:passkeyId',
+    "/:passkeyId",
     {
       params: EleuthiaPasskeysModel.passkeyParams,
       detail: {
-        summary: 'Delete passkey',
-        tags: ['Eleuthia Passkeys'],
+        summary: "Delete passkey",
+        tags: ["Eleuthia Passkeys"],
       },
       response: {
-        200: EleuthiaPasskeysModel.deleteResponse,
-        401: EleuthiaPasskeysModel.unauthorizedError,
-        404: EleuthiaPasskeysModel.notFoundError,
-        422: EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaPasskeysModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ params: { passkeyId }, session: userSession }) => {

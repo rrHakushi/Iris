@@ -6,17 +6,17 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface DeezerTrackPayload` (L6)
+### `interface DeezerTrackPayload` (L5)
 
-### `interface DeezerAlbumPayload` (L28)
+### `interface DeezerAlbumPayload` (L27)
 
-### `class DeezerProvider` extends `BaseMediaProvider` (L47)
+### `class DeezerProvider` extends `BaseMediaProvider` (L46)
 
-#### `constructor()` (L48)
+#### `constructor()` (L47)
 
 - _No executable statements_
 
-#### `waitForRateLimit()`: `Promise<void>` (L55)
+#### `waitForRateLimit()`: `Promise<void>` (L54)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[Sequence]` Define `elapsed`
@@ -29,13 +29,13 @@
   this.lastRequestTime = Date.now()
   ```
 
-#### `fetchJson(endpoint)`: `Promise<T | null>` (L64)
+#### `fetchJson(endpoint)`: `Promise<T | null>` (L63)
 
 - **1.** `[Sequence]` Calls `this.waitForRateLimit`
 - **2.** `[Try]` Try block
   - **2.1.** `[Sequence]` Define `url`
     ```typescript
-    const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`
+    const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`
     ```
   - **2.2.** `[Sequence]` Calls `fetch` and stores result as `res`
   - **2.3.** `[If]` `!res.ok`
@@ -47,31 +47,33 @@
 - **3.** `[Catch]` Catch (`err`)
   - **3.1.** `[Return]`  — `null`
 
-#### `searchTracks(query, limit = 25)`: `Promise<DeezerTrackPayload[]>` (L83)
+#### `searchTracks(query, limit = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT)`: `Promise<DeezerTrackPayload[]>` (L82)
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `res`
 - **2.** `[Return]`  — `res?.data ?? []`
 
-#### `searchAlbums(query, limit = 25)`: `Promise<DeezerAlbumPayload[]>` (L90)
+#### `searchAlbums(query, limit = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT)`: `Promise<DeezerAlbumPayload[]>` (L87)
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `res`
 - **2.** `[Return]`  — `res?.data ?? []`
 
-#### `getTrack(id)`: `Promise<DeezerTrackPayload | null>` (L97)
+#### `getTrack(id)`: `Promise<DeezerTrackPayload | null>` (L92)
 
 - **1.** `[Return]`  — `this.fetchJson(`/track/${id}`)`
 
-#### `getAlbum(id)`: `Promise<DeezerAlbumPayload | null>` (L101)
+#### `getAlbum(id)`: `Promise<DeezerAlbumPayload | null>` (L96)
 
 - **1.** `[Return]`  — `this.fetchJson(`/album/${id}`)`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `BOREALIS_LIMITS`, `BOREALIS_PROVIDERS`
+- [constants.ts](../../../constants.md) ([[constants]]) — `API_URLS`
 - [apps/borealis/_shared/base-provider.ts](../_shared/base-provider.md) ([[apps/borealis/_shared/base-provider]]) — `BaseMediaProvider`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/logger` — `LogFactory`
+- _None_
 
 ### Called By / Imported By
 - [apps/borealis/providers/index.ts](./index.md) ([[apps/borealis/providers/index]]) — `DeezerProvider`

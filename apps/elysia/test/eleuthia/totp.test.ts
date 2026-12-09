@@ -1,11 +1,12 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { generateSecret, generateSync } from 'otplib'
-import { Elysia } from 'elysia'
-import { eleuthiaTotp } from '../../src/apps/eleuthia/totp/totp.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt, hashPassword, encryptSecret } from '../../src/core/utils/auth-crypto'
-import { cache } from '../../src/core/utils/cache'
-import { prisma } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { generateSecret, generateSync } from "otplib"
+import { Elysia } from "elysia"
+import { eleuthiaTotp } from "../../src/apps/eleuthia/totp/totp.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
+import { hashPassword, encryptSecret } from "../../src/core/utils/auth-crypto"
+import { cache } from "../../src/core/utils/cache"
+import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Users and TOTP
@@ -30,10 +31,10 @@ let mockUsers: MockUser[] = []
 function setupPrismaMock() {
   mockUsers = [
     {
-      id: 'user-alice-123',
-      username: 'alice',
-      email: 'alice@example.com',
-      passwordHash: '',
+      id: "user-alice-123",
+      username: "alice",
+      email: "alice@example.com",
+      passwordHash: "",
       permissions: [1],
       passwordChangedAt: null,
       TOTPEnabled: false,
@@ -43,10 +44,10 @@ function setupPrismaMock() {
       passkeys: [],
     },
     {
-      id: 'user-bob-456',
-      username: 'bob',
-      email: 'bob@example.com',
-      passwordHash: '',
+      id: "user-bob-456",
+      username: "bob",
+      email: "bob@example.com",
+      passwordHash: "",
       permissions: [0],
       passwordChangedAt: null,
       TOTPEnabled: false,
@@ -57,7 +58,7 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where, include }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -66,9 +67,9 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
-    if (!user) throw new Error('User not found')
+    if (!user) throw new Error("User not found")
     if (data.TOTPSecret !== undefined) user.TOTPSecret = data.TOTPSecret
     if (data.TOTPEnabled !== undefined) user.TOTPEnabled = data.TOTPEnabled
     if (data.backupCodes !== undefined) user.backupCodes = data.backupCodes
@@ -89,50 +90,50 @@ const app = new Elysia()
   })
   .use(eleuthiaTotp)
 
-describe('Comprehensive Eleuthia TOTP Test Suite', () => {
+describe("Comprehensive Eleuthia TOTP Test Suite", () => {
   let aliceToken: string
   let bobToken: string
-  const testPassword = 'AliceSuperPassword123!'
+  const testPassword = "AliceSuperPassword123!"
 
   beforeEach(async () => {
     setupPrismaMock()
-    const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+    const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
     aliceUser.passwordHash = await hashPassword(testPassword)
 
-    const bobUser = mockUsers.find((u) => u.id === 'user-bob-456')!
-    bobUser.passwordHash = await hashPassword('BobPassword123!')
+    const bobUser = mockUsers.find((u) => u.id === "user-bob-456")!
+    bobUser.passwordHash = await hashPassword("BobPassword123!")
 
     aliceToken = await signUserJwt({
-      id: 'user-alice-123',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "user-alice-123",
+      username: "alice",
+      email: "alice@example.com",
     })
     bobToken = await signUserJwt({
-      id: 'user-bob-456',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "user-bob-456",
+      username: "bob",
+      email: "bob@example.com",
     })
   })
 
   // ===========================================================================
   // 1. POST /eleuthia/auth/twofactor/totp/setup Scenarios
   // ===========================================================================
-  describe('POST /eleuthia/auth/twofactor/totp/setup', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/auth/twofactor/totp/setup", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/setup', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/setup", {
+          method: "POST",
         })
       )
       expect(res.status).toBe(401)
       const data = await res.json()
-      expect(data.code).toBe('unauthorized')
+      expect(data.code).toBe("unauthorized")
     })
 
-    it('generates Base32 secret, otpauth URL, and QR Code Data URL', async () => {
+    it("generates Base32 secret, otpauth URL, and QR Code Data URL", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/setup', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/setup", {
+          method: "POST",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -140,13 +141,13 @@ describe('Comprehensive Eleuthia TOTP Test Suite', () => {
       const data = await res.json()
       expect(data.secret).toBeDefined()
       expect(data.secret.length).toBeGreaterThanOrEqual(16)
-      expect(data.otpauthUrl).toContain('otpauth://totp/')
-      expect(data.otpauthUrl).toContain('Eleuthia')
-      expect(data.otpauthUrl).toContain('secret=' + data.secret)
+      expect(data.otpauthUrl).toContain("otpauth://totp/")
+      expect(data.otpauthUrl).toContain("Eleuthia")
+      expect(data.otpauthUrl).toContain("secret=" + data.secret)
       expect(data.qrCodeDataUrl).toMatch(/^data:image\/png;base64,/)
 
       // Verify cached in Redis / in-memory LRU
-      const cached = await cache.get<string>('auth:totp:pending:user-alice-123')
+      const cached = await cache.get<string>("auth:totp:pending:user-alice-123")
       expect(cached).toBe(data.secret)
     })
   })
@@ -154,81 +155,81 @@ describe('Comprehensive Eleuthia TOTP Test Suite', () => {
   // ===========================================================================
   // 2. POST /eleuthia/auth/twofactor/totp/verify Scenarios
   // ===========================================================================
-  describe('POST /eleuthia/auth/twofactor/totp/verify', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/auth/twofactor/totp/verify", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/verify', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ code: '123456' }),
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: "123456" }),
         })
       )
       expect(res.status).toBe(401)
     })
 
-    it('fails (422) on invalid code format (not 6 digits)', async () => {
+    it("fails (422) on invalid code format (not 6 digits)", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: 'abc' }),
+          body: JSON.stringify({ code: "abc" }),
         })
       )
       expect(res.status).toBe(422)
     })
 
-    it('fails (400) when setup session has expired or was not initiated', async () => {
-      await cache.del('auth:totp:pending:user-alice-123')
+    it("fails (400) when setup session has expired or was not initiated", async () => {
+      await cache.del("auth:totp:pending:user-alice-123")
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: '123456' }),
+          body: JSON.stringify({ code: "123456" }),
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('session expired or was not initiated')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("session expired or was not initiated")
     })
 
-    it('fails (400) when token verification code is wrong', async () => {
+    it("fails (400) when token verification code is wrong", async () => {
       const testSecret = generateSecret()
-      await cache.set('auth:totp:pending:user-alice-123', testSecret, 600)
+      await cache.set("auth:totp:pending:user-alice-123", testSecret, 600)
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: '000000' }), // Incorrect token
+          body: JSON.stringify({ code: "000000" }), // Incorrect token
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('Invalid verification code')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("Invalid verification code")
     })
 
-    it('successfully activates TOTP and issues initial backup codes', async () => {
+    it("successfully activates TOTP and issues initial backup codes", async () => {
       const testSecret = generateSecret()
-      await cache.set('auth:totp:pending:user-alice-123', testSecret, 600)
+      await cache.set("auth:totp:pending:user-alice-123", testSecret, 600)
       const validCode = generateSync({ secret: testSecret })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ code: validCode }),
@@ -237,35 +238,35 @@ describe('Comprehensive Eleuthia TOTP Test Suite', () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.message).toBe('TOTP has been enabled')
+      expect(data.message).toBe("TOTP has been enabled")
       // First MFA setup: returns initial 10 recovery codes
       expect(data.backupCodes).toBeDefined()
       expect(data.backupCodes.length).toBe(10)
 
       // Verified in DB
-      const user = mockUsers.find((u) => u.id === 'user-alice-123')!
+      const user = mockUsers.find((u) => u.id === "user-alice-123")!
       expect(user.TOTPEnabled).toBe(true)
       expect(user.TOTPSecret).toBeDefined()
       expect(user.backupCodes.length).toBe(10)
 
       // Pending cache cleaned up
-      const pending = await cache.get('auth:totp:pending:user-alice-123')
+      const pending = await cache.get("auth:totp:pending:user-alice-123")
       expect(pending).toBeNull()
     })
 
-    it('does not re-issue backup codes if user already had backup codes configured', async () => {
-      const bobUser = mockUsers.find((u) => u.id === 'user-bob-456')!
-      bobUser.backupCodes = ['existing-backup-hash-1', 'existing-backup-hash-2']
+    it("does not re-issue backup codes if user already had backup codes configured", async () => {
+      const bobUser = mockUsers.find((u) => u.id === "user-bob-456")!
+      bobUser.backupCodes = ["existing-backup-hash-1", "existing-backup-hash-2"]
 
       const testSecret = generateSecret()
-      await cache.set('auth:totp:pending:user-bob-456', testSecret, 600)
+      await cache.set("auth:totp:pending:user-bob-456", testSecret, 600)
       const validCode = generateSync({ secret: testSecret })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
           body: JSON.stringify({ code: validCode }),
@@ -282,83 +283,83 @@ describe('Comprehensive Eleuthia TOTP Test Suite', () => {
   // ===========================================================================
   // 3. DELETE /eleuthia/auth/twofactor/totp Scenarios
   // ===========================================================================
-  describe('DELETE /eleuthia/auth/twofactor/totp', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("DELETE /eleuthia/auth/twofactor/totp", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp", {
+          method: "DELETE",
         })
       )
       expect(res.status).toBe(401)
     })
 
-    it('fails (400) when TOTP is not currently enabled', async () => {
+    it("fails (400) when TOTP is not currently enabled", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('not currently enabled')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("not currently enabled")
     })
 
-    it('fails (401) when entered TOTP verification code is incorrect', async () => {
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+    it("fails (401) when entered TOTP verification code is incorrect", async () => {
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.TOTPEnabled = true
       aliceUser.TOTPSecret = encryptSecret(generateSecret())
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp", {
+          method: "DELETE",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: '000000' }),
+          body: JSON.stringify({ code: "000000" }),
         })
       )
       expect(res.status).toBe(401)
       const data = await res.json()
-      expect(data.detail).toContain('Invalid authenticator verification code')
+      expect(data.detail).toContain("Invalid authenticator verification code")
     })
 
-    it('fails (401) when entered confirmation password is wrong', async () => {
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+    it("fails (401) when entered confirmation password is wrong", async () => {
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.TOTPEnabled = true
       aliceUser.TOTPSecret = encryptSecret(generateSecret())
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp", {
+          method: "DELETE",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ password: 'WrongPassword!' }),
+          body: JSON.stringify({ password: "WrongPassword!" }),
         })
       )
       expect(res.status).toBe(401)
       const data = await res.json()
-      expect(data.detail).toContain('Incorrect password confirmation')
+      expect(data.detail).toContain("Incorrect password confirmation")
     })
 
-    it('successfully deactivates TOTP using valid authenticator code and cleans up backup codes', async () => {
+    it("successfully deactivates TOTP using valid authenticator code and cleans up backup codes", async () => {
       const testSecret = generateSecret()
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.TOTPEnabled = true
       aliceUser.TOTPSecret = encryptSecret(testSecret)
-      aliceUser.backupCodes = ['code-1', 'code-2']
+      aliceUser.backupCodes = ["code-1", "code-2"]
 
       const validCode = generateSync({ secret: testSecret })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp", {
+          method: "DELETE",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ code: validCode }),
@@ -367,7 +368,7 @@ describe('Comprehensive Eleuthia TOTP Test Suite', () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.message).toBe('TOTP has been disabled')
+      expect(data.message).toBe("TOTP has been disabled")
 
       expect(aliceUser.TOTPEnabled).toBe(false)
       expect(aliceUser.TOTPSecret).toBeNull()
@@ -375,19 +376,19 @@ describe('Comprehensive Eleuthia TOTP Test Suite', () => {
       expect(aliceUser.backupCodes).toEqual([])
     })
 
-    it('successfully deactivates TOTP using account password and preserves backup codes if other MFA is active', async () => {
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+    it("successfully deactivates TOTP using account password and preserves backup codes if other MFA is active", async () => {
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.TOTPEnabled = true
-      aliceUser.TOTPSecret = encryptSecret('JBSWY3DPEHPK3PXP')
-      aliceUser.backupCodes = ['code-1', 'code-2']
+      aliceUser.TOTPSecret = encryptSecret("JBSWY3DPEHPK3PXP")
+      aliceUser.backupCodes = ["code-1", "code-2"]
       // Alice also has passkeys registered
-      aliceUser.passkeys = [{ id: 'pk-active' }]
+      aliceUser.passkeys = [{ id: "pk-active" }]
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/totp', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/auth/twofactor/totp", {
+          method: "DELETE",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ password: testPassword }),

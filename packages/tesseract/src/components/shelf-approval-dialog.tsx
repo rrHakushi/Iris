@@ -2,16 +2,8 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import { IconCheck, IconShieldLock, IconX } from "@tabler/icons-react"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { IconCheck, IconShieldLock, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
 import { useTesseract } from "@NamelessLiberty/tesseract/context/tesseract-context"
 import { formatBytes } from "@NamelessLiberty/tesseract/lib/device-info"
 
@@ -23,16 +15,17 @@ export function ShelfApprovalDialog() {
 
   return (
     <Dialog
-      isOpen={Boolean(request)}
-      isDismissable={false}
-      showCloseButton={false}
+      open={Boolean(request)}
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
       onOpenChange={(open) => {
         if (!open && request) {
           respondToShelfApproval(request.requestId, false)
         }
       }}
     >
-      {request && (
+      <DialogContent>
+        {request && (
         <>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -46,12 +39,10 @@ export function ShelfApprovalDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5 text-xs">
+          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-(--accent)/40 px-3 py-2.5 text-xs">
             <div className="min-w-0">
-              <p className="truncate font-medium text-foreground">
-                {request.itemNames.join(", ")}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="truncate font-medium text-foreground">{request.itemNames.join(", ")}</p>
+              <p className="text-[11px] text-(--color-dim-pastel)">
                 {t("common.folderSummary", {
                   count: request.fileCount,
                   size: formatBytes(request.totalBytes),
@@ -62,26 +53,18 @@ export function ShelfApprovalDialog() {
           </div>
 
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => respondToShelfApproval(request.requestId, false)}
-            >
+            <Button type="button" variant="outline" onClick={() => respondToShelfApproval(request.requestId, false)}>
               <IconX data-icon="inline-start" className="size-4" />
               <span>{t("shelfApproval.deny")}</span>
             </Button>
-            <Button
-              type="button"
-              onClick={() => respondToShelfApproval(request.requestId, true)}
-              className="bg-lime-500 text-zinc-950 hover:bg-lime-400"
-            >
+            <Button type="button" onClick={() => respondToShelfApproval(request.requestId, true)}>
               <IconCheck data-icon="inline-start" className="size-4" />
               <span>{t("shelfApproval.allow")}</span>
             </Button>
           </DialogFooter>
-        </>
-      )}
+          </>
+        )}
+      </DialogContent>
     </Dialog>
   )
 }
-

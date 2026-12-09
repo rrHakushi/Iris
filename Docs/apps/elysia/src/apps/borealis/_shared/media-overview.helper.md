@@ -5,7 +5,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function fetchTopCharacters` (L4)
+### `function fetchTopCharacters` (L6)
 
 Top 16 characters for a media overview (MAIN first).
 
@@ -13,21 +13,21 @@ Top 16 characters for a media overview (MAIN first).
   ```typescript
   const BATCH = 100
   const seen = new Set<number>()
-  const result: any[] = []
+  const result: Array<{ id: number mediaId: number mediaType: string characterId: number actorId?: number | null role: string ... = []
   ```
 - **2.** `[Sequence]` Database `query` on `MediaCharacter` and stores it as `collect`
 - **3.** `[Sequence]` Calls `collect`
 - **4.** `[If]` `result.length < limit`
   - **4.1.** `[Sequence]` Calls `collect`
-- **5.** `[Return]`  — `result.map((c: any) => ({ id: c.id, mediaId: c.mediaId, mediaType: c.mediaType, characterId: c.characterId, actorId: c.actorId ?? null, role: c.role, ...)`
+- **5.** `[Return]`  — `result.map((c) => ({ id: c.id, mediaId: c.mediaId, mediaType: c.mediaType, characterId: c.characterId, actorId: c.actorId ?? null, role: c.role, ...)`
 
-### `function pick` (L74)
+### `function pick` (L98)
 
 Pick listed keys from a record, defaulting missing values to null.
 
 - **1.** `[Sequence]` Define `out`
   ```typescript
-  const out: Record<string, any> = {}
+  const out: Record<string, unknown> = {}
   ```
 - **2.** `[Loop]` Iterate `const k` over `keys`
   - **2.1.** `[Sequence]` Assign `out[k]`
@@ -36,15 +36,15 @@ Pick listed keys from a record, defaulting missing values to null.
     ```
 - **3.** `[Return]`  — `out`
 
-### `function flattenGenres` (L84)
+### `function flattenGenres` (L108)
 
-- **1.** `[Return]`  — `rows || [].flatMap((g: any) => unwrap(g.genre)).map((ge: any) => ({ id: ge.id, name: ge.name }))`
+- **1.** `[Return]`  — `rows || [].flatMap((g) => unwrap(g.genre)).map((ge) => ({ id: ge.id, name: ge.name }))`
 
-### `function flattenTags` (L88)
+### `function flattenTags` (L118)
 
-- **1.** `[Return]`  — `rows || [].flatMap((t: any) => unwrap(t.tag)).map((te: any) => ({ id: te.id, name: te.name }))`
+- **1.** `[Return]`  — `rows || [].flatMap((t) => unwrap(t.tag)).map((te) => ({ id: te.id, name: te.name }))`
 
-### `function similarItem` (L93)
+### `function similarItem` (L129)
 
 Normalised similar/catalog item (spec fields only).
 
@@ -67,21 +67,22 @@ Normalised similar/catalog item (spec fields only).
   }
   ```
 
-### `function imageSource` (L112)
+### `function imageSource` (L164)
 
 Read a key out of a Jsonb `images` blob (object keyed by provider).
 
 - **1.** `[If]` `!images || typeofimages !== 'object'`
   - **1.1.** `[Return]`  — `null`
-- **2.** `[Return]`  — `images[key] ?? null`
+- **2.** `[Return]`  — `images as Record<string, unknown>[key] ?? null`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `BOREALIS_LIMITS`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `and`
+- `@NamelessLiberty/db` — `MediaType`
 
 ### Called By / Imported By
 - [apps/borealis/anime/anime.serv.ts](../anime/anime.serv.md) ([[apps/borealis/anime/anime.serv]]) — `imageSource`, `fetchTopCharacters`

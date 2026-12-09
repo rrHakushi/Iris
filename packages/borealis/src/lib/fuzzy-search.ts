@@ -30,9 +30,7 @@ export function damerauLevenshtein(a: string, b: string): number {
   if (m === 0) return n
   if (n === 0) return m
 
-  const dp: number[][] = Array.from({ length: m + 1 }, () =>
-    new Array<number>(n + 1).fill(0)
-  )
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0))
 
   for (let i = 0; i <= m; i++) dp[i]![0] = i
   for (let j = 0; j <= n; j++) dp[0]![j] = j
@@ -45,12 +43,7 @@ export function damerauLevenshtein(a: string, b: string): number {
         dp[i]![j - 1]! + 1, // insertion
         dp[i - 1]![j - 1]! + cost // substitution
       )
-      if (
-        i > 1 &&
-        j > 1 &&
-        a[i - 1] === b[j - 2] &&
-        a[i - 2] === b[j - 1]
-      ) {
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         best = Math.min(best, dp[i - 2]![j - 2]! + 1) // transposition
       }
       dp[i]![j] = best
@@ -70,10 +63,7 @@ function maxEditsForLength(len: number): number {
  * Returns a relevance score in [0, 1] for how well `candidate` matches `query`.
  * Returns 0 when it does not match.
  */
-export function fuzzyMatchScore(
-  query: string,
-  candidate: string | null | undefined
-): number {
+export function fuzzyMatchScore(query: string, candidate: string | null | undefined): number {
   if (!candidate) return 0
   const normQuery = normalizeSearchText(query)
   if (!normQuery) return 1
@@ -146,10 +136,7 @@ export function fuzzyMatchScore(
 /**
  * Returns true if `query` fuzzy-matches at least one non-empty candidate string.
  */
-export function matchesAnyFuzzy(
-  query: string,
-  candidates: Array<string | null | undefined>
-): boolean {
+export function matchesAnyFuzzy(query: string, candidates: Array<string | null | undefined>): boolean {
   if (!query.trim()) return true
   for (const candidate of candidates) {
     if (fuzzyMatchScore(query, candidate) > 0) {

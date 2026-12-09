@@ -1,25 +1,26 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { AkaromiVaultModel } from './vault.model'
-import { AkaromiVaultServ } from './vault.serv'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { AkaromiVaultModel } from "./vault.model"
+import { AkaromiVaultServ } from "./vault.serv"
 
-export const akaromiVault = new Elysia({ prefix: '/akaromi' })
+export const akaromiVault = new Elysia({ prefix: "/akaromi" })
   .use(session())
 
   // --- 1. GET /akaromi/sync (Full vault sync state) ---
   .get(
-    '/sync',
+    "/sync",
     {
       query: AkaromiVaultModel.syncQuery,
       detail: {
-        summary: 'Full or incremental vault synchronization state',
-        tags: ['Akaromi Vault'],
+        summary: "Full or incremental vault synchronization state",
+        tags: ["Akaromi Vault"],
       },
       response: {
-        200: AkaromiVaultModel.syncResponse,
-        400: AkaromiVaultModel.badRequestError,
-        401: AkaromiVaultModel.unauthorizedError,
-        422: AkaromiVaultModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiVaultModel.syncResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiVaultModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiVaultModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiVaultModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -30,15 +31,15 @@ export const akaromiVault = new Elysia({ prefix: '/akaromi' })
 
   // --- 2. GET /akaromi/export (Export vault data) ---
   .get(
-    '/export',
+    "/export",
     {
       detail: {
-        summary: 'Export complete non-deleted vault data for backup',
-        tags: ['Akaromi Vault'],
+        summary: "Export complete non-deleted vault data for backup",
+        tags: ["Akaromi Vault"],
       },
       response: {
-        200: AkaromiVaultModel.exportResponse,
-        401: AkaromiVaultModel.unauthorizedError,
+        [HTTP_STATUS.OK]: AkaromiVaultModel.exportResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiVaultModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -49,18 +50,18 @@ export const akaromiVault = new Elysia({ prefix: '/akaromi' })
 
   // --- 3. POST /akaromi/import (Import vault data) ---
   .post(
-    '/import',
+    "/import",
     {
       body: AkaromiVaultModel.importBody,
       detail: {
-        summary: 'Import vault folders and ciphers with tempId remapping',
-        tags: ['Akaromi Vault'],
+        summary: "Import vault folders and ciphers with tempId remapping",
+        tags: ["Akaromi Vault"],
       },
       response: {
-        200: AkaromiVaultModel.importResponse,
-        400: AkaromiVaultModel.badRequestError,
-        401: AkaromiVaultModel.unauthorizedError,
-        422: AkaromiVaultModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiVaultModel.importResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiVaultModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiVaultModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiVaultModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

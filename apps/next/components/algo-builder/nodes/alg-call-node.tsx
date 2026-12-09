@@ -14,30 +14,15 @@ export function AlgCallNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1">
           <label className="text-[11px] font-medium text-muted-foreground">Title</label>
-          <Input
-            value={node.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Call service..."
-            className="h-9 text-xs"
-          />
+          <Input value={node.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Call service..." className="h-9 text-xs" />
         </div>
         <div className="space-y-1">
           <label className="text-[11px] font-medium text-muted-foreground">Assign Result To</label>
-          <Input
-            value={node.assignTo ?? ""}
-            onChange={(e) => patch({ assignTo: e.target.value })}
-            placeholder="entity"
-            className="h-9 font-mono text-xs"
-          />
+          <Input value={node.assignTo ?? ""} onChange={(e) => patch({ assignTo: e.target.value })} placeholder="entity" className="h-9 font-mono text-xs" />
         </div>
         <div className="space-y-1">
           <label className="text-[11px] font-medium text-muted-foreground">Target Algorithm / URI</label>
-          <Input
-            value={node.targetAlg ?? ""}
-            onChange={(e) => patch({ targetAlg: e.target.value })}
-            placeholder="libraryDao.getByAwid"
-            className="h-9 font-mono text-xs"
-          />
+          <Input value={node.targetAlg ?? ""} onChange={(e) => patch({ targetAlg: e.target.value })} placeholder="libraryDao.getByAwid" className="h-9 font-mono text-xs" />
         </div>
       </div>
 
@@ -53,13 +38,7 @@ export function AlgCallNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
 
       <div className="space-y-1">
         <label className="text-[11px] font-medium text-muted-foreground">Description</label>
-        <Textarea
-          value={node.description ?? ""}
-          onChange={(e) => patch({ description: e.target.value })}
-          placeholder="Describe what this call does..."
-          rows={2}
-          className="text-xs"
-        />
+        <Textarea value={node.description ?? ""} onChange={(e) => patch({ description: e.target.value })} placeholder="Describe what this call does..." rows={2} className="text-xs" />
       </div>
     </div>
   )

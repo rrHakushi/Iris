@@ -5,7 +5,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function isPrivateOrLoopbackIp` (L9)
+### `function isPrivateOrLoopbackIp` (L43)
 
 Checks whether an IPv4 or IPv6 address belongs to loopback, private, link-local, carrier-grade NAT, or multicast ranges.
 
@@ -17,36 +17,36 @@ Checks whether an IPv4 or IPv6 address belongs to loopback, private, link-local,
   ```
 - **3.** `[If]` `!ip`
   - **3.1.** `[Return]`  — `false`
-- **4.** `[If]` `ip.startsWith('::ffff:')`
+- **4.** `[If]` `ip.startsWith(IPV4_MAPPED_PREFIX)`
   - **4.1.** `[Sequence]` Assign `ip`
     ```typescript
-    ip = ip.slice(7)
+    ip = ip.slice(IPV4_MAPPED_PREFIX.length)
     ```
-- **5.** `[If]` `isIP(ip) === 4`
+- **5.** `[If]` `isIP(ip) === IPV4_FAMILY`
   - **5.1.** `[Sequence]` Define `parts`
     ```typescript
     const parts = ip.split('.').map(Number)
     ```
-  - **5.2.** `[If]` `parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)`
+  - **5.2.** `[If]` `parts.length !== IPV4_OCTET_COUNT || parts.some((n) => !Number.isInteger(n) || n < 0 || n > IPV4_OCTET_MAX)`
     - **5.2.1.** `[Return]`  — `true`
   - **5.3.** `[Sequence]` Define `[a, b]`
     ```typescript
     const [a, b] = parts as [number, number, number, number]
     ```
-  - **5.4.** `[If]` `a === 0 || a === 10 || a === 127`
+  - **5.4.** `[If]` `a === 0 || a === IPV4_PRIVATE_CLASS_A || a === IPV4_LOOPBACK_OCTET`
     - **5.4.1.** `[Return]`  — `true`
-  - **5.5.** `[If]` `a === 169 && b === 254`
+  - **5.5.** `[If]` `a === IPV4_LINK_LOCAL_A && b === IPV4_LINK_LOCAL_B`
     - **5.5.1.** `[Return]`  — `true`
-  - **5.6.** `[If]` `a === 172 && b >= 16 && b <= 31`
+  - **5.6.** `[If]` `a === IPV4_PRIVATE_B_START_A && b >= IPV4_PRIVATE_B_MIN && b <= IPV4_PRIVATE_B_MAX`
     - **5.6.1.** `[Return]`  — `true`
-  - **5.7.** `[If]` `a === 192 && b === 168`
+  - **5.7.** `[If]` `a === IPV4_PRIVATE_C_A && b === IPV4_PRIVATE_C_B`
     - **5.7.1.** `[Return]`  — `true`
-  - **5.8.** `[If]` `a === 100 && b >= 64 && b <= 127`
+  - **5.8.** `[If]` `a === IPV4_CGNAT_A && b >= IPV4_CGNAT_MIN && b <= IPV4_CGNAT_MAX`
     - **5.8.1.** `[Return]`  — `true`
-  - **5.9.** `[If]` `a >= 224`
+  - **5.9.** `[If]` `a >= IPV4_MULTICAST_MIN`
     - **5.9.1.** `[Return]`  — `true`
   - **5.10.** `[Return]`  — `false`
-- **6.** `[If]` `isIP(ip) === 6`
+- **6.** `[If]` `isIP(ip) === IPV6_FAMILY`
   - **6.1.** `[If]` `ip === '::1' || ip === '::'`
     - **6.1.1.** `[Return]`  — `true`
   - **6.2.** `[If]` `ip.startsWith('fc') || ip.startsWith('fd')`
@@ -58,7 +58,7 @@ Checks whether an IPv4 or IPv6 address belongs to loopback, private, link-local,
   - **6.5.** `[Return]`  — `false`
 - **7.** `[Return]`  — `false`
 
-### `function normalizeIpAddress` (L52)
+### `function normalizeIpAddress` (L86)
 
 Normalizes raw IP strings by stripping brackets, port suffixes, and IPv4-mapped prefixes.
 
@@ -79,7 +79,7 @@ Normalizes raw IP strings by stripping brackets, port suffixes, and IPv4-mapped 
   - **4.1.** `[If]` `ip.includes('.') && ip.includes(':')`
     - **4.1.1.** `[Sequence]` Assign `ip`
       ```typescript
-      ip = ip.split(':')[0] || ip
+      ip = ip.split(":")[0] || ip
       ```
 - **5.** `[Sequence]` Calls `ip.indexOf` and stores result as `zoneIdx`
 - **6.** `[If]` `zoneIdx !== -1`
@@ -87,14 +87,14 @@ Normalizes raw IP strings by stripping brackets, port suffixes, and IPv4-mapped 
     ```typescript
     ip = ip.slice(0, zoneIdx)
     ```
-- **7.** `[If]` `ip.toLowerCase().startsWith('::ffff:')`
+- **7.** `[If]` `ip.toLowerCase().startsWith(IPV4_MAPPED_PREFIX)`
   - **7.1.** `[Sequence]` Assign `ip`
     ```typescript
-    ip = ip.slice(7)
+    ip = ip.slice(IPV4_MAPPED_PREFIX.length)
     ```
 - **8.** `[Return]`  — `ip.trim()`
 
-### `function extractTrustedClientIp` (L75)
+### `function extractTrustedClientIp` (L109)
 
 Extracts client IP from forwarded headers ONLY when the immediate peer is a trusted proxy or `TRUST_PROXY=true` is explicitly configured.
 
@@ -117,7 +117,7 @@ Extracts client IP from forwarded headers ONLY when the immediate peer is a trus
     - **3.6.1.** `[Return]`  — `realIp`
 - **4.** `[Return]`  — `peerIp || 'unknown'`
 
-### `function assertSafeExternalUrl` (L104)
+### `function assertSafeExternalUrl` (L136)
 
 Validates that a target URL is a safe public HTTP(S) URL and does not resolve to loopback, link-local, metadata, or private RFC1918/ULA addresses (SSRF protection).
 
@@ -153,7 +153,7 @@ Validates that a target URL is a safe public HTTP(S) URL and does not resolve to
 - **10.** `[Try]` Try block
   - **10.1.** `[Sequence]` Assign `addresses`
     ```typescript
-    addresses = await lookup(hostname, { all: true })
+    addresses = await Bun.dns.lookup(hostname)
     ```
 - **11.** `[Catch]` Catch (`err`)
   - **11.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Could not resolve remote hostname'
@@ -161,7 +161,7 @@ Validates that a target URL is a safe public HTTP(S) URL and does not resolve to
   - **12.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Remote hostname resolves to a restricted network address'
 - **13.** `[Return]`  — `parsed`
 
-### `function validateReturnToUrl` (L158)
+### `function validateReturnToUrl` (L184)
 
 Validates a `returnTo` redirect target against relative paths or allowlisted application origins. Prevents Open Redirect vulnerabilities on OAuth callbacks.
 
@@ -185,7 +185,7 @@ Validates a `returnTo` redirect target against relative paths or allowlisted app
     ```typescript
     const allowedOrigins = new Set<string>([baseOrigin])
     ```
-  - **4.4.** `[If]` `Bun.env.NEXT_PUBLIC_URL`
+  - **4.4.** `[If]` `API_URLS.next`
     - **4.4.1.** `[Try]` Try block
       - **4.4.1.1.** `[Sequence]` Calls `allowedOrigins.add`
     - **4.4.2.** `[Catch]` Catch (`err`)
@@ -199,27 +199,21 @@ Validates a `returnTo` redirect target against relative paths or allowlisted app
         - **4.5.1.2.1.** `[Try]` Try block
           - **4.5.1.2.1.1.** `[Sequence]` Calls `allowedOrigins.add`
         - **4.5.1.2.2.** `[Catch]` Catch (`err`)
-  - **4.6.** `[If]` `Bun.env.NODE_ENV !== 'production'`
-    - **4.6.1.** `[Sequence]` Calls `allowedOrigins.add`
-    - **4.6.2.** `[Sequence]` Calls `allowedOrigins.add`
-    - **4.6.3.** `[Sequence]` Calls `allowedOrigins.add`
-    - **4.6.4.** `[Sequence]` Calls `allowedOrigins.add`
-  - **4.7.** `[If]` `allowedOrigins.has(parsed.origin)`
-    - **4.7.1.** `[Return]`  — `parsed`
+  - **4.6.** `[If]` `allowedOrigins.has(parsed.origin)`
+    - **4.6.1.** `[Return]`  — `parsed`
 - **5.** `[Catch]` Catch (`err`)
 - **6.** `[Return]`  — `new URL(fallbackUrl)`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../constants.md) ([[constants]]) — `API_URLS`
 - [core/errors/http-errors.ts](../errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`
 
 ### External / Workspace Packages
-- `node:dns/promises` — `lookup`
-- `node:net` — `isIP`
+- _None_
 
 ### Called By / Imported By
 - [apps/borealis/lists/_base/base-list.serv.ts](../../apps/borealis/lists/_base/base-list.serv.md) ([[apps/borealis/lists/_base/base-list.serv]]) — `assertSafeExternalUrl`
 - [apps/eleuthia/connections/connections.ctrl.ts](../../apps/eleuthia/connections/connections.ctrl.md) ([[apps/eleuthia/connections/connections.ctrl]]) — `validateReturnToUrl`
 - [apps/tesseract/signaling/tesseract.serv.ts](../../apps/tesseract/signaling/tesseract.serv.md) ([[apps/tesseract/signaling/tesseract.serv]]) — `extractTrustedClientIp`, `isPrivateOrLoopbackIp`, `normalizeIpAddress`
-- [core/plugins/rate-limiter.ts](../plugins/rate-limiter.md) ([[core/plugins/rate-limiter]]) — `extractTrustedClientIp`

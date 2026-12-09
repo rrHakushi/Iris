@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useMemo } from "react"
 import {
   IconSearch,
   IconX,
@@ -8,33 +8,39 @@ import {
   IconSortDescending,
   IconChevronDown,
   IconLoader2,
-  IconFilter,
-} from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
-import { Badge } from "@workspace/ui/components/badge"
+  IconCheck,
+  IconRotate,
+} from "@NamelessLiberty/hephaestus/icons"
 import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
+  Button,
+  Calendar,
+  type CalendarDateRange,
+  Card,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownTrigger,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Separator,
+  cn,
+} from "@NamelessLiberty/hephaestus"
+import { MultiSelectFilterPopover } from "./multi-select-filter-popover"
 import {
   type UserListFilterState,
+  type UserListFilterFacets,
   DEFAULT_USER_LIST_FILTER_STATE,
   countActiveFilters,
 } from "./user-list-filter-sheet"
 
-export type ListViewTab = "list" | "comments" | "stats" | "activity"
-export type SortByOption =
-  | "updatedAt"
-  | "score"
-  | "title"
-  | "progress"
-  | "addedAt"
-  | "createdAt"
-  | "priority"
+export type ListViewTab = "list" | "comments" | "stats" | "activity" | "insights"
+export type SortByOption = "updatedAt" | "score" | "title" | "progress" | "addedAt" | "createdAt" | "priority"
 export type SortOrderOption = "asc" | "desc"
 
 export interface UserListToolbarProps {
@@ -50,7 +56,8 @@ export interface UserListToolbarProps {
   onSortOrderChange: (order: SortOrderOption) => void
   filters: UserListFilterState
   onFiltersChange: (filters: UserListFilterState) => void
-  onOpenFilterSheet: () => void
+  facets?: UserListFilterFacets
+  onOpenFilterSheet?: () => void
   action?: React.ReactNode
   className?: string
 }
@@ -64,10 +71,261 @@ const SORT_OPTIONS: Array<{ value: SortByOption; label: string }> = [
   { value: "addedAt", label: "Date Added" },
 ]
 
+const PRIORITY_OPTIONS = [
+  { value: "LOW", label: "Low" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "HIGH", label: "High" },
+  { value: "HIGHER", label: "Higher" },
+  { value: "ULTRA", label: "Ultra" },
+  { value: "EXTREME", label: "Extreme" },
+]
+
+const SEASON_OPTIONS = [
+  { value: "WINTER", label: "Winter" },
+  { value: "SPRING", label: "Spring" },
+  { value: "SUMMER", label: "Summer" },
+  { value: "FALL", label: "Fall" },
+]
+
+function formatFacetLabel(val: string): string {
+  return val
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
+const SCORE_OPTIONS = Array.from({ length: 19 }, (_, i) => 1 + i * 0.5)
+
+function ScoreRangeDropdown({
+  label,
+  minValue,
+  maxValue,
+  onChange,
+}: {
+  label: string
+  minValue: number | null
+  maxValue: number | null
+  onChange: (min: number | null, max: number | null) => void
+}) {
+  const selected = useMemo<number[]>(() => {
+    if (minValue === null && maxValue === null) return []
+    if (minValue !== null && maxValue !== null) {
+      return minValue === maxValue ? [minValue] : [minValue, maxValue]
+    }
+    const single = minValue ?? maxValue
+    return single !== null ? [single] : []
+  }, [minValue, maxValue])
+
+  const isActive = selected.length > 0
+  const triggerLabel =
+    selected.length === 2
+      ? `${label}: ${selected[0]}–${selected[1]}`
+      : selected.length === 1
+        ? `${label}: ${selected[0]}`
+        : label
+
+  const handleToggle = (val: number) => {
+    if (selected.length === 0) {
+      onChange(val, val)
+    } else if (selected.length === 1) {
+      const only = selected[0]!
+      if (only === val) {
+        onChange(null, null)
+      } else {
+        onChange(Math.min(only, val), Math.max(only, val))
+      }
+    } else {
+      const [min, max] = selected as [number, number]
+      if (val === min) {
+        onChange(max, max)
+      } else if (val === max) {
+        onChange(min, min)
+      } else {
+        onChange(val, val)
+      }
+    }
+  }
+
+  return (
+    <Dropdown>
+      <DropdownTrigger
+        variant="outline"
+        size="s"
+        borderRadius="xl"
+        endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
+        className={cn(
+          "rounded-full text-xs font-medium",
+          isActive
+            ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
+            : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+        )}
+      >
+        <span>{triggerLabel}</span>
+      </DropdownTrigger>
+      <DropdownContent side="bottom" align="end" effect="frost" className="max-h-64 w-24 min-w-0 overflow-y-auto">
+        {SCORE_OPTIONS.map((score) => {
+          const isEndpoint = selected.includes(score)
+          const isInRange = selected.length === 2 && score > selected[0]! && score < selected[1]!
+          return (
+            <DropdownItem
+              key={score}
+              keepOpen
+              onSelect={() => handleToggle(score)}
+              className={cn(
+                "justify-between text-xs",
+                isEndpoint && "bg-(--color-primary-vibrant)/15 font-semibold text-(--color-primary-vibrant)",
+                isInRange && "bg-(--color-primary-vibrant)/8 text-(--foreground)"
+              )}
+            >
+              <span>{score}</span>
+              {isEndpoint && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
+            </DropdownItem>
+          )
+        })}
+      </DropdownContent>
+    </Dropdown>
+  )
+}
+
+function toIsoDateString(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, "0")
+  const d = String(date.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
+}
+
+function parseIsoDate(value: string | null): Date | undefined {
+  if (!value) return undefined
+  const [y, m, d] = value.split("-").map(Number)
+  if (!y || !m || !d) return undefined
+  const parsed = new Date(y, m - 1, d)
+  return isNaN(parsed.getTime()) ? undefined : parsed
+}
+
+function DateRangePopover({
+  startedAfter,
+  completedBefore,
+  onChange,
+}: {
+  startedAfter: string | null
+  completedBefore: string | null
+  onChange: (startedAfter: string | null, completedBefore: string | null) => void
+}) {
+  const from = useMemo(() => parseIsoDate(startedAfter), [startedAfter])
+  const to = useMemo(() => parseIsoDate(completedBefore), [completedBefore])
+  const isActive = Boolean(from || to)
+
+  const triggerText = isActive
+    ? `Dates: ${startedAfter ?? "…"}–${completedBefore ?? "…"}`
+    : "Dates"
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        variant="outline"
+        size="s"
+        borderRadius="xl"
+        endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
+        className={cn(
+          "rounded-full text-xs font-medium",
+          isActive
+            ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
+            : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+        )}
+      >
+        <span>{triggerText}</span>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="end" effect="frost" className="w-auto p-3">
+        <Calendar
+          mode="range"
+          captionLayout="dropdown"
+          selected={{ from, to }}
+          onSelect={(val) => {
+            const range = val as CalendarDateRange | undefined
+            onChange(
+              range?.from ? toIsoDateString(range.from) : null,
+              range?.to ? toIsoDateString(range.to) : null
+            )
+          }}
+          className="border-0 bg-transparent p-0 shadow-none"
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function RangePopover({
+  label,
+  minValue,
+  maxValue,
+  min = 0,
+  max,
+  step,
+  onMinChange,
+  onMaxChange,
+}: {
+  label: string
+  minValue: number | null
+  maxValue: number | null
+  min?: number
+  max?: number
+  step?: number
+  onMinChange: (v: number | null) => void
+  onMaxChange: (v: number | null) => void
+}) {
+  const isActive = minValue !== null || maxValue !== null
+  const activeText = isActive ? `${label}: ${minValue ?? "0"}–${maxValue ?? "∞"}` : label
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        variant="outline"
+        size="s"
+        borderRadius="xl"
+        endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
+        className={cn(
+          "rounded-full text-xs font-medium",
+          isActive
+            ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
+            : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+        )}
+      >
+        <span>{activeText}</span>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="end" effect="frost" className="w-60 p-3">
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            size="s"
+            min={min}
+            max={max}
+            step={step}
+            placeholder="Min"
+            value={minValue ?? ""}
+            onChange={(e) => onMinChange(e.target.value === "" ? null : Number(e.target.value))}
+            className="text-xs"
+          />
+          <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+          <Input
+            type="number"
+            size="s"
+            min={min}
+            max={max}
+            step={step}
+            placeholder="Max"
+            value={maxValue ?? ""}
+            onChange={(e) => onMaxChange(e.target.value === "" ? null : Number(e.target.value))}
+            className="text-xs"
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 export function UserListToolbar({
   mediaType,
   activeTab,
-  onTabChange,
   searchQuery,
   onSearchChange,
   isSearching = false,
@@ -77,371 +335,440 @@ export function UserListToolbar({
   onSortOrderChange,
   filters,
   onFiltersChange,
-  onOpenFilterSheet,
+  facets,
   action,
   className,
 }: UserListToolbarProps): React.JSX.Element {
   const activeFilterCount = countActiveFilters(filters)
+  const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Last Updated"
 
-  const currentSortLabel =
-    SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Last Updated"
+  const statusOptions = useMemo(() => {
+    if (facets?.statuses?.length) {
+      return facets.statuses.map((s) => ({
+        value: s.value,
+        label: formatFacetLabel(s.value),
+        count: s.count,
+      }))
+    }
+    return [
+      { value: "IN_PROGRESS", label: "In Progress" },
+      { value: "COMPLETED", label: "Completed" },
+      { value: "ON_HOLD", label: "On Hold" },
+      { value: "DROPPED", label: "Dropped" },
+      { value: "PLANNED", label: "Planned" },
+      { value: "MAYBE", label: "Maybe" },
+    ]
+  }, [facets?.statuses])
 
-  const handleClearSingleFilter = (remover: (prev: UserListFilterState) => UserListFilterState) => {
-    onFiltersChange(remover(filters))
-  }
+  const formatOptions = useMemo(
+    () => (facets?.formats ?? []).map((f) => ({ value: f.value, label: formatFacetLabel(f.value), count: f.count })),
+    [facets?.formats]
+  )
 
-  const handleClearAllFilters = () => {
-    onFiltersChange(DEFAULT_USER_LIST_FILTER_STATE)
+  const mediaStatusOptions = useMemo(
+    () => (facets?.mediaStatuses ?? []).map((s) => ({ value: s.value, label: formatFacetLabel(s.value), count: s.count })),
+    [facets?.mediaStatuses]
+  )
+
+  const genreOptions = useMemo(
+    () => (facets?.genres ?? []).map((g) => ({ value: g.value, label: g.value, count: g.count })),
+    [facets?.genres]
+  )
+
+  const yearOptions = useMemo(
+    () => (facets?.years ?? []).map((y) => ({ value: String(y.value), label: String(y.value), count: y.count })),
+    [facets?.years]
+  )
+
+  const seasonOptions = useMemo(() => {
+    if (mediaType !== "anime") return []
+    return SEASON_OPTIONS.map((s) => {
+      const found = facets?.seasons?.find((f) => f.value.toUpperCase() === s.value)
+      return { ...s, count: found?.count }
+    })
+  }, [facets?.seasons, mediaType])
+
+  const priorityOptions = useMemo(
+    () =>
+      PRIORITY_OPTIONS.map((p) => {
+        const found = facets?.priorities?.find((f) => f.value.toUpperCase() === p.value)
+        return { ...p, count: found?.count }
+      }),
+    [facets?.priorities]
+  )
+
+  const countryOptions = useMemo(
+    () => (facets?.countries ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })),
+    [facets?.countries]
+  )
+
+  const companyOptions = useMemo(
+    () => (facets?.companies ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })),
+    [facets?.companies]
+  )
+
+  const connectionOptions = useMemo(
+    () => (facets?.connections ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })),
+    [facets?.connections]
+  )
+
+  const updateFilters = (patch: Partial<UserListFilterState>) => {
+    onFiltersChange({ ...filters, ...patch })
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-2.5 rounded-2xl border border-frost bg-frost/70 p-2.5 text-zinc-100 shadow-xl backdrop-blur-2xl transition-all",
-        className
-      )}
-    >
-      {/* 1. Main Controls Row */}
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+    <Card borderRadius="xl" className={cn("gap-3 p-3 sm:p-4", className)}>
+      {/* 1. Top Row: Search, Series Filters, Sort */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Search input */}
-        <div className="relative flex-1 max-w-md">
-          {isSearching ? (
-            <IconLoader2 className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-          ) : (
-            <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-          )}
-          <Input
-            type="text"
-            placeholder={`Search ${mediaType}...`}
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="h-8.5 w-full rounded-2xl border border-frost bg-zinc-900/60 ps-9 pe-8 text-xs text-zinc-100 placeholder:text-zinc-500 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary backdrop-blur-md"
-          />
-          {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onPress={() => onSearchChange("")}
-              aria-label="Clear search"
-              className="absolute end-2 top-1/2 z-10 size-5.5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white"
-            >
-              <IconX className="size-3.5" />
-            </Button>
-          )}
+        <div className="w-full lg:max-w-sm lg:flex-1">
+          <InputGroup borderRadius="xl" className="h-9 bg-(--background)/70">
+            <InputGroupAddon align="inline-start">
+              {isSearching ? (
+                <IconLoader2 className="size-4 animate-spin text-(--color-primary-vibrant)" aria-hidden="true" />
+              ) : (
+                <IconSearch className="size-4" aria-hidden="true" />
+              )}
+            </InputGroupAddon>
+            <InputGroupInput
+              type="text"
+              placeholder={`Search ${mediaType}...`}
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="text-xs sm:text-sm"
+            />
+            {searchQuery && (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => onSearchChange("")}
+                  aria-label="Clear search"
+                >
+                  <IconX className="size-3.5" aria-hidden="true" />
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
         </div>
 
-        {/* Right: View Switcher, Sort Controls, Filters Button, Action */}
+        {/* Right: Action, Series Filters, Frosted Sort Dropdown */}
         <div className="no-scrollbar flex flex-wrap items-center gap-2 overflow-x-auto">
           {action}
 
-          {/* View Switcher: List | Comments | Stats | Activity */}
-          <Tabs
-            selectedKey={activeTab}
-            onSelectionChange={(key) => onTabChange(String(key) as ListViewTab)}
-            className="shrink-0 gap-0"
-          >
-            <TabsList
-              aria-label="View Switcher"
-              className="h-8 gap-0.5 rounded-full border border-frost bg-frost/80 p-0.5 backdrop-blur-md"
-            >
-              <TabsTrigger
-                id="list"
-                className="rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all text-zinc-400 hover:text-zinc-100 data-selected:bg-zinc-800/90 data-selected:text-white data-selected:shadow-xs"
-              >
-                List
-              </TabsTrigger>
-              <TabsTrigger
-                id="comments"
-                className="rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all text-zinc-400 hover:text-zinc-100 data-selected:bg-zinc-800/90 data-selected:text-white data-selected:shadow-xs"
-              >
-                Comments
-              </TabsTrigger>
-              <TabsTrigger
-                id="stats"
-                className="rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all text-zinc-400 hover:text-zinc-100 data-selected:bg-zinc-800/90 data-selected:text-white data-selected:shadow-xs"
-              >
-                Stats
-              </TabsTrigger>
-              <TabsTrigger
-                id="activity"
-                className="rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all text-zinc-400 hover:text-zinc-100 data-selected:bg-zinc-800/90 data-selected:text-white data-selected:shadow-xs"
-              >
-                Activity
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          {activeTab === "list" && (
+            <>
+              {formatOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Format"
+                  options={formatOptions}
+                  selected={filters.formats}
+                  onChange={(formats) => updateFilters({ formats })}
+                />
+              )}
 
-          {/* Sort Dropdown */}
-          <DropdownMenuTrigger>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 gap-1.5 rounded-2xl border-frost bg-frost/80 px-3 text-xs text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white backdrop-blur-md"
-            >
-              <span className="text-[11px] text-zinc-400 uppercase font-mono">Sort:</span>
-              <span>{currentSortLabel}</span>
-              <IconChevronDown className="size-3.5 shrink-0 opacity-60" />
-            </Button>
+              {mediaStatusOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Status"
+                  options={mediaStatusOptions}
+                  selected={filters.mediaStatuses}
+                  onChange={(mediaStatuses) => updateFilters({ mediaStatuses })}
+                />
+              )}
 
-            <DropdownMenu
-              placement="bottom end"
-              className="w-44 rounded-2xl border border-frost bg-frost/95 p-1 text-zinc-100 shadow-2xl backdrop-blur-2xl z-50 animate-none!"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <DropdownMenuItem
-                  key={opt.value}
-                  onAction={() => onSortByChange(opt.value)}
+              {genreOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Genres"
+                  options={genreOptions}
+                  selected={filters.genres}
+                  onChange={(genres) => updateFilters({ genres })}
+                />
+              )}
+
+              {seasonOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Season"
+                  options={seasonOptions}
+                  selected={filters.seasons}
+                  onChange={(seasons) => updateFilters({ seasons })}
+                />
+              )}
+
+              {yearOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Year"
+                  options={yearOptions}
+                  selected={filters.years.map(String)}
+                  onChange={(vals) => updateFilters({ years: vals.map(Number).filter((n) => !isNaN(n)) })}
+                />
+              )}
+
+              {countryOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Country"
+                  options={countryOptions}
+                  selected={filters.countries}
+                  onChange={(countries) => updateFilters({ countries })}
+                />
+              )}
+
+              {companyOptions.length > 0 && (
+                <MultiSelectFilterPopover
+                  label="Companies"
+                  options={companyOptions}
+                  selected={filters.companies}
+                  onChange={(companies) => updateFilters({ companies })}
+                />
+              )}
+
+              <ScoreRangeDropdown
+                label="Average Score"
+                minValue={filters.seriesScoreMin ?? null}
+                maxValue={filters.seriesScoreMax ?? null}
+                onChange={(seriesScoreMin, seriesScoreMax) => updateFilters({ seriesScoreMin, seriesScoreMax })}
+              />
+
+              <RangePopover
+                label="Series Length"
+                min={0}
+                minValue={filters.seriesProgressMin}
+                maxValue={filters.seriesProgressMax}
+                onMinChange={(seriesProgressMin) => updateFilters({ seriesProgressMin })}
+                onMaxChange={(seriesProgressMax) => updateFilters({ seriesProgressMax })}
+              />
+
+              {/* Content Rating Frosted Dropdown */}
+              <Dropdown>
+                <DropdownTrigger
+                  variant="outline"
+                  size="s"
+                  borderRadius="xl"
+                  endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                   className={cn(
-                    "flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs select-none cursor-pointer",
-                    opt.value === sortBy
-                      ? "bg-zinc-800/90 font-semibold text-white"
-                      : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
+                    "rounded-full text-xs font-medium",
+                    filters.adult !== "all"
+                      ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
+                      : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
                   )}
                 >
-                  <span>{opt.label}</span>
-                  {opt.value === sortBy && (
-                    <span className="size-1.5 rounded-full bg-white" />
-                  )}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenu>
-          </DropdownMenuTrigger>
+                  <span>{filters.adult === "all" ? "Content" : filters.adult.toUpperCase()}</span>
+                </DropdownTrigger>
+                <DropdownContent side="bottom" align="start" effect="frost" className="w-40">
+                  {(
+                    [
+                      { value: "sfw", label: "SFW Only" },
+                      { value: "nsfw", label: "NSFW (18+)" },
+                    ] as const
+                  ).map((opt) => (
+                    <DropdownItem
+                      key={opt.value}
+                      onSelect={() => updateFilters({ adult: filters.adult === opt.value ? "all" : opt.value })}
+                      className={cn("justify-between text-xs", filters.adult === opt.value && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)")}
+                    >
+                      <span>{opt.label}</span>
+                      {filters.adult === opt.value && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
+                    </DropdownItem>
+                  ))}
+                </DropdownContent>
+              </Dropdown>
+            </>
+          )}
 
-          {/* Sort Asc/Desc Button */}
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onPress={() =>
-              onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")
-            }
-            aria-label={
-              sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"
-            }
-            className="size-8 rounded-2xl border border-frost bg-frost/80 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white backdrop-blur-md"
-          >
-            {sortOrder === "asc" ? (
-              <IconSortAscending className="size-4" />
-            ) : (
-              <IconSortDescending className="size-4" />
-            )}
-          </Button>
+          {/* Frosted Sort Dropdown + Order Button */}
+          <div className="flex items-center gap-1.5">
+            <Dropdown>
+              <DropdownTrigger
+                variant="outline"
+                size="s"
+                borderRadius="xl"
+                endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
+                className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-dim-pastel) hover:text-(--foreground)"
+              >
+                <span>{currentSortLabel}</span>
+              </DropdownTrigger>
+              <DropdownContent side="bottom" align="end" effect="frost" className="w-48">
+                {SORT_OPTIONS.map((opt) => {
+                  const isSelected = opt.value === sortBy
+                  return (
+                    <DropdownItem
+                      key={opt.value}
+                      onSelect={() => onSortByChange(opt.value)}
+                      className={cn(
+                        "justify-between text-xs",
+                        isSelected && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)"
+                      )}
+                    >
+                      <span>{opt.label}</span>
+                      {isSelected && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
+                    </DropdownItem>
+                  )
+                })}
+              </DropdownContent>
+            </Dropdown>
 
-          {/* "Filters" Sheet Trigger Button */}
-          <Button
-            variant={activeFilterCount > 0 ? "default" : "outline"}
-            size="sm"
-            onPress={onOpenFilterSheet}
-            className={cn(
-              "h-8 gap-1.5 rounded-2xl px-3.5 text-xs font-semibold backdrop-blur-md transition-all shadow-xs",
-              activeFilterCount > 0
-                ? "bg-primary text-primary-foreground shadow-primary/25"
-                : "border-frost bg-frost/80 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
-            )}
-          >
-            <IconFilter className="size-3.5" />
-            <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="rounded-full bg-black/25 px-1.5 py-0.2 font-mono text-[10px] text-white">
-                {activeFilterCount}
-              </span>
-            )}
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="s"
+              borderRadius="xl"
+              iconOnly
+              onClick={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
+              aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
+              className="rounded-full bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+            >
+              {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* 2. Active Filter Chips Row (renders only when filters are active) */}
-      {activeFilterCount > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-frost/40 pt-2 text-xs">
-          <span className="font-mono text-[11px] text-muted-foreground uppercase ps-0.5">
-            Active:
-          </span>
+      {/* 2. Bottom Row: Library Filters (right-aligned) */}
+      {activeTab === "list" && (
+        <>
+          <Separator />
+          <div className="no-scrollbar flex flex-wrap items-center justify-end gap-2 overflow-x-auto">
+            <MultiSelectFilterPopover
+              label="Status"
+              options={statusOptions}
+              selected={filters.statuses}
+              onChange={(statuses) => updateFilters({ statuses })}
+            />
 
-          {/* Status chips */}
-          {filters.statuses.map((st) => (
-            <Badge
-              key={st}
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>{st.toLowerCase().replace(/_/g, " ")}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({
-                    ...p,
-                    statuses: p.statuses.filter((x) => x !== st),
-                  }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
+            <MultiSelectFilterPopover
+              label="Priority"
+              options={priorityOptions}
+              selected={filters.priorities}
+              onChange={(priorities) => updateFilters({ priorities })}
+            />
+
+            {connectionOptions.length > 0 && (
+              <MultiSelectFilterPopover
+                label="Connections"
+                options={connectionOptions}
+                selected={filters.connections}
+                onChange={(connections) => updateFilters({ connections })}
+              />
+            )}
+
+            {/* Privacy Frosted Dropdown */}
+            <Dropdown>
+              <DropdownTrigger
+                variant="outline"
+                size="s"
+                borderRadius="xl"
+                endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
+                className={cn(
+                  "rounded-full text-xs font-medium",
+                  filters.privacy !== "all"
+                    ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
+                    : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                )}
               >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          ))}
+                <span>{filters.privacy === "all" ? "Privacy" : filters.privacy === "public" ? "Public" : "Private"}</span>
+              </DropdownTrigger>
+              <DropdownContent side="bottom" align="start" effect="frost" className="w-40">
+                {(
+                  [
+                    { value: "public", label: "Public Only" },
+                    { value: "private", label: "Private Only" },
+                  ] as const
+                ).map((opt) => (
+                  <DropdownItem
+                    key={opt.value}
+                    onSelect={() => updateFilters({ privacy: filters.privacy === opt.value ? "all" : opt.value })}
+                    className={cn("justify-between text-xs", filters.privacy === opt.value && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)")}
+                  >
+                    <span>{opt.label}</span>
+                    {filters.privacy === opt.value && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
+                  </DropdownItem>
+                ))}
+              </DropdownContent>
+            </Dropdown>
 
-          {/* Priority chips */}
-          {filters.priorities.map((pr) => (
-            <Badge
-              key={pr}
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>Priority: {pr}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({
-                    ...p,
-                    priorities: p.priorities.filter((x) => x !== pr),
-                  }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
+            {/* Notes Frosted Dropdown */}
+            <Dropdown>
+              <DropdownTrigger
+                variant="outline"
+                size="s"
+                borderRadius="xl"
+                endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
+                className={cn(
+                  "rounded-full text-xs font-medium",
+                  filters.notes !== "all"
+                    ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
+                    : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                )}
               >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          ))}
+                <span>{filters.notes === "all" ? "Notes" : filters.notes === "withNotes" ? "Has Notes" : "No Notes"}</span>
+              </DropdownTrigger>
+              <DropdownContent side="bottom" align="start" effect="frost" className="w-40">
+                {(
+                  [
+                    { value: "withNotes", label: "With Notes" },
+                    { value: "withoutNotes", label: "Without Notes" },
+                  ] as const
+                ).map((opt) => (
+                  <DropdownItem
+                    key={opt.value}
+                    onSelect={() => updateFilters({ notes: filters.notes === opt.value ? "all" : opt.value })}
+                    className={cn("justify-between text-xs", filters.notes === opt.value && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)")}
+                  >
+                    <span>{opt.label}</span>
+                    {filters.notes === opt.value && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
+                  </DropdownItem>
+                ))}
+              </DropdownContent>
+            </Dropdown>
 
-          {/* Privacy chip */}
-          {filters.privacy !== "all" && (
-            <Badge
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>{filters.privacy}</span>
-              <button
+            <ScoreRangeDropdown
+              label="Rating"
+              minValue={filters.ratingMin}
+              maxValue={filters.ratingMax}
+              onChange={(ratingMin, ratingMax) => updateFilters({ ratingMin, ratingMax })}
+            />
+
+            <RangePopover
+              label="Progress"
+              min={0}
+              minValue={filters.progressMin}
+              maxValue={filters.progressMax}
+              onMinChange={(progressMin) => updateFilters({ progressMin })}
+              onMaxChange={(progressMax) => updateFilters({ progressMax })}
+            />
+
+            <RangePopover
+              label="Rewatches"
+              min={0}
+              minValue={filters.rewatchMin}
+              maxValue={filters.rewatchMax}
+              onMinChange={(rewatchMin) => updateFilters({ rewatchMin })}
+              onMaxChange={(rewatchMax) => updateFilters({ rewatchMax })}
+            />
+
+            <DateRangePopover
+              startedAfter={filters.startedAfter}
+              completedBefore={filters.completedBefore}
+              onChange={(startedAfter, completedBefore) => updateFilters({ startedAfter, completedBefore })}
+            />
+
+            {/* Clear All Filters */}
+            {activeFilterCount > 0 && (
+              <Button
                 type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({ ...p, privacy: "all" }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
+                variant="ghost"
+                size="s"
+                borderRadius="xl"
+                startIcon={<IconRotate className="size-3.5" />}
+                onClick={() => onFiltersChange(DEFAULT_USER_LIST_FILTER_STATE)}
+                className="rounded-full text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
               >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          )}
-
-          {/* Notes chip */}
-          {filters.notes !== "all" && (
-            <Badge
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>{filters.notes === "withNotes" ? "Has notes" : "No notes"}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({ ...p, notes: "all" }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
-              >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          )}
-
-          {/* Adult chip */}
-          {filters.adult !== "all" && (
-            <Badge
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>{filters.adult.toUpperCase()}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({ ...p, adult: "all" }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
-              >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          )}
-
-          {/* Formats chips */}
-          {filters.formats.map((fmt) => (
-            <Badge
-              key={fmt}
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>{fmt}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({
-                    ...p,
-                    formats: p.formats.filter((x) => x !== fmt),
-                  }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
-              >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          ))}
-
-          {/* Genres chips */}
-          {filters.genres.map((g) => (
-            <Badge
-              key={g}
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>{g}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({
-                    ...p,
-                    genres: p.genres.filter((x) => x !== g),
-                  }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
-              >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          ))}
-
-          {/* Progress range chip */}
-          {(filters.progressMin !== null || filters.progressMax !== null) && (
-            <Badge
-              variant="secondary"
-              className="gap-1 rounded-xl border border-frost bg-frost/80 ps-2 pe-1 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>
-                Prog: {filters.progressMin ?? 0} - {filters.progressMax ?? "∞"}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({
-                    ...p,
-                    progressMin: null,
-                    progressMax: null,
-                  }))
-                }
-                className="rounded-full hover:bg-white/10 p-0.5 text-zinc-400 hover:text-white"
-              >
-                <IconX className="size-3" />
-              </button>
-            </Badge>
-          )}
-
-          {/* Clear all link */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={handleClearAllFilters}
-            className="h-6 px-1.5 text-[11px] text-zinc-400 hover:text-white underline cursor-pointer"
-          >
-            Clear all
-          </Button>
-        </div>
+                Reset ({activeFilterCount})
+              </Button>
+            )}
+          </div>
+        </>
       )}
-    </div>
+    </Card>
   )
 }
-

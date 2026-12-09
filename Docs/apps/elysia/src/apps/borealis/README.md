@@ -18,3 +18,9 @@
 - [search/](./search/README.md) ([[apps/borealis/search/README]])
 - [sync/](./sync/README.md) ([[apps/borealis/sync/README]])
 - [tv/](./tv/README.md) ([[apps/borealis/tv/README]])
+
+## Modules
+
+| Module | Role | Routes | Exports |
+| :--- | :--- | :--- | :--- |
+| [constants.ts](./constants.md) ([[apps/borealis/constants]]) | Module / Helper | 0 | `BOREALIS_TIME`, `BOREALIS_MATH`, `BOREALIS_LIMITS`, `BOREALIS_SIMILARITY` |

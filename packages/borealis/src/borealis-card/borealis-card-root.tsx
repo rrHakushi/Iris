@@ -3,9 +3,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { cn } from "@workspace/ui/lib/utils"
-
-import { Button } from "@workspace/ui/components/button"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 import { BorealisCardContext } from "../borealis-card-context"
 
@@ -129,11 +127,7 @@ export function BorealisCardRoot({
     if (!target) return
 
     // Let interactive controls (buttons, dropdown triggers, inputs) behave normally
-    if (
-      target.closest(
-        'button, input, select, textarea, [role="button"], [role="menuitem"]'
-      )
-    ) {
+    if (target.closest('button, input, select, textarea, [role="button"], [role="menuitem"]')) {
       return
     }
 
@@ -221,23 +215,15 @@ export function BorealisCardRoot({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          "bcard group/bcard relative flex rounded-2xl border border-border/60 bg-card text-primary transition-all duration-200 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5",
-          entryPriority === "ULTRA" && "border-t-2 border-e-2 border-t-purple-500 border-e-purple-500",
-          entryPriority === "HIGH" && "border-t-2 border-e-2 border-t-rose-500 border-e-rose-500",
-          entryPriority === "MEDIUM" && "border-t-2 border-e-2 border-t-amber-500 border-e-amber-500",
+          "bcard group/bcard relative flex rounded-(--radius-xl) border border-(--border) bg-(--surface) text-primary shadow-(--shadow-sm) transition-all duration-200 hover:border-primary/50 hover:shadow-(--shadow-md)",
+          entryPriority === "EXTREME" && "border-e-2 border-t-2 border-e-(--color-priority-extreme-vibrant) border-t-(--color-priority-extreme-vibrant)",
+          entryPriority === "ULTRA" && "border-e-2 border-t-2 border-e-(--color-priority-ultra-vibrant) border-t-(--color-priority-ultra-vibrant)",
+          entryPriority === "HIGHER" && "border-e-2 border-t-2 border-e-(--color-priority-higher-vibrant) border-t-(--color-priority-higher-vibrant)",
+          entryPriority === "HIGH" && "border-e-2 border-t-2 border-e-(--color-priority-high-vibrant) border-t-(--color-priority-high-vibrant)",
+          entryPriority === "MEDIUM" && "border-e-2 border-t-2 border-e-(--color-priority-medium-vibrant) border-t-(--color-priority-medium-vibrant)",
           expanded
-            ? cn(
-              "w-full p-2 items-center gap-3 sm:gap-4",
-              imagePosition === "right" || imagePosition === "end"
-                ? "flex-row-reverse text-start"
-                : "flex-row text-start"
-            )
-            : cn(
-              "flex-col p-1.5 shrink-0",
-              size === "sm" && "w-32 text-xs",
-              size === "md" && "w-40 text-sm",
-              size === "lg" && "w-48 text-base"
-            ),
+            ? cn("w-full items-center gap-3 p-2 sm:gap-4", imagePosition === "right" || imagePosition === "end" ? "flex-row-reverse text-start" : "flex-row text-start")
+            : cn("shrink-0 flex-col p-1.5", size === "sm" && "w-32 text-xs", size === "md" && "w-40 text-sm", size === "lg" && "w-48 text-base"),
           isHovered ? "z-40" : "z-10",
           className
         )}

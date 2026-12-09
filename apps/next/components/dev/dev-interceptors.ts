@@ -127,9 +127,7 @@ function addNetworkEntry(entry: NetworkLogEntry) {
 function updateNetworkEntry(id: string, patch: Partial<NetworkLogEntry>) {
   state = {
     ...state,
-    network: state.network.map((item) =>
-      item.id === id ? { ...item, ...patch } : item
-    ),
+    network: state.network.map((item) => (item.id === id ? { ...item, ...patch } : item)),
   }
   notify()
 }
@@ -160,10 +158,7 @@ export async function replayNetworkRequest(entry: NetworkLogEntry): Promise<void
   await fetchFn(entry.url, {
     method: entry.method,
     headers,
-    body:
-      entry.method !== "GET" && entry.method !== "HEAD" && entry.requestBody
-        ? entry.requestBody
-        : undefined,
+    body: entry.method !== "GET" && entry.method !== "HEAD" && entry.requestBody ? entry.requestBody : undefined,
     credentials: "include",
   })
 }
@@ -186,25 +181,14 @@ export function initDevInterceptors() {
 
   // 1. Intercept window.fetch for /elysia/* API calls only
   originalFetch = window.fetch.bind(window)
-  const interceptedFetch = async (
-    input: RequestInfo | URL,
-    init?: RequestInit
-  ) => {
-    const urlStr =
-      typeof input === "string"
-        ? input
-        : input instanceof URL
-          ? input.toString()
-          : input.url
+  const interceptedFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const urlStr = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
 
     if (!isElysiaUrl(urlStr)) {
       return originalFetch!(input, init)
     }
 
-    const method = (
-      init?.method ||
-      (input instanceof Request ? input.method : "GET")
-    ).toUpperCase()
+    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase()
 
     const reqHeaders = {
       ...(input instanceof Request ? headersToRecord(input.headers) : {}),
@@ -323,17 +307,13 @@ export function initDevInterceptors() {
       timestamp: Date.now(),
       message: event.message || "Uncaught Error",
       args: [event.message || "Uncaught Error"],
-      stack:
-        event.error instanceof Error
-          ? event.error.stack
-          : `${event.filename}:${event.lineno}:${event.colno}`,
+      stack: event.error instanceof Error ? event.error.stack : `${event.filename}:${event.lineno}:${event.colno}`,
     })
   })
 
   window.addEventListener("unhandledrejection", (event) => {
     const reason = event.reason
-    const msg =
-      reason instanceof Error ? reason.message : formatArg(reason)
+    const msg = reason instanceof Error ? reason.message : formatArg(reason)
     addConsoleEntry({
       id: makeId(),
       level: "error",

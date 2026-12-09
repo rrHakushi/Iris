@@ -13,7 +13,7 @@
   /**
    * Checks if an input element is a search box (should NEVER have autofill button)
    */
-    // Step 1: Search & Irrelevant Field Exclusion Heuristics
+  // Step 1: Search & Irrelevant Field Exclusion Heuristics
   // Step 1.1: Search Box & Promo Code Filtering
   function isSearchInput(el) {
     if (!el || el.tagName !== "INPUT") return false
@@ -26,16 +26,7 @@
     const autocomplete = (el.getAttribute("autocomplete") || "").toLowerCase()
     if (autocomplete === "username" || autocomplete === "email") return false
 
-    const identifier = [
-      el.id,
-      el.name,
-      el.placeholder,
-      el.getAttribute("aria-label"),
-      el.className,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
+    const identifier = [el.id, el.name, el.placeholder, el.getAttribute("aria-label"), el.className].filter(Boolean).join(" ").toLowerCase()
 
     return SEARCH_REGEX.test(identifier)
   }
@@ -55,17 +46,7 @@
     if (isSearchInput(el)) return false
 
     const auto = (el.getAttribute("autocomplete") || "").toLowerCase()
-    const identifier = [
-      el.id,
-      el.name,
-      el.placeholder,
-      el.getAttribute("aria-label"),
-      el.getAttribute("data-testid"),
-      el.className,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
+    const identifier = [el.id, el.name, el.placeholder, el.getAttribute("aria-label"), el.getAttribute("data-testid"), el.className].filter(Boolean).join(" ").toLowerCase()
 
     if (NON_TOTP_EXCLUDE_REGEX.test(identifier)) return false
     if (auto === "one-time-code") return true
@@ -76,7 +57,7 @@
    * Determines if an element is a valid credential input (username, email, password, or TOTP)
    * Follows strict Bitwarden heuristics to prevent unwanted badges on non-credential inputs.
    */
-    // Step 2: Credential Field Identification Heuristics
+  // Step 2: Credential Field Identification Heuristics
   // Step 2.1: Username, Email & Password Field Detection
   function isCredentialInput(el) {
     if (!el || el.tagName !== "INPUT") return false
@@ -91,24 +72,7 @@
     const type = (el.type || "text").toLowerCase()
 
     // 1. Exclude unsupported input types
-    const excludedTypes = [
-      "hidden",
-      "submit",
-      "button",
-      "reset",
-      "checkbox",
-      "radio",
-      "file",
-      "image",
-      "color",
-      "range",
-      "date",
-      "datetime-local",
-      "time",
-      "month",
-      "week",
-      "number",
-    ]
+    const excludedTypes = ["hidden", "submit", "button", "reset", "checkbox", "radio", "file", "image", "color", "range", "date", "datetime-local", "time", "month", "week", "number"]
     if (excludedTypes.includes(type)) return false
 
     // 2. Disabled or read-only inputs
@@ -124,27 +88,12 @@
     const auto = (el.getAttribute("autocomplete") || "").toLowerCase()
     if (auto === "one-time-code") return false
 
-    const identifier = [
-      el.id,
-      el.name,
-      el.placeholder,
-      el.getAttribute("aria-label"),
-      el.className,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
+    const identifier = [el.id, el.name, el.placeholder, el.getAttribute("aria-label"), el.className].filter(Boolean).join(" ").toLowerCase()
 
     if (OTP_OR_PROMO_REGEX.test(identifier)) return false
 
     // 6. Explicit autocomplete attributes
-    if (
-      auto.includes("username") ||
-      auto.includes("email") ||
-      auto.includes("webauthn") ||
-      auto.includes("current-password") ||
-      auto.includes("new-password")
-    ) {
+    if (auto.includes("username") || auto.includes("email") || auto.includes("webauthn") || auto.includes("current-password") || auto.includes("new-password")) {
       return true
     }
 
@@ -152,17 +101,12 @@
     if (type === "email") return true
 
     // 8. Form/Container association: if in a form, card, or auth container containing a password
-    const container =
-      el.closest(
-        "form, [role='form'], [class*='auth' i], [class*='login' i], [class*='signin' i], [class*='card' i], [data-slot='card'], main"
-      ) || el.parentElement?.parentElement
+    const container = el.closest("form, [role='form'], [class*='auth' i], [class*='login' i], [class*='signin' i], [class*='card' i], [data-slot='card'], main") || el.parentElement?.parentElement
 
     if (container && container.querySelector('input[type="password"]')) {
       const passwordInputs = Array.from(container.querySelectorAll('input[type="password"]:not([disabled])'))
       if (passwordInputs.length > 0) {
-        const textInputs = Array.from(
-          container.querySelectorAll('input:not([type="hidden"]):not([type="password"]):not([disabled]):not([readonly])')
-        ).filter((inp) => !isSearchInput(inp))
+        const textInputs = Array.from(container.querySelectorAll('input:not([type="hidden"]):not([type="password"]):not([disabled]):not([readonly])')).filter((inp) => !isSearchInput(inp))
 
         if (textInputs.includes(el)) {
           return true
@@ -171,17 +115,7 @@
     }
 
     // 9. Identifier matching login/username/account keywords
-    const fullIdentifier = [
-      el.name,
-      el.id,
-      el.placeholder,
-      el.getAttribute("aria-label"),
-      el.getAttribute("data-testid"),
-      el.className,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
+    const fullIdentifier = [el.name, el.id, el.placeholder, el.getAttribute("aria-label"), el.getAttribute("data-testid"), el.className].filter(Boolean).join(" ").toLowerCase()
 
     if (/(user|login|email|identifier|account|member|signin|phone|auth|pass)/i.test(fullIdentifier)) {
       return true

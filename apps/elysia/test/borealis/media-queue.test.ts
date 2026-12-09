@@ -1,25 +1,22 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { prisma } from '@NamelessLiberty/db'
-import {
-  MediaQueueManager,
-  syncActiveMedia,
-  MEDIA_QUEUE_NAME,
-  type MediaJobData,
-} from '../../src/apps/borealis/sync/media.queue'
-import {
-  executeMediaUpdate,
-  createMediaWorker,
-} from '../../src/apps/borealis/sync/media.wrk'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { prisma } from "@NamelessLiberty/db"
+import { MediaQueueManager, syncActiveMedia, MEDIA_QUEUE_NAME } from "../../src/apps/borealis/sync/media.queue"
+import type { MediaJobData } from "../../src/apps/borealis/sync/media.queue"
+import { executeMediaUpdate, createMediaWorker } from "../../src/apps/borealis/sync/media.wrk"
 
-describe('Borealis Media Queue & Weekly Cron Worker Test Suite', () => {
-  let enqueuedJobs: Array<{ name: string; data: MediaJobData; opts?: any }> = []
+describe("Borealis Media Queue & Weekly Cron Worker Test Suite", () => {
+  let enqueuedJobs: Array<{
+    name: string
+    data: MediaJobData
+    opts?: Record<string, string | number | boolean | object>
+  }> = []
 
   beforeEach(() => {
     enqueuedJobs = []
 
     // Mock BullMQ queue.add & upsertJobScheduler
     const mockQueue = {
-      add: async (name: string, data: MediaJobData, opts?: any) => {
+      add: async (name: string, data: MediaJobData, opts?: Record<string, string | number | boolean | object>) => {
         enqueuedJobs.push({ name, data, opts })
         return {
           id: `job-${enqueuedJobs.length}`,
@@ -28,11 +25,7 @@ describe('Borealis Media Queue & Weekly Cron Worker Test Suite', () => {
           opts,
         }
       },
-      upsertJobScheduler: async (
-        jobSchedulerId: string,
-        repeatOpts: any,
-        jobTemplate: any
-      ) => {
+      upsertJobScheduler: async (jobSchedulerId: string, repeatOpts, jobTemplate: Record<string, string | number | boolean | object>) => {
         enqueuedJobs.push({
           name: jobTemplate?.name ?? jobSchedulerId,
           data: jobTemplate?.data,
@@ -45,34 +38,24 @@ describe('Borealis Media Queue & Weekly Cron Worker Test Suite', () => {
       getCompletedCount: async () => 0,
       getFailedCount: async () => 0,
       getDelayedCount: async () => 0,
-      close: async () => {},
+      close: async () => undefined,
     }
 
     // Intercept getQueue
-    ;(MediaQueueManager as any).getQueue = () => mockQueue
+    ;(MediaQueueManager as unknown as { getQueue: () => typeof mockQueue }).getQueue = () => mockQueue
   })
 
-  it('scans active/releasing/hiatus media across categories and queues them with depth 0', async () => {
+  it("scans active/releasing/hiatus media across categories and queues them with depth 0", async () => {
     // Mock Prisma findMany queries for active items
-    ;((prisma as any).anime.findMany as any) = async () => [
-      { id: 101, anilistId: 15000, status: 'RELEASING' },
-      { id: 102, anilistId: 15001, status: 'HIATUS' },
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findMany = async () => [
+      { id: 101, anilistId: 15000, status: "RELEASING" },
+      { id: 102, anilistId: 15001, status: "HIATUS" },
     ]
-    ;((prisma as any).manga.findMany as any) = async () => [
-      { id: 201, anilistId: 25000, status: 'RELEASING' },
-    ]
-    ;((prisma as any).tv.findMany as any) = async () => [
-      { id: 301, tvDBId: 'tv-3001', status: 'RETURNING_SERIES' },
-    ]
-    ;((prisma as any).movie.findMany as any) = async () => [
-      { id: 401, tvDBId: 'mov-4001', status: 'IN_PRODUCTION' },
-    ]
-    ;((prisma as any).book.findMany as any) = async () => [
-      { id: 501, googleBookId: 'book-5001', status: 'RELEASING' },
-    ]
-    ;((prisma as any).game.findMany as any) = async () => [
-      { id: 601, igdbId: 'game-6001', status: 'EARLY_ACCESS' },
-    ]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.findMany = async () => [{ id: 201, anilistId: 25000, status: "RELEASING" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).tv!.findMany = async () => [{ id: 301, tvDBId: "tv-3001", status: "RETURNING_SERIES" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).movie!.findMany = async () => [{ id: 401, tvDBId: "mov-4001", status: "IN_PRODUCTION" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).book!.findMany = async () => [{ id: 501, googleBookId: "book-5001", status: "RELEASING" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).game!.findMany = async () => [{ id: 601, igdbId: "game-6001", status: "EARLY_ACCESS" }]
 
     const stats = await syncActiveMedia()
 
@@ -87,35 +70,35 @@ describe('Borealis Media Queue & Weekly Cron Worker Test Suite', () => {
     // Verify all 7 jobs were enqueued with depth: 0 to protect connections
     expect(enqueuedJobs.length).toBe(7)
     for (const job of enqueuedJobs) {
-      expect(job.data.type).toBe('media-update')
-      if (job.data.type === 'media-update') {
+      expect(job.data.type).toBe("media-update")
+      if (job.data.type === "media-update") {
         expect(job.data.depth).toBe(0)
-        expect(job.data.triggeredBy).toBe('cron')
+        expect(job.data.triggeredBy).toBe("cron")
         expect(job.data.priority).toBe(10)
         expect(job.opts?.jobId).toBeDefined()
-        expect(job.opts?.jobId).toContain('-W')
+        expect(job.opts?.jobId).toContain("-W")
       }
     }
   })
 
-  it('enqueues on-demand manual refresh with higher priority and depth 0', async () => {
-    const job = await MediaQueueManager.enqueueMediaUpdate('ANIME', 999, {
+  it("enqueues on-demand manual refresh with higher priority and depth 0", async () => {
+    const job = await MediaQueueManager.enqueueMediaUpdate("ANIME", 999, {
       externalId: 12345,
       priority: 1,
-      triggeredBy: 'manual',
+      triggeredBy: "manual",
     })
 
     expect(job).toBeDefined()
     expect(enqueuedJobs.length).toBe(1)
     const enqueued = enqueuedJobs[0]!
-    expect(enqueued.data.type).toBe('media-update')
-    if (enqueued.data.type === 'media-update') {
-      expect(enqueued.data.mediaType).toBe('ANIME')
+    expect(enqueued.data.type).toBe("media-update")
+    if (enqueued.data.type === "media-update") {
+      expect(enqueued.data.mediaType).toBe("ANIME")
       expect(enqueued.data.mediaId).toBe(999)
       expect(enqueued.data.externalId).toBe(12345)
       expect(enqueued.data.depth).toBe(0)
       expect(enqueued.data.priority).toBe(1)
-      expect(enqueued.data.triggeredBy).toBe('manual')
+      expect(enqueued.data.triggeredBy).toBe("manual")
     }
   })
 
@@ -124,35 +107,35 @@ describe('Borealis Media Queue & Weekly Cron Worker Test Suite', () => {
 
     expect(enqueuedJobs.length).toBe(1)
     const cronJob = enqueuedJobs[0]!
-    expect(cronJob.name).toBe('weekly-active-media-sync')
-    expect(cronJob.data.type).toBe('weekly-active-sync')
-    expect(cronJob.opts?.repeat?.pattern).toBe('0 0 * * 0')
-    expect(cronJob.opts?.jobId).toBe('weekly-active-media-sync-cron')
+    expect(cronJob.name).toBe("weekly-active-media-sync")
+    expect(cronJob.data.type).toBe("weekly-active-sync")
+    expect(cronJob.opts?.repeat?.pattern).toBe("0 0 * * 0")
+    expect(cronJob.opts?.jobId).toBe("weekly-active-media-sync-cron")
   })
 
-  it('processes media update jobs updating timestamps with depth 0 isolation', async () => {
+  it("processes media update jobs updating timestamps with depth 0 isolation", async () => {
     let updatedAnimeId: number | undefined
     let updatedMangaId: number | undefined
 
-    ;((prisma as any).anime.update as any) = async ({ where }: any) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.update = async ({ where }) => {
       updatedAnimeId = where.id
       return {}
     }
-    ;((prisma as any).manga.update as any) = async ({ where }: any) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.update = async ({ where }) => {
       updatedMangaId = where.id
       return {}
     }
 
-    const animeSuccess = await executeMediaUpdate('ANIME', 777, 1000, 0)
+    const animeSuccess = await executeMediaUpdate("ANIME", 777, 1000, 0)
     expect(animeSuccess).toBe(true)
     expect(updatedAnimeId).toBe(777)
 
-    const mangaSuccess = await executeMediaUpdate('MANGA', 888, 2000, 0)
+    const mangaSuccess = await executeMediaUpdate("MANGA", 888, 2000, 0)
     expect(mangaSuccess).toBe(true)
     expect(updatedMangaId).toBe(888)
   })
 
-  it('configures media worker with rate limit protections (max 5 jobs/sec, concurrency 2)', () => {
+  it("configures media worker with rate limit protections (max 5 jobs/sec, concurrency 2)", () => {
     const worker = createMediaWorker()
     expect(worker.name).toBe(MEDIA_QUEUE_NAME)
     expect(worker.opts.concurrency).toBe(2)

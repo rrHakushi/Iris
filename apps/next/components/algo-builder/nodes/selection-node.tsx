@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
@@ -25,7 +25,13 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
                 selectionMode: mode,
                 cases:
                   mode === "switch" && (!node.cases || node.cases.length === 0)
-                    ? [{ id: generateAlgoId("case"), label: "case A", children: [] }]
+                    ? [
+                        {
+                          id: generateAlgoId("case"),
+                          label: "case A",
+                          children: [],
+                        },
+                      ]
                     : node.cases,
               })
             }}
@@ -38,12 +44,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
 
         <div className="space-y-1 sm:col-span-2">
           <label className="text-[11px] font-medium text-muted-foreground">Title</label>
-          <Input
-            value={node.title ?? ""}
-            onChange={(e) => patch({ title: e.target.value })}
-            placeholder="Selection title..."
-            className="h-9 text-xs"
-          />
+          <Input value={node.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Selection title..." className="h-9 text-xs" />
         </div>
       </div>
 
@@ -101,7 +102,9 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
                   variant="ghost"
                   className="size-8 text-destructive"
                   onClick={() =>
-                    patch({ cases: (node.cases ?? []).filter((item) => item.id !== c.id) })
+                    patch({
+                      cases: (node.cases ?? []).filter((item) => item.id !== c.id),
+                    })
                   }
                 >
                   <IconTrash className="size-3.5" />
@@ -114,13 +117,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
 
       <div className="space-y-1">
         <label className="text-[11px] font-medium text-muted-foreground">Description</label>
-        <Textarea
-          value={node.description ?? ""}
-          onChange={(e) => patch({ description: e.target.value })}
-          placeholder="Describe branching logic..."
-          rows={2}
-          className="text-xs"
-        />
+        <Textarea value={node.description ?? ""} onChange={(e) => patch({ description: e.target.value })} placeholder="Describe branching logic..." rows={2} className="text-xs" />
       </div>
     </div>
   )

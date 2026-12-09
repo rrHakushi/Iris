@@ -1,9 +1,11 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
+import { HTTP_STATUS } from "../constants"
 
 export const ServarrModel = {
   appParam: t.Object({
-    app: t.Union([t.Literal('radarr'), t.Literal('sonarr')], {
-      description: 'Servarr application (radarr or sonarr)',
+    app: t.Union([t.Literal("radarr"), t.Literal("sonarr")], {
+      description: "Servarr application (radarr or sonarr)",
     }),
   }),
 
@@ -15,9 +17,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
     })
   ),
 
@@ -55,14 +55,7 @@ export const ServarrModel = {
   // 2. Command
   // ===========================================================================
   commandBody: t.Object({
-    command: t.Optional(
-      t.Union([
-        t.Literal('refresh'),
-        t.Literal('rssSync'),
-        t.Literal('searchMissing'),
-        t.Literal('custom'),
-      ])
-    ),
+    command: t.Optional(t.Union([t.Literal("refresh"), t.Literal("rssSync"), t.Literal("searchMissing"), t.Literal("custom")])),
     name: t.Optional(t.String()),
     movieId: t.Optional(t.Number()),
     movieIds: t.Optional(t.Array(t.Number())),
@@ -126,9 +119,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
       eventType: t.Optional(t.Numeric()),
       movieId: t.Optional(t.Numeric()),
       seriesId: t.Optional(t.Numeric()),
@@ -263,13 +254,7 @@ export const ServarrModel = {
     monitored: t.Optional(t.Boolean()),
     qualityProfileId: t.Optional(t.Number()),
     minimumAvailability: t.Optional(t.String()),
-    seriesType: t.Optional(
-      t.Union([
-        t.Literal('standard'),
-        t.Literal('daily'),
-        t.Literal('anime'),
-      ])
-    ),
+    seriesType: t.Optional(t.Union([t.Literal("standard"), t.Literal("daily"), t.Literal("anime")])),
     seasonFolder: t.Optional(t.Boolean()),
     rootFolderPath: t.Optional(t.String()),
   }),
@@ -331,9 +316,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
     })
   ),
 
@@ -447,9 +430,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
       monitored: t.Optional(t.Union([t.Boolean(), t.String()])),
     })
   ),
@@ -469,7 +450,7 @@ export const ServarrModel = {
   // 14. Radarr Specific (Movies & Feeds)
   // ===========================================================================
   idParam: t.Object({
-    id: t.Numeric({ description: 'Resource ID' }),
+    id: t.Numeric({ description: "Resource ID" }),
   }),
 
   radarrMovieFeedItem: t.Object({
@@ -553,7 +534,7 @@ export const ServarrModel = {
     imdbId: t.Optional(t.String()),
     year: t.Optional(t.Number()),
     monitored: t.Boolean(),
-    seriesType: t.Union([t.Literal('anime'), t.Literal('standard')]),
+    seriesType: t.Union([t.Literal("anime"), t.Literal("standard")]),
     seasonFolder: t.Boolean(),
   }),
 
@@ -564,7 +545,7 @@ export const ServarrModel = {
       imdbId: t.Optional(t.String()),
       year: t.Optional(t.Number()),
       monitored: t.Boolean(),
-      seriesType: t.Union([t.Literal('anime'), t.Literal('standard')]),
+      seriesType: t.Union([t.Literal("anime"), t.Literal("standard")]),
       seasonFolder: t.Boolean(),
     })
   ),
@@ -618,40 +599,39 @@ export const ServarrModel = {
     {
       type: t.String(),
       title: t.String(),
-      status: t.Literal(401),
+      status: t.Literal(HTTP_STATUS.UNAUTHORIZED),
       detail: t.String(),
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Authentication required' }
+    { description: "Authentication required" }
   ),
 
   validationError: t.Object(
     {
       type: t.String(),
       title: t.String(),
-      status: t.Literal(422),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY),
       detail: t.String(),
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Validation error' }
+    { description: "Validation error" }
   ),
 } as const
 
 export const SERVARR_QUALITY_PROFILES: { id: number; name: string }[] = [
   {
     id: 1,
-    name: 'Any',
+    name: "Any",
   },
 ]
 
 export const SERVARR_SYSTEM_STATUS = {
-  version: '3.0.0',
-  appName: 'IRIS',
+  version: "3.0.0",
+  appName: "IRIS",
 }
 
 export type ServarrModel = {
   [k in keyof typeof ServarrModel]: UnwrapSchema<(typeof ServarrModel)[k]>
 }
-

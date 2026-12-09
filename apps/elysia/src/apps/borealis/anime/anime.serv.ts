@@ -1,12 +1,14 @@
-import { BaseBorealisMediaService } from '../_shared/base-media.serv'
-import { prisma, countOf, or, and, toDate, type MediaType } from '@NamelessLiberty/db'
-import { NotFound } from '../../../core/errors/http-errors'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { MediaQueueManager } from '../sync/media.queue'
-import { fetchMediaRelations } from '../_shared/media-relations.helper'
-import { MediaEntitySyncer } from '../sync/media-entity.syncer'
-import { imageSource, fetchTopCharacters } from '../_shared/media-overview.helper'
-import { cache } from '../../../core/utils/cache'
+import { PAGINATION, BOREALIS_LIMITS, BOREALIS_SIMILARITY, CACHE_TTL } from "../constants"
+import { BaseBorealisMediaService } from "../_shared/base-media.serv"
+import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
+import type { AnimeFormat, AnimeSeason, ListStatus, MediaStatus, MediaType } from "@NamelessLiberty/db"
+import { NotFound } from "../../../core/errors/http-errors"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { MediaQueueManager } from "../sync/media.queue"
+import { fetchMediaRelations } from "../_shared/media-relations.helper"
+import { MediaEntitySyncer } from "../sync/media-entity.syncer"
+import { imageSource, fetchTopCharacters } from "../_shared/media-overview.helper"
+import { cache } from "../../../core/utils/cache"
 
 export interface AnimeCatalogQuery {
   cursor?: number
@@ -20,111 +22,86 @@ export interface AnimeCatalogQuery {
   years?: string
   season?: string
   country?: string
-  sortBy?:
-    | 'popularity'
-    | 'score'
-    | 'title'
-    | 'releaseDate'
-    | 'trending'
-    | 'favorites'
-    | 'updatedAt'
-  sortOrder?: 'asc' | 'desc'
+  sortBy?: "popularity" | "score" | "title" | "releaseDate" | "trending" | "favorites" | "updatedAt"
+  sortOrder?: "asc" | "desc"
 }
 
 function parseList(val?: unknown): string[] {
-  if (!val || typeof val !== 'string') return []
+  if (!val || typeof val !== "string") return []
   return val
-    .split(',')
+    .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
 }
 
 export class BorealisAnimeServ extends BaseBorealisMediaService {
-  public static async getCatalog(query?: AnimeCatalogQuery) {
-    const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 50)))
-    const skip = query?.cursor ? 0 : (page - 1) * limit
-
+  private static buildCatalogFilterQuery(query: AnimeCatalogQuery | undefined, sortOrder: string) {
     const search = query?.search?.trim()
     const genres = parseList(query?.genres)
     const tags = parseList(query?.tags)
     const formats = parseList(query?.formats)
     const statuses = parseList(query?.statuses)
-    const years = parseList(query?.years).map((y) => Number(y)).filter((y) => !isNaN(y))
+    const years = parseList(query?.years)
+      .map((y) => Number(y))
+      .filter((y) => !isNaN(y))
     const season = query?.season?.trim()
-    const sortBy = query?.sortBy ?? 'popularity'
-    const sortOrder = query?.sortOrder ?? (sortBy === 'title' ? 'asc' : 'desc')
 
     let q = prisma.orm.public.Anime
     if (search) {
-      q = q.where((m) =>
-        or(
-          m.titlePrimary.ilike(`%${search}%`),
-          m.titleSecondary.ilike(`%${search}%`),
-          m.titleNative.ilike(`%${search}%`)
-        )
-      )
+      q = q.where((m) => or(m.titlePrimary.ilike(`%${search}%`), m.titleSecondary.ilike(`%${search}%`), m.titleNative.ilike(`%${search}%`)))
     }
     if (genres.length > 0) {
-      q = q.where((m) =>
-        m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))
-      )
+      q = q.where((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))))
     }
     if (tags.length > 0) {
-      q = q.where((m) =>
-        m.tags.some((t) => t.tag.some((te) => te.name.in(tags)))
-      )
+      q = q.where((m) => m.tags.some((t) => t.tag.some((te) => te.name.in(tags))))
     }
     if (formats.length > 0) {
-      q = q.where((m) => m.format.in(formats as any))
+      q = q.where((m) => m.format.in(formats as AnimeFormat[]))
     }
     if (statuses.length > 0) {
-      q = q.where((m) => m.status.in(statuses as any))
+      q = q.where((m) => m.status.in(statuses as MediaStatus[]))
     }
     if (years.length > 0) {
       q = q.where((m) => m.seasonYear.in(years))
     }
     if (season) {
-      q = q.where({ seasonSeason: season as any })
+      q = q.where({ seasonSeason: season as AnimeSeason })
     }
     if (query?.cursor) {
-      q = q.where((m) =>
-        sortOrder === 'asc' ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
-      )
+      q = q.where((m) => (sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)))
     }
+    return q
+  }
 
-    let itemsQ = q
-    if (sortBy === 'score') {
-      itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.averageScore.asc({ nulls: 'last' }) : x.averageScore.desc({ nulls: 'last' }),
-        (x) => x.id.asc(),
-      ])
-    } else if (sortBy === 'title') {
-      itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.titlePrimary.asc() : x.titlePrimary.desc(),
-        (x) => x.id.asc(),
-      ])
-    } else if (sortBy === 'releaseDate') {
-      itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.seasonYear.asc({ nulls: 'last' }) : x.seasonYear.desc({ nulls: 'last' }),
-        (x) => x.id.asc(),
-      ])
-    } else if (sortBy === 'trending' || sortBy === 'favorites') {
-      itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.favorites.asc() : x.favorites.desc(),
-        (x) => x.id.asc(),
-      ])
-    } else if (sortBy === 'updatedAt') {
-      itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.updatedAt.asc() : x.updatedAt.desc(),
-        (x) => x.id.asc(),
-      ])
-    } else {
-      itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.popularity.asc() : x.popularity.desc(),
-        (x) => x.id.asc(),
-      ])
+  private static orderCatalogQuery(q: ReturnType<typeof BorealisAnimeServ.buildCatalogFilterQuery>, sortBy: string, sortOrder: "asc" | "desc") {
+    if (sortBy === "score") {
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.averageScore.asc({ nulls: "last" }) : x.averageScore.desc({ nulls: "last" })), (x) => x.id.asc()])
     }
+    if (sortBy === "title") {
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.titlePrimary.asc() : x.titlePrimary.desc()), (x) => x.id.asc()])
+    }
+    if (sortBy === "releaseDate") {
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.seasonYear.asc({ nulls: "last" }) : x.seasonYear.desc({ nulls: "last" })), (x) => x.id.asc()])
+    }
+    if (sortBy === "trending" || sortBy === "favorites") {
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()), (x) => x.id.asc()])
+    }
+    if (sortBy === "updatedAt") {
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()), (x) => x.id.asc()])
+    }
+    return q.orderBy([(x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()), (x) => x.id.asc()])
+  }
+
+  public static async getCatalog(query?: AnimeCatalogQuery) {
+    const page = Math.max(1, Number(query?.page ?? 1))
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.DEFAULT_LIST)))
+    const skip = query?.cursor ? 0 : (page - 1) * limit
+
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
+    const q = this.buildCatalogFilterQuery(query, sortOrder)
+    const itemsQ = this.orderCatalogQuery(q, sortBy, sortOrder)
 
     const [total, rawItems] = await Promise.all([
       countOf(q),
@@ -132,51 +109,31 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
         .offset(skip)
         .limit(limit)
         .select(
-          'id',
-          'titlePrimary',
-          'titleSecondary',
-          'titleNative',
-          'coverImage',
-          'bannerImage',
-          'description',
-          'source',
-          'format',
-          'status',
-          'seasonYear',
-          'seasonSeason',
-          'episodeCount',
-          'averageScore',
-          'popularity',
-          'favorites',
-          'startDateYear'
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "titleNative",
+          "coverImage",
+          "bannerImage",
+          "description",
+          "source",
+          "format",
+          "status",
+          "seasonYear",
+          "seasonSeason",
+          "episodeCount",
+          "averageScore",
+          "popularity",
+          "favorites",
+          "startDateYear"
         )
-        .include('genres', (g) =>
-          g.include('genre', (ge) => ge.select('id', 'name'))
-        )
-        .include('tags', (t) =>
-          t.include('tag', (te) => te.select('id', 'name'))
-        )
-        .include('studios', (st) =>
-          st.include('studio', (s) => s.select('id', 'name'))
-        )
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+        .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
+        .include("studios", (st) => st.include("studio", (s) => s.select("id", "name")))
         .all(),
     ])
 
-    const items = rawItems.map((x) => ({
-      id: x.id,
-      titlePrimary: x.titlePrimary,
-      titleSecondary: x.titleSecondary ?? null,
-      titleNative: x.titleNative ?? null,
-      coverImage: x.coverImage ?? null,
-      bannerImage: x.bannerImage ?? null,
-      averageScore: x.averageScore ?? null,
-      format: x.format ? String(x.format) : null,
-      status: x.status ? String(x.status) : null,
-      startDateYear: x.startDateYear ?? x.seasonYear ?? null,
-      description: x.description ?? null,
-      genres: (x.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })),
-      tags: (x.tags || []).filter((t: any) => Boolean(t.tag)).map((t: any) => ({ id: t.tag!.id, name: t.tag!.name })),
-    }))
+    const items = this.formatCatalogItems(rawItems)
 
     const hasMore = skip + items.length < total
 
@@ -198,50 +155,50 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
 
   public static async getFilters() {
     return cache.getOrSet(
-      'borealis:filters:anime',
+      "borealis:filters:anime",
       async () => {
         const [statuses, formats, years, seasons, allGenres] = await Promise.all([
-          prisma.orm.public.Anime.groupBy('status').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Anime.groupBy('format').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Anime.groupBy('seasonYear').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Anime.groupBy('seasonSeason').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Genre.select('id', 'name')
-            .include('anime', (a) => a.count())
+          prisma.orm.public.Anime.groupBy("status").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Anime.groupBy("format").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Anime.groupBy("seasonYear").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Anime.groupBy("seasonSeason").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Genre.select("id", "name")
+            .include("anime", (a) => a.count())
             .orderBy((g) => g.name.asc())
             .all(),
         ])
 
         return {
           success: true,
-          statuses: statuses
-            .filter((r) => r.status !== null)
-            .map((r) => ({ value: r.status as string, count: r.count })),
-          formats: formats
-            .filter((r) => r.format !== null)
-            .map((r) => ({ value: r.format as string, count: r.count })),
-          genres: allGenres
-            .map((g: any) => ({ value: g.name, count: g.anime ?? 0 }))
-            .filter((g) => g.count > 0),
+          statuses: statuses.filter((r) => r.status !== null).map((r) => ({ value: r.status as string, count: r.count })),
+          formats: formats.filter((r) => r.format !== null).map((r) => ({ value: r.format as string, count: r.count })),
+          genres: allGenres.map((g) => ({ value: g.name, count: g.anime ?? 0 })).filter((g) => g.count > 0),
           tags: [],
           years: years
             .filter((r) => r.seasonYear !== null)
             .map((r) => ({ value: Number(r.seasonYear), count: r.count }))
             .sort((a, b) => b.value - a.value),
-          seasons: seasons
-            .filter((r) => r.seasonSeason !== null)
-            .map((r) => ({ value: r.seasonSeason as string, count: r.count })),
+          seasons: seasons.filter((r) => r.seasonSeason !== null).map((r) => ({ value: r.seasonSeason as string, count: r.count })),
         }
       },
-      600
+      CACHE_TTL.TEN_MINUTES_SECONDS
     )
   }
 
   public static async getById(id: number) {
     const load = () =>
       prisma.orm.public.Anime.where({ id })
-        .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name')))
-        .include('tags', (t) => t.include('tag', (te) => te.select('id', 'name')))
-        .include('studios', (st) => st.include('studio', (s) => s.select('id', 'name', 'isAnimationStudio')))
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+        .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
+        .include("studios", (st) => st.include("studio", (s) => s.select("id", "name", "isAnimationStudio")))
         .first()
 
     let anime = await load()
@@ -249,16 +206,18 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
       throw new NotFound(`Anime with ID ${id} not found`)
     }
 
-    if (anime.alUpdatedAt == null && anime.anilistId) {
-      await MediaEntitySyncer.syncAnime(id, anime.anilistId).catch(() => {})
+    if (!anime.alUpdatedAt && anime.anilistId) {
+      await MediaEntitySyncer.syncAnime(id, anime.anilistId).catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
       anime = (await load()) ?? anime
     }
 
-    MediaQueueManager.queueIfStale('ANIME', id, anime, anime.anilistId)
+    MediaQueueManager.queueIfStale("ANIME", id, anime, anime.anilistId)
 
-    const characters = await fetchTopCharacters('ANIME', id, 16)
+    const characters = await fetchTopCharacters("ANIME", id, BOREALIS_LIMITS.CHARACTER_PREVIEW)
 
-    const a: any = anime
+    const a = anime
     return {
       success: true,
       media: {
@@ -285,8 +244,8 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
         endDateYear: a.endDateYear ?? null,
         endDateMonth: a.endDateMonth ?? null,
         endDateDay: a.endDateDay ?? null,
-        genres: (a.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre!),
-        tags: (a.tags || []).filter((t: any) => Boolean(t.tag)).map((t: any) => t.tag!),
+        genres: (a.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
+        tags: (a.tags || []).filter((t) => Boolean(t.tag)).map((t) => t.tag!),
         source: a.source,
         format: a.format,
         status: a.status,
@@ -304,8 +263,8 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
         nextAiringAt: a.nextAiringAt ?? null,
         updatedAt: a.updatedAt,
         studios: (a.studios || [])
-          .filter((s: any) => Boolean(s.studio))
-          .map((s: any) => ({
+          .filter((s) => Boolean(s.studio))
+          .map((s) => ({
             id: s.id ?? s.studio!.id,
             isMain: Boolean(s.isMain),
             studio: s.studio!,
@@ -319,21 +278,25 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async refresh(id: number) {
-    const anime = await prisma.orm.public.Anime.where({ id }).select('id', 'anilistId', 'titlePrimary').first()
+    const anime = await prisma.orm.public.Anime.where({ id }).select("id", "anilistId", "titlePrimary").first()
     if (!anime) {
       throw new NotFound(`Anime with ID ${id} not found`)
     }
 
-    await prisma.orm.public.Anime.where({ id }).update({ updatedAt: new Date() })
+    await prisma.orm.public.Anime.where({ id }).update({
+      updatedAt: new Date(),
+    })
 
-    await MediaQueueManager.enqueueMediaUpdate('ANIME', id, {
+    await MediaQueueManager.enqueueMediaUpdate("ANIME", id, {
       externalId: anime.anilistId,
       priority: 1,
       depth: 0,
       maxDepth: 0,
-      triggeredBy: 'manual',
+      triggeredBy: "manual",
       forceRefresh: true,
-    }).catch(() => {})
+    }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
 
     return {
       success: true,
@@ -342,64 +305,54 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
     }
   }
 
-  public static async getSimilar(id: number, limit: number = 24) {
-    const source = await prisma.orm.public.Anime.where({ id })
-      .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name')))
-      .include('tags', (t) => t.include('tag', (te) => te.select('id', 'name')))
-      .include('studios', (st) => st.include('studio', (s) => s.select('id', 'name')))
-      .first()
-
-    if (!source) {
-      throw new NotFound(`Anime with ID ${id} not found`)
-    }
-
-    const sourceGenres = (source.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre!)
-    const sourceTags = (source.tags || []).filter((t: any) => Boolean(t.tag)).map((t: any) => t.tag!)
-    const sourceGenreIds = new Set(sourceGenres.map((g: any) => g.id))
-    const sourceTagIds = new Set(sourceTags.map((t: any) => t.id))
-    const sourceStudioIds = new Set(source.studios.map((s) => s.studioId))
-
-    let candidatesQ = prisma.orm.public.Anime.where((a) => a.id.neq(id))
-    const conds: any[] = []
-    if (sourceGenreIds.size > 0) conds.push((a: any) => a.genres.some((g: any) => g.genreId.in(Array.from(sourceGenreIds))))
-    if (sourceTagIds.size > 0) conds.push((a: any) => a.tags.some((t: any) => t.tagId.in(Array.from(sourceTagIds))))
-    if (sourceStudioIds.size > 0) conds.push((a: any) => a.studios.some((s: any) => s.studioId.in(Array.from(sourceStudioIds))))
-    if (source.format) conds.push((a: any) => a.format.eq(source.format))
-    if (conds.length > 0) {
-      candidatesQ = candidatesQ.where((a) => or(...conds.map((c) => c(a))))
-    }
-
-    const rawCandidates = await candidatesQ
-      .limit(120)
-      .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name')))
-      .include('tags', (t) => t.include('tag', (te) => te.select('id', 'name')))
-      .include('studios', (st) => st.include('studio', (s) => s.select('id', 'name')))
-      .all()
-
-    const candidates = rawCandidates.map((candidate: any) => ({
+  private static normalizeSimilarCandidates<
+    T extends {
+      genres?: Array<{ genre?: { id: number; name: string } | null }>
+      tags?: Array<{ tag?: { id: number; name: string } | null }>
+    },
+  >(rawCandidates: T[]) {
+    return rawCandidates.map((candidate) => ({
       ...candidate,
-      genres: (candidate.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre!),
-      tags: (candidate.tags || []).filter((t: any) => Boolean(t.tag)).map((t: any) => t.tag!),
+      genres: (candidate.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
+      tags: (candidate.tags || []).filter((t) => Boolean(t.tag)).map((t) => t.tag!),
     }))
+  }
 
-    const scored = candidates.map((candidate) => {
+  private static scoreSimilarCandidates<
+    T extends {
+      id: number
+      titlePrimary: string
+      titleSecondary?: string | null
+      titleNative?: string | null
+      coverImage?: string | null
+      bannerImage?: string | null
+      averageScore?: number | null
+      format?: unknown
+      status?: unknown
+      startDateYear?: number | null
+      seasonYear?: number | null
+      description?: string | null
+      genres: Array<{ id: number; name: string }>
+      tags: Array<{ id: number; name: string }>
+    },
+  >(candidates: T[], sourceGenreIds: Set<number>, sourceTagIds: Set<number>, sourceFormat?: string | null) {
+    return candidates.map((candidate) => {
       let similarityScore = 0
       const candGenreIds = new Set(candidate.genres.map((g) => g.id))
       const genreIntersection = Array.from(sourceGenreIds).filter((gid) => candGenreIds.has(gid))
       const genreUnion = new Set([...sourceGenreIds, ...candGenreIds])
       if (genreUnion.size > 0 && genreIntersection.length > 0) {
-        similarityScore += Math.round((genreIntersection.length / genreUnion.size) * 40)
+        similarityScore += Math.round((genreIntersection.length / genreUnion.size) * BOREALIS_SIMILARITY.GENRE_WEIGHT)
       }
       const candTagIds = new Set(candidate.tags.map((t) => t.id))
       const tagIntersection = Array.from(sourceTagIds).filter((tid) => candTagIds.has(tid))
       const tagUnion = new Set([...sourceTagIds, ...candTagIds])
       if (tagUnion.size > 0 && tagIntersection.length > 0) {
-        similarityScore += Math.round((tagIntersection.length / tagUnion.size) * 25)
+        similarityScore += Math.round((tagIntersection.length / tagUnion.size) * BOREALIS_SIMILARITY.TAG_WEIGHT)
       }
-      if (candidate.format && source.format && candidate.format === source.format) {
-        similarityScore += 15
+      if (candidate.format && sourceFormat && candidate.format === sourceFormat) {
+        similarityScore += BOREALIS_SIMILARITY.FORMAT_BONUS
       }
-
       return {
         id: candidate.id,
         titlePrimary: candidate.titlePrimary,
@@ -417,26 +370,110 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
         similarityScore,
       }
     })
+  }
+
+  private static formatSimilarAnimeItem(s: {
+    id: number
+    titlePrimary: string
+    titleSecondary?: string | null
+    titleNative?: string | null
+    coverImage?: string | null
+    bannerImage?: string | null
+    averageScore?: number | null
+    format?: unknown
+    status?: unknown
+    startDateYear?: number | null
+    description?: string | null
+    genres: { id: number; name: string }[]
+    tags: { id: number; name: string }[]
+  }) {
+    return {
+      id: s.id,
+      titlePrimary: s.titlePrimary,
+      titleSecondary: s.titleSecondary ?? null,
+      titleNative: s.titleNative ?? null,
+      coverImage: s.coverImage ?? null,
+      bannerImage: s.bannerImage ?? null,
+      averageScore: s.averageScore ?? null,
+      format: s.format ? String(s.format) : null,
+      status: s.status ? String(s.status) : null,
+      startDateYear: s.startDateYear ?? null,
+      description: s.description ?? null,
+      genres: s.genres,
+      tags: s.tags,
+    }
+  }
+
+  public static async getSimilar(id: number, limit: number = BOREALIS_LIMITS.SIMILAR_DEFAULT) {
+    const source = await prisma.orm.public.Anime.where({ id })
+      .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+      .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
+      .include("studios", (st) => st.include("studio", (s) => s.select("id", "name")))
+      .first()
+
+    if (!source) {
+      throw new NotFound(`Anime with ID ${id} not found`)
+    }
+
+    const sourceGenres = (source.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!)
+    const sourceTags = (source.tags || []).filter((t) => Boolean(t.tag)).map((t) => t.tag!)
+    const sourceGenreIds = new Set(sourceGenres.map((g) => g.id))
+    const sourceTagIds = new Set(sourceTags.map((t) => t.id))
+    const sourceStudioIds = new Set(source.studios.map((s) => s.studioId))
+
+    let candidatesQ = prisma.orm.public.Anime.where((a) => a.id.neq(id))
+    if (sourceGenreIds.size > 0 || sourceTagIds.size > 0 || sourceStudioIds.size > 0 || source.format) {
+      candidatesQ = candidatesQ.where((a) => {
+        const conds: ReturnType<typeof a.format.eq>[] = []
+        if (sourceGenreIds.size > 0) {
+          conds.push(a.genres.some((g) => g.genreId.in(Array.from(sourceGenreIds))))
+        }
+        if (sourceTagIds.size > 0) {
+          conds.push(a.tags.some((t) => t.tagId.in(Array.from(sourceTagIds))))
+        }
+        if (sourceStudioIds.size > 0) {
+          conds.push(a.studios.some((s) => s.studioId.in(Array.from(sourceStudioIds))))
+        }
+        if (source.format) conds.push(a.format.eq(source.format))
+        return or(...conds)
+      })
+    }
+
+    const rawCandidates = await candidatesQ
+      .limit(BOREALIS_LIMITS.SIMILAR_CANDIDATES)
+      .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+      .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
+      .include("studios", (st) => st.include("studio", (s) => s.select("id", "name")))
+      .all()
+
+    const candidates = this.normalizeSimilarCandidates(rawCandidates)
+
+    const scored = this.scoreSimilarCandidates(
+      candidates as Array<
+        (typeof candidates)[number] & {
+          id: number
+          titlePrimary: string
+          titleSecondary?: string | null
+          titleNative?: string | null
+          coverImage?: string | null
+          bannerImage?: string | null
+          averageScore?: number | null
+          status?: unknown
+          startDateYear?: number | null
+          seasonYear?: number | null
+          description?: string | null
+        }
+      >,
+      sourceGenreIds,
+      sourceTagIds,
+      source.format
+    )
 
     const items = scored
       .filter((s) => s.similarityScore > 0)
       .sort((a, b) => b.similarityScore - a.similarityScore)
       .slice(0, limit)
-      .map((s: any) => ({
-        id: s.id,
-        titlePrimary: s.titlePrimary,
-        titleSecondary: s.titleSecondary ?? null,
-        titleNative: s.titleNative ?? null,
-        coverImage: s.coverImage ?? null,
-        bannerImage: s.bannerImage ?? null,
-        averageScore: s.averageScore ?? null,
-        format: s.format ? String(s.format) : null,
-        status: s.status ? String(s.status) : null,
-        startDateYear: s.startDateYear ?? null,
-        description: s.description ?? null,
-        genres: s.genres,
-        tags: s.tags,
-      }))
+      .map((s) => this.formatSimilarAnimeItem(s))
 
     return {
       success: true,
@@ -446,7 +483,7 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async getRelations(id: number) {
-    const hydrated = await fetchMediaRelations('ANIME' as MediaType, id)
+    const hydrated = await fetchMediaRelations("ANIME" as MediaType, id)
     return {
       success: true,
       relations: hydrated.map((r) => ({
@@ -463,15 +500,14 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async getCharacters(id: number) {
-    const raw = await prisma.orm.public.MediaCharacter
-      .where((mc) => and(mc.mediaType.eq('ANIME' as MediaType), mc.mediaId.eq(id)))
-      .include('character')
-      .include('actor')
+    const raw = await prisma.orm.public.MediaCharacter.where((mc) => and(mc.mediaType.eq("ANIME" as MediaType), mc.mediaId.eq(id)))
+      .include("character")
+      .include("actor")
       .all()
 
     return {
       success: true,
-      characters: raw.map((c: any) => ({
+      characters: raw.map((c) => ({
         id: c.id,
         mediaId: c.mediaId,
         mediaType: c.mediaType,
@@ -505,14 +541,13 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async getStaff(id: number) {
-    const raw = await prisma.orm.public.MediaStaff
-      .where((ms) => and(ms.mediaType.eq('ANIME' as MediaType), ms.mediaId.eq(id)))
-      .include('person')
+    const raw = await prisma.orm.public.MediaStaff.where((ms) => and(ms.mediaType.eq("ANIME" as MediaType), ms.mediaId.eq(id)))
+      .include("person")
       .all()
 
     return {
       success: true,
-      staff: raw.map((s: any) => ({
+      staff: raw.map((s) => ({
         id: s.id,
         mediaId: s.mediaId,
         mediaType: s.mediaType,
@@ -534,31 +569,28 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async getEpisodes(id: number) {
-    const episodes = await prisma.orm.public.AnimeEpisode
-      .where({ animeId: id })
+    const episodes = await prisma.orm.public.AnimeEpisode.where({ animeId: id })
       .orderBy((ep) => ep.number.asc())
       .all()
     return { success: true, episodes }
   }
 
   public static async getImages(id: number) {
-    const anime = await prisma.orm.public.Anime.where({ id })
-      .select('images')
-      .first()
+    const anime = await prisma.orm.public.Anime.where({ id }).select("images").first()
     if (!anime) throw new NotFound(`Anime with ID ${id} not found`)
     return {
       success: true,
       images: {
-        mal: imageSource(anime.images, 'mal'),
-        anilist: imageSource(anime.images, 'anilist'),
-        thetvdb: imageSource(anime.images, 'thetvdb'),
+        mal: imageSource(anime.images, "mal"),
+        anilist: imageSource(anime.images, "anilist"),
+        thetvdb: imageSource(anime.images, "thetvdb"),
       },
     }
   }
 
   public static async getStats(id: number) {
-    const anime: any = await prisma.orm.public.Anime.where({ id })
-      .select('averageScore', 'alAverageScore', 'alPopularity', 'alFavorites', 'malPopularity', 'malFavorites', 'malAverageScore', 'scoreDistribution', 'statusDistribution', 'favorites')
+    const anime = await prisma.orm.public.Anime.where({ id })
+      .select("averageScore", "alAverageScore", "alPopularity", "alFavorites", "malPopularity", "malFavorites", "malAverageScore", "scoreDistribution", "statusDistribution", "favorites")
       .first()
     if (!anime) throw new NotFound(`Anime with ID ${id} not found`)
     return {
@@ -580,20 +612,20 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   public static async getFriends(id: number, currentUserId?: string) {
     if (!currentUserId) return { success: true, friends: [] }
 
-    const userFriends = await prisma.orm.public.Friend
-      .where({ userId: currentUserId })
-      .select('friendId')
+    const userFriends = await prisma.orm.public.Friend.where({
+      userId: currentUserId,
+    })
+      .select("friendId")
       .all()
 
     const friendIds = userFriends.map((f) => f.friendId)
     if (friendIds.length === 0) return { success: true, friends: [] }
 
-    const rawEntries = await prisma.orm.public.AnimeList
-      .where((l) => and(l.animeId.eq(id), l.private.eq(false), l.userId.in(friendIds)))
-      .include('user', (u: any) => u.select('id', 'username', 'customization'))
+    const rawEntries = await prisma.orm.public.AnimeList.where((l) => and(l.animeId.eq(id), l.private.eq(false), l.userId.in(friendIds)))
+      .include("user", (u) => u.select("id", "username", "customization"))
       .all()
 
-    const friends = rawEntries.map((raw: any) => {
+    const friends = rawEntries.map((raw) => {
       const profile = getProfileCustomization(raw.user?.customization)
       return {
         id: raw.id,
@@ -607,9 +639,9 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
         updatedAt: toDate(raw.updatedAt).toISOString(),
         user: {
           id: raw.user?.id || raw.userId,
-          username: raw.user?.username || 'Unknown',
+          username: raw.user?.username || "Unknown",
           customization: raw.user?.customization || null,
-          displayName: profile.displayName || raw.user?.username || 'Unknown',
+          displayName: profile.displayName || raw.user?.username || "Unknown",
           avatarUrl: profile.avatarUrl || null,
           avatarFrame: profile.avatarFrame || null,
           displayNameStyle: profile.displayNameStyle || null,
@@ -622,24 +654,24 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
 
   public static async getPeople(id: number, query?: { page?: number; limit?: number; status?: string }) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
     const skip = (page - 1) * limit
     const filterStatus = query?.status?.toUpperCase()?.trim()
 
     let q = prisma.orm.public.AnimeList.where({ animeId: id, private: false })
-    if (filterStatus) q = q.where({ status: filterStatus as any })
+    if (filterStatus) q = q.where({ status: filterStatus as ListStatus })
 
     const [total, rawEntries] = await Promise.all([
       countOf(q),
       q
-        .orderBy((item: any) => item.updatedAt.desc())
+        .orderBy((item) => item.updatedAt.desc())
         .offset(skip)
         .limit(limit)
-        .include('user', (u: any) => u.select('id', 'username', 'customization'))
+        .include("user", (u) => u.select("id", "username", "customization"))
         .all(),
     ])
 
-    const people = rawEntries.map((raw: any) => {
+    const people = rawEntries.map((raw) => {
       const profile = getProfileCustomization(raw.user?.customization)
       return {
         id: raw.id,
@@ -653,9 +685,9 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
         updatedAt: toDate(raw.updatedAt).toISOString(),
         user: {
           id: raw.user?.id || raw.userId,
-          username: raw.user?.username || 'Unknown',
+          username: raw.user?.username || "Unknown",
           customization: raw.user?.customization || null,
-          displayName: profile.displayName || raw.user?.username || 'Unknown',
+          displayName: profile.displayName || raw.user?.username || "Unknown",
           avatarUrl: profile.avatarUrl || null,
           avatarFrame: profile.avatarFrame || null,
           displayNameStyle: profile.displayNameStyle || null,
@@ -665,7 +697,7 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
 
     return {
       success: true,
-      mediaType: 'anime',
+      mediaType: "anime",
       mediaId: id,
       total,
       page,
@@ -677,15 +709,14 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async getRecommendations(id: number) {
-    const recs = await prisma.orm.public.MediaRecommendation
-      .where((r) => and(r.sourceType.eq('ANIME' as MediaType), r.sourceId.eq(id)))
-      .include('user', (u: any) => u.select('id', 'username', 'customization'))
+    const recs = await prisma.orm.public.MediaRecommendation.where((r) => and(r.sourceType.eq("ANIME" as MediaType), r.sourceId.eq(id)))
+      .include("user", (u) => u.select("id", "username", "customization"))
       .orderBy((r) => r.score.desc())
       .all()
 
     return {
       success: true,
-      recommendations: recs.map((r: any) => {
+      recommendations: recs.map((r) => {
         const profile = getProfileCustomization(r.user?.customization)
         return {
           id: r.id,
@@ -700,8 +731,8 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
           createdAt: toDate(r.createdAt).toISOString(),
           user: {
             id: r.user?.id || r.userId,
-            username: r.user?.username || 'Unknown',
-            displayName: profile.displayName || r.user?.username || 'Unknown',
+            username: r.user?.username || "Unknown",
+            displayName: profile.displayName || r.user?.username || "Unknown",
             avatarUrl: profile.avatarUrl || null,
           },
         }

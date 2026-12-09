@@ -1,23 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChannelType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  TextChannel,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
+import { ApplicationCommandOptionType, ChannelType, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, TextChannel } from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error");
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success");
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class SlowmodeCommand extends Command {
   constructor() {
@@ -60,45 +47,42 @@ Set the slowmode (rate limit) for a channel.
 
 ### Details
 - Duration format: \`5s\`, \`1m\`, \`2h\`, etc.`,
-    });
+    })
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const duration = interaction.options.getInteger("duration", true);
-    const channel = (interaction.options.getChannel("channel") ||
-      interaction.channel) as TextChannel;
+    const duration = interaction.options.getInteger("duration", true)
+    const channel = (interaction.options.getChannel("channel") || interaction.channel) as TextChannel
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
     successEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
 
     if (!channel) {
-      errorEmbed.setDescription("Could not resolve channel.");
+      errorEmbed.setDescription("Could not resolve channel.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     try {
-      await channel.setRateLimitPerUser(duration);
+      await channel.setRateLimitPerUser(duration)
 
-      successEmbed.setDescription(
-        `Successfully set slowmode for ${channel} to ${duration} seconds.`,
-      );
-      return interaction.reply({ embeds: [successEmbed] });
+      successEmbed.setDescription(`Successfully set slowmode for ${channel} to ${duration} seconds.`)
+      return interaction.reply({ embeds: [successEmbed] })
     } catch (error) {
-      console.error(error);
-      errorEmbed.setDescription("An error occurred while setting slowmode.");
+      console.error(error)
+      errorEmbed.setDescription("An error occurred while setting slowmode.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
   }
 }

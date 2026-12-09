@@ -72,8 +72,6 @@
   const detailMetaModified = document.getElementById("detail-meta-modified")
   const detailMetaCreated = document.getElementById("detail-meta-created")
 
-
-
   let liveTotpTimer = null
 
   // ----------------------------------------------------
@@ -81,7 +79,11 @@
   // ----------------------------------------------------
   async function loadVaultData() {
     try {
-      const res = await ext.runtime.sendMessage({ action: "GET_ALL_CIPHERS" })
+      let res = await ext.runtime.sendMessage({ action: "GET_ALL_CIPHERS" })
+      if (res && res.isUnlocked && (!res.ciphers || res.ciphers.length === 0)) {
+        await ext.runtime.sendMessage({ action: "SYNC_VAULT", payload: { force: true } }).catch(() => {})
+        res = await ext.runtime.sendMessage({ action: "GET_ALL_CIPHERS" })
+      }
       if (!res || res.error) {
         state.allCiphers = []
         renderCiphersList()
@@ -166,6 +168,12 @@
           const tB = new Date(b.updatedAt || b.createdAt || 0).getTime()
           return tB - tA
         })
+      case "updated_asc":
+        return list.sort((a, b) => {
+          const tA = new Date(a.updatedAt || a.createdAt || 0).getTime()
+          const tB = new Date(b.updatedAt || b.createdAt || 0).getTime()
+          return tA - tB
+        })
       case "created_desc":
         return list.sort((a, b) => {
           const tA = new Date(a.createdAt || 0).getTime()
@@ -184,6 +192,26 @@
           const tB = new Date(b.lastUsedAt || 0).getTime()
           return tB - tA
         })
+      case "autofilled_desc":
+        return list.sort((a, b) => {
+          const tA = new Date(a.lastAutofilledAt || a.lastUsedAt || 0).getTime()
+          const tB = new Date(b.lastAutofilledAt || b.lastUsedAt || 0).getTime()
+          return tB - tA
+        })
+      case "favorites_first":
+        return list.sort((a, b) => {
+          if (Boolean(b.favorite) !== Boolean(a.favorite)) return b.favorite ? 1 : -1
+          return (a.title || "").localeCompare(b.title || "")
+        })
+      case "type_asc":
+        return list.sort((a, b) => {
+          const tA = a.data?.itemType || String(a.type || "login")
+          const tB = b.data?.itemType || String(b.type || "login")
+          const cmp = tA.localeCompare(tB)
+          return cmp !== 0 ? cmp : (a.title || "").localeCompare(b.title || "")
+        })
+      case "username_asc":
+        return list.sort((a, b) => (a.data?.username || a.data?.email || "").localeCompare(b.data?.username || b.data?.email || ""))
       case "title_asc":
       default:
         return list.sort((a, b) => (a.title || "").localeCompare(b.title || ""))
@@ -198,17 +226,42 @@
   // ----------------------------------------------------
   // Render Left Master List
   // ----------------------------------------------------
-    // Step 2: Tiered Match Section Rendering
+  // Step 2: Tiered Match Section Rendering
   // Step 2.1: Exact Domain, Base Domain & All Items Rendering
+  function getCipherItemCategory(c) {
+    if (c.type === "SSH_KEY" || c.type === 2 || c.data?.itemType === "ssh") return "ssh"
+    const t = c.data?.itemType
+    if (t === "note") return "note"
+    if (t === "card") return "card"
+    if (t === "identity") return "identity"
+    return "login"
+  }
+
   function renderCiphersList() {
-    let filtered = state.allCiphers.filter((c) => !c.deletedAt)
+    const filterKey = state.activeListFilter || "all"
+    const trashBanner = document.getElementById("trash-banner")
+    if (trashBanner) trashBanner.style.display = filterKey === "trash" ? "flex" : "none"
+
+    let filtered =
+      filterKey === "trash"
+        ? state.allCiphers.filter((c) => Boolean(c.deletedAt))
+        : state.allCiphers.filter((c) => !c.deletedAt)
+
+    if (filterKey === "favorites") {
+      filtered = filtered.filter((c) => Boolean(c.favorite))
+    } else if (["login", "note", "card", "ssh", "identity"].includes(filterKey)) {
+      filtered = filtered.filter((c) => getCipherItemCategory(c) === filterKey)
+    }
+
+    // Highlight active category pill
+    document.querySelectorAll("[data-vault-cat]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.vaultCat === filterKey)
+    })
 
     // Search query filter with multi-term AND, * wildcards, and prefix support
     const rawQuery = state.currentSearchQuery.trim()
     if (rawQuery) {
-      const tokens = (rawQuery.match(/(?:[^\s"]+|"[^"]*")+/g) || [])
-        .map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase())
-        .filter(Boolean)
+      const tokens = (rawQuery.match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase()).filter(Boolean)
 
       const matchesPattern = (haystack, pattern) => {
         if (!pattern) return true
@@ -230,9 +283,7 @@
           const title = (c.title || "").toLowerCase()
           const username = (c.data?.username || "").toLowerCase()
           const email = (c.data?.email || "").toLowerCase()
-          const urisList = (c.data?.uris || c.login?.uris || c.data?.websites || [])
-            .map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase())
-            .filter(Boolean)
+          const urisList = (c.data?.uris || c.login?.uris || c.data?.websites || []).map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase()).filter(Boolean)
           if (c.data?.passkey?.rpId) urisList.push(String(c.data.passkey.rpId).toLowerCase())
           const notes = (c.data?.notes || c.data?.noteBody || "").toLowerCase()
 
@@ -257,13 +308,7 @@
               const val = tok.replace(/^notes?:/, "")
               return matchesPattern(notes, val)
             }
-            return (
-              matchesPattern(title, tok) ||
-              matchesPattern(username, tok) ||
-              matchesPattern(email, tok) ||
-              urisList.some((u) => matchesPattern(u, tok)) ||
-              matchesPattern(notes, tok)
-            )
+            return matchesPattern(title, tok) || matchesPattern(username, tok) || matchesPattern(email, tok) || urisList.some((u) => matchesPattern(u, tok)) || matchesPattern(notes, tok)
           })
         })
       }
@@ -274,7 +319,7 @@
     // Matching sections for current tab (Exact Domain vs Base Domain vs Rest)
     const exactMatches = state.matchingCiphers.filter((c) => c._matchTier === "exact")
     const baseMatches = state.matchingCiphers.filter((c) => c._matchTier === "base")
-    const showMatching = state.matchingCiphers.length > 0 && !rawQuery
+    const showMatching = state.matchingCiphers.length > 0 && !rawQuery && (state.activeListFilter === "all" || !state.activeListFilter)
 
     let currentHostname = "current site"
     let currentBaseDomain = ""
@@ -361,15 +406,7 @@
     const iconSvg = getItemIconSvg(subType)
 
     const hasPasskey = Boolean(data.passkey || data.itemType === "passkey" || cipher.type === "PASSKEY")
-    const rawTotp =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher.totpSecret ||
-      cipher.totp ||
-      cipher.login?.totp ||
-      ""
+    const rawTotp = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher.totpSecret || cipher.totp || cipher.login?.totp || ""
     const hasTotp = Boolean(rawTotp && String(rawTotp).trim())
 
     let badgesHtml = ""
@@ -440,11 +477,22 @@
 
   function selectCipher(id) {
     state.selectedCipherId = id
+    if (global.AkaromiEditor?.exitInlineEdit) {
+      global.AkaromiEditor.exitInlineEdit()
+    }
     document.querySelectorAll(".cipher-item-card").forEach((c) => {
       c.classList.toggle("active", c.dataset.cipherId === id)
     })
     const cipher = state.allCiphers.find((c) => c.id === id)
     if (cipher) {
+      const isTrashed = Boolean(cipher.deletedAt)
+      const btnRestore = document.getElementById("btn-detail-restore")
+      const btnEdit = document.getElementById("btn-detail-edit")
+      const btnDelLabel = document.querySelector("#btn-menu-delete span")
+      if (btnRestore) btnRestore.style.display = isTrashed ? "inline-flex" : "none"
+      if (btnEdit) btnEdit.style.display = isTrashed ? "none" : "inline-flex"
+      if (btnDelLabel) btnDelLabel.textContent = isTrashed ? "Delete Permanently" : "Delete Item"
+
       renderCipherDetail(cipher)
       // Mobile support: make detail pane active
       const detailPane = document.getElementById("item-detail-pane")
@@ -469,7 +517,10 @@
       const parsed = new URL(clean)
       return parsed.hostname.replace(/^www\./, "") || rawUrl
     } catch {
-      return String(rawUrl).replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#:]/)[0]
+      return String(rawUrl)
+        .replace(/^https?:\/\//i, "")
+        .replace(/^www\./i, "")
+        .split(/[/?#:]/)[0]
     }
   }
 
@@ -603,36 +654,99 @@
     const itemType = data.itemType || (cipher.type === "SSH_KEY" || cipher.type === 2 ? "ssh" : "login")
     const structuredFields = []
     if (itemType === "card") {
-      if (data.cardHolder) structuredFields.push({ name: "Cardholder", value: data.cardHolder, isHidden: false })
-      if (data.cardNumber) structuredFields.push({ name: "Card Number", value: data.cardNumber, isHidden: true })
-      if (data.cardExp) structuredFields.push({ name: "Expiration", value: data.cardExp, isHidden: false })
-      if (data.cardCvv) structuredFields.push({ name: "Security Code (CVV)", value: data.cardCvv, isHidden: true })
-      if (data.cardPin) structuredFields.push({ name: "PIN", value: data.cardPin, isHidden: true })
+      if (data.cardHolder)
+        structuredFields.push({
+          name: "Cardholder",
+          value: data.cardHolder,
+          isHidden: false,
+        })
+      if (data.cardNumber)
+        structuredFields.push({
+          name: "Card Number",
+          value: data.cardNumber,
+          isHidden: true,
+        })
+      if (data.cardExp)
+        structuredFields.push({
+          name: "Expiration",
+          value: data.cardExp,
+          isHidden: false,
+        })
+      if (data.cardCvv)
+        structuredFields.push({
+          name: "Security Code (CVV)",
+          value: data.cardCvv,
+          isHidden: true,
+        })
+      if (data.cardPin)
+        structuredFields.push({
+          name: "PIN",
+          value: data.cardPin,
+          isHidden: true,
+        })
     } else if (itemType === "ssh") {
-      if (data.keyType) structuredFields.push({ name: "Key Type", value: data.keyType, isHidden: false })
-      if (data.publicKey) structuredFields.push({ name: "Public Key", value: data.publicKey, isHidden: false })
-      if (data.fingerprint) structuredFields.push({ name: "Fingerprint", value: data.fingerprint, isHidden: false })
-      if (data.privateKey) structuredFields.push({ name: "Private Key", value: data.privateKey, isHidden: true })
-      if (data.passphrase) structuredFields.push({ name: "Passphrase", value: data.passphrase, isHidden: true })
+      if (data.keyType)
+        structuredFields.push({
+          name: "Key Type",
+          value: data.keyType,
+          isHidden: false,
+        })
+      if (data.publicKey)
+        structuredFields.push({
+          name: "Public Key",
+          value: data.publicKey,
+          isHidden: false,
+        })
+      if (data.fingerprint)
+        structuredFields.push({
+          name: "Fingerprint",
+          value: data.fingerprint,
+          isHidden: false,
+        })
+      if (data.privateKey)
+        structuredFields.push({
+          name: "Private Key",
+          value: data.privateKey,
+          isHidden: true,
+        })
+      if (data.passphrase)
+        structuredFields.push({
+          name: "Passphrase",
+          value: data.passphrase,
+          isHidden: true,
+        })
     } else if (itemType === "identity") {
-      if (data.fullName) structuredFields.push({ name: "Full Name", value: data.fullName, isHidden: false })
-      if (data.company) structuredFields.push({ name: "Company", value: data.company, isHidden: false })
-      if (data.phone) structuredFields.push({ name: "Phone", value: data.phone, isHidden: false })
-      if (data.address) structuredFields.push({ name: "Address", value: data.address, isHidden: false })
+      if (data.fullName)
+        structuredFields.push({
+          name: "Full Name",
+          value: data.fullName,
+          isHidden: false,
+        })
+      if (data.company)
+        structuredFields.push({
+          name: "Company",
+          value: data.company,
+          isHidden: false,
+        })
+      if (data.phone)
+        structuredFields.push({
+          name: "Phone",
+          value: data.phone,
+          isHidden: false,
+        })
+      if (data.address)
+        structuredFields.push({
+          name: "Address",
+          value: data.address,
+          isHidden: false,
+        })
     }
 
     const customFields = [...structuredFields, ...(data.customFields || [])]
     if (detailCustomFieldsCard && detailCustomFieldsList) {
       const cardHeader = detailCustomFieldsCard.querySelector(".card-subtitle-header")
       if (cardHeader) {
-        cardHeader.textContent =
-          itemType === "card"
-            ? "Card Details"
-            : itemType === "ssh"
-              ? "SSH Key"
-              : itemType === "identity"
-                ? "Identity Details"
-                : "Custom Fields"
+        cardHeader.textContent = itemType === "card" ? "Card Details" : itemType === "ssh" ? "SSH Key" : itemType === "identity" ? "Identity Details" : "Custom Fields"
       }
       if (customFields.length > 0) {
         detailCustomFieldsCard.style.display = "flex"
@@ -715,15 +829,7 @@
 
     // TOTP Authenticator
     if (liveTotpTimer) clearInterval(liveTotpTimer)
-    const rawTotpSecret =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher.totpSecret ||
-      cipher.totp ||
-      cipher.login?.totp ||
-      ""
+    const rawTotpSecret = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher.totpSecret || cipher.totp || cipher.login?.totp || ""
     const totpSecret = typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
 
     if (rowDetailTotp) {
@@ -742,8 +848,10 @@
             if (detailValNextTotp) {
               if (nextCode) {
                 detailValNextTotp.textContent = `Next: ${nextCode.slice(0, 3)} ${nextCode.slice(3)}`
-                detailValNextTotp.style.display = "block"
+                detailValNextTotp.dataset.code = nextCode
+                detailValNextTotp.style.display = "inline-flex"
               } else {
+                detailValNextTotp.dataset.code = ""
                 detailValNextTotp.style.display = "none"
               }
             }
@@ -751,6 +859,12 @@
             const epoch = Math.floor(Date.now() / 1000)
             const remaining = 30 - (epoch % 30)
             if (detailTotpSeconds) detailTotpSeconds.textContent = String(remaining)
+            const ringEl = document.getElementById("detail-totp-ring-progress")
+            if (ringEl) {
+              const circumference = 94.25
+              ringEl.style.strokeDashoffset = String(circumference * (1 - remaining / 30))
+              ringEl.style.stroke = remaining <= 5 ? "var(--color-danger)" : "var(--primary)"
+            }
           } catch {}
         }
         updateTotp()
@@ -836,7 +950,7 @@
   // ----------------------------------------------------
   btnDetailEdit?.addEventListener("click", () => {
     const cipher = state.allCiphers.find((c) => c.id === state.selectedCipherId)
-    if (cipher) global.AkaromiEditor?.openEditModal(cipher)
+    if (cipher) global.AkaromiEditor?.enterInlineEdit(cipher)
   })
 
   btnToggleDetailEye?.addEventListener("click", (e) => {
@@ -882,14 +996,7 @@
   const handleCopyTotp = () => {
     const cipher = state.allCiphers.find((c) => c.id === state.selectedCipherId)
     const data = cipher?.data || {}
-    const rawTotpSecret =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher?.totpSecret ||
-      cipher?.totp ||
-      ""
+    const rawTotpSecret = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher?.totpSecret || cipher?.totp || ""
     const totpSecret = typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
 
     let code = detailValTotp?.dataset.code || detailValTotp?.textContent?.replace(/\s/g, "") || ""
@@ -898,42 +1005,64 @@
     }
 
     if (code && code !== "------" && code !== "--- ---") {
-      navigator.clipboard.writeText(code).then(() => {
-        showToast("2FA code copied to clipboard")
-      }).catch(() => {})
+      navigator.clipboard
+        .writeText(code)
+        .then(() => {
+          showToast("2FA code copied to clipboard")
+        })
+        .catch(() => {})
 
       const label = cipher?.title || "2FA Code"
 
       // Show floating countdown widget and auto-copy next code on active tab (top frame only, never send raw totpSecret)
       if (totpSecret && cipher?.id) {
-        ext.tabs.query({ active: true, currentWindow: true }).then(async (tabs) => {
-          if (tabs[0]?.id) {
-            await ext.runtime.sendMessage({
-              action: "AUTHORIZE_TAB_TOTP",
-              payload: { tabId: tabs[0].id, cipherId: cipher.id, url: tabs[0].url },
-            }).catch(() => {})
-            ext.tabs.sendMessage(
-              tabs[0].id,
-              {
-                action: "SHOW_FLOATING_TOTP_WIDGET",
-                payload: {
-                  cipherId: cipher.id,
-                  label,
-                  initialCode: code,
-                },
-              },
-              { frameId: 0 }
-            ).catch(() => {})
-          }
-        }).catch(() => {})
+        ext.tabs
+          .query({ active: true, currentWindow: true })
+          .then(async (tabs) => {
+            if (tabs[0]?.id) {
+              await ext.runtime
+                .sendMessage({
+                  action: "AUTHORIZE_TAB_TOTP",
+                  payload: {
+                    tabId: tabs[0].id,
+                    cipherId: cipher.id,
+                    url: tabs[0].url,
+                  },
+                })
+                .catch(() => {})
+              ext.tabs
+                .sendMessage(
+                  tabs[0].id,
+                  {
+                    action: "SHOW_FLOATING_TOTP_WIDGET",
+                    payload: {
+                      cipherId: cipher.id,
+                      label,
+                      initialCode: code,
+                    },
+                  },
+                  { frameId: 0 }
+                )
+                .catch(() => {})
+            }
+          })
+          .catch(() => {})
       }
     }
   }
 
-  rowDetailTotp?.addEventListener("click", handleCopyTotp)
-  btnCopyTotp?.addEventListener("click", (e) => {
+  detailValTotp?.addEventListener("click", (e) => {
     e.stopPropagation()
     handleCopyTotp()
+  })
+  detailValNextTotp?.addEventListener("click", (e) => {
+    e.stopPropagation()
+    const nextCode = detailValNextTotp?.dataset.code
+    if (!nextCode) return
+    navigator.clipboard.writeText(nextCode).then(
+      () => showToast("Next TOTP code copied"),
+      () => showToast("Copy failed")
+    )
   })
 
   // Sensitive note reveal toggle on click
@@ -986,13 +1115,16 @@
   btnMenuDelete?.addEventListener("click", async () => {
     if (detailDropdownMenu) detailDropdownMenu.style.display = "none"
     if (!state.selectedCipherId) return
-    if (confirm("Are you sure you want to delete this item?")) {
+    const current = state.allCiphers.find((c) => c.id === state.selectedCipherId)
+    const isTrashed = Boolean(current?.deletedAt)
+    const msg = isTrashed ? "Permanently delete this item? This cannot be undone." : "Move this item to Trash?"
+    if (confirm(msg)) {
       try {
         await ext.runtime.sendMessage({
           action: "DELETE_CIPHER",
-          payload: { id: state.selectedCipherId },
+          payload: { id: state.selectedCipherId, permanent: isTrashed },
         })
-        showToast("Item deleted")
+        showToast(isTrashed ? "Item permanently deleted" : "Moved to Trash")
         state.selectedCipherId = null
         await loadVaultData()
       } catch (err) {
@@ -1001,16 +1133,35 @@
     }
   })
 
+  document.getElementById("btn-detail-restore")?.addEventListener("click", async () => {
+    if (!state.selectedCipherId) return
+    try {
+      await ext.runtime.sendMessage({
+        action: "RESTORE_CIPHER",
+        payload: { id: state.selectedCipherId },
+      })
+      showToast("Item restored")
+      await loadVaultData()
+    } catch (err) {
+      showToast(err.message || "Failed to restore item")
+    }
+  })
+
+  document.getElementById("btn-empty-trash")?.addEventListener("click", async () => {
+    if (!confirm("Permanently delete all items in Trash? This cannot be undone.")) return
+    try {
+      await ext.runtime.sendMessage({ action: "EMPTY_TRASH" })
+      showToast("Trash emptied")
+      state.selectedCipherId = null
+      await loadVaultData()
+    } catch (err) {
+      showToast(err.message || "Failed to empty trash")
+    }
+  })
+
   async function autofillCipher(cipher) {
     const data = cipher.data || {}
-    const rawTotpSecret =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher.totpSecret ||
-      cipher.totp ||
-      ""
+    const rawTotpSecret = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher.totpSecret || cipher.totp || ""
     const totpSecret = typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
     const hasTotp = Boolean(totpSecret)
     let totpCode = ""
@@ -1022,10 +1173,16 @@
       const tabs = await ext.tabs.query({ active: true, currentWindow: true })
       if (tabs[0]?.id) {
         if (hasTotp && cipher.id) {
-          await ext.runtime.sendMessage({
-            action: "AUTHORIZE_TAB_TOTP",
-            payload: { tabId: tabs[0].id, cipherId: cipher.id, url: tabs[0].url },
-          }).catch(() => {})
+          await ext.runtime
+            .sendMessage({
+              action: "AUTHORIZE_TAB_TOTP",
+              payload: {
+                tabId: tabs[0].id,
+                cipherId: cipher.id,
+                url: tabs[0].url,
+              },
+            })
+            .catch(() => {})
         }
         ext.tabs
           .sendMessage(
@@ -1052,8 +1209,6 @@
       showToast("Autofill unavailable")
     }
   }
-
-
 
   function clearDecryptedState() {
     if (liveTotpTimer) {

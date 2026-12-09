@@ -1,27 +1,27 @@
-import { LynxClient } from "./client/client";
+import { LynxClient } from "./client/client"
 
-export const client = new LynxClient();
+export const client = new LynxClient()
 
-await client.start();
+await client.start()
 
-let isShuttingDown = false;
+let isShuttingDown = false
 
 const shutdown = async () => {
-  if (isShuttingDown) return;
-  isShuttingDown = true;
+  if (isShuttingDown) return
+  isShuttingDown = true
 
   try {
-    const { rewindBuffer } = await import("./services/rewindBufferService");
-    await rewindBuffer.flushToDatabase();
+    const { rewindBuffer } = await import("./services/rewindBufferService")
+    await rewindBuffer.flushToDatabase()
   } catch (err) {
-    console.error("Failed to flush buffer on shutdown:", err);
+    console.error("Failed to flush buffer on shutdown:", err)
   }
 
-  await client.destroy();
-  await client.cache.close();
-  await client.prisma.close();
-  process.exit(0);
-};
+  await client.destroy()
+  await client.cache.close()
+  await client.prisma.close()
+  process.exit(0)
+}
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown)
+process.on("SIGTERM", shutdown)

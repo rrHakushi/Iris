@@ -25,18 +25,10 @@ const LOCAL_PROVIDER_MAP: Record<string, string> = {
   TRAKT: "/icons/connections/trakt.svg",
 }
 
-export function getProviderIcon(
-  provider?: string | null,
-  fallbackIconUrl?: string | null
-): string | null {
+export function getProviderIcon(provider?: string | null, fallbackIconUrl?: string | null): string | null {
   if (!provider) return fallbackIconUrl || null
   const norm = provider.toUpperCase().replace(/[-_\s]/g, "")
-  return (
-    LOCAL_PROVIDER_MAP[norm] ||
-    LOCAL_PROVIDER_MAP[provider.toUpperCase()] ||
-    fallbackIconUrl ||
-    null
-  )
+  return LOCAL_PROVIDER_MAP[norm] || LOCAL_PROVIDER_MAP[provider.toUpperCase()] || fallbackIconUrl || null
 }
 
 export interface ProviderIconProps {
@@ -45,33 +37,13 @@ export interface ProviderIconProps {
   className?: string
 }
 
-export function ProviderIcon({
-  provider,
-  iconUrl,
-  className = "size-5",
-}: ProviderIconProps): React.JSX.Element {
+export function ProviderIcon({ provider, iconUrl, className = "size-5" }: ProviderIconProps): React.JSX.Element {
   const [error, setError] = useState(false)
   const resolvedUrl = getProviderIcon(provider, iconUrl)
 
   if (resolvedUrl && !error) {
-    return (
-      <img
-        src={resolvedUrl}
-        alt={provider}
-        className={`${className} object-contain`}
-        loading="lazy"
-        onError={() => setError(true)}
-      />
-    )
+    return <img src={resolvedUrl} alt={provider} className={`${className} object-contain`} loading="lazy" onError={() => setError(true)} />
   }
 
-  return (
-    <div
-      className={`flex items-center justify-center rounded-md bg-muted text-[10px] font-bold text-foreground select-none ${className}`}
-    >
-      {(provider || "").slice(0, 2).toUpperCase()}
-    </div>
-  )
+  return <div className={`flex items-center justify-center rounded-md bg-(--accent) text-[10px] font-bold text-foreground select-none ${className}`}>{(provider || "").slice(0, 2).toUpperCase()}</div>
 }
-
-

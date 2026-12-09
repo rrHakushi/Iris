@@ -48,11 +48,7 @@ function parseUrlSafe(urlString: string): URL | null {
  * - RegularExpression: Evaluates URI as a JS RegExp against target URL
  * - Never: Never matches
  */
-export function matchUri(
-  itemUri: string,
-  targetUrl: string,
-  matchType: BitwardenUriMatch = "BASE_DOMAIN"
-): boolean {
+export function matchUri(itemUri: string, targetUrl: string, matchType: BitwardenUriMatch = "BASE_DOMAIN"): boolean {
   if (!itemUri || !targetUrl) return false
   if (matchType === "NEVER") return false
 

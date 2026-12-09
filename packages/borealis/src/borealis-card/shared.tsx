@@ -2,26 +2,12 @@
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 
-import {
-  IconBuildingSkyscraper,
-  IconDisc,
-  IconMovie,
-  IconPhotoOff,
-  IconUserCheck,
-  IconUserHeart,
-} from "@tabler/icons-react"
+import { IconBuildingSkyscraper, IconDisc, IconMovie, IconPhotoOff, IconUserCheck, IconUserHeart } from "@NamelessLiberty/hephaestus/icons"
 
 import { type ListStatus } from "../media-list-status-text"
 import type { BorealisEntityType } from "../types"
 
-export const STATUS_DROPDOWN_OPTIONS: ListStatus[] = [
-  "IN_PROGRESS",
-  "COMPLETED",
-  "ON_HOLD",
-  "DROPPED",
-  "PLANNED",
-  "MAYBE",
-]
+export const STATUS_DROPDOWN_OPTIONS: ListStatus[] = ["IN_PROGRESS", "COMPLETED", "ON_HOLD", "DROPPED", "PLANNED", "MAYBE"]
 
 export const SCORE_OPTIONS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 
@@ -101,4 +87,3 @@ export function synthesizeWatchedEpisodes(seasonsList: any[], progressCount: num
   }
   return synthesized
 }
-

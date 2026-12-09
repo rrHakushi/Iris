@@ -56,24 +56,9 @@ export function ReliquaryProvider({ children }: { children: React.ReactNode }) {
 
       {activeDoc && (
         <>
-          <AddPageDialog
-            open={addPageOpen}
-            onOpenChange={setAddPageOpen}
-            doc={activeDoc}
-            onDocUpdated={setActiveDoc}
-          />
-          <BookStructureDialog
-            open={structureOpen}
-            onOpenChange={setStructureOpen}
-            doc={activeDoc}
-            onDocUpdated={setActiveDoc}
-          />
-          <DocSettingsDialog
-            open={settingsOpen}
-            onOpenChange={setSettingsOpen}
-            doc={activeDoc}
-            onDocUpdated={setActiveDoc}
-          />
+          <AddPageDialog open={addPageOpen} onOpenChange={setAddPageOpen} doc={activeDoc} onDocUpdated={setActiveDoc} />
+          <BookStructureDialog open={structureOpen} onOpenChange={setStructureOpen} doc={activeDoc} onDocUpdated={setActiveDoc} />
+          <DocSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} doc={activeDoc} onDocUpdated={setActiveDoc} />
         </>
       )}
     </ReliquaryContext.Provider>

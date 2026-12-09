@@ -1,5 +1,4 @@
 import { cookies } from "next/headers"
-import { jwtVerify } from "jose"
 
 export interface SessionUser {
   id: string
@@ -12,20 +11,21 @@ export interface SessionUser {
 
 export interface Session {
   user: SessionUser
-  expires?: string
+  sessionId?: string | null
+}
+
+function getElysiaInternalUrl(): string {
+  const url = typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL
+  if (!url) {
+    throw new Error("ELYSIA_URL environment variable is required")
+  }
+  return url.replace(/\/+$/, "")
 }
 
 /**
- * Server-side session verification using the `session` cookie and JWT_SECRET.
- * Strict implementation with zero fallbacks.
+ * Server-side session verification backed by Elysia's opaque session + Redis cache.
  */
 export async function auth(): Promise<Session | null> {
-  const secret =
-    typeof Bun !== "undefined" ? Bun.env.JWT_SECRET : process.env.JWT_SECRET
-  if (!secret) {
-    throw new Error("JWT_SECRET environment variable is required")
-  }
-
   const cookieStore = await cookies()
   const sessionToken = cookieStore.get("session")?.value
 
@@ -34,22 +34,43 @@ export async function auth(): Promise<Session | null> {
   }
 
   try {
-    const secretKey = new TextEncoder().encode(secret)
-    const { payload } = await jwtVerify(sessionToken, secretKey)
+    const res = await fetch(`${getElysiaInternalUrl()}/eleuthia/auth/session`, {
+      method: "GET",
+      headers: {
+        Cookie: `session=${sessionToken}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    })
 
-    if (!payload || !payload.id) {
+    if (!res.ok) {
+      return null
+    }
+
+    const data = (await res.json()) as {
+      authenticated?: boolean
+      sessionId?: string | null
+      user?: {
+        id: string
+        username: string
+        email?: string | null
+        permissions?: number[]
+      }
+    }
+
+    if (!data.authenticated || !data.user?.id) {
       return null
     }
 
     return {
+      sessionId: data.sessionId ?? null,
       user: {
-        id: String(payload.id),
-        name: (payload.username as string) ?? (payload.name as string) ?? null,
-        username: (payload.username as string) ?? null,
-        email: (payload.email as string) ?? null,
-        permissions: Array.isArray(payload.permissions) ? (payload.permissions as number[]) : [],
+        id: data.user.id,
+        name: data.user.username,
+        username: data.user.username,
+        email: data.user.email ?? null,
+        permissions: Array.isArray(data.user.permissions) ? data.user.permissions : [],
       },
-      expires: payload.exp ? new Date(payload.exp * 1000).toISOString() : undefined,
     }
   } catch {
     return null

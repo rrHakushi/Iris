@@ -41,12 +41,7 @@ export function base32Decode(input: string): Uint8Array {
  * Generates an RFC 6238 TOTP 6-digit code from a Base32 secret string.
  * Uses 30-second time step and HMAC-SHA1.
  */
-export function generateTotpCode(
-  base32Secret: string,
-  timestampMs: number = Date.now(),
-  digits: number = 6,
-  periodSeconds: number = 30
-): string {
+export function generateTotpCode(base32Secret: string, timestampMs: number = Date.now(), digits: number = 6, periodSeconds: number = 30): string {
   try {
     const key = base32Decode(base32Secret)
     if (key.length === 0) return "------"
@@ -72,11 +67,7 @@ export function generateTotpCode(
     const b2 = hmacResult[offset + 2] ?? 0
     const b3 = hmacResult[offset + 3] ?? 0
 
-    const binary =
-      ((b0 & 0x7f) << 24) |
-      ((b1 & 0xff) << 16) |
-      ((b2 & 0xff) << 8) |
-      (b3 & 0xff)
+    const binary = ((b0 & 0x7f) << 24) | ((b1 & 0xff) << 16) | ((b2 & 0xff) << 8) | (b3 & 0xff)
 
     const otp = binary % Math.pow(10, digits)
     return otp.toString().padStart(digits, "0")
@@ -88,10 +79,7 @@ export function generateTotpCode(
 /**
  * Returns the number of seconds remaining in the current 30-second TOTP period (0 to 30).
  */
-export function getTotpRemainingSeconds(
-  timestampMs: number = Date.now(),
-  periodSeconds: number = 30
-): number {
+export function getTotpRemainingSeconds(timestampMs: number = Date.now(), periodSeconds: number = 30): number {
   const currentSec = Math.floor(timestampMs / 1000)
   const remainder = currentSec % periodSeconds
   return periodSeconds - remainder
@@ -150,9 +138,7 @@ export function parseOtpAuthUri(uri: string): OtpAuthParams | null {
 /**
  * Scans an ImageBitmap or HTMLImageElement for QR codes using native BarcodeDetector if supported.
  */
-export async function scanQrCodeFromImage(
-  imageSource: ImageBitmapSource
-): Promise<string | null> {
+export async function scanQrCodeFromImage(imageSource: ImageBitmapSource): Promise<string | null> {
   if (typeof window !== "undefined" && "BarcodeDetector" in window) {
     try {
       const BarcodeDetectorClass = (window as any).BarcodeDetector

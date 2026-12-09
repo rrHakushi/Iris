@@ -1,19 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { IconBook, IconSearch, IconSparkles, IconX } from "@tabler/icons-react"
+import { IconBook, IconSearch, IconSparkles, IconX } from "@NamelessLiberty/hephaestus/icons"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  ALL_TABLER_ICON_NAMES,
-  DynamicIcon,
-  resolveComponent,
-  resolveTablerIcon,
-  useTablerIconCatalogLoaded,
-  type IrisNode,
-} from "@/components/iris-page"
+import { ALL_TABLER_ICON_NAMES, DynamicIcon, resolveComponent, resolveTablerIcon, useTablerIconCatalogLoaded, type IrisNode } from "@/components/iris-page"
 import { COMPONENT_PRESETS } from "./catalog"
 
 export interface ComponentPickerModalProps {
@@ -38,18 +31,9 @@ const PICKER_CATEGORIES = [
   { id: "icons", label: "Icons" },
 ] as const
 
-export function ComponentPickerModal({
-  isOpen,
-  title = "Choose Component",
-  description,
-  positionLabel,
-  initialCategory = "all",
-  onClose,
-  onSelectComponent,
-}: ComponentPickerModalProps) {
+export function ComponentPickerModal({ isOpen, title = "Choose Component", description, positionLabel, initialCategory = "all", onClose, onSelectComponent }: ComponentPickerModalProps) {
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [selectedCategory, setSelectedCategory] =
-    React.useState<string>(initialCategory)
+  const [selectedCategory, setSelectedCategory] = React.useState<string>(initialCategory)
   const searchInputRef = React.useRef<HTMLInputElement>(null)
 
   // Reset search/category and focus input whenever modal opens
@@ -73,8 +57,7 @@ export function ComponentPickerModal({
       }
     }
     window.addEventListener("keydown", handleKeyDown, { capture: true })
-    return () =>
-      window.removeEventListener("keydown", handleKeyDown, { capture: true })
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true })
   }, [isOpen, onClose])
 
   const trimmedQuery = searchQuery.trim()
@@ -88,25 +71,17 @@ export function ComponentPickerModal({
         return false
       }
       if (!q) return true
-      return (
-        item.name.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q)
-      )
+      return item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)
     })
   }, [selectedCategory, trimmedQuery])
 
-  const iconsLoaded = useTablerIconCatalogLoaded(
-    isOpen && selectedCategory === "icons"
-  )
+  const iconsLoaded = useTablerIconCatalogLoaded(isOpen && selectedCategory === "icons")
 
   const matchingIcons = React.useMemo(() => {
     if (selectedCategory !== "icons") return []
     if (!trimmedQuery) return [...ALL_TABLER_ICON_NAMES]
     const q = trimmedQuery.toLowerCase().replace(/^icon/, "")
-    return ALL_TABLER_ICON_NAMES.filter((name) =>
-      name.toLowerCase().includes(q)
-    )
+    return ALL_TABLER_ICON_NAMES.filter((name) => name.toLowerCase().includes(q))
   }, [selectedCategory, trimmedQuery, iconsLoaded])
 
   const customResolvedType = React.useMemo(() => {
@@ -126,11 +101,7 @@ export function ComponentPickerModal({
       }}
       className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-background/80 p-4 backdrop-blur-md duration-150 fade-in"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="relative flex max-h-[85vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-card shadow-2xl duration-150 zoom-in-95"
-      >
+      <div role="dialog" aria-modal="true" className="relative flex max-h-[85vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-card shadow-2xl duration-150 zoom-in-95">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/60 bg-muted/20 px-6 py-4">
           <div className="flex items-center gap-2.5">
@@ -141,27 +112,16 @@ export function ComponentPickerModal({
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold text-foreground">{title}</h3>
                 {positionLabel && (
-                  <Badge
-                    variant="secondary"
-                    className="h-4 px-1.5 font-mono text-[10px]"
-                  >
+                  <Badge variant="secondary" className="h-4 px-1.5 font-mono text-[10px]">
                     {positionLabel}
                   </Badge>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                {description ||
-                  "Select a section layout, container, or component to insert."}
-              </p>
+              <p className="text-[11px] text-muted-foreground">{description || "Select a section layout, container, or component to insert."}</p>
             </div>
           </div>
 
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            onPress={onClose}
-            aria-label="Close picker"
-          >
+          <Button size="icon-xs" variant="ghost" onPress={onClose} aria-label="Close picker">
             <IconX className="size-4" />
           </Button>
         </div>
@@ -173,14 +133,8 @@ export function ComponentPickerModal({
             <Input
               ref={searchInputRef}
               value={searchQuery}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setSearchQuery(e.target.value)
-              }
-              placeholder={
-                selectedCategory === "icons"
-                  ? "Search 3,500+ Tabler icons (e.g. sparkles, arrow, shield)..."
-                  : "Search components, layouts, HTML tags, or custom types..."
-              }
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+              placeholder={selectedCategory === "icons" ? "Search 3,500+ Tabler icons (e.g. sparkles, arrow, shield)..." : "Search components, layouts, HTML tags, or custom types..."}
               className="h-9 rounded-xl bg-background ps-9 pe-8 text-xs"
             />
             {searchQuery && (
@@ -205,19 +159,13 @@ export function ComponentPickerModal({
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  selectedCategory === cat.id
-                    ? "bg-primary font-semibold text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  selectedCategory === cat.id ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {cat.label}
               </button>
             ))}
-            {trimmedQuery && selectedCategory !== "all" && selectedCategory !== "icons" && (
-              <span className="ms-auto text-[10px] text-muted-foreground">
-                Searching all presets
-              </span>
-            )}
+            {trimmedQuery && selectedCategory !== "all" && selectedCategory !== "icons" && <span className="ms-auto text-[10px] text-muted-foreground">Searching all presets</span>}
           </div>
         </div>
 
@@ -244,26 +192,13 @@ export function ComponentPickerModal({
                     title={iconName}
                     className="group flex flex-col items-center justify-center rounded-xl border border-border/60 bg-background p-3 text-center transition-all hover:border-primary/60 hover:bg-primary/5"
                   >
-                    <DynamicIcon
-                      name={iconName}
-                      className="size-5 text-foreground transition-colors group-hover:text-primary"
-                    />
-                    <span className="mt-1.5 w-full truncate text-[10px] text-muted-foreground group-hover:text-foreground">
-                      {iconName.replace(/^Icon/, "")}
-                    </span>
+                    <DynamicIcon name={iconName} className="size-5 text-foreground transition-colors group-hover:text-primary" />
+                    <span className="mt-1.5 w-full truncate text-[10px] text-muted-foreground group-hover:text-foreground">{iconName.replace(/^Icon/, "")}</span>
                   </button>
                 ))}
               </div>
-              {matchingIcons.length > 120 && (
-                <p className="text-center text-[11px] text-muted-foreground">
-                  Showing first 120 of {matchingIcons.length} icons. Refine search to narrow down.
-                </p>
-              )}
-              {matchingIcons.length === 0 && (
-                <div className="p-8 text-center text-xs text-muted-foreground">
-                  No Tabler icons matching &quot;{searchQuery}&quot;.
-                </div>
-              )}
+              {matchingIcons.length > 120 && <p className="text-center text-[11px] text-muted-foreground">Showing first 120 of {matchingIcons.length} icons. Refine search to narrow down.</p>}
+              {matchingIcons.length === 0 && <div className="p-8 text-center text-xs text-muted-foreground">No Tabler icons matching &quot;{searchQuery}&quot;.</div>}
             </div>
           ) : (
             <div className="space-y-4">
@@ -285,19 +220,12 @@ export function ComponentPickerModal({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-foreground transition-colors group-hover:text-primary">
-                            {item.name}
-                          </span>
-                          <Badge
-                            variant="secondary"
-                            className="h-3.5 px-1 font-mono text-[9px] uppercase"
-                          >
+                          <span className="text-xs font-bold text-foreground transition-colors group-hover:text-primary">{item.name}</span>
+                          <Badge variant="secondary" className="h-3.5 px-1 font-mono text-[9px] uppercase">
                             {item.category}
                           </Badge>
                         </div>
-                        <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
-                          {item.description}
-                        </p>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">{item.description}</p>
                       </div>
                     </button>
                   )
@@ -315,15 +243,9 @@ export function ComponentPickerModal({
                 >
                   <div>
                     <p className="text-xs font-semibold text-foreground">
-                      Insert raw{" "}
-                      <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px] text-primary">
-                        &lt;{customResolvedType}&gt;
-                      </code>{" "}
-                      component
+                      Insert raw <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px] text-primary">&lt;{customResolvedType}&gt;</code> component
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      Resolved directly from the IRIS registry, HTML tags, or Tabler icons.
-                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">Resolved directly from the IRIS registry, HTML tags, or Tabler icons.</p>
                   </div>
                   <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
                     Custom
@@ -331,11 +253,7 @@ export function ComponentPickerModal({
                 </button>
               )}
 
-              {filteredItems.length === 0 && !customResolvedType && (
-                <div className="p-8 text-center text-xs text-muted-foreground">
-                  No components matching &quot;{searchQuery}&quot;. Try searching a category or switch to Icons.
-                </div>
-              )}
+              {filteredItems.length === 0 && !customResolvedType && <div className="p-8 text-center text-xs text-muted-foreground">No components matching &quot;{searchQuery}&quot;. Try searching a category or switch to Icons.</div>}
             </div>
           )}
         </div>

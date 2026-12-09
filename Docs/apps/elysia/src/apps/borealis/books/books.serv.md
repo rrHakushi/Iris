@@ -6,110 +6,115 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface BookCatalogQuery` (L10)
+### `interface BookCatalogQuery` (L13)
 
-### `class BorealisBooksServ` extends `BaseBorealisMediaService` (L41)
+### `class BorealisBooksServ` extends `BaseBorealisMediaService` (L37)
 
-#### `getCatalog(query)` (L42)
+#### `buildCatalogFilterQuery(query, sortOrder)` (L38)
 
-- **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
-- **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
-- **3.** `[Sequence]` Define `skip`, `search`
+- **1.** `[Sequence]` Define `search`
   ```typescript
-  const skip = query?.cursor ? 0 : (page - 1) * limit
   const search = query?.search?.trim()
   ```
-- **4.** `[Sequence]` Calls `parseList` and stores result as `genres`
-- **5.** `[Sequence]` Calls `parseList` and stores result as `tags`
-- **6.** `[Sequence]` Calls `parseList` and stores result as `statuses`
-- **7.** `[Sequence]` Define `years`
+- **2.** `[Sequence]` Calls `parseList` and stores result as `genres`
+- **3.** `[Sequence]` Calls `parseList` and stores result as `tags`
+- **4.** `[Sequence]` Calls `parseList` and stores result as `statuses`
+- **5.** `[Sequence]` Define `years`
   ```typescript
   const years = parseList(query?.years).map((y) => Number(y)).filter((y) => !isNaN(y))
   ```
-- **8.** `[Sequence]` Calls `parseList` and stores result as `authors`
-- **9.** `[Sequence]` Calls `parseList` and stores result as `publishers`
-- **10.** `[Sequence]` Define `sortBy`, `sortOrder`
-  ```typescript
-  const sortBy = query?.sortBy ?? 'popularity'
-  const sortOrder = query?.sortOrder ?? sortBy === 'title' ? 'asc' : 'desc'
-  ```
-- **11.** `[Sequence]` Database `query` on `Book` and stores it as `q`
-- **12.** `[If]` `search`
+- **6.** `[Sequence]` Calls `parseList` and stores result as `_authors`
+- **7.** `[Sequence]` Calls `parseList` and stores result as `_publishers`
+- **8.** `[Sequence]` Database `query` on `Book` and stores it as `q`
+- **9.** `[If]` `search`
+  - **9.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => or(m.titlePrimary.ilike(`%${search}%`), m.titleSecondary.ilike(`%${search}%`), m.subtitle.ilike(`%${search}%`)))
+    ```
+- **10.** `[If]` `genres.length > 0`
+  - **10.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))))
+    ```
+- **11.** `[If]` `tags.length > 0`
+  - **11.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => m.tags.some((t) => t.tag.some((te) => te.name.in(tags))))
+    ```
+- **12.** `[If]` `statuses.length > 0`
   - **12.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((m) => or( m.titlePrimary.ilike(`%${search}%`), m.titleSecondary.ilike(`%${search}%`), m.subtitle.ilike(`%${search}%`) ) )
+    q = q.where((m) => m.status.in(statuses as Parameters<typeof m.status.in>[0]))
     ```
-- **13.** `[If]` `genres.length > 0`
+- **13.** `[If]` `years.length > 0`
   - **13.1.** `[Sequence]` Assign `q`
-    ```typescript
-    q = q.where((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))) )
-    ```
-- **14.** `[If]` `tags.length > 0`
-  - **14.1.** `[Sequence]` Assign `q`
-    ```typescript
-    q = q.where((m) => m.tags.some((t) => t.tag.some((te) => te.name.in(tags))) )
-    ```
-- **15.** `[If]` `statuses.length > 0`
-  - **15.1.** `[Sequence]` Assign `q`
-    ```typescript
-    q = q.where((m) => m.status.in(statuses as any))
-    ```
-- **16.** `[If]` `years.length > 0`
-  - **16.1.** `[Sequence]` Assign `q`
     ```typescript
     q = q.where((m) => m.releaseDateYear.in(years))
     ```
-- **17.** `[If]` `query?.cursor`
-  - **17.1.** `[Sequence]` Assign `q`
+- **14.** `[If]` `query?.cursor`
+  - **14.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((m) => sortOrder === 'asc' ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!) )
+    q = q.where((m) => (sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)))
     ```
-- **18.** `[Sequence]` Define `itemsQ`
+- **15.** `[Return]`  — `q`
+
+#### `getCatalog(query)` (L71)
+
+- **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
+- **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
+- **3.** `[Sequence]` Define `skip`, `sortBy`, `sortOrder`
+  ```typescript
+  const skip = query?.cursor ? 0 : (page - 1) * limit
+  const sortBy = query?.sortBy ?? 'popularity'
+  const sortOrder = query?.sortOrder ?? sortBy === "title" ? "asc" : "desc"
+  ```
+- **4.** `[Sequence]` Calls `this.buildCatalogFilterQuery` and stores result as `q`
+- **5.** `[Sequence]` Define `itemsQ`
   ```typescript
   let itemsQ = q
   ```
-- **19.** `[If]` `sortBy === 'score'`
-  - **19.1.** `[Sequence]` Assign `itemsQ`
+- **6.** `[If]` `sortBy === 'score'`
+  - **6.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.averageScore.asc() : x.averageScore.desc() )
+    itemsQ = itemsQ.orderBy([(x) => (sortOrder === "asc" ? x.averageScore.asc({ nulls: "last" }) : x.averageScore.desc({ nulls: "last" })), (x) => x.id.asc()])
     ```
-- **20.** `[Else]` Otherwise
-  - **20.1.** `[If]` `sortBy === 'title'`
-    - **20.1.1.** `[Sequence]` Assign `itemsQ`
+- **7.** `[Else]` Otherwise
+  - **7.1.** `[If]` `sortBy === 'title'`
+    - **7.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.titlePrimary.asc() : x.titlePrimary.desc() )
+      itemsQ = itemsQ.orderBy([(x) => (sortOrder === "asc" ? x.titlePrimary.asc() : x.titlePrimary.desc()), (x) => x.id.asc()])
       ```
-  - **20.2.** `[Else]` Otherwise
-    - **20.2.1.** `[If]` `sortBy === 'releaseDate'`
-      - **20.2.1.1.** `[Sequence]` Assign `itemsQ`
+  - **7.2.** `[Else]` Otherwise
+    - **7.2.1.** `[If]` `sortBy === 'releaseDate'`
+      - **7.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.releaseDateYear.asc() : x.releaseDateYear.desc() )
+        itemsQ = itemsQ.orderBy([(x) => (sortOrder === "asc" ? x.releaseDateYear.asc({ nulls: "last" }) : x.releaseDateYear.desc({ nulls: "last" })), (x) => x.id.asc()])
         ```
-    - **20.2.2.** `[Else]` Otherwise
-      - **20.2.2.1.** `[If]` `sortBy === 'favorites'`
-        - **20.2.2.1.1.** `[Sequence]` Assign `itemsQ`
+    - **7.2.2.** `[Else]` Otherwise
+      - **7.2.2.1.** `[If]` `sortBy === 'favorites'`
+        - **7.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.favorites.asc() : x.favorites.desc() )
+          itemsQ = itemsQ.orderBy([(x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()), (x) => x.id.asc()])
           ```
-      - **20.2.2.2.** `[Else]` Otherwise
-        - **20.2.2.2.1.** `[If]` `sortBy === 'updatedAt'`
-          - **20.2.2.2.1.1.** `[Sequence]` Assign `itemsQ`
+      - **7.2.2.2.** `[Else]` Otherwise
+        - **7.2.2.2.1.** `[If]` `sortBy === 'updatedAt'`
+          - **7.2.2.2.1.1.** `[Sequence]` Assign `itemsQ`
             ```typescript
-            itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.updatedAt.asc() : x.updatedAt.desc() )
+            itemsQ = itemsQ.orderBy([(x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()), (x) => x.id.asc()])
             ```
-        - **20.2.2.2.2.** `[Else]` Otherwise
-          - **20.2.2.2.2.1.** `[Sequence]` Assign `itemsQ`
+        - **7.2.2.2.2.** `[Else]` Otherwise
+          - **7.2.2.2.2.1.** `[Sequence]` Assign `itemsQ`
             ```typescript
-            itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.popularity.asc() : x.popularity.desc() )
+            itemsQ = itemsQ.orderBy([(x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()), (x) => x.id.asc()])
             ```
-- **21.** `[Sequence]` Calls `Promise.all` and stores result as `[total, rawItems]`
-- **22.** `[Sequence]` Define `items`, `nextCursor`, `hasMore`
+- **8.** `[Sequence]` Calls `Promise.all` and stores result as `[total, rawItems]`
+- **9.** `[Sequence]` Define `items`, `nextCursor`, `hasMore`
   ```typescript
-  const items = rawItems.map((m: any) => ({ id: m.id, titlePrimary: m.titlePrimary, titleSecondary: m.titleSecondary ?? null, titleNative: m.subtitle ?? null, coverImage: m.coverImage ?? null, bannerImage: m.bannerImage ?? null, ...)
+  const items = rawItems.map((m) => ({ id: m.id, titlePrimary: m.titlePrimary, titleSecondary: m.titleSecondary ?? null, titleNative: m.subtitle ?? null, coverImage: m.coverImage ?? null, bannerImage: m.bannerImage ?? null, ...)
   const nextCursor = items.length === limit ? items[items.length - 1]!.id : null
   const hasMore = query?.cursor ? nextCursor !== null : skip + limit < total
   ```
-- **23.** `[Return]` 
+- **10.** `[Return]` 
   ```json
   {
     "success": true,
@@ -127,44 +132,11 @@
   }
   ```
 
-#### `getFilters()` (L161)
+#### `getFilters()` (L140)
 
-- **1.** `[Sequence]` Database `all` on `Book` and stores it as `[allBooks, allGenres]`
-- **2.** `[Sequence]` Define `statusCounts`, `formatCounts`, `yearCounts`
-  ```typescript
-  const statusCounts: Record<string, number> = {}
-  const formatCounts: Record<string, number> = {}
-  const yearCounts: Record<number, number> = {}
-  ```
-- **3.** `[Loop]` Iterate `const b` over `allBooks`
-  - **3.1.** `[If]` `b.status`
-    - **3.1.1.** `[Sequence]` Assign `statusCounts[b.status]`
-      ```typescript
-      statusCounts[b.status] = (statusCounts[b.status] || 0) + 1
-      ```
-  - **3.2.** `[If]` `b.format`
-    - **3.2.1.** `[Sequence]` Assign `formatCounts[b.format]`
-      ```typescript
-      formatCounts[b.format] = (formatCounts[b.format] || 0) + 1
-      ```
-  - **3.3.** `[If]` `b.releaseDateYear`
-    - **3.3.1.** `[Sequence]` Assign `yearCounts[b.releaseDateYear]`
-      ```typescript
-      yearCounts[b.releaseDateYear] = (yearCounts[b.releaseDateYear] || 0) + 1
-      ```
-- **4.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "statuses": "<Object.entries(statusCounts).map(([value, count]) => ({ value, count }))>",
-    "formats": "<Object.entries(formatCounts).map(([value, count]) => ({ value, count }))>",
-    "genres": "<allGenres.map((g: any) => ({ value: g.name, count: g.books ?? 0 }))>",
-    "tags": [],
-    "years": "<Object.entries(yearCounts).map(([value, count]) => ({ value: Number(value), count })).sort((a, b) => b.value - a.value)>"
-  }
-  ```
+- **1.** `[Return]`  — `cache.getOrSet('borealis:filters:books', async () => { const [statuses, formats, years, allGenres] = await Promise.all([ prisma.orm.public.Book.groupBy("status").aggregate((a) => ({ count: a.count(), })), prisma.orm.public.Book.groupBy("format").aggregate((a) => ({ count: a.count(), ..., CACHE_TTL.TEN_MINUTES_SECONDS)`
 
-#### `getById(id)` (L192)
+#### `getById(id)` (L176)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `raw`
 - **2.** `[If]` `!raw`
@@ -183,7 +155,7 @@
   }
   ```
 
-#### `refresh(id)` (L261)
+#### `refresh(id)` (L244)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `book`
 - **2.** `[If]` `!book`
@@ -208,25 +180,25 @@
   }
   ```
 
-#### `getSimilar(id)` (L283)
+#### `getSimilar(id)` (L266)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `book`
 - **2.** `[If]` `!book`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Book with ID ${id} not found`
 - **3.** `[Sequence]` Define `genreIds`
   ```typescript
-  const genreIds = book.genres || [].map((g: any) => g.genreId ?? g.genre?.id).filter(Boolean)
+  const genreIds = book.genres || [].map((g) => g.genreId ?? g.genre?.id).filter(Boolean)
   ```
 - **4.** `[Sequence]` Database `query` on `Book` and stores it as `q`
 - **5.** `[If]` `genreIds.length > 0`
   - **5.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((b) => b.genres.some((bg) => bg.genreId.in(genreIds)) )
+    q = q.where((b) => b.genres.some((bg) => bg.genreId.in(genreIds)))
     ```
-- **6.** `[Sequence]` Calls `q.orderBy((b) => b.popularity.desc()).limit(24).include('genres', (g) => g.include('genre')).include('tags', (t) => t.include('tag')).all` and stores result as `raw`
+- **6.** `[Sequence]` Calls `q.orderBy((b) => b.popularity.desc()).limit(BOREALIS_LIMITS.SIMILAR_DEFAULT).include('genres', (g) => g.include("genre")).include('tags', (t) => t.include("tag")).all` and stores result as `raw`
 - **7.** `[Sequence]` Define `similar`
   ```typescript
-  const similar = raw.map((m: any) => ({ id: m.id, titlePrimary: m.titlePrimary, titleSecondary: m.titleSecondary ?? null, titleNative: m.subtitle ?? null, coverImage: m.coverImage ?? null, bannerImage: m.bannerImage ?? null, ...)
+  const similar = raw.map((m) => ({ id: m.id, titlePrimary: m.titlePrimary, titleSecondary: m.titleSecondary ?? null, titleNative: m.subtitle ?? null, coverImage: m.coverImage ?? null, bannerImage: m.bannerImage ?? null, ...)
   ```
 - **8.** `[Return]` 
   ```json
@@ -236,7 +208,7 @@
   }
   ```
 
-#### `getRelations(id)` (L326)
+#### `getRelations(id)` (L305)
 
 - **1.** `[Sequence]` Calls `fetchMediaRelations` and stores result as `raw`
 - **2.** `[Return]` 
@@ -247,29 +219,29 @@
   }
   ```
 
-#### `getCharacters(id)` (L358)
+#### `getCharacters(id)` (L337)
 
 - **1.** `[Sequence]` Database `all` on `MediaCharacter` and stores it as `raw`
 - **2.** `[Return]` 
   ```json
   {
     "success": true,
-    "characters": "<raw.map((c: any) => ({ id: c.id, mediaId: c.mediaId, mediaType: c.mediaType, characterId: c.characterId, actorId: c.actorId ?? null, role: c.role, ...)>"
+    "characters": "<raw.map((c) => ({ id: c.id, mediaId: c.mediaId, mediaType: c.mediaType, characterId: c.characterId, actorId: c.actorId ?? null, role: c.role, ...)>"
   }
   ```
 
-#### `getStaff(id)` (L389)
+#### `getStaff(id)` (L367)
 
 - **1.** `[Sequence]` Database `all` on `MediaStaff` and stores it as `raw`
 - **2.** `[Return]` 
   ```json
   {
     "success": true,
-    "staff": "<raw.map((s: any) => ({ id: s.id, mediaId: s.mediaId, mediaType: s.mediaType, personId: s.personId, role: s.role, customRole: s.customRole ?? null, ...)>"
+    "staff": "<raw.map((s) => ({ id: s.id, mediaId: s.mediaId, mediaType: s.mediaType, personId: s.personId, role: s.role, customRole: s.customRole ?? null, ...)>"
   }
   ```
 
-#### `getImages(id)` (L418)
+#### `getImages(id)` (L395)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `book`
 - **2.** `[If]` `!book`
@@ -285,7 +257,7 @@
   }
   ```
 
-#### `getStats(id)` (L431)
+#### `getStats(id)` (L406)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `book`
 - **2.** `[If]` `!book`
@@ -306,7 +278,7 @@
   }
   ```
 
-#### `getFriends(id, currentUserId)` (L459)
+#### `getFriends(id, currentUserId)` (L424)
 
 - **1.** `[If]` `!currentUserId`
   - **1.1.** `[Return]` 
@@ -332,7 +304,7 @@
 - **5.** `[Sequence]` Database `all` on `BookList` and stores it as `rawEntries`
 - **6.** `[Sequence]` Define `friends`
   ```typescript
-  const friends = rawEntries.map((raw: any) => { const profile = getProfileCustomization(raw.user?.customization) return { id: raw.id, userId: raw.userId, status: raw.status, score: raw.score, ...)
+  const friends = rawEntries.map((raw) => { const profile = getProfileCustomization(raw.user?.customization) return { id: raw.id, userId: raw.userId, status: raw.status, score: raw.score, ...)
   ```
 - **7.** `[Return]` 
   ```json
@@ -342,7 +314,7 @@
   }
   ```
 
-#### `getPeople(id, query)` (L502)
+#### `getPeople(id, query)` (L467)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
@@ -355,12 +327,12 @@
 - **5.** `[If]` `filterStatus`
   - **5.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where({ status: filterStatus as any })
+    q = q.where({ status: filterStatus as Parameters<typeof prisma.orm.public.BookList.create>[0]["status"], })
     ```
 - **6.** `[Sequence]` Calls `Promise.all` and stores result as `[total, rawEntries]`
 - **7.** `[Sequence]` Define `people`
   ```typescript
-  const people = rawEntries.map((raw: any) => { const profile = getProfileCustomization(raw.user?.customization) return { id: raw.id, userId: raw.userId, status: raw.status, score: raw.score, ...)
+  const people = rawEntries.map((raw) => { const profile = getProfileCustomization(raw.user?.customization) return { id: raw.id, userId: raw.userId, status: raw.status, score: raw.score, ...)
   ```
 - **8.** `[Return]` 
   ```json
@@ -376,7 +348,7 @@
   }
   ```
 
-#### `getRecommendations(_id)` (L557)
+#### `getRecommendations(_id)` (L526)
 
 - **1.** `[Return]` 
   ```json
@@ -389,15 +361,18 @@
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `PAGINATION`, `BOREALIS_LIMITS`, `CACHE_TTL`
 - [apps/borealis/_shared/base-media.serv.ts](../_shared/base-media.serv.md) ([[apps/borealis/_shared/base-media.serv]]) — `BaseBorealisMediaService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`
 - [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MediaQueueManager`
 - [apps/borealis/_shared/media-relations.helper.ts](../_shared/media-relations.helper.md) ([[apps/borealis/_shared/media-relations.helper]]) — `fetchMediaRelations`
 - [apps/borealis/sync/media-entity.syncer.ts](../sync/media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `MediaEntitySyncer`
 - [apps/borealis/_shared/media-overview.helper.ts](../_shared/media-overview.helper.md) ([[apps/borealis/_shared/media-overview.helper]]) — `fetchTopCharacters`, `flattenGenres`, `flattenTags`, `imageSource`
+- [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 
 ### Called By / Imported By

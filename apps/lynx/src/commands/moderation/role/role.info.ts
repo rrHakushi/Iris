@@ -1,11 +1,6 @@
-import {
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  Role,
-  PermissionFlagsBits,
-} from "discord.js";
-import { SubCommand } from "../../../structures/SubCommand";
-import { client } from "../../../index";
+import { ChatInputCommandInteraction, EmbedBuilder, Role, PermissionFlagsBits } from "discord.js"
+import { SubCommand } from "../../../structures/SubCommand"
+import { client } from "../../../index"
 
 export default class RoleInfoSubCommand extends SubCommand {
   constructor() {
@@ -20,11 +15,11 @@ View detailed information about a role.
 
 ### Details
 - Displays role ID, color, permissions, and member count.`,
-    });
+    })
   }
 
   public async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const role = interaction.options.getRole("role") as Role;
+    const role = interaction.options.getRole("role") as Role
 
     const embed = new EmbedBuilder()
       .setColor(role.color || "Random")
@@ -44,41 +39,32 @@ View detailed information about a role.
           name: "Created At",
           value: `<t:${Math.floor(role.createdTimestamp / 1000)}:R>`,
           inline: true,
-        },
+        }
       )
       .setTimestamp()
       .setFooter({
         text: `Requested by ${interaction.user.username}`,
         iconURL: interaction.user.displayAvatarURL(),
-      });
+      })
 
     // Key Permissions
-    const keyPermissions = [
-      "Administrator",
-      "ManageGuild",
-      "ManageRoles",
-      "ManageChannels",
-      "KickMembers",
-      "BanMembers",
-      "ManageMessages",
-      "MentionEveryone",
-    ];
+    const keyPermissions = ["Administrator", "ManageGuild", "ManageRoles", "ManageChannels", "KickMembers", "BanMembers", "ManageMessages", "MentionEveryone"]
 
-    const perms = role.permissions.toArray();
-    const notablePerms = perms.filter((p) => keyPermissions.includes(p));
+    const perms = role.permissions.toArray()
+    const notablePerms = perms.filter((p) => keyPermissions.includes(p))
 
     if (role.permissions.has(PermissionFlagsBits.Administrator)) {
       embed.addFields({
         name: "Key Permissions",
         value: "Administrator (All Permissions)",
-      });
+      })
     } else if (notablePerms.length > 0) {
       embed.addFields({
         name: "Key Permissions",
         value: notablePerms.join(", "),
-      });
+      })
     }
 
-    return interaction.reply({ embeds: [embed] });
+    return interaction.reply({ embeds: [embed] })
   }
 }

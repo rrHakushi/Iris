@@ -5,16 +5,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconSearch,
-  IconRefresh,
-  IconHistory,
-  IconDownload,
-  IconFileCheck,
-  IconTrash,
-  IconFilePencil,
-  IconAlertCircle,
-} from "@tabler/icons-react"
+import { IconSearch, IconRefresh, IconHistory, IconDownload, IconFileCheck, IconTrash, IconFilePencil, IconAlertCircle } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
 import { toast } from "sonner"
@@ -30,40 +21,28 @@ function getEventTypeBadge(eventType?: string | number) {
   const typeStr = String(eventType || "").toLowerCase()
   if (typeStr.includes("grab") || typeStr === "1") {
     return (
-      <Badge
-        variant="outline"
-        className="gap-1 border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-500"
-      >
+      <Badge variant="outline" className="gap-1 border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-500">
         <IconDownload className="size-3" /> Grabbed
       </Badge>
     )
   }
   if (typeStr.includes("import") || typeStr === "3") {
     return (
-      <Badge
-        variant="outline"
-        className="gap-1 border-blue-500/20 bg-blue-500/10 text-[10px] text-blue-500"
-      >
+      <Badge variant="outline" className="gap-1 border-blue-500/20 bg-blue-500/10 text-[10px] text-blue-500">
         <IconFileCheck className="size-3" /> Imported
       </Badge>
     )
   }
   if (typeStr.includes("delete") || typeStr === "4") {
     return (
-      <Badge
-        variant="outline"
-        className="gap-1 border-rose-500/20 bg-rose-500/10 text-[10px] text-rose-500"
-      >
+      <Badge variant="outline" className="gap-1 border-rose-500/20 bg-rose-500/10 text-[10px] text-rose-500">
         <IconTrash className="size-3" /> Deleted
       </Badge>
     )
   }
   if (typeStr.includes("rename") || typeStr === "5") {
     return (
-      <Badge
-        variant="outline"
-        className="gap-1 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-500"
-      >
+      <Badge variant="outline" className="gap-1 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-500">
         <IconFilePencil className="size-3" /> Renamed
       </Badge>
     )
@@ -116,10 +95,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                     pageSize,
                     sortKey: "date",
                     sortDirection: "descending",
-                    eventType:
-                      eventTypeFilter !== "all"
-                        ? Number(eventTypeFilter)
-                        : undefined,
+                    eventType: eventTypeFilter !== "all" ? Number(eventTypeFilter) : undefined,
                   },
                 })
               : elysia.servarr.radarr.history.get({
@@ -128,10 +104,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                     pageSize,
                     sortKey: "date",
                     sortDirection: "descending",
-                    eventType:
-                      eventTypeFilter !== "all"
-                        ? Number(eventTypeFilter)
-                        : undefined,
+                    eventType: eventTypeFilter !== "all" ? Number(eventTypeFilter) : undefined,
                   },
                 }),
           { force, ttlMs: 2500 }
@@ -196,12 +169,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
   const filteredRecords = records.filter((rec) => {
     if (!searchTerm) return true
     const term = searchTerm.toLowerCase()
-    const title = (
-      rec.sourceTitle ||
-      rec.series?.title ||
-      rec.movie?.title ||
-      ""
-    ).toLowerCase()
+    const title = (rec.sourceTitle || rec.series?.title || rec.movie?.title || "").toLowerCase()
     const indexer = (rec.data?.indexer || "").toLowerCase()
     return title.includes(term) || indexer.includes(term)
   })
@@ -213,12 +181,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
         <div className="flex max-w-lg flex-1 items-center gap-3">
           <div className="relative flex-1">
             <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Filter by release title or indexer..."
-              className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs"
-            />
+            <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by release title or indexer..." className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
           </div>
 
           <select
@@ -237,13 +200,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
           </select>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => fetchHistory(true)}
-          disabled={isLoading}
-          className="gap-2 self-start sm:self-auto"
-        >
+        <Button variant="outline" size="sm" onClick={() => fetchHistory(true)} disabled={isLoading} className="gap-2 self-start sm:self-auto">
           <IconRefresh className={cn("size-4", isLoading && "animate-spin")} />
           Refresh
         </Button>
@@ -259,13 +216,8 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-card/20 py-20 text-center text-muted-foreground">
           <IconHistory className="size-10 opacity-40" />
           <div>
-            <h3 className="font-heading text-base font-semibold text-foreground">
-              No History Events
-            </h3>
-            <p className="mt-1 max-w-sm text-xs">
-              No recent grabs, imports, or file modifications found for the
-              selected filter.
-            </p>
+            <h3 className="font-heading text-base font-semibold text-foreground">No History Events</h3>
+            <p className="mt-1 max-w-sm text-xs">No recent grabs, imports, or file modifications found for the selected filter.</p>
           </div>
         </div>
       ) : (
@@ -284,45 +236,21 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
               </thead>
               <tbody className="divide-y divide-border/30">
                 {filteredRecords.map((item) => {
-                  const mediaTitle =
-                    item.series?.title ||
-                    item.movie?.title ||
-                    item.seriesTitle ||
-                    item.movieTitle ||
-                    "Media"
+                  const mediaTitle = item.series?.title || item.movie?.title || item.seriesTitle || item.movieTitle || "Media"
                   const epNumber =
-                    item.episode?.seasonNumber !== undefined &&
-                    item.episode?.episodeNumber !== undefined
-                      ? `S${String(item.episode.seasonNumber).padStart(2, "0")}E${String(
-                          item.episode.episodeNumber
-                        ).padStart(2, "0")}`
-                      : null
-                  const releaseName =
-                    item.sourceTitle || item.data?.releaseTitle || "—"
-                  const qualityName =
-                    item.quality?.quality?.name || item.quality?.name || "—"
-                  const indexer =
-                    item.data?.indexer || item.data?.downloadClient || null
+                    item.episode?.seasonNumber !== undefined && item.episode?.episodeNumber !== undefined ? `S${String(item.episode.seasonNumber).padStart(2, "0")}E${String(item.episode.episodeNumber).padStart(2, "0")}` : null
+                  const releaseName = item.sourceTitle || item.data?.releaseTitle || "—"
+                  const qualityName = item.quality?.quality?.name || item.quality?.name || "—"
+                  const indexer = item.data?.indexer || item.data?.downloadClient || null
 
                   return (
-                    <tr
-                      key={item.id}
-                      className="transition-colors hover:bg-muted/30"
-                    >
-                      <td className="p-3.5">
-                        {getEventTypeBadge(item.eventType)}
-                      </td>
+                    <tr key={item.id} className="transition-colors hover:bg-muted/30">
+                      <td className="p-3.5">{getEventTypeBadge(item.eventType)}</td>
 
                       <td className="p-3.5 font-medium text-foreground">
                         <div>
-                          <span className="font-heading font-semibold">
-                            {mediaTitle}
-                          </span>
-                          {epNumber && (
-                            <span className="ml-2 font-mono font-bold text-primary">
-                              {epNumber}
-                            </span>
-                          )}
+                          <span className="font-heading font-semibold">{mediaTitle}</span>
+                          {epNumber && <span className="ml-2 font-mono font-bold text-primary">{epNumber}</span>}
                         </div>
                       </td>
 
@@ -334,33 +262,20 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
 
                       <td className="p-3.5 text-muted-foreground">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge
-                            variant="secondary"
-                            className="py-0 font-mono text-[10px]"
-                          >
+                          <Badge variant="secondary" className="py-0 font-mono text-[10px]">
                             {qualityName}
                           </Badge>
-                          {indexer && (
-                            <span className="max-w-[120px] truncate text-[11px] text-muted-foreground">
-                              ({indexer})
-                            </span>
-                          )}
+                          {indexer && <span className="max-w-[120px] truncate text-[11px] text-muted-foreground">({indexer})</span>}
                         </div>
                       </td>
 
                       <td className="p-3.5 text-end whitespace-nowrap text-muted-foreground">
-                        <span
-                          title={
-                            item.date
-                              ? new Date(item.date).toLocaleString()
-                              : ""
-                          }
-                        >
-                          {formatRelativeTime(item.date)}
-                        </span>
+                        <span title={item.date ? new Date(item.date).toLocaleString() : ""}>{formatRelativeTime(item.date)}</span>
                       </td>
                       <td className="p-3.5 text-end">
-                        {(String(item.eventType || "").toLowerCase().includes("grab") ||
+                        {(String(item.eventType || "")
+                          .toLowerCase()
+                          .includes("grab") ||
                           String(item.eventType) === "1") && (
                           <Button
                             variant="ghost"
@@ -370,11 +285,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                             className="h-7 rounded-xl px-2 text-xs text-destructive hover:bg-destructive/10"
                             aria-label="Mark as Failed"
                           >
-                            {markingFailedId === item.id ? (
-                              <Spinner className="size-3" />
-                            ) : (
-                              <IconAlertCircle className="size-3.5" />
-                            )}
+                            {markingFailedId === item.id ? <Spinner className="size-3" /> : <IconAlertCircle className="size-3.5" />}
                             <span className="ms-1 hidden sm:inline">Fail</span>
                           </Button>
                         )}

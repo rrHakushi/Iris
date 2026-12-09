@@ -1,15 +1,14 @@
-import { LogFactory } from '@NamelessLiberty/logger'
-import { BaseMediaProvider } from '../_shared/base-provider'
-
-const logger = new LogFactory('Borealis:Provider:TheTVDB')
+import { BOREALIS_LIMITS, TIME, BOREALIS_PROVIDERS } from "../constants"
+import { API_URLS, HTTP_STATUS } from "../../../constants"
+import { BaseMediaProvider } from "../_shared/base-provider"
 
 export function normalizeTvdbImageUrl(url?: string | null): string | null {
   if (!url) return null
   const trimmed = url.trim()
   if (!trimmed) return null
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed
-  if (trimmed.startsWith('/')) return `https://artworks.thetvdb.com${trimmed}`
-  return `https://artworks.thetvdb.com/${trimmed}`
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed
+  if (trimmed.startsWith("/")) return `${API_URLS.tvdbArtworks}${trimmed}`
+  return `${API_URLS.tvdbArtworks}/${trimmed}`
 }
 
 export interface TvdbCharacter {
@@ -180,18 +179,18 @@ export interface TvdbMoviePayload {
 
 export class TheTVDBProvider extends BaseMediaProvider {
   constructor() {
-    super('TheTVDB')
+    super("TheTVDB")
   }
-  private readonly baseUrl = 'https://api4.thetvdb.com/v4'
+  private readonly baseUrl = API_URLS.tvdb
   private token: string | null = null
   private tokenExpiresAt = 0
   private lastRequestTime = 0
-  private readonly minDelayMs = 250 // 4 req/s
+  private readonly minDelayMs = BOREALIS_PROVIDERS.TVDB_DELAY_MS // 4 req/s
 
   private getApiKey(): string {
     const key = Bun.env.TVDB_API_KEY
     if (!key) {
-      throw new Error('[TheTVDBProvider] Missing required environment variable: TVDB_API_KEY')
+      throw new Error("[TheTVDBProvider] Missing required environment variable: TVDB_API_KEY")
     }
     return key
   }
@@ -207,7 +206,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
 
   private async getValidToken(): Promise<string> {
     const now = Date.now()
-    if (this.token && this.tokenExpiresAt > now + 60000) {
+    if (this.token && this.tokenExpiresAt > now + TIME.MS_PER_MINUTE) {
       return this.token
     }
 
@@ -215,26 +214,26 @@ export class TheTVDBProvider extends BaseMediaProvider {
     const body: Record<string, string> = { apikey: apiKey }
 
     const res = await fetch(`${this.baseUrl}/login`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+        "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify(body),
     })
 
     if (!res.ok) {
-      const errText = await res.text().catch(() => '')
+      const errText = await res.text().catch(() => "")
       throw new Error(`[TheTVDBProvider] Login failed HTTP ${res.status}: ${errText}`)
     }
 
     const json = (await res.json()) as { data?: { token?: string } }
     if (!json.data?.token) {
-      throw new Error('[TheTVDBProvider] No token received from login')
+      throw new Error("[TheTVDBProvider] No token received from login")
     }
 
     this.token = json.data.token
-    this.tokenExpiresAt = now + 28 * 24 * 60 * 60 * 1000 // 28 days
+    this.tokenExpiresAt = now + BOREALIS_PROVIDERS.TVDB_TOKEN_TTL_DAYS * TIME.MS_PER_DAY // 28 days
     return this.token
   }
 
@@ -242,16 +241,16 @@ export class TheTVDBProvider extends BaseMediaProvider {
     await this.waitForRateLimit()
     const token = await this.getValidToken()
 
-    const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`
+    const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`
     const res = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
+        Accept: "application/json",
       },
     })
 
     if (!res.ok) {
-      if (res.status === 404) return null
+      if (res.status === HTTP_STATUS.NOT_FOUND) return null
       throw new Error(`[TheTVDBProvider] Request to ${endpoint} failed HTTP ${res.status}`)
     }
 
@@ -262,17 +261,17 @@ export class TheTVDBProvider extends BaseMediaProvider {
   /**
    * Searches TVDB specifically for TV Series and returns search preview items.
    */
-  async searchTvSeries(query: string, limit: number = 25): Promise<TvdbSearchItem[]> {
+  async searchTvSeries(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<TvdbSearchItem[]> {
     const clean = query.trim()
     if (!clean) return []
 
     try {
-      const maxLimit = Math.min(Math.max(limit, 1), 50)
+      const maxLimit = Math.min(Math.max(limit, 1), BOREALIS_LIMITS.PROVIDER_SEARCH_MAX)
       const url = `/search?query=${encodeURIComponent(clean)}&type=series&limit=${maxLimit}`
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
-    } catch (err: any) {
-      logger.error(`searchTvSeries failed: ${err.message}`)
+    } catch (err) {
+      console.error(`searchTvSeries failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -280,17 +279,17 @@ export class TheTVDBProvider extends BaseMediaProvider {
   /**
    * Searches TVDB specifically for Movies and returns search preview items.
    */
-  async searchMovies(query: string, limit: number = 25): Promise<TvdbSearchItem[]> {
+  async searchMovies(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<TvdbSearchItem[]> {
     const clean = query.trim()
     if (!clean) return []
 
     try {
-      const maxLimit = Math.min(Math.max(limit, 1), 50)
+      const maxLimit = Math.min(Math.max(limit, 1), BOREALIS_LIMITS.PROVIDER_SEARCH_MAX)
       const url = `/search?query=${encodeURIComponent(clean)}&type=movie&limit=${maxLimit}`
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
-    } catch (err: any) {
-      logger.error(`searchMovies failed: ${err.message}`)
+    } catch (err) {
+      console.error(`searchMovies failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -300,7 +299,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async fetchMovieTranslation(
     tvdbId: number,
-    language: string = 'eng'
+    language: string = "eng"
   ): Promise<{
     name?: string
     overview?: string
@@ -324,7 +323,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async fetchTvSeriesTranslation(
     tvdbId: number,
-    language: string = 'eng'
+    language: string = "eng"
   ): Promise<{
     name?: string
     overview?: string
@@ -358,15 +357,12 @@ export class TheTVDBProvider extends BaseMediaProvider {
   /**
    * Fetches all episodes across all seasons for a TV series (paginated).
    */
-  async fetchTvEpisodes(
-    tvdbId: number,
-    language: string = 'eng'
-  ): Promise<TvdbEpisode[]> {
+  async fetchTvEpisodes(tvdbId: number, language: string = "eng"): Promise<TvdbEpisode[]> {
     const allEpisodes: TvdbEpisode[] = []
     let page = 0
     let hasMore = true
 
-    while (hasMore && page < 20) {
+    while (hasMore && page < BOREALIS_PROVIDERS.TVDB_MAX_PAGES) {
       try {
         let res: { episodes?: TvdbEpisode[] } | null = null
         if (language) {
@@ -405,13 +401,8 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async fetchTvSeries(tvdbId: number): Promise<TvdbSeriesPayload | null> {
     const series = await this.fetchJson<TvdbSeriesPayload>(`/series/${tvdbId}/extended`)
-    if (
-      series &&
-      (series.originalLanguage?.toLowerCase() !== 'eng' ||
-        series.nameTranslations?.includes('eng') ||
-        series.overviewTranslations?.includes('eng'))
-    ) {
-      const eng = await this.fetchTvSeriesTranslation(tvdbId, 'eng').catch(() => null)
+    if (series && (series.originalLanguage?.toLowerCase() !== "eng" || series.nameTranslations?.includes("eng") || series.overviewTranslations?.includes("eng"))) {
+      const eng = await this.fetchTvSeriesTranslation(tvdbId, "eng").catch(() => null)
       if (eng) {
         series.engTranslation = eng
       }
@@ -424,13 +415,8 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async fetchMovie(tvdbId: number): Promise<TvdbMoviePayload | null> {
     const movie = await this.fetchJson<TvdbMoviePayload>(`/movies/${tvdbId}/extended`)
-    if (
-      movie &&
-      (movie.originalLanguage?.toLowerCase() !== 'eng' ||
-        movie.nameTranslations?.includes('eng') ||
-        movie.overviewTranslations?.includes('eng'))
-    ) {
-      const eng = await this.fetchMovieTranslation(tvdbId, 'eng').catch(() => null)
+    if (movie && (movie.originalLanguage?.toLowerCase() !== "eng" || movie.nameTranslations?.includes("eng") || movie.overviewTranslations?.includes("eng"))) {
+      const eng = await this.fetchMovieTranslation(tvdbId, "eng").catch(() => null)
       if (eng) {
         movie.engTranslation = eng
       }
@@ -465,20 +451,24 @@ export class TheTVDBProvider extends BaseMediaProvider {
           }
         }
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     // 2. Fetch /series/{id}/artworks
     try {
-      const res = await this.fetchJson<{ artworks?: Array<{ image?: string; thumbnail?: string }> }>(
-        `/series/${tvdbId}/artworks`
-      )
+      const res = await this.fetchJson<{
+        artworks?: Array<{ image?: string; thumbnail?: string }>
+      }>(`/series/${tvdbId}/artworks`)
       if (res?.artworks && Array.isArray(res.artworks)) {
         for (const art of res.artworks) {
           const img = normalizeTvdbImageUrl(art.image || art.thumbnail)
           if (img) urls.add(img)
         }
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return Array.from(urls)
   }

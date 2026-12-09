@@ -6,16 +6,14 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class BaseMediaSyncer` (L6)
+### `class BaseMediaSyncer` (L4)
 
 Abstract base class for Borealis entity and preview synchronization engines.
 
-#### `constructor(syncerName)` (L9)
+#### `constructor(syncerName)` (L5)
+Abstract base class for Borealis entity and preview synchronization engines.
 
-- **1.** `[Sequence]` Assign `this.logger`
-  ```typescript
-  this.logger = new LogFactory(`Syncer:${syncerName}`)
-  ```
+- _No executable statements_
 
 ## Dependencies & Call Graph
 
@@ -23,7 +21,7 @@ Abstract base class for Borealis entity and preview synchronization engines.
 - _None_
 
 ### External / Workspace Packages
-- `@NamelessLiberty/logger` — `LogFactory`
+- _None_
 
 ### Called By / Imported By
 - [apps/borealis/sync/media-entity.syncer.ts](../sync/media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `BaseMediaSyncer`

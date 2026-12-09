@@ -1,4 +1,6 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { HTTP_STATUS } from "../../../constants"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 
 export const EleuthiaOAuthModel = {
   // --- Discovery Metadata ---
@@ -10,11 +12,15 @@ export const EleuthiaOAuthModel = {
     revocation_endpoint: t.String(),
     introspection_endpoint: t.String(),
     registration_endpoint: t.String(),
+    jwks_uri: t.String(),
     scopes_supported: t.Array(t.String()),
     response_types_supported: t.Array(t.String()),
     grant_types_supported: t.Array(t.String()),
     token_endpoint_auth_methods_supported: t.Array(t.String()),
     code_challenge_methods_supported: t.Array(t.String()),
+    id_token_signing_alg_values_supported: t.Array(t.String()),
+    subject_types_supported: t.Array(t.String()),
+    claims_supported: t.Array(t.String()),
   }),
 
   oauthServerConfigResponse: t.Object({
@@ -24,19 +30,36 @@ export const EleuthiaOAuthModel = {
     revocation_endpoint: t.String(),
     introspection_endpoint: t.String(),
     registration_endpoint: t.String(),
+    jwks_uri: t.String(),
     scopes_supported: t.Array(t.String()),
     response_types_supported: t.Array(t.String()),
     grant_types_supported: t.Array(t.String()),
     code_challenge_methods_supported: t.Array(t.String()),
   }),
 
+  jwksResponse: t.Object({
+    keys: t.Array(
+      t.Object({
+        kty: t.String(),
+        use: t.String(),
+        alg: t.String(),
+        kid: t.String(),
+        n: t.String(),
+        e: t.String(),
+      })
+    ),
+  }),
+
   // --- /eleuthia/oauth/authorize ---
   authorizeQuery: t.Object({
-    client_id: t.String({ description: 'Public Client ID of the OAuth application' }),
-    redirect_uri: t.String({ description: 'Registered redirect callback URI' }),
-    response_type: t.Optional(t.String({ default: 'code' })),
+    client_id: t.String({
+      description: "Public Client ID of the OAuth application",
+    }),
+    redirect_uri: t.String({ description: "Registered redirect callback URI" }),
+    response_type: t.Optional(t.String({ default: "code" })),
     scope: t.Optional(t.String()),
     state: t.Optional(t.String()),
+    nonce: t.Optional(t.String()),
     code_challenge: t.Optional(t.String()),
     code_challenge_method: t.Optional(t.String()),
   }),
@@ -53,7 +76,6 @@ export const EleuthiaOAuthModel = {
       isPublic: t.Boolean(),
       isTrusted: t.Boolean(),
     }),
-    requestedScopes: t.Array(t.String()),
     redirectUri: t.String(),
     state: t.Nullable(t.String()),
     currentUser: t.Nullable(
@@ -70,20 +92,25 @@ export const EleuthiaOAuthModel = {
     redirect_uri: t.String(),
     scope: t.Optional(t.String()),
     state: t.Optional(t.String()),
+    nonce: t.Optional(t.String()),
     code_challenge: t.Optional(t.String()),
     code_challenge_method: t.Optional(t.String()),
   }),
 
   authorizePostResponse: t.Object({
     success: t.Boolean(),
-    code: t.String({ description: 'Single-use authorization code' }),
-    redirectUrl: t.String({ description: 'Redirect URL with attached code and state' }),
+    code: t.String({ description: "Single-use authorization code" }),
+    redirectUrl: t.String({
+      description: "Redirect URL with attached code and state",
+    }),
     state: t.Nullable(t.String()),
   }),
 
   // --- /eleuthia/oauth/token ---
   tokenBody: t.Object({
-    grant_type: t.String({ description: 'authorization_code, refresh_token, or client_credentials' }),
+    grant_type: t.String({
+      description: "authorization_code, refresh_token, or client_credentials",
+    }),
     code: t.Optional(t.String()),
     redirect_uri: t.Optional(t.String()),
     client_id: t.Optional(t.String()),
@@ -95,9 +122,10 @@ export const EleuthiaOAuthModel = {
 
   tokenResponse: t.Object({
     access_token: t.String(),
-    token_type: t.Literal('Bearer'),
-    expires_in: t.Number({ description: 'Lifespan in seconds' }),
+    token_type: t.Literal("Bearer"),
+    expires_in: t.Number({ description: "Lifespan in seconds" }),
     refresh_token: t.Optional(t.String()),
+    id_token: t.Optional(t.String()),
     scope: t.String(),
   }),
 
@@ -106,15 +134,17 @@ export const EleuthiaOAuthModel = {
     sub: t.String(),
     id: t.String(),
     username: t.String(),
+    preferred_username: t.String(),
     name: t.String(),
     email: t.Nullable(t.String()),
     email_verified: t.Boolean(),
+    picture: t.Nullable(t.String()),
     permissions: t.Array(t.Number()),
   }),
 
   // --- /eleuthia/oauth/revoke ---
   revokeBody: t.Object({
-    token: t.String({ description: 'Access token or refresh token to revoke' }),
+    token: t.String({ description: "Access token or refresh token to revoke" }),
     token_type_hint: t.Optional(t.String()),
     client_id: t.Optional(t.String()),
     client_secret: t.Optional(t.String()),
@@ -127,7 +157,7 @@ export const EleuthiaOAuthModel = {
 
   // --- /eleuthia/oauth/introspect ---
   introspectBody: t.Object({
-    token: t.String({ description: 'Token to inspect' }),
+    token: t.String({ description: "Token to inspect" }),
     token_type_hint: t.Optional(t.String()),
     client_id: t.Optional(t.String()),
     client_secret: t.Optional(t.String()),
@@ -156,7 +186,6 @@ export const EleuthiaOAuthModel = {
     client_secret: t.Optional(t.String()),
     client_name: t.String(),
     redirect_uris: t.Array(t.String()),
-    scopes: t.Array(t.String()),
   }),
 
   // --- Apps Management ---
@@ -174,7 +203,11 @@ export const EleuthiaOAuthModel = {
     client: t.Object({
       id: t.String(),
       clientId: t.String(),
-      clientSecret: t.Optional(t.String({ description: 'Plaintext secret - save now, will not be shown again' })),
+      clientSecret: t.Optional(
+        t.String({
+          description: "Plaintext secret - save now, will not be shown again",
+        })
+      ),
       name: t.String(),
       description: t.Nullable(t.String()),
       logoUrl: t.Nullable(t.String()),
@@ -232,7 +265,7 @@ export const EleuthiaOAuthModel = {
 
   regenerateSecretResponse: t.Object({
     success: t.Boolean(),
-    clientSecret: t.String({ description: 'Fresh plaintext client secret' }),
+    clientSecret: t.String({ description: "Fresh plaintext client secret" }),
   }),
 
   deleteAppResponse: t.Object({
@@ -250,7 +283,6 @@ export const EleuthiaOAuthModel = {
         appName: t.String(),
         appLogo: t.Nullable(t.String()),
         websiteUrl: t.Nullable(t.String()),
-        scopes: t.Array(t.String()),
         authorizedAt: t.String(),
       })
     ),
@@ -265,7 +297,7 @@ export const EleuthiaOAuthModel = {
   badRequestError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(400),
+    status: t.Literal(HTTP_STATUS.BAD_REQUEST),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -274,7 +306,7 @@ export const EleuthiaOAuthModel = {
   unauthorizedError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(401),
+    status: t.Literal(HTTP_STATUS.UNAUTHORIZED),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -283,7 +315,7 @@ export const EleuthiaOAuthModel = {
   forbiddenError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(403),
+    status: t.Literal(HTTP_STATUS.FORBIDDEN),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -292,7 +324,7 @@ export const EleuthiaOAuthModel = {
   notFoundError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(404),
+    status: t.Literal(HTTP_STATUS.NOT_FOUND),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -301,7 +333,7 @@ export const EleuthiaOAuthModel = {
   validationError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(422),
+    status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),

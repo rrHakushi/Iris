@@ -1,12 +1,9 @@
 "use client"
 
 import React, { useEffect, useRef } from "react"
-import { IconInbox, IconX } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
+import { IconInbox, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { Button, Card, CardGroup, Grid, Skeleton, Spinner, cn } from "@NamelessLiberty/hephaestus"
+import { BorealisCard, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import type { DiscoverCategory, DiscoverItem } from "./discover-types"
 
 export interface DiscoverMediaGridProps {
@@ -36,7 +33,6 @@ export function DiscoverMediaGrid({
 }: DiscoverMediaGridProps): React.JSX.Element {
   const sentinelRef = useRef<HTMLDivElement | null>(null)
 
-  // Infinite Scroll IntersectionObserver & Scroll Listener
   useEffect(() => {
     if (!hasMore || isLoading || isLoadingMore || !onLoadMore) return
 
@@ -49,7 +45,6 @@ export function DiscoverMediaGrid({
       }
     }
 
-    // Capture phase catches scroll from any nested overflow-y container (e.g. SidebarInset)
     window.addEventListener("scroll", handleCheck, true)
 
     const observer = new IntersectionObserver(
@@ -70,46 +65,29 @@ export function DiscoverMediaGrid({
     }
   }, [hasMore, isLoading, isLoadingMore, onLoadMore])
 
-  // Initial Loading Skeleton Grid
   if (isLoading) {
     const isMusic = category === "music"
     return (
-      <div
-        className={cn(
-          "grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 sm:gap-4 w-full",
-          className
-        )}
-      >
+      <Grid mode="auto-fill" minColumnWidth="10rem" gap="m" className={className}>
         {Array.from({ length: 24 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex flex-col gap-2 rounded-2xl border border-frost bg-frost p-2 shadow-xs backdrop-blur-md"
-          >
-            <Skeleton
-              className={cn(
-                "w-full rounded-xl",
-                isMusic ? "aspect-square" : "aspect-[2/3]"
-              )}
-            />
-            <Skeleton className="h-4 w-3/4 rounded-md" />
-            <Skeleton className="h-3 w-full rounded-md" />
-          </div>
+          <Card key={i} variant="default" size="s" borderRadius="xl" className="gap-2 p-2">
+            <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} borderRadius="l" />
+            <Skeleton className="h-4 w-3/4" borderRadius="m" />
+            <Skeleton className="h-3 w-full" borderRadius="m" />
+          </Card>
         ))}
-      </div>
+      </Grid>
     )
   }
 
-  // Empty State
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/70 py-16 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
+      <Card variant="outline" size="l" borderRadius="xl" className="items-center justify-center border-dashed py-16 text-center">
+        <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
           <IconInbox className="size-7" />
         </div>
-        <h3 className="mt-4 font-heading text-base font-semibold text-foreground">
-          {searchQuery
-            ? `No ${category} found matching "${searchQuery}"`
-            : `No ${category} found`}
+        <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">
+          {searchQuery ? `No ${category} found matching "${searchQuery}"` : `No ${category} found`}
         </h3>
         <p className="mt-1 max-w-sm text-xs text-muted-foreground">
           {searchQuery
@@ -118,30 +96,27 @@ export function DiscoverMediaGrid({
         </p>
         {onClearFilters && (
           <Button
+            type="button"
             variant="outline"
-            size="sm"
-            onPress={onClearFilters}
-            className="mt-4 gap-1.5 rounded-2xl border-border/60 text-xs"
+            size="s"
+            borderRadius="xl"
+            startIcon={<IconX className="size-3.5" />}
+            onClick={onClearFilters}
+            className="mt-4 text-xs"
           >
-            <IconX className="size-3.5" />
-            <span>Clear Filters</span>
+            Clear Filters
           </Button>
         )}
-      </div>
+      </Card>
     )
   }
 
   const cardType: BorealisEntityType =
-    category === "characters"
-      ? "character"
-      : category === "studios"
-        ? "studio"
-        : (category as BorealisEntityType)
+    category === "characters" ? "character" : category === "studios" ? "studio" : (category as BorealisEntityType)
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
-      {/* Borealis Card Group Grid */}
-      <BorealisCardGroup grid variant="none" gap="md" className="w-full">
+      <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
         {items.map((item, idx) => (
           <BorealisCard
             key={`${item.id}-${idx}`}
@@ -154,13 +129,9 @@ export function DiscoverMediaGrid({
             className="w-full"
           />
         ))}
-      </BorealisCardGroup>
+      </CardGroup>
 
-      {/* Infinite Scroll Sentinel & Loading Indicator */}
-      <div
-        ref={sentinelRef}
-        className="flex h-14 w-full items-center justify-center"
-      >
+      <div ref={sentinelRef} className="flex h-14 w-full items-center justify-center">
         {isLoadingMore && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Spinner className="size-4" />

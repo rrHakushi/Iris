@@ -7,9 +7,9 @@
 
 | Method | Path | Summary | Tags | Request Schemas | Responses | Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/borealis/search` | Search media catalog (?q=...&category=...) | Borealis - Search | query: `BorealisSearchModel.searchQuery` | `200`: `BorealisSearchModel.searchResponse`<br>`422`: `BorealisSearchModel.validationError` | `BorealisSearchServ.search` |
+| `GET` | `/borealis/search` | Search media catalog (?q=...&category=...) | Borealis - Search | query: `BorealisSearchModel.searchQuery` | — | `BorealisSearchServ.search` |
 
-### `GET /borealis/search` (L5)
+### `GET /borealis/search` (L6)
 Searches media catalog items across media, anime, manga, movies, tv, music, books, characters, people, studios.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisSearchModel.searchQuery`
@@ -17,11 +17,12 @@ Searches media catalog items across media, anime, manga, movies, tv, music, book
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisSearch` (L5)
+### `const borealisSearch` (L6)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `HTTP_STATUS`
 - `apps/borealis/search/search.model.ts` — `BorealisSearchModel`
 - [apps/borealis/search/search.serv.ts](./search.serv.md) ([[apps/borealis/search/search.serv]]) — `BorealisSearchServ`
 
@@ -29,4 +30,4 @@ Searches media catalog items across media, anime, manga, movies, tv, music, book
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_14`
+- [apps/index.ts](../../index.md) ([[apps/index]]) — `borealisSearch`

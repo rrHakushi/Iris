@@ -2,31 +2,8 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Switch } from "@workspace/ui/components/switch"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
-import {
-  IconShieldCheck,
-  IconQrcode,
-  IconCopy,
-  IconCheck,
-  IconDownload,
-  IconAlertTriangle,
-  IconKey,
-  IconEye,
-  IconEyeOff,
-  IconDeviceMobile,
-  IconLock,
-} from "@tabler/icons-react"
+import { Button, Input, Switch, Badge, Spinner, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { IconShieldCheck, IconQrcode, IconCopy, IconCheck, IconDownload, IconAlertTriangle, IconKey, IconEye, IconEyeOff, IconDeviceMobile, IconLock } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 
@@ -36,11 +13,7 @@ export interface Totp2faCardProps {
   disabled?: boolean
 }
 
-export function Totp2faCard({
-  enabled,
-  onRefresh,
-  disabled = false,
-}: Totp2faCardProps): React.JSX.Element {
+export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCardProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.security")
 
   // Modal states
@@ -62,9 +35,7 @@ export function Totp2faCard({
   const [copiedBackupCodes, setCopiedBackupCodes] = useState(false)
 
   // Disable state
-  const [disableMethod, setDisableMethod] = useState<"code" | "password">(
-    "code"
-  )
+  const [disableMethod, setDisableMethod] = useState<"code" | "password">("code")
   const [disableCode, setDisableCode] = useState("")
   const [disablePassword, setDisablePassword] = useState("")
   const [showDisablePassword, setShowDisablePassword] = useState(false)
@@ -193,10 +164,7 @@ export function Totp2faCard({
   const handleDisableTotp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
 
-    if (
-      disableMethod === "code" &&
-      (!disableCode.trim() || disableCode.trim().length !== 6)
-    ) {
+    if (disableMethod === "code" && (!disableCode.trim() || disableCode.trim().length !== 6)) {
       setDisableError(t("enterSixDigitToDisable"))
       return
     }
@@ -211,8 +179,7 @@ export function Totp2faCard({
     try {
       const res = await elysia.eleuthia.auth.twofactor.totp.delete({
         code: disableMethod === "code" ? disableCode.trim() : undefined,
-        password:
-          disableMethod === "password" ? disablePassword.trim() : undefined,
+        password: disableMethod === "password" ? disablePassword.trim() : undefined,
       })
 
       if (res.error) {
@@ -236,7 +203,7 @@ export function Totp2faCard({
 
   return (
     <>
-      <div className="space-y-3.5 rounded-2xl border border-border/60 bg-muted/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
+      <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
@@ -244,21 +211,13 @@ export function Totp2faCard({
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="text-sm font-semibold text-foreground">
-                  {t("authenticator")}
-                </h4>
+                <h4 className="text-sm font-semibold text-foreground">{t("authenticator")}</h4>
                 {enabled ? (
-                  <Badge
-                    variant="outline"
-                    className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400"
-                  >
+                  <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                     {t("active")}
                   </Badge>
                 ) : (
-                  <Badge
-                    variant="outline"
-                    className="h-4.5 border-border px-2 text-[10px] font-medium text-muted-foreground"
-                  >
+                  <Badge variant="outline" className="text-(--color-dim-pastel)">
                     {t("inactive")}
                   </Badge>
                 )}
@@ -267,378 +226,255 @@ export function Totp2faCard({
           </div>
 
           <Switch
-            isSelected={enabled}
-            onChange={(selected) => {
+            checked={enabled}
+            onCheckedChange={(selected) => {
               if (selected) {
                 handleStartSetup()
               } else {
                 handleOpenDisable()
               }
             }}
-            isDisabled={disabled}
+            disabled={disabled}
             aria-label={t("toggleTotpAria")}
           />
         </div>
 
         <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
-          <span className="text-xs text-muted-foreground">
-            {enabled ? t("totpActiveDesc") : t("totpInactiveDesc")}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => (enabled ? handleOpenDisable() : handleStartSetup())}
-            className="h-7 shrink-0 self-start rounded-lg px-3 text-xs sm:self-auto"
-          >
+          <span className="text-xs text-(--color-dim-pastel)">{enabled ? t("totpActiveDesc") : t("totpInactiveDesc")}</span>
+          <Button type="button" variant="outline" onClick={() => (enabled ? handleOpenDisable() : handleStartSetup())} className="shrink-0 self-start sm:self-auto">
             {enabled ? t("manageDisable") : t("configureApp")}
           </Button>
         </div>
       </div>
 
       {/* TOTP Setup Dialog */}
-      <Dialog isOpen={setupOpen} onOpenChange={setSetupOpen}>
-        <DialogHeader>
-          <div className="flex items-center gap-2 text-primary">
-            <IconQrcode className="size-5" />
-            <DialogTitle>
-              {backupCodes
-                ? t("emergencyRecoveryCodes")
-                : t("setUpAuthenticatorApp")}
-            </DialogTitle>
-          </div>
-          {backupCodes && (
-            <DialogDescription>{t("emergencyRecoveryDesc")}</DialogDescription>
-          )}
-        </DialogHeader>
-
-        {backupCodes ? (
-          /* Step 2: Backup Codes View */
-          <div className="space-y-4 pt-2">
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
-              <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <span>{t("codesShownOnceWarning")}</span>
+      <Dialog open={setupOpen} onOpenChange={setSetupOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-primary">
+              <IconQrcode className="size-5" />
+              <DialogTitle>{backupCodes ? t("emergencyRecoveryCodes") : t("setUpAuthenticatorApp")}</DialogTitle>
             </div>
+            {backupCodes && <DialogDescription>{t("emergencyRecoveryDesc")}</DialogDescription>}
+          </DialogHeader>
 
-            <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/40 p-3 font-mono text-xs text-foreground">
-              {backupCodes.map((code, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between rounded-lg border border-border/50 bg-background/80 px-2.5 py-1.5"
-                >
-                  <span className="text-[11px] text-muted-foreground select-none">
-                    {idx + 1}.
-                  </span>
-                  <span className="font-semibold select-all">{code}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopyBackupCodes}
-                  className="h-8 gap-1.5 rounded-xl text-xs"
-                >
-                  {copiedBackupCodes ? (
-                    <IconCheck className="size-3.5 text-primary" />
-                  ) : (
-                    <IconCopy className="size-3.5" />
-                  )}
-                  <span>{copiedBackupCodes ? t("copied") : t("copyAll")}</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDownloadBackupCodes}
-                  className="h-8 gap-1.5 rounded-xl text-xs"
-                >
-                  <IconDownload className="size-3.5" />
-                  <span>{t("downloadTxt")}</span>
-                </Button>
+          {backupCodes ? (
+            /* Step 2: Backup Codes View */
+            <div className="space-y-4 pt-2">
+              <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+                <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
+                <span>{t("codesShownOnceWarning")}</span>
               </div>
 
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setSetupOpen(false)}
-                className="h-8 rounded-xl px-4 text-xs font-semibold"
-              >
-                {t("done")}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          /* Step 1: QR Code & Verification Form */
-          <form onSubmit={handleVerifySetup} className="space-y-4 pt-1">
-            {setupError && (
-              <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-                <IconAlertTriangle className="size-4 shrink-0" />
-                <span>{setupError}</span>
-              </div>
-            )}
-
-            {isSettingUp ? (
-              <div className="flex flex-col items-center justify-center gap-3 py-10">
-                <Spinner className="size-6" />
-                <span className="text-xs text-muted-foreground">
-                  {t("generatingKey")}
-                </span>
-              </div>
-            ) : (
-              <>
-                {qrCodeDataUrl && (
-                  <div className="flex flex-col items-center justify-center gap-3 py-2">
-                    <div className="rounded-2xl border border-border bg-white p-3 shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={qrCodeDataUrl}
-                        alt="TOTP QR Code"
-                        className="size-48 rounded-lg"
-                      />
-                    </div>
-
-                    {secretKey && (
-                      <div className="flex max-w-full items-center gap-2">
-                        <div className="flex items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-3 py-1.5 font-mono text-xs">
-                          <IconKey className="size-3.5 shrink-0 text-muted-foreground" />
-                          <span
-                            className={
-                              showSecret
-                                ? "font-semibold select-all"
-                                : "tracking-widest text-muted-foreground select-none"
-                            }
-                          >
-                            {showSecret ? secretKey : "••••••••••••••••"}
-                          </span>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => setShowSecret((prev) => !prev)}
-                          className="size-8 shrink-0 rounded-xl"
-                          aria-label={
-                            showSecret
-                              ? t("hideSecretAria")
-                              : t("showSecretAria")
-                          }
-                        >
-                          {showSecret ? (
-                            <IconEyeOff className="size-3.5" />
-                          ) : (
-                            <IconEye className="size-3.5" />
-                          )}
-                        </Button>
-                        {showSecret && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={handleCopySecret}
-                            className="size-8 shrink-0 animate-in rounded-xl fade-in-50"
-                            aria-label={t("copySecretAria")}
-                          >
-                            {copiedSecret ? (
-                              <IconCheck className="size-3.5 text-primary" />
-                            ) : (
-                              <IconCopy className="size-3.5" />
-                            )}
-                          </Button>
-                        )}
-                      </div>
-                    )}
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-(--accent)/40 p-3 font-mono text-xs text-foreground">
+                {backupCodes.map((code, idx) => (
+                  <div key={idx} className="flex items-center justify-between rounded-lg border border-border/50 bg-background/80 px-2.5 py-1.5">
+                    <span className="text-[11px] text-(--color-dim-pastel) select-none">{idx + 1}.</span>
+                    <span className="font-semibold select-all">{code}</span>
                   </div>
-                )}
+                ))}
+              </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    {t("enter6DigitCode")}
-                  </label>
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={6}
-                    value={verificationCode}
-                    onChange={(e) =>
-                      setVerificationCode(e.target.value.replace(/\D/g, ""))
-                    }
-                    placeholder="123456"
-                    className="h-10 rounded-xl text-center font-mono text-base tracking-widest"
-                    autoFocus
-                  />
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" onClick={handleCopyBackupCodes}>
+                    {copiedBackupCodes ? <IconCheck className="size-3.5 text-primary" /> : <IconCopy className="size-3.5" />}
+                    <span>{copiedBackupCodes ? t("copied") : t("copyAll")}</span>
+                  </Button>
+                  <Button type="button" variant="outline" onClick={handleDownloadBackupCodes}>
+                    <IconDownload className="size-3.5" />
+                    <span>{t("downloadTxt")}</span>
+                  </Button>
                 </div>
 
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSetupOpen(false)}
-                    className="h-8 text-xs"
-                  >
-                    {t("cancel")}
-                  </Button>
-                  <Button
-                    type="submit"
-                    size="sm"
-                    disabled={isVerifying || verificationCode.length !== 6}
-                    className="h-8 gap-1.5 rounded-xl px-4 text-xs font-semibold"
-                  >
-                    {isVerifying ? (
-                      <Spinner className="size-3.5" />
-                    ) : (
-                      <IconCheck className="size-3.5" />
-                    )}
-                    <span>{t("verifyAndActivate")}</span>
-                  </Button>
-                </DialogFooter>
-              </>
-            )}
-          </form>
-        )}
+                <Button type="button" onClick={() => setSetupOpen(false)}>
+                  {t("done")}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            /* Step 1: QR Code & Verification Form */
+            <form onSubmit={handleVerifySetup} className="space-y-4 pt-1">
+              {setupError && (
+                <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                  <IconAlertTriangle className="size-4 shrink-0" />
+                  <span>{setupError}</span>
+                </div>
+              )}
+
+              {isSettingUp ? (
+                <div className="flex flex-col items-center justify-center gap-3 py-10">
+                  <Spinner className="size-6" />
+                  <span className="text-xs text-(--color-dim-pastel)">{t("generatingKey")}</span>
+                </div>
+              ) : (
+                <>
+                  {qrCodeDataUrl && (
+                    <div className="flex flex-col items-center justify-center gap-3 py-2">
+                      <div className="rounded-2xl border border-border bg-white p-3 shadow-sm">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={qrCodeDataUrl} alt="TOTP QR Code" className="size-48 rounded-lg" />
+                      </div>
+
+                      {secretKey && (
+                        <div className="flex max-w-full items-center gap-2">
+                          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-(--accent)/60 px-3 py-1.5 font-mono text-xs">
+                            <IconKey className="size-3.5 shrink-0 text-(--color-dim-pastel)" />
+                            <span className={showSecret ? "font-semibold select-all" : "tracking-widest text-(--color-dim-pastel) select-none"}>{showSecret ? secretKey : "••••••••••••••••"}</span>
+                          </div>
+                          <Button type="button" variant="outline" iconOnly onClick={() => setShowSecret((prev) => !prev)} className="shrink-0" aria-label={showSecret ? t("hideSecretAria") : t("showSecretAria")}>
+                            {showSecret ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
+                          </Button>
+                          {showSecret && (
+                            <Button type="button" variant="outline" iconOnly onClick={handleCopySecret} className="shrink-0 animate-in fade-in-50" aria-label={t("copySecretAria")}>
+                              {copiedSecret ? <IconCheck className="size-3.5 text-primary" /> : <IconCopy className="size-3.5" />}
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-foreground">{t("enter6DigitCode")}</label>
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={6}
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ""))}
+                      placeholder="123456"
+                      className="text-center font-mono text-base tracking-widest"
+                      autoFocus
+                    />
+                  </div>
+
+                  <DialogFooter>
+                    <Button type="button" variant="ghost" onClick={() => setSetupOpen(false)}>
+                      {t("cancel")}
+                    </Button>
+                    <Button type="submit" disabled={isVerifying || verificationCode.length !== 6}>
+                      {isVerifying ? <Spinner className="size-3.5" /> : <IconCheck className="size-3.5" />}
+                      <span>{t("verifyAndActivate")}</span>
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
+            </form>
+          )}
+        </DialogContent>
       </Dialog>
 
       {/* Disable TOTP Confirmation Dialog (Accepts Authenticator Code or Password) */}
-      <Dialog isOpen={disableOpen} onOpenChange={setDisableOpen}>
-        <DialogHeader>
-          <div className="flex items-center gap-2 text-destructive">
-            <IconAlertTriangle className="size-5" />
-            <DialogTitle>{t("disableAuthenticatorTitle")}</DialogTitle>
-          </div>
-          <DialogDescription>{t("disableAuthenticatorDesc")}</DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleDisableTotp} className="space-y-4 pt-1">
-          {disableError && (
-            <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              <IconAlertTriangle className="size-4 shrink-0" />
-              <span>{disableError}</span>
+      <Dialog open={disableOpen} onOpenChange={setDisableOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-destructive">
+              <IconAlertTriangle className="size-5" />
+              <DialogTitle>{t("disableAuthenticatorTitle")}</DialogTitle>
             </div>
-          )}
+            <DialogDescription>{t("disableAuthenticatorDesc")}</DialogDescription>
+          </DialogHeader>
 
-          {/* Verification Method Switcher */}
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border/60 bg-muted/60 p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setDisableMethod("code")
-                setDisableError(null)
-              }}
-              className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${
-                disableMethod === "code"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <IconDeviceMobile className="size-3.5" />
-              <span>{t("authenticatorCode")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDisableMethod("password")
-                setDisableError(null)
-              }}
-              className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${
-                disableMethod === "password"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <IconLock className="size-3.5" />
-              <span>{t("password")}</span>
-            </button>
-          </div>
+          <form onSubmit={handleDisableTotp} className="space-y-4 pt-1">
+            {disableError && (
+              <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                <IconAlertTriangle className="size-4 shrink-0" />
+                <span>{disableError}</span>
+              </div>
+            )}
 
-          {disableMethod === "code" ? (
-            <div className="animate-in space-y-1.5 duration-150 fade-in-50">
-              <label className="text-xs font-medium text-foreground">
-                {t("sixDigitCode")}
-              </label>
-              <Input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={6}
-                value={disableCode}
-                onChange={(e) => {
+            {/* Verification Method Switcher */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border/60 bg-(--accent)/60 p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setDisableMethod("code")
                   setDisableError(null)
-                  setDisableCode(e.target.value.replace(/\D/g, ""))
                 }}
-                placeholder="123456"
-                className="h-10 rounded-xl bg-background text-center font-mono text-base tracking-widest"
-                autoFocus
-              />
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${disableMethod === "code" ? "bg-background text-foreground shadow-xs" : "text-(--color-dim-pastel) hover:text-foreground"}`}
+              >
+                <IconDeviceMobile className="size-3.5" />
+                <span>{t("authenticatorCode")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDisableMethod("password")
+                  setDisableError(null)
+                }}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${
+                  disableMethod === "password" ? "bg-background text-foreground shadow-xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                }`}
+              >
+                <IconLock className="size-3.5" />
+                <span>{t("password")}</span>
+              </button>
             </div>
-          ) : (
-            <div className="animate-in space-y-1.5 duration-150 fade-in-50">
-              <label className="text-xs font-medium text-foreground">
-                {t("accountPassword")}
-              </label>
-              <div className="relative">
+
+            {disableMethod === "code" ? (
+              <div className="animate-in space-y-1.5 duration-150 fade-in-50">
+                <label className="text-xs font-medium text-foreground">{t("sixDigitCode")}</label>
                 <Input
-                  type={showDisablePassword ? "text" : "password"}
-                  value={disablePassword}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  value={disableCode}
                   onChange={(e) => {
                     setDisableError(null)
-                    setDisablePassword(e.target.value)
+                    setDisableCode(e.target.value.replace(/\D/g, ""))
                   }}
-                  placeholder={t("enterAccountPasswordPlaceholder")}
-                  className="h-10 rounded-xl bg-background pe-10 text-xs"
+                  placeholder="123456"
+                  className="text-center font-mono text-base tracking-widest"
                   autoFocus
                 />
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => setShowDisablePassword((prev) => !prev)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-muted-foreground hover:text-foreground"
-                  aria-label={
-                    showDisablePassword ? t("hidePassword") : t("showPassword")
-                  }
-                >
-                  {showDisablePassword ? (
-                    <IconEyeOff className="size-3.5" />
-                  ) : (
-                    <IconEye className="size-3.5" />
-                  )}
-                </button>
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="animate-in space-y-1.5 duration-150 fade-in-50">
+                <label className="text-xs font-medium text-foreground">{t("accountPassword")}</label>
+                <div className="relative">
+                  <Input
+                    type={showDisablePassword ? "text" : "password"}
+                    value={disablePassword}
+                    onChange={(e) => {
+                      setDisableError(null)
+                      setDisablePassword(e.target.value)
+                    }}
+                    placeholder={t("enterAccountPasswordPlaceholder")}
+                    className="pe-10"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setShowDisablePassword((prev) => !prev)}
+                    className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) hover:text-foreground"
+                    aria-label={showDisablePassword ? t("hidePassword") : t("showPassword")}
+                  >
+                    {showDisablePassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
+                  </button>
+                </div>
+              </div>
+            )}
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setDisableOpen(false)}
-              className="h-8 text-xs"
-            >
-              {t("cancel")}
-            </Button>
-            <Button
-              type="submit"
-              variant="destructive"
-              size="sm"
-              disabled={
-                isDisabling ||
-                (disableMethod === "code" && disableCode.trim().length !== 6) ||
-                (disableMethod === "password" && !disablePassword.trim())
-              }
-              className="h-8 cursor-pointer gap-1.5 rounded-xl px-4 text-xs font-semibold"
-            >
-              {isDisabling ? <Spinner className="size-3.5" /> : null}
-              <span>{t("confirmAndDisable")}</span>
-            </Button>
-          </DialogFooter>
-        </form>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setDisableOpen(false)}>
+                {t("cancel")}
+              </Button>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={isDisabling || (disableMethod === "code" && disableCode.trim().length !== 6) || (disableMethod === "password" && !disablePassword.trim())}
+              >
+                {isDisabling ? <Spinner className="size-3.5" /> : null}
+                <span>{t("confirmAndDisable")}</span>
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
       </Dialog>
     </>
   )

@@ -1,15 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import { BarChart, Bar, XAxis, YAxis } from "recharts"
-import { Card } from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@workspace/ui/components/chart"
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts"
+import { Button, ButtonGroup, Card } from "@NamelessLiberty/hephaestus"
 
 export interface YearGraphData {
   year: number
@@ -26,29 +19,8 @@ interface YearTimelineChartProps {
 
 type TimelineMetric = "titles" | "hours" | "meanScore"
 
-const chartConfig = {
-  titles: {
-    label: "Titles",
-    color: "var(--primary)",
-  },
-  hours: {
-    label: "Hours",
-    color: "var(--primary)",
-  },
-  meanScore: {
-    label: "Mean Score",
-    color: "var(--primary)",
-  },
-} satisfies ChartConfig
-
-export function YearTimelineChart({
-  releaseYears,
-  activityYears,
-  mediaType,
-}: YearTimelineChartProps): React.JSX.Element {
-  const [activeMode, setActiveMode] = useState<"release" | "activity">(
-    "activity"
-  )
+export function YearTimelineChart({ releaseYears, activityYears, mediaType }: YearTimelineChartProps): React.JSX.Element {
+  const [activeMode, setActiveMode] = useState<"release" | "activity">("activity")
   const [activeMetric, setActiveMetric] = useState<TimelineMetric>("titles")
 
   const isReading = mediaType === "manga" || mediaType === "book"
@@ -56,140 +28,82 @@ export function YearTimelineChart({
   const activeData = activeMode === "activity" ? activityYears : releaseYears
 
   return (
-    <Card className="flex flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-        <div>
-          <h3 className="font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
-            {activeMode === "activity"
-              ? `${activityLabel} Timeline`
-              : "Release Year Timeline"}
-          </h3>
-        </div>
+    <Card borderRadius="xl" className="gap-4 p-5 shadow-xs transition-all">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">
+          {activeMode === "activity" ? `${activityLabel} Timeline` : "Release Year Timeline"}
+        </h3>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Metric Selector Pills */}
-          <div className="inline-flex rounded-full border border-border/60 bg-muted/40 p-0.5">
-            <Button
-              variant={activeMetric === "titles" ? "default" : "ghost"}
-              size="xs"
-              onPress={() => setActiveMetric("titles")}
-              className="h-6.5 rounded-full px-2.5 text-[11px] font-semibold"
-            >
+          <ButtonGroup size="xs" attached>
+            <Button type="button" variant={activeMetric === "titles" ? "primary" : "outline"} onClick={() => setActiveMetric("titles")}>
               Titles
             </Button>
-            <Button
-              variant={activeMetric === "hours" ? "default" : "ghost"}
-              size="xs"
-              onPress={() => setActiveMetric("hours")}
-              className="h-6.5 rounded-full px-2.5 text-[11px] font-semibold"
-            >
+            <Button type="button" variant={activeMetric === "hours" ? "primary" : "outline"} onClick={() => setActiveMetric("hours")}>
               Hours
             </Button>
-            <Button
-              variant={activeMetric === "meanScore" ? "default" : "ghost"}
-              size="xs"
-              onPress={() => setActiveMetric("meanScore")}
-              className="h-6.5 rounded-full px-2.5 text-[11px] font-semibold"
-            >
+            <Button type="button" variant={activeMetric === "meanScore" ? "primary" : "outline"} onClick={() => setActiveMetric("meanScore")}>
               Score
             </Button>
-          </div>
+          </ButtonGroup>
 
           {/* Mode Switcher Pills */}
-          <div className="inline-flex rounded-full border border-border/60 bg-muted/40 p-0.5">
-            <Button
-              variant={activeMode === "activity" ? "default" : "ghost"}
-              size="xs"
-              onPress={() => setActiveMode("activity")}
-              className="h-6.5 rounded-full px-3 text-[11px] font-semibold"
-            >
+          <ButtonGroup size="xs" attached>
+            <Button type="button" variant={activeMode === "activity" ? "primary" : "outline"} onClick={() => setActiveMode("activity")}>
               {activityLabel}
             </Button>
-            <Button
-              variant={activeMode === "release" ? "default" : "ghost"}
-              size="xs"
-              onPress={() => setActiveMode("release")}
-              className="h-6.5 rounded-full px-3 text-[11px] font-semibold"
-            >
+            <Button type="button" variant={activeMode === "release" ? "primary" : "outline"} onClick={() => setActiveMode("release")}>
               Release Year
             </Button>
-          </div>
+          </ButtonGroup>
         </div>
       </div>
 
       <div className="w-full">
         {activeData.length === 0 ? (
-          <div className="flex h-56 w-full items-center justify-center text-xs text-muted-foreground">
-            No year data recorded yet
-          </div>
+          <div className="flex h-56 w-full items-center justify-center text-xs text-(--color-dim-pastel)">No year data recorded yet</div>
         ) : (
-          <ChartContainer config={chartConfig} className="h-56 w-full">
-            <BarChart
-              data={activeData}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-            >
-              <XAxis
-                dataKey="year"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                allowDecimals={activeMetric !== "titles"}
-                domain={activeMetric === "meanScore" ? [0, 10] : [0, "auto"]}
-              />
-              <ChartTooltip
-                cursor={{ fill: "var(--accent)", opacity: 0.15 }}
-                content={
-                  <ChartTooltipContent
-                    indicator="dot"
-                    formatter={(value, name, item) => {
-                      const data = item.payload as YearGraphData
-                      return (
-                        <div className="flex flex-col gap-1 text-xs">
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-muted-foreground">
-                              Titles:
-                            </span>
-                            <span className="font-semibold text-foreground">
-                              {data.titles.toLocaleString()}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-muted-foreground">
-                              Hours:
-                            </span>
-                            <span className="font-semibold text-foreground">
-                              {data.hours}h
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-muted-foreground">
-                              Mean Score:
-                            </span>
-                            <span className="font-semibold text-foreground">
-                              {data.meanScore > 0
-                                ? data.meanScore.toFixed(1)
-                                : "—"}
-                            </span>
-                          </div>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={activeData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-dim-pastel)" }} />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 11, fill: "var(--color-dim-pastel)" }}
+                  allowDecimals={activeMetric !== "titles"}
+                  domain={activeMetric === "meanScore" ? [0, 10] : [0, "auto"]}
+                />
+                <Tooltip
+                  cursor={{ fill: "var(--accent)", opacity: 0.2 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const data = payload[0]?.payload as YearGraphData | undefined
+                    if (!data) return null
+                    return (
+                      <div className="flex flex-col gap-1 rounded-xl border border-(--border) bg-(--surface) px-3 py-2 text-xs shadow-md">
+                        <div className="font-semibold text-(--foreground)">{data.year}</div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-(--color-dim-pastel)">Titles:</span>
+                          <span className="font-semibold text-(--foreground)">{data.titles.toLocaleString()}</span>
                         </div>
-                      )
-                    }}
-                  />
-                }
-              />
-              <Bar
-                dataKey={activeMetric}
-                fill="var(--primary)"
-                fillOpacity={0.8}
-                radius={[6, 6, 0, 0]}
-              />
-            </BarChart>
-          </ChartContainer>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-(--color-dim-pastel)">Hours:</span>
+                          <span className="font-semibold text-(--foreground)">{data.hours}h</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-(--color-dim-pastel)">Mean Score:</span>
+                          <span className="font-semibold text-(--foreground)">{data.meanScore > 0 ? data.meanScore.toFixed(1) : "—"}</span>
+                        </div>
+                      </div>
+                    )
+                  }}
+                />
+                <Bar dataKey={activeMetric} fill="var(--color-primary-vibrant)" fillOpacity={0.85} radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         )}
       </div>
     </Card>

@@ -1,4 +1,4 @@
-import { prisma } from '@NamelessLiberty/db'
+import { prisma } from "@NamelessLiberty/db"
 
 export interface PaginatedRawResult<T> {
   items: T[]
@@ -20,227 +20,226 @@ type RowSpec = Record<string, string>
  * with explicit column codecs, returning typed rows in a single round-trip.
  */
 function runRaw<T extends Record<string, unknown>>(rowSpec: RowSpec) {
-  return async (
-    strings: TemplateStringsArray,
-    ...values: unknown[]
-  ): Promise<T[]> => {
-    const plan = (prisma as any).raw
+  return async (strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]> => {
+    const p = prisma as unknown as {
+      raw: {
+        sql: (s: TemplateStringsArray, ...v: unknown[]) => { returnsRow: (spec: RowSpec) => { build: () => unknown } }
+      }
+      query: (plan: unknown) => Promise<unknown>
+    }
+    const plan = p.raw
       .sql(strings, ...values)
       .returnsRow(rowSpec)
       .build()
-    return (await (prisma as any).query(plan)) as T[]
+    return (await p.query(plan)) as T[]
   }
 }
 
 const ANIME_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  titleNative: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  description: 'pg/text@1',
-  format: 'pg/text@1',
-  status: 'pg/text@1',
-  source: 'pg/text@1',
-  seasonYear: 'pg/int4@1',
-  seasonSeason: 'pg/text@1',
-  episodeCount: 'pg/int4@1',
-  averageScore: 'pg/float8@1',
-  popularity: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  alUpdatedAt: 'pg/int4@1',
-  genres: 'pg/json@1',
-  studios: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  titleNative: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  description: "pg/text@1",
+  format: "pg/text@1",
+  status: "pg/text@1",
+  source: "pg/text@1",
+  seasonYear: "pg/int4@1",
+  seasonSeason: "pg/text@1",
+  episodeCount: "pg/int4@1",
+  averageScore: "pg/float8@1",
+  popularity: "pg/int4@1",
+  favorites: "pg/int4@1",
+  alUpdatedAt: "pg/int4@1",
+  genres: "pg/json@1",
+  studios: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const MANGA_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  titleNative: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  description: 'pg/text@1',
-  format: 'pg/text@1',
-  status: 'pg/text@1',
-  source: 'pg/text@1',
-  startDateYear: 'pg/int4@1',
-  chapterCount: 'pg/int4@1',
-  volumeCount: 'pg/int4@1',
-  averageScore: 'pg/float8@1',
-  popularity: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  alUpdatedAt: 'pg/int4@1',
-  genres: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  titleNative: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  description: "pg/text@1",
+  format: "pg/text@1",
+  status: "pg/text@1",
+  source: "pg/text@1",
+  startDateYear: "pg/int4@1",
+  chapterCount: "pg/int4@1",
+  volumeCount: "pg/int4@1",
+  averageScore: "pg/float8@1",
+  popularity: "pg/int4@1",
+  favorites: "pg/int4@1",
+  alUpdatedAt: "pg/int4@1",
+  genres: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const MOVIE_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  titleNative: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  description: 'pg/text@1',
-  status: 'pg/text@1',
-  runtime: 'pg/int4@1',
-  duration: 'pg/int4@1',
-  releaseDateYear: 'pg/int4@1',
-  averageScore: 'pg/float8@1',
-  popularity: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  tvdbUpdatedAt: 'pg/int4@1',
-  genres: 'pg/json@1',
-  studios: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  titleNative: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  description: "pg/text@1",
+  status: "pg/text@1",
+  runtime: "pg/int4@1",
+  duration: "pg/int4@1",
+  releaseDateYear: "pg/int4@1",
+  averageScore: "pg/float8@1",
+  popularity: "pg/int4@1",
+  favorites: "pg/int4@1",
+  tvdbUpdatedAt: "pg/int4@1",
+  genres: "pg/json@1",
+  studios: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const TV_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  titleNative: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  description: 'pg/text@1',
-  status: 'pg/text@1',
-  episodeCount: 'pg/int4@1',
-  firstAiredYear: 'pg/int4@1',
-  releaseDateYear: 'pg/int4@1',
-  averageScore: 'pg/float8@1',
-  popularity: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  tvdbUpdatedAt: 'pg/int4@1',
-  genres: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  titleNative: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  description: "pg/text@1",
+  status: "pg/text@1",
+  episodeCount: "pg/int4@1",
+  firstAiredYear: "pg/int4@1",
+  releaseDateYear: "pg/int4@1",
+  averageScore: "pg/float8@1",
+  popularity: "pg/int4@1",
+  favorites: "pg/int4@1",
+  tvdbUpdatedAt: "pg/int4@1",
+  genres: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const GAME_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  titleNative: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  description: 'pg/text@1',
-  platforms: 'pg/text-array@1',
-  status: 'pg/text@1',
-  releaseDateYear: 'pg/int4@1',
-  averageScore: 'pg/float8@1',
-  popularity: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  igdbUpdatedAt: 'pg/int4@1',
-  genres: 'pg/json@1',
-  studios: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  titleNative: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  description: "pg/text@1",
+  platforms: "pg/text-array@1",
+  status: "pg/text@1",
+  releaseDateYear: "pg/int4@1",
+  averageScore: "pg/float8@1",
+  popularity: "pg/int4@1",
+  favorites: "pg/int4@1",
+  igdbUpdatedAt: "pg/int4@1",
+  genres: "pg/json@1",
+  studios: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const MUSIC_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  artistName: 'pg/text@1',
-  artist: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  type: 'pg/text@1',
-  duration: 'pg/int4@1',
-  durationMs: 'pg/int4@1',
-  releaseDateYear: 'pg/int4@1',
-  albumTitle: 'pg/text@1',
-  genres: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  artistName: "pg/text@1",
+  artist: "pg/text@1",
+  coverImage: "pg/text@1",
+  type: "pg/text@1",
+  duration: "pg/int4@1",
+  durationMs: "pg/int4@1",
+  releaseDateYear: "pg/int4@1",
+  albumTitle: "pg/text@1",
+  genres: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const BOOK_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  description: 'pg/text@1',
-  format: 'pg/text@1',
-  authors: 'pg/text-array@1',
-  pageCount: 'pg/int4@1',
-  chapterCount: 'pg/int4@1',
-  releaseDateYear: 'pg/int4@1',
-  averageScore: 'pg/float8@1',
-  popularity: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  genres: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  description: "pg/text@1",
+  format: "pg/text@1",
+  authors: "pg/text-array@1",
+  pageCount: "pg/int4@1",
+  chapterCount: "pg/int4@1",
+  releaseDateYear: "pg/int4@1",
+  averageScore: "pg/float8@1",
+  popularity: "pg/int4@1",
+  favorites: "pg/int4@1",
+  genres: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
 const CHARACTER_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  namePrimary: 'pg/text@1',
-  nameNative: 'pg/text@1',
-  image: 'pg/text@1',
-  gender: 'pg/text@1',
-  age: 'pg/text@1',
-  description: 'pg/text@1',
-  dateOfBirthDay: 'pg/int4@1',
-  dateOfBirthMonth: 'pg/int4@1',
-  favorites: 'pg/int4@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  namePrimary: "pg/text@1",
+  nameNative: "pg/text@1",
+  image: "pg/text@1",
+  gender: "pg/text@1",
+  age: "pg/text@1",
+  description: "pg/text@1",
+  dateOfBirthDay: "pg/int4@1",
+  dateOfBirthMonth: "pg/int4@1",
+  favorites: "pg/int4@1",
+  _score: "pg/float8@1",
 }
 
 const PERSON_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  namePrimary: 'pg/text@1',
-  nameNative: 'pg/text@1',
-  image: 'pg/text@1',
-  gender: 'pg/text@1',
-  age: 'pg/text@1',
-  language: 'pg/text@1',
-  primaryOccupations: 'pg/text-array@1',
-  description: 'pg/text@1',
-  homeTown: 'pg/text@1',
-  birthPlace: 'pg/text@1',
-  favorites: 'pg/int4@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  namePrimary: "pg/text@1",
+  nameNative: "pg/text@1",
+  image: "pg/text@1",
+  gender: "pg/text@1",
+  age: "pg/text@1",
+  language: "pg/text@1",
+  primaryOccupations: "pg/text-array@1",
+  description: "pg/text@1",
+  homeTown: "pg/text@1",
+  birthPlace: "pg/text@1",
+  favorites: "pg/int4@1",
+  _score: "pg/float8@1",
 }
 
 const STUDIO_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  name: 'pg/text@1',
-  isAnimationStudio: 'pg/bool@1',
-  siteUrl: 'pg/text@1',
-  favorites: 'pg/int4@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  name: "pg/text@1",
+  isAnimationStudio: "pg/bool@1",
+  siteUrl: "pg/text@1",
+  favorites: "pg/int4@1",
+  _score: "pg/float8@1",
 }
 
 const OTHER_ROW_SPEC: RowSpec = {
-  id: 'pg/int4@1',
-  titlePrimary: 'pg/text@1',
-  titleSecondary: 'pg/text@1',
-  titleNative: 'pg/text@1',
-  description: 'pg/text@1',
-  coverImage: 'pg/text@1',
-  bannerImage: 'pg/text@1',
-  format: 'pg/text@1',
-  status: 'pg/text@1',
-  isPublished: 'pg/bool@1',
-  startDateYear: 'pg/int4@1',
-  startDate: 'pg/timestamp-date@1',
-  endDate: 'pg/timestamp-date@1',
-  averageScore: 'pg/float8@1',
-  favorites: 'pg/int4@1',
-  popularity: 'pg/int4@1',
-  progressFields: 'pg/jsonb@1',
-  incrementFieldKey: 'pg/text@1',
-  creatorId: 'pg/text@1',
-  creator: 'pg/json@1',
-  _score: 'pg/float8@1',
+  id: "pg/int4@1",
+  titlePrimary: "pg/text@1",
+  titleSecondary: "pg/text@1",
+  titleNative: "pg/text@1",
+  description: "pg/text@1",
+  coverImage: "pg/text@1",
+  bannerImage: "pg/text@1",
+  format: "pg/text@1",
+  status: "pg/text@1",
+  isPublished: "pg/bool@1",
+  startDateYear: "pg/int4@1",
+  startDate: "pg/timestamp-date@1",
+  endDate: "pg/timestamp-date@1",
+  averageScore: "pg/float8@1",
+  favorites: "pg/int4@1",
+  popularity: "pg/int4@1",
+  progressFields: "pg/jsonb@1",
+  incrementFieldKey: "pg/text@1",
+  creatorId: "pg/text@1",
+  creator: "pg/json@1",
+  _score: "pg/float8@1",
 }
 
-export async function searchAnimeRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchAnimeRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(ANIME_ROW_SPEC)`
     WITH q AS (
@@ -309,16 +308,12 @@ export async function searchAnimeRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchMangaRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchMangaRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(MANGA_ROW_SPEC)`
     WITH q AS (
@@ -378,16 +373,12 @@ export async function searchMangaRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchMovieRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchMovieRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(MOVIE_ROW_SPEC)`
     WITH q AS (
@@ -454,16 +445,12 @@ export async function searchMovieRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchTvRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchTvRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(TV_ROW_SPEC)`
     WITH q AS (
@@ -521,16 +508,12 @@ export async function searchTvRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchGameRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchGameRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(GAME_ROW_SPEC)`
     WITH q AS (
@@ -598,17 +581,14 @@ export async function searchGameRaw(
   return paginateRows(
     rows.map(({ _score, ...rest }) => ({
       ...rest,
+      id: Number(rest.id),
       platforms: Array.isArray(rest.platforms) ? [...rest.platforms] : [],
     })),
     limit
   )
 }
 
-export async function searchMusicRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchMusicRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(MUSIC_ROW_SPEC)`
     WITH q AS (
@@ -623,7 +603,7 @@ export async function searchMusicRaw(
       m."coverImage",
       m."type",
       m."duration",
-      (CASE WHEN m."duration" IS NOT NULL THEN m."duration" * 1000 ELSE NULL END)::int4 AS "durationMs",
+      (CASE WHEN m."duration" IS NOT NULL THEN m."duration" * TIME.MS_PER_SECOND ELSE NULL END)::int4 AS "durationMs",
       m."releaseDateYear",
       alb."titlePrimary" AS "albumTitle",
       coalesce(
@@ -663,16 +643,12 @@ export async function searchMusicRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchBookRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchBookRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(BOOK_ROW_SPEC)`
     WITH q AS (
@@ -727,17 +703,14 @@ export async function searchBookRaw(
   return paginateRows(
     rows.map(({ _score, ...rest }) => ({
       ...rest,
+      id: Number(rest.id),
       authors: Array.isArray(rest.authors) ? [...rest.authors] : [],
     })),
     limit
   )
 }
 
-export async function searchCharacterRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchCharacterRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(CHARACTER_ROW_SPEC)`
     WITH q AS (
@@ -777,16 +750,12 @@ export async function searchCharacterRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchPersonRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchPersonRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(PERSON_ROW_SPEC)`
     WITH q AS (
@@ -830,19 +799,14 @@ export async function searchPersonRaw(
   return paginateRows(
     rows.map(({ _score, ...rest }) => ({
       ...rest,
-      primaryOccupations: Array.isArray(rest.primaryOccupations)
-        ? [...rest.primaryOccupations]
-        : [],
+      id: Number(rest.id),
+      primaryOccupations: Array.isArray(rest.primaryOccupations) ? [...rest.primaryOccupations] : [],
     })),
     limit
   )
 }
 
-export async function searchStudioRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchStudioRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(STUDIO_ROW_SPEC)`
     WITH q AS (
@@ -871,16 +835,12 @@ export async function searchStudioRaw(
     LIMIT ${fetchLimit} OFFSET ${skip}
   `
   return paginateRows(
-    rows.map(({ _score, ...rest }) => rest),
+    rows.map(({ _score, ...rest }) => ({ ...rest, id: Number(rest.id) })),
     limit
   )
 }
 
-export async function searchOtherRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<any>> {
+export async function searchOtherRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(OTHER_ROW_SPEC)`
     WITH q AS (
@@ -940,7 +900,8 @@ export async function searchOtherRaw(
   return paginateRows(
     rows.map(({ _score, ...rest }) => ({
       ...rest,
-      mediaType: 'other',
+      id: Number(rest.id),
+      mediaType: "other",
     })),
     limit
   )

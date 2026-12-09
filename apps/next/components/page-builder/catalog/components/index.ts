@@ -21,12 +21,4 @@ import { htmlPresets } from "./html"
  * All pre-built component blocks and section templates available in the builder.
  * To add, edit, or remove component presets, simply modify the category files in this directory.
  */
-export const COMPONENT_PRESETS: ComponentPresetItem[] = [
-  ...docsPresets,
-  ...sectionPresets,
-  ...blockPresets,
-  ...typographyPresets,
-  ...formPresets,
-  ...feedbackPresets,
-  ...htmlPresets,
-]
+export const COMPONENT_PRESETS: ComponentPresetItem[] = [...docsPresets, ...sectionPresets, ...blockPresets, ...typographyPresets, ...formPresets, ...feedbackPresets, ...htmlPresets]

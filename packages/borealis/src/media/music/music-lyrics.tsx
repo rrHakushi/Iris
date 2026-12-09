@@ -1,13 +1,7 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import {
-  IconMicrophone,
-  IconCopy,
-  IconCheck,
-  IconChevronDown,
-  IconChevronUp,
-} from "@tabler/icons-react"
+import { IconMicrophone, IconCopy, IconCheck, IconChevronDown, IconChevronUp } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
@@ -22,14 +16,7 @@ interface MusicLyricsProps {
   className?: string
 }
 
-export function MusicLyrics({
-  lyrics,
-  syncedLyrics,
-  title,
-  artist,
-  defaultExpanded = false,
-  className,
-}: MusicLyricsProps) {
+export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpanded = false, className }: MusicLyricsProps) {
   const [copied, setCopied] = useState(false)
   const [showSynced, setShowSynced] = useState(false)
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
@@ -90,10 +77,7 @@ export function MusicLyrics({
   }
 
   return (
-    <section
-      aria-labelledby="lyrics-section-heading"
-      className={cn("flex flex-col gap-3", className)}
-    >
+    <section aria-labelledby="lyrics-section-heading" className={cn("flex flex-col gap-3", className)}>
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -101,10 +85,7 @@ export function MusicLyrics({
             <IconMicrophone className="size-4" aria-hidden="true" />
           </div>
           <div className="flex items-baseline gap-2">
-            <h2
-              id="lyrics-section-heading"
-              className="text-base font-semibold text-foreground"
-            >
+            <h2 id="lyrics-section-heading" className="text-base font-semibold text-foreground">
               Lyrics
             </h2>
             {artist && (
@@ -118,39 +99,20 @@ export function MusicLyrics({
 
         <div className="flex items-center gap-1.5">
           {hasSynced && hasPlain && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowSynced((prev) => !prev)}
-              className="h-7 rounded-xl px-2.5 text-xs font-medium"
-            >
+            <Button variant="outline" size="sm" onClick={() => setShowSynced((prev) => !prev)} className="h-7 rounded-xl px-2.5 text-xs font-medium">
               {showSynced ? "Plain Text" : "Synced (LRC)"}
             </Button>
           )}
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleCopy}
-            className="h-7 gap-1.5 rounded-xl px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {copied ? (
-              <IconCheck className="size-3.5 text-primary" aria-hidden="true" />
-            ) : (
-              <IconCopy className="size-3.5" aria-hidden="true" />
-            )}
+          <Button variant="ghost" size="sm" onClick={handleCopy} className="h-7 gap-1.5 rounded-xl px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+            {copied ? <IconCheck className="size-3.5 text-primary" aria-hidden="true" /> : <IconCopy className="size-3.5" aria-hidden="true" />}
             <span>{copied ? "Copied" : "Copy"}</span>
           </Button>
         </div>
       </div>
 
       {/* Lyrics Container */}
-      <div
-        className={cn(
-          "rounded-2xl border border-border/40 bg-card/60 p-5 shadow-xs transition-all sm:p-6",
-          !isExpanded && isLong && "relative max-h-[400px] overflow-hidden"
-        )}
-      >
+      <div className={cn("rounded-2xl border border-border/40 bg-card/60 p-5 shadow-xs transition-all sm:p-6", !isExpanded && isLong && "relative max-h-[400px] overflow-hidden")}>
         <div className="flex flex-col gap-1 select-text">
           {parsedLines.map((line, idx) => {
             if (!line.text && !line.timestamp) {
@@ -158,15 +120,8 @@ export function MusicLyrics({
             }
 
             return (
-              <div
-                key={idx}
-                className="flex items-baseline gap-3 text-sm leading-relaxed text-foreground/90"
-              >
-                {line.timestamp && (
-                  <span className="shrink-0 font-mono text-[11px] text-muted-foreground/70 select-none">
-                    [{line.timestamp}]
-                  </span>
-                )}
+              <div key={idx} className="flex items-baseline gap-3 text-sm leading-relaxed text-foreground/90">
+                {line.timestamp && <span className="shrink-0 font-mono text-[11px] text-muted-foreground/70 select-none">[{line.timestamp}]</span>}
                 <span className="break-words">{line.text || " "}</span>
               </div>
             )
@@ -176,12 +131,7 @@ export function MusicLyrics({
         {/* Gradient fade and Expand button when collapsed */}
         {!isExpanded && isLong && (
           <div className="absolute inset-x-0 bottom-0 flex h-24 items-end justify-center bg-gradient-to-t from-card via-card/90 to-transparent pb-3">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsExpanded(true)}
-              className="h-8 gap-1.5 rounded-xl border border-border/40 bg-background/95 px-3.5 text-xs font-medium shadow-xs hover:bg-accent"
-            >
+            <Button variant="secondary" size="sm" onClick={() => setIsExpanded(true)} className="h-8 gap-1.5 rounded-xl border border-border/40 bg-background/95 px-3.5 text-xs font-medium shadow-xs hover:bg-accent">
               <span>Show full lyrics ({nonEmptyLinesCount} lines)</span>
               <IconChevronDown className="size-3.5" aria-hidden="true" />
             </Button>
@@ -192,12 +142,7 @@ export function MusicLyrics({
       {/* Collapse button when expanded */}
       {isExpanded && isLong && !defaultExpanded && (
         <div className="flex justify-center pt-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsExpanded(false)}
-            className="h-7 gap-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
+          <Button variant="ghost" size="sm" onClick={() => setIsExpanded(false)} className="h-7 gap-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground">
             <span>Show less</span>
             <IconChevronUp className="size-3.5" aria-hidden="true" />
           </Button>

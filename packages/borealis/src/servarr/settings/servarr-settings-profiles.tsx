@@ -7,21 +7,10 @@ import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconArrowDown,
-  IconArrowUp,
-  IconEdit,
-  IconPlus,
-  IconTrash,
-} from "@tabler/icons-react"
+import { IconArrowDown, IconArrowUp, IconEdit, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 
 export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
@@ -60,14 +49,10 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
     if (!editingQp) return
     setSaving(true)
     const isEdit = Boolean(editingQp.id)
-    await servarrRequest(
-      app,
-      isEdit ? `rules/qualityprofile/${editingQp.id}` : "rules/qualityprofile",
-      {
-        method: isEdit ? "PUT" : "POST",
-        body: JSON.stringify(editingQp),
-      }
-    )
+    await servarrRequest(app, isEdit ? `rules/qualityprofile/${editingQp.id}` : "rules/qualityprofile", {
+      method: isEdit ? "PUT" : "POST",
+      body: JSON.stringify(editingQp),
+    })
     setSaving(false)
     setEditingQp(null)
     await load()
@@ -77,14 +62,10 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
     if (!editingRp) return
     setSaving(true)
     const isEdit = Boolean(editingRp.id)
-    await servarrRequest(
-      app,
-      isEdit ? `rules/releaseprofile/${editingRp.id}` : "rules/releaseprofile",
-      {
-        method: isEdit ? "PUT" : "POST",
-        body: JSON.stringify(editingRp),
-      }
-    )
+    await servarrRequest(app, isEdit ? `rules/releaseprofile/${editingRp.id}` : "rules/releaseprofile", {
+      method: isEdit ? "PUT" : "POST",
+      body: JSON.stringify(editingRp),
+    })
     setSaving(false)
     setEditingRp(null)
     await load()
@@ -113,40 +94,22 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-sm text-zinc-200">Quality Profiles</CardTitle>
-          <Button
-            size="xs"
-            onPress={() =>
-              setEditingQp(
-                qpSchema
-                  ? { ...structuredClone(qpSchema), name: "New Profile" }
-                  : { name: "New Profile", upgradeAllowed: true, items: [] }
-              )
-            }
-            className="gap-1"
-          >
+          <Button size="xs" onPress={() => setEditingQp(qpSchema ? { ...structuredClone(qpSchema), name: "New Profile" } : { name: "New Profile", upgradeAllowed: true, items: [] })} className="gap-1">
             <IconPlus className="size-3.5" />
             Add Profile
           </Button>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {qualityProfiles.map((qp) => (
-            <div
-              key={qp.id}
-              className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs"
-            >
+            <div key={qp.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
               <div>
                 <div className="font-semibold text-zinc-100">{qp.name}</div>
                 <div className="text-zinc-400">
-                  {qp.upgradeAllowed ? "Upgrades allowed" : "No upgrades"} · Min CF:{" "}
-                  {qp.minFormatScore ?? 0}
+                  {qp.upgradeAllowed ? "Upgrades allowed" : "No upgrades"} · Min CF: {qp.minFormatScore ?? 0}
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  onPress={() => setEditingQp(structuredClone(qp))}
-                >
+                <Button size="icon-xs" variant="ghost" onPress={() => setEditingQp(structuredClone(qp))}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
@@ -168,80 +131,41 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-sm text-zinc-200">
-            {app === "sonarr"
-              ? "Quality Definitions (v5 titles; size limits are per Quality Profile)"
-              : "Quality Definitions (MB/min)"}
-          </CardTitle>
+          <CardTitle className="text-sm text-zinc-200">{app === "sonarr" ? "Quality Definitions (v5 titles; size limits are per Quality Profile)" : "Quality Definitions (MB/min)"}</CardTitle>
           <Button size="xs" disabled={saving} onPress={saveQualityDefinitions}>
             Save Definitions
           </Button>
         </CardHeader>
         <CardContent className="space-y-2">
           {qualityDefs.map((qd, idx) => (
-            <div
-              key={qd.id}
-              className="grid grid-cols-1 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs sm:grid-cols-4"
-            >
-              <Input
-                value={qd.title ?? ""}
-                onChange={(e) =>
-                  setQualityDefs((prev) =>
-                    prev.map((x, i) =>
-                      i === idx ? { ...x, title: e.target.value } : x
-                    )
-                  )
-                }
-                className="h-7 bg-zinc-900 border-zinc-800 text-xs"
-              />
+            <div key={qd.id} className="grid grid-cols-1 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs sm:grid-cols-4">
+              <Input value={qd.title ?? ""} onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))} className="h-7 border-zinc-800 bg-zinc-900 text-xs" />
               {app === "radarr" ? (
                 <>
                   <Input
                     type="number"
                     placeholder="Min"
                     value={qd.minSize ?? 0}
-                    onChange={(e) =>
-                      setQualityDefs((prev) =>
-                        prev.map((x, i) =>
-                          i === idx ? { ...x, minSize: Number(e.target.value) } : x
-                        )
-                      )
-                    }
-                    className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                    onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, minSize: Number(e.target.value) } : x)))}
+                    className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                   <Input
                     type="number"
                     placeholder="Max"
                     value={qd.maxSize ?? 0}
-                    onChange={(e) =>
-                      setQualityDefs((prev) =>
-                        prev.map((x, i) =>
-                          i === idx ? { ...x, maxSize: Number(e.target.value) } : x
-                        )
-                      )
-                    }
-                    className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                    onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, maxSize: Number(e.target.value) } : x)))}
+                    className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                   <Input
                     type="number"
                     placeholder="Preferred"
                     value={qd.preferredSize ?? 0}
-                    onChange={(e) =>
-                      setQualityDefs((prev) =>
-                        prev.map((x, i) =>
-                          i === idx
-                            ? { ...x, preferredSize: Number(e.target.value) }
-                            : x
-                        )
-                      )
-                    }
-                    className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                    onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, preferredSize: Number(e.target.value) } : x)))}
+                    className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                 </>
               ) : (
-                <div className="col-span-3 text-zinc-400">
-                  Weight: {qd.weight} · Edit sizes inside Quality Profiles above
-                </div>
+                <div className="col-span-3 text-zinc-400">Weight: {qd.weight} · Edit sizes inside Quality Profiles above</div>
               )}
             </div>
           ))}
@@ -254,10 +178,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {delayProfiles.map((dp, idx) => (
-            <div
-              key={dp.id}
-              className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs"
-            >
+            <div key={dp.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
               <div>
                 <div className="font-semibold text-zinc-100">
                   {dp.preferredProtocol || "Usenet/Torrent"} · Order {dp.order}
@@ -268,32 +189,12 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
               </div>
               <div className="flex items-center gap-1">
                 {idx > 0 && (
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    onPress={() =>
-                      servarrRequest(
-                        app,
-                        `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx - 1].id}`,
-                        { method: "PUT" }
-                      ).then(load)
-                    }
-                  >
+                  <Button size="icon-xs" variant="ghost" onPress={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx - 1].id}`, { method: "PUT" }).then(load)}>
                     <IconArrowUp className="size-3.5" />
                   </Button>
                 )}
                 {idx < delayProfiles.length - 1 && (
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    onPress={() =>
-                      servarrRequest(
-                        app,
-                        `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx + 1].id}`,
-                        { method: "PUT" }
-                      ).then(load)
-                    }
-                  >
+                  <Button size="icon-xs" variant="ghost" onPress={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx + 1].id}`, { method: "PUT" }).then(load)}>
                     <IconArrowDown className="size-3.5" />
                   </Button>
                 )}
@@ -325,28 +226,16 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {releaseProfiles.map((rp) => (
-            <div
-              key={rp.id}
-              className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs"
-            >
+            <div key={rp.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
               <div>
-                <div className="font-semibold text-zinc-100">
-                  {rp.name || `Profile #${rp.id}`}
-                </div>
+                <div className="font-semibold text-zinc-100">{rp.name || `Profile #${rp.id}`}</div>
                 <div className="text-zinc-400">
-                  Required: {(rp.required || []).join(", ") || "None"} · Ignored:{" "}
-                  {(rp.ignored || []).join(", ") || "None"}
+                  Required: {(rp.required || []).join(", ") || "None"} · Ignored: {(rp.ignored || []).join(", ") || "None"}
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Badge variant={rp.enabled ? "default" : "secondary"}>
-                  {rp.enabled ? "Enabled" : "Disabled"}
-                </Badge>
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  onPress={() => setEditingRp(structuredClone(rp))}
-                >
+                <Badge variant={rp.enabled ? "default" : "secondary"}>{rp.enabled ? "Enabled" : "Disabled"}</Badge>
+                <Button size="icon-xs" variant="ghost" onPress={() => setEditingRp(structuredClone(rp))}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
@@ -366,15 +255,9 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardContent>
       </Card>
 
-      <Dialog
-        isOpen={Boolean(editingQp)}
-        onOpenChange={(o) => !o && setEditingQp(null)}
-        className="max-w-2xl bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
-      >
+      <Dialog isOpen={Boolean(editingQp)} onOpenChange={(o) => !o && setEditingQp(null)} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="text-start">
-            {editingQp?.id ? `Edit ${editingQp.name}` : "New Quality Profile"}
-          </DialogTitle>
+          <DialogTitle className="text-start">{editingQp?.id ? `Edit ${editingQp.name}` : "New Quality Profile"}</DialogTitle>
         </DialogHeader>
         {editingQp && (
           <ScrollArea className="max-h-[65vh] pe-2">
@@ -382,49 +265,29 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label className="text-xs">Name</Label>
-                  <Input
-                    value={editingQp.name ?? ""}
-                    onChange={(e) =>
-                      setEditingQp((p: any) => ({ ...p, name: e.target.value }))
-                    }
-                    className="bg-zinc-900 border-zinc-800"
-                  />
+                  <Input value={editingQp.name ?? ""} onChange={(e) => setEditingQp((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
                 </div>
                 <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
                   <Label className="text-xs">Upgrades Allowed</Label>
-                  <Switch
-                    isSelected={Boolean(editingQp.upgradeAllowed)}
-                    onChange={(v) =>
-                      setEditingQp((p: any) => ({ ...p, upgradeAllowed: v }))
-                    }
-                  />
+                  <Switch isSelected={Boolean(editingQp.upgradeAllowed)} onChange={(v) => setEditingQp((p: any) => ({ ...p, upgradeAllowed: v }))} />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">
-                  Qualities {app === "sonarr" && "(Sonarr v5 per-quality min/max/preferred MB/min)"}
-                </Label>
+                <Label className="text-xs">Qualities {app === "sonarr" && "(Sonarr v5 per-quality min/max/preferred MB/min)"}</Label>
                 <div className="space-y-1.5">
                   {(editingQp.items ?? []).map((item: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-2 text-xs"
-                    >
+                    <div key={idx} className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-2 text-xs">
                       <Switch
                         isSelected={Boolean(item.allowed)}
                         onChange={(v) =>
                           setEditingQp((p: any) => ({
                             ...p,
-                            items: p.items.map((x: any, i: number) =>
-                              i === idx ? { ...x, allowed: v } : x
-                            ),
+                            items: p.items.map((x: any, i: number) => (i === idx ? { ...x, allowed: v } : x)),
                           }))
                         }
                       />
-                      <span className="min-w-32 flex-1 font-medium text-zinc-200">
-                        {item.name || item.quality?.name}
-                      </span>
+                      <span className="min-w-32 flex-1 font-medium text-zinc-200">{item.name || item.quality?.name}</span>
                       {app === "sonarr" && (
                         <div className="flex items-center gap-1.5">
                           <Input
@@ -437,17 +300,14 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                                 items: p.items.map((x: any, i: number) =>
                                   i === idx
                                     ? {
-                                      ...x,
-                                      minSize:
-                                        e.target.value === ""
-                                          ? null
-                                          : Number(e.target.value),
-                                    }
+                                        ...x,
+                                        minSize: e.target.value === "" ? null : Number(e.target.value),
+                                      }
                                     : x
                                 ),
                               }))
                             }
-                            className="h-7 w-16 bg-zinc-950 border-zinc-800 text-xs"
+                            className="h-7 w-16 border-zinc-800 bg-zinc-950 text-xs"
                           />
                           <Input
                             type="number"
@@ -459,17 +319,14 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                                 items: p.items.map((x: any, i: number) =>
                                   i === idx
                                     ? {
-                                      ...x,
-                                      maxSize:
-                                        e.target.value === ""
-                                          ? null
-                                          : Number(e.target.value),
-                                    }
+                                        ...x,
+                                        maxSize: e.target.value === "" ? null : Number(e.target.value),
+                                      }
                                     : x
                                 ),
                               }))
                             }
-                            className="h-7 w-16 bg-zinc-950 border-zinc-800 text-xs"
+                            className="h-7 w-16 border-zinc-800 bg-zinc-950 text-xs"
                           />
                           <Input
                             type="number"
@@ -481,17 +338,14 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                                 items: p.items.map((x: any, i: number) =>
                                   i === idx
                                     ? {
-                                      ...x,
-                                      preferredSize:
-                                        e.target.value === ""
-                                          ? null
-                                          : Number(e.target.value),
-                                    }
+                                        ...x,
+                                        preferredSize: e.target.value === "" ? null : Number(e.target.value),
+                                      }
                                     : x
                                 ),
                               }))
                             }
-                            className="h-7 w-16 bg-zinc-950 border-zinc-800 text-xs"
+                            className="h-7 w-16 border-zinc-800 bg-zinc-950 text-xs"
                           />
                         </div>
                       )}
@@ -512,11 +366,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </DialogFooter>
       </Dialog>
 
-      <Dialog
-        isOpen={Boolean(editingRp)}
-        onOpenChange={(o) => !o && setEditingRp(null)}
-        className="max-w-lg bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
-      >
+      <Dialog isOpen={Boolean(editingRp)} onOpenChange={(o) => !o && setEditingRp(null)} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
           <DialogTitle className="text-start">Release Profile</DialogTitle>
         </DialogHeader>
@@ -524,13 +374,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
           <div className="space-y-3">
             <div className="space-y-1.5">
               <Label className="text-xs">Name</Label>
-              <Input
-                value={editingRp.name ?? ""}
-                onChange={(e) =>
-                  setEditingRp((p: any) => ({ ...p, name: e.target.value }))
-                }
-                className="bg-zinc-900 border-zinc-800"
-              />
+              <Input value={editingRp.name ?? ""} onChange={(e) => setEditingRp((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Must Contain (comma-separated)</Label>
@@ -545,7 +389,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                       .filter(Boolean),
                   }))
                 }
-                className="bg-zinc-900 border-zinc-800"
+                className="border-zinc-800 bg-zinc-900"
               />
             </div>
             <div className="space-y-1.5">
@@ -561,17 +405,12 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                       .filter(Boolean),
                   }))
                 }
-                className="bg-zinc-900 border-zinc-800"
+                className="border-zinc-800 bg-zinc-900"
               />
             </div>
             <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
               <Label className="text-xs">Enabled</Label>
-              <Switch
-                isSelected={Boolean(editingRp.enabled)}
-                onChange={(v) =>
-                  setEditingRp((p: any) => ({ ...p, enabled: v }))
-                }
-              />
+              <Switch isSelected={Boolean(editingRp.enabled)} onChange={(v) => setEditingRp((p: any) => ({ ...p, enabled: v }))} />
             </div>
           </div>
         )}

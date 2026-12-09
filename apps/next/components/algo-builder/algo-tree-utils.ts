@@ -52,11 +52,7 @@ function mapChildBranches(node: AlgoNode, fn: (list: AlgoNode[]) => AlgoNode[]):
   }
 }
 
-export function updateNodeInTree(
-  nodes: AlgoNode[],
-  targetId: string,
-  updater: (node: AlgoNode) => AlgoNode
-): AlgoNode[] {
+export function updateNodeInTree(nodes: AlgoNode[], targetId: string, updater: (node: AlgoNode) => AlgoNode): AlgoNode[] {
   return nodes.map((node) => {
     const updated = node.id === targetId ? updater(node) : node
     return mapChildBranches(updated, (list) => updateNodeInTree(list, targetId, updater))
@@ -64,9 +60,7 @@ export function updateNodeInTree(
 }
 
 export function deleteNodeFromTree(nodes: AlgoNode[], targetId: string): AlgoNode[] {
-  return nodes
-    .filter((node) => node.id !== targetId)
-    .map((node) => mapChildBranches(node, (list) => deleteNodeFromTree(list, targetId)))
+  return nodes.filter((node) => node.id !== targetId).map((node) => mapChildBranches(node, (list) => deleteNodeFromTree(list, targetId)))
 }
 
 export function duplicateNodeInTree(nodes: AlgoNode[], targetId: string): AlgoNode[] {
@@ -81,11 +75,7 @@ export function duplicateNodeInTree(nodes: AlgoNode[], targetId: string): AlgoNo
   return result
 }
 
-export function moveNodeInTree(
-  nodes: AlgoNode[],
-  targetId: string,
-  direction: "up" | "down"
-): AlgoNode[] {
+export function moveNodeInTree(nodes: AlgoNode[], targetId: string, direction: "up" | "down"): AlgoNode[] {
   const idx = nodes.findIndex((n) => n.id === targetId)
   if (idx !== -1) {
     const swapIdx = direction === "up" ? idx - 1 : idx + 1
@@ -100,21 +90,13 @@ export function moveNodeInTree(
   return nodes.map((node) => mapChildBranches(node, (list) => moveNodeInTree(list, targetId, direction)))
 }
 
-export function insertChildInTree(
-  nodes: AlgoNode[],
-  parentId: string,
-  branchKey: AlgoBranchKey,
-  newNode: AlgoNode,
-  caseId?: string
-): AlgoNode[] {
+export function insertChildInTree(nodes: AlgoNode[], parentId: string, branchKey: AlgoBranchKey, newNode: AlgoNode, caseId?: string): AlgoNode[] {
   return nodes.map((node) => {
     if (node.id === parentId) {
       if (caseId && node.cases) {
         return {
           ...node,
-          cases: node.cases.map((c) =>
-            c.id === caseId ? { ...c, children: [...c.children, newNode] } : c
-          ),
+          cases: node.cases.map((c) => (c.id === caseId ? { ...c, children: [...c.children, newNode] } : c)),
         }
       }
       if (caseId && node.elseIfBranches) {
@@ -122,9 +104,7 @@ export function insertChildInTree(
         if (hasElseIf) {
           return {
             ...node,
-            elseIfBranches: node.elseIfBranches.map((b) =>
-              b.id === caseId ? { ...b, children: [...b.children, newNode] } : b
-            ),
+            elseIfBranches: node.elseIfBranches.map((b) => (b.id === caseId ? { ...b, children: [...b.children, newNode] } : b)),
           }
         }
       }
@@ -134,27 +114,18 @@ export function insertChildInTree(
         [branchKey]: [...existing, newNode],
       }
     }
-    return mapChildBranches(node, (list) =>
-      insertChildInTree(list, parentId, branchKey, newNode, caseId)
-    )
+    return mapChildBranches(node, (list) => insertChildInTree(list, parentId, branchKey, newNode, caseId))
   })
 }
 
-export function insertSiblingInTree(
-  nodes: AlgoNode[],
-  targetId: string,
-  position: "before" | "after",
-  newNode: AlgoNode
-): AlgoNode[] {
+export function insertSiblingInTree(nodes: AlgoNode[], targetId: string, position: "before" | "after", newNode: AlgoNode): AlgoNode[] {
   const idx = nodes.findIndex((n) => n.id === targetId)
   if (idx !== -1) {
     const copy = [...nodes]
     copy.splice(position === "before" ? idx : idx + 1, 0, newNode)
     return copy
   }
-  return nodes.map((node) =>
-    mapChildBranches(node, (list) => insertSiblingInTree(list, targetId, position, newNode))
-  )
+  return nodes.map((node) => mapChildBranches(node, (list) => insertSiblingInTree(list, targetId, position, newNode)))
 }
 
 export function findNodeInTree(nodes: AlgoNode[], targetId: string): AlgoNode | null {

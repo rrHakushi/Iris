@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaBookmarksServ` extends `BaseService` (L6)
+### `class EleuthiaBookmarksServ` extends `BaseService` (L7)
 
-#### `formatBookmark(b)` (L10)
+#### `formatBookmark(b)` (L11)
 Helper to format a bookmark record for API responses.
 
 - **1.** `[Return]` 
@@ -29,7 +29,7 @@ Helper to format a bookmark record for API responses.
   }
   ```
 
-#### `getBookmarks(userId, query)` (L43)
+#### `getBookmarks(userId, query)` (L44)
 Get user bookmarks with pagination and optional filtering (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -73,7 +73,7 @@ Get user bookmarks with pagination and optional filtering (10 per page default).
   }
   ```
 
-#### `putBookmarks(userId, body)` (L103)
+#### `putBookmarks(userId, body)` (L98)
 Reorder and batch update bookmarks for the current user.
 
 - **1.** `[Sequence]` Calls `prisma.transaction`
@@ -87,7 +87,7 @@ Reorder and batch update bookmarks for the current user.
   }
   ```
 
-#### `createBookmark(userId, body)` (L150)
+#### `createBookmark(userId, body)` (L145)
 Create a new bookmark for the current user.
 
 - **1.** `[Sequence]` Define `title`
@@ -112,7 +112,7 @@ Create a new bookmark for the current user.
   }
   ```
 
-#### `updateBookmark(user, bookmarkId, body)` (L194)
+#### `updateBookmark(user, bookmarkId, body)` (L189)
 Update an existing bookmark strictly by bookmark ID.
 
 - **1.** `[Sequence]` Database `first` on `Bookmark` and stores it as `bookmark`
@@ -127,7 +127,7 @@ Update an existing bookmark strictly by bookmark ID.
   - **5.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You do not have permission to update this bookmark'
 - **6.** `[Sequence]` Define `data`
   ```typescript
-  const data: any = {}
+  const data: { title?: string url?: string icon?: string | null color?: string | null pinned?: boolean appId?: string | null ... = {}
   ```
 - **7.** `[If]` `body.title !== undefined`
   - **7.1.** `[Sequence]` Define `trimmedTitle`
@@ -193,7 +193,7 @@ Update an existing bookmark strictly by bookmark ID.
   }
   ```
 
-#### `deleteBookmark(user, bookmarkId)` (L267)
+#### `deleteBookmark(user, bookmarkId)` (L275)
 Delete a bookmark strictly by bookmark ID.
 
 - **1.** `[Sequence]` Database `first` on `Bookmark` and stores it as `bookmark`
@@ -219,6 +219,7 @@ Delete a bookmark strictly by bookmark ID.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `ELEUTHIA_LIMITS`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`, `BadRequest`, `Forbidden`
 

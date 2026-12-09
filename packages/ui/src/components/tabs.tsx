@@ -3,27 +3,10 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import {
-  TabList as TabListPrimitive,
-  TabPanel as TabPanelPrimitive,
-  Tab as TabPrimitive,
-  Tabs as TabsPrimitive,
-} from "react-aria-components"
+import { TabList as TabListPrimitive, TabPanel as TabPanelPrimitive, Tab as TabPrimitive, Tabs as TabsPrimitive } from "react-aria-components"
 
-function Tabs({
-  className,
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive>) {
-  return (
-    <TabsPrimitive
-      data-slot="tabs"
-      className={cn(
-        "group/tabs flex gap-2 data-horizontal:flex-col",
-        className
-      )}
-      {...props}
-    />
-  )
+function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive>) {
+  return <TabsPrimitive data-slot="tabs" className={cn("group/tabs flex gap-2 data-horizontal:flex-col", className)} {...props} />
 }
 
 const tabsListVariants = cva(
@@ -41,26 +24,11 @@ const tabsListVariants = cva(
   }
 )
 
-function TabsList({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<typeof TabListPrimitive> &
-  VariantProps<typeof tabsListVariants>) {
-  return (
-    <TabListPrimitive
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
-      {...props}
-    />
-  )
+function TabsList({ className, variant = "default", ...props }: React.ComponentProps<typeof TabListPrimitive> & VariantProps<typeof tabsListVariants>) {
+  return <TabListPrimitive data-slot="tabs-list" data-variant={variant} className={cn(tabsListVariants({ variant }), className)} {...props} />
 }
 
-function TabsTrigger({
-  className,
-  ...props
-}: React.ComponentProps<typeof TabPrimitive>) {
+function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabPrimitive>) {
   return (
     <TabPrimitive
       data-slot="tabs-trigger"
@@ -76,17 +44,8 @@ function TabsTrigger({
   )
 }
 
-function TabsContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof TabPanelPrimitive>) {
-  return (
-    <TabPanelPrimitive
-      data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
-      {...props}
-    />
-  )
+function TabsContent({ className, ...props }: React.ComponentProps<typeof TabPanelPrimitive>) {
+  return <TabPanelPrimitive data-slot="tabs-content" className={cn("flex-1 text-sm outline-none", className)} {...props} />
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

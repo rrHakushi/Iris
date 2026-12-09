@@ -11,15 +11,7 @@ export type ViewportMode = "desktop" | "tablet" | "mobile"
  */
 export type NodePath = number[]
 
-export type PaletteCategory =
-  | "layout"
-  | "forms"
-  | "typography"
-  | "feedback"
-  | "media"
-  | "advanced"
-  | "html"
-  | "icons"
+export type PaletteCategory = "layout" | "forms" | "typography" | "feedback" | "media" | "advanced" | "html" | "icons"
 
 export interface PaletteItem {
   id: string

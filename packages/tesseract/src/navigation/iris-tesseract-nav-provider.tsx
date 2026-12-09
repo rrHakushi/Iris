@@ -5,17 +5,14 @@ import { useSession } from "@/context/session-context"
 import { useTesseractSidebarConfig } from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
-import { SidebarInset, useSidebar } from "@workspace/ui/components/sidebar"
+import { SidebarInset, cn, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
-import { cn } from "@workspace/ui/lib/utils"
 
 export interface IrisTesseractNavProviderProps {
   children: React.ReactNode
 }
 
-export default function IrisTesseractNavProvider({
-  children,
-}: IrisTesseractNavProviderProps): React.JSX.Element {
+export default function IrisTesseractNavProvider({ children }: IrisTesseractNavProviderProps): React.JSX.Element {
   const { data: session } = useSession()
   const rawConfig = useTesseractSidebarConfig(session)
   const { position } = useIrisSidebar()
@@ -32,31 +29,19 @@ export default function IrisTesseractNavProvider({
   }, [rawConfig, session?.user])
 
   return (
-    <div
-      className={cn(
-        "flex size-full overflow-hidden bg-sidebar",
-        isHorizontal ? "flex-col" : "flex-row"
-      )}
-    >
+    <div className={cn("flex size-full overflow-hidden bg-(--surface) text-(--foreground)", isHorizontal ? "flex-col" : "flex-row")}>
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex flex-1 min-h-0 min-w-0 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
-          isRight &&
-            (state === "collapsed"
-              ? "md:m-2 md:rounded-2xl md:shadow-sm"
-              : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
-          isTop &&
-            "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
-          isBottom &&
-            "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
+          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
+          isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
+          isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
+          isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
         )}
       >
         {position === "top" && <IrisSidebar initialConfig={sidebarConfig} />}
         {children}
-        {position === "bottom" && (
-          <IrisSidebar initialConfig={sidebarConfig} />
-        )}
+        {position === "bottom" && <IrisSidebar initialConfig={sidebarConfig} />}
       </SidebarInset>
       {position === "right" && <IrisSidebar initialConfig={sidebarConfig} />}
     </div>

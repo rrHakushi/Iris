@@ -1,25 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconCheck,
-  IconAlertCircle,
-  IconExternalLink,
-  IconKey,
-  IconServer,
-  IconUser,
-} from "@tabler/icons-react"
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconAlertCircle, IconExternalLink, IconKey, IconServer, IconUser } from "@NamelessLiberty/hephaestus/icons"
 import type { ProviderMetadata } from "./types"
 import { ProviderIcon } from "./icons"
 import { toast } from "sonner"
@@ -32,12 +15,7 @@ interface ConnectDialogProps {
   onConnected: () => void
 }
 
-export function ConnectDialog({
-  provider,
-  open,
-  onOpenChange,
-  onConnected,
-}: ConnectDialogProps): React.JSX.Element | null {
+export function ConnectDialog({ provider, open, onOpenChange, onConnected }: ConnectDialogProps): React.JSX.Element | null {
   const [apiKey, setApiKey] = useState("")
   const [hostUrl, setHostUrl] = useState("")
   const [username, setUsername] = useState("")
@@ -92,9 +70,7 @@ export function ConnectDialog({
       })
 
       if (submitErr) {
-        throw new Error(
-          (submitErr as any)?.value?.message || "Failed to establish connection"
-        )
+        throw new Error((submitErr as any)?.value?.message || "Failed to establish connection")
       }
 
       toast.success(`Successfully connected to ${provider.name}!`)
@@ -105,253 +81,168 @@ export function ConnectDialog({
         window.dispatchEvent(new Event("iris-connections-changed"))
       }
     } catch (err: unknown) {
-      setError(
-        (err as Error).message || "Connection failed. Please check credentials."
-      )
+      setError((err as Error).message || "Connection failed. Please check credentials.")
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange}>
-      <form onSubmit={handleManualConnect} className="w-full">
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 bg-muted/40 p-2">
-              <ProviderIcon
-                provider={provider.provider}
-                iconUrl={provider.iconUrl}
-                className="h-6 w-6"
-              />
-            </div>
-            <div>
-              <DialogTitle>Connect {provider.name}</DialogTitle>
-              <DialogDescription className="mt-0.5 text-xs">
-                {isServarr
-                  ? "Enter your server host URL and API key to connect."
-                  : isBangumi
-                    ? "Enter your Bangumi Personal Access Token."
-                    : isHikka
-                      ? "Enter your Hikka.io personal access token from your account settings."
-                      : isMangaUpdates
-                        ? "Enter your MangaUpdates username and password, or session token."
-                        : isMangaBaka
-                          ? "Enter your MangaBaka API Key or access token."
-                          : isTrakt
-                            ? "Enter your Trakt OAuth access token or API credentials."
-                            : isRiot
-                              ? "Enter your Riot ID (e.g. Player#1234) or API Key."
-                              : isLastFm
-                                ? "Enter your Last.fm username or Session Key to scrobble tracks."
-                                : "Enter connection credentials."}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-
-        <div className="space-y-4 py-4">
-          {error && (
-            <div className="flex animate-in items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive fade-in-50">
-              <IconAlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {isServarr && (
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="hostUrl"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
-                <IconServer className="h-3.5 w-3.5 text-muted-foreground" />
-                Server Host URL
-              </Label>
-              <Input
-                id="hostUrl"
-                placeholder="http://localhost:7878"
-                value={hostUrl}
-                onChange={(e) => setHostUrl(e.target.value)}
-                className="font-mono text-xs"
-                required
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Include protocol (http/https) and port without trailing slash.
-              </p>
-            </div>
-          )}
-
-          {isRiot && (
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="riotUsername"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
-                <IconUser className="h-3.5 w-3.5 text-muted-foreground" />
-                Riot ID (GameName#TagLine)
-              </Label>
-              <Input
-                id="riotUsername"
-                placeholder="Faker#KR1"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="font-mono text-xs"
-                required
-                autoFocus
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Enter your in-game name and tagline separated by a hashtag.
-              </p>
-            </div>
-          )}
-
-          {isLastFm && (
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="lastFmUsername"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
-                <IconUser className="h-3.5 w-3.5 text-muted-foreground" />
-                Last.fm Username
-              </Label>
-              <Input
-                id="lastFmUsername"
-                placeholder="Your Last.fm Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="font-mono text-xs"
-                required
-                autoFocus
-              />
-            </div>
-          )}
-
-          {isMangaUpdates && (
-            <>
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="credUsername"
-                  className="flex items-center gap-1.5 text-xs font-medium"
-                >
-                  <IconUser className="h-3.5 w-3.5 text-muted-foreground" />
-                  Username
-                </Label>
-                <Input
-                  id="credUsername"
-                  placeholder="Username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="text-xs"
-                />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <form onSubmit={handleManualConnect} className="w-full">
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/40 p-2">
+                <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="h-6 w-6" />
               </div>
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="credPassword"
-                  className="flex items-center gap-1.5 text-xs font-medium"
-                >
-                  <IconKey className="h-3.5 w-3.5 text-muted-foreground" />
-                  Password
-                </Label>
-                <Input
-                  id="credPassword"
-                  type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="text-xs"
-                />
-              </div>
-            </>
-          )}
-
-          {(isServarr ||
-            isBangumi ||
-            isRiot ||
-            isLastFm ||
-            isHikka ||
-            isMangaBaka ||
-            isTrakt ||
-            isMangaUpdates) && (
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="apiKey"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
-                <IconKey className="h-3.5 w-3.5 text-muted-foreground" />
-                {isBangumi
-                  ? "Personal Access Token"
-                  : isHikka
-                    ? "Personal Access Token"
-                    : isMangaBaka
-                      ? "API Key / Token"
-                      : isTrakt
-                        ? "Trakt Access Token"
+              <div>
+                <DialogTitle>Connect {provider.name}</DialogTitle>
+                <DialogDescription className="mt-0.5 text-xs">
+                  {isServarr
+                    ? "Enter your server host URL and API key to connect."
+                    : isBangumi
+                      ? "Enter your Bangumi Personal Access Token."
+                      : isHikka
+                        ? "Enter your Hikka.io personal access token from your account settings."
                         : isMangaUpdates
-                          ? "Or Session Token"
-                          : isRiot
-                            ? "Riot API Key (Optional if configured in server .env)"
-                            : isLastFm
-                              ? "Last.fm Session Key / API Key (Optional for basic scrobbling)"
-                              : "API Key"}
-              </Label>
-              <Input
-                id="apiKey"
-                type="password"
-                placeholder={
-                  isBangumi
-                    ? "Enter Bangumi access token"
-                    : isHikka
-                      ? "Enter Hikka personal access token"
-                      : isMangaBaka
-                        ? "Enter MangaBaka API token"
-                        : isTrakt
-                          ? "Enter Trakt access token"
-                          : isMangaUpdates
-                            ? "Enter session token"
-                            : isRiot
-                              ? "RGAPI-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                              : isLastFm
-                                ? "Enter Last.fm session key (optional)"
-                                : "Enter 32-character API key"
-                }
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                className="font-mono text-xs"
-                required={!isRiot && !isLastFm && !isMangaUpdates}
-              />
+                          ? "Enter your MangaUpdates username and password, or session token."
+                          : isMangaBaka
+                            ? "Enter your MangaBaka API Key or access token."
+                            : isTrakt
+                              ? "Enter your Trakt OAuth access token or API credentials."
+                              : isRiot
+                                ? "Enter your Riot ID (e.g. Player#1234) or API Key."
+                                : isLastFm
+                                  ? "Enter your Last.fm username or Session Key to scrobble tracks."
+                                  : "Enter connection credentials."}
+                </DialogDescription>
+              </div>
             </div>
-          )}
+          </DialogHeader>
 
-          <div className="flex items-center justify-end pt-2 text-[11px] text-muted-foreground">
-            <a
-              href={provider.websiteUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 transition-colors hover:text-primary"
-            >
-              Website <IconExternalLink className="h-3 w-3" />
-            </a>
+          <div className="space-y-4 py-4">
+            {error && (
+              <div className="flex animate-in items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive fade-in-50">
+                <IconAlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {isServarr && (
+              <div className="space-y-1.5">
+                <Label htmlFor="hostUrl" className="flex items-center gap-1.5 text-xs font-medium">
+                  <IconServer className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  Server Host URL
+                </Label>
+                <Input id="hostUrl" placeholder="http://localhost:7878" value={hostUrl} onChange={(e) => setHostUrl(e.target.value)} className="font-mono" required />
+                <p className="text-[11px] text-(--color-dim-pastel)">Include protocol (http/https) and port without trailing slash.</p>
+              </div>
+            )}
+
+            {isRiot && (
+              <div className="space-y-1.5">
+                <Label htmlFor="riotUsername" className="flex items-center gap-1.5 text-xs font-medium">
+                  <IconUser className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  Riot ID (GameName#TagLine)
+                </Label>
+                <Input id="riotUsername" placeholder="Faker#KR1" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
+                <p className="text-[11px] text-(--color-dim-pastel)">Enter your in-game name and tagline separated by a hashtag.</p>
+              </div>
+            )}
+
+            {isLastFm && (
+              <div className="space-y-1.5">
+                <Label htmlFor="lastFmUsername" className="flex items-center gap-1.5 text-xs font-medium">
+                  <IconUser className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  Last.fm Username
+                </Label>
+                <Input id="lastFmUsername" placeholder="Your Last.fm Username" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
+              </div>
+            )}
+
+            {isMangaUpdates && (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="credUsername" className="flex items-center gap-1.5 text-xs font-medium">
+                    <IconUser className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                    Username
+                  </Label>
+                  <Input id="credUsername" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="credPassword" className="flex items-center gap-1.5 text-xs font-medium">
+                    <IconKey className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                    Password
+                  </Label>
+                  <Input id="credPassword" type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
+              </>
+            )}
+
+            {(isServarr || isBangumi || isRiot || isLastFm || isHikka || isMangaBaka || isTrakt || isMangaUpdates) && (
+              <div className="space-y-1.5">
+                <Label htmlFor="apiKey" className="flex items-center gap-1.5 text-xs font-medium">
+                  <IconKey className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  {isBangumi
+                    ? "Personal Access Token"
+                    : isHikka
+                      ? "Personal Access Token"
+                      : isMangaBaka
+                        ? "API Key / Token"
+                        : isTrakt
+                          ? "Trakt Access Token"
+                          : isMangaUpdates
+                            ? "Or Session Token"
+                            : isRiot
+                              ? "Riot API Key (Optional if configured in server .env)"
+                              : isLastFm
+                                ? "Last.fm Session Key / API Key (Optional for basic scrobbling)"
+                                : "API Key"}
+                </Label>
+                <Input
+                  id="apiKey"
+                  type="password"
+                  placeholder={
+                    isBangumi
+                      ? "Enter Bangumi access token"
+                      : isHikka
+                        ? "Enter Hikka personal access token"
+                        : isMangaBaka
+                          ? "Enter MangaBaka API token"
+                          : isTrakt
+                            ? "Enter Trakt access token"
+                            : isMangaUpdates
+                              ? "Enter session token"
+                              : isRiot
+                                ? "RGAPI-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                                : isLastFm
+                                  ? "Enter Last.fm session key (optional)"
+                                  : "Enter 32-character API key"
+                  }
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  className="font-mono"
+                  required={!isRiot && !isLastFm && !isMangaUpdates}
+                />
+              </div>
+            )}
+
+            <div className="flex items-center justify-end pt-2 text-[11px] text-(--color-dim-pastel)">
+              <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary">
+                Website <IconExternalLink className="h-3 w-3" />
+              </a>
+            </div>
           </div>
-        </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onPress={() => onOpenChange(false)}
-            isDisabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            size="sm"
-            isDisabled={isSubmitting}
-            className="gap-2"
-          >
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Spinner className="h-3.5 w-3.5" />
+                  <Spinner />
                   Testing & Saving...
                 </>
               ) : (
@@ -361,8 +252,9 @@ export function ConnectDialog({
                 </>
               )}
             </Button>
-        </DialogFooter>
-      </form>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   )
 }

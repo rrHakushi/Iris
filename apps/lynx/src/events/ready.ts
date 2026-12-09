@@ -1,6 +1,6 @@
-import { Events } from "discord.js";
-import { LynxClient } from "../client/client";
-import { Event } from "../structures/Event";
+import { Events } from "discord.js"
+import { LynxClient } from "../client/client"
+import { Event } from "../structures/Event"
 
 export default class ReadyEvent extends Event {
   constructor(client: LynxClient) {
@@ -17,10 +17,10 @@ Triggered when the client becomes ready.
 - Initializes bot status.
 - Caches guild and user information.
 - Registers slash commands.`,
-    });
+    })
   }
 
   public async eventExecute() {
-    this.logger.log(`${this.client.user?.username} is online`);
+    this.logger.log(`${this.client.user?.username} is online`)
   }
 }

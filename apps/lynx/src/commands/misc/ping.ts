@@ -1,10 +1,6 @@
-import {
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
+import { ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
 
 export default class PingCommand extends Command {
   constructor() {
@@ -24,7 +20,7 @@ export default class PingCommand extends Command {
       options: [],
       allowDm: true,
       docs: "Ping the bot",
-    });
+    })
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
@@ -35,11 +31,11 @@ export default class PingCommand extends Command {
       .setFooter({
         text: `Requested by ${interaction.user.username}`,
         iconURL: interaction.user.displayAvatarURL(),
-      });
+      })
     await interaction.reply({
       content: `Ping?`,
       flags: MessageFlags.Ephemeral,
-    });
-    await interaction.editReply({ embeds: [embed] });
+    })
+    await interaction.editReply({ embeds: [embed] })
   }
 }

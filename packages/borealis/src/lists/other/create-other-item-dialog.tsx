@@ -3,21 +3,22 @@
 import React, { useState, useEffect, useRef } from "react"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
-import { Dialog } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Badge } from "@workspace/ui/components/badge"
 import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select"
-import { cn } from "@workspace/ui/lib/utils"
+  Switch,
+  Textarea,
+  cn,
+} from "@NamelessLiberty/hephaestus"
 import {
   IconArrowLeft,
   IconCalendar,
@@ -37,15 +38,8 @@ import {
   IconUpload,
   IconUsers,
   IconX,
-} from "@tabler/icons-react"
-import {
-  ChipInput,
-  OneWayCreditsPickers,
-  type LinkedCharacterRow,
-  type LinkedRelationRow,
-  type LinkedStaffRow,
-  type LinkedStudioRow,
-} from "./other-item-modal-pickers"
+} from "@NamelessLiberty/hephaestus/icons"
+import { ChipInput, OneWayCreditsPickers, type LinkedCharacterRow, type LinkedRelationRow, type LinkedStaffRow, type LinkedStudioRow } from "./other-item-modal-pickers"
 
 export interface OtherCatalogItem {
   id: number
@@ -62,32 +56,9 @@ export interface CreateOtherItemDialogProps {
   onDeleted?: () => void
 }
 
-type ModalTabKey =
-  | "core"
-  | "dates"
-  | "classification"
-  | "details"
-  | "credits"
-  | "subitems"
-  | "custom"
-  | "artwork"
+type ModalTabKey = "core" | "dates" | "classification" | "details" | "credits" | "subitems" | "custom" | "artwork"
 
-const FORMAT_PRESETS = [
-  "webnovel",
-  "visual_novel",
-  "board_game",
-  "tabletop",
-  "video_series",
-  "comic",
-  "app",
-  "activity",
-  "course",
-  "habit",
-  "workout",
-  "project",
-  "podcast",
-  "other",
-] as const
+const FORMAT_PRESETS = ["webnovel", "visual_novel", "board_game", "tabletop", "video_series", "comic", "app", "activity", "course", "habit", "workout", "project", "podcast", "other"] as const
 
 const MEDIA_STATUSES = [
   { id: "UNKNOWN", label: "Unknown" },
@@ -147,7 +118,11 @@ const SIDEBAR_GROUPS: Array<{
     items: [
       { key: "core", label: "Core Info", icon: IconInfoCircle },
       { key: "dates", label: "Dates & Schedule", icon: IconCalendar },
-      { key: "classification", label: "Genres, Tags & Ratings", icon: IconTags },
+      {
+        key: "classification",
+        label: "Genres, Tags & Ratings",
+        icon: IconTags,
+      },
     ],
   },
   {
@@ -174,13 +149,7 @@ const toNumOrNull = (val: string): number | null => {
   return Number.isFinite(n) ? n : null
 }
 
-export function CreateOtherItemDialog({
-  isOpen,
-  onOpenChange,
-  onSuccess,
-  editItem,
-  onDeleted,
-}: CreateOtherItemDialogProps): React.JSX.Element {
+export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editItem, onDeleted }: CreateOtherItemDialogProps): React.JSX.Element {
   const isEdit = Boolean(editItem?.id)
 
   const [activeTab, setActiveTab] = useState<ModalTabKey>("core")
@@ -300,9 +269,7 @@ export function CreateOtherItemDialog({
   const [infoLink, setInfoLink] = useState("")
   const [buyLink, setBuyLink] = useState("")
   const [isPublished, setIsPublished] = useState(false)
-  const [progressFields, setProgressFields] = useState<ProgressFieldDraft[]>([
-    { key: "progress", label: "Progress", unit: "Units", max: "" },
-  ])
+  const [progressFields, setProgressFields] = useState<ProgressFieldDraft[]>([{ key: "progress", label: "Progress", unit: "Units", max: "" }])
   const [incrementFieldKey, setIncrementFieldKey] = useState("progress")
 
   const coverFileRef = useRef<HTMLInputElement | null>(null)
@@ -358,27 +325,11 @@ export function CreateOtherItemDialog({
       setBroadcastTime(editItem.broadcastTime ?? "")
       setBroadcastDays(editItem.broadcastDays ?? [])
       setNetworks(editItem.networks ?? [])
-      setNextAiringEp(
-        editItem.nextAiringEpisodeNumber != null
-          ? String(editItem.nextAiringEpisodeNumber)
-          : ""
-      )
-      setNextAiringAt(
-        editItem.nextAiringAt
-          ? new Date(editItem.nextAiringAt).toISOString().slice(0, 16)
-          : ""
-      )
+      setNextAiringEp(editItem.nextAiringEpisodeNumber != null ? String(editItem.nextAiringEpisodeNumber) : "")
+      setNextAiringAt(editItem.nextAiringAt ? new Date(editItem.nextAiringAt).toISOString().slice(0, 16) : "")
 
-      setGenres(
-        (editItem.genres ?? []).map((g: any) =>
-          typeof g === "string" ? g : g.name ?? g.genre?.name
-        ).filter(Boolean)
-      )
-      setTags(
-        (editItem.tags ?? []).map((t: any) =>
-          typeof t === "string" ? t : t.name ?? t.tag?.name
-        ).filter(Boolean)
-      )
+      setGenres((editItem.genres ?? []).map((g: any) => (typeof g === "string" ? g : (g.name ?? g.genre?.name))).filter(Boolean))
+      setTags((editItem.tags ?? []).map((t: any) => (typeof t === "string" ? t : (t.name ?? t.tag?.name))).filter(Boolean))
       setCountryOfOrigin(editItem.countryOfOrigin ?? "")
       setOriginalLanguage(editItem.originalLanguage ?? "")
       setLanguages(editItem.languages ?? [])
@@ -503,31 +454,24 @@ export function CreateOtherItemDialog({
 
       setCoverImage(editItem.coverImage ?? "")
       setBannerImage(editItem.bannerImage ?? "")
-      const gal = Array.isArray(editItem.images)
-        ? editItem.images
-        : editItem.images?.gallery ?? []
-      setGalleryImages(
-        (gal as any[]).map((x) => (typeof x === "string" ? x : x?.url)).filter(Boolean)
-      )
-      setTrailerUrls(
-        Array.isArray(editItem.trailers)
-          ? editItem.trailers.map((t: any) => (typeof t === "string" ? t : t?.url || t?.site)).filter(Boolean)
-          : []
-      )
+      const gal = Array.isArray(editItem.images) ? editItem.images : (editItem.images?.gallery ?? [])
+      setGalleryImages((gal as any[]).map((x) => (typeof x === "string" ? x : x?.url)).filter(Boolean))
+      setTrailerUrls(Array.isArray(editItem.trailers) ? editItem.trailers.map((t: any) => (typeof t === "string" ? t : t?.url || t?.site)).filter(Boolean) : [])
       setSiteUrl(editItem.siteUrl ?? "")
       setPreviewLink(editItem.previewLink ?? "")
       setInfoLink(editItem.infoLink ?? "")
       setBuyLink(editItem.buyLink ?? "")
       setIsPublished(Boolean(editItem.isPublished))
 
-      const pf = Array.isArray(editItem.progressFields) && editItem.progressFields.length > 0
-        ? editItem.progressFields.map((f: any) => ({
-            key: f.key,
-            label: f.label,
-            unit: f.unit ?? "",
-            max: f.max != null ? String(f.max) : "",
-          }))
-        : [{ key: "progress", label: "Progress", unit: "Units", max: "" }]
+      const pf =
+        Array.isArray(editItem.progressFields) && editItem.progressFields.length > 0
+          ? editItem.progressFields.map((f: any) => ({
+              key: f.key,
+              label: f.label,
+              unit: f.unit ?? "",
+              max: f.max != null ? String(f.max) : "",
+            }))
+          : [{ key: "progress", label: "Progress", unit: "Units", max: "" }]
       setProgressFields(pf)
       setIncrementFieldKey(editItem.incrementFieldKey ?? pf[0]!.key)
     } else {
@@ -622,21 +566,19 @@ export function CreateOtherItemDialog({
       setInfoLink("")
       setBuyLink("")
       setIsPublished(false)
-      setProgressFields([
-        { key: "progress", label: "Progress", unit: "Units", max: "" },
-      ])
+      setProgressFields([{ key: "progress", label: "Progress", unit: "Units", max: "" }])
       setIncrementFieldKey("progress")
     }
   }, [isOpen, editItem])
 
-  const handleUpload = async (
-    file: File | undefined,
-    type: "cover" | "banner" | "gallery"
-  ) => {
+  const handleUpload = async (file: File | undefined, type: "cover" | "banner" | "gallery") => {
     if (!file) return
     setUploadingType(type)
     try {
-      const res = await (elysia.borealis as any).other.upload.post({ file, type })
+      const res = await (elysia.borealis as any).other.upload.post({
+        file,
+        type,
+      })
       if (res.error || !res.data?.url) {
         toast.error((res.error as any)?.value?.message || "Upload failed")
         return
@@ -676,14 +618,9 @@ export function CreateOtherItemDialog({
       return
     }
 
-    const finalIncKey = validProgress.some((f) => f.key === incrementFieldKey)
-      ? incrementFieldKey
-      : validProgress[0]!.key
+    const finalIncKey = validProgress.some((f) => f.key === incrementFieldKey) ? incrementFieldKey : validProgress[0]!.key
 
-    const resolvedFormat =
-      formatPreset === "__custom__"
-        ? customFormat.trim() || "other"
-        : formatPreset
+    const resolvedFormat = formatPreset === "__custom__" ? customFormat.trim() || "other" : formatPreset
 
     const payload: Record<string, any> = {
       titlePrimary: titlePrimary.trim(),
@@ -812,10 +749,7 @@ export function CreateOtherItemDialog({
       coverImage: coverImage.trim() || null,
       bannerImage: bannerImage.trim() || null,
       images: galleryImages.length > 0 ? { gallery: galleryImages } : null,
-      trailers:
-        trailerUrls.length > 0
-          ? trailerUrls.map((u) => ({ url: u, name: "Trailer" }))
-          : null,
+      trailers: trailerUrls.length > 0 ? trailerUrls.map((u) => ({ url: u, name: "Trailer" })) : null,
       siteUrl: siteUrl.trim() || null,
       previewLink: previewLink.trim() || null,
       infoLink: infoLink.trim() || null,
@@ -827,22 +761,13 @@ export function CreateOtherItemDialog({
 
     setSubmitting(true)
     try {
-      const res = isEdit
-        ? await (elysia.borealis as any)
-            .other({ otherId: editItem.id })
-            .patch(payload)
-        : await (elysia.borealis as any).other.post(payload)
+      const res = isEdit ? await (elysia.borealis as any).other({ otherId: editItem.id }).patch(payload) : await (elysia.borealis as any).other.post(payload)
 
       if (res.error || !res.data?.success) {
-        toast.error(
-          (res.error as any)?.value?.message ||
-            `Failed to ${isEdit ? "update" : "create"} item`
-        )
+        toast.error((res.error as any)?.value?.message || `Failed to ${isEdit ? "update" : "create"} item`)
         return
       }
-      toast.success(
-        isEdit ? "Other item updated" : "Other item created"
-      )
+      toast.success(isEdit ? "Other item updated" : "Other item created")
       onSuccess?.(res.data.media)
       onOpenChange(false)
     } catch {
@@ -856,13 +781,9 @@ export function CreateOtherItemDialog({
     if (!isEdit) return
     setSubmitting(true)
     try {
-      const res = await (elysia.borealis as any)
-        .other({ otherId: editItem.id })
-        .delete()
+      const res = await (elysia.borealis as any).other({ otherId: editItem.id }).delete()
       if (res.error || !res.data?.success) {
-        toast.error(
-          (res.error as any)?.value?.message || "Cannot delete this item"
-        )
+        toast.error((res.error as any)?.value?.message || "Cannot delete this item")
         return
       }
       toast.success("Item deleted")
@@ -875,53 +796,30 @@ export function CreateOtherItemDialog({
     }
   }
 
-  const activeNavMeta = SIDEBAR_GROUPS.flatMap((g) => g.items).find(
-    (i) => i.key === activeTab
-  )
+  const activeNavMeta = SIDEBAR_GROUPS.flatMap((g) => g.items).find((i) => i.key === activeTab)
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      showCloseButton={false}
-      isDismissable={false}
-      aria-label={isEdit ? "Edit Other Item" : "Create Other Item"}
-      className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden"
-    >
-      <form
-        onSubmit={handleSubmit}
-        className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background"
+    <Dialog open={isOpen} onOpenChange={onOpenChange} closeOnBackdropClick={false}>
+      <DialogContent
+        borderRadius="xl"
+        aria-label={isEdit ? "Edit Other Item" : "Create Other Item"}
+        className="h-full max-h-none w-full max-w-none gap-0 overflow-hidden rounded-none p-0 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:rounded-3xl"
       >
+      <form onSubmit={handleSubmit} className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-(--background)">
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {/* Left Navigation Sidebar */}
-          <aside
-            className={cn(
-              "flex w-full shrink-0 flex-col border-e border-border/60 bg-muted/25 sm:w-64 lg:w-72",
-              mobileShowDetail ? "hidden sm:flex" : "flex"
-            )}
-          >
-            <div className="flex items-center justify-between border-b border-border/50 px-5 py-4">
+          <aside className={cn("flex w-full shrink-0 flex-col border-e border-(--border)/60 bg-(--accent)/25 sm:w-64 lg:w-72", mobileShowDetail ? "hidden sm:flex" : "flex")}>
+            <div className="flex items-center justify-between border-b border-(--border)/50 px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex size-8 items-center justify-center rounded-xl bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)">
                   <IconCategory className="size-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-foreground">
-                    {isEdit ? "Edit Other Item" : "Create Other Item"}
-                  </h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    All-in-one customizable media
-                  </p>
+                  <h2 className="text-sm font-semibold text-(--foreground)">{isEdit ? "Edit Other Item" : "Create Other Item"}</h2>
+                  <p className="text-[11px] text-(--color-dim-pastel)">All-in-one customizable media</p>
                 </div>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 sm:hidden"
-                onClick={() => onOpenChange(false)}
-                aria-label="Close modal"
-              >
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => onOpenChange(false)} aria-label="Close modal">
                 <IconX className="size-4" aria-hidden="true" />
               </Button>
             </div>
@@ -929,9 +827,7 @@ export function CreateOtherItemDialog({
             <nav className="flex-1 overflow-y-auto px-3 py-3">
               {SIDEBAR_GROUPS.map((group) => (
                 <div key={group.title} className="mb-4 last:mb-0">
-                  <div className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    {group.title}
-                  </div>
+                  <div className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase">{group.title}</div>
                   <div className="flex flex-col gap-0.5">
                     {group.items.map((item) => {
                       const Icon = item.icon
@@ -946,19 +842,14 @@ export function CreateOtherItemDialog({
                           }}
                           className={cn(
                             "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-xs font-medium transition-colors",
-                            isActive
-                              ? "bg-primary text-primary-foreground shadow-xs"
-                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                            isActive ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground)"
                           )}
                         >
                           <span className="flex items-center gap-2.5">
                             <Icon className="size-4 shrink-0" aria-hidden="true" />
                             <span>{item.label}</span>
                           </span>
-                          <IconChevronRight
-                            className="size-3.5 opacity-60 sm:hidden"
-                            aria-hidden="true"
-                          />
+                          <IconChevronRight className="size-3.5 opacity-60 sm:hidden" aria-hidden="true" />
                         </button>
                       )
                     })}
@@ -969,36 +860,15 @@ export function CreateOtherItemDialog({
           </aside>
 
           {/* Right Content Pane */}
-          <section
-            className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-hidden",
-              mobileShowDetail ? "flex" : "hidden sm:flex"
-            )}
-          >
-            <header className="flex items-center justify-between border-b border-border/50 px-5 py-3.5">
+          <section className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", mobileShowDetail ? "flex" : "hidden sm:flex")}>
+            <header className="flex items-center justify-between border-b border-(--border)/50 px-5 py-3.5">
               <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7 sm:hidden"
-                  onClick={() => setMobileShowDetail(false)}
-                  aria-label="Back to sections"
-                >
+                <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => setMobileShowDetail(false)} aria-label="Back to sections">
                   <IconArrowLeft className="size-4" aria-hidden="true" />
                 </Button>
-                <h3 className="text-sm font-semibold text-foreground">
-                  {activeNavMeta?.label}
-                </h3>
+                <h3 className="text-sm font-semibold text-(--foreground)">{activeNavMeta?.label}</h3>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                onClick={() => onOpenChange(false)}
-                aria-label="Close modal"
-              >
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-7" onClick={() => onOpenChange(false)} aria-label="Close modal">
                 <IconX className="size-4" aria-hidden="true" />
               </Button>
             </header>
@@ -1010,72 +880,47 @@ export function CreateOtherItemDialog({
                     <Label className="text-xs font-medium">
                       Primary Title <span className="text-destructive">*</span>
                     </Label>
-                    <Input
-                      value={titlePrimary}
-                      onChange={(e) => setTitlePrimary(e.target.value)}
-                      placeholder="e.g. Solo Leveling, Custom Campaign, Webnovel..."
-                      required
-                    />
+                    <Input value={titlePrimary} onChange={(e) => setTitlePrimary(e.target.value)} placeholder="e.g. Solo Leveling, Custom Campaign, Webnovel..." required />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Secondary / English Title</Label>
-                    <Input
-                      value={titleSecondary}
-                      onChange={(e) => setTitleSecondary(e.target.value)}
-                      placeholder="Alternative or localized title"
-                    />
+                    <Input value={titleSecondary} onChange={(e) => setTitleSecondary(e.target.value)} placeholder="Alternative or localized title" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Native Title</Label>
-                    <Input
-                      value={titleNative}
-                      onChange={(e) => setTitleNative(e.target.value)}
-                      placeholder="Original script title"
-                    />
+                    <Input value={titleNative} onChange={(e) => setTitleNative(e.target.value)} placeholder="Original script title" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Format</Label>
-                    <Select
-                      selectedKey={formatPreset}
-                      onSelectionChange={(k) => setFormatPreset(String(k))}
-                      aria-label="Format"
-                    >
+                    <Select value={formatPreset} onValueChange={(k) => setFormatPreset(String(k))} aria-label="Format">
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {FORMAT_PRESETS.map((fmt) => (
-                          <SelectItem key={fmt} id={fmt}>
+                          <SelectItem key={fmt} value={fmt}>
                             {fmt.replace(/_/g, " ").toUpperCase()}
                           </SelectItem>
                         ))}
-                        <SelectItem id="__custom__">CUSTOM...</SelectItem>
+                        <SelectItem value="__custom__">CUSTOM...</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   {formatPreset === "__custom__" && (
                     <div className="flex flex-col gap-1.5">
                       <Label className="text-xs font-medium">Custom Format Name</Label>
-                      <Input
-                        value={customFormat}
-                        onChange={(e) => setCustomFormat(e.target.value)}
-                        placeholder="e.g. audio_drama"
-                      />
+                      <Input value={customFormat} onChange={(e) => setCustomFormat(e.target.value)} placeholder="e.g. audio_drama" />
                     </div>
                   )}
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Release Status</Label>
-                    <Select
-                      selectedKey={status}
-                      onSelectionChange={(k) => setStatus(String(k))}
-                      aria-label="Release Status"
-                    >
+                    <Select value={status} onValueChange={(k) => setStatus(String(k))} aria-label="Release Status">
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {MEDIA_STATUSES.map((st) => (
-                          <SelectItem key={st.id} id={st.id}>
+                          <SelectItem key={st.id} value={st.id}>
                             {st.label}
                           </SelectItem>
                         ))}
@@ -1084,44 +929,22 @@ export function CreateOtherItemDialog({
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Source</Label>
-                    <Input
-                      value={source}
-                      onChange={(e) => setSource(e.target.value)}
-                      placeholder="e.g. ORIGINAL, NOVEL, GAME, WEB"
-                    />
+                    <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. ORIGINAL, NOVEL, GAME, WEB" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Tagline</Label>
-                    <Input
-                      value={tagline}
-                      onChange={(e) => setTagline(e.target.value)}
-                      placeholder="Short hook or subtitle"
-                    />
+                    <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Short hook or subtitle" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Hashtag</Label>
-                    <Input
-                      value={hashtag}
-                      onChange={(e) => setHashtag(e.target.value)}
-                      placeholder="#customtag"
-                    />
+                    <Input value={hashtag} onChange={(e) => setHashtag(e.target.value)} placeholder="#customtag" />
                   </div>
                   <div className="md:col-span-2">
-                    <ChipInput
-                      label="Synonyms"
-                      values={synonyms}
-                      onChange={setSynonyms}
-                      placeholder="Add alternate titles..."
-                    />
+                    <ChipInput label="Synonyms" values={synonyms} onChange={setSynonyms} placeholder="Add alternate titles..." />
                   </div>
                   <div className="flex flex-col gap-1.5 md:col-span-2">
                     <Label className="text-xs font-medium">Description / Synopsis</Label>
-                    <Textarea
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      rows={5}
-                      placeholder="Describe this item..."
-                    />
+                    <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Describe this item..." />
                   </div>
                 </div>
               )}
@@ -1154,17 +977,15 @@ export function CreateOtherItemDialog({
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Release Season</Label>
-                    <Select
-                      selectedKey={seasonSeason}
-                      onSelectionChange={(k) => setSeasonSeason(String(k))}
-                      aria-label="Release Season"
-                    >
+                    <Select value={seasonSeason} onValueChange={(k) => setSeasonSeason(String(k))} aria-label="Release Season">
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {SEASONS.map((s) => (
-                          <SelectItem key={s} id={s}>{s}</SelectItem>
+                          <SelectItem key={s} value={s}>
+                            {s}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -1201,22 +1022,10 @@ export function CreateOtherItemDialog({
               {activeTab === "classification" && (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="md:col-span-2">
-                    <ChipInput
-                      label="Genres (pick existing or type new)"
-                      values={genres}
-                      onChange={setGenres}
-                      suggestions={taxonomyGenres}
-                      placeholder="Action, Productivity, Self-Improvement..."
-                    />
+                    <ChipInput label="Genres (pick existing or type new)" values={genres} onChange={setGenres} suggestions={taxonomyGenres} placeholder="Action, Productivity, Self-Improvement..." />
                   </div>
                   <div className="md:col-span-2">
-                    <ChipInput
-                      label="Tags (pick existing or type new)"
-                      values={tags}
-                      onChange={setTags}
-                      suggestions={taxonomyTags}
-                      placeholder="Solo, Co-op, Weekly..."
-                    />
+                    <ChipInput label="Tags (pick existing or type new)" values={tags} onChange={setTags} suggestions={taxonomyTags} placeholder="Solo, Co-op, Weekly..." />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Country of Origin (ISO)</Label>
@@ -1229,12 +1038,12 @@ export function CreateOtherItemDialog({
                   <div className="md:col-span-2">
                     <ChipInput label="Available Languages" values={languages} onChange={setLanguages} placeholder="English, Japanese..." />
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 md:col-span-2">
+                  <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2.5 md:col-span-2">
                     <div>
                       <p className="text-xs font-medium">Adult / 18+ Content</p>
-                      <p className="text-[11px] text-muted-foreground">Marks this item as NSFW / mature</p>
+                      <p className="text-[11px] text-(--color-dim-pastel)">Marks this item as NSFW / mature</p>
                     </div>
-                    <Switch isSelected={isAdult} onChange={setIsAdult} />
+                    <Switch checked={isAdult} onCheckedChange={setIsAdult} />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Age Rating</Label>
@@ -1258,9 +1067,7 @@ export function CreateOtherItemDialog({
               {activeTab === "details" && (
                 <div className="flex flex-col gap-6">
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                      Counts & Durations
-                    </h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-dim-pastel) uppercase">Counts & Durations</h4>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       <InputField label="Episodes" value={episodeCount} onChange={setEpisodeCount} type="number" />
                       <InputField label="Ep. Duration (min)" value={episodeDuration} onChange={setEpisodeDuration} type="number" />
@@ -1275,9 +1082,7 @@ export function CreateOtherItemDialog({
                   </div>
 
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                      Creators, Companies & Platforms
-                    </h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-dim-pastel) uppercase">Creators, Companies & Platforms</h4>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <ChipInput label="Authors" values={authors} onChange={setAuthors} />
                       <ChipInput label="Developers" values={developers} onChange={setDevelopers} />
@@ -1295,9 +1100,7 @@ export function CreateOtherItemDialog({
                   </div>
 
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                      Books, Financials & Music
-                    </h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-dim-pastel) uppercase">Books, Financials & Music</h4>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <InputField label="ISBN-10" value={isbn10} onChange={setIsbn10} />
                       <InputField label="ISBN-13" value={isbn13} onChange={setIsbn13} />
@@ -1315,9 +1118,9 @@ export function CreateOtherItemDialog({
                     <div className="mt-3 grid grid-cols-1 gap-3">
                       <ChipInput label="Artists" values={artists} onChange={setArtists} />
                       <InputField label="Audio Preview URL" value={audioPreviewUrl} onChange={setAudioPreviewUrl} />
-                      <div className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2">
+                      <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2">
                         <span className="text-xs font-medium">Explicit Lyrics</span>
-                        <Switch isSelected={explicitLyrics} onChange={setExplicitLyrics} />
+                        <Switch checked={explicitLyrics} onCheckedChange={setExplicitLyrics} />
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label className="text-xs font-medium">Lyrics (Plain)</Label>
@@ -1333,16 +1136,7 @@ export function CreateOtherItemDialog({
               )}
 
               {activeTab === "credits" && (
-                <OneWayCreditsPickers
-                  characters={characters}
-                  setCharacters={setCharacters}
-                  staff={staff}
-                  setStaff={setStaff}
-                  studios={studios}
-                  setStudios={setStudios}
-                  relations={relations}
-                  setRelations={setRelations}
-                />
+                <OneWayCreditsPickers characters={characters} setCharacters={setCharacters} staff={staff} setStaff={setStaff} studios={studios} setStudios={setStudios} relations={relations} setRelations={setRelations} />
               )}
 
               {activeTab === "subitems" && (
@@ -1354,12 +1148,16 @@ export function CreateOtherItemDialog({
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="s"
                         className="h-7 text-xs"
                         onClick={() =>
                           setSeasons((prev) => [
                             ...prev,
-                            { seasonNumber: prev.length + 1, name: "", episodeCount: "" },
+                            {
+                              seasonNumber: prev.length + 1,
+                              name: "",
+                              episodeCount: "",
+                            },
                           ])
                         }
                       >
@@ -1368,46 +1166,34 @@ export function CreateOtherItemDialog({
                       </Button>
                     </div>
                     {seasons.map((s, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-border/50 p-2">
+                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-(--border)/50 p-2">
                         <Input
                           type="number"
                           className="col-span-2 h-8 text-xs"
                           value={s.seasonNumber}
                           onChange={(e) =>
                             setSeasons((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, seasonNumber: Number(e.target.value) || 1 } : x))
+                              prev.map((x, i) =>
+                                i === idx
+                                  ? {
+                                      ...x,
+                                      seasonNumber: Number(e.target.value) || 1,
+                                    }
+                                  : x
+                              )
                             )
                           }
                           placeholder="#"
                         />
-                        <Input
-                          className="col-span-6 h-8 text-xs"
-                          value={s.name}
-                          onChange={(e) =>
-                            setSeasons((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Season name"
-                        />
+                        <Input className="col-span-6 h-8 text-xs" value={s.name} onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Season name" />
                         <Input
                           type="number"
                           className="col-span-3 h-8 text-xs"
                           value={s.episodeCount}
-                          onChange={(e) =>
-                            setSeasons((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, episodeCount: e.target.value } : x))
-                            )
-                          }
+                          onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, episodeCount: e.target.value } : x)))}
                           placeholder="Episodes"
                         />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="col-span-1 size-7 text-destructive"
-                          onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}
-                        >
+                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-destructive" onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
@@ -1421,12 +1207,17 @@ export function CreateOtherItemDialog({
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="s"
                         className="h-7 text-xs"
                         onClick={() =>
                           setEpisodes((prev) => [
                             ...prev,
-                            { episodeNumber: prev.length + 1, seasonNumber: "1", name: "", runtime: "" },
+                            {
+                              episodeNumber: prev.length + 1,
+                              seasonNumber: "1",
+                              name: "",
+                              runtime: "",
+                            },
                           ])
                         }
                       >
@@ -1435,16 +1226,12 @@ export function CreateOtherItemDialog({
                       </Button>
                     </div>
                     {episodes.map((ep, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-border/50 p-2">
+                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-(--border)/50 p-2">
                         <Input
                           type="number"
                           className="col-span-2 h-8 text-xs"
                           value={ep.seasonNumber}
-                          onChange={(e) =>
-                            setEpisodes((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, seasonNumber: e.target.value } : x))
-                            )
-                          }
+                          onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, seasonNumber: e.target.value } : x)))}
                           placeholder="S#"
                         />
                         <Input
@@ -1453,39 +1240,21 @@ export function CreateOtherItemDialog({
                           value={ep.episodeNumber}
                           onChange={(e) =>
                             setEpisodes((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, episodeNumber: Number(e.target.value) || 1 } : x))
+                              prev.map((x, i) =>
+                                i === idx
+                                  ? {
+                                      ...x,
+                                      episodeNumber: Number(e.target.value) || 1,
+                                    }
+                                  : x
+                              )
                             )
                           }
                           placeholder="Ep#"
                         />
-                        <Input
-                          className="col-span-5 h-8 text-xs"
-                          value={ep.name}
-                          onChange={(e) =>
-                            setEpisodes((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Episode title"
-                        />
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={ep.runtime}
-                          onChange={(e) =>
-                            setEpisodes((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Min"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="col-span-1 size-7 text-destructive"
-                          onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}
-                        >
+                        <Input className="col-span-5 h-8 text-xs" value={ep.name} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Episode title" />
+                        <Input type="number" className="col-span-2 h-8 text-xs" value={ep.runtime} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x)))} placeholder="Min" />
+                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-destructive" onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
@@ -1499,12 +1268,18 @@ export function CreateOtherItemDialog({
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="s"
                         className="h-7 text-xs"
                         onClick={() =>
                           setTracks((prev) => [
                             ...prev,
-                            { trackNumber: prev.length + 1, discNumber: 1, titlePrimary: "", artistName: "", duration: "" },
+                            {
+                              trackNumber: prev.length + 1,
+                              discNumber: 1,
+                              titlePrimary: "",
+                              artistName: "",
+                              duration: "",
+                            },
                           ])
                         }
                       >
@@ -1513,56 +1288,29 @@ export function CreateOtherItemDialog({
                       </Button>
                     </div>
                     {tracks.map((tr, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-border/50 p-2">
+                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-(--border)/50 p-2">
                         <Input
                           type="number"
                           className="col-span-2 h-8 text-xs"
                           value={tr.trackNumber}
                           onChange={(e) =>
                             setTracks((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, trackNumber: Number(e.target.value) || 1 } : x))
+                              prev.map((x, i) =>
+                                i === idx
+                                  ? {
+                                      ...x,
+                                      trackNumber: Number(e.target.value) || 1,
+                                    }
+                                  : x
+                              )
                             )
                           }
                           placeholder="#"
                         />
-                        <Input
-                          className="col-span-4 h-8 text-xs"
-                          value={tr.titlePrimary}
-                          onChange={(e) =>
-                            setTracks((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Track title"
-                        />
-                        <Input
-                          className="col-span-3 h-8 text-xs"
-                          value={tr.artistName}
-                          onChange={(e) =>
-                            setTracks((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Artist"
-                        />
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={tr.duration}
-                          onChange={(e) =>
-                            setTracks((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Sec"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="col-span-1 size-7 text-destructive"
-                          onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}
-                        >
+                        <Input className="col-span-4 h-8 text-xs" value={tr.titlePrimary} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x)))} placeholder="Track title" />
+                        <Input className="col-span-3 h-8 text-xs" value={tr.artistName} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x)))} placeholder="Artist" />
+                        <Input type="number" className="col-span-2 h-8 text-xs" value={tr.duration} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x)))} placeholder="Sec" />
+                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-destructive" onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
@@ -1576,84 +1324,36 @@ export function CreateOtherItemDialog({
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="text-xs font-semibold">Custom Metadata Fields</h4>
-                      <p className="text-[11px] text-muted-foreground">
-                        Shown in the Custom Information sidebar card on the detail page.
-                      </p>
+                      <p className="text-[11px] text-(--color-dim-pastel)">Shown in the Custom Information sidebar card on the detail page.</p>
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-8 text-xs"
-                      onClick={() =>
-                        setCustomFields((prev) => [
-                          ...prev,
-                          { label: "", type: "text", value: "" },
-                        ])
-                      }
-                    >
+                    <Button type="button" variant="outline" size="s" className="h-8 text-xs" onClick={() => setCustomFields((prev) => [...prev, { label: "", type: "text", value: "" }])}>
                       <IconPlus className="me-1 size-3.5" aria-hidden="true" />
                       Add Field
                     </Button>
                   </div>
-                  {customFields.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-border/60 p-6 text-center text-xs text-muted-foreground">
-                      No custom fields added yet.
-                    </div>
-                  )}
+                  {customFields.length === 0 && <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-dim-pastel)">No custom fields added yet.</div>}
                   {customFields.map((cf, idx) => (
-                    <div
-                      key={idx}
-                      className="grid grid-cols-1 gap-2 rounded-xl border border-border/60 p-3 sm:grid-cols-12"
-                    >
-                      <Input
-                        className="h-8 text-xs sm:col-span-4"
-                        value={cf.label}
-                        onChange={(e) =>
-                          setCustomFields((prev) =>
-                            prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x))
-                          )
-                        }
-                        placeholder="Label (e.g. Difficulty)"
-                      />
-                      <Select
-                        selectedKey={cf.type}
-                        onSelectionChange={(k) =>
-                          setCustomFields((prev) =>
-                            prev.map((x, i) => (i === idx ? { ...x, type: String(k) as any } : x))
-                          )
-                        }
-                        aria-label="Field type"
-                        className="sm:col-span-3"
-                      >
-                        <SelectTrigger className="h-8 w-full text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem id="text">Text</SelectItem>
-                          <SelectItem id="link">Link URL</SelectItem>
-                          <SelectItem id="badges">Badges (comma-sep)</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-(--border)/60 p-3 sm:grid-cols-12">
+                      <Input className="h-8 text-xs sm:col-span-4" value={cf.label} onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder="Label (e.g. Difficulty)" />
+                      <div className="sm:col-span-3">
+                        <Select value={cf.type} onValueChange={(k) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, type: String(k) as any } : x)))}>
+                          <SelectTrigger aria-label="Field type" className="h-8 w-full text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="text">Text</SelectItem>
+                            <SelectItem value="link">Link URL</SelectItem>
+                            <SelectItem value="badges">Badges (comma-sep)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                       <Input
                         className="h-8 text-xs sm:col-span-4"
                         value={cf.value}
-                        onChange={(e) =>
-                          setCustomFields((prev) =>
-                            prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x))
-                          )
-                        }
+                        onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x)))}
                         placeholder={cf.type === "badges" ? "Tag 1, Tag 2" : "Value..."}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 text-destructive sm:col-span-1"
-                        onClick={() =>
-                          setCustomFields((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                      >
+                      <Button type="button" variant="ghost" size="s" iconOnly className="size-8 text-destructive sm:col-span-1" onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}>
                         <IconTrash className="size-4" aria-hidden="true" />
                       </Button>
                     </div>
@@ -1670,20 +1370,8 @@ export function CreateOtherItemDialog({
                         <Label className="text-xs font-medium">Cover Image URL</Label>
                         <div className="flex gap-2">
                           <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
-                          <input
-                            ref={coverFileRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => handleUpload(e.target.files?.[0], "cover")}
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={uploadingType !== null}
-                            onClick={() => coverFileRef.current?.click()}
-                          >
+                          <input ref={coverFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "cover")} />
+                          <Button type="button" variant="outline" size="s" disabled={uploadingType !== null} onClick={() => coverFileRef.current?.click()}>
                             <IconUpload className="me-1 size-3.5" aria-hidden="true" />
                             Upload
                           </Button>
@@ -1693,20 +1381,8 @@ export function CreateOtherItemDialog({
                         <Label className="text-xs font-medium">Banner Image URL</Label>
                         <div className="flex gap-2">
                           <Input value={bannerImage} onChange={(e) => setBannerImage(e.target.value)} placeholder="https://..." />
-                          <input
-                            ref={bannerFileRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => handleUpload(e.target.files?.[0], "banner")}
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={uploadingType !== null}
-                            onClick={() => bannerFileRef.current?.click()}
-                          >
+                          <input ref={bannerFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "banner")} />
+                          <Button type="button" variant="outline" size="s" disabled={uploadingType !== null} onClick={() => bannerFileRef.current?.click()}>
                             <IconUpload className="me-1 size-3.5" aria-hidden="true" />
                             Upload
                           </Button>
@@ -1715,46 +1391,22 @@ export function CreateOtherItemDialog({
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between">
                           <Label className="text-xs font-medium">Gallery Images</Label>
-                          <input
-                            ref={galleryFileRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) => handleUpload(e.target.files?.[0], "gallery")}
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="h-7 text-xs"
-                            disabled={uploadingType !== null}
-                            onClick={() => galleryFileRef.current?.click()}
-                          >
+                          <input ref={galleryFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "gallery")} />
+                          <Button type="button" variant="outline" size="s" className="h-7 text-xs" disabled={uploadingType !== null} onClick={() => galleryFileRef.current?.click()}>
                             <IconUpload className="me-1 size-3.5" aria-hidden="true" />
                             Upload Gallery
                           </Button>
                         </div>
-                        <ChipInput
-                          label=""
-                          values={galleryImages}
-                          onChange={setGalleryImages}
-                          placeholder="Paste image URL and press Enter..."
-                        />
+                        <ChipInput label="" values={galleryImages} onChange={setGalleryImages} placeholder="Paste image URL and press Enter..." />
                       </div>
                     </div>
 
                     {/* Live Compact Card Preview */}
                     <div className="flex flex-col gap-1.5 lg:col-span-4">
                       <Label className="text-xs font-medium">Card Preview</Label>
-                      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm">
-                        <div className="relative aspect-[2/3] w-full bg-muted">
-                          {coverImage ? (
-                            <img src={coverImage} alt="Preview" className="size-full object-cover" />
-                          ) : (
-                            <div className="flex size-full items-center justify-center text-xs text-muted-foreground">
-                              No Cover
-                            </div>
-                          )}
+                      <div className="overflow-hidden rounded-2xl border border-(--border)/60 bg-(--surface) shadow-sm">
+                        <div className="relative aspect-[2/3] w-full bg-(--accent)">
+                          {coverImage ? <img src={coverImage} alt="Preview" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xs text-(--color-dim-pastel)">No Cover</div>}
                           <div className="absolute start-2 top-2 flex gap-1">
                             <Badge variant="secondary" className="text-[10px] uppercase">
                               {formatPreset === "__custom__" ? customFormat || "other" : formatPreset}
@@ -1762,10 +1414,8 @@ export function CreateOtherItemDialog({
                           </div>
                         </div>
                         <div className="p-2.5">
-                          <p className="truncate text-xs font-semibold">
-                            {titlePrimary.trim() || "Untitled Item"}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="truncate text-xs font-semibold">{titlePrimary.trim() || "Untitled Item"}</p>
+                          <p className="text-[11px] text-(--color-dim-pastel)">
                             {status} • {isPublished ? "Public" : "Private"}
                           </p>
                         </div>
@@ -1788,17 +1438,13 @@ export function CreateOtherItemDialog({
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <Label className="text-xs font-semibold">
-                          Progress Tracking Fields (min 1)
-                        </Label>
-                        <p className="text-[11px] text-muted-foreground">
-                          Controls card progress units and HoverCard inputs.
-                        </p>
+                        <Label className="text-xs font-semibold">Progress Tracking Fields (min 1)</Label>
+                        <p className="text-[11px] text-(--color-dim-pastel)">Controls card progress units and HoverCard inputs.</p>
                       </div>
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="s"
                         className="h-7 text-xs"
                         onClick={() =>
                           setProgressFields((prev) => [
@@ -1817,72 +1463,22 @@ export function CreateOtherItemDialog({
                       </Button>
                     </div>
                     {progressFields.map((pf, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-xl border border-border/60 p-2.5">
-                        <Input
-                          className="col-span-3 h-8 text-xs"
-                          value={pf.key}
-                          onChange={(e) =>
-                            setProgressFields((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, key: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Key"
-                        />
-                        <Input
-                          className="col-span-3 h-8 text-xs"
-                          value={pf.label}
-                          onChange={(e) =>
-                            setProgressFields((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Label"
-                        />
-                        <Input
-                          className="col-span-2 h-8 text-xs"
-                          value={pf.unit}
-                          onChange={(e) =>
-                            setProgressFields((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Unit"
-                        />
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={pf.max}
-                          onChange={(e) =>
-                            setProgressFields((prev) =>
-                              prev.map((x, i) => (i === idx ? { ...x, max: e.target.value } : x))
-                            )
-                          }
-                          placeholder="Max"
-                        />
+                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-xl border border-(--border)/60 p-2.5">
+                        <Input className="col-span-3 h-8 text-xs" value={pf.key} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, key: e.target.value } : x)))} placeholder="Key" />
+                        <Input className="col-span-3 h-8 text-xs" value={pf.label} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder="Label" />
+                        <Input className="col-span-2 h-8 text-xs" value={pf.unit} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x)))} placeholder="Unit" />
+                        <Input type="number" className="col-span-2 h-8 text-xs" value={pf.max} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, max: e.target.value } : x)))} placeholder="Max" />
                         <div className="col-span-2 flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => setIncrementFieldKey(pf.key)}
-                            className={cn(
-                              "rounded px-1.5 py-1 text-[10px] font-medium",
-                              incrementFieldKey === pf.key
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted text-muted-foreground"
-                            )}
+                            className={cn("rounded px-1.5 py-1 text-[10px] font-medium", incrementFieldKey === pf.key ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-dim-pastel)")}
                             title="Primary card increment metric"
                           >
                             Primary
                           </button>
                           {progressFields.length > 1 && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="size-7 text-destructive"
-                              onClick={() =>
-                                setProgressFields((prev) => prev.filter((_, i) => i !== idx))
-                              }
-                            >
+                            <Button type="button" variant="ghost" size="s" iconOnly className="size-7 text-destructive" onClick={() => setProgressFields((prev) => prev.filter((_, i) => i !== idx))}>
                               <IconTrash className="size-3.5" aria-hidden="true" />
                             </Button>
                           )}
@@ -1892,14 +1488,12 @@ export function CreateOtherItemDialog({
                   </div>
 
                   {/* Public Visibility */}
-                  <div className="flex items-center justify-between rounded-xl border border-border/60 px-4 py-3">
+                  <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-4 py-3">
                     <div>
                       <p className="text-xs font-semibold">Publish to Discover Catalog</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Public items appear in Discover and can be tracked by other users.
-                      </p>
+                      <p className="text-[11px] text-(--color-dim-pastel)">Public items appear in Discover and can be tracked by other users.</p>
                     </div>
-                    <Switch isSelected={isPublished} onChange={setIsPublished} />
+                    <Switch checked={isPublished} onCheckedChange={setIsPublished} />
                   </div>
 
                   {/* Delete Item (Edit Mode Only) */}
@@ -1907,37 +1501,19 @@ export function CreateOtherItemDialog({
                     <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3">
                       <div>
                         <p className="text-xs font-semibold text-destructive">Delete Custom Item</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          Blocked if tracked, favorited, or custom-listed by other users.
-                        </p>
+                        <p className="text-[11px] text-(--color-dim-pastel)">Blocked if tracked, favorited, or custom-listed by other users.</p>
                       </div>
                       {confirmDelete ? (
                         <div className="flex items-center gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setConfirmDelete(false)}
-                          >
+                          <Button type="button" variant="outline" size="s" onClick={() => setConfirmDelete(false)}>
                             Cancel
                           </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            disabled={submitting}
-                            onClick={handleDelete}
-                          >
+                          <Button type="button" variant="destructive" size="s" disabled={submitting} onClick={handleDelete}>
                             Confirm Delete
                           </Button>
                         </div>
                       ) : (
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => setConfirmDelete(true)}
-                        >
+                        <Button type="button" variant="destructive" size="s" onClick={() => setConfirmDelete(true)}>
                           <IconTrash className="me-1 size-3.5" aria-hidden="true" />
                           Delete
                         </Button>
@@ -1951,57 +1527,28 @@ export function CreateOtherItemDialog({
         </div>
 
         {/* Pinned Footer */}
-        <footer className="flex shrink-0 items-center justify-between border-t border-border/60 bg-muted/20 px-5 py-3.5">
-          <span className="text-[11px] text-muted-foreground">
-            {isEdit ? `Editing #${editItem.id}` : "Will be created in your Other catalog"}
-          </span>
+        <footer className="flex shrink-0 items-center justify-between border-t border-(--border)/60 bg-(--accent)/20 px-5 py-3.5">
+          <span className="text-[11px] text-(--color-dim-pastel)">{isEdit ? `Editing #${editItem.id}` : "Will be created in your Other catalog"}</span>
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              disabled={submitting}
-            >
+            <Button type="button" variant="outline" size="s" onClick={() => onOpenChange(false)} disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={submitting}>
-              {submitting
-                ? "Saving..."
-                : isEdit
-                  ? "Save Changes"
-                  : "Create Item"}
+            <Button type="submit" size="s" disabled={submitting}>
+              {submitting ? "Saving..." : isEdit ? "Save Changes" : "Create Item"}
             </Button>
           </div>
         </footer>
       </form>
+      </DialogContent>
     </Dialog>
   )
 }
 
-function InputField({
-  label,
-  value,
-  onChange,
-  type = "text",
-  placeholder,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  type?: string
-  placeholder?: string
-}) {
+function InputField({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs font-medium">{label}</Label>
-      <Input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="h-8 text-xs"
-      />
+      <Input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-8 text-xs" />
     </div>
   )
 }

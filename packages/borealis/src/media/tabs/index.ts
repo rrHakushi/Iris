@@ -12,4 +12,3 @@ export * from "./staff-tab"
 export * from "./stats-tab"
 export * from "./tracks-tab"
 export * from "./trailers-tab"
-

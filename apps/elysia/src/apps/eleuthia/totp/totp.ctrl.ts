@@ -1,24 +1,28 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaTotpModel } from './totp.model'
-import { EleuthiaTotpServ } from './totp.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
+import { EleuthiaTotpModel } from "./totp.model"
+import { EleuthiaTotpServ } from "./totp.serv"
 
-export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp' })
+export const eleuthiaTotp = new Elysia({
+  prefix: "/eleuthia/auth/twofactor/totp",
+})
   .use(session())
 
   // POST /eleuthia/auth/twofactor/totp/setup
   .post(
-    '/setup',
+    "/setup",
     {
       detail: {
-        summary: 'Setup TOTP authenticator app',
-        tags: ['Eleuthia Two-Factor TOTP'],
+        summary: "Setup TOTP authenticator app",
+        tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
-        200: EleuthiaTotpModel.setupResponse,
-        401: EleuthiaTotpModel.unauthorizedError,
-        404: EleuthiaTotpModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaTotpModel.setupResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaTotpModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaTotpModel.notFoundError,
       },
     },
     async ({ session: userSession }) => {
@@ -29,33 +33,27 @@ export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp'
 
   // POST /eleuthia/auth/twofactor/totp/verify
   .post(
-    '/verify',
+    "/verify",
     {
       body: EleuthiaTotpModel.verifyBody,
       detail: {
-        summary: 'Verify TOTP token',
-        tags: ['Eleuthia Two-Factor TOTP'],
+        summary: "Verify TOTP token",
+        tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
-        200: EleuthiaTotpModel.verifyResponse,
-        400: EleuthiaTotpModel.badRequestError,
-        401: EleuthiaTotpModel.unauthorizedError,
-        404: EleuthiaTotpModel.notFoundError,
-        422: EleuthiaTotpModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaTotpModel.verifyResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaTotpModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaTotpModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaTotpModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaTotpModel.validationError,
       },
     },
-    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
-      const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body)
-      if (res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+    async ({ body, request, session: userSession, cookie }) => {
+      const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body, request)
+      if ("token" in res && res.token && "refreshToken" in res && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res
@@ -64,19 +62,19 @@ export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp'
 
   // DELETE /eleuthia/auth/twofactor/totp
   .delete(
-    '',
+    "",
     {
       body: EleuthiaTotpModel.deleteBody,
       detail: {
-        summary: 'Remove TOTP authenticator',
-        tags: ['Eleuthia Two-Factor TOTP'],
+        summary: "Remove TOTP authenticator",
+        tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
-        200: EleuthiaTotpModel.deleteResponse,
-        400: EleuthiaTotpModel.badRequestError,
-        401: EleuthiaTotpModel.unauthorizedError,
-        404: EleuthiaTotpModel.notFoundError,
-        422: EleuthiaTotpModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaTotpModel.deleteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaTotpModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaTotpModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaTotpModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaTotpModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

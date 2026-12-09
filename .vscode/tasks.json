@@ -4,11 +4,7 @@
     {
       "label": "build-and-copy-dev",
       "dependsOrder": "sequence",
-      "dependsOn": [
-        "build-plugin",
-        "make-dev-plugin-dir",
-        "copy-dll-dev"
-      ],
+      "dependsOn": ["build-plugin", "make-dev-plugin-dir", "copy-dll-dev"],
       "group": {
         "kind": "build",
         "isDefault": true
@@ -17,11 +13,7 @@
     {
       "label": "build-and-copy-system",
       "dependsOrder": "sequence",
-      "dependsOn": [
-        "build-plugin",
-        "make-system-plugin-dir",
-        "copy-dll-system"
-      ]
+      "dependsOn": ["build-plugin", "make-system-plugin-dir", "copy-dll-system"]
     },
     {
       "label": "build-plugin",
@@ -55,10 +47,7 @@
       "label": "make-system-plugin-dir",
       "type": "shell",
       "command": "mkdir",
-      "args": [
-        "-p",
-        "${env:HOME}/.local/share/jellyfin/plugins/JellyBorealis"
-      ]
+      "args": ["-p", "${env:HOME}/.local/share/jellyfin/plugins/JellyBorealis"]
     },
     {
       "label": "copy-dll-dev",

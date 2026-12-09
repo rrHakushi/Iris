@@ -6,12 +6,29 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface SearchQuery` (L7)
+### `interface SearchQuery` (L8)
 
-### `class BorealisSearchServ` extends `BaseService` (L65)
+### `class BorealisSearchServ` extends `BaseService` (L42)
 
-#### `search(query)` (L69)
-Unified catalog search across media formats and entities.
+#### `searchCombinedMedia(cleanQuery, limit, skip)` (L72)
+
+- **1.** `[Sequence]` Calls `Promise.all` and stores result as `[anime, manga, tv, movie, game, book, music, other]`
+- **2.** `[Sequence]` Define `combined`, `total`, `results`
+  ```typescript
+  const combined = [ ...anime.items.map((x) => ({ ...x, mediaType: "anime" })), ...manga.items.map((x) => ({ ...x, mediaType: "manga" })), ...tv.items.map((x) => ({ ...x, mediaType: "tv" })), ...movie.items.map((x) => ({ ...x, mediaType: "movie" })), ...game.items.map((x) => ({ ...x, mediaType: "game" })), ...book.items.map((x) => ({ ...x, mediaType: "book" })), ...
+  const total = combined.length
+  const results = combined.slice(skip, skip + limit)
+  ```
+- **3.** `[Return]` 
+  ```json
+  {
+    "results": "<results>",
+    "total": "<total>",
+    "hasMore": "<skip + results.length < total>"
+  }
+  ```
+
+#### `search(query)` (L104)
 
 - **1.** `[Sequence]` Define `rawQuery`
   ```typescript
@@ -32,42 +49,41 @@ Unified catalog search across media formats and entities.
   const isExternal = query.external === true || query.external === 'true' || query.external === '1'
   let externalStubs: PreviewResult[] = []
   ```
-- **7.** `[If]` `isExternal && [ 'anime', 'manga', 'movies', 'tv', 'games', 'books', ....includes(category)`
+- **7.** `[If]` `isExternal && ["anime", "manga", "movies", "tv", "games", "books", "music", "characters", "people", "staff"].includes(category)`
   - **7.1.** `[Sequence]` Assign `externalStubs`
     ```typescript
-    externalStubs = await BorealisExternalSearchServ.enqueueSearchFetch( category, cleanQuery, limit )
+    externalStubs = await BorealisExternalSearchServ.enqueueSearchFetch(category, cleanQuery, limit)
     ```
-- **8.** `[Switch]` Branch on `category`
-  - **8.1.** `[Case]` Case `'anime'`
-  - **8.2.** `[Case]` Case `'manga'`
-  - **8.3.** `[Case]` Case `'movie'`
-  - **8.4.** `[Case]` Case `'movies'`
-  - **8.5.** `[Case]` Case `'tv'`
-  - **8.6.** `[Case]` Case `'game'`
-  - **8.7.** `[Case]` Case `'games'`
-  - **8.8.** `[Case]` Case `'music'`
-  - **8.9.** `[Case]` Case `'book'`
-  - **8.10.** `[Case]` Case `'books'`
-  - **8.11.** `[Case]` Case `'character'`
-  - **8.12.** `[Case]` Case `'characters'`
-  - **8.13.** `[Case]` Case `'staff'`
-  - **8.14.** `[Case]` Case `'people'`
-  - **8.15.** `[Case]` Case `'studio'`
-  - **8.16.** `[Case]` Case `'studios'`
-  - **8.17.** `[Case]` Case `'media'`
-  - **8.18.** `[Case]` Default
-  - **8.19.** `[Case]` Case `'other'`
+- **8.** `[Sequence]` Define `formatPaginated`, `searcher`
+  ```typescript
+  const formatPaginated = (results: object[], total: number, hasMore: boolean, cat: string = category) => ({ success: true, category: cat, query: cleanQuery, results, pagination: { page, ...
+  const searcher = this.CATEGORY_SEARCHERS[category]
+  ```
+- **9.** `[If]` `searcher`
+  - **9.1.** `[Sequence]` Calls `searcher.fn` and stores result as `{ items, hasMore }`
+  - **9.2.** `[If]` `searcher.mergeType`
+    - **9.2.1.** `[Sequence]` Calls `mergeWithExternal` and stores result as `merged`
+    - **9.2.2.** `[Return]`  — `formatPaginated(merged.results, merged.total, merged.hasMore)`
+  - **9.3.** `[Sequence]` Define `total`
+    ```typescript
+    const total = skip + items.length + hasMore ? 1 : 0
+    ```
+  - **9.4.** `[Return]`  — `formatPaginated(items, total, hasMore)`
+- **10.** `[Sequence]` Calls `this.searchCombinedMedia` and stores result as `combined`
+- **11.** `[Return]`  — `formatPaginated(combined.results, combined.total, combined.hasMore, ...)`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `PAGINATION`, `BOREALIS_LIMITS`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`
 - [apps/borealis/search/external-search.serv.ts](./external-search.serv.md) ([[apps/borealis/search/external-search.serv]]) — `BorealisExternalSearchServ`
 - [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `PreviewResult`
+- [apps/borealis/search/search-query.helper.ts](./search-query.helper.md) ([[apps/borealis/search/search-query.helper]]) — `searchAnimeRaw`, `searchBookRaw`, `searchCharacterRaw`, `searchGameRaw`, `searchMangaRaw`, `searchMovieRaw`, `searchMusicRaw`, `searchOtherRaw`, `searchPersonRaw`, `searchStudioRaw`, `searchTvRaw`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`
+- _None_
 
 ### Called By / Imported By
 - [apps/borealis/search/search.ctrl.ts](./search.ctrl.md) ([[apps/borealis/search/search.ctrl]]) — `BorealisSearchServ`

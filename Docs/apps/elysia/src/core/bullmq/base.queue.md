@@ -2,13 +2,13 @@
 
 - **Source**: [`core/bullmq/base.queue.ts`](../../../../../../apps/elysia/src/core/bullmq/base.queue.ts)
 - **Layer / Role**: BullMQ Queue Manager
-- **Extended By**: [`EmailQueue`](../email/email.queue.md) ([[core/email/email.queue]])
+- **Extended By**: [`ConnectionSyncProviderQueue`](../../apps/eleuthia/connections/connection-sync-provider.queue.md) ([[apps/eleuthia/connections/connection-sync-provider.queue]]), [`EmailQueue`](../email/email.queue.md) ([[core/email/email.queue]])
 
 ## Exported Types, Methods & Algorithms
 
-### `interface BaseQueueConfig` (L5)
+### `interface BaseQueueConfig` (L6)
 
-### `class BaseBullMQQueue` (L15)
+### `class BaseBullMQQueue` (L16)
 
 Abstract base class for BullMQ queues. Centralizes lazy Queue/QueueEvents initialization, exponential backoff defaults, bounded job retention, and repeatable schedule registration.
 
@@ -18,16 +18,12 @@ Abstract base class for BullMQ queues. Centralizes lazy Queue/QueueEvents initia
   ```typescript
   this.queueName = config.queueName
   ```
-- **2.** `[Sequence]` Assign `this.logger`
+- **2.** `[Sequence]` Assign `this.defaultJobOptions`
   ```typescript
-  this.logger = new LogFactory(`BullMQ:Queue:${config.queueName}`)
-  ```
-- **3.** `[Sequence]` Assign `this.defaultJobOptions`
-  ```typescript
-  this.defaultJobOptions = { attempts: 3, backoff: { type: 'exponential', delay: 2000, }, removeOnComplete: { count: 200, age: 86400 }, ...
+  this.defaultJobOptions = { attempts: BULLMQ_DEFAULTS.ATTEMPTS, backoff: { type: "exponential", delay: BULLMQ_DEFAULTS.BACKOFF_DELAY_MS, }, removeOnComplete: { ...
   ```
 
-#### `getQueue()`: `Queue<TData, TResult>` (L41)
+#### `getQueue()`: `Queue<TData, TResult>` (L46)
 Returns (and lazily initializes) the underlying BullMQ `Queue` instance.
 
 - **1.** `[If]` `this._queue`
@@ -39,7 +35,7 @@ Returns (and lazily initializes) the underlying BullMQ `Queue` instance.
 - **3.** `[Sequence]` Calls `attachBullMQErrorHandler`
 - **4.** `[Return]`  — `this._queue`
 
-#### `getQueueEvents()`: `QueueEvents` (L57)
+#### `getQueueEvents()`: `QueueEvents` (L62)
 Returns (and lazily initializes) a `QueueEvents` listener for job telemetry.
 
 - **1.** `[If]` `this._events`
@@ -51,31 +47,36 @@ Returns (and lazily initializes) a `QueueEvents` listener for job telemetry.
 - **3.** `[Sequence]` Calls `attachBullMQErrorHandler`
 - **4.** `[Return]`  — `this._events`
 
-#### `enqueue(name, data, opts)` (L72)
+#### `enqueue(name, data, opts)` (L77)
 Enqueues a single job with merged default options.
 
-- **1.** `[Return]`  — `await this.getQueue().add(name as any, data as any, { ...this.defaultJobOptions, ...opts, })`
+- **1.** `[Sequence]` Define `queue`
+  ```typescript
+  const queue = this.getQueue() as unknown as { add(jobName: string, jobData: TData, jobOpts?: JobsOptions): ReturnType<Queue<TData, TResult>["add"]> }
+  ```
+- **2.** `[Return]`  — `await queue.add(name, data, { ...this.defaultJobOptions, ...opts, })`
 
-#### `upsertRepeatable(jobId, name, data, repeat, opts)` (L83)
+#### `upsertRepeatable(jobId, name, data, repeat, opts)` (L91)
 Registers or updates an idempotent repeatable/cron job with explicit timezone support.
 
-- **1.** `[Sequence]` Define `normalizedRepeat`
+- **1.** `[Sequence]` Define `normalizedRepeat`, `queue`
   ```typescript
-  const normalizedRepeat: RepeatOptions = { tz: 'UTC', ...repeat, }
+  const normalizedRepeat: RepeatOptions = { tz: "UTC", ...repeat, }
+  const queue = this.getQueue() as unknown as { add(jobName: string, jobData: TData, jobOpts?: JobsOptions & { repeat?: RepeatOptions }): ReturnType<Queue<TData, TResult>["add"]> }
   ```
-- **2.** `[Return]`  — `await this.getQueue().add(name as any, data as any, { ...this.defaultJobOptions, ...opts, jobId, repeat: normalizedRepeat, } as any)`
+- **2.** `[Return]`  — `await queue.add(name, data, { ...this.defaultJobOptions, ...opts, jobId, repeat: normalizedRepeat, })`
 
-#### `close()`: `Promise<void>` (L108)
+#### `close()`: `Promise<void>` (L113)
 Gracefully closes the Queue and QueueEvents connections.
 
 - **1.** `[If]` `this._events`
-  - **1.1.** `[Sequence]` Calls `this._events.close().catch`
+  - **1.1.** `[Warning]` Logs warning — await this._events.close().catch((err) => { console.warn("Background operation failed:", err) })
   - **1.2.** `[Sequence]` Assign `this._events`
     ```typescript
     this._events = null
     ```
 - **2.** `[If]` `this._queue`
-  - **2.1.** `[Sequence]` Calls `this._queue.close().catch`
+  - **2.1.** `[Warning]` Logs warning — await this._queue.close().catch((err) => { console.warn("Background operation failed:", err) })
   - **2.2.** `[Sequence]` Assign `this._queue`
     ```typescript
     this._queue = null
@@ -84,14 +85,15 @@ Gracefully closes the Queue and QueueEvents connections.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../constants.md) ([[constants]]) — `BULLMQ_DEFAULTS`, `TIME`
 - [core/bullmq/redis.ts](./redis.md) ([[core/bullmq/redis]]) — `attachBullMQErrorHandler`, `getBullMQConnectionOptions`
 
 ### External / Workspace Packages
-- `bullmq` — `Queue`, `QueueEvents`, `JobsOptions`, `RepeatOptions`
-- `@NamelessLiberty/logger` — `LogFactory`
+- `bullmq` — `Queue`, `QueueEvents`
+- `bullmq` — `JobsOptions`, `RepeatOptions`
 
 ### Called By / Imported By
 - [apps/borealis/sync/media.queue.ts](../../apps/borealis/sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `BaseBullMQQueue`
-- [apps/eleuthia/connections/connection-sync.queue.ts](../../apps/eleuthia/connections/connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `BaseBullMQQueue`
+- [apps/eleuthia/connections/connection-sync-provider.queue.ts](../../apps/eleuthia/connections/connection-sync-provider.queue.md) ([[apps/eleuthia/connections/connection-sync-provider.queue]]) — `BaseBullMQQueue`
 - [core/bullmq/registry.ts](./registry.md) ([[core/bullmq/registry]]) — `BaseBullMQQueue`
 - [core/email/email.queue.ts](../email/email.queue.md) ([[core/email/email.queue]]) — `BaseBullMQQueue`

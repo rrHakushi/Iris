@@ -3,31 +3,26 @@
 // To regenerate, run: prisma contract emit
 import type {
   CodecTypes as PgTypes,
-  ParameterizedOutputTypesForTypeParams as PgParameterizedOutputTypes,
-} from '@prisma/orm-postgres/target/codec-types';
-import type { QueryOperationTypes as PgTargetQueryOps } from '@prisma/orm-postgres/target/operation-types';
-
-import type {
   ColumnTypesFromStorage,
-  ContractWithTypeMaps,
-  RelationKeys,
-  TypeMaps as TypeMapsType,
-} from '@prisma/orm-postgres/family-contract/types';
-import type {
   Contract as ContractType,
+  ContractWithTypeMaps,
   ExecutionHashBase,
   FieldTypesFromDomain,
   NamespaceId,
+  ParameterizedOutputTypesForTypeParams as PgParameterizedOutputTypes,
   ProfileHashBase,
+  QueryOperationTypes as PgTargetQueryOps,
+  RelationKeys,
   StorageHashBase,
-} from '@prisma/orm-postgres/contract/types';
+  TypeMaps as TypeMapsType,
+} from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'daf1ae6447e49cf27110e67e50d75fa5e75c51e508f9d95e65ede250a2a30d12'>;
+  StorageHashBase<'299e3bb753c511ac82814d43b28c3e353757be321f425af61cfeeb652e0508bb'>;
 export type ExecutionHash =
-  ExecutionHashBase<'814b494362bb047d8e08571accc79212f7e3f2b0317a532bb67690131d167cf1'>;
+  ExecutionHashBase<'c5d76fcdaf02b7eefc8a918e5e782ce656a529704e3ad40b13f9325f2b586f34'>;
 export type ProfileHash =
-  ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
+  ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
 export type CodecTypes = PgTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -35,14 +30,14 @@ export type QueryOperationTypes = PgTargetQueryOps<CodecTypes>;
 export type AggregateTypes = {
   readonly avg: {
     readonly byCodec: {
-      readonly 'pg/float@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/float4@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/float8@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
-      readonly 'pg/int@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
+      readonly 'pg/float@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/int2@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/int4@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/int8@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
+      readonly 'pg/int@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/interval-string@1': {
         readonly output: 'pg/interval-string@1';
         readonly nullable: true;
@@ -58,11 +53,11 @@ export type AggregateTypes = {
   };
   readonly avgDecimal: {
     readonly byCodec: {
-      readonly 'pg/int@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/int2@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/int4@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/int8@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
+      readonly 'pg/int@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/numeric@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'pg/unboundedint@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
       readonly 'sql/int@1': { readonly output: 'pg/numeric@1'; readonly nullable: true };
@@ -87,15 +82,15 @@ export type AggregateTypes = {
         readonly nullable: true;
       };
       readonly 'pg/enum@1': { readonly output: 'pg/enum@1'; readonly nullable: true };
-      readonly 'pg/float@1': { readonly output: 'pg/float@1'; readonly nullable: true };
       readonly 'pg/float4@1': { readonly output: 'pg/float4@1'; readonly nullable: true };
       readonly 'pg/float8@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
+      readonly 'pg/float@1': { readonly output: 'pg/float@1'; readonly nullable: true };
       readonly 'pg/inet@1': { readonly output: 'pg/inet@1'; readonly nullable: true };
-      readonly 'pg/int@1': { readonly output: 'pg/int@1'; readonly nullable: true };
       readonly 'pg/int2@1': { readonly output: 'pg/int2@1'; readonly nullable: true };
       readonly 'pg/int4@1': { readonly output: 'pg/int4@1'; readonly nullable: true };
       readonly 'pg/int8@1': { readonly output: 'pg/int8@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
+      readonly 'pg/int@1': { readonly output: 'pg/int@1'; readonly nullable: true };
       readonly 'pg/interval-string@1': {
         readonly output: 'pg/interval-string@1';
         readonly nullable: true;
@@ -161,15 +156,15 @@ export type AggregateTypes = {
         readonly nullable: true;
       };
       readonly 'pg/enum@1': { readonly output: 'pg/enum@1'; readonly nullable: true };
-      readonly 'pg/float@1': { readonly output: 'pg/float@1'; readonly nullable: true };
       readonly 'pg/float4@1': { readonly output: 'pg/float4@1'; readonly nullable: true };
       readonly 'pg/float8@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
+      readonly 'pg/float@1': { readonly output: 'pg/float@1'; readonly nullable: true };
       readonly 'pg/inet@1': { readonly output: 'pg/inet@1'; readonly nullable: true };
-      readonly 'pg/int@1': { readonly output: 'pg/int@1'; readonly nullable: true };
       readonly 'pg/int2@1': { readonly output: 'pg/int2@1'; readonly nullable: true };
       readonly 'pg/int4@1': { readonly output: 'pg/int4@1'; readonly nullable: true };
       readonly 'pg/int8@1': { readonly output: 'pg/int8@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
+      readonly 'pg/int@1': { readonly output: 'pg/int@1'; readonly nullable: true };
       readonly 'pg/interval-string@1': {
         readonly output: 'pg/interval-string@1';
         readonly nullable: true;
@@ -228,14 +223,14 @@ export type AggregateTypes = {
   };
   readonly sum: {
     readonly byCodec: {
-      readonly 'pg/float@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/float4@1': { readonly output: 'pg/float4@1'; readonly nullable: true };
       readonly 'pg/float8@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
-      readonly 'pg/int@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
+      readonly 'pg/float@1': { readonly output: 'pg/float8@1'; readonly nullable: true };
       readonly 'pg/int2@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
       readonly 'pg/int4@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
       readonly 'pg/int8@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
+      readonly 'pg/int@1': { readonly output: 'pg/int8number@1'; readonly nullable: true };
       readonly 'pg/interval-string@1': {
         readonly output: 'pg/interval-string@1';
         readonly nullable: true;
@@ -255,11 +250,11 @@ export type AggregateTypes = {
   };
   readonly sumBigInt: {
     readonly byCodec: {
-      readonly 'pg/int@1': { readonly output: 'pg/int8@1'; readonly nullable: true };
       readonly 'pg/int2@1': { readonly output: 'pg/int8@1'; readonly nullable: true };
       readonly 'pg/int4@1': { readonly output: 'pg/int8@1'; readonly nullable: true };
       readonly 'pg/int8@1': { readonly output: 'pg/unboundedint@1'; readonly nullable: true };
       readonly 'pg/int8number@1': { readonly output: 'pg/unboundedint@1'; readonly nullable: true };
+      readonly 'pg/int@1': { readonly output: 'pg/int8@1'; readonly nullable: true };
       readonly 'pg/unboundedint@1': {
         readonly output: 'pg/unboundedint@1';
         readonly nullable: true;
@@ -406,8 +401,8 @@ type FieldTypeOverrides = {
       };
       readonly AnimeList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -425,8 +420,8 @@ type FieldTypeOverrides = {
       };
       readonly BookList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -572,8 +567,8 @@ type FieldTypeOverrides = {
       };
       readonly GameList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -633,8 +628,8 @@ type FieldTypeOverrides = {
       };
       readonly MangaList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -924,8 +919,8 @@ type FieldTypeOverrides = {
       };
       readonly MovieList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -944,8 +939,8 @@ type FieldTypeOverrides = {
       };
       readonly MusicList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -987,8 +982,8 @@ type FieldTypeOverrides = {
       };
       readonly OtherList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -1140,8 +1135,8 @@ type FieldTypeOverrides = {
       };
       readonly TvList: {
         readonly priority: {
-          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
         };
         readonly status: {
           readonly output:
@@ -1331,8 +1326,8 @@ type ColumnTypeOverrides = {
     };
     readonly AnimeList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -1347,8 +1342,8 @@ type ColumnTypeOverrides = {
     };
     readonly BookList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -1488,8 +1483,8 @@ type ColumnTypeOverrides = {
     };
     readonly GameList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -1546,8 +1541,8 @@ type ColumnTypeOverrides = {
     };
     readonly MangaList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -1834,8 +1829,8 @@ type ColumnTypeOverrides = {
     };
     readonly MovieList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -1851,8 +1846,8 @@ type ColumnTypeOverrides = {
     };
     readonly MusicList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -1891,8 +1886,8 @@ type ColumnTypeOverrides = {
     };
     readonly OtherList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -2035,8 +2030,8 @@ type ColumnTypeOverrides = {
     };
     readonly TvList: {
       readonly priority: {
-        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
-        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'HIGHER' | 'ULTRA' | 'EXTREME';
       };
       readonly status: {
         readonly output: 'IN_PROGRESS' | 'ON_HOLD' | 'DROPPED' | 'COMPLETED' | 'PLANNED' | 'MAYBE';
@@ -2315,7 +2310,6 @@ export namespace Models {
   };
   export type public_ApiKey = {
     createdAt: FieldOutputTypes['public']['ApiKey']['createdAt'];
-    expiresAt: FieldOutputTypes['public']['ApiKey']['expiresAt'];
     hash: FieldOutputTypes['public']['ApiKey']['hash'];
     id: FieldOutputTypes['public']['ApiKey']['id'];
     lastUsedAt: FieldOutputTypes['public']['ApiKey']['lastUsedAt'];
@@ -3387,23 +3381,36 @@ export namespace Models {
     expiresAt: FieldOutputTypes['public']['OAuthAccessToken']['expiresAt'];
     id: FieldOutputTypes['public']['OAuthAccessToken']['id'];
     revokedAt: FieldOutputTypes['public']['OAuthAccessToken']['revokedAt'];
-    scopes: FieldOutputTypes['public']['OAuthAccessToken']['scopes'];
-    token: FieldOutputTypes['public']['OAuthAccessToken']['token'];
+    tokenHash: FieldOutputTypes['public']['OAuthAccessToken']['tokenHash'];
     userId: FieldOutputTypes['public']['OAuthAccessToken']['userId'];
     client: public_OAuthClient;
     user: public_User;
     readonly [RelationKeys]?: 'client' | 'user';
   };
+  export type public_OAuthAccount = {
+    avatarUrl: FieldOutputTypes['public']['OAuthAccount']['avatarUrl'];
+    createdAt: FieldOutputTypes['public']['OAuthAccount']['createdAt'];
+    displayName: FieldOutputTypes['public']['OAuthAccount']['displayName'];
+    email: FieldOutputTypes['public']['OAuthAccount']['email'];
+    id: FieldOutputTypes['public']['OAuthAccount']['id'];
+    provider: FieldOutputTypes['public']['OAuthAccount']['provider'];
+    providerAccountId: FieldOutputTypes['public']['OAuthAccount']['providerAccountId'];
+    updatedAt: FieldOutputTypes['public']['OAuthAccount']['updatedAt'];
+    userId: FieldOutputTypes['public']['OAuthAccount']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_OAuthAuthorizationCode = {
     clientId: FieldOutputTypes['public']['OAuthAuthorizationCode']['clientId'];
-    code: FieldOutputTypes['public']['OAuthAuthorizationCode']['code'];
     codeChallenge: FieldOutputTypes['public']['OAuthAuthorizationCode']['codeChallenge'];
     codeChallengeMethod: FieldOutputTypes['public']['OAuthAuthorizationCode']['codeChallengeMethod'];
+    codeHash: FieldOutputTypes['public']['OAuthAuthorizationCode']['codeHash'];
     createdAt: FieldOutputTypes['public']['OAuthAuthorizationCode']['createdAt'];
     expiresAt: FieldOutputTypes['public']['OAuthAuthorizationCode']['expiresAt'];
     id: FieldOutputTypes['public']['OAuthAuthorizationCode']['id'];
+    nonce: FieldOutputTypes['public']['OAuthAuthorizationCode']['nonce'];
     redirectUri: FieldOutputTypes['public']['OAuthAuthorizationCode']['redirectUri'];
-    scopes: FieldOutputTypes['public']['OAuthAuthorizationCode']['scopes'];
+    requestedScope: FieldOutputTypes['public']['OAuthAuthorizationCode']['requestedScope'];
     usedAt: FieldOutputTypes['public']['OAuthAuthorizationCode']['usedAt'];
     userId: FieldOutputTypes['public']['OAuthAuthorizationCode']['userId'];
     client: public_OAuthClient;
@@ -3411,7 +3418,6 @@ export namespace Models {
     readonly [RelationKeys]?: 'client' | 'user';
   };
   export type public_OAuthClient = {
-    allowedScopes: FieldOutputTypes['public']['OAuthClient']['allowedScopes'];
     clientId: FieldOutputTypes['public']['OAuthClient']['clientId'];
     clientSecret: FieldOutputTypes['public']['OAuthClient']['clientSecret'];
     createdAt: FieldOutputTypes['public']['OAuthClient']['createdAt'];
@@ -3436,7 +3442,6 @@ export namespace Models {
     clientId: FieldOutputTypes['public']['OAuthConsent']['clientId'];
     createdAt: FieldOutputTypes['public']['OAuthConsent']['createdAt'];
     id: FieldOutputTypes['public']['OAuthConsent']['id'];
-    scopes: FieldOutputTypes['public']['OAuthConsent']['scopes'];
     updatedAt: FieldOutputTypes['public']['OAuthConsent']['updatedAt'];
     userId: FieldOutputTypes['public']['OAuthConsent']['userId'];
     client: public_OAuthClient;
@@ -3446,11 +3451,11 @@ export namespace Models {
   export type public_OAuthRefreshToken = {
     clientId: FieldOutputTypes['public']['OAuthRefreshToken']['clientId'];
     createdAt: FieldOutputTypes['public']['OAuthRefreshToken']['createdAt'];
-    expiresAt: FieldOutputTypes['public']['OAuthRefreshToken']['expiresAt'];
     id: FieldOutputTypes['public']['OAuthRefreshToken']['id'];
+    requestedScope: FieldOutputTypes['public']['OAuthRefreshToken']['requestedScope'];
     revokedAt: FieldOutputTypes['public']['OAuthRefreshToken']['revokedAt'];
-    scopes: FieldOutputTypes['public']['OAuthRefreshToken']['scopes'];
-    token: FieldOutputTypes['public']['OAuthRefreshToken']['token'];
+    tokenHash: FieldOutputTypes['public']['OAuthRefreshToken']['tokenHash'];
+    usedAt: FieldOutputTypes['public']['OAuthRefreshToken']['usedAt'];
     userId: FieldOutputTypes['public']['OAuthRefreshToken']['userId'];
     client: public_OAuthClient;
     user: public_User;
@@ -3892,6 +3897,25 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_Session = {
+    accessExpiresAt: FieldOutputTypes['public']['Session']['accessExpiresAt'];
+    accessTokenHash: FieldOutputTypes['public']['Session']['accessTokenHash'];
+    authMethod: FieldOutputTypes['public']['Session']['authMethod'];
+    clientType: FieldOutputTypes['public']['Session']['clientType'];
+    createdAt: FieldOutputTypes['public']['Session']['createdAt'];
+    deviceName: FieldOutputTypes['public']['Session']['deviceName'];
+    id: FieldOutputTypes['public']['Session']['id'];
+    ipAddress: FieldOutputTypes['public']['Session']['ipAddress'];
+    lastActiveAt: FieldOutputTypes['public']['Session']['lastActiveAt'];
+    lastIpAddress: FieldOutputTypes['public']['Session']['lastIpAddress'];
+    previousRefreshGraceUntil: FieldOutputTypes['public']['Session']['previousRefreshGraceUntil'];
+    previousRefreshTokenHash: FieldOutputTypes['public']['Session']['previousRefreshTokenHash'];
+    refreshTokenHash: FieldOutputTypes['public']['Session']['refreshTokenHash'];
+    userAgent: FieldOutputTypes['public']['Session']['userAgent'];
+    userId: FieldOutputTypes['public']['Session']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Studio = {
     alFavorites: FieldOutputTypes['public']['Studio']['alFavorites'];
     aniDBId: FieldOutputTypes['public']['Studio']['aniDBId'];
@@ -4200,6 +4224,7 @@ export namespace Models {
     musicReviews: public_MusicReview[];
     notifications: public_Notification[];
     oauthAccessTokens: public_OAuthAccessToken[];
+    oauthAccounts: public_OAuthAccount[];
     oauthAuthorizationCodes: public_OAuthAuthorizationCode[];
     oauthClients: public_OAuthClient[];
     oauthConsents: public_OAuthConsent[];
@@ -4221,6 +4246,7 @@ export namespace Models {
     reviewVotes: public_ReviewVote[];
     searchHistory: public_SearchHistory[];
     sentFriendRequests: public_FriendRequest[];
+    sessions: public_Session[];
     tvList: public_TvList[];
     tvReviews: public_TvReview[];
     userStats: public_UserStats[];
@@ -4257,6 +4283,7 @@ export namespace Models {
       | 'musicReviews'
       | 'notifications'
       | 'oauthAccessTokens'
+      | 'oauthAccounts'
       | 'oauthAuthorizationCodes'
       | 'oauthClients'
       | 'oauthConsents'
@@ -4278,6 +4305,7 @@ export namespace Models {
       | 'reviewVotes'
       | 'searchHistory'
       | 'sentFriendRequests'
+      | 'sessions'
       | 'tvList'
       | 'tvReviews'
       | 'userStats';
@@ -4390,6 +4418,7 @@ export declare const models: {
     MusicTag: Models.public_MusicTag;
     Notification: Models.public_Notification;
     OAuthAccessToken: Models.public_OAuthAccessToken;
+    OAuthAccount: Models.public_OAuthAccount;
     OAuthAuthorizationCode: Models.public_OAuthAuthorizationCode;
     OAuthClient: Models.public_OAuthClient;
     OAuthConsent: Models.public_OAuthConsent;
@@ -4415,6 +4444,7 @@ export declare const models: {
     ReliquaryRecentVisit: Models.public_ReliquaryRecentVisit;
     ReviewVote: Models.public_ReviewVote;
     SearchHistory: Models.public_SearchHistory;
+    Session: Models.public_Session;
     Studio: Models.public_Studio;
     Tag: Models.public_Tag;
     Tv: Models.public_Tv;
@@ -4450,818 +4480,6 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly _AnimeToGenre: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_AnimeToGenre_A_idx_b3f15882';
-                  readonly prefix: '_AnimeToGenre_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_AnimeToGenre_B_idx_605fc892';
-                  readonly prefix: '_AnimeToGenre_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_AnimeToGenre';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Anime';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_AnimeToGenre';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _AnimeToTag: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_AnimeToTag_A_idx_b3f15882';
-                  readonly prefix: '_AnimeToTag_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_AnimeToTag_B_idx_605fc892';
-                  readonly prefix: '_AnimeToTag_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_AnimeToTag';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Anime';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_AnimeToTag';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _BookToGenre: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_BookToGenre_A_idx_b3f15882';
-                  readonly prefix: '_BookToGenre_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_BookToGenre_B_idx_605fc892';
-                  readonly prefix: '_BookToGenre_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_BookToGenre';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_BookToGenre';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _BookToTag: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_BookToTag_A_idx_b3f15882';
-                  readonly prefix: '_BookToTag_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_BookToTag_B_idx_605fc892';
-                  readonly prefix: '_BookToTag_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_BookToTag';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_BookToTag';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _GameToGenre: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_GameToGenre_A_idx_b3f15882';
-                  readonly prefix: '_GameToGenre_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_GameToGenre_B_idx_605fc892';
-                  readonly prefix: '_GameToGenre_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GameToGenre';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Game';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GameToGenre';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _GameToTag: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_GameToTag_A_idx_b3f15882';
-                  readonly prefix: '_GameToTag_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_GameToTag_B_idx_605fc892';
-                  readonly prefix: '_GameToTag_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GameToTag';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Game';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GameToTag';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _GenreToManga: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_GenreToManga_A_idx_b3f15882';
-                  readonly prefix: '_GenreToManga_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_GenreToManga_B_idx_605fc892';
-                  readonly prefix: '_GenreToManga_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToManga';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToManga';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Manga';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _GenreToMovie: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_GenreToMovie_A_idx_b3f15882';
-                  readonly prefix: '_GenreToMovie_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_GenreToMovie_B_idx_605fc892';
-                  readonly prefix: '_GenreToMovie_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToMovie';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToMovie';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Movie';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _GenreToMusic: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_GenreToMusic_A_idx_b3f15882';
-                  readonly prefix: '_GenreToMusic_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_GenreToMusic_B_idx_605fc892';
-                  readonly prefix: '_GenreToMusic_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToMusic';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToMusic';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Music';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _GenreToTv: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_GenreToTv_A_idx_b3f15882';
-                  readonly prefix: '_GenreToTv_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_GenreToTv_B_idx_605fc892';
-                  readonly prefix: '_GenreToTv_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToTv';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_GenreToTv';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _MangaToTag: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_MangaToTag_A_idx_b3f15882';
-                  readonly prefix: '_MangaToTag_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_MangaToTag_B_idx_605fc892';
-                  readonly prefix: '_MangaToTag_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_MangaToTag';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Manga';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_MangaToTag';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _MovieToTag: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_MovieToTag_A_idx_b3f15882';
-                  readonly prefix: '_MovieToTag_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_MovieToTag_B_idx_605fc892';
-                  readonly prefix: '_MovieToTag_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_MovieToTag';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Movie';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_MovieToTag';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _MusicToTag: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_MusicToTag_A_idx_b3f15882';
-                  readonly prefix: '_MusicToTag_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_MusicToTag_B_idx_605fc892';
-                  readonly prefix: '_MusicToTag_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_MusicToTag';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Music';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_MusicToTag';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly _TagToTv: {
-              columns: {
-                readonly A: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly B: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['A', 'B'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: '_TagToTv_A_idx_b3f15882';
-                  readonly prefix: '_TagToTv_A_idx';
-                  readonly columns: readonly ['A'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: '_TagToTv_B_idx_605fc892';
-                  readonly prefix: '_TagToTv_B_idx';
-                  readonly columns: readonly ['B'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_TagToTv';
-                    readonly columns: readonly ['A'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tag';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: '_TagToTv';
-                    readonly columns: readonly ['B'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
             readonly ActivityLike: {
               columns: {
                 readonly activityId: {
@@ -6516,11 +5734,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'AnimeList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['animeId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Anime';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6528,11 +5746,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'AnimeList';
-                    readonly columns: readonly ['animeId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Anime';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6657,11 +5875,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'AnimeReview';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['animeId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Anime';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6669,11 +5887,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'AnimeReview';
-                    readonly columns: readonly ['animeId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Anime';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6686,12 +5904,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
-                readonly expiresAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly hash: {
@@ -6738,14 +5950,8 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['hash'] }];
               indexes: readonly [
-                {
-                  readonly name: 'ApiKey_hash_idx_d25bc543';
-                  readonly prefix: 'ApiKey_hash_idx';
-                  readonly columns: readonly ['hash'];
-                  readonly unique: false;
-                },
                 {
                   readonly name: 'ApiKey_userId_idx_a489d58a';
                   readonly prefix: 'ApiKey_userId_idx';
@@ -7359,18 +6565,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'BookList';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'BookList';
                     readonly columns: readonly ['bookId'];
                   };
                   readonly target: {
@@ -7379,119 +6573,10 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                 },
-              ];
-            };
-            readonly Bookmark: {
-              columns: {
-                readonly appId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly color: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly createdAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
-                readonly group: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly icon: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly order: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly pinned: {
-                  readonly dataType: 'pg/bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
-                  };
-                  readonly many: false;
-                };
-                readonly title: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly url: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly userId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'Bookmark_userId_group_idx_ced60001';
-                  readonly prefix: 'Bookmark_userId_group_idx';
-                  readonly columns: readonly ['userId', 'group'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'Bookmark_userId_idx_a489d58a';
-                  readonly prefix: 'Bookmark_userId_idx';
-                  readonly columns: readonly ['userId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'Bookmark_userId_pinned_idx_635ebcba';
-                  readonly prefix: 'Bookmark_userId_pinned_idx';
-                  readonly columns: readonly ['userId', 'pinned'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Bookmark';
+                    readonly tableName: 'BookList';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -7621,6 +6706,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'BookReview';
+                    readonly columns: readonly ['bookId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BookReview';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -7629,15 +6726,124 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                 },
+              ];
+            };
+            readonly Bookmark: {
+              columns: {
+                readonly appId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly color: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly group: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly icon: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly order: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly pinned: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Bookmark_userId_group_idx_ced60001';
+                  readonly prefix: 'Bookmark_userId_group_idx';
+                  readonly columns: readonly ['userId', 'group'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Bookmark_userId_idx_a489d58a';
+                  readonly prefix: 'Bookmark_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Bookmark_userId_pinned_idx_635ebcba';
+                  readonly prefix: 'Bookmark_userId_pinned_idx';
+                  readonly columns: readonly ['userId', 'pinned'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'BookReview';
-                    readonly columns: readonly ['bookId'];
+                    readonly tableName: 'Bookmark';
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7789,11 +6995,11 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['anilistId'] },
-                { readonly columns: readonly ['malId'] },
                 { readonly columns: readonly ['aniDBId'] },
-                { readonly columns: readonly ['tvDBId'] },
+                { readonly columns: readonly ['anilistId'] },
                 { readonly columns: readonly ['bangumiId'] },
+                { readonly columns: readonly ['malId'] },
+                { readonly columns: readonly ['tvDBId'] },
               ];
               indexes: readonly [
                 {
@@ -8307,11 +7513,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'CustomListEntry';
-                    readonly columns: readonly ['listId'];
+                    readonly columns: readonly ['animeId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'CustomList';
+                    readonly tableName: 'Anime';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8319,11 +7525,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'CustomListEntry';
-                    readonly columns: readonly ['animeId'];
+                    readonly columns: readonly ['bookId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Anime';
+                    readonly tableName: 'Book';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomListEntry';
+                    readonly columns: readonly ['gameId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Game';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomListEntry';
+                    readonly columns: readonly ['listId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomList';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8355,42 +7585,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'CustomListEntry';
-                    readonly columns: readonly ['tvId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'CustomListEntry';
-                    readonly columns: readonly ['gameId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Game';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'CustomListEntry';
-                    readonly columns: readonly ['bookId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'CustomListEntry';
                     readonly columns: readonly ['musicId'];
                   };
                   readonly target: {
@@ -8408,6 +7602,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Other';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CustomListEntry';
+                    readonly columns: readonly ['tvId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tv';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8549,7 +7755,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Friend';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['friendId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -8561,7 +7767,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Friend';
-                    readonly columns: readonly ['friendId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -8643,7 +7849,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'FriendRequest';
-                    readonly columns: readonly ['senderId'];
+                    readonly columns: readonly ['receiverId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -8655,7 +7861,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'FriendRequest';
-                    readonly columns: readonly ['receiverId'];
+                    readonly columns: readonly ['senderId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -9268,11 +8474,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'GameList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['gameId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Game';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9280,11 +8486,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'GameList';
-                    readonly columns: readonly ['gameId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Game';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9409,11 +8615,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'GameReview';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['gameId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Game';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9421,11 +8627,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'GameReview';
-                    readonly columns: readonly ['gameId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Game';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9578,18 +8784,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ListComment';
-                    readonly columns: readonly ['listOwnerId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ListComment';
                     readonly columns: readonly ['authorId'];
                   };
                   readonly target: {
@@ -9607,6 +8801,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'CustomList';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ListComment';
+                    readonly columns: readonly ['listOwnerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9667,11 +8873,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ListCommentReply';
-                    readonly columns: readonly ['commentId'];
+                    readonly columns: readonly ['authorId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ListComment';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9679,11 +8885,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ListCommentReply';
-                    readonly columns: readonly ['authorId'];
+                    readonly columns: readonly ['commentId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'ListComment';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11267,11 +10473,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MangaList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['mangaId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Manga';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11279,11 +10485,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MangaList';
-                    readonly columns: readonly ['mangaId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Manga';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11408,11 +10614,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MangaReview';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['mangaId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Manga';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11420,11 +10626,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MangaReview';
-                    readonly columns: readonly ['mangaId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Manga';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11572,18 +10778,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaCharacter';
-                    readonly columns: readonly ['characterId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Character';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MediaCharacter';
                     readonly columns: readonly ['actorId'];
                   };
                   readonly target: {
@@ -11601,6 +10795,30 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Anime';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaCharacter';
+                    readonly columns: readonly ['bookId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaCharacter';
+                    readonly columns: readonly ['characterId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Character';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11637,18 +10855,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Tv';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MediaCharacter';
-                    readonly columns: readonly ['bookId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12103,11 +11309,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaStaff';
-                    readonly columns: readonly ['personId'];
+                    readonly columns: readonly ['animeId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Person';
+                    readonly tableName: 'Anime';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12115,11 +11321,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaStaff';
-                    readonly columns: readonly ['animeId'];
+                    readonly columns: readonly ['bookId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Anime';
+                    readonly tableName: 'Book';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12151,35 +11357,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaStaff';
-                    readonly columns: readonly ['tvId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MediaStaff';
-                    readonly columns: readonly ['bookId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MediaStaff';
                     readonly columns: readonly ['musicId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Music';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaStaff';
+                    readonly columns: readonly ['personId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Person';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaStaff';
+                    readonly columns: readonly ['tvId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tv';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12313,18 +11519,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaStudio';
-                    readonly columns: readonly ['studioId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Studio';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MediaStudio';
                     readonly columns: readonly ['animeId'];
                   };
                   readonly target: {
@@ -12337,23 +11531,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaStudio';
-                    readonly columns: readonly ['movieId'];
+                    readonly columns: readonly ['bookId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Movie';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'MediaStudio';
-                    readonly columns: readonly ['tvId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
+                    readonly tableName: 'Book';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12373,11 +11555,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MediaStudio';
-                    readonly columns: readonly ['bookId'];
+                    readonly columns: readonly ['movieId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Book';
+                    readonly tableName: 'Movie';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaStudio';
+                    readonly columns: readonly ['studioId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Studio';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaStudio';
+                    readonly columns: readonly ['tvId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tv';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12854,11 +12060,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MovieList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['movieId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Movie';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12866,11 +12072,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MovieList';
-                    readonly columns: readonly ['movieId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Movie';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12995,11 +12201,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MovieReview';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['movieId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Movie';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13007,11 +12213,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MovieReview';
-                    readonly columns: readonly ['movieId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Movie';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13599,11 +12805,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MusicList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['musicId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Music';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13611,11 +12817,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MusicList';
-                    readonly columns: readonly ['musicId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Music';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13740,11 +12946,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MusicReview';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['musicId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Music';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13752,11 +12958,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MusicReview';
-                    readonly columns: readonly ['musicId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Music';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13956,13 +13162,7 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly scopes: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: { readonly elementNullable: false };
-                };
-                readonly token: {
+                readonly tokenHash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -13976,7 +13176,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['token'] }];
+              uniques: readonly [{ readonly columns: readonly ['tokenHash'] }];
               indexes: readonly [
                 {
                   readonly name: 'OAuthAccessToken_clientId_idx_153a9a49';
@@ -14018,15 +13218,95 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly OAuthAuthorizationCode: {
+            readonly OAuthAccount: {
               columns: {
-                readonly clientId: {
+                readonly avatarUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly displayName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly code: {
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly providerAccountId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['provider', 'providerAccountId'] },
+                { readonly columns: readonly ['userId', 'provider'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'OAuthAccount_userId_idx_a489d58a';
+                  readonly prefix: 'OAuthAccount_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'OAuthAccount';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly OAuthAuthorizationCode: {
+              columns: {
+                readonly clientId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -14042,6 +13322,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly codeHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -14063,17 +13349,23 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nonce: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly redirectUri: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly scopes: {
+                readonly requestedScope: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: { readonly elementNullable: false };
+                  readonly nullable: true;
+                  readonly many: false;
                 };
                 readonly usedAt: {
                   readonly dataType: 'pg/timestamptz';
@@ -14089,7 +13381,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              uniques: readonly [{ readonly columns: readonly ['codeHash'] }];
               indexes: readonly [
                 {
                   readonly name: 'OAuthAuthorizationCode_clientId_idx_153a9a49';
@@ -14133,19 +13425,6 @@ type ContractBase = Omit<
             };
             readonly OAuthClient: {
               columns: {
-                readonly allowedScopes: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<
-                      'pg/text@1',
-                      readonly ['identify', 'profile']
-                    >;
-                  };
-                  readonly many: { readonly elementNullable: false };
-                };
                 readonly clientId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -14280,12 +13559,6 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly scopes: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: { readonly elementNullable: false };
-                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -14320,11 +13593,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OAuthConsent';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['clientId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'OAuthClient';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14332,11 +13605,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OAuthConsent';
-                    readonly columns: readonly ['clientId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'OAuthClient';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14357,16 +13630,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
-                readonly expiresAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestedScope: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly revokedAt: {
@@ -14375,16 +13648,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly scopes: {
+                readonly tokenHash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly many: { readonly elementNullable: false };
+                  readonly many: false;
                 };
-                readonly token: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                readonly usedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly userId: {
@@ -14395,7 +13668,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['token'] }];
+              uniques: readonly [{ readonly columns: readonly ['tokenHash'] }];
               indexes: readonly [
                 {
                   readonly name: 'OAuthRefreshToken_clientId_idx_153a9a49';
@@ -15200,11 +14473,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Other';
-                    readonly columns: readonly ['creatorId'];
+                    readonly columns: readonly ['artistPersonId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Person';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15212,11 +14485,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Other';
-                    readonly columns: readonly ['artistPersonId'];
+                    readonly columns: readonly ['creatorId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Person';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15298,11 +14571,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherCharacter';
-                    readonly columns: readonly ['otherId'];
+                    readonly columns: readonly ['actorId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Other';
+                    readonly tableName: 'Person';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15322,11 +14595,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherCharacter';
-                    readonly columns: readonly ['actorId'];
+                    readonly columns: readonly ['otherId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Person';
+                    readonly tableName: 'Other';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15484,11 +14757,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherGenre';
-                    readonly columns: readonly ['otherId'];
+                    readonly columns: readonly ['genreId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Other';
+                    readonly tableName: 'Genre';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15496,11 +14769,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherGenre';
-                    readonly columns: readonly ['genreId'];
+                    readonly columns: readonly ['otherId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Genre';
+                    readonly tableName: 'Other';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15647,11 +14920,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['otherId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Other';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15659,11 +14932,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherList';
-                    readonly columns: readonly ['otherId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Other';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16153,11 +15426,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherTrack';
-                    readonly columns: readonly ['otherId'];
+                    readonly columns: readonly ['artistPersonId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Other';
+                    readonly tableName: 'Person';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16165,11 +15438,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OtherTrack';
-                    readonly columns: readonly ['artistPersonId'];
+                    readonly columns: readonly ['otherId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Person';
+                    readonly tableName: 'Other';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16675,16 +15948,16 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['anilistId'] },
-                { readonly columns: readonly ['malId'] },
                 { readonly columns: readonly ['aniDBId'] },
-                { readonly columns: readonly ['tvDBId'] },
+                { readonly columns: readonly ['anilistId'] },
                 { readonly columns: readonly ['bangumiId'] },
-                { readonly columns: readonly ['imdbId'] },
-                { readonly columns: readonly ['tmdbId'] },
                 { readonly columns: readonly ['deezerId'] },
+                { readonly columns: readonly ['imdbId'] },
                 { readonly columns: readonly ['lastFmUrl'] },
+                { readonly columns: readonly ['malId'] },
                 { readonly columns: readonly ['spotifyId'] },
+                { readonly columns: readonly ['tmdbId'] },
+                { readonly columns: readonly ['tvDBId'] },
               ];
               indexes: readonly [
                 {
@@ -16751,11 +16024,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ReliquaryBookmark';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['docId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'ReliquaryDoc';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16763,11 +16036,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ReliquaryBookmark';
-                    readonly columns: readonly ['docId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ReliquaryDoc';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17146,11 +16419,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ReliquaryPage';
-                    readonly columns: readonly ['docId'];
+                    readonly columns: readonly ['creatorId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ReliquaryDoc';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17158,11 +16431,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ReliquaryPage';
-                    readonly columns: readonly ['creatorId'];
+                    readonly columns: readonly ['docId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'ReliquaryDoc';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17259,18 +16532,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ReliquaryRecentVisit';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ReliquaryRecentVisit';
                     readonly columns: readonly ['docId'];
                   };
                   readonly target: {
@@ -17288,6 +16549,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ReliquaryPage';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ReliquaryRecentVisit';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17479,6 +16752,143 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Session: {
+              columns: {
+                readonly accessExpiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly accessTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly authMethod: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'password'>;
+                  };
+                  readonly many: false;
+                };
+                readonly clientType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'web'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly deviceName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ipAddress: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastActiveAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly lastIpAddress: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly previousRefreshGraceUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly previousRefreshTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly refreshTokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userAgent: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['accessTokenHash'] },
+                { readonly columns: readonly ['refreshTokenHash'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'Session_previousRefreshTokenHash_idx_cef89222';
+                  readonly prefix: 'Session_previousRefreshTokenHash_idx';
+                  readonly columns: readonly ['previousRefreshTokenHash'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Session_userId_idx_a489d58a';
+                  readonly prefix: 'Session_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Session';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Studio: {
               columns: {
                 readonly alFavorites: {
@@ -17581,11 +16991,11 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['anilistId'] },
-                { readonly columns: readonly ['malId'] },
                 { readonly columns: readonly ['aniDBId'] },
-                { readonly columns: readonly ['tvDBId'] },
+                { readonly columns: readonly ['anilistId'] },
                 { readonly columns: readonly ['bangumiId'] },
+                { readonly columns: readonly ['malId'] },
+                { readonly columns: readonly ['tvDBId'] },
               ];
               indexes: readonly [
                 {
@@ -18253,11 +17663,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvEpisode';
-                    readonly columns: readonly ['tvId'];
+                    readonly columns: readonly ['seasonId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
+                    readonly tableName: 'TvSeason';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18265,11 +17675,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvEpisode';
-                    readonly columns: readonly ['seasonId'];
+                    readonly columns: readonly ['tvId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'TvSeason';
+                    readonly tableName: 'Tv';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18444,11 +17854,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvList';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['tvId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'Tv';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18456,11 +17866,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvList';
-                    readonly columns: readonly ['tvId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Tv';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18597,11 +18007,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvReview';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['seasonId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'TvSeason';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18621,11 +18031,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvReview';
-                    readonly columns: readonly ['seasonId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'TvSeason';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18891,11 +18301,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvSeasonProgress';
-                    readonly columns: readonly ['tvListId'];
+                    readonly columns: readonly ['seasonId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'TvList';
+                    readonly tableName: 'TvSeason';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18903,11 +18313,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvSeasonProgress';
-                    readonly columns: readonly ['seasonId'];
+                    readonly columns: readonly ['tvListId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'TvSeason';
+                    readonly tableName: 'TvList';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18980,11 +18390,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvWatchedEpisode';
-                    readonly columns: readonly ['tvListId'];
+                    readonly columns: readonly ['episodeId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'TvList';
+                    readonly tableName: 'TvEpisode';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18992,11 +18402,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TvWatchedEpisode';
-                    readonly columns: readonly ['episodeId'];
+                    readonly columns: readonly ['tvListId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'TvEpisode';
+                    readonly tableName: 'TvList';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19130,8 +18540,8 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['username'] },
                 { readonly columns: readonly ['email'] },
+                { readonly columns: readonly ['username'] },
               ];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -19185,7 +18595,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'UserBlock';
-                    readonly columns: readonly ['blockerId'];
+                    readonly columns: readonly ['blockedId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -19197,7 +18607,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'UserBlock';
-                    readonly columns: readonly ['blockedId'];
+                    readonly columns: readonly ['blockerId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -19442,6 +18852,818 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly _AnimeToGenre: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_AnimeToGenre_A_idx_b3f15882';
+                  readonly prefix: '_AnimeToGenre_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_AnimeToGenre_B_idx_605fc892';
+                  readonly prefix: '_AnimeToGenre_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_AnimeToGenre';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Anime';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_AnimeToGenre';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _AnimeToTag: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_AnimeToTag_A_idx_b3f15882';
+                  readonly prefix: '_AnimeToTag_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_AnimeToTag_B_idx_605fc892';
+                  readonly prefix: '_AnimeToTag_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_AnimeToTag';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Anime';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_AnimeToTag';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _BookToGenre: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_BookToGenre_A_idx_b3f15882';
+                  readonly prefix: '_BookToGenre_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_BookToGenre_B_idx_605fc892';
+                  readonly prefix: '_BookToGenre_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_BookToGenre';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_BookToGenre';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _BookToTag: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_BookToTag_A_idx_b3f15882';
+                  readonly prefix: '_BookToTag_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_BookToTag_B_idx_605fc892';
+                  readonly prefix: '_BookToTag_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_BookToTag';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_BookToTag';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _GameToGenre: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_GameToGenre_A_idx_b3f15882';
+                  readonly prefix: '_GameToGenre_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_GameToGenre_B_idx_605fc892';
+                  readonly prefix: '_GameToGenre_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GameToGenre';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Game';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GameToGenre';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _GameToTag: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_GameToTag_A_idx_b3f15882';
+                  readonly prefix: '_GameToTag_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_GameToTag_B_idx_605fc892';
+                  readonly prefix: '_GameToTag_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GameToTag';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Game';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GameToTag';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _GenreToManga: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_GenreToManga_A_idx_b3f15882';
+                  readonly prefix: '_GenreToManga_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_GenreToManga_B_idx_605fc892';
+                  readonly prefix: '_GenreToManga_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToManga';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToManga';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Manga';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _GenreToMovie: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_GenreToMovie_A_idx_b3f15882';
+                  readonly prefix: '_GenreToMovie_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_GenreToMovie_B_idx_605fc892';
+                  readonly prefix: '_GenreToMovie_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToMovie';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToMovie';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Movie';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _GenreToMusic: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_GenreToMusic_A_idx_b3f15882';
+                  readonly prefix: '_GenreToMusic_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_GenreToMusic_B_idx_605fc892';
+                  readonly prefix: '_GenreToMusic_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToMusic';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToMusic';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Music';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _GenreToTv: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_GenreToTv_A_idx_b3f15882';
+                  readonly prefix: '_GenreToTv_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_GenreToTv_B_idx_605fc892';
+                  readonly prefix: '_GenreToTv_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToTv';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_GenreToTv';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tv';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _MangaToTag: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_MangaToTag_A_idx_b3f15882';
+                  readonly prefix: '_MangaToTag_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_MangaToTag_B_idx_605fc892';
+                  readonly prefix: '_MangaToTag_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_MangaToTag';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Manga';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_MangaToTag';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _MovieToTag: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_MovieToTag_A_idx_b3f15882';
+                  readonly prefix: '_MovieToTag_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_MovieToTag_B_idx_605fc892';
+                  readonly prefix: '_MovieToTag_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_MovieToTag';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Movie';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_MovieToTag';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _MusicToTag: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_MusicToTag_A_idx_b3f15882';
+                  readonly prefix: '_MusicToTag_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_MusicToTag_B_idx_605fc892';
+                  readonly prefix: '_MusicToTag_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_MusicToTag';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Music';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_MusicToTag';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly _TagToTv: {
+              columns: {
+                readonly A: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly B: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['A', 'B'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: '_TagToTv_A_idx_b3f15882';
+                  readonly prefix: '_TagToTv_A_idx';
+                  readonly columns: readonly ['A'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: '_TagToTv_B_idx_605fc892';
+                  readonly prefix: '_TagToTv_B_idx';
+                  readonly columns: readonly ['B'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_TagToTv';
+                    readonly columns: readonly ['A'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tag';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: '_TagToTv';
+                    readonly columns: readonly ['B'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tv';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly ActivityType: {
@@ -19554,7 +19776,7 @@ type ContractBase = Omit<
             };
             readonly EntryPriority: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'];
+              readonly values: readonly ['LOW', 'MEDIUM', 'HIGH', 'HIGHER', 'ULTRA', 'EXTREME'];
             };
             readonly EpisodeType: {
               readonly kind: 'valueSet';
@@ -19899,6 +20121,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OAuthAccessToken';
     };
+    readonly OAuthAccount: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OAuthAccount';
+    };
     readonly OAuthAuthorizationCode: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OAuthAuthorizationCode';
@@ -19984,6 +20210,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SearchHistory';
     };
+    readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly Studio: { readonly namespace: 'public' & NamespaceId; readonly model: 'Studio' };
     readonly Tag: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tag' };
     readonly Tv: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tv' };
@@ -21290,13 +21517,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
-              readonly expiresAt: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                };
-              };
               readonly hash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -21348,7 +21568,6 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
-                readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly hash: { readonly column: 'hash' };
                 readonly id: { readonly column: 'id' };
                 readonly lastUsedAt: { readonly column: 'lastUsedAt' };
@@ -21927,93 +22146,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly Bookmark: {
-            readonly fields: {
-              readonly appId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly color: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                };
-              };
-              readonly group: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly icon: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly order: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly pinned: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
-              };
-              readonly title: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                };
-              };
-              readonly url: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'Bookmark';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly appId: { readonly column: 'appId' };
-                readonly color: { readonly column: 'color' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly group: { readonly column: 'group' };
-                readonly icon: { readonly column: 'icon' };
-                readonly id: { readonly column: 'id' };
-                readonly order: { readonly column: 'order' };
-                readonly pinned: { readonly column: 'pinned' };
-                readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-                readonly url: { readonly column: 'url' };
-                readonly userId: { readonly column: 'userId' };
-              };
-            };
-          };
           readonly BookReview: {
             readonly fields: {
               readonly body: {
@@ -22147,6 +22279,93 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly bookId: { readonly column: 'A' };
                 readonly tagId: { readonly column: 'B' };
+              };
+            };
+          };
+          readonly Bookmark: {
+            readonly fields: {
+              readonly appId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly color: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly group: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly icon: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly pinned: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Bookmark';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appId: { readonly column: 'appId' };
+                readonly color: { readonly column: 'color' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly group: { readonly column: 'group' };
+                readonly icon: { readonly column: 'icon' };
+                readonly id: { readonly column: 'id' };
+                readonly order: { readonly column: 'order' };
+                readonly pinned: { readonly column: 'pinned' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly url: { readonly column: 'url' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -27451,12 +27670,7 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
-              readonly scopes: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: false };
-              };
-              readonly token: {
+              readonly tokenHash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -27497,8 +27711,79 @@ type ContractBase = Omit<
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
                 readonly revokedAt: { readonly column: 'revokedAt' };
-                readonly scopes: { readonly column: 'scopes' };
-                readonly token: { readonly column: 'token' };
+                readonly tokenHash: { readonly column: 'tokenHash' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly OAuthAccount: {
+            readonly fields: {
+              readonly avatarUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly displayName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly email: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly providerAccountId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'OAuthAccount';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly avatarUrl: { readonly column: 'avatarUrl' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly displayName: { readonly column: 'displayName' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly provider: { readonly column: 'provider' };
+                readonly providerAccountId: { readonly column: 'providerAccountId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -27509,16 +27794,16 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly code: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly codeChallenge: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly codeChallengeMethod: {
                 readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly codeHash: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly createdAt: {
@@ -27539,14 +27824,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly nonce: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly redirectUri: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly scopes: {
-                readonly nullable: false;
+              readonly requestedScope: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: false };
               };
               readonly usedAt: {
                 readonly nullable: true;
@@ -27588,14 +27876,15 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly clientId: { readonly column: 'clientId' };
-                readonly code: { readonly column: 'code' };
                 readonly codeChallenge: { readonly column: 'codeChallenge' };
                 readonly codeChallengeMethod: { readonly column: 'codeChallengeMethod' };
+                readonly codeHash: { readonly column: 'codeHash' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
+                readonly nonce: { readonly column: 'nonce' };
                 readonly redirectUri: { readonly column: 'redirectUri' };
-                readonly scopes: { readonly column: 'scopes' };
+                readonly requestedScope: { readonly column: 'requestedScope' };
                 readonly usedAt: { readonly column: 'usedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
@@ -27603,11 +27892,6 @@ type ContractBase = Omit<
           };
           readonly OAuthClient: {
             readonly fields: {
-              readonly allowedScopes: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: false };
-              };
               readonly clientId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -27727,7 +28011,6 @@ type ContractBase = Omit<
               readonly table: 'OAuthClient';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly allowedScopes: { readonly column: 'allowedScopes' };
                 readonly clientId: { readonly column: 'clientId' };
                 readonly clientSecret: { readonly column: 'clientSecret' };
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -27760,11 +28043,6 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly scopes: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: false };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -27808,7 +28086,6 @@ type ContractBase = Omit<
                 readonly clientId: { readonly column: 'clientId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
-                readonly scopes: { readonly column: 'scopes' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
@@ -27827,15 +28104,12 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
-              readonly expiresAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                };
-              };
               readonly id: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestedScope: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly revokedAt: {
@@ -27845,14 +28119,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
-              readonly scopes: {
+              readonly tokenHash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: false };
               };
-              readonly token: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              readonly usedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
               };
               readonly userId: {
                 readonly nullable: false;
@@ -27888,11 +28164,11 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly clientId: { readonly column: 'clientId' };
                 readonly createdAt: { readonly column: 'createdAt' };
-                readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
+                readonly requestedScope: { readonly column: 'requestedScope' };
                 readonly revokedAt: { readonly column: 'revokedAt' };
-                readonly scopes: { readonly column: 'scopes' };
-                readonly token: { readonly column: 'token' };
+                readonly tokenHash: { readonly column: 'tokenHash' };
+                readonly usedAt: { readonly column: 'usedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -30392,6 +30668,116 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Session: {
+            readonly fields: {
+              readonly accessExpiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly accessTokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly authMethod: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clientType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly deviceName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ipAddress: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastActiveAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly lastIpAddress: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly previousRefreshGraceUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly previousRefreshTokenHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly refreshTokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userAgent: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Session';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accessExpiresAt: { readonly column: 'accessExpiresAt' };
+                readonly accessTokenHash: { readonly column: 'accessTokenHash' };
+                readonly authMethod: { readonly column: 'authMethod' };
+                readonly clientType: { readonly column: 'clientType' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deviceName: { readonly column: 'deviceName' };
+                readonly id: { readonly column: 'id' };
+                readonly ipAddress: { readonly column: 'ipAddress' };
+                readonly lastActiveAt: { readonly column: 'lastActiveAt' };
+                readonly lastIpAddress: { readonly column: 'lastIpAddress' };
+                readonly previousRefreshGraceUntil: {
+                  readonly column: 'previousRefreshGraceUntil';
+                };
+                readonly previousRefreshTokenHash: { readonly column: 'previousRefreshTokenHash' };
+                readonly refreshTokenHash: { readonly column: 'refreshTokenHash' };
+                readonly userAgent: { readonly column: 'userAgent' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Studio: {
             readonly fields: {
               readonly alFavorites: {
@@ -32340,6 +32726,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly oauthAccounts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OAuthAccount';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly oauthAuthorizationCodes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -32569,6 +32966,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['senderId'];
+                };
+              };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Session';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly tvList: {
@@ -32973,7 +33381,9 @@ type ContractBase = Omit<
               { readonly name: 'LOW'; readonly value: 'LOW' },
               { readonly name: 'MEDIUM'; readonly value: 'MEDIUM' },
               { readonly name: 'HIGH'; readonly value: 'HIGH' },
+              { readonly name: 'HIGHER'; readonly value: 'HIGHER' },
               { readonly name: 'ULTRA'; readonly value: 'ULTRA' },
+              { readonly name: 'EXTREME'; readonly value: 'EXTREME' },
             ];
           };
           readonly EpisodeType: {
@@ -33306,7 +33716,9 @@ type ContractBase = Omit<
             { readonly name: 'LOW'; readonly value: 'LOW' },
             { readonly name: 'MEDIUM'; readonly value: 'MEDIUM' },
             { readonly name: 'HIGH'; readonly value: 'HIGH' },
+            { readonly name: 'HIGHER'; readonly value: 'HIGHER' },
             { readonly name: 'ULTRA'; readonly value: 'ULTRA' },
+            { readonly name: 'EXTREME'; readonly value: 'EXTREME' },
           ];
           readonly EpisodeType: readonly [
             { readonly name: 'REGULAR'; readonly value: 'REGULAR' },
@@ -33474,34 +33886,28 @@ type ContractBase = Omit<
       };
     };
   };
-  readonly capabilities: {
-    readonly postgres: {
-      readonly distinctOn: true;
-      readonly forKeyShare: true;
-      readonly forNoKeyUpdate: true;
-      readonly jsonAgg: true;
-      readonly lateral: true;
-      readonly limit: true;
-      readonly orderBy: true;
-      readonly returning: true;
-    };
-    readonly sql: {
-      readonly checkConstraint: true;
-      readonly defaultInInsert: true;
-      readonly enums: true;
-      readonly forShare: true;
-      readonly forUpdate: true;
-      readonly insertOnConflictSkip: true;
-      readonly insertOnConflictTarget: true;
-      readonly insertOnConflictWithoutTarget: true;
-      readonly lateral: true;
-      readonly lockNowait: true;
-      readonly lockOf: true;
-      readonly lockSkipLocked: true;
-      readonly returning: true;
-      readonly scalarList: true;
-    };
-  };
+  readonly requiredCapabilities: readonly (
+    | 'conn.interactiveTransactions'
+    | 'db.checkConstraint'
+    | 'db.defaultInInsert'
+    | 'db.distinctOn'
+    | 'db.forKeyShare'
+    | 'db.forNoKeyUpdate'
+    | 'db.forShare'
+    | 'db.forUpdate'
+    | 'db.insertOnConflictSkip'
+    | 'db.insertOnConflictTarget'
+    | 'db.insertOnConflictWithoutTarget'
+    | 'db.jsonAgg'
+    | 'db.jsonAggWithoutTruncation'
+    | 'db.lateral'
+    | 'db.lockNowait'
+    | 'db.lockOf'
+    | 'db.lockSkipLocked'
+    | 'db.outerReferencesInDerivedTables'
+    | 'db.returning'
+    | 'db.scalarList'
+  )[];
   readonly extensions: {};
   readonly execution: {
     readonly executionHash: ExecutionHash;
@@ -34044,6 +34450,23 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'OAuthAccount';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'OAuthAccount';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'OAuthAuthorizationCode';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -34222,6 +34645,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'SearchHistory';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Session';
             readonly field: 'id';
             readonly namespace: 'public';
           };

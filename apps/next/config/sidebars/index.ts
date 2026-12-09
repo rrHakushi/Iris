@@ -2,45 +2,27 @@ import { useMemo } from "react"
 import type { Session } from "@/context/session-context"
 import type { SidebarConfig } from "@/types/sidebar-config"
 // @app:borealis:start
-import {
-  useBorealisSidebarConfig,
-  getBorealisSidebarConfig,
-} from "@NamelessLiberty/borealis/config/borealis-sidebar-config"
+import { useBorealisSidebarConfig, getBorealisSidebarConfig } from "@NamelessLiberty/borealis/config/borealis-sidebar-config"
 // @app:borealis:end
 // @app:akaromi:start
-import {
-  useAkaromiSidebarConfig,
-  getAkaromiSidebarConfig,
-} from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
+import { useAkaromiSidebarConfig, getAkaromiSidebarConfig } from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
 // @app:akaromi:end
 // @app:kiroshi:start
-import {
-  useKiroshiSidebarConfig,
-  getKiroshiSidebarConfig,
-} from "@NamelessLiberty/kiroshi/config/kiroshi-sidebar-config"
+import { useKiroshiSidebarConfig, getKiroshiSidebarConfig } from "@NamelessLiberty/kiroshi/config/kiroshi-sidebar-config"
 // @app:kiroshi:end
 // @app:eleuthia:start
-import {
-  useEleuthiaSidebarConfig,
-  getEleuthiaSidebarConfig,
-} from "@NamelessLiberty/eleuthia/config/eleuthia-sidebar-config"
-import {
-  useEleuthiaUserSidebarConfig,
-  getEleuthiaUserSidebarConfig,
-} from "@NamelessLiberty/eleuthia/config/eleuthia-user-sidebar-config"
+import { useEleuthiaSidebarConfig, getEleuthiaSidebarConfig } from "@NamelessLiberty/eleuthia/config/eleuthia-sidebar-config"
+import { useEleuthiaUserSidebarConfig, getEleuthiaUserSidebarConfig } from "@NamelessLiberty/eleuthia/config/eleuthia-user-sidebar-config"
 // @app:eleuthia:end
 // @app:tesseract:start
-import {
-  useTesseractSidebarConfig,
-  getTesseractSidebarConfig,
-} from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
+import { useTesseractSidebarConfig, getTesseractSidebarConfig } from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
 // @app:tesseract:end
 // @app:reliquary:start
-import {
-  useReliquarySidebarConfig,
-  getReliquarySidebarConfig,
-} from "@NamelessLiberty/reliquary/config/reliquary-sidebar-config"
+import { useReliquarySidebarConfig, getReliquarySidebarConfig } from "@NamelessLiberty/reliquary/config/reliquary-sidebar-config"
 // @app:reliquary:end
+// @app:hephaestus:start
+import { useHephaestusSidebarConfig, getHephaestusSidebarConfig } from "./hephaestus-sidebar-config"
+// @app:hephaestus:end
 
 export interface AppSidebarRegistryEntry {
   appId: string
@@ -52,9 +34,7 @@ export interface AppSidebarRegistryEntry {
  * Hook returning sidebar navigation configurations for all registered apps.
  * Encapsulates the proper localized translation namespaces for each app.
  */
-export function useAllAppSidebarConfigs(
-  session: Session | null
-): AppSidebarRegistryEntry[] {
+export function useAllAppSidebarConfigs(session: Session | null): AppSidebarRegistryEntry[] {
   // @app:borealis:start
   const borealisConfig = useBorealisSidebarConfig(session)
   // @app:borealis:end
@@ -73,6 +53,9 @@ export function useAllAppSidebarConfigs(
   // @app:reliquary:start
   const reliquaryConfig = useReliquarySidebarConfig(session)
   // @app:reliquary:end
+  // @app:hephaestus:start
+  const hephaestusConfig = useHephaestusSidebarConfig(session)
+  // @app:hephaestus:end
 
   return useMemo(
     () => [
@@ -118,6 +101,13 @@ export function useAllAppSidebarConfigs(
         config: reliquaryConfig,
       },
       // @app:reliquary:end
+      // @app:hephaestus:start
+      {
+        appId: "hephaestus",
+        appName: "Hephaestus",
+        config: hephaestusConfig,
+      },
+      // @app:hephaestus:end
     ],
     [
       // @app:borealis:start
@@ -138,6 +128,9 @@ export function useAllAppSidebarConfigs(
       // @app:reliquary:start
       reliquaryConfig,
       // @app:reliquary:end
+      // @app:hephaestus:start
+      hephaestusConfig,
+      // @app:hephaestus:end
     ]
   )
 }
@@ -145,21 +138,13 @@ export function useAllAppSidebarConfigs(
 /**
  * Non-hook helper returning sidebar navigation configurations.
  */
-export function getAllAppSidebarConfigs(
-  session: Session | null,
-  tList?: (key: string) => string,
-  connectedServarr?: string[]
-): AppSidebarRegistryEntry[] {
+export function getAllAppSidebarConfigs(session: Session | null, tList?: (key: string) => string, connectedServarr?: string[]): AppSidebarRegistryEntry[] {
   return [
     // @app:borealis:start
     {
       appId: "borealis",
       appName: "Borealis",
-      config: getBorealisSidebarConfig(
-        session,
-        tList ?? ((k: string) => k),
-        connectedServarr
-      ),
+      config: getBorealisSidebarConfig(session, tList ?? ((k: string) => k), connectedServarr),
     },
     // @app:borealis:end
     // @app:akaromi:start
@@ -197,6 +182,13 @@ export function getAllAppSidebarConfigs(
       config: getReliquarySidebarConfig(session),
     },
     // @app:reliquary:end
+    // @app:hephaestus:start
+    {
+      appId: "hephaestus",
+      appName: "Hephaestus",
+      config: getHephaestusSidebarConfig(session),
+    },
+    // @app:hephaestus:end
   ]
 }
 
@@ -210,12 +202,7 @@ export * from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
 export * from "@NamelessLiberty/kiroshi/config/kiroshi-sidebar-config"
 // @app:kiroshi:end
 // @app:eleuthia:start
-export {
-  useEleuthiaSidebarConfig,
-  getEleuthiaSidebarConfig,
-  useEleuthiaUserSidebarConfig,
-  getEleuthiaUserSidebarConfig,
-}
+export { useEleuthiaSidebarConfig, getEleuthiaSidebarConfig, useEleuthiaUserSidebarConfig, getEleuthiaUserSidebarConfig }
 // @app:eleuthia:end
 // @app:tesseract:start
 export * from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
@@ -223,3 +210,6 @@ export * from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
 // @app:reliquary:start
 export * from "@NamelessLiberty/reliquary/config/reliquary-sidebar-config"
 // @app:reliquary:end
+// @app:hephaestus:start
+export * from "./hephaestus-sidebar-config"
+// @app:hephaestus:end

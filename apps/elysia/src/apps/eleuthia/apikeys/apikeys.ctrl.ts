@@ -1,24 +1,24 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaApiKeysModel } from './apikeys.model'
-import { EleuthiaApiKeysServ } from './apikeys.serv'
+import { HTTP_STATUS } from "../../../constants"
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaApiKeysModel } from "./apikeys.model"
+import { EleuthiaApiKeysServ } from "./apikeys.serv"
 
-export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
+export const eleuthiaApiKeys = new Elysia({ prefix: "/eleuthia/auth/apikeys" })
   .use(session())
-
   // GET /eleuthia/auth/apikeys
   .get(
-    '',
+    "",
     {
       query: EleuthiaApiKeysModel.listQuery,
       detail: {
-        summary: 'Get all API keys (10 per page)',
-        tags: ['Eleuthia API Keys'],
+        summary: "Get all API keys (10 per page)",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
-        200: EleuthiaApiKeysModel.listResponse,
-        401: EleuthiaApiKeysModel.unauthorizedError,
-        422: EleuthiaApiKeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaApiKeysModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaApiKeysModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaApiKeysModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -29,18 +29,18 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // POST /eleuthia/auth/apikeys
   .post(
-    '',
+    "",
     {
       body: EleuthiaApiKeysModel.createBody,
       detail: {
-        summary: 'Create API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Create API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
-        200: EleuthiaApiKeysModel.createResponse,
-        400: EleuthiaApiKeysModel.badRequestError,
-        401: EleuthiaApiKeysModel.unauthorizedError,
-        422: EleuthiaApiKeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaApiKeysModel.createResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaApiKeysModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaApiKeysModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaApiKeysModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -51,20 +51,20 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // PATCH /eleuthia/auth/apikeys/:keyId
   .patch(
-    '/:keyId',
+    "/:keyId",
     {
       params: EleuthiaApiKeysModel.keyParams,
       body: EleuthiaApiKeysModel.updateBody,
       detail: {
-        summary: 'Update API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Update API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
-        200: EleuthiaApiKeysModel.updateResponse,
-        400: EleuthiaApiKeysModel.badRequestError,
-        401: EleuthiaApiKeysModel.unauthorizedError,
-        404: EleuthiaApiKeysModel.notFoundError,
-        422: EleuthiaApiKeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaApiKeysModel.updateResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaApiKeysModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaApiKeysModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaApiKeysModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaApiKeysModel.validationError,
       },
     },
     async ({ params: { keyId }, body, session: userSession }) => {
@@ -75,18 +75,18 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // DELETE /eleuthia/auth/apikeys/:keyId
   .delete(
-    '/:keyId',
+    "/:keyId",
     {
       params: EleuthiaApiKeysModel.keyParams,
       detail: {
-        summary: 'Delete API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Delete API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
-        200: EleuthiaApiKeysModel.deleteResponse,
-        401: EleuthiaApiKeysModel.unauthorizedError,
-        404: EleuthiaApiKeysModel.notFoundError,
-        422: EleuthiaApiKeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaApiKeysModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaApiKeysModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaApiKeysModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaApiKeysModel.validationError,
       },
     },
     async ({ params: { keyId }, session: userSession }) => {
@@ -97,18 +97,18 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // POST /eleuthia/auth/apikeys/:keyId/regenerate
   .post(
-    '/:keyId/regenerate',
+    "/:keyId/regenerate",
     {
       params: EleuthiaApiKeysModel.keyParams,
       detail: {
-        summary: 'Regenerate API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Regenerate API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
-        200: EleuthiaApiKeysModel.regenerateResponse,
-        401: EleuthiaApiKeysModel.unauthorizedError,
-        404: EleuthiaApiKeysModel.notFoundError,
-        422: EleuthiaApiKeysModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaApiKeysModel.regenerateResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaApiKeysModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaApiKeysModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaApiKeysModel.validationError,
       },
     },
     async ({ params: { keyId }, session: userSession }) => {

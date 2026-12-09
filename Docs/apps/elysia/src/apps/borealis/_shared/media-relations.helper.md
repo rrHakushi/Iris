@@ -5,11 +5,11 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface HydratedMediaTarget` (L3)
+### `interface HydratedMediaTarget` (L4)
 
-### `interface HydratedMediaRelationItem` (L18)
+### `interface HydratedMediaRelationItem` (L19)
 
-### `function fetchMediaRelations` (L45)
+### `function fetchMediaRelations` (L46)
 
 - **1.** `[Sequence]` Database `all` on `MediaRelation` and stores it as `rawRelations`
 - **2.** `[If]` `!rawRelations || rawRelations.length === 0`
@@ -37,42 +37,17 @@
 - **5.** `[Sequence]` Calls `Array.from` and stores result as `relations`
 - **6.** `[If]` `relations.length === 0`
   - **6.1.** `[Return]`  — `[]`
-- **7.** `[Sequence]` Define `animeIds`, `mangaIds`, `movieIds`, `tvIds`, `gameIds`, `bookIds`, `musicIds`
-  ```typescript
-  const animeIds: number[] = []
-  const mangaIds: number[] = []
-  const movieIds: number[] = []
-  const tvIds: number[] = []
-  const gameIds: number[] = []
-  const bookIds: number[] = []
-  const musicIds: number[] = []
-  ```
-- **8.** `[Loop]` Iterate `const r` over `relations`
-  - **8.1.** `[Switch]` Branch on `r.targetType`
-    - **8.1.1.** `[Case]` Case `'ANIME'`
-    - **8.1.2.** `[Case]` Case `'MANGA'`
-    - **8.1.3.** `[Case]` Case `'MOVIE'`
-    - **8.1.4.** `[Case]` Case `'TV'`
-    - **8.1.5.** `[Case]` Case `'GAME'`
-    - **8.1.6.** `[Case]` Case `'BOOK'`
-    - **8.1.7.** `[Case]` Case `'MUSIC'`
-    - **8.1.8.** `[Case]` Case `'MUSIC_TRACK'`
-    - **8.1.9.** `[Case]` Case `'MUSIC_ALBUM'`
-- **9.** `[Sequence]` Define `targetMap`, `queries`
+- **7.** `[Sequence]` Calls `groupRelationTargetIds` and stores result as `{ animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds }`
+- **8.** `[Sequence]` Define `targetMap`, `queries`
   ```typescript
   const targetMap = new Map<string, HydratedMediaTarget>()
   const queries: PromiseLike<void>[] = []
   ```
-- **10.** `[If]` `animeIds.length > 0`
-- **11.** `[If]` `mangaIds.length > 0`
-- **12.** `[If]` `movieIds.length > 0`
-- **13.** `[If]` `tvIds.length > 0`
-- **14.** `[If]` `gameIds.length > 0`
-- **15.** `[If]` `bookIds.length > 0`
-- **16.** `[If]` `musicIds.length > 0`
-  - **16.1.** `[Sequence]` Calls `Array.from` and stores result as `uniqueMusicIds`
-- **17.** `[Sequence]` Calls `Promise.all`
-- **18.** `[Return]`  — `relations.map((r) => ({ ...r, target: targetMap.get(`${r.targetType}:${r.targetId}`) ?? null, }))`
+- **9.** `[Sequence]` Calls `appendAnimeAndMangaQueries`
+- **10.** `[Sequence]` Calls `appendMovieAndTvQueries`
+- **11.** `[Sequence]` Calls `appendGameBookMusicQueries`
+- **12.** `[Sequence]` Calls `Promise.all`
+- **13.** `[Return]`  — `relations.map((r) => ({ ...r, target: targetMap.get(`${r.targetType}:${r.targetId}`) ?? null, }))`
 
 ## Dependencies & Call Graph
 
@@ -80,7 +55,8 @@
 - _None_
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `or`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `and`, `or`
+- `@NamelessLiberty/db` — `MediaType`
 
 ### Called By / Imported By
 - [apps/borealis/anime/anime.serv.ts](../anime/anime.serv.md) ([[apps/borealis/anime/anime.serv]]) — `fetchMediaRelations`

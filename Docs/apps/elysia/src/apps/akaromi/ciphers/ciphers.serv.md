@@ -6,28 +6,28 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface ListCiphersFilter` (L5)
+### `interface ListCiphersFilter` (L6)
 
-### `interface CreateCipherDto` (L11)
+### `interface CreateCipherDto` (L12)
 
-### `interface UpdateCipherDto` (L19)
+### `interface UpdateCipherDto` (L20)
 
-### `class AkaromiCiphersServ` extends `BaseService` (L27)
+### `class AkaromiCiphersServ` extends `BaseService` (L28)
 
-#### `constructor()` (L30)
+#### `constructor()` (L31)
 
 - _No executable statements_
 
-#### `formatCipher(cipher)` (L36)
+#### `formatCipher(cipher)` (L37)
 Formats a PassCipher database entity into a client-safe response payload.
 
 - **1.** `[Return]` 
   ```json
   {
     "id": "<cipher.id>",
-    "type": "<cipher.type as 'LOGIN' | 'SSH_KEY'>",
+    "type": "<cipher.type as \"LOGIN\" | \"SSH_KEY\">",
     "favorite": "<cipher.favorite>",
-    "reprompt": "<cipher.reprompt as 'NONE' | 'REQUIRE_MASTER_PASSWORD'>",
+    "reprompt": "<cipher.reprompt as \"NONE\" | \"REQUIRE_MASTER_PASSWORD\">",
     "encryptedTitle": "<cipher.encryptedTitle>",
     "encryptedData": "<cipher.encryptedData>",
     "deletedAt": "<cipher.deletedAt ? toDate(cipher.deletedAt).toISOString() : null>",
@@ -36,7 +36,7 @@ Formats a PassCipher database entity into a client-safe response payload.
   }
   ```
 
-#### `listCiphers(userId, filter)` (L63)
+#### `listCiphers(userId, filter)` (L64)
 List vault ciphers with optional filtering by type, favorite, and trash status.
 
 - **1.** `[Sequence]` Database `query` on `PassCipher` and stores it as `query`
@@ -74,7 +74,7 @@ List vault ciphers with optional filtering by type, favorite, and trash status.
   }
   ```
 
-#### `createCipher(userId, data)` (L97)
+#### `createCipher(userId, data)` (L96)
 Create a new cipher entry (login credentials or ssh key).
 
 - **1.** `[If]` `!data.encryptedTitle || !data.encryptedTitle.trim()`
@@ -91,7 +91,7 @@ Create a new cipher entry (login credentials or ssh key).
   }
   ```
 
-#### `getCipher(userId, cipherId)` (L124)
+#### `getCipher(userId, cipherId)` (L123)
 Retrieve a single cipher by ID.
 
 - **1.** `[Sequence]` Database `first` on `PassCipher` and stores it as `cipher`
@@ -127,7 +127,7 @@ Update an existing cipher entry. Strictly overwrites ciphertext - NEVER retains 
   }
   ```
 
-#### `deleteCipher(userId, cipherId, permanent = false)` (L187)
+#### `deleteCipher(userId, cipherId, permanent = false)` (L184)
 Delete a cipher by ID (moves to trash by default, or hard deletes when permanent=true).
 
 - **1.** `[Sequence]` Database `first` on `PassCipher` and stores it as `existing`
@@ -156,7 +156,7 @@ Delete a cipher by ID (moves to trash by default, or hard deletes when permanent
     }
     ```
 
-#### `restoreCipher(userId, cipherId)` (L226)
+#### `restoreCipher(userId, cipherId)` (L218)
 Restore a cipher from trash bin.
 
 - **1.** `[Sequence]` Database `first` on `PassCipher` and stores it as `existing`
@@ -172,7 +172,7 @@ Restore a cipher from trash bin.
   }
   ```
 
-#### `emptyTrash(userId)` (L249)
+#### `emptyTrash(userId)` (L242)
 Permanently purge all trashed ciphers for the user.
 
 - **1.** `[Sequence]` Database `query` on `PassCipher` and stores it as `deletedCount`
@@ -192,8 +192,9 @@ Permanently purge all trashed ciphers for the user.
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`, `BadRequest`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `toDate`, `PassCipherType`, `PassRepromptType`
+- `@NamelessLiberty/db` — `prisma`, `toDate`
+- `@NamelessLiberty/db` — `PassCipherType`, `PassRepromptType`
 
 ### Called By / Imported By
 - [apps/akaromi/ciphers/ciphers.ctrl.ts](./ciphers.ctrl.md) ([[apps/akaromi/ciphers/ciphers.ctrl]]) — `AkaromiCiphersServ`
-- [apps/akaromi/vault/vault.serv.ts](../vault/vault.serv.md) ([[apps/akaromi/vault/vault.serv]]) — `AkaromiCiphersServ`
+- [apps/akaromi/vault/vault.impl.ts](../vault/vault.impl.md) ([[apps/akaromi/vault/vault.impl]]) — `AkaromiCiphersServ`

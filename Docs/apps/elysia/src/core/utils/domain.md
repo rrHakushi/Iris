@@ -5,13 +5,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function getDomainConfig` (L6)
+### `function getDomainConfig` (L8)
 
 Canonical domain, origin, and cookie configuration derived strictly from `NEXT_PUBLIC_URL`. Eliminates redundant environment variables (RP_ID, COOKIE_DOMAIN, NEXTAUTH_URL).
 
 - **1.** `[Sequence]` Define `urlStr`
   ```typescript
-  const urlStr = Bun.env.NEXT_PUBLIC_URL
+  const urlStr = API_URLS.next
   ```
 - **2.** `[If]` `!urlStr`
   - **2.1.** `[Error]` Throws `Error` — 'NEXT_PUBLIC_URL environment variable is required'
@@ -36,11 +36,11 @@ Canonical domain, origin, and cookie configuration derived strictly from `NEXT_P
     ```
   - **6.2.** `[Sequence]` Assign `cookieDomain`
     ```typescript
-    cookieDomain = parts.length >= 2 ? `.${parts.slice(-2).join('.')}` : `.${hostname}`
+    cookieDomain = parts.length >= 2 ? `.${parts.slice(parts.length - 2).join(".")}` : `.${hostname}`
     ```
 - **7.** `[Sequence]` Define `isSecure`
   ```typescript
-  const isSecure = Bun.env.BUN_ENV === 'production' && !isLocalhost
+  const isSecure = IS_PROD && !isLocalhost
   ```
 - **8.** `[Return]` 
   ```json
@@ -57,7 +57,7 @@ Canonical domain, origin, and cookie configuration derived strictly from `NEXT_P
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [constants.ts](../../constants.md) ([[constants]]) — `API_URLS`, `IS_PROD`
 
 ### External / Workspace Packages
 - _None_

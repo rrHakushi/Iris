@@ -3,32 +3,13 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@workspace/ui/components/dialog"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@workspace/ui/components/avatar"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui/components/dialog"
+import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  IconArrowRight,
-  IconSparkles,
-  IconQuote,
-  IconUser,
-} from "@tabler/icons-react"
+import { IconArrowRight, IconSparkles, IconQuote, IconUser } from "@NamelessLiberty/hephaestus/icons"
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import {
-  getDisplayNameStyleCss,
-  getDisplayNameEffectClasses,
-  getBadgeById,
-  type UserProfileCustomization,
-} from "@NamelessLiberty/shared"
+import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import { MarkdownRenderer } from "@/components/markdown"
 import { renderBadgeIcon } from "./settings-tabs/account/profile/badge-showcase-card"
 import { cn } from "@workspace/ui/lib/utils"
@@ -42,13 +23,7 @@ export interface UserPreviewModalProps {
   profile?: UserProfileCustomization | null
 }
 
-export function UserPreviewModal({
-  isOpen,
-  onOpenChange,
-  username,
-  userId,
-  profile,
-}: UserPreviewModalProps): React.JSX.Element {
+export function UserPreviewModal({ isOpen, onOpenChange, username, userId, profile }: UserPreviewModalProps): React.JSX.Element {
   const [resolvedId, setResolvedId] = React.useState<string | undefined>(userId)
 
   React.useEffect(() => {
@@ -67,14 +42,10 @@ export function UserPreviewModal({
   const displayName = profile?.displayName || username
   const initial = (displayName || "?").charAt(0).toUpperCase()
   const nameStyle = getDisplayNameStyleCss(profile?.displayNameStyle)
-  const nameEffect = getDisplayNameEffectClasses(
-    profile?.displayNameStyle?.effect
-  )
+  const nameEffect = getDisplayNameEffectClasses(profile?.displayNameStyle?.effect)
 
   const spotlight = profile?.pinnedSpotlight
-  const hasSpotlight = Boolean(
-    spotlight && (spotlight.title || spotlight.customNote)
-  )
+  const hasSpotlight = Boolean(spotlight && (spotlight.title || spotlight.customNote))
 
   const customAccentColor = profile?.accentColor
   const accentStyles = customAccentColor
@@ -86,12 +57,7 @@ export function UserPreviewModal({
     : undefined
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      className="z-[100] max-w-md overflow-hidden rounded-3xl border border-border/80 bg-background/95 p-0 backdrop-blur-2xl transition-colors duration-300 sm:max-w-lg"
-      style={accentStyles}
-    >
+    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="z-[100] max-w-md overflow-hidden rounded-3xl border border-border/80 bg-background/95 p-0 backdrop-blur-2xl transition-colors duration-300 sm:max-w-lg" style={accentStyles}>
       {/* Banner */}
       <div
         className="relative min-h-[120px] w-full overflow-hidden"
@@ -106,13 +72,7 @@ export function UserPreviewModal({
       >
         {profile?.bannerUrl ? (
           <>
-            <Image
-              src={profile.bannerUrl}
-              alt="Profile Banner"
-              fill
-              sizes="(max-width: 640px) 100vw, 512px"
-              className="object-cover"
-            />
+            <Image src={profile.bannerUrl} alt="Profile Banner" fill sizes="(max-width: 640px) 100vw, 512px" className="object-cover" />
             {customAccentColor && (
               <div
                 className="pointer-events-none absolute inset-0 z-1 opacity-25 mix-blend-color-dodge"
@@ -133,12 +93,7 @@ export function UserPreviewModal({
                 : undefined
             }
           >
-            <span
-              className="text-5xl font-black tracking-tighter opacity-20"
-              style={
-                customAccentColor ? { color: customAccentColor } : undefined
-              }
-            >
+            <span className="text-5xl font-black tracking-tighter opacity-20" style={customAccentColor ? { color: customAccentColor } : undefined}>
               IRIS
             </span>
           </div>
@@ -152,19 +107,9 @@ export function UserPreviewModal({
           <div className="relative size-20 shrink-0">
             <div className="relative size-full overflow-hidden rounded-full border-3 border-background bg-card shadow-lg ring-1 ring-border/50">
               {profile?.avatarUrl ? (
-                <Image
-                  src={profile.avatarUrl}
-                  alt={displayName}
-                  fill
-                  sizes="80px"
-                  priority
-                  unoptimized
-                  className="size-full object-cover"
-                />
+                <Image src={profile.avatarUrl} alt={displayName} fill sizes="80px" priority unoptimized className="size-full object-cover" />
               ) : (
-                <div className="flex size-full items-center justify-center bg-primary/15 text-xl font-black text-primary uppercase select-none">
-                  {initial}
-                </div>
+                <div className="flex size-full items-center justify-center bg-primary/15 text-xl font-black text-primary uppercase select-none">{initial}</div>
               )}
             </div>
             {profile?.avatarFrame && (
@@ -177,27 +122,12 @@ export function UserPreviewModal({
                   left: "-15%",
                 }}
               >
-                <Image
-                  src={profile.avatarFrame}
-                  alt="Avatar Frame"
-                  fill
-                  sizes="104px"
-                  priority
-                  unoptimized
-                  className="size-full object-contain"
-                />
+                <Image src={profile.avatarFrame} alt="Avatar Frame" fill sizes="104px" priority unoptimized className="size-full object-contain" />
               </div>
             )}
           </div>
 
-          <Link
-            href={profileHref}
-            onClick={() => onOpenChange(false)}
-            className={cn(
-              buttonVariants({ variant: "default", size: "sm" }),
-              "gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-            )}
-          >
+          <Link href={profileHref} onClick={() => onOpenChange(false)} className={cn(buttonVariants({ variant: "default", size: "sm" }), "gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs")}>
             <span>View Full Profile</span>
             <IconArrowRight className="size-3.5" />
           </Link>
@@ -206,29 +136,17 @@ export function UserPreviewModal({
         {/* Identity & Status */}
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3
-              className={cn("text-lg font-bold tracking-tight", nameEffect)}
-              style={nameStyle}
-            >
+            <h3 className={cn("text-lg font-bold tracking-tight", nameEffect)} style={nameStyle}>
               {displayName}
             </h3>
             {profile?.pronouns && (
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
-              >
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-medium text-muted-foreground">
                 {profile.pronouns}
               </Badge>
             )}
           </div>
-          <p className="text-xs font-medium text-muted-foreground">
-            @{username}
-          </p>
-          {profile?.statusText && (
-            <p className="mt-1 text-xs text-foreground/80 italic">
-              &ldquo;{profile.statusText}&rdquo;
-            </p>
-          )}
+          <p className="text-xs font-medium text-muted-foreground">@{username}</p>
+          {profile?.statusText && <p className="mt-1 text-xs text-foreground/80 italic">&ldquo;{profile.statusText}&rdquo;</p>}
 
           {/* Showcased Badges Strip (Up to 10 badges) */}
           {profile?.showcaseBadgeIds && profile.showcaseBadgeIds.length > 0 && (
@@ -252,17 +170,10 @@ export function UserPreviewModal({
                     </button>
                     <Tooltip className="flex flex-col gap-0.5 rounded-xl border border-border/60 bg-popover px-2.5 py-1.5 text-start shadow-xl backdrop-blur-md">
                       <div className="flex items-center gap-1.5">
-                        <span
-                          className="size-2 rounded-full"
-                          style={{ backgroundColor: badge.color }}
-                        />
-                        <span className="text-xs font-bold text-popover-foreground">
-                          {badge.name}
-                        </span>
+                        <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
+                        <span className="text-xs font-bold text-popover-foreground">{badge.name}</span>
                       </div>
-                      <span className="text-[11px] text-muted-foreground">
-                        {badge.description}
-                      </span>
+                      <span className="text-[11px] text-muted-foreground">{badge.description}</span>
                     </Tooltip>
                   </TooltipTrigger>
                 )
@@ -288,31 +199,13 @@ export function UserPreviewModal({
             <div className="flex items-center gap-3">
               {spotlight.imageUrl && (
                 <div className="relative aspect-[3/4] w-12 shrink-0 overflow-hidden rounded-lg border border-border/50 bg-muted/40">
-                  <Image
-                    src={spotlight.imageUrl}
-                    alt={spotlight.title || "Spotlight"}
-                    fill
-                    sizes="48px"
-                    className="object-cover"
-                  />
+                  <Image src={spotlight.imageUrl} alt={spotlight.title || "Spotlight"} fill sizes="48px" className="object-cover" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                {spotlight.title && (
-                  <p className="truncate text-xs font-bold text-foreground">
-                    {spotlight.title}
-                  </p>
-                )}
-                {spotlight.subtitle && (
-                  <p className="truncate text-[11px] text-muted-foreground">
-                    {spotlight.subtitle}
-                  </p>
-                )}
-                {spotlight.customNote && (
-                  <p className="mt-1 truncate text-[10px] text-muted-foreground italic">
-                    &ldquo;{spotlight.customNote}&rdquo;
-                  </p>
-                )}
+                {spotlight.title && <p className="truncate text-xs font-bold text-foreground">{spotlight.title}</p>}
+                {spotlight.subtitle && <p className="truncate text-[11px] text-muted-foreground">{spotlight.subtitle}</p>}
+                {spotlight.customNote && <p className="mt-1 truncate text-[10px] text-muted-foreground italic">&ldquo;{spotlight.customNote}&rdquo;</p>}
               </div>
             </div>
           </div>

@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaBackupCodesServ` extends `BaseMfaService` (L8)
+### `class EleuthiaBackupCodesServ` extends `BaseMfaService` (L9)
 
-#### `constructor()` (L11)
+#### `constructor()` (L12)
 
 - _No executable statements_
 
-#### `generateCodes(userId)` (L17)
+#### `generateCodes(userId)` (L18)
 Generate initial backup codes for an MFA-protected user account.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -38,7 +38,7 @@ Generate initial backup codes for an MFA-protected user account.
   }
   ```
 
-#### `regenerateCodes(userId)` (L59)
+#### `regenerateCodes(userId)` (L53)
 Regenerate 10 new backup recovery codes, replacing all previous ones.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -62,7 +62,7 @@ Regenerate 10 new backup recovery codes, replacing all previous ones.
   }
   ```
 
-#### `verifyCode(userId, body)` (L96)
+#### `verifyCode(userId, body)` (L85)
 Verify and consume a single-use backup recovery code. Supports both active login challenges (via mfaTicket) and authenticated verification.
 
 - **1.** `[If]` `body.mfaTicket`
@@ -81,12 +81,12 @@ Verify and consume a single-use backup recovery code. Supports both active login
       const attemptKey = `auth:mfa-ticket:attempts:${body.mfaTicket}`
       ```
     - **1.7.2.** `[Sequence]` Cache `get` -> `attempts`
-    - **1.7.3.** `[If]` `attempts >= 4`
+    - **1.7.3.** `[If]` `attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS`
       - **1.7.3.1.** `[Sequence]` Cache `del`
       - **1.7.3.2.** `[Sequence]` Cache `del`
       - **1.7.3.3.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Too many failed verification attempts. Please log in again.'
     - **1.7.4.** `[Sequence]` Cache `set`
-    - **1.7.5.** `[Error]` Throws `Unauthorized` (HTTP 401) — `Invalid or previously used backup recovery code. ${4 - attempts} attempt(s) remaining.`
+    - **1.7.5.** `[Error]` Throws `Unauthorized` (HTTP 401) — `Invalid or previously used backup recovery code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
   - **1.8.** `[Sequence]` Define `updatedCodes`
     ```typescript
     const updatedCodes = user.backupCodes.filter((_, idx) => idx !== matchedIndex)
@@ -107,7 +107,7 @@ Verify and consume a single-use backup recovery code. Supports both active login
         "id": "<user.id>",
         "username": "<user.username.trim()>",
         "email": "<user.email>",
-        "passwordChangedAt": "<pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / 1000) : null>"
+        "passwordChangedAt": "<pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND) : null>"
       }
     }
     ```
@@ -140,6 +140,7 @@ Verify and consume a single-use backup recovery code. Supports both active login
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `CACHE_TTL`, `ELEUTHIA_MFA`, `TIME`
 - [apps/eleuthia/_shared/base-mfa.serv.ts](../_shared/base-mfa.serv.md) ([[apps/eleuthia/_shared/base-mfa.serv]]) — `BaseMfaService`
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `generateBackupCodes`, `verifyBackupCode`

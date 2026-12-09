@@ -5,34 +5,35 @@ import { useSession } from "@/context/session-context"
 import { useEncryption } from "@/context/encryption-context"
 import { elysia } from "@/lib/elysia"
 import {
+  decryptVaultData,
+  decryptVaultObject,
   deriveVaultKey,
   encryptVaultData,
   encryptVaultObject,
-  decryptVaultData,
-  decryptVaultObject,
   setupPinUnlock,
 } from "@/lib/pass-crypto"
+import { deletePinUnlockRecord, getPinUnlockRecord, savePinUnlockRecord } from "@/lib/encryption-vault"
 import {
-  getPinUnlockRecord,
-  savePinUnlockRecord,
-  deletePinUnlockRecord,
-} from "@/lib/encryption-vault"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Badge } from "@workspace/ui/components/badge"
-import {
-  IconUpload,
-  IconDownload,
-  IconCheck,
-  IconAlertCircle,
-  IconEye,
-  IconEyeOff,
-  IconKey,
-  IconShieldLock,
-  IconClock,
-  IconTrash,
-} from "@tabler/icons-react"
+  Alert,
+  AlertBody,
+  AlertIcon,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Label,
+  PasswordInput,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Text,
+} from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconDownload, IconKey, IconShieldLock, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
@@ -44,12 +45,9 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   const userId = session?.user?.id || "default_user"
   const encryption = useEncryption()
 
-
-  // Inactivity & Clipboard Settings
   const [autoLockTimeout, setAutoLockTimeout] = useState<number>(15)
   const [clipboardTimeout, setClipboardTimeout] = useState<number>(30)
 
-  // PIN Unlock state
   const [isPinActive, setIsPinActive] = useState<boolean>(false)
   const [showPinSetup, setShowPinSetup] = useState<boolean>(false)
   const [newPin, setNewPin] = useState<string>("")
@@ -57,24 +55,18 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   const [showPinValue, setShowPinValue] = useState<boolean>(false)
   const [isSavingPin, setIsSavingPin] = useState<boolean>(false)
 
-  // Import / Export state
   const [isImporting, setIsImporting] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const [importSummary, setImportSummary] = useState<string | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Load preferences from localStorage and check PIN availability
   useEffect(() => {
     try {
       const savedAutoLock = localStorage.getItem(AUTO_LOCK_KEY)
-      if (savedAutoLock !== null) {
-        setAutoLockTimeout(Number(savedAutoLock))
-      }
+      if (savedAutoLock !== null) setAutoLockTimeout(Number(savedAutoLock))
       const savedClip = localStorage.getItem(CLIPBOARD_TIMEOUT_KEY)
-      if (savedClip !== null) {
-        setClipboardTimeout(Number(savedClip))
-      }
+      if (savedClip !== null) setClipboardTimeout(Number(savedClip))
     } catch {}
 
     if (userId) {
@@ -88,11 +80,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
     setAutoLockTimeout(minutes)
     try {
       localStorage.setItem(AUTO_LOCK_KEY, String(minutes))
-      toast.success(
-        minutes === 0
-          ? "Auto-lock disabled"
-          : `Auto-lock set to ${minutes} ${minutes === 1 ? "minute" : "minutes"}`
-      )
+      toast.success(minutes === 0 ? "Auto-lock disabled" : `Auto-lock set to ${minutes} ${minutes === 1 ? "minute" : "minutes"}`)
     } catch {}
   }
 
@@ -100,14 +88,9 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
     setClipboardTimeout(seconds)
     try {
       localStorage.setItem(CLIPBOARD_TIMEOUT_KEY, String(seconds))
-      toast.success(
-        seconds === 0
-          ? "Clipboard auto-clear disabled"
-          : `Clipboard will clear after ${seconds} seconds`
-      )
+      toast.success(seconds === 0 ? "Clipboard auto-clear disabled" : `Clipboard will clear after ${seconds} seconds`)
     } catch {}
   }
-
 
   const handleSavePin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -141,9 +124,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   }
 
   const handleDisablePin = async () => {
-    if (!confirm("Are you sure you want to disable PIN unlock on this device?")) {
-      return
-    }
+    if (!confirm("Are you sure you want to disable PIN unlock on this device?")) return
     try {
       await deletePinUnlockRecord(userId)
       setIsPinActive(false)
@@ -153,7 +134,6 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
     }
   }
 
-  // Export Decrypted Passwords JSON
   const handleExport = async () => {
     if (!encryption.isActive || !encryption.secretKey) {
       toast.error("Please unlock your vault first")
@@ -165,25 +145,15 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
       const vaultKey = deriveVaultKey(encryption.secretKey)
       const res = await elysia.akaromi.export.get()
 
-      if (!res?.data) {
-        throw new Error("Failed to fetch vault backup")
-      }
+      if (!res?.data) throw new Error("Failed to fetch vault backup")
 
       const rawCiphers = res.data.ciphers || []
-
       const decryptedItems = rawCiphers
         .map((c: any) => {
           try {
             const title = decryptVaultData(c.encryptedTitle, vaultKey)
             const data = decryptVaultObject<any>(c.encryptedData, vaultKey)
-            return {
-              id: c.id,
-              type: c.type,
-              title,
-              favorite: c.favorite,
-              data,
-              createdAt: c.createdAt,
-            }
+            return { id: c.id, type: c.type, title, favorite: c.favorite, data, createdAt: c.createdAt }
           } catch {
             return null
           }
@@ -198,8 +168,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
         items: decryptedItems,
       }
 
-      const jsonStr = JSON.stringify(exportPayload, null, 2)
-      const blob = new Blob([jsonStr], { type: "application/json" })
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" })
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
@@ -217,7 +186,6 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
     }
   }
 
-  // Import JSON / CSV Passwords
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -238,16 +206,12 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
       try {
         parsed = JSON.parse(text)
       } catch {
-        toast.error(
-          "Please provide a valid JSON export (Bitwarden or Akaromi format)"
-        )
+        toast.error("Please provide a valid JSON export (Bitwarden or Akaromi format)")
         setIsImporting(false)
         return
       }
 
       const rawItems: any[] = parsed.items || []
-
-      // Batch payloads to encrypt locally
       const ciphersToImport: {
         tempFolderId?: string | null
         type: "LOGIN" | "SSH_KEY"
@@ -261,20 +225,12 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
         const title = item.name || item.title || "Untitled"
         const favorite = Boolean(item.favorite)
 
-        if (
-          item.type === 1 ||
-          item.type === "LOGIN" ||
-          item.login ||
-          item.data?.username
-        ) {
+        if (item.type === 1 || item.type === "LOGIN" || item.login || item.data?.username) {
           const loginPayload = {
             username: item.login?.username || item.data?.username || "",
             password: item.login?.password || item.data?.password || "",
             uris: item.login?.uris
-              ? item.login.uris.map((u: any) => ({
-                  uri: u.uri,
-                  match: u.match ?? "BASE_DOMAIN",
-                }))
+              ? item.login.uris.map((u: any) => ({ uri: u.uri, match: u.match ?? "BASE_DOMAIN" }))
               : item.data?.uris || [],
             totpSecret: item.login?.totp || item.data?.totpSecret || "",
             notes: item.notes || item.data?.notes || "",
@@ -291,10 +247,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
         }
       }
 
-      // Send to Elysia batch import endpoint
-      const res = await elysia.akaromi.import.post({
-        ciphers: ciphersToImport,
-      })
+      const res = await elysia.akaromi.import.post({ ciphers: ciphersToImport })
 
       if (res?.data?.success) {
         const msg = `Successfully imported ${res.data.importedCiphersCount} items.`
@@ -302,304 +255,241 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
         toast.success(msg)
       } else {
         const errorVal = res?.error?.value
-        const errorMsg =
-          typeof errorVal === "string"
-            ? errorVal
-            : (errorVal as any)?.detail ||
-              (errorVal as any)?.message ||
-              "Import failed"
+        const errorMsg = typeof errorVal === "string" ? errorVal : (errorVal as any)?.detail || (errorVal as any)?.message || "Import failed"
         throw new Error(errorMsg)
       }
     } catch (err: any) {
       toast.error("Import failed: " + (err?.message || "Invalid file format"))
     } finally {
       setIsImporting(false)
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ""
-      }
+      if (fileInputRef.current) fileInputRef.current.value = ""
     }
   }
 
   return (
     <div className="space-y-6">
-
       {/* Security & Vault Preferences */}
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
-        <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-          <IconShieldLock className="size-5 text-foreground" />
-          <div>
-            <h3 className="text-sm font-bold text-foreground">
-              Security & Vault Preferences
-            </h3>
-            <p className="text-[11px] text-muted-foreground">
-              Configure auto-lock timers, clipboard protection, and device PIN unlock.
-            </p>
-          </div>
-        </div>
-
-        {/* Inactivity Auto-Lock */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-1 border-b border-border/40">
-          <div>
-            <Label className="text-xs font-semibold text-foreground">
-              Inactivity Auto-Lock
-            </Label>
-            <p className="text-[11px] text-muted-foreground">
-              Automatically locks your vault when no activity is detected.
-            </p>
-          </div>
-          <select
-            value={autoLockTimeout}
-            onChange={(e) => handleAutoLockChange(Number(e.target.value))}
-            className="h-8 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-hidden"
-          >
-            <option value={1}>1 minute</option>
-            <option value={5}>5 minutes</option>
-            <option value={15}>15 minutes (Default)</option>
-            <option value={30}>30 minutes</option>
-            <option value={60}>1 hour</option>
-            <option value={0}>Never (Disabled)</option>
-          </select>
-        </div>
-
-        {/* Clipboard Auto-Clear */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-1 border-b border-border/40">
-          <div>
-            <Label className="text-xs font-semibold text-foreground">
-              Clipboard Auto-Clear
-            </Label>
-            <p className="text-[11px] text-muted-foreground">
-              Wipes copied passwords and 2FA codes from your clipboard for privacy.
-            </p>
-          </div>
-          <select
-            value={clipboardTimeout}
-            onChange={(e) => handleClipboardTimeoutChange(Number(e.target.value))}
-            className="h-8 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-hidden"
-          >
-            <option value={10}>10 seconds</option>
-            <option value={20}>20 seconds</option>
-            <option value={30}>30 seconds (Default)</option>
-            <option value={60}>60 seconds</option>
-            <option value={0}>Never (Disabled)</option>
-          </select>
-        </div>
-
-        {/* PIN Unlock Setup */}
-        <div className="space-y-3 pt-1">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <Card borderRadius="l">
+        <CardHeader className="border-b border-(--border)/60">
+          <div className="flex items-center gap-2">
+            <IconShieldLock className="size-5 text-(--foreground)" />
             <div>
-              <div className="flex items-center gap-2">
-                <Label className="text-xs font-semibold text-foreground">
-                  PIN Unlock
-                </Label>
-                <Badge
-                  variant="outline"
-                  className={
-                    isPinActive
-                      ? "text-[10px] text-foreground"
-                      : "text-[10px] text-muted-foreground"
-                  }
-                >
-                  {isPinActive ? "Active on this device" : "Not configured"}
-                </Badge>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                Unlock your vault with a quick 4-12 digit PIN on this browser.
-                Rate-limited with automatic lockout after 5 failed attempts.
-              </p>
+              <CardTitle className="text-sm">Security & Vault Preferences</CardTitle>
+              <CardDescription className="text-xs">
+                Configure auto-lock timers, clipboard protection, and device PIN unlock.
+              </CardDescription>
             </div>
+          </div>
+        </CardHeader>
 
-            <div className="flex items-center gap-2">
-              {isPinActive ? (
-                <>
+        <CardContent className="space-y-4">
+          {/* Inactivity Auto-Lock */}
+          <div className="flex flex-col gap-2 border-b border-(--border)/40 pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <Label size="s" className="font-semibold">
+                Inactivity Auto-Lock
+              </Label>
+              <Text size="xs" color="muted">
+                Automatically locks your vault when no activity is detected.
+              </Text>
+            </div>
+            <Select value={String(autoLockTimeout)} onValueChange={(v) => handleAutoLockChange(Number(v))}>
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">1 minute</SelectItem>
+                <SelectItem value="5">5 minutes</SelectItem>
+                <SelectItem value="15">15 minutes (Default)</SelectItem>
+                <SelectItem value="30">30 minutes</SelectItem>
+                <SelectItem value="60">1 hour</SelectItem>
+                <SelectItem value="0">Never (Disabled)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Clipboard Auto-Clear */}
+          <div className="flex flex-col gap-2 border-b border-(--border)/40 pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <Label size="s" className="font-semibold">
+                Clipboard Auto-Clear
+              </Label>
+              <Text size="xs" color="muted">
+                Wipes copied passwords and 2FA codes from your clipboard for privacy.
+              </Text>
+            </div>
+            <Select value={String(clipboardTimeout)} onValueChange={(v) => handleClipboardTimeoutChange(Number(v))}>
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 seconds</SelectItem>
+                <SelectItem value="20">20 seconds</SelectItem>
+                <SelectItem value="30">30 seconds (Default)</SelectItem>
+                <SelectItem value="60">60 seconds</SelectItem>
+                <SelectItem value="0">Never (Disabled)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* PIN Unlock Setup */}
+          <div className="space-y-3 pt-1">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Label size="s" className="font-semibold">
+                    PIN Unlock
+                  </Label>
+                  <Badge variant={isPinActive ? "positive" : "outline"} size="xs">
+                    {isPinActive ? "Active on this device" : "Not configured"}
+                  </Badge>
+                </div>
+                <Text size="xs" color="muted" className="mt-0.5">
+                  Unlock your vault with a quick 4-12 digit PIN on this browser. Rate-limited with automatic lockout after 5 failed attempts.
+                </Text>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {isPinActive ? (
+                  <>
+                    <Button variant="outline" size="s" disabled={!encryption.isActive} onClick={() => setShowPinSetup(!showPinSetup)}>
+                      Change PIN
+                    </Button>
+                    <Button variant="destructive" size="s" onClick={handleDisablePin}>
+                      Disable PIN
+                    </Button>
+                  </>
+                ) : (
                   <Button
                     variant="outline"
-                    size="sm"
-                    isDisabled={!encryption.isActive}
+                    size="s"
+                    disabled={!encryption.isActive}
                     onClick={() => setShowPinSetup(!showPinSetup)}
-                    className="h-8 rounded-xl text-xs"
+                    startIcon={<IconKey />}
                   >
-                    Change PIN
+                    Configure PIN
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleDisablePin}
-                    className="h-8 text-xs text-destructive hover:bg-destructive/10"
-                  >
-                    Disable PIN
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  isDisabled={!encryption.isActive}
-                  onClick={() => setShowPinSetup(!showPinSetup)}
-                  className="h-8 gap-1.5 rounded-xl text-xs"
-                >
-                  <IconKey className="size-3.5 text-foreground" />
-                  <span>Configure PIN</span>
-                </Button>
-              )}
+                )}
+              </div>
             </div>
-          </div>
 
-          {!encryption.isActive && (
-            <p className="text-[11px] text-muted-foreground">
-              * Unlock your vault above using your account password to configure or update your PIN.
-            </p>
-          )}
+            {!encryption.isActive && (
+              <Text size="xs" color="muted">
+                * Unlock your vault above using your account password to configure or update your PIN.
+              </Text>
+            )}
 
-          {/* Inline PIN Setup Form */}
-          {showPinSetup && encryption.isActive && (
-            <form
-              onSubmit={handleSavePin}
-              className="space-y-3 rounded-xl border border-border/80 bg-muted/20 p-4"
-            >
-              <span className="text-xs font-bold text-foreground">
-                {isPinActive ? "Change Vault PIN" : "Set New Vault PIN"}
-              </span>
+            {showPinSetup && encryption.isActive && (
+              <form onSubmit={handleSavePin} className="space-y-3 rounded-xl border border-(--border) bg-(--accent)/25 p-4">
+                <Text size="xs" weight="bold">
+                  {isPinActive ? "Change Vault PIN" : "Set New Vault PIN"}
+                </Text>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <Label className="text-[11px] text-muted-foreground">
-                    New PIN (4-12 digits)
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      type={showPinValue ? "text" : "password"}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label size="s">New PIN (4-12 digits)</Label>
+                    <PasswordInput
+                      size="s"
+                      revealed={showPinValue}
+                      onRevealedChange={setShowPinValue}
                       value={newPin}
                       onChange={(e) => setNewPin(e.target.value)}
                       placeholder="••••"
                       maxLength={12}
-                      className="h-8 rounded-xl pe-8 font-mono text-xs"
+                      className="font-mono"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPinValue(!showPinValue)}
-                      className="absolute inset-y-0 end-0 flex items-center pe-2 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPinValue ? (
-                        <IconEyeOff className="size-3.5" />
-                      ) : (
-                        <IconEye className="size-3.5" />
-                      )}
-                    </button>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label size="s">Confirm PIN</Label>
+                    <PasswordInput
+                      size="s"
+                      revealed={showPinValue}
+                      onRevealedChange={setShowPinValue}
+                      value={confirmPin}
+                      onChange={(e) => setConfirmPin(e.target.value)}
+                      placeholder="••••"
+                      maxLength={12}
+                      className="font-mono"
+                    />
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <Label className="text-[11px] text-muted-foreground">
-                    Confirm PIN
-                  </Label>
-                  <Input
-                    type={showPinValue ? "text" : "password"}
-                    value={confirmPin}
-                    onChange={(e) => setConfirmPin(e.target.value)}
-                    placeholder="••••"
-                    maxLength={12}
-                    className="h-8 rounded-xl font-mono text-xs"
-                  />
+                <div className="flex justify-end gap-2 pt-1">
+                  <Button type="button" variant="outline" size="xs" onClick={() => setShowPinSetup(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" size="xs" disabled={isSavingPin || !newPin || newPin.length < 4}>
+                    {isSavingPin ? "Saving..." : "Save PIN"}
+                  </Button>
                 </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowPinSetup(false)}
-                  className="h-7 rounded-lg text-xs"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  isDisabled={isSavingPin || !newPin || newPin.length < 4}
-                  className="h-7 rounded-lg text-xs font-semibold shadow-xs"
-                >
-                  {isSavingPin ? "Saving..." : "Save PIN"}
-                </Button>
-              </div>
-            </form>
-          )}
-        </div>
-      </div>
+              </form>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Import / Export Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Import */}
-        <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs">
-          <div className="space-y-1.5">
+        <Card borderRadius="l" className="justify-between">
+          <CardHeader>
             <div className="flex items-center gap-2">
-              <IconUpload className="size-4 text-foreground" />
-              <h3 className="text-xs font-bold text-foreground">
-                Import Passwords
-              </h3>
+              <IconUpload className="size-4 text-(--foreground)" />
+              <CardTitle className="text-xs">Import Passwords</CardTitle>
             </div>
-            <p className="text-[11px] text-muted-foreground">
-              Import credentials from Bitwarden JSON or Akaromi backup.
-              Credentials are encrypted client-side before syncing.
-            </p>
-          </div>
-
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,.csv"
-              onChange={handleFileChange}
-              className="hidden"
-              id="settings-vault-file-import"
-            />
+            <CardDescription className="text-xs">
+              Import credentials from Bitwarden JSON or Akaromi backup. Credentials are encrypted client-side before syncing.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <input ref={fileInputRef} type="file" accept=".json,.csv" onChange={handleFileChange} className="hidden" id="settings-vault-file-import" />
             <Button
               variant="outline"
-              size="sm"
-              isDisabled={!encryption.isActive || isImporting}
+              size="s"
+              fullWidth
+              disabled={!encryption.isActive || isImporting}
               onClick={() => fileInputRef.current?.click()}
-              className="h-9 w-full cursor-pointer gap-1.5 rounded-xl text-xs"
+              startIcon={<IconUpload />}
             >
-              <IconUpload className="size-3.5" />
               {isImporting ? "Importing..." : "Choose File to Import"}
             </Button>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Export */}
-        <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs">
-          <div className="space-y-1.5">
+        <Card borderRadius="l" className="justify-between">
+          <CardHeader>
             <div className="flex items-center gap-2">
-              <IconDownload className="size-4 text-foreground" />
-              <h3 className="text-xs font-bold text-foreground">
-                Export Passwords
-              </h3>
+              <IconDownload className="size-4 text-(--foreground)" />
+              <CardTitle className="text-xs">Export Passwords</CardTitle>
             </div>
-            <p className="text-[11px] text-muted-foreground">
-              Export an unencrypted JSON backup of all logins and credentials.
-              Store this file in a secure encrypted volume.
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            isDisabled={!encryption.isActive || isExporting}
-            onClick={handleExport}
-            className="h-9 w-full cursor-pointer gap-1.5 rounded-xl text-xs"
-          >
-            <IconDownload className="size-3.5" />
-            {isExporting ? "Exporting..." : "Export Unencrypted JSON"}
-          </Button>
-        </div>
+            <CardDescription className="text-xs">
+              Export an unencrypted JSON backup of all logins and credentials. Store this file in a secure encrypted volume.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              variant="outline"
+              size="s"
+              fullWidth
+              disabled={!encryption.isActive || isExporting}
+              onClick={handleExport}
+              startIcon={<IconDownload />}
+            >
+              {isExporting ? "Exporting..." : "Export Unencrypted JSON"}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       {importSummary && (
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-muted/60 p-3 text-xs text-foreground">
-          <IconCheck className="size-4 shrink-0" />
-          <span>{importSummary}</span>
-        </div>
+        <Alert priority="low">
+          <AlertIcon>
+            <IconCheck />
+          </AlertIcon>
+          <AlertBody>
+            <Text size="xs">{importSummary}</Text>
+          </AlertBody>
+        </Alert>
       )}
     </div>
   )

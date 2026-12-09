@@ -27,13 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const title =
-      movieData.titlePrimary || movieData.titleSecondary || `Movie #${numericId}`
+    const title = movieData.titlePrimary || movieData.titleSecondary || `Movie #${numericId}`
     return buildBorealisDetailMetadata({
       title: `Borealis | Movies > ${title}`,
-      description: movieData.description
-        ? movieData.description.slice(0, 160).replace(/<[^>]*>/g, "")
-        : `${title} details on Borealis`,
+      description: movieData.description ? movieData.description.slice(0, 160).replace(/<[^>]*>/g, "") : `${title} details on Borealis`,
       image: movieData.coverImage,
     })
   } catch {
@@ -62,10 +59,5 @@ export default async function DetailPage({ params, searchParams }: Props) {
 
   const raw = (res.data as any)?.media ?? res.data
 
-  return (
-    <MediaDetailView
-      media={toNormalizedMediaOverview("movies", raw)}
-      isQueuedFetch={isQueued}
-    />
-  )
+  return <MediaDetailView media={toNormalizedMediaOverview("movies", raw)} isQueuedFetch={isQueued} />
 }

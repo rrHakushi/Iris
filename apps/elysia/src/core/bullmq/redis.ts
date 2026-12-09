@@ -1,7 +1,5 @@
-import type { ConnectionOptions } from 'bullmq'
-import { LogFactory } from '@NamelessLiberty/logger'
-
-const logger = new LogFactory('BullMQ:Redis')
+import type { ConnectionOptions } from "bullmq"
+import { BULLMQ_DEFAULTS } from "../../constants"
 
 /**
  * Parses and validates Redis environment variables for BullMQ queues and workers.
@@ -13,7 +11,7 @@ export function getBullMQConnectionOptions(): ConnectionOptions {
   const portRaw = Bun.env.REDIS_PORT
 
   if (!host || !portRaw) {
-    throw new Error('Missing required Redis environment variable(s): REDIS_HOST and/or REDIS_PORT')
+    throw new Error("Missing required Redis environment variable(s): REDIS_HOST and/or REDIS_PORT")
   }
 
   const port = Number(portRaw)
@@ -23,16 +21,16 @@ export function getBullMQConnectionOptions(): ConnectionOptions {
 
   // Step 2: Build BullMQ-compliant IORedis connection options
   const dbRaw = Bun.env.REDIS_DB
-  const db = dbRaw !== undefined && dbRaw !== '' ? Number(dbRaw) : 0
+  const db = dbRaw !== undefined && dbRaw !== "" ? Number(dbRaw) : undefined
 
   return {
     host,
     port,
     ...(Bun.env.REDIS_PASSWORD ? { password: Bun.env.REDIS_PASSWORD } : {}),
-    db: Number.isFinite(db) ? db : 0,
+    ...(db !== undefined && Number.isFinite(db) ? { db } : {}),
     maxRetriesPerRequest: null,
     enableReadyCheck: false,
-    retryStrategy: (times: number) => Math.min(times * 250, 5000),
+    retryStrategy: (times: number) => Math.min(times * BULLMQ_DEFAULTS.REDIS_RETRY_STEP_MS, BULLMQ_DEFAULTS.REDIS_RETRY_MAX_MS),
   }
 }
 
@@ -40,28 +38,19 @@ export function getBullMQConnectionOptions(): ConnectionOptions {
  * Checks whether a Redis/BullMQ error is a transient socket reset that BullMQ reconnects automatically.
  */
 export function isTransientSocketError(err: unknown): boolean {
-  const message = (err as Error)?.message || String(err || '')
-  return (
-    message.includes('ECONNRESET') ||
-    message.includes('EPIPE') ||
-    message.includes('ETIMEDOUT') ||
-    message.includes('Connection is closed') ||
-    message.includes('Socket closed unexpectedly')
-  )
+  const message = (err instanceof Error ? err.message : String(err)) || String(err || "")
+  return message.includes("ECONNRESET") || message.includes("EPIPE") || message.includes("ETIMEDOUT") || message.includes("Connection is closed") || message.includes("Socket closed unexpectedly")
 }
 
 /**
  * Attaches standard error logging to any BullMQ Queue, Worker, or QueueEvents emitter.
  */
-export function attachBullMQErrorHandler(
-  emitter: { on: (event: 'error', listener: (err: Error) => void) => unknown },
-  scope: string
-): void {
-  emitter.on('error', (err: Error) => {
+export function attachBullMQErrorHandler(emitter: { on: (event: "error", listener: (err: Error) => void) => unknown }, scope: string): void {
+  emitter.on("error", (err: Error) => {
     if (isTransientSocketError(err)) {
-      logger.warn(`[${scope}] Transient Redis socket error (auto-reconnecting): ${err.message}`)
+      console.warn(`[${scope}] Transient Redis socket error (auto-reconnecting): ${err.message}`)
       return
     }
-    logger.error(`[${scope}] BullMQ error:`, err)
+    console.error(`[${scope}] BullMQ error:`, err)
   })
 }

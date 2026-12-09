@@ -5,18 +5,20 @@ import type { SidebarConfig } from "@/types/sidebar-config"
 import {
   IconSearch,
   IconHistory,
-  IconSparkles,
   IconWorld,
   IconPhoto,
   IconNews,
   IconVideo,
-} from "@tabler/icons-react"
+  IconMap,
+  IconMusic,
+  IconCode,
+  IconAtom,
+  IconFolder,
+  IconUsers,
+} from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@/context/session-context"
 
-export function getKiroshiSidebarConfig(
-  session: Session | null,
-  t?: (key: string) => string
-): SidebarConfig {
+export function getKiroshiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {
   const tr = (key: string, fallback: string) => {
     if (!t) return fallback
     try {
@@ -70,7 +72,7 @@ export function getKiroshiSidebarConfig(
     // Discover Section
     // ----------------------------------------------------
     {
-      section: tr("explore", "Search"),
+      section: "",
       dataKey: "search-section",
       items: [
         {
@@ -125,6 +127,48 @@ export function getKiroshiSidebarConfig(
           icon: <IconNews className="size-4" />,
           position: 4,
         },
+        {
+          label: tr("map", "Map"),
+          dataKey: "cat-map",
+          href: "/kiroshi?category=map",
+          icon: <IconMap className="size-4" />,
+          position: 5,
+        },
+        {
+          label: tr("music", "Music"),
+          dataKey: "cat-music",
+          href: "/kiroshi?category=music",
+          icon: <IconMusic className="size-4" />,
+          position: 6,
+        },
+        {
+          label: tr("it", "IT"),
+          dataKey: "cat-it",
+          href: "/kiroshi?category=it",
+          icon: <IconCode className="size-4" />,
+          position: 7,
+        },
+        {
+          label: tr("science", "Science"),
+          dataKey: "cat-science",
+          href: "/kiroshi?category=science",
+          icon: <IconAtom className="size-4" />,
+          position: 8,
+        },
+        {
+          label: tr("files", "Files"),
+          dataKey: "cat-files",
+          href: "/kiroshi?category=files",
+          icon: <IconFolder className="size-4" />,
+          position: 9,
+        },
+        {
+          label: tr("social", "Social"),
+          dataKey: "cat-social",
+          href: "/kiroshi?category=social_media",
+          icon: <IconUsers className="size-4" />,
+          position: 10,
+        },
       ],
     },
   ]
@@ -137,4 +181,3 @@ export function useKiroshiSidebarConfig(session: Session | null): SidebarConfig 
 // Aliases for backwards compatibility
 export const getSearchSidebarConfig = getKiroshiSidebarConfig
 export const useSearchSidebarConfig = useKiroshiSidebarConfig
-

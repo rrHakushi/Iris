@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import { useTranslations } from "next-intl"
-import { IconCompass, IconHome } from "@tabler/icons-react"
+import { IconCompass, IconHome } from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@/context/session-context"
 import type { SidebarConfig } from "@/types/sidebar-config"
 

@@ -1,20 +1,8 @@
-export type MediaType =
-  "ANIME" | "MANGA" | "MOVIE" | "TV" | "MUSIC" | "GAME" | "BOOK"
+export type MediaType = "ANIME" | "MANGA" | "MOVIE" | "TV" | "MUSIC" | "GAME" | "BOOK"
 
-export type MediaFormat =
-  | "TV"
-  | "TV_SHORT"
-  | "MOVIE"
-  | "SPECIAL"
-  | "OVA"
-  | "ONA"
-  | "MUSIC"
-  | "MANGA"
-  | "NOVEL"
-  | "ONE_SHOT"
+export type MediaFormat = "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC" | "MANGA" | "NOVEL" | "ONE_SHOT"
 
-export type MediaStatus =
-  "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS"
+export type MediaStatus = "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS"
 
 export interface MediaSearchResult {
   id?: string
@@ -50,12 +38,7 @@ export interface MediaSearchResult {
 }
 
 /** Unified list status used across IRIS (mirrors the DB `ListStatus` enum). */
-export type UnifiedListStatus =
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "DROPPED"
-  | "COMPLETED"
-  | "PLANNED"
+export type UnifiedListStatus = "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED"
 
 export interface LibraryItem {
   id: string

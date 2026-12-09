@@ -1,33 +1,29 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { HTTP_STATUS } from "../../../constants"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 
 export const BorealisMangaModel = {
   catalogQuery: t.Optional(
     t.Object({
-      cursor: t.Optional(t.Numeric({ description: 'Cursor ID for pagination' })),
-      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: 'Page number' })),
-      limit: t.Optional(t.Numeric({ default: 50, minimum: 1, maximum: 100, description: 'Items per page (default 50)' })),
-      search: t.Optional(t.String({ description: 'Filter by search keyword in titles' })),
-      genres: t.Optional(t.String({ description: 'Comma-separated genre names' })),
-      tags: t.Optional(t.String({ description: 'Comma-separated tag names' })),
-      formats: t.Optional(t.String({ description: 'Comma-separated formats' })),
-      statuses: t.Optional(t.String({ description: 'Comma-separated statuses' })),
-      years: t.Optional(t.String({ description: 'Comma-separated years' })),
-      country: t.Optional(t.String({ description: 'Country filter' })),
-      sortBy: t.Optional(
-        t.Union(
-          [
-            t.Literal('popularity'),
-            t.Literal('score'),
-            t.Literal('title'),
-            t.Literal('releaseDate'),
-            t.Literal('trending'),
-            t.Literal('favorites'),
-            t.Literal('updatedAt'),
-          ],
-          { default: 'popularity' }
-        )
+      cursor: t.Optional(t.Numeric({ description: "Cursor ID for pagination" })),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
+      limit: t.Optional(
+        t.Numeric({
+          default: 50,
+          minimum: 1,
+          maximum: 100,
+          description: "Items per page (default 50)",
+        })
       ),
-      sortOrder: t.Optional(t.Union([t.Literal('asc'), t.Literal('desc')], { default: 'desc' })),
+      search: t.Optional(t.String({ description: "Filter by search keyword in titles" })),
+      genres: t.Optional(t.String({ description: "Comma-separated genre names" })),
+      tags: t.Optional(t.String({ description: "Comma-separated tag names" })),
+      formats: t.Optional(t.String({ description: "Comma-separated formats" })),
+      statuses: t.Optional(t.String({ description: "Comma-separated statuses" })),
+      years: t.Optional(t.String({ description: "Comma-separated years" })),
+      country: t.Optional(t.String({ description: "Country filter" })),
+      sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("score"), t.Literal("title"), t.Literal("releaseDate"), t.Literal("trending"), t.Literal("favorites"), t.Literal("updatedAt")], { default: "popularity" })),
+      sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     })
   ),
 
@@ -74,12 +70,12 @@ export const BorealisMangaModel = {
   }),
 
   param: t.Object({
-    mangaId: t.Numeric({ minimum: 1, description: 'Manga ID' }),
+    mangaId: t.Numeric({ minimum: 1, description: "Manga ID" }),
   }),
 
   detailResponse: t.Object({
     success: t.Boolean(),
-    media: t.Any({ description: 'Manga overview metadata' }),
+    media: t.Any({ description: "Manga overview metadata" }),
   }),
 
   refreshResponse: t.Object({
@@ -90,7 +86,14 @@ export const BorealisMangaModel = {
 
   similarQuery: t.Optional(
     t.Object({
-      limit: t.Optional(t.Numeric({ default: 24, minimum: 1, maximum: 50, description: 'Number of recommendations' })),
+      limit: t.Optional(
+        t.Numeric({
+          default: 24,
+          minimum: 1,
+          maximum: 50,
+          description: "Number of recommendations",
+        })
+      ),
     })
   ),
 
@@ -206,9 +209,16 @@ export const BorealisMangaModel = {
 
   peopleQuery: t.Optional(
     t.Object({
-      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: 'Page number' })),
-      limit: t.Optional(t.Numeric({ default: 40, minimum: 1, maximum: 100, description: 'Items per page' })),
-      status: t.Optional(t.String({ description: 'Filter by list status' })),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
+      limit: t.Optional(
+        t.Numeric({
+          default: 40,
+          minimum: 1,
+          maximum: 100,
+          description: "Items per page",
+        })
+      ),
+      status: t.Optional(t.String({ description: "Filter by list status" })),
     })
   ),
 
@@ -280,40 +290,39 @@ export const BorealisMangaModel = {
     {
       type: t.String(),
       title: t.String(),
-      status: t.Literal(404),
+      status: t.Literal(HTTP_STATUS.NOT_FOUND),
       detail: t.String(),
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Manga not found' }
+    { description: "Manga not found" }
   ),
 
   validationError: t.Object(
     {
       type: t.String(),
       title: t.String(),
-      status: t.Literal(422),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY),
       detail: t.String(),
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Validation error' }
+    { description: "Validation error" }
   ),
 
   unauthorizedError: t.Object(
     {
       type: t.String(),
       title: t.String(),
-      status: t.Literal(401),
+      status: t.Literal(HTTP_STATUS.UNAUTHORIZED),
       detail: t.String(),
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Unauthorized' }
+    { description: "Unauthorized" }
   ),
 } as const
 
 export type BorealisMangaModel = {
   [k in keyof typeof BorealisMangaModel]: UnwrapSchema<(typeof BorealisMangaModel)[k]>
 }
-

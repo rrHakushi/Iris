@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react"
 import Link from "next/link"
-import { IconPhotoOff } from "@tabler/icons-react"
+import { IconPhotoOff } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
 import type { StaffMemberItem } from "../media-types"
@@ -170,24 +170,13 @@ export function StaffTab({ staff }: StaffTabProps) {
   }, [staff])
 
   if (staff.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-        No staff information available for this title.
-      </div>
-    )
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No staff information available for this title.</div>
   }
 
   return (
     <div className="flex flex-col gap-8">
       {groupedStaff.map((group) => (
-        <BorealisCardGroup
-          key={group.key}
-          title={group.title}
-          rowCount={1}
-          dragFree
-          expandable
-          variant="none"
-        >
+        <BorealisCardGroup key={group.key} title={group.title} rowCount={1} dragFree expandable variant="none">
           {group.items.map((member) => (
             <BorealisCard
               key={member.id}
@@ -207,5 +196,5 @@ export function StaffTab({ staff }: StaffTabProps) {
         </BorealisCardGroup>
       ))}
     </div>
-    )
-  }
+  )
+}

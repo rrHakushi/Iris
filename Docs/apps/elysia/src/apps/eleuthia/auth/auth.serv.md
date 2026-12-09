@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaAuthServ` extends `BaseService` (L23)
+### `class EleuthiaAuthServ` extends `BaseService` (L18)
 
-#### `constructor()` (L26)
+#### `constructor()` (L21)
 
 - _No executable statements_
 
-#### `login(body)` (L33)
+#### `login(body)` (L28)
 Authenticate a user via username/email and password. Returns JWT session token or MFA challenge ticket if 2FA is active.
 
 - **1.** `[Sequence]` Define `rawIdentifier`, `lowerIdentifier`
@@ -36,12 +36,12 @@ Authenticate a user via username/email and password. Returns JWT session token o
 - **7.** `[If]` `isMfaActive`
   - **7.1.** `[Sequence]` Define `mfaTicket`
     ```typescript
-    const mfaTicket = `mfa_${randomBytes(24).toString('hex')}`
+    const mfaTicket = `mfa_${randomBytes(ELEUTHIA_OAUTH.AUTH_CODE_BYTES).toString("hex")}`
     ```
   - **7.2.** `[Sequence]` Cache `set`
   - **7.3.** `[Sequence]` Define `allowedMfaTypes`
     ```typescript
-    const allowedMfaTypes: ('totp' | 'email' | 'passkey')[] = []
+    const allowedMfaTypes: ("totp" | "email" | "passkey")[] = []
     ```
   - **7.4.** `[If]` `hasTotp`
   - **7.5.** `[If]` `hasEmail`
@@ -63,7 +63,7 @@ Authenticate a user via username/email and password. Returns JWT session token o
     - **8.2.1.** `[Try]` Try block
       - **8.2.1.1.** `[Sequence]` Calls `generateUserKeypair` and stores result as `{ publicKey, encryptedPrivateKey }`
       - **8.2.1.2.** `[Sequence]` Database `update` on `User`
-      - **8.2.1.3.** `[Sequence]` Calls `EleuthiaAuthServ.instance.logger.info`
+      - **8.2.1.3.** `[Sequence]` Calls `console.info`
     - **8.2.2.** `[Catch]` Catch (`keyErr`)
       - **8.2.2.1.** `[Warning]` Logs warning — `Failed to auto-upgrade keys for ${user.username}: ${keyErr}`
 - **9.** `[Sequence]` Calls `signUserJwt` and stores result as `token`
@@ -78,13 +78,13 @@ Authenticate a user via username/email and password. Returns JWT session token o
       "id": "<user.id>",
       "username": "<user.username.trim()>",
       "email": "<user.email>",
-      "passwordChangedAt": "<user.passwordChangedAt ? Math.floor(toDate(user.passwordChangedAt).getTime() / 1000) : null>"
+      "passwordChangedAt": "<user.passwordChangedAt ? Math.floor(toDate(user.passwordChangedAt).getTime() / TIME.MS_PER_SECOND) : null>"
     },
     "token": "<token>"
   }
   ```
 
-#### `register(body)` (L130)
+#### `register(body)` (L118)
 Register a new user account with scrypt password and post-quantum keys.
 
 - **1.** `[Sequence]` Define `cleanUsername`, `sanitizedUsername`, `lowerUsername`, `lowerEmail`
@@ -94,7 +94,7 @@ Register a new user account with scrypt password and post-quantum keys.
   const lowerUsername = sanitizedUsername.toLowerCase()
   const lowerEmail = body.email.trim().toLowerCase()
   ```
-- **2.** `[If]` `sanitizedUsername.length < 3`
+- **2.** `[If]` `sanitizedUsername.length < ELEUTHIA_AUTH.MAX_RETRIES`
   - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Username must contain at least 3 characters and only consist of alphanumeric characters or underscores.'
 - **3.** `[If]` `isReservedKeyword(lowerUsername)`
   - **3.1.** `[Error]` Throws `Conflict` (HTTP 409) — `The username '${sanitizedUsername}' is a reserved system or language keyword and cannot be registered.`
@@ -106,8 +106,8 @@ Register a new user account with scrypt password and post-quantum keys.
 - **8.** `[Sequence]` Define `createUserWithAdminCheck`, `txFn`, `user`
   ```typescript
   const createUserWithAdminCheck = async (dbClient: typeof prisma) => { const userCount = await countOf(dbClient.orm.public.User) const permissions: number[] = [] if (userCount === 0) { permissions.push(Number(IRISFlags.ADMINISTRATOR)) } ...
-  const txFn = prisma as unknown as { $transaction?: <T>(fn: (tx: any) => Promise<T>, opts?: unknown) => Promise<T> }.$transaction
-  const user = (typeof txFn === 'function' ? await txFn.call( prisma, async (tx: any) => createUserWithAdminCheck(tx?.orm ? tx : prisma), { isolationLevel: 'Serializable' } ) : await createUserWithAdminCheck(prisma)) as Awaited<ReturnType<typeof createUserWithAdminCheck>>
+  const txFn = prisma as unknown as { $transaction?: <T>(fn: (tx) => Promise<T>, opts?: unknown) => Promise<T> }.$transaction
+  const user = (typeof txFn === "function" ? await txFn.call(prisma, async (tx) => createUserWithAdminCheck(tx?.orm ? tx : prisma), { isolationLevel: "Serializable" }) : await createUserWithAdminCheck(prisma)) as Awaited< ReturnType<typeof createUserWithAdminCheck> >
   ```
 - **9.** `[Return]` 
   ```json
@@ -123,7 +123,7 @@ Register a new user account with scrypt password and post-quantum keys.
   }
   ```
 
-#### `changePassword(userId, body)` (L207)
+#### `changePassword(userId, body)` (L188)
 Change user password for an authenticated session.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -144,7 +144,7 @@ Change user password for an authenticated session.
     - **7.1.1.** `[Sequence]` Calls `decryptPrivateKey` and stores result as `decryptedSecret`
     - **7.1.2.** `[Sequence]` Assign `updatedEncryptedPrivateKey`
       ```typescript
-      updatedEncryptedPrivateKey = await encryptPrivateKey( decryptedSecret, body.newPassword )
+      updatedEncryptedPrivateKey = await encryptPrivateKey(decryptedSecret, body.newPassword)
       ```
   - **7.2.** `[Catch]` Catch (`err`)
 - **8.** `[Else]` Otherwise
@@ -163,7 +163,8 @@ Change user password for an authenticated session.
   const now = new Date()
   ```
 - **11.** `[Sequence]` Database `update` on `User`
-- **12.** `[Return]` 
+- **12.** `[Sequence]` Calls `invalidateUserSessionCache`
+- **13.** `[Return]` 
   ```json
   {
     "success": true,
@@ -171,7 +172,7 @@ Change user password for an authenticated session.
   }
   ```
 
-#### `forgotPassword(body)` (L282)
+#### `forgotPassword(body)` (L247)
 Request a password reset token. Generates and caches the reset token for 15 minutes. Email delivery service is intentionally empty as requested.
 
 - **1.** `[Sequence]` Define `lowerEmail`
@@ -182,7 +183,7 @@ Request a password reset token. Generates and caches the reset token for 15 minu
 - **3.** `[If]` `user && user.email`
   - **3.1.** `[Sequence]` Define `resetToken`
     ```typescript
-    const resetToken = randomBytes(32).toString('hex')
+    const resetToken = randomBytes(ELEUTHIA_AUTH.TOKEN_BYTES).toString('hex')
     ```
   - **3.2.** `[Sequence]` Cache `set`
   - **3.3.** `[Sequence]` Calls `this.sendPasswordResetEmail`
@@ -194,7 +195,7 @@ Request a password reset token. Generates and caches the reset token for 15 minu
   }
   ```
 
-#### `sendPasswordResetEmail(email, resetToken)`: `Promise<void>` (L312)
+#### `sendPasswordResetEmail(email, resetToken)`: `Promise<void>` (L274)
 Email delivery service for password resets via BullMQ queue.
 
 - **1.** `[Sequence]` Define `baseUrl`, `resetUrl`
@@ -204,7 +205,7 @@ Email delivery service for password resets via BullMQ queue.
   ```
 - **2.** `[Sequence]` Calls `EmailService.sendPasswordResetEmail`
 
-#### `resetPassword(body)` (L324)
+#### `resetPassword(body)` (L283)
 Reset user password using a verified reset token from cache.
 
 - **1.** `[Sequence]` Cache `get` -> `userId`
@@ -229,8 +230,10 @@ Reset user password using a verified reset token from cache.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `CACHE_TTL`, `TIME`, `ELEUTHIA_AUTH`, `ELEUTHIA_OAUTH`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
+- [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `invalidateUserSessionCache`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashPassword`, `verifyPassword`, `signUserJwt`, `generateUserKeypair`, `encryptPrivateKey`, `decryptPrivateKey`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Conflict`, `NotFound`, `Unauthorized`
 - [core/email/email.serv.ts](../../../core/email/email.serv.md) ([[core/email/email.serv]]) — `EmailService`

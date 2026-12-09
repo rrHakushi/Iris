@@ -78,30 +78,17 @@ export function useBrowseHistory() {
     addBrowseQueryToStore(category, query)
   }, [])
 
-  const addVisit = useCallback(
-    (
-      category: BrowseCategory,
-      item: Omit<VisitedMediaItem, "visitedAt"> & { visitedAt?: number }
-    ) => {
-      addBrowseVisitToStore(category, item)
-    },
-    []
-  )
+  const addVisit = useCallback((category: BrowseCategory, item: Omit<VisitedMediaItem, "visitedAt"> & { visitedAt?: number }) => {
+    addBrowseVisitToStore(category, item)
+  }, [])
 
   const removeQuery = useCallback((category: BrowseCategory, query: string) => {
     removeBrowseQueryFromStore(category, query)
   }, [])
 
-  const removeVisit = useCallback(
-    (
-      category: BrowseCategory,
-      id: number | string,
-      type?: "TRACK" | "ALBUM"
-    ) => {
-      removeBrowseVisitFromStore(category, id, type)
-    },
-    []
-  )
+  const removeVisit = useCallback((category: BrowseCategory, id: number | string, type?: "TRACK" | "ALBUM") => {
+    removeBrowseVisitFromStore(category, id, type)
+  }, [])
 
   const clearCategory = useCallback((category: BrowseCategory) => {
     clearCategoryHistoryFromStore(category)

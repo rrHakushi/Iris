@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { unzipSync, Zip, ZipPassThrough } from "fflate"
-import {
-  extractDroppedDataTransfer,
-  formatBytes,
-  formatEta,
-  formatSpeed,
-  groupDirectoryInputFiles,
-  isLikelyUrl,
-} from "./device-info"
+import { extractDroppedDataTransfer, formatBytes, formatEta, formatSpeed, groupDirectoryInputFiles, isLikelyUrl } from "./device-info"
 import { buildTransferItemMetaList } from "./webrtc-mesh"
 
 describe("Tesseract Client Utilities", () => {
@@ -64,10 +57,7 @@ describe("Tesseract Client Utilities", () => {
     const grouped = groupDirectoryInputFiles(fakeFileList)
     expect(grouped.length).toBe(2)
     expect(grouped[0]!.name).toBe("Photos")
-    expect(grouped[0]!.files.map((f) => f.relativePath)).toEqual([
-      "Photos/2026/a.txt",
-      "Photos/b.png",
-    ])
+    expect(grouped[0]!.files.map((f) => f.relativePath)).toEqual(["Photos/2026/a.txt", "Photos/b.png"])
     expect(grouped[1]!.name).toBe("Docs")
     expect(grouped[1]!.files[0]!.relativePath).toBe("Docs/.gitkeep")
   })
@@ -76,8 +66,7 @@ describe("Tesseract Client Utilities", () => {
     const dt = {
       items: [],
       files: [],
-      getData: (type: string) =>
-        type === "text/plain" ? "http://192.168.1.50:3000" : "",
+      getData: (type: string) => (type === "text/plain" ? "http://192.168.1.50:3000" : ""),
     } as unknown as DataTransfer
 
     const res = await extractDroppedDataTransfer(dt)
@@ -160,14 +149,8 @@ describe("Tesseract Client Utilities", () => {
     }
 
     const extracted = unzipSync(archive)
-    expect(Object.keys(extracted).sort()).toEqual([
-      "Project/README.md",
-      "Project/empty.txt",
-    ])
-    expect(new TextDecoder().decode(extracted["Project/README.md"])).toBe(
-      "# Tesseract"
-    )
+    expect(Object.keys(extracted).sort()).toEqual(["Project/README.md", "Project/empty.txt"])
+    expect(new TextDecoder().decode(extracted["Project/README.md"])).toBe("# Tesseract")
     expect(extracted["Project/empty.txt"]!.byteLength).toBe(0)
   })
 })
-

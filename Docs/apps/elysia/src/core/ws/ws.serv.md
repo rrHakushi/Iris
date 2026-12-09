@@ -5,13 +5,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface IrisWebSocket` (L6)
+### `interface IrisWebSocket` (L4)
 
-### `interface WsMessagePayload` (L15)
+### `interface WsMessagePayload` (L13)
 
-### `class WsServ` (L22)
+### `class WsServ` (L20)
 
-#### `getInstance()`: `WsServ` (L38)
+#### `getInstance()`: `WsServ` (L36)
 
 - **1.** `[If]` `!WsServ.instance`
   - **1.1.** `[Sequence]` Assign `WsServ.instance`
@@ -20,25 +20,25 @@
     ```
 - **2.** `[Return]`  — `WsServ.instance`
 
-#### `hasConnection(ws)`: `boolean` (L45)
+#### `hasConnection(ws)`: `boolean` (L43)
 
 - **1.** `[Return]`  — `this.connectionUsers.has(ws)`
 
-#### `getUserId(ws)`: `string | undefined` (L49)
+#### `getUserId(ws)`: `string | undefined` (L47)
 
 - **1.** `[Return]`  — `this.connectionUsers.get(ws)`
 
-#### `hasUserConnections(userId)`: `boolean` (L53)
+#### `hasUserConnections(userId)`: `boolean` (L51)
 
 - **1.** `[Sequence]` Calls `this.userConnections.get` and stores result as `sockets`
 - **2.** `[Return]`  — `Boolean(sockets && sockets.size > 0)`
 
-#### `onUserDisconnected(listener)`: `() => void` (L58)
+#### `onUserDisconnected(listener)`: `() => void` (L56)
 
 - **1.** `[Sequence]` Calls `this.userDisconnectListeners.add`
 - **2.** `[Return]`  — `() => { this.userDisconnectListeners.delete(listener) }`
 
-#### `register(ws, userId)`: `void` (L68)
+#### `register(ws, userId)`: `void` (L66)
 Registers a newly opened WebSocket connection.
 
 - **1.** `[If]` `userId && typeofuserId === 'string' && userId.trim().length > 0`
@@ -59,7 +59,7 @@ Registers a newly opened WebSocket connection.
 - **2.** `[If]` `!this.connectionChannels.has(ws)`
   - **2.1.** `[Sequence]` Calls `this.connectionChannels.set`
 
-#### `unregister(ws)`: `void` (L91)
+#### `unregister(ws)`: `void` (L89)
 Unregisters and cleans up a closed WebSocket connection.
 
 - **1.** `[Sequence]` Calls `this.connectionUsers.get` and stores result as `userId`
@@ -128,33 +128,45 @@ Sends an event payload to a single specific WebSocket connection.
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Warning]` Logs warning — `Error sending message over WebSocket: ${err}`
 
-#### `sendToUser(userId, event, data)`: `void` (L186)
+#### `sendToUser(userId, event, data)`: `void` (L181)
 Sends a targeted real-time event to all active sessions of a given user.
 
 - **1.** `[Sequence]` Calls `this.userConnections.get` and stores result as `sockets`
 - **2.** `[If]` `!sockets || sockets.size === 0`
   - **2.1.** `[Return]`  — `void`
-- **3.** `[Loop]` Iterate `const ws` over `sockets`
-  - **3.1.** `[Sequence]` Calls `this.send`
+- **3.** `[Sequence]` Calls `JSON.stringify` and stores result as `raw`
+- **4.** `[Loop]` Iterate `const ws` over `sockets`
+  - **4.1.** `[Try]` Try block
+    - **4.1.1.** `[Sequence]` Calls `ws.send`
+  - **4.2.** `[Catch]` Catch (`err`)
+    - **4.2.1.** `[Warning]` Logs warning — `Error sending message over WebSocket: ${err}`
 
-#### `broadcastChannel(channel, event, data, excludeWs)`: `void` (L198)
+#### `broadcastChannel(channel, event, data, excludeWs)`: `void` (L204)
 Broadcasts an event to all subscribers of a channel.
 
 - **1.** `[Sequence]` Calls `this.channelSubscriptions.get` and stores result as `subscribers`
 - **2.** `[If]` `!subscribers || subscribers.size === 0`
   - **2.1.** `[Return]`  — `void`
-- **3.** `[Loop]` Iterate `const ws` over `subscribers`
-  - **3.1.** `[If]` `excludeWs && ws === excludeWs`
-  - **3.2.** `[Sequence]` Calls `this.send`
+- **3.** `[Sequence]` Calls `JSON.stringify` and stores result as `raw`
+- **4.** `[Loop]` Iterate `const ws` over `subscribers`
+  - **4.1.** `[If]` `excludeWs && ws === excludeWs`
+  - **4.2.** `[Try]` Try block
+    - **4.2.1.** `[Sequence]` Calls `ws.send`
+  - **4.3.** `[Catch]` Catch (`err`)
+    - **4.3.1.** `[Warning]` Logs warning — `Error sending message over WebSocket: ${err}`
 
-#### `broadcast(event, data)`: `void` (L216)
+#### `broadcast(event, data)`: `void` (L228)
 Broadcasts an event to all active WebSocket connections across all channels.
 
-- **1.** `[Loop]` Iterate `const ws` over `this.connectionUsers.keys()`
-  - **1.1.** `[Sequence]` Calls `this.send`
-- **2.** `[Sequence]` Calls `this.broadcastChannel`
+- **1.** `[Sequence]` Calls `JSON.stringify` and stores result as `raw`
+- **2.** `[Loop]` Iterate `const ws` over `this.connectionUsers.keys()`
+  - **2.1.** `[Try]` Try block
+    - **2.1.1.** `[Sequence]` Calls `ws.send`
+  - **2.2.** `[Catch]` Catch (`err`)
+    - **2.2.1.** `[Warning]` Logs warning — `Error sending message over WebSocket: ${err}`
+- **3.** `[Sequence]` Calls `this.broadcastChannel`
 
-#### `handleMessage(ws, rawMessage)`: `Promise<void>` (L226)
+#### `handleMessage(ws, rawMessage)`: `Promise<void>` (L248)
 Handles incoming message frames from clients.
 
 - **1.** `[Try]` Try block
@@ -173,38 +185,36 @@ Handles incoming message frames from clients.
     ```typescript
     const msg = parsed as Record<string, unknown>
     ```
-  - **1.5.** `[If]` `msg.type === 'auth' && typeofmsg.userId === 'string' && Bun.env.BUN_ENV === 'test'`
+  - **1.5.** `[If]` `msg.type === 'auth' && typeofmsg.userId === 'string' && IS_TEST`
     - **1.5.1.** `[Sequence]` Define `uid`, `conn`
       ```typescript
       const uid = msg.userId.trim()
-      const conn = ws as any.raw ?? ws
+      const conn = ws as unknown as { raw?: IrisWebSocket }.raw ?? ws
       ```
     - **1.5.2.** `[Sequence]` Calls `this.register`
     - **1.5.3.** `[Sequence]` Calls `this.send`
     - **1.5.4.** `[Return]`  — `void`
   - **1.6.** `[If]` `msg.type === 'auth' && typeofmsg.token === 'string' && msg.token.trim().length > 0`
-    - **1.6.1.** `[Sequence]` Define `secret`
-      ```typescript
-      const secret = Bun.env.JWT_SECRET
-      ```
-    - **1.6.2.** `[If]` `secret`
-      - **1.6.2.1.** `[Try]` Try block
-        - **1.6.2.1.1.** `[Sequence]` Calls `new TextEncoder().encode` and stores result as `secretKey`
-        - **1.6.2.1.2.** `[Sequence]` Calls `jwtVerify` and stores result as `{ payload }`
-        - **1.6.2.1.3.** `[If]` `payload && payload.id && typeofpayload.id === 'string'`
-          - **1.6.2.1.3.1.** `[Sequence]` Define `uid`, `conn`, `alreadyRegistered`
+    - **1.6.1.** `[If]` `Bun.env.JWT_SECRET`
+      - **1.6.1.1.** `[Try]` Try block
+        - **1.6.1.1.1.** `[Sequence]` Calls `verifyJwtToken` and stores result as `payload`
+        - **1.6.1.1.2.** `[If]` `payload && payload.id && typeofpayload.id === 'string'`
+          - **1.6.1.1.2.1.** `[Sequence]` Define `uid`, `conn`, `alreadyRegistered`
             ```typescript
             const uid = payload.id.trim()
-            const conn = ws as any.raw ?? ws
+            const conn = ws as unknown as { raw?: IrisWebSocket }.raw ?? ws
             const alreadyRegistered = this.connectionUsers.get(conn) === uid
             ```
-          - **1.6.2.1.3.2.** `[Sequence]` Calls `this.register`
-          - **1.6.2.1.3.3.** `[Sequence]` Calls `this.send`
-          - **1.6.2.1.3.4.** `[If]` `!alreadyRegistered`
-          - **1.6.2.1.3.5.** `[Return]`  — `void`
-      - **1.6.2.2.** `[Catch]` Catch (`err`)
-        - **1.6.2.2.1.** `[Sequence]` Calls `this.send`
-        - **1.6.2.2.2.** `[Return]`  — `void`
+          - **1.6.1.1.2.2.** `[Sequence]` Calls `this.register`
+          - **1.6.1.1.2.3.** `[Sequence]` Calls `this.send`
+          - **1.6.1.1.2.4.** `[If]` `!alreadyRegistered`
+            - **1.6.1.1.2.4.1.** `[Sequence]` Calls `console.info`
+          - **1.6.1.1.2.5.** `[Return]`  — `void`
+      - **1.6.1.2.** `[Catch]` Catch (`err`)
+        - **1.6.1.2.1.** `[Sequence]` Calls `this.send`
+        - **1.6.1.2.2.** `[Return]`  — `void`
+      - **1.6.1.3.** `[Sequence]` Calls `this.send`
+      - **1.6.1.4.** `[Return]`  — `void`
   - **1.7.** `[If]` `msg.type === 'ping'`
     - **1.7.1.** `[Sequence]` Calls `this.send`
     - **1.7.2.** `[Return]`  — `void`
@@ -217,7 +227,7 @@ Handles incoming message frames from clients.
     - **1.8.3.** `[If]` `channel.startsWith('user:')`
       - **1.8.3.1.** `[Sequence]` Define `targetUid`
         ```typescript
-        const targetUid = channel.slice(5)
+        const targetUid = channel.slice('user:'.length)
         ```
       - **1.8.3.2.** `[If]` `!currentUid || currentUid !== targetUid`
         - **1.8.3.2.1.** `[Sequence]` Calls `this.send`
@@ -231,18 +241,20 @@ Handles incoming message frames from clients.
     - **1.9.3.** `[Return]`  — `void`
 - **2.** `[Catch]` Catch (`err`)
 
-### `const wsHub` (L310)
+### `const wsHub` (L330)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [constants.ts](../../constants.md) ([[constants]]) — `IS_TEST`
+- [core/utils/auth-crypto.ts](../utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `verifyJwtToken`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/logger` — `LogFactory`
-- `jose` — `jwtVerify`
+- _None_
 
 ### Called By / Imported By
 - [apps/eleuthia/notifications/notifications.serv.ts](../../apps/eleuthia/notifications/notifications.serv.md) ([[apps/eleuthia/notifications/notifications.serv]]) — `wsHub`
+- [apps/reliquary/reliquary.serv.ts](../../apps/reliquary/reliquary.serv.md) ([[apps/reliquary/reliquary.serv]]) — `wsHub`
 - [apps/servarr/realtime/servarr-realtime.serv.ts](../../apps/servarr/realtime/servarr-realtime.serv.md) ([[apps/servarr/realtime/servarr-realtime.serv]]) — `wsHub`
 - [server.ts](../../server.md) ([[server]]) — `wsHub`
+- [server.ts](../../server.md) ([[server]]) — `IrisWebSocket`

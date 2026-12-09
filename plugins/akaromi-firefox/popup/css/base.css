@@ -1,36 +1,4 @@
-/* Akaromi for Firefox — Design System Tokens & Base Primitives (IRIS AMOLED) */
-
-:root {
-  color-scheme: dark;
-  --background: oklch(0 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.09 0.003 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.09 0.003 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(60.145% 0.25696 299.856);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.15 0.005 285.885);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.15 0.005 285.885);
-  --muted-foreground: oklch(0.65 0.012 286.067);
-  --accent: oklch(0.17 0.006 285.885);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(60.145% 0.25696 299.856);
-  --sidebar: oklch(0.05 0.002 285.885);
-  --frost: rgba(9, 9, 11, 0.85);
-  --frost-border: rgba(63, 63, 70, 0.75);
-  --radius: 0.45rem;
-  --radius-lg: 0.65rem;
-  --radius-xl: 0.85rem;
-  --success: #10b981;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-}
+/* Akaromi for Firefox — Base Primitives (Tokens defined in themes.css) */
 
 *,
 *::before,
@@ -38,10 +6,10 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   user-select: none;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: var(--border) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -54,12 +22,18 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--border);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--border-strong);
+}
+
+input,
+textarea,
+select {
+  user-select: text;
 }
 
 html,
@@ -277,6 +251,10 @@ button:focus-visible {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

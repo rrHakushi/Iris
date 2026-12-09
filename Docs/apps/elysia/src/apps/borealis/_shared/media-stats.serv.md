@@ -6,22 +6,22 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function initScoreDistribution` (L7)
+### `function initScoreDistribution` (L6)
 
 - **1.** `[Sequence]` Define `dist`
   ```typescript
   const dist: Record<string, number> = {}
   ```
-- **2.** `[Loop]` Loop `i <= 10`
+- **2.** `[Loop]` Loop `i <= MATH.SCORE_SCALE_MAX`
   - **2.1.** `[Sequence]` Assign `dist[String(i)]`
     ```typescript
     dist[String(i)] = 0
     ```
 - **3.** `[Return]`  — `dist`
 
-### `interface EntryItem` (L15)
+### `interface EntryItem` (L14)
 
-### `function computeMediaStats` (L20)
+### `function computeMediaStats` (L19)
 
 - **1.** `[Sequence]` Define `popularity`, `statusDistribution`
   ```typescript
@@ -45,14 +45,14 @@
     ```
   - **4.3.** `[If]` `item.score !== null && item.score !== undefined && item.score > 0`
     - **4.3.1.** `[Sequence]` Calls `Number` and stores result as `normalized`
-    - **4.3.2.** `[If]` `normalized > 10`
+    - **4.3.2.** `[If]` `normalized > MATH.SCORE_SCALE_MAX`
       - **4.3.2.1.** `[Sequence]` Assign `normalized`
         ```typescript
-        normalized = normalized / 10
+        normalized = normalized / MATH.SCORE_SCALE_MAX
         ```
     - **4.3.3.** `[Sequence]` Assign `normalized`
       ```typescript
-      normalized = Math.min(10, Math.max(0, normalized))
+      normalized = Math.min(MATH.SCORE_SCALE_MAX, Math.max(0, normalized))
       ```
     - **4.3.4.** `[Sequence]` Assign `rawScoreSum`
       ```typescript
@@ -66,7 +66,7 @@
 - **5.** `[Sequence]` Define `totalScoreSum`, `averageScore`
   ```typescript
   const totalScoreSum = scoredCount > 0 ? Math.round(rawScoreSum) : null
-  const averageScore = scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * 10) / 10 : null
+  const averageScore = scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : null
   ```
 - **6.** `[Return]` 
   ```json
@@ -80,9 +80,9 @@
   }
   ```
 
-### `class MediaStatsServ` extends `BaseService` (L59)
+### `class MediaStatsServ` extends `BaseService` (L58)
 
-#### `recalculateMediaStats(mediaType, mediaId)`: `Promise<void>` (L64)
+#### `recalculateMediaStats(mediaType, mediaId)`: `Promise<void>` (L63)
 Recalculates community statistics (averageScore, popularity, totalScoreSum, scoredCount, statusDistribution, scoreDistribution) for a single media item.
 
 - **1.** `[Sequence]` Define `normType`
@@ -102,9 +102,9 @@ Recalculates community statistics (averageScore, popularity, totalScoreSum, scor
     - **2.1.9.** `[Case]` Default
       - **2.1.9.1.** `[Warning]` Logs warning — `Unknown media type for stats recalculation: ${mediaType}`
 - **3.** `[Catch]` Catch (`err`)
-  - **3.1.** `[Sequence]` Calls `logger.error`
+  - **3.1.** `[Sequence]` Calls `console.error`
 
-#### `recalculateFavoritesCount(favoriteType, targetId)`: `Promise<void>` (L157)
+#### `recalculateFavoritesCount(favoriteType, targetId)`: `Promise<void>` (L156)
 Recalculates the exact favorite count for a target entity from the Favorite table.
 
 - **1.** `[Sequence]` Define `normType`
@@ -139,16 +139,17 @@ Recalculates the exact favorite count for a target entity from the Favorite tabl
       - **2.2.12.1.** `[Sequence]` Database `update` on `Other`
     - **2.2.13.** `[Case]` Default
 - **3.** `[Catch]` Catch (`err`)
-  - **3.1.** `[Sequence]` Calls `logger.error`
+  - **3.1.** `[Sequence]` Calls `console.error`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/borealis/constants.ts](../constants.md) ([[apps/borealis/constants]]) — `MATH`, `BOREALIS_MATH`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `FavoriteType`, `MediaType`
-- `@NamelessLiberty/logger` — `LogFactory`, `c`
+- `@NamelessLiberty/db` — `prisma`, `countOf`
+- `@NamelessLiberty/db` — `FavoriteType`, `MediaType`
 
 ### Called By / Imported By
 - [apps/borealis/lists/lists.serv.ts](../lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `MediaStatsServ`

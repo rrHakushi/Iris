@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaOAuthServ` extends `BaseService` (L36)
+### `class EleuthiaOAuthServ` extends `BaseService` (L22)
 
-#### `getOpenIdConfiguration()` (L40)
+#### `getOpenIdConfiguration()` (L26)
 RFC 8414 & OpenID Connect Discovery document.
 
 - **1.** `[Sequence]` Calls `getIssuerUrl` and stores result as `issuer`
@@ -40,7 +40,7 @@ RFC 8414 & OpenID Connect Discovery document.
   }
   ```
 
-#### `getOAuthAuthorizationServerMetadata()` (L69)
+#### `getOAuthAuthorizationServerMetadata()` (L47)
 RFC 8414 OAuth 2.0 Authorization Server Metadata.
 
 - **1.** `[Sequence]` Calls `getIssuerUrl` and stores result as `issuer`
@@ -68,19 +68,19 @@ RFC 8414 OAuth 2.0 Authorization Server Metadata.
   }
   ```
 
-#### `getAuthorize(query, sessionUser)` (L92)
+#### `getAuthorize(query, sessionUser)` (L66)
 Validate and retrieve client details for authorization prompt.
 
-- **1.** `[Sequence]` Define `{ client_id, redirect_uri, scope, state }`
+- **1.** `[Sequence]` Define `{ client_id: clientId, redirect_uri: redirectUri, scope, state }`
   ```typescript
-  const { client_id, redirect_uri, scope, state } = query
+  const { client_id: clientId, redirect_uri: redirectUri, scope, state } = query
   ```
 - **2.** `[Sequence]` Calls `assertSafeOAuthRedirectUri`
 - **3.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **4.** `[If]` `!client`
-  - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `OAuth application '${client_id}' was not found.`
-- **5.** `[If]` `client.redirectUris.length > 0 && !client.redirectUris.includes(redirect_uri)`
-  - **5.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `The redirect URI '${redirect_uri}' is not registered for this client application.`
+  - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `OAuth application '${clientId}' was not found.`
+- **5.** `[If]` `client.redirectUris.length > 0 && !client.redirectUris.includes(redirectUri)`
+  - **5.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `The redirect URI '${redirectUri}' is not registered for this client application.`
 - **6.** `[Sequence]` Calls `parseScopes` and stores result as `requestedScopes`
 - **7.** `[Return]` 
   ```json
@@ -97,25 +97,25 @@ Validate and retrieve client details for authorization prompt.
       "isTrusted": "<client.isTrusted>"
     },
     "requestedScopes": "<requestedScopes>",
-    "redirectUri": "<redirect_uri>",
+    "redirectUri": "<redirectUri>",
     "state": "<state || null>",
     "currentUser": "<sessionUser ? { id: sessionUser.id, username: sessionUser.username, email: sessionUser.email, } : null>"
   }
   ```
 
-#### `postAuthorize(body, sessionUser)` (L144)
+#### `postAuthorize(body, sessionUser)` (L115)
 Process user consent and issue a single-use authorization code.
 
-- **1.** `[Sequence]` Define `{ client_id, redirect_uri, scope, state, code_challenge, code_challenge_method }`
+- **1.** `[Sequence]` Define `{ client_id: clientId, redirect_uri: redirectUri, scope, state, code_challenge: codeChallenge, code_challenge_method: codeChallengeMethod }`
   ```typescript
-  const { client_id, redirect_uri, scope, state, code_challenge, code_challenge_method } = body
+  const { client_id: clientId, redirect_uri: redirectUri, scope, state, code_challenge: codeChallenge, code_challenge_method: codeChallengeMethod } = body
   ```
 - **2.** `[Sequence]` Calls `assertSafeOAuthRedirectUri` and stores result as `parsedUrl`
 - **3.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **4.** `[If]` `!client`
-  - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `OAuth application '${client_id}' was not found.`
-- **5.** `[If]` `client.redirectUris.length > 0 && !client.redirectUris.includes(redirect_uri)`
-  - **5.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `The redirect URI '${redirect_uri}' is not registered for this client application.`
+  - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `OAuth application '${clientId}' was not found.`
+- **5.** `[If]` `client.redirectUris.length > 0 && !client.redirectUris.includes(redirectUri)`
+  - **5.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `The redirect URI '${redirectUri}' is not registered for this client application.`
 - **6.** `[Sequence]` Calls `parseScopes` and stores result as `requestedScopes`
 - **7.** `[Sequence]` Database `first` on `OAuthConsent` and stores it as `existingConsent`
 - **8.** `[If]` `existingConsent`
@@ -125,7 +125,7 @@ Process user consent and issue a single-use authorization code.
 - **10.** `[Sequence]` Calls `generateSecureToken` and stores result as `authCode`
 - **11.** `[Sequence]` Define `expiresAt`
   ```typescript
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
+  const expiresAt = new Date(Date.now() + ELEUTHIA_OAUTH.AUTH_CODE_TTL_MS)
   ```
 - **12.** `[Sequence]` Database `create` on `OAuthAuthorizationCode`
 - **13.** `[Sequence]` Calls `parsedUrl.searchParams.set`
@@ -145,139 +145,147 @@ Process user consent and issue a single-use authorization code.
   }
   ```
 
-#### `postToken(body, authHeader)` (L218)
+#### `handleAuthorizationCodeGrant(body, effectiveClientSecret)` (L188)
 RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
 
-- **1.** `[Sequence]` Define `effectiveClientId`, `effectiveClientSecret`
+- **1.** `[Sequence]` Define `{ code, redirect_uri: redirectUri, code_verifier: codeVerifier }`
   ```typescript
-  let effectiveClientId = body.client_id
-  let effectiveClientSecret = body.client_secret
+  const { code, redirect_uri: redirectUri, code_verifier: codeVerifier } = body
   ```
-- **2.** `[If]` `authHeader && authHeader.startsWith('Basic ')`
-  - **2.1.** `[Try]` Try block
-    - **2.1.1.** `[Sequence]` Define `decoded`, `[u, p]`
-      ```typescript
-      const decoded = Buffer.from(authHeader.slice(6).trim(), 'base64').toString('utf-8')
-      const [u, p] = decoded.split(':')
-      ```
-    - **2.1.2.** `[If]` `u && !effectiveClientId`
-      - **2.1.2.1.** `[Sequence]` Assign `effectiveClientId`
-        ```typescript
-        effectiveClientId = u
-        ```
-    - **2.1.3.** `[If]` `p && !effectiveClientSecret`
-      - **2.1.3.1.** `[Sequence]` Assign `effectiveClientSecret`
-        ```typescript
-        effectiveClientSecret = p
-        ```
-  - **2.2.** `[Catch]` Catch (`err`)
-- **3.** `[Sequence]` Define `{ grant_type }`
+- **2.** `[If]` `!code`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing required 'code' parameter.'
+- **3.** `[Sequence]` Database `first` on `OAuthAuthorizationCode` and stores it as `authCode`
+- **4.** `[If]` `!authCode`
+  - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Invalid or expired authorization code.'
+- **5.** `[If]` `authCode.usedAt !== null`
+  - **5.1.** `[Sequence]` Database `updateAll` on `OAuthAccessToken`
+  - **5.2.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Authorization code already used. Potential replay detected.'
+- **6.** `[If]` `toDate(authCode.expiresAt).getTime() < Date.now()`
+  - **6.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Authorization code has expired.'
+- **7.** `[If]` `authCode.redirectUri && authCode.redirectUri !== redirectUri`
+  - **7.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'The redirect_uri provided does not match the authorization request.'
+- **8.** `[If]` `authCode.codeChallenge`
+  - **8.1.** `[If]` `!codeVerifier`
+    - **8.1.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing 'code_verifier' required for PKCE verification.'
+  - **8.2.** `[Sequence]` Define `method`
+    ```typescript
+    const method = authCode.codeChallengeMethod as "S256" | "plain" || 'S256'
+    ```
+  - **8.3.** `[If]` `!verifyPkceChallenge(codeVerifier, authCode.codeChallenge, method)`
+    - **8.3.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'PKCE verification failed: code_verifier does not match challenge.'
+- **9.** `[If]` `!authCode.client.isPublic && authCode.client.clientSecret`
+  - **9.1.** `[If]` `!effectiveClientSecret || !verifyClientSecret(effectiveClientSecret, authCode.client.clientSecret)`
+    - **9.1.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Client authentication failed.'
+- **10.** `[Sequence]` Database `update` on `OAuthAuthorizationCode`
+- **11.** `[Sequence]` Calls `generateSecureToken` and stores result as `accessToken`
+- **12.** `[Sequence]` Calls `generateSecureToken` and stores result as `refreshToken`
+- **13.** `[Sequence]` Database `all` on `OAuthAccessToken`
+- **14.** `[Return]` 
+  ```json
+  {
+    "access_token": "<accessToken>",
+    "token_type": "<\"Bearer\" as const>",
+    "expires_in": "<ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_SECONDS>",
+    "refresh_token": "<refreshToken>",
+    "scope": "<authCode.scopes.join(' ')>"
+  }
+  ```
+
+#### `parseBasicAuthHeader(authHeader)`: `{ clientId?: string clientSecret?: string }` (L264)
+
+- **1.** `[If]` `!authHeader || !authHeader.startsWith('Basic ')`
+  - **1.1.** `[Return]` 
+    ```json
+    {}
+    ```
+- **2.** `[Try]` Try block
+  - **2.1.** `[Sequence]` Define `decoded`, `[u, p]`
+    ```typescript
+    const decoded = Buffer.from(authHeader.slice('Basic '.length).trim(), 'base64').toString('utf-8')
+    const [u, p] = decoded.split(':')
+    ```
+  - **2.2.** `[Return]` 
+    ```json
+    {
+      "clientId": "<u || undefined>",
+      "clientSecret": "<p || undefined>"
+    }
+    ```
+- **3.** `[Catch]` Catch (`err`)
+  - **3.1.** `[Return]` 
+    ```json
+    {}
+    ```
+
+#### `handleRefreshTokenGrant(body)` (L278)
+
+- **1.** `[Sequence]` Define `{ refresh_token: refreshToken }`
   ```typescript
-  const { grant_type } = body
+  const { refresh_token: refreshToken } = body
   ```
-- **4.** `[If]` `grant_type === 'authorization_code'`
-  - **4.1.** `[Sequence]` Define `{ code, redirect_uri, code_verifier }`
+- **2.** `[If]` `!refreshToken`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing 'refresh_token' parameter.'
+- **3.** `[Sequence]` Database `first` on `OAuthRefreshToken` and stores it as `tokenRecord`
+- **4.** `[If]` `!tokenRecord || tokenRecord.revokedAt || toDate(tokenRecord.expiresAt).getTime() < Date.now()`
+  - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Invalid, expired, or revoked refresh token.'
+- **5.** `[Sequence]` Calls `generateSecureToken` and stores result as `newAccessToken`
+- **6.** `[Sequence]` Calls `generateSecureToken` and stores result as `newRefreshToken`
+- **7.** `[Sequence]` Define `accessExpiresAt`, `refreshExpiresAt`
+  ```typescript
+  const accessExpiresAt = new Date(Date.now() + ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_MS)
+  const refreshExpiresAt = new Date(Date.now() + ELEUTHIA_OAUTH.REFRESH_TOKEN_TTL_MS)
+  ```
+- **8.** `[Sequence]` Database `update` on `OAuthRefreshToken`
+- **9.** `[Sequence]` Database `all` on `OAuthAccessToken`
+- **10.** `[Return]` 
+  ```json
+  {
+    "access_token": "<newAccessToken>",
+    "token_type": "<\"Bearer\" as const>",
+    "expires_in": "<ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_SECONDS>",
+    "refresh_token": "<newRefreshToken>",
+    "scope": "<tokenRecord.scopes.join(' ')>"
+  }
+  ```
+
+#### `postToken(body, authHeader)` (L332)
+
+- **1.** `[Sequence]` Calls `this.parseBasicAuthHeader` and stores result as `basicAuth`
+- **2.** `[Sequence]` Define `effectiveClientId`, `effectiveClientSecret`, `{ grant_type: grantType }`
+  ```typescript
+  const effectiveClientId = body.client_id || basicAuth.clientId
+  const effectiveClientSecret = body.client_secret || basicAuth.clientSecret
+  const { grant_type: grantType } = body
+  ```
+- **3.** `[If]` `grantType === 'authorization_code'`
+  - **3.1.** `[Return]`  — `await this.handleAuthorizationCodeGrant(body, effectiveClientSecret)`
+- **4.** `[If]` `grantType === 'refresh_token'`
+  - **4.1.** `[Return]`  — `await this.handleRefreshTokenGrant(body)`
+- **5.** `[If]` `grantType === 'client_credentials'`
+  - **5.1.** `[If]` `!effectiveClientId || !effectiveClientSecret`
+    - **5.1.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Client ID and Client Secret are required.'
+  - **5.2.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
+  - **5.3.** `[If]` `!client || !client.clientSecret || !verifyClientSecret(effectiveClientSecret, client.clientSecret)`
+    - **5.3.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Invalid client credentials.'
+  - **5.4.** `[Sequence]` Calls `generateSecureToken` and stores result as `accessToken`
+  - **5.5.** `[Sequence]` Define `accessExpiresAt`
     ```typescript
-    const { code, redirect_uri, code_verifier } = body
+    const accessExpiresAt = new Date(Date.now() + ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_MS)
     ```
-  - **4.2.** `[If]` `!code`
-    - **4.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing required 'code' parameter.'
-  - **4.3.** `[Sequence]` Database `first` on `OAuthAuthorizationCode` and stores it as `authCode`
-  - **4.4.** `[If]` `!authCode`
-    - **4.4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Invalid or expired authorization code.'
-  - **4.5.** `[If]` `authCode.usedAt !== null`
-    - **4.5.1.** `[Sequence]` Database `updateAll` on `OAuthAccessToken`
-    - **4.5.2.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Authorization code already used. Potential replay detected.'
-  - **4.6.** `[If]` `toDate(authCode.expiresAt).getTime() < Date.now()`
-    - **4.6.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Authorization code has expired.'
-  - **4.7.** `[If]` `authCode.redirectUri && authCode.redirectUri !== redirect_uri`
-    - **4.7.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'The redirect_uri provided does not match the authorization request.'
-  - **4.8.** `[If]` `authCode.codeChallenge`
-    - **4.8.1.** `[If]` `!code_verifier`
-      - **4.8.1.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing 'code_verifier' required for PKCE verification.'
-    - **4.8.2.** `[Sequence]` Define `method`
-      ```typescript
-      const method = authCode.codeChallengeMethod as 'S256' | 'plain' || 'S256'
-      ```
-    - **4.8.3.** `[Sequence]` Calls `verifyPkceChallenge` and stores result as `isPkceValid`
-    - **4.8.4.** `[If]` `!isPkceValid`
-      - **4.8.4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'PKCE verification failed: code_verifier does not match challenge.'
-  - **4.9.** `[If]` `!authCode.client.isPublic && authCode.client.clientSecret`
-    - **4.9.1.** `[If]` `!effectiveClientSecret || !verifyClientSecret(effectiveClientSecret, authCode.client.clientSecret)`
-      - **4.9.1.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Client authentication failed.'
-  - **4.10.** `[Sequence]` Database `update` on `OAuthAuthorizationCode`
-  - **4.11.** `[Sequence]` Calls `generateSecureToken` and stores result as `accessToken`
-  - **4.12.** `[Sequence]` Calls `generateSecureToken` and stores result as `refreshToken`
-  - **4.13.** `[Sequence]` Define `accessExpiresAt`, `refreshExpiresAt`
-    ```typescript
-    const accessExpiresAt = new Date(Date.now() + 30 * 86400 * 1000)
-    const refreshExpiresAt = new Date(Date.now() + 90 * 86400 * 1000)
-    ```
-  - **4.14.** `[Sequence]` Database `all` on `OAuthAccessToken`
-  - **4.15.** `[Return]` 
+  - **5.6.** `[Sequence]` Calls `parseScopes` and stores result as `scopes`
+  - **5.7.** `[Sequence]` Database `create` on `OAuthAccessToken`
+  - **5.8.** `[Return]` 
     ```json
     {
       "access_token": "<accessToken>",
-      "token_type": "<'Bearer' as const>",
-      "expires_in": "<30 * 86400>",
-      "refresh_token": "<refreshToken>",
-      "scope": "<authCode.scopes.join(' ')>"
-    }
-    ```
-- **5.** `[If]` `grant_type === 'refresh_token'`
-  - **5.1.** `[Sequence]` Define `{ refresh_token }`
-    ```typescript
-    const { refresh_token } = body
-    ```
-  - **5.2.** `[If]` `!refresh_token`
-    - **5.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing 'refresh_token' parameter.'
-  - **5.3.** `[Sequence]` Database `first` on `OAuthRefreshToken` and stores it as `tokenRecord`
-  - **5.4.** `[If]` `!tokenRecord || tokenRecord.revokedAt || toDate(tokenRecord.expiresAt).getTime() < Date.now()`
-    - **5.4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Invalid, expired, or revoked refresh token.'
-  - **5.5.** `[Sequence]` Calls `generateSecureToken` and stores result as `newAccessToken`
-  - **5.6.** `[Sequence]` Calls `generateSecureToken` and stores result as `newRefreshToken`
-  - **5.7.** `[Sequence]` Define `accessExpiresAt`, `refreshExpiresAt`
-    ```typescript
-    const accessExpiresAt = new Date(Date.now() + 30 * 86400 * 1000)
-    const refreshExpiresAt = new Date(Date.now() + 90 * 86400 * 1000)
-    ```
-  - **5.8.** `[Sequence]` Database `update` on `OAuthRefreshToken`
-  - **5.9.** `[Sequence]` Database `all` on `OAuthAccessToken`
-  - **5.10.** `[Return]` 
-    ```json
-    {
-      "access_token": "<newAccessToken>",
-      "token_type": "<'Bearer' as const>",
-      "expires_in": "<30 * 86400>",
-      "refresh_token": "<newRefreshToken>",
-      "scope": "<tokenRecord.scopes.join(' ')>"
-    }
-    ```
-- **6.** `[If]` `grant_type === 'client_credentials'`
-  - **6.1.** `[If]` `!effectiveClientId || !effectiveClientSecret`
-    - **6.1.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Client ID and Client Secret are required.'
-  - **6.2.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
-  - **6.3.** `[If]` `!client || !client.clientSecret || !verifyClientSecret(effectiveClientSecret, client.clientSecret)`
-    - **6.3.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Invalid client credentials.'
-  - **6.4.** `[Sequence]` Calls `generateSecureToken` and stores result as `accessToken`
-  - **6.5.** `[Sequence]` Define `accessExpiresAt`
-    ```typescript
-    const accessExpiresAt = new Date(Date.now() + 30 * 86400 * 1000)
-    ```
-  - **6.6.** `[Sequence]` Calls `parseScopes` and stores result as `scopes`
-  - **6.7.** `[Sequence]` Database `create` on `OAuthAccessToken`
-  - **6.8.** `[Return]` 
-    ```json
-    {
-      "access_token": "<accessToken>",
-      "token_type": "<'Bearer' as const>",
-      "expires_in": "<30 * 86400>",
+      "token_type": "<\"Bearer\" as const>",
+      "expires_in": "<ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_SECONDS>",
       "scope": "<scopes.join(' ')>"
     }
     ```
-- **7.** `[Error]` Throws `BadRequest` (HTTP 400) — `Unsupported grant_type '${grant_type}'.`
+- **6.** `[Error]` Throws `BadRequest` (HTTP 400) — `Unsupported grant_type '${grantType}'.`
 
-#### `getUserinfo(sessionUser)` (L424)
+#### `getUserinfo(sessionUser)` (L391)
 OIDC UserInfo endpoint: returns identity claims for the authenticated subject.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -298,7 +306,7 @@ OIDC UserInfo endpoint: returns identity claims for the authenticated subject.
   }
   ```
 
-#### `postRevoke(body)` (L447)
+#### `postRevoke(body)` (L412)
 RFC 7009 Token Revocation endpoint.
 
 - **1.** `[Sequence]` Define `{ token }`
@@ -315,7 +323,7 @@ RFC 7009 Token Revocation endpoint.
   }
   ```
 
-#### `postIntrospect(body)` (L469)
+#### `postIntrospect(body)` (L434)
 RFC 7662 Token Introspection endpoint.
 
 - **1.** `[Sequence]` Define `{ token }`
@@ -338,7 +346,7 @@ RFC 7662 Token Introspection endpoint.
       "client_id": "<accessToken.client.clientId>",
       "sub": "<accessToken.userId>",
       "scope": "<accessToken.scopes.join(' ')>",
-      "exp": "<Math.floor(toDate(accessToken.expiresAt).getTime() / 1000)>"
+      "exp": "<Math.floor(toDate(accessToken.expiresAt).getTime() / TIME.MS_PER_SECOND)>"
     }
     ```
 - **5.** `[Sequence]` Database `first` on `OAuthRefreshToken` and stores it as `refreshToken`
@@ -350,7 +358,7 @@ RFC 7662 Token Introspection endpoint.
       "client_id": "<refreshToken.client.clientId>",
       "sub": "<refreshToken.userId>",
       "scope": "<refreshToken.scopes.join(' ')>",
-      "exp": "<Math.floor(toDate(refreshToken.expiresAt).getTime() / 1000)>"
+      "exp": "<Math.floor(toDate(refreshToken.expiresAt).getTime() / TIME.MS_PER_SECOND)>"
     }
     ```
 - **7.** `[Return]` 
@@ -360,7 +368,7 @@ RFC 7662 Token Introspection endpoint.
   }
   ```
 
-#### `postRegisterClient(body, sessionUser)` (L511)
+#### `postRegisterClient(body, sessionUser)` (L480)
 RFC 7591 Dynamic Client Registration endpoint.
 
 - **1.** `[If]` `!sessionUser?.id`
@@ -402,7 +410,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `listApps(userId)` (L557)
+#### `listApps(userId)` (L523)
 
 - **1.** `[Sequence]` Database `all` on `OAuthClient` and stores it as `clients`
 - **2.** `[Return]` 
@@ -413,7 +421,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `createApp(userId, body)` (L579)
+#### `createApp(userId, body)` (L545)
 
 - **1.** `[Sequence]` Calls `generateClientId` and stores result as `clientId`
 - **2.** `[Sequence]` Calls `Boolean` and stores result as `isPublic`
@@ -454,7 +462,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `getApp(userId, idOrClientId)` (L624)
+#### `getApp(userId, idOrClientId)` (L587)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -481,7 +489,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `updateApp(userId, idOrClientId, body)` (L651)
+#### `updateApp(userId, idOrClientId, body)` (L614)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -511,7 +519,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `deleteApp(userId, idOrClientId)` (L695)
+#### `deleteApp(userId, idOrClientId)` (L656)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -525,7 +533,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `regenerateSecret(userId, idOrClientId)` (L712)
+#### `regenerateSecret(userId, idOrClientId)` (L673)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -541,7 +549,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `listAuthorizations(userId)` (L738)
+#### `listAuthorizations(userId)` (L699)
 
 - **1.** `[Sequence]` Database `all` on `OAuthConsent` and stores it as `consents`
 - **2.** `[Return]` 
@@ -552,7 +560,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `revokeAuthorization(userId, idOrClientId)` (L758)
+#### `revokeAuthorization(userId, idOrClientId)` (L719)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `targetClient`
 - **2.** `[Sequence]` Database `first` on `OAuthConsent` and stores it as `consent`
@@ -570,9 +578,10 @@ RFC 7591 Dynamic Client Registration endpoint.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `ELEUTHIA_OAUTH`, `TIME`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/utils/oauth.ts](../../../core/utils/oauth.md) ([[core/utils/oauth]]) — `SUPPORTED_SCOPES`, `parseScopes`, `generateClientId`, `generateClientSecret`, `hashClientSecret`, `verifyClientSecret`, `verifyPkceChallenge`, `generateSecureToken`, `getIssuerUrl`
-- [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Forbidden`, `NotFound`, `Unauthorized`
+- [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `NotFound`, `Unauthorized`
 - [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `SessionUser`
 - `apps/eleuthia/oauth/oauth.model.ts` — `EleuthiaOAuthModel`
 

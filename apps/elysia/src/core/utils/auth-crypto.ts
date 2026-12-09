@@ -1,15 +1,6 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  generateKeyPairSync,
-  hkdfSync,
-  randomBytes,
-  scrypt,
-  timingSafeEqual,
-} from "node:crypto"
+import { createCipheriv, createDecipheriv, createHash, generateKeyPairSync, hkdfSync, randomBytes, scrypt, timingSafeEqual } from "node:crypto"
 import { promisify } from "node:util"
-import { jwt } from "@elysia/jwt"
+import { CRYPTO, OAUTH_BYTES } from "../../constants"
 
 const scryptAsync = promisify(scrypt)
 
@@ -25,10 +16,38 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 /**
+ * Computes a SHA-256 hex digest of any token or secret for database persistence and lookup.
+ */
+export function sha256Hex(value: string): string {
+  return createHash("sha256").update(value.trim()).digest("hex")
+}
+
+/**
+ * Generates an opaque, cryptographically secure token with a deterministic prefix.
+ */
+export function generateOpaqueToken(prefix: string, bytes: number = OAUTH_BYTES.DEFAULT_TOKEN): string {
+  return `${prefix}${randomBytes(bytes).toString("base64url")}`
+}
+
+/**
+ * Constant-time comparison for two hex-encoded digests.
+ */
+export function constantTimeEqualHex(a: string, b: string): boolean {
+  try {
+    const bufA = Buffer.from(a, "hex")
+    const bufB = Buffer.from(b, "hex")
+    if (bufA.length === 0 || bufA.length !== bufB.length) return false
+    return timingSafeEqual(bufA, bufB)
+  } catch {
+    return false
+  }
+}
+
+/**
  * Hashes an API key using SHA-256 for secure database persistence and lookup.
  */
 export function hashApiKey(apiKey: string): string {
-  return createHash("sha256").update(apiKey.trim()).digest("hex")
+  return sha256Hex(apiKey)
 }
 
 /**
@@ -42,13 +61,21 @@ export async function generateBackupCodes(): Promise<{
   const hashed: string[] = []
   const CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
-  for (let i = 0; i < 10; i++) {
-    const bytes = randomBytes(16)
+  const formatBackupCode = (raw: string): string => {
+    const groups: string[] = []
+    for (let idx = 0; idx < CRYPTO.BACKUP_CODE_BYTES; idx += CRYPTO.BACKUP_CODE_GROUP_SIZE) {
+      groups.push(raw.slice(idx, idx + CRYPTO.BACKUP_CODE_GROUP_SIZE))
+    }
+    return groups.join("-")
+  }
+
+  for (let i = 0; i < CRYPTO.BACKUP_CODE_COUNT; i++) {
+    const bytes = randomBytes(CRYPTO.BACKUP_CODE_BYTES)
     let code = ""
-    for (let b = 0; b < 16; b++) {
+    for (let b = 0; b < CRYPTO.BACKUP_CODE_BYTES; b++) {
       code += CHARS[bytes[b]! % CHARS.length]
     }
-    const formatted = `${code.slice(0, 4)}-${code.slice(4, 8)}-${code.slice(8, 12)}-${code.slice(12, 16)}`
+    const formatted = formatBackupCode(code)
     plain.push(formatted)
     hashed.push(await hashPassword(formatted))
   }
@@ -60,26 +87,23 @@ export async function generateBackupCodes(): Promise<{
  * Verifies an entered backup code against an array of hashed backup codes.
  * Returns the index of the matched code in `storedHashes`, or -1 if invalid.
  */
-export async function verifyBackupCode(
-  inputCode: string,
-  storedHashes: readonly string[]
-): Promise<number> {
+export async function verifyBackupCode(inputCode: string, storedHashes: readonly string[]): Promise<number> {
   const cleanCode = inputCode.trim().toUpperCase()
   const cleanNoDash = cleanCode.replaceAll("-", "")
-  const reconstructedDash =
-    cleanNoDash.length === 16
-      ? `${cleanNoDash.slice(0, 4)}-${cleanNoDash.slice(4, 8)}-${cleanNoDash.slice(8, 12)}-${cleanNoDash.slice(12, 16)}`
-      : cleanCode
+  let reconstructedDash = cleanCode
+  if (cleanNoDash.length === CRYPTO.BACKUP_CODE_BYTES) {
+    const groups: string[] = []
+    for (let idx = 0; idx < CRYPTO.BACKUP_CODE_BYTES; idx += CRYPTO.BACKUP_CODE_GROUP_SIZE) {
+      groups.push(cleanNoDash.slice(idx, idx + CRYPTO.BACKUP_CODE_GROUP_SIZE))
+    }
+    reconstructedDash = groups.join("-")
+  }
 
   for (let i = 0; i < storedHashes.length; i++) {
     const storedHash = storedHashes[i]
     if (!storedHash) continue
 
-    if (
-      (await verifyPassword(cleanCode, storedHash)) ||
-      (await verifyPassword(cleanNoDash, storedHash)) ||
-      (await verifyPassword(reconstructedDash, storedHash))
-    ) {
+    if ((await verifyPassword(cleanCode, storedHash)) || (await verifyPassword(cleanNoDash, storedHash)) || (await verifyPassword(reconstructedDash, storedHash))) {
       return i
     }
   }
@@ -106,9 +130,7 @@ function getHkdfEncryptionKey(): Buffer {
   if (!secret) {
     throw new Error("JWT_SECRET environment variable is required")
   }
-  return Buffer.from(
-    hkdfSync("sha256", Buffer.from(secret, "utf8"), "iris-auth-crypto-salt-v2", "iris-totp-secret-v2", 32)
-  )
+  return Buffer.from(hkdfSync("sha256", Buffer.from(secret, "utf8"), "iris-auth-crypto-salt-v2", "iris-totp-secret-v2", CRYPTO.AES_KEY_BYTES))
 }
 
 /**
@@ -117,14 +139,11 @@ function getHkdfEncryptionKey(): Buffer {
 export function encryptSecret(plaintext: string): string {
   // Step 1: Derive domain-separated 256-bit key and generate 96-bit random IV
   const key = getHkdfEncryptionKey()
-  const iv = randomBytes(12)
+  const iv = randomBytes(CRYPTO.AES_GCM_IV_BYTES)
   const cipher = createCipheriv("aes-256-gcm", key, iv)
 
   // Step 2: Encrypt UTF-8 plaintext and attach authentication tag
-  const encrypted = Buffer.concat([
-    cipher.update(plaintext, "utf8"),
-    cipher.final(),
-  ])
+  const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()])
   const authTag = cipher.getAuthTag()
 
   return `enc:v2:${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}`
@@ -136,21 +155,15 @@ export function encryptSecret(plaintext: string): string {
 export function decryptSecret(serialized: string): string {
   // Step 1: Handle versioned HKDF v2 payloads strictly (fail closed on tampering)
   if (serialized.startsWith("enc:v2:")) {
-    const parts = serialized.slice(7).split(":")
-    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    const prefix = "enc:v2:"
+    const parts = serialized.slice(prefix.length).split(":")
+    if (parts.length !== CRYPTO.CIPHER_V2_PARTS || !parts[0] || !parts[1] || !parts[2]) {
       throw new Error("Malformed encrypted v2 secret payload")
     }
     const [ivHex, authTagHex, encryptedHex] = parts as [string, string, string]
-    const decipher = createDecipheriv(
-      "aes-256-gcm",
-      getHkdfEncryptionKey(),
-      Buffer.from(ivHex, "hex")
-    )
+    const decipher = createDecipheriv("aes-256-gcm", getHkdfEncryptionKey(), Buffer.from(ivHex, "hex"))
     decipher.setAuthTag(Buffer.from(authTagHex, "hex"))
-    return Buffer.concat([
-      decipher.update(Buffer.from(encryptedHex, "hex")),
-      decipher.final(),
-    ]).toString("utf8")
+    return Buffer.concat([decipher.update(Buffer.from(encryptedHex, "hex")), decipher.final()]).toString("utf8")
   }
 
   // Step 2: Fall back to legacy v1 format (iv:tag:ct) or unencrypted legacy base32 secrets
@@ -171,23 +184,15 @@ export function decryptSecret(serialized: string): string {
   const decipher = createDecipheriv("aes-256-gcm", key, iv)
   decipher.setAuthTag(authTag)
 
-  const decrypted = Buffer.concat([
-    decipher.update(encrypted),
-    decipher.final(),
-  ])
+  const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()])
 
   return decrypted.toString("utf8")
 }
 
-
-
 /**
  * Password verification utilizing native Bun.password.
  */
-export async function verifyPassword(
-  password: string,
-  storedHash: string
-): Promise<boolean> {
+export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
   if (!password || !storedHash) {
     return false
   }
@@ -199,144 +204,18 @@ export async function verifyPassword(
   }
 }
 
-export interface UserSessionTokenData {
-  id: string
-  username: string
-  email: string | null
-  passwordChangedAt?: Date | null
-  permissions?: number[]
-}
-
-export interface ApiKeyTokenData {
-  keyId: string
-  id: string
-  username: string
-  email: string | null
-  permissions?: number[]
-  expiresAt?: Date | null
-}
-
-type JwtHelper = ReturnType<typeof createJwtPlugin>["~Singleton"]["decorator"]["jwt"]
-
-function createJwtPlugin(secret: string) {
-  return jwt({
-    name: "jwt",
-    secret,
-    alg: "HS256",
-    exp: "365d",
-  })
-}
-
-const jwtHelperCache = new Map<string, JwtHelper>()
-
-/**
- * Returns a cached @elysia/jwt helper bound to the active JWT_SECRET.
- * Caches by secret value so production reuses one instance while tests that
- * rotate Bun.env.JWT_SECRET pick up the new secret cleanly.
- */
-export function getJwtHelper(): JwtHelper {
-  const secret = Bun.env.JWT_SECRET
-  if (!secret) {
-    throw new Error("JWT_SECRET environment variable is required")
-  }
-
-  let helper = jwtHelperCache.get(secret)
-  if (!helper) {
-    const plugin = createJwtPlugin(secret) as unknown as {
-      "~ext"?: { decorator?: { jwt?: JwtHelper } }
-      decorator?: { jwt?: JwtHelper }
-    }
-    const resolved = plugin["~ext"]?.decorator?.jwt ?? plugin.decorator?.jwt
-    if (!resolved) {
-      throw new Error("Failed to initialize @elysia/jwt helper")
-    }
-    helper = resolved
-    jwtHelperCache.set(secret, helper)
-  }
-  return helper
-}
-
-/**
- * Signs an arbitrary JWT payload using @elysia/jwt.
- */
-export async function signJwtToken(
-  payload: Record<string, any>,
-  exp?: string | number
-): Promise<string> {
-  const jwtHelper = getJwtHelper()
-  return await jwtHelper.sign(exp !== undefined ? { ...payload, exp } : payload)
-}
-
-/**
- * Verifies a JWT token using @elysia/jwt, returning its payload or false.
- */
-export async function verifyJwtToken(
-  token: string
-): Promise<Record<string, any> | false> {
-  if (!token) return false
-  const jwtHelper = getJwtHelper()
-  return (await jwtHelper.verify(token)) as Record<string, any> | false
-}
-
-/**
- * Signs a standard JWT session token using @elysia/jwt (HS256).
- */
-export async function signUserJwt(user: UserSessionTokenData): Promise<string> {
-  const pwdChangedSeconds = user.passwordChangedAt
-    ? Math.floor(user.passwordChangedAt.getTime() / 1000)
-    : null
-
-  return await signJwtToken({
-    id: user.id,
-    username: user.username,
-    email: user.email ?? "",
-    passwordChangedAt: pwdChangedSeconds,
-    permissions: user.permissions ?? [],
-  })
-}
-
-/**
- * Signs an API key JWT token using @elysia/jwt (HS256).
- */
-export async function signApiKeyJwt(data: ApiKeyTokenData): Promise<string> {
-  const expSeconds = data.expiresAt
-    ? Math.floor(data.expiresAt.getTime() / 1000)
-    : "3650d"
-
-  return await signJwtToken(
-    {
-      type: "apikey",
-      keyId: data.keyId,
-      id: data.id,
-      username: data.username,
-      email: data.email ?? "",
-      permissions: data.permissions ?? [],
-    },
-    expSeconds
-  )
-}
-
 /**
  * Encrypts a private key using AES-256-GCM with a key derived
  * from the user's password via scrypt.
  */
-export async function encryptPrivateKey(
-  secretKey: Uint8Array | Buffer | string,
-  password: string
-): Promise<string> {
-  const salt = randomBytes(16)
-  const key = (await scryptAsync(password, salt, 32)) as Buffer
-  const iv = randomBytes(12)
+export async function encryptPrivateKey(secretKey: Uint8Array | Buffer | string, password: string): Promise<string> {
+  const salt = randomBytes(CRYPTO.SALT_BYTES)
+  const key = (await scryptAsync(password, salt, CRYPTO.AES_KEY_BYTES)) as Buffer
+  const iv = randomBytes(CRYPTO.AES_GCM_IV_BYTES)
 
   const cipher = createCipheriv("aes-256-gcm", key, iv)
-  const secretBuffer =
-    typeof secretKey === "string"
-      ? Buffer.from(secretKey, "utf8")
-      : Buffer.from(secretKey)
-  const encrypted = Buffer.concat([
-    cipher.update(secretBuffer),
-    cipher.final(),
-  ])
+  const secretBuffer = typeof secretKey === "string" ? Buffer.from(secretKey, "utf8") : Buffer.from(secretKey)
+  const encrypted = Buffer.concat([cipher.update(secretBuffer), cipher.final()])
   const authTag = cipher.getAuthTag()
 
   return `${salt.toString("hex")}:${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}`
@@ -345,10 +224,7 @@ export async function encryptPrivateKey(
 /**
  * Decrypts a private key previously encrypted with `encryptPrivateKey`.
  */
-export async function decryptPrivateKey(
-  encryptedPayload: string,
-  password: string
-): Promise<string> {
+export async function decryptPrivateKey(encryptedPayload: string, password: string): Promise<string> {
   const [saltHex, ivHex, authTagHex, encryptedHex] = encryptedPayload.split(":")
   if (!saltHex || !ivHex || !authTagHex || !encryptedHex) {
     throw new Error("Invalid encrypted private key format.")
@@ -359,14 +235,11 @@ export async function decryptPrivateKey(
   const authTag = Buffer.from(authTagHex, "hex")
   const encrypted = Buffer.from(encryptedHex, "hex")
 
-  const key = (await scryptAsync(password, salt, 32)) as Buffer
+  const key = (await scryptAsync(password, salt, CRYPTO.AES_KEY_BYTES)) as Buffer
   const decipher = createDecipheriv("aes-256-gcm", key, iv)
   decipher.setAuthTag(authTag)
 
-  const decrypted = Buffer.concat([
-    decipher.update(encrypted),
-    decipher.final(),
-  ])
+  const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()])
 
   return decrypted.toString("utf8")
 }
@@ -375,9 +248,7 @@ export async function decryptPrivateKey(
  * Generates a standard RSA-OAEP 2048-bit keypair and encrypts
  * the private key with the user's password using AES-256-GCM.
  */
-export async function generateUserKeypair(
-  password: string
-): Promise<{ publicKey: string; encryptedPrivateKey: string }> {
+export async function generateUserKeypair(password: string): Promise<{ publicKey: string; encryptedPrivateKey: string }> {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", {
     modulusLength: 2048,
     publicKeyEncoding: {

@@ -26,24 +26,12 @@ import {
   IconHistory,
   IconEdit,
   IconDeviceTv,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectList,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Switch } from "@workspace/ui/components/switch"
 import { servarrRequest } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
@@ -84,9 +72,7 @@ function formatDate(dateStr?: string | null): string {
   }
 }
 
-export function ServarrMovieDetailView({
-  movieId,
-}: ServarrMovieDetailViewProps) {
+export function ServarrMovieDetailView({ movieId }: ServarrMovieDetailViewProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [movieData, setMovieData] = useState<any>(null)
@@ -131,11 +117,7 @@ export function ServarrMovieDetailView({
       inFlightRef.current = true
       setIsLoading(true)
       try {
-        const res = (await dedupGet(
-          `servarr:radarr:movie:${movieId}`,
-          () => elysia.servarr.radarr.movies({ id: movieId }).get(),
-          { force, ttlMs: 3000 }
-        )) as any
+        const res = (await dedupGet(`servarr:radarr:movie:${movieId}`, () => elysia.servarr.radarr.movies({ id: movieId }).get(), { force, ttlMs: 3000 })) as any
         if (res?.data?.success && res.data.movie) {
           setMovieData(res.data.movie)
           setFiles(res.data.files || [])
@@ -168,21 +150,14 @@ export function ServarrMovieDetailView({
       if (movie.imdbId) params.set("imdbId", String(movie.imdbId))
       if (movie.title) params.set("title", String(movie.title))
 
-      const [linkRes, credRes, extraRes, altRes, histRes, qpRes] =
-        await Promise.all([
-          servarrRequest<{ href: string | null }>(
-            "radarr",
-            `/borealis-link?${params.toString()}`
-          ),
-          servarrRequest<any[]>("radarr", `/credits?movieId=${movieId}`),
-          servarrRequest<any[]>("radarr", `/extrafiles?movieId=${movieId}`),
-          servarrRequest<any[]>("radarr", `/alttitles?movieId=${movieId}`),
-          servarrRequest<any[]>("radarr", `/history/movie/${movieId}`),
-          servarrRequest<{ id: number; name: string }[]>(
-            "radarr",
-            "/rules/qualityprofile"
-          ),
-        ])
+      const [linkRes, credRes, extraRes, altRes, histRes, qpRes] = await Promise.all([
+        servarrRequest<{ href: string | null }>("radarr", `/borealis-link?${params.toString()}`),
+        servarrRequest<any[]>("radarr", `/credits?movieId=${movieId}`),
+        servarrRequest<any[]>("radarr", `/extrafiles?movieId=${movieId}`),
+        servarrRequest<any[]>("radarr", `/alttitles?movieId=${movieId}`),
+        servarrRequest<any[]>("radarr", `/history/movie/${movieId}`),
+        servarrRequest<{ id: number; name: string }[]>("radarr", "/rules/qualityprofile"),
+      ])
 
       if (linkRes.ok && linkRes.data?.href) setBorealisHref(linkRes.data.href)
       if (credRes.ok && Array.isArray(credRes.data)) setCredits(credRes.data)
@@ -253,9 +228,7 @@ export function ServarrMovieDetailView({
         monitored: newMonitored,
       })
       if (res?.data?.success) {
-        toast.success(
-          `Movie monitoring ${newMonitored ? "enabled" : "disabled"}`
-        )
+        toast.success(`Movie monitoring ${newMonitored ? "enabled" : "disabled"}`)
       } else {
         toast.error("Failed to update movie monitoring", {
           description: res?.data?.message || "Unknown error",
@@ -296,9 +269,7 @@ export function ServarrMovieDetailView({
       <div className="mx-auto mt-8 max-w-4xl rounded-3xl border border-dashed border-border/60 p-12 text-center text-muted-foreground">
         <IconMovie className="mx-auto mb-3 size-12 opacity-40" />
         <p className="text-sm font-semibold text-foreground">Movie not found</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          The requested movie could not be loaded from Radarr.
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground">The requested movie could not be loaded from Radarr.</p>
         <Link href="/borealis/servarr/radarr/movies">
           <Button variant="outline" size="sm" className="mt-4 gap-2 rounded-xl">
             <IconArrowLeft className="size-4" /> Return to Movies List
@@ -308,14 +279,8 @@ export function ServarrMovieDetailView({
     )
   }
 
-  const poster =
-    movieData.images?.find((img: any) => img.coverType === "poster")
-      ?.remoteUrl ||
-    movieData.images?.find((img: any) => img.coverType === "poster")?.url
-  const fanart =
-    movieData.images?.find((img: any) => img.coverType === "fanart")
-      ?.remoteUrl ||
-    movieData.images?.find((img: any) => img.coverType === "fanart")?.url
+  const poster = movieData.images?.find((img: any) => img.coverType === "poster")?.remoteUrl || movieData.images?.find((img: any) => img.coverType === "poster")?.url
+  const fanart = movieData.images?.find((img: any) => img.coverType === "fanart")?.remoteUrl || movieData.images?.find((img: any) => img.coverType === "fanart")?.url
 
   const movieFile = movieData.movieFile || (files.length > 0 ? files[0] : null)
   const mediaInfo = movieFile?.mediaInfo
@@ -329,20 +294,9 @@ export function ServarrMovieDetailView({
         {/* Backdrop Banner */}
         <div className="relative h-36 w-full overflow-hidden bg-muted sm:h-48 md:h-56">
           {fanart && !bannerError ? (
-            <img
-              src={fanart}
-              alt=""
-              aria-hidden="true"
-              onError={() => setBannerError(true)}
-              className="h-full w-full object-cover object-center"
-            />
+            <img src={fanart} alt="" aria-hidden="true" onError={() => setBannerError(true)} className="h-full w-full object-cover object-center" />
           ) : poster && !posterError ? (
-            <img
-              src={poster}
-              alt=""
-              aria-hidden="true"
-              className="h-full w-full scale-105 object-cover object-center opacity-40 blur-md"
-            />
+            <img src={poster} alt="" aria-hidden="true" className="h-full w-full scale-105 object-cover object-center opacity-40 blur-md" />
           ) : (
             <div className="h-full w-full bg-gradient-to-b from-muted/60 to-background/90" />
           )}
@@ -370,18 +324,11 @@ export function ServarrMovieDetailView({
               {/* Floating Poster */}
               <div className="relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-2xl border-2 border-background/90 bg-muted shadow-lg sm:w-36 md:w-44">
                 {poster && !posterError ? (
-                  <img
-                    src={poster}
-                    alt={movieData.title}
-                    onError={() => setPosterError(true)}
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={poster} alt={movieData.title} onError={() => setPosterError(true)} className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-muted-foreground/60">
                     <IconPhotoOff className="size-8" aria-hidden="true" />
-                    <span className="text-center text-[10px] font-medium">
-                      No Image
-                    </span>
+                    <span className="text-center text-[10px] font-medium">No Image</span>
                   </div>
                 )}
               </div>
@@ -396,55 +343,31 @@ export function ServarrMovieDetailView({
                     onClick={handleToggleMovieMonitoring}
                     className={cn(
                       "inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isMovieMonitored
-                        ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25"
-                        : "border-border/60 bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      isMovieMonitored ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25" : "border-border/60 bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                     )}
                     title={`Click to ${isMovieMonitored ? "unmonitor" : "monitor"} movie`}
                   >
-                    {isMovieMonitored ? (
-                      <IconBookmark className="size-3 fill-emerald-500 text-emerald-500" />
-                    ) : (
-                      <IconBookmarkOff className="size-3 text-muted-foreground" />
-                    )}
-                    <span>
-                      {isMovieMonitored ? "Monitored" : "Unmonitored"}
-                    </span>
+                    {isMovieMonitored ? <IconBookmark className="size-3 fill-emerald-500 text-emerald-500" /> : <IconBookmarkOff className="size-3 text-muted-foreground" />}
+                    <span>{isMovieMonitored ? "Monitored" : "Unmonitored"}</span>
                   </button>
 
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      "px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase",
-                      hasFile
-                        ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-500"
-                        : "border-primary/30 bg-primary/10 text-primary"
-                    )}
-                  >
+                  <Badge variant="outline" className={cn("px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase", hasFile ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-500" : "border-primary/30 bg-primary/10 text-primary")}>
                     {hasFile ? "Downloaded" : "Wanted"}
                   </Badge>
 
                   {movieData.studio && (
-                    <Badge
-                      variant="secondary"
-                      className="px-2 py-0.5 text-[10px] font-medium"
-                    >
+                    <Badge variant="secondary" className="px-2 py-0.5 text-[10px] font-medium">
                       {movieData.studio}
                     </Badge>
                   )}
 
-                  {movieData.year && (
-                    <span className="text-xs font-semibold text-muted-foreground">
-                      {movieData.year}
-                    </span>
-                  )}
+                  {movieData.year && <span className="text-xs font-semibold text-muted-foreground">{movieData.year}</span>}
 
                   {movieData.runtime > 0 && (
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <IconClock className="size-3 opacity-70" />
                       <span>
-                        {Math.floor(movieData.runtime / 60)}h{" "}
-                        {movieData.runtime % 60}m
+                        {Math.floor(movieData.runtime / 60)}h {movieData.runtime % 60}m
                       </span>
                     </span>
                   )}
@@ -452,102 +375,56 @@ export function ServarrMovieDetailView({
 
                 {/* Main Title */}
                 <div>
-                  <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-                    {movieData.title}
-                  </h1>
-                  {movieData.originalTitle &&
-                    movieData.originalTitle !== movieData.title && (
-                      <p className="font-japanese mt-0.5 text-xs text-muted-foreground/80">
-                        {movieData.originalTitle}
-                      </p>
-                    )}
+                  <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">{movieData.title}</h1>
+                  {movieData.originalTitle && movieData.originalTitle !== movieData.title && <p className="font-japanese mt-0.5 text-xs text-muted-foreground/80">{movieData.originalTitle}</p>}
                 </div>
 
                 {/* Overview Synopsis */}
-                {movieData.overview && (
-                  <p className="line-clamp-3 max-w-4xl text-xs leading-relaxed text-muted-foreground select-text sm:text-sm">
-                    {movieData.overview}
-                  </p>
-                )}
+                {movieData.overview && <p className="line-clamp-3 max-w-4xl text-xs leading-relaxed text-muted-foreground select-text sm:text-sm">{movieData.overview}</p>}
 
                 {/* Metadata Chips */}
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <div className="inline-flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground">
-                    <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase">
-                      Path
-                    </span>
-                    <span className="max-w-[200px] truncate font-mono font-medium text-foreground sm:max-w-xs">
-                      {movieData.path || "—"}
-                    </span>
+                    <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase">Path</span>
+                    <span className="max-w-[200px] truncate font-mono font-medium text-foreground sm:max-w-xs">{movieData.path || "—"}</span>
                   </div>
 
                   <div className="inline-flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground">
-                    <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase">
-                      Profile
-                    </span>
-                    <span className="font-medium text-foreground">
-                      Profile #{movieData.qualityProfileId || 1}
-                    </span>
+                    <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase">Profile</span>
+                    <span className="font-medium text-foreground">Profile #{movieData.qualityProfileId || 1}</span>
                   </div>
 
                   <div className="inline-flex items-center gap-1.5 rounded-xl border border-border/40 bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground">
-                    <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase">
-                      Disk Size
-                    </span>
-                    <span className="font-mono font-medium text-foreground">
-                      {formatBytes(movieData.sizeOnDisk || movieFile?.size)}
-                    </span>
+                    <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase">Disk Size</span>
+                    <span className="font-mono font-medium text-foreground">{formatBytes(movieData.sizeOnDisk || movieFile?.size)}</span>
                   </div>
                 </div>
 
                 {/* Action Buttons Toolbar */}
                 <div className="flex flex-wrap items-center gap-2 pt-2">
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={handleSearchMovie}
-                    className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs"
-                  >
+                  <Button variant="default" size="sm" onClick={handleSearchMovie} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
                     <IconSparkles className="size-3.5" />
                     <span>Auto Search</span>
                   </Button>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsInteractiveSearchOpen(true)}
-                    className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-                  >
+                  <Button variant="outline" size="sm" onClick={() => setIsInteractiveSearchOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
                     <IconSearch className="size-3.5 text-primary" />
                     <span>Interactive Search</span>
                   </Button>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsFileManagerOpen(true)}
-                    className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-                  >
+                  <Button variant="outline" size="sm" onClick={() => setIsFileManagerOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
                     <IconFolder className="size-3.5" />
                     <span>Manage Files</span>
                   </Button>
 
                   {borealisHref && (
-                    <Link
-                      href={borealisHref}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-input bg-background px-3 text-xs font-medium text-primary shadow-xs transition-colors hover:bg-accent"
-                    >
+                    <Link href={borealisHref} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-input bg-background px-3 text-xs font-medium text-primary shadow-xs transition-colors hover:bg-accent">
                       <IconDeviceTv className="size-3.5" />
                       <span>Open in Borealis</span>
                     </Link>
                   )}
 
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsDeleteDialogOpen(true)}
-                    className="ms-auto h-8 gap-1.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10"
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => setIsDeleteDialogOpen(true)} className="ms-auto h-8 gap-1.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10">
                     <IconTrash className="size-3.5" />
                     <span>Delete Movie</span>
                   </Button>
@@ -567,51 +444,30 @@ export function ServarrMovieDetailView({
                 <IconVideo className="size-4 text-primary" />
                 <span>Media File & Stream Specifications</span>
               </h3>
-              <Badge
-                variant="secondary"
-                className="border border-emerald-500/30 bg-emerald-500/15 font-mono text-[10px] text-emerald-500"
-              >
+              <Badge variant="secondary" className="border border-emerald-500/30 bg-emerald-500/15 font-mono text-[10px] text-emerald-500">
                 {movieFile.quality?.quality?.name || "Standard Quality"}
               </Badge>
             </div>
 
             <div className="grid grid-cols-2 gap-4 font-mono text-xs sm:grid-cols-4">
               <div className="space-y-1 rounded-2xl border border-border/40 bg-muted/30 p-3.5">
-                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">
-                  Resolution
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {mediaInfo?.resolution || "—"}
-                </span>
+                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">Resolution</span>
+                <span className="text-sm font-semibold text-foreground">{mediaInfo?.resolution || "—"}</span>
               </div>
 
               <div className="space-y-1 rounded-2xl border border-border/40 bg-muted/30 p-3.5">
-                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">
-                  Video Codec
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {mediaInfo?.videoCodec || "—"}
-                </span>
+                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">Video Codec</span>
+                <span className="text-sm font-semibold text-foreground">{mediaInfo?.videoCodec || "—"}</span>
               </div>
 
               <div className="space-y-1 rounded-2xl border border-border/40 bg-muted/30 p-3.5">
-                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">
-                  Audio Channels
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {mediaInfo?.audioChannels
-                    ? `${mediaInfo.audioChannels} Channels`
-                    : "—"}
-                </span>
+                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">Audio Channels</span>
+                <span className="text-sm font-semibold text-foreground">{mediaInfo?.audioChannels ? `${mediaInfo.audioChannels} Channels` : "—"}</span>
               </div>
 
               <div className="space-y-1 rounded-2xl border border-border/40 bg-muted/30 p-3.5">
-                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">
-                  File Size
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {formatBytes(movieFile.size)}
-                </span>
+                <span className="block font-sans text-[10px] font-bold text-muted-foreground/70 uppercase">File Size</span>
+                <span className="text-sm font-semibold text-foreground">{formatBytes(movieFile.size)}</span>
               </div>
             </div>
 
@@ -621,41 +477,20 @@ export function ServarrMovieDetailView({
                 <IconFolderOpen className="size-3.5 text-primary" />
                 <span>Disk File Path</span>
               </span>
-              <p className="font-mono text-xs break-all text-foreground select-text">
-                {movieFile.path ||
-                  movieFile.relativePath ||
-                  movieData.path ||
-                  "—"}
-              </p>
+              <p className="font-mono text-xs break-all text-foreground select-text">{movieFile.path || movieFile.relativePath || movieData.path || "—"}</p>
             </div>
           </div>
         ) : (
           <div className="space-y-3 rounded-3xl border border-dashed border-border/60 p-12 text-center text-xs text-muted-foreground">
             <IconMovie className="mx-auto size-10 text-muted-foreground opacity-40" />
-            <p className="text-sm font-medium text-foreground">
-              No Movie File Downloaded
-            </p>
-            <p className="mx-auto max-w-md text-muted-foreground">
-              This movie is currently monitored in Radarr. Trigger an automatic
-              or interactive search to download a release.
-            </p>
+            <p className="text-sm font-medium text-foreground">No Movie File Downloaded</p>
+            <p className="mx-auto max-w-md text-muted-foreground">This movie is currently monitored in Radarr. Trigger an automatic or interactive search to download a release.</p>
             <div className="flex justify-center gap-2 pt-2">
-              <Button
-                variant="default"
-                size="sm"
-                onClick={handleSearchMovie}
-                className="gap-2 rounded-xl text-xs font-semibold shadow-xs"
-              >
+              <Button variant="default" size="sm" onClick={handleSearchMovie} className="gap-2 rounded-xl text-xs font-semibold shadow-xs">
                 <IconSparkles className="size-3.5" /> Auto Search Release
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsInteractiveSearchOpen(true)}
-                className="gap-2 rounded-xl text-xs font-medium"
-              >
-                <IconSearch className="size-3.5 text-primary" /> Interactive
-                Search
+              <Button variant="outline" size="sm" onClick={() => setIsInteractiveSearchOpen(true)} className="gap-2 rounded-xl text-xs font-medium">
+                <IconSearch className="size-3.5 text-primary" /> Interactive Search
               </Button>
             </div>
           </div>
@@ -684,23 +519,14 @@ export function ServarrMovieDetailView({
 
           <TabsContent id="credits" className="mt-4">
             {credits.length === 0 ? (
-              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">
-                No credits metadata available.
-              </p>
+              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">No credits metadata available.</p>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {credits.slice(0, 24).map((c, idx) => (
-                  <div
-                    key={c.id ?? `${c.personName}-${idx}`}
-                    className="flex items-center justify-between rounded-2xl border border-border/40 bg-card p-3 text-xs"
-                  >
+                  <div key={c.id ?? `${c.personName}-${idx}`} className="flex items-center justify-between rounded-2xl border border-border/40 bg-card p-3 text-xs">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-foreground">
-                        {c.personName}
-                      </p>
-                      <p className="truncate text-[11px] text-muted-foreground">
-                        {c.character || c.job || c.type}
-                      </p>
+                      <p className="truncate font-semibold text-foreground">{c.personName}</p>
+                      <p className="truncate text-[11px] text-muted-foreground">{c.character || c.job || c.type}</p>
                     </div>
                     <Badge variant="outline" className="ms-2 shrink-0 text-[10px]">
                       {c.type || "cast"}
@@ -713,19 +539,12 @@ export function ServarrMovieDetailView({
 
           <TabsContent id="extrafiles" className="mt-4">
             {extraFiles.length === 0 ? (
-              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">
-                No extra files (subtitles, metadata, other) indexed.
-              </p>
+              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">No extra files (subtitles, metadata, other) indexed.</p>
             ) : (
               <div className="space-y-2 rounded-2xl border border-border/40 bg-card p-4">
                 {extraFiles.map((ef) => (
-                  <div
-                    key={ef.id ?? ef.relativePath}
-                    className="flex items-center justify-between border-b border-border/30 pb-2 text-xs last:border-0 last:pb-0"
-                  >
-                    <span className="truncate font-mono text-foreground">
-                      {ef.relativePath}
-                    </span>
+                  <div key={ef.id ?? ef.relativePath} className="flex items-center justify-between border-b border-border/30 pb-2 text-xs last:border-0 last:pb-0">
+                    <span className="truncate font-mono text-foreground">{ef.relativePath}</span>
                     <Badge variant="outline" className="ms-2 shrink-0 text-[10px]">
                       {ef.type || ef.extension}
                     </Badge>
@@ -737,9 +556,7 @@ export function ServarrMovieDetailView({
 
           <TabsContent id="alttitles" className="mt-4">
             {altTitles.length === 0 ? (
-              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">
-                No alternative titles recorded.
-              </p>
+              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">No alternative titles recorded.</p>
             ) : (
               <div className="flex flex-wrap gap-2 rounded-2xl border border-border/40 bg-card p-4">
                 {altTitles.map((at) => (
@@ -754,9 +571,7 @@ export function ServarrMovieDetailView({
 
           <TabsContent id="history" className="mt-4">
             {movieHistory.length === 0 ? (
-              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">
-                No history events recorded for this movie.
-              </p>
+              <p className="rounded-2xl border border-border/40 bg-card p-6 text-center text-xs text-muted-foreground">No history events recorded for this movie.</p>
             ) : (
               <div className="overflow-x-auto rounded-2xl border border-border/40 bg-card">
                 <table className="w-full text-start text-xs">
@@ -771,16 +586,10 @@ export function ServarrMovieDetailView({
                   <tbody className="divide-y divide-border/30">
                     {movieHistory.map((h) => (
                       <tr key={h.id}>
-                        <td className="p-3 font-medium text-foreground">
-                          {h.eventType}
-                        </td>
-                        <td className="max-w-xs truncate p-3 font-mono text-muted-foreground">
-                          {h.sourceTitle}
-                        </td>
+                        <td className="p-3 font-medium text-foreground">{h.eventType}</td>
+                        <td className="max-w-xs truncate p-3 font-mono text-muted-foreground">{h.sourceTitle}</td>
                         <td className="p-3">{h.quality?.quality?.name || "—"}</td>
-                        <td className="p-3 text-muted-foreground">
-                          {formatDate(h.date)}
-                        </td>
+                        <td className="p-3 text-muted-foreground">{formatDate(h.date)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -792,23 +601,14 @@ export function ServarrMovieDetailView({
       </main>
 
       {/* Edit Movie Dialog */}
-      <Dialog
-        isOpen={isEditOpen}
-        onOpenChange={(o) => !o && setIsEditOpen(false)}
-        className="p-6 sm:max-w-md"
-      >
+      <Dialog isOpen={isEditOpen} onOpenChange={(o) => !o && setIsEditOpen(false)} className="p-6 sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Edit Movie — {movieData.title}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="flex items-center justify-between">
             <Label className="text-xs">Monitored</Label>
-            <Switch
-              isSelected={editForm.monitored}
-              onChange={(v) =>
-                setEditForm((prev) => ({ ...prev, monitored: v }))
-              }
-            />
+            <Switch isSelected={editForm.monitored} onChange={(v) => setEditForm((prev) => ({ ...prev, monitored: v }))} />
           </div>
 
           {qualityProfiles.length > 0 && (
@@ -844,7 +644,10 @@ export function ServarrMovieDetailView({
             <Select
               selectedKey={editForm.minimumAvailability}
               onSelectionChange={(v) =>
-                setEditForm((prev) => ({ ...prev, minimumAvailability: String(v) }))
+                setEditForm((prev) => ({
+                  ...prev,
+                  minimumAvailability: String(v),
+                }))
               }
             >
               <SelectTrigger className="h-9 text-xs">
@@ -862,21 +665,11 @@ export function ServarrMovieDetailView({
 
           <div className="space-y-1.5">
             <Label className="text-xs">Path</Label>
-            <Input
-              value={editForm.path}
-              onChange={(e) =>
-                setEditForm((prev) => ({ ...prev, path: e.target.value }))
-              }
-              className="h-9 font-mono text-xs"
-            />
+            <Input value={editForm.path} onChange={(e) => setEditForm((prev) => ({ ...prev, path: e.target.value }))} className="h-9 font-mono text-xs" />
           </div>
         </div>
         <DialogFooter>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsEditOpen(false)}
-          >
+          <Button variant="outline" size="sm" onClick={() => setIsEditOpen(false)}>
             Cancel
           </Button>
           <Button size="sm" disabled={isSavingEdit} onClick={handleSaveEdit}>
@@ -897,22 +690,9 @@ export function ServarrMovieDetailView({
         onDeleted={() => router.push("/borealis/servarr/radarr/movies")}
       />
 
-      <ServarrInteractiveSearchDialog
-        isOpen={isInteractiveSearchOpen}
-        onClose={() => setIsInteractiveSearchOpen(false)}
-        provider="RADARR"
-        mediaId={movieId}
-        mediaTitle={movieData.title}
-      />
+      <ServarrInteractiveSearchDialog isOpen={isInteractiveSearchOpen} onClose={() => setIsInteractiveSearchOpen(false)} provider="RADARR" mediaId={movieId} mediaTitle={movieData.title} />
 
-      <ServarrFileManagerDialog
-        isOpen={isFileManagerOpen}
-        onClose={() => setIsFileManagerOpen(false)}
-        provider="RADARR"
-        mediaId={movieId}
-        mediaTitle={movieData.title}
-        onFilesChanged={() => fetchMovie(true)}
-      />
+      <ServarrFileManagerDialog isOpen={isFileManagerOpen} onClose={() => setIsFileManagerOpen(false)} provider="RADARR" mediaId={movieId} mediaTitle={movieData.title} onFilesChanged={() => fetchMovie(true)} />
     </div>
   )
 }

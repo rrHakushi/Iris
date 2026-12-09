@@ -5,7 +5,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function getBullMQConnectionOptions` (L10)
+### `function getBullMQConnectionOptions` (L8)
 
 Parses and validates Redis environment variables for BullMQ queues and workers. Enforces `maxRetriesPerRequest: null` as required by BullMQ blocking commands.
 
@@ -22,7 +22,7 @@ Parses and validates Redis environment variables for BullMQ queues and workers. 
 - **5.** `[Sequence]` Define `dbRaw`, `db`
   ```typescript
   const dbRaw = Bun.env.REDIS_DB
-  const db = dbRaw !== undefined && dbRaw !== '' ? Number(dbRaw) : 0
+  const db = dbRaw !== undefined && dbRaw !== "" ? Number(dbRaw) : undefined
   ```
 - **6.** `[Return]` 
   ```json
@@ -30,37 +30,36 @@ Parses and validates Redis environment variables for BullMQ queues and workers. 
     "host": "<host>",
     "port": "<port>",
     "...Bun.env.REDIS_PASSWORD ? { password: Bun.env.REDIS_PASSWORD } : {}": "...",
-    "db": "<Number.isFinite(db) ? db : 0>",
+    "...db !== undefined && Number.isFinite(db) ? { db } : {}": "...",
     "maxRetriesPerRequest": null,
     "enableReadyCheck": false,
-    "retryStrategy": "<(times: number) => Math.min(times * 250, 5000)>"
+    "retryStrategy": "<(times: number) => Math.min(times * BULLMQ_DEFAULTS.REDIS_RETRY_STEP_MS, BULLMQ_DEFAULTS.REDIS_RETRY_MAX_MS)>"
   }
   ```
 
-### `function isTransientSocketError` (L42)
+### `function isTransientSocketError` (L40)
 
 Checks whether a Redis/BullMQ error is a transient socket reset that BullMQ reconnects automatically.
 
 - **1.** `[Sequence]` Define `message`
   ```typescript
-  const message = (err as Error)?.message || String(err || '')
+  const message = err instanceof Error ? err.message : String(err) || String(err || '')
   ```
 - **2.** `[Return]`  — `message.includes('ECONNRESET') || message.includes('EPIPE') || message.includes('ETIMEDOUT') || message.includes('Connection is closed') || message.includes('Socket closed unexpectedly')`
 
-### `function attachBullMQErrorHandler` (L56)
+### `function attachBullMQErrorHandler` (L48)
 
 Attaches standard error logging to any BullMQ Queue, Worker, or QueueEvents emitter.
 
-- **1.** `[Warning]` Logs warning — 'error', (err: Error) => { if (isTransientSocketError(err)) { logger.warn(`[${scope}] Transient Redis socket error (auto-reconnecting): ${err.message}`) return } logger.error(`[${scope}] BullMQ error:`, err) }
+- **1.** `[Warning]` Logs warning — 'error', (err: Error) => { if (isTransientSocketError(err)) { console.warn(`[${scope}] Transient Redis socket error (auto-reconnecting): ${err.message}`) return } console.error(`[${scope}] BullMQ error:`, err) }
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [constants.ts](../../constants.md) ([[constants]]) — `BULLMQ_DEFAULTS`
 
 ### External / Workspace Packages
 - `bullmq` — `ConnectionOptions`
-- `@NamelessLiberty/logger` — `LogFactory`
 
 ### Called By / Imported By
 - [core/bullmq/base.queue.ts](./base.queue.md) ([[core/bullmq/base.queue]]) — `attachBullMQErrorHandler`, `getBullMQConnectionOptions`

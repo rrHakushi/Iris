@@ -74,11 +74,7 @@ function getMatchingLogins(targetUrl) {
       }
 
       const candHost = IrisMatching.extractHost(uri)
-      if (
-        (candHost && targetHost && candHost === targetHost) ||
-        normStrategy === IrisMatching.BitwardenUriMatch.HOST ||
-        normStrategy === IrisMatching.BitwardenUriMatch.EXACT
-      ) {
+      if ((candHost && targetHost && candHost === targetHost) || normStrategy === IrisMatching.BitwardenUriMatch.HOST || normStrategy === IrisMatching.BitwardenUriMatch.EXACT) {
         isExactHost = true
         break
       }
@@ -104,8 +100,8 @@ function getMatchingLogins(targetUrl) {
 // Step 3.1: Badge Counter Query & Text Setting
 async function updateBadge() {
   try {
-    const { authToken, apiKey } = await IrisApi.getToken().catch(() => ({}))
-    const isAuthenticated = Boolean(authToken || apiKey)
+    const sData = await storage.get(["user"]).catch(() => ({}))
+    const isAuthenticated = Boolean(sData.user)
 
     if (!isAuthenticated) {
       ext.action.setBadgeText({ text: "" })

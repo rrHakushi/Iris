@@ -1,10 +1,10 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { Elysia, ValidationError } from 'elysia'
-import { eleuthiaBookmarks } from '../../src/apps/eleuthia/bookmarks/bookmarks.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt } from '../../src/core/utils/auth-crypto'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { prisma } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { Elysia, ValidationError } from "elysia"
+import { eleuthiaBookmarks } from "../../src/apps/eleuthia/bookmarks/bookmarks.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Bookmarks and Users
@@ -15,7 +15,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -45,25 +45,25 @@ function setupPrismaMock() {
   mockBookmarks = []
   mockUsers = [
     {
-      id: '00000000-0000-0000-0000-000000000001',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "00000000-0000-0000-0000-000000000001",
+      username: "alice",
+      email: "alice@example.com",
       permissions: [],
       customization: {},
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000002',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "00000000-0000-0000-0000-000000000002",
+      username: "bob",
+      email: "bob@example.com",
       permissions: [],
       customization: {},
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000003',
-      username: 'admin',
-      email: 'admin@example.com',
+      id: "00000000-0000-0000-0000-000000000003",
+      username: "admin",
+      email: "admin@example.com",
       permissions: [adminWord],
       customization: {},
       passwordChangedAt: null,
@@ -71,17 +71,17 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Bookmark findUnique
-  ;((prisma as any).bookmark.findUnique as any) = async ({ where }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookmark!.findUnique = async ({ where }) => {
     return mockBookmarks.find((b) => b.id === where.id) ?? null
   }
 
   // Mock Bookmark count
-  ;((prisma as any).bookmark.count as any) = async ({ where }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookmark!.count = async ({ where }) => {
     return mockBookmarks.filter((b) => {
       if (where.userId && b.userId !== where.userId) return false
       if (where.group !== undefined && b.group !== where.group) return false
@@ -91,13 +91,8 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark findMany
-  ;((prisma as any).bookmark.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-    orderBy,
-  }: any) => {
-    let filtered = mockBookmarks.filter((b) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookmark!.findMany = async ({ where, skip = 0, take = 10, orderBy }) => {
+    const filtered = mockBookmarks.filter((b) => {
       if (where.userId && b.userId !== where.userId) return false
       if (where.group !== undefined && b.group !== where.group) return false
       if (where.pinned !== undefined && b.pinned !== where.pinned) return false
@@ -111,18 +106,15 @@ function setupPrismaMock() {
             const aVal = a.pinned ? 1 : 0
             const bVal = b.pinned ? 1 : 0
             if (aVal !== bVal) {
-              return order.pinned === 'desc' ? bVal - aVal : aVal - bVal
+              return order.pinned === "desc" ? bVal - aVal : aVal - bVal
             }
           }
           if (order.order) {
-            const diff = order.order === 'asc' ? a.order - b.order : b.order - a.order
+            const diff = order.order === "asc" ? a.order - b.order : b.order - a.order
             if (diff !== 0) return diff
           }
           if (order.createdAt) {
-            const diff =
-              order.createdAt === 'desc'
-                ? b.createdAt.getTime() - a.createdAt.getTime()
-                : a.createdAt.getTime() - b.createdAt.getTime()
+            const diff = order.createdAt === "desc" ? b.createdAt.getTime() - a.createdAt.getTime() : a.createdAt.getTime() - b.createdAt.getTime()
             if (diff !== 0) return diff
           }
         }
@@ -134,7 +126,7 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark create
-  ;((prisma as any).bookmark.create as any) = async ({ data }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookmark!.create = async ({ data }) => {
     const item: MockBookmark = {
       id: `bm-${nextBookmarkId++}`,
       userId: data.userId,
@@ -154,9 +146,9 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark update
-  ;((prisma as any).bookmark.update as any) = async ({ where, data }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookmark!.update = async ({ where, data }) => {
     const idx = mockBookmarks.findIndex((b) => b.id === where.id)
-    if (idx === -1) throw new Error('Bookmark not found')
+    if (idx === -1) throw new Error("Bookmark not found")
     const current = mockBookmarks[idx]!
     const updated: MockBookmark = {
       ...current,
@@ -168,9 +160,9 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark delete
-  ;((prisma as any).bookmark.delete as any) = async ({ where }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookmark!.delete = async ({ where }) => {
     const idx = mockBookmarks.findIndex((b) => b.id === where.id)
-    if (idx === -1) throw new Error('Bookmark not found')
+    if (idx === -1) throw new Error("Bookmark not found")
     const [deleted] = mockBookmarks.splice(idx, 1)
     return deleted
   }
@@ -189,10 +181,10 @@ const app = new Elysia()
     if (error instanceof ValidationError) {
       set.status = 422
       return {
-        type: 'validation',
-        title: 'Unprocessable Content',
+        type: "validation",
+        title: "Unprocessable Content",
         status: 422,
-        code: 'validation',
+        code: "validation",
         detail: error.message,
       }
     }
@@ -203,56 +195,56 @@ const app = new Elysia()
 // Test Suite
 // -----------------------------------------------------------------------------
 
-describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
+describe("Comprehensive Eleuthia Bookmarks Test Suite", () => {
   let aliceToken: string
   let bobToken: string
   let adminToken: string
 
-  const ALICE_ID = '00000000-0000-0000-0000-000000000001'
-  const BOB_ID = '00000000-0000-0000-0000-000000000002'
-  const ADMIN_ID = '00000000-0000-0000-0000-000000000003'
+  const ALICE_ID = "00000000-0000-0000-0000-000000000001"
+  const BOB_ID = "00000000-0000-0000-0000-000000000002"
+  const ADMIN_ID = "00000000-0000-0000-0000-000000000003"
 
   beforeEach(async () => {
     setupPrismaMock()
 
     aliceToken = await signUserJwt({
       id: ALICE_ID,
-      username: 'alice',
-      email: 'alice@example.com',
+      username: "alice",
+      email: "alice@example.com",
     })
 
     bobToken = await signUserJwt({
       id: BOB_ID,
-      username: 'bob',
-      email: 'bob@example.com',
+      username: "bob",
+      email: "bob@example.com",
     })
 
     adminToken = await signUserJwt({
       id: ADMIN_ID,
-      username: 'admin',
-      email: 'admin@example.com',
+      username: "admin",
+      email: "admin@example.com",
     })
   })
 
   // ===========================================================================
   // 1. GET /eleuthia/bookmarks (Get user bookmarks)
   // ===========================================================================
-  describe('GET /eleuthia/bookmarks', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("GET /eleuthia/bookmarks", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "GET",
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('returns empty list when user has no bookmarks', async () => {
+    it("returns empty list when user has no bookmarks", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -266,61 +258,61 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       expect(json.pagination.hasMore).toBe(false)
     })
 
-    it('returns user bookmarks sorted by pinned status, order, and creation date', async () => {
+    it("returns user bookmarks sorted by pinned status, order, and creation date", async () => {
       // 1. Normal bookmark order 2
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Manga List',
-        url: 'https://iris.app/manga',
-        icon: 'book',
-        color: '#ff0000',
+        title: "Manga List",
+        url: "https://iris.app/manga",
+        icon: "book",
+        color: "#ff0000",
         pinned: false,
-        appId: 'borealis',
-        group: 'media',
+        appId: "borealis",
+        group: "media",
         order: 2,
-        createdAt: new Date('2026-01-01'),
-        updatedAt: new Date('2026-01-01'),
+        createdAt: new Date("2026-01-01"),
+        updatedAt: new Date("2026-01-01"),
       })
 
       // 2. Pinned bookmark order 1
       mockBookmarks.push({
-        id: 'bm-2',
+        id: "bm-2",
         userId: ALICE_ID,
-        title: 'Dashboard',
-        url: 'https://iris.app/dashboard',
-        icon: 'dashboard',
+        title: "Dashboard",
+        url: "https://iris.app/dashboard",
+        icon: "dashboard",
         color: null,
         pinned: true,
         appId: null,
-        group: 'general',
+        group: "general",
         order: 1,
-        createdAt: new Date('2026-01-02'),
-        updatedAt: new Date('2026-01-02'),
+        createdAt: new Date("2026-01-02"),
+        updatedAt: new Date("2026-01-02"),
       })
 
       // 3. Normal bookmark order 1
       mockBookmarks.push({
-        id: 'bm-3',
+        id: "bm-3",
         userId: ALICE_ID,
-        title: 'Anime List',
-        url: 'https://iris.app/anime',
-        icon: 'movie',
+        title: "Anime List",
+        url: "https://iris.app/anime",
+        icon: "movie",
         color: null,
         pinned: false,
-        appId: 'borealis',
-        group: 'media',
+        appId: "borealis",
+        group: "media",
         order: 1,
-        createdAt: new Date('2026-01-03'),
-        updatedAt: new Date('2026-01-03'),
+        createdAt: new Date("2026-01-03"),
+        updatedAt: new Date("2026-01-03"),
       })
 
       // Bob's bookmark (should not appear in Alice's results)
       mockBookmarks.push({
-        id: 'bm-4',
+        id: "bm-4",
         userId: BOB_ID,
-        title: 'Bob Secret',
-        url: 'https://iris.app/bob',
+        title: "Bob Secret",
+        url: "https://iris.app/bob",
         icon: null,
         color: null,
         pinned: true,
@@ -332,8 +324,8 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -342,39 +334,39 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       expect(json.pagination.total).toBe(3)
       expect(json.bookmarks.length).toBe(3)
       // Pinned bookmark first
-      expect(json.bookmarks[0].id).toBe('bm-2')
+      expect(json.bookmarks[0].id).toBe("bm-2")
       expect(json.bookmarks[0].pinned).toBe(true)
       // Normal bookmark with order 1 second
-      expect(json.bookmarks[1].id).toBe('bm-3')
+      expect(json.bookmarks[1].id).toBe("bm-3")
       // Normal bookmark with order 2 third
-      expect(json.bookmarks[2].id).toBe('bm-1')
+      expect(json.bookmarks[2].id).toBe("bm-1")
     })
 
-    it('filters bookmarks by group or pinned flag', async () => {
+    it("filters bookmarks by group or pinned flag", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Work Docs',
-        url: 'https://iris.app/docs',
+        title: "Work Docs",
+        url: "https://iris.app/docs",
         icon: null,
         color: null,
         pinned: true,
         appId: null,
-        group: 'work',
+        group: "work",
         order: 0,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
       mockBookmarks.push({
-        id: 'bm-2',
+        id: "bm-2",
         userId: ALICE_ID,
-        title: 'Anime',
-        url: 'https://iris.app/anime',
+        title: "Anime",
+        url: "https://iris.app/anime",
         icon: null,
         color: null,
         pinned: false,
         appId: null,
-        group: 'entertainment',
+        group: "entertainment",
         order: 0,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -382,31 +374,31 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
 
       // Filter by group 'work'
       const groupRes = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks?group=work', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/bookmarks?group=work", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       const groupJson = await groupRes.json()
       expect(groupJson.bookmarks.length).toBe(1)
-      expect(groupJson.bookmarks[0].title).toBe('Work Docs')
+      expect(groupJson.bookmarks[0].title).toBe("Work Docs")
 
       // Filter by pinned 'false'
       const pinnedRes = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks?pinned=false', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/bookmarks?pinned=false", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       const pinnedJson = await pinnedRes.json()
       expect(pinnedJson.bookmarks.length).toBe(1)
-      expect(pinnedJson.bookmarks[0].title).toBe('Anime')
+      expect(pinnedJson.bookmarks[0].title).toBe("Anime")
     })
 
-    it('fails (422) on invalid pagination limit (> 50)', async () => {
+    it("fails (422) on invalid pagination limit (> 50)", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks?limit=100', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/bookmarks?limit=100", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -417,33 +409,33 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
   // ===========================================================================
   // 2. POST /eleuthia/bookmarks (Create bookmark)
   // ===========================================================================
-  describe('POST /eleuthia/bookmarks', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/bookmarks", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            title: 'My Link',
-            url: 'https://example.com',
+            title: "My Link",
+            url: "https://example.com",
           }),
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (422) when missing required title or url', async () => {
+    it("fails (422) when missing required title or url", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            title: 'My Link',
+            title: "My Link",
             // Missing url
           }),
         })
@@ -451,42 +443,42 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       expect(res.status).toBe(422)
     })
 
-    it('fails (400) when title or url is empty or whitespace only', async () => {
+    it("fails (400) when title or url is empty or whitespace only", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            title: '   ',
-            url: 'https://example.com',
+            title: "   ",
+            url: "https://example.com",
           }),
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
-      expect(json.detail).toBe('Bookmark title cannot be empty')
+      expect(json.code).toBe("bad-request")
+      expect(json.detail).toBe("Bookmark title cannot be empty")
     })
 
-    it('successfully creates a bookmark with optional metadata', async () => {
+    it("successfully creates a bookmark with optional metadata", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/bookmarks", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            title: 'Iris Docs',
-            url: 'https://docs.iris.app',
-            icon: 'book',
-            color: '#7c3aed',
+            title: "Iris Docs",
+            url: "https://docs.iris.app",
+            icon: "book",
+            color: "#7c3aed",
             pinned: true,
-            appId: 'docs',
-            group: 'knowledge',
+            appId: "docs",
+            group: "knowledge",
             order: 5,
           }),
         })
@@ -496,59 +488,59 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       expect(json.success).toBe(true)
       expect(json.bookmark.id).toBeDefined()
       expect(json.bookmark.userId).toBe(ALICE_ID)
-      expect(json.bookmark.title).toBe('Iris Docs')
-      expect(json.bookmark.url).toBe('https://docs.iris.app')
-      expect(json.bookmark.icon).toBe('book')
-      expect(json.bookmark.color).toBe('#7c3aed')
+      expect(json.bookmark.title).toBe("Iris Docs")
+      expect(json.bookmark.url).toBe("https://docs.iris.app")
+      expect(json.bookmark.icon).toBe("book")
+      expect(json.bookmark.color).toBe("#7c3aed")
       expect(json.bookmark.pinned).toBe(true)
-      expect(json.bookmark.appId).toBe('docs')
-      expect(json.bookmark.group).toBe('knowledge')
+      expect(json.bookmark.appId).toBe("docs")
+      expect(json.bookmark.group).toBe("knowledge")
       expect(json.bookmark.order).toBe(5)
       expect(mockBookmarks.length).toBe(1)
-      expect(mockBookmarks[0]!.title).toBe('Iris Docs')
-      expect(mockBookmarks[0]!.url).toBe('https://docs.iris.app')
+      expect(mockBookmarks[0]!.title).toBe("Iris Docs")
+      expect(mockBookmarks[0]!.url).toBe("https://docs.iris.app")
     })
   })
 
   // ===========================================================================
   // 3. PATCH /eleuthia/bookmarks/:bookmarkId (Update bookmark)
   // ===========================================================================
-  describe('PATCH /eleuthia/bookmarks/:bookmarkId', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("PATCH /eleuthia/bookmarks/:bookmarkId", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'PATCH',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ title: 'New Title' }),
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ title: "New Title" }),
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (404) when bookmark does not exist', async () => {
+    it("fails (404) when bookmark does not exist", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-missing', {
-          method: 'PATCH',
+        new Request("http://localhost/eleuthia/bookmarks/bm-missing", {
+          method: "PATCH",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ title: 'New Title' }),
+          body: JSON.stringify({ title: "New Title" }),
         })
       )
       expect(res.status).toBe(404)
       const json = await res.json()
-      expect(json.code).toBe('not-found')
+      expect(json.code).toBe("not-found")
     })
 
-    it('fails (403) when user is not owner and not administrator', async () => {
+    it("fails (403) when user is not owner and not administrator", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Alice Bookmark',
-        url: 'https://iris.app',
+        title: "Alice Bookmark",
+        url: "https://iris.app",
         icon: null,
         color: null,
         pinned: false,
@@ -561,26 +553,26 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
 
       // Bob tries to update Alice's bookmark
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'PATCH',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "PATCH",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
-          body: JSON.stringify({ title: 'Hacked by Bob' }),
+          body: JSON.stringify({ title: "Hacked by Bob" }),
         })
       )
       expect(res.status).toBe(403)
       const json = await res.json()
-      expect(json.code).toBe('forbidden')
+      expect(json.code).toBe("forbidden")
     })
 
-    it('fails (400) when updating title to empty string', async () => {
+    it("fails (400) when updating title to empty string", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Alice Bookmark',
-        url: 'https://iris.app',
+        title: "Alice Bookmark",
+        url: "https://iris.app",
         icon: null,
         color: null,
         pinned: false,
@@ -592,48 +584,48 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'PATCH',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "PATCH",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ title: '   ' }),
+          body: JSON.stringify({ title: "   " }),
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
-      expect(json.detail).toBe('Bookmark title cannot be empty')
+      expect(json.code).toBe("bad-request")
+      expect(json.detail).toBe("Bookmark title cannot be empty")
     })
 
-    it('successfully updates bookmark fields for owner', async () => {
+    it("successfully updates bookmark fields for owner", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Old Title',
-        url: 'https://old.url',
+        title: "Old Title",
+        url: "https://old.url",
         icon: null,
         color: null,
         pinned: false,
         appId: null,
-        group: 'old-group',
+        group: "old-group",
         order: 0,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'PATCH',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "PATCH",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            title: 'New Title',
+            title: "New Title",
             pinned: true,
-            color: '#10b981',
+            color: "#10b981",
             order: 3,
           }),
         })
@@ -641,19 +633,19 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       expect(res.status).toBe(200)
       const json = await res.json()
       expect(json.success).toBe(true)
-      expect(json.bookmark.title).toBe('New Title')
+      expect(json.bookmark.title).toBe("New Title")
       expect(json.bookmark.pinned).toBe(true)
-      expect(json.bookmark.color).toBe('#10b981')
+      expect(json.bookmark.color).toBe("#10b981")
       expect(json.bookmark.order).toBe(3)
-      expect(json.bookmark.group).toBe('old-group') // Unchanged
+      expect(json.bookmark.group).toBe("old-group") // Unchanged
     })
 
-    it('allows administrator to update any bookmark', async () => {
+    it("allows administrator to update any bookmark", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Alice Link',
-        url: 'https://alice.link',
+        title: "Alice Link",
+        url: "https://alice.link",
         icon: null,
         color: null,
         pinned: false,
@@ -665,54 +657,54 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'PATCH',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "PATCH",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${adminToken}`,
           },
-          body: JSON.stringify({ title: 'Admin Renamed' }),
+          body: JSON.stringify({ title: "Admin Renamed" }),
         })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
-      expect(json.bookmark.title).toBe('Admin Renamed')
+      expect(json.bookmark.title).toBe("Admin Renamed")
     })
   })
 
   // ===========================================================================
   // 4. DELETE /eleuthia/bookmarks/:bookmarkId (Delete bookmark)
   // ===========================================================================
-  describe('DELETE /eleuthia/bookmarks/:bookmarkId', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("DELETE /eleuthia/bookmarks/:bookmarkId", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "DELETE",
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (404) when bookmark does not exist', async () => {
+    it("fails (404) when bookmark does not exist", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-missing', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/bookmarks/bm-missing", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(404)
       const json = await res.json()
-      expect(json.code).toBe('not-found')
+      expect(json.code).toBe("not-found")
     })
 
-    it('fails (403) when user is not owner and not administrator', async () => {
+    it("fails (403) when user is not owner and not administrator", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Alice Bookmark',
-        url: 'https://iris.app',
+        title: "Alice Bookmark",
+        url: "https://iris.app",
         icon: null,
         color: null,
         pinned: false,
@@ -725,23 +717,23 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
 
       // Bob attempts to delete Alice's bookmark
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${bobToken}` },
         })
       )
       expect(res.status).toBe(403)
       const json = await res.json()
-      expect(json.code).toBe('forbidden')
+      expect(json.code).toBe("forbidden")
       expect(mockBookmarks.length).toBe(1)
     })
 
-    it('allows owner to delete their own bookmark', async () => {
+    it("allows owner to delete their own bookmark", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Alice Bookmark',
-        url: 'https://iris.app',
+        title: "Alice Bookmark",
+        url: "https://iris.app",
         icon: null,
         color: null,
         pinned: false,
@@ -753,24 +745,24 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
       expect(json.success).toBe(true)
-      expect(json.id).toBe('bm-1')
+      expect(json.id).toBe("bm-1")
       expect(mockBookmarks.length).toBe(0)
     })
 
-    it('allows administrator to delete any bookmark', async () => {
+    it("allows administrator to delete any bookmark", async () => {
       mockBookmarks.push({
-        id: 'bm-1',
+        id: "bm-1",
         userId: ALICE_ID,
-        title: 'Alice Bookmark',
-        url: 'https://iris.app',
+        title: "Alice Bookmark",
+        url: "https://iris.app",
         icon: null,
         color: null,
         pinned: false,
@@ -782,8 +774,8 @@ describe('Comprehensive Eleuthia Bookmarks Test Suite', () => {
       })
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/bookmarks/bm-1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/bookmarks/bm-1", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${adminToken}` },
         })
       )

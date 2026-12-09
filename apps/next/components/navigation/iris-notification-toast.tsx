@@ -6,40 +6,19 @@ import { useTranslations } from "next-intl"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import {
-  IconCheck,
-  IconX,
-  IconLock,
-  IconSend,
-  IconArrowRight,
-  IconSquare,
-  IconSquareCheck,
-} from "@tabler/icons-react"
+import { IconCheck, IconX, IconLock, IconSend, IconArrowRight, IconSquare, IconSquareCheck } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
-import type {
-  NotificationItem,
-  NotificationPriority,
-} from "@/context/notification-context"
+import type { NotificationItem, NotificationPriority } from "@/context/notification-context"
 
 export interface IrisNotificationToastProps {
   toastId: string | number
   item: NotificationItem
-  onSubmitAction: (
-    id: string,
-    action: string,
-    payload?: Record<string, unknown>
-  ) => Promise<boolean>
+  onSubmitAction: (id: string, action: string, payload?: Record<string, unknown>) => Promise<boolean>
   onOpenModal: () => void
   onDismiss: () => void
 }
 
-export function IrisNotificationToast({
-  toastId,
-  item,
-  onSubmitAction,
-  onOpenModal,
-  onDismiss,
-}: IrisNotificationToastProps): React.JSX.Element {
+export function IrisNotificationToast({ toastId, item, onSubmitAction, onOpenModal, onDismiss }: IrisNotificationToastProps): React.JSX.Element {
   const t = useTranslations("navigation.notifications")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [resolvedStatus, setResolvedStatus] = useState<string | null>(null)
@@ -60,58 +39,38 @@ export function IrisNotificationToast({
     switch (priority) {
       case "URGENT":
         return (
-          <Badge
-            variant="destructive"
-            className="h-4 px-1.5 py-0 text-[10px] font-bold"
-          >
+          <Badge variant="destructive" className="h-4 px-1.5 py-0 text-[10px] font-bold">
             {t("urgent")}
           </Badge>
         )
       case "HIGH":
         return (
-          <Badge
-            variant="outline"
-            className="h-4 border-primary/50 bg-primary/10 px-1.5 py-0 text-[10px] font-semibold text-primary"
-          >
+          <Badge variant="outline" className="h-4 border-primary/50 bg-primary/10 px-1.5 py-0 text-[10px] font-semibold text-primary">
             {t("high")}
           </Badge>
         )
       case "NORMAL":
         return (
-          <Badge
-            variant="secondary"
-            className="h-4 border border-border/40 bg-secondary/80 px-1.5 py-0 text-[10px] font-medium text-secondary-foreground"
-          >
+          <Badge variant="secondary" className="h-4 border border-border/40 bg-secondary/80 px-1.5 py-0 text-[10px] font-medium text-secondary-foreground">
             {t("normal")}
           </Badge>
         )
       case "LOW":
       default:
         return (
-          <Badge
-            variant="outline"
-            className="h-4 border-border/50 bg-muted/30 px-1.5 py-0 text-[10px] font-normal text-muted-foreground"
-          >
+          <Badge variant="outline" className="h-4 border-border/50 bg-muted/30 px-1.5 py-0 text-[10px] font-normal text-muted-foreground">
             {t("low")}
           </Badge>
         )
     }
   }
 
-  const handleConfirmAction = async (
-    action: "CONFIRM" | "REJECT" | "BLOCK"
-  ) => {
+  const handleConfirmAction = async (action: "CONFIRM" | "REJECT" | "BLOCK") => {
     setIsSubmitting(true)
     const success = await onSubmitAction(item.id, action)
     setIsSubmitting(false)
     if (success) {
-      setResolvedStatus(
-        action === "CONFIRM"
-          ? t("approved")
-          : action === "BLOCK"
-            ? "Blocked"
-            : t("denied")
-      )
+      setResolvedStatus(action === "CONFIRM" ? t("approved") : action === "BLOCK" ? "Blocked" : t("denied"))
       setTimeout(onDismiss, 1200)
     }
   }
@@ -159,16 +118,10 @@ export function IrisNotificationToast({
       {/* 1. Header: Meta Badges + Close Button */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge
-            variant="outline"
-            className="rounded-lg bg-background/80 px-2 py-0.5 text-[10px] font-semibold"
-          >
+          <Badge variant="outline" className="rounded-lg bg-background/80 px-2 py-0.5 text-[10px] font-semibold">
             {getAppLabel(item.app)}
           </Badge>
-          <Badge
-            variant="secondary"
-            className="rounded-lg px-1.5 py-0.5 text-[10px] text-muted-foreground"
-          >
+          <Badge variant="secondary" className="rounded-lg px-1.5 py-0.5 text-[10px] text-muted-foreground">
             {item.category}
           </Badge>
           {getPriorityBadge(item.priority)}
@@ -187,12 +140,8 @@ export function IrisNotificationToast({
       {/* 2. Decrypted Content or Locked Banner */}
       {item.isDecrypted && item.content ? (
         <div className="space-y-1">
-          <h4 className="text-xs leading-snug font-bold text-foreground">
-            {item.content.title}
-          </h4>
-          <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-            {item.content.body}
-          </p>
+          <h4 className="text-xs leading-snug font-bold text-foreground">{item.content.title}</h4>
+          <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">{item.content.body}</p>
         </div>
       ) : (
         <div className="space-y-1.5 py-1">
@@ -200,19 +149,14 @@ export function IrisNotificationToast({
             <IconLock className="size-3.5 text-muted-foreground" />
             <span>{t("lockedBannerTitle")}</span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t("unlockToastDesc")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("unlockToastDesc")}</p>
         </div>
       )}
 
       {/* 3. Action Area */}
       {resolvedStatus ? (
         <div className="flex items-center gap-1.5 pt-1">
-          <Badge
-            variant="default"
-            className="gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold"
-          >
+          <Badge variant="default" className="gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold">
             <IconCheck className="size-3.5" />
             {resolvedStatus}
           </Badge>
@@ -222,37 +166,16 @@ export function IrisNotificationToast({
           {/* A. ACTION_CONFIRM in Toast */}
           {item.type === "ACTION_CONFIRM" && (
             <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant={
-                  item.content.actionConfirm?.confirmVariant || "default"
-                }
-                disabled={isSubmitting}
-                onPress={() => handleConfirmAction("CONFIRM")}
-                className="h-7.5 cursor-pointer rounded-xl px-3 text-xs"
-              >
+              <Button size="sm" variant={item.content.actionConfirm?.confirmVariant || "default"} disabled={isSubmitting} onPress={() => handleConfirmAction("CONFIRM")} className="h-7.5 cursor-pointer rounded-xl px-3 text-xs">
                 <IconCheck className="mr-1 size-3.5" />
                 {item.content.actionConfirm?.confirmLabel || t("confirm")}
               </Button>
-              <Button
-                size="sm"
-                variant={item.content.actionConfirm?.rejectVariant || "outline"}
-                disabled={isSubmitting}
-                onPress={() => handleConfirmAction("REJECT")}
-                className="h-7.5 cursor-pointer rounded-xl px-3 text-xs"
-              >
+              <Button size="sm" variant={item.content.actionConfirm?.rejectVariant || "outline"} disabled={isSubmitting} onPress={() => handleConfirmAction("REJECT")} className="h-7.5 cursor-pointer rounded-xl px-3 text-xs">
                 <IconX className="mr-1 size-3.5" />
                 {item.content.actionConfirm?.rejectLabel || t("reject")}
               </Button>
-              {(item.actionHandler === "friends.request" ||
-                item.category === "friends") && (
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  disabled={isSubmitting}
-                  onPress={() => handleConfirmAction("BLOCK")}
-                  className="h-7.5 cursor-pointer rounded-xl px-2.5 text-xs"
-                >
+              {(item.actionHandler === "friends.request" || item.category === "friends") && (
+                <Button size="sm" variant="destructive" disabled={isSubmitting} onPress={() => handleConfirmAction("BLOCK")} className="h-7.5 cursor-pointer rounded-xl px-2.5 text-xs">
                   <IconX className="mr-1 size-3.5" />
                   Block
                 </Button>
@@ -284,36 +207,21 @@ export function IrisNotificationToast({
                           key={opt.value}
                           type="button"
                           onClick={() => {
-                            setSelectedMulti((prev) =>
-                              prev.includes(opt.value)
-                                ? prev.filter((v) => v !== opt.value)
-                                : [...prev, opt.value]
-                            )
+                            setSelectedMulti((prev) => (prev.includes(opt.value) ? prev.filter((v) => v !== opt.value) : [...prev, opt.value]))
                           }}
                           className={cn(
                             "flex cursor-pointer items-center gap-1.5 rounded-lg border p-1.5 text-left text-xs transition-colors",
-                            isChecked
-                              ? "border-primary/40 bg-primary/15 font-semibold text-primary"
-                              : "border-border/70 bg-background/70 text-foreground hover:border-border"
+                            isChecked ? "border-primary/40 bg-primary/15 font-semibold text-primary" : "border-border/70 bg-background/70 text-foreground hover:border-border"
                           )}
                         >
-                          {isChecked ? (
-                            <IconSquareCheck className="size-3.5 shrink-0 text-primary" />
-                          ) : (
-                            <IconSquare className="size-3.5 shrink-0 text-muted-foreground/40" />
-                          )}
+                          {isChecked ? <IconSquareCheck className="size-3.5 shrink-0 text-primary" /> : <IconSquare className="size-3.5 shrink-0 text-muted-foreground/40" />}
                           <span className="truncate">{opt.label}</span>
                         </button>
                       )
                     })}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={isSubmitting || selectedMulti.length === 0}
-                      className="h-7.5 cursor-pointer rounded-xl px-3 text-xs"
-                    >
+                    <Button type="submit" size="sm" disabled={isSubmitting || selectedMulti.length === 0} className="h-7.5 cursor-pointer rounded-xl px-3 text-xs">
                       <IconCheck className="mr-1 size-3.5" />
                       {t("submitSelected", { count: selectedMulti.length })}
                     </Button>
@@ -338,9 +246,7 @@ export function IrisNotificationToast({
                       <Button
                         key={opt.value}
                         size="sm"
-                        variant={
-                          selectedSingle === opt.value ? "default" : "outline"
-                        }
+                        variant={selectedSingle === opt.value ? "default" : "outline"}
                         disabled={isSubmitting}
                         onPress={() => handleSingleSelect(opt.value)}
                         className="h-7 cursor-pointer rounded-xl px-2.5 text-xs"
@@ -376,12 +282,7 @@ export function IrisNotificationToast({
                 ))}
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSubmitting}
-                  className="h-7.5 cursor-pointer rounded-xl px-3 text-xs"
-                >
+                <Button type="submit" size="sm" disabled={isSubmitting} className="h-7.5 cursor-pointer rounded-xl px-3 text-xs">
                   <IconSend className="mr-1 size-3.5" />
                   {t("submit")}
                 </Button>
@@ -406,22 +307,12 @@ export function IrisNotificationToast({
             <div className="flex items-center gap-2">
               {item.content.link ? (
                 item.content.link.startsWith("/") ? (
-                  <Link
-                    href={item.content.link}
-                    onClick={onDismiss}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                  >
+                  <Link href={item.content.link} onClick={onDismiss} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
                     <span>{t("openReference")}</span>
                     <IconArrowRight className="size-3.5" />
                   </Link>
                 ) : (
-                  <a
-                    href={item.content.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={onDismiss}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                  >
+                  <a href={item.content.link} target="_blank" rel="noopener noreferrer" onClick={onDismiss} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
                     <span>{t("openReference")}</span>
                     <IconArrowRight className="size-3.5" />
                   </a>

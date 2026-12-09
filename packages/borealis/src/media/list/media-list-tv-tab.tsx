@@ -1,12 +1,7 @@
 "use client"
 
 import React, { useState, useMemo, useRef, useEffect } from "react"
-import {
-  IconChevronDown,
-  IconChevronRight,
-  IconCheck,
-  IconDeviceTv,
-} from "@tabler/icons-react"
+import { IconChevronDown, IconChevronRight, IconCheck, IconDeviceTv } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import type { CanonicalMediaCategory } from "./types"
@@ -55,19 +50,13 @@ export interface MediaListTvTabProps {
   onWatchedEpisodesChange?: (newWatched: WatchedEpisodeItem[]) => void
 }
 
-function formatEpisodeTitle(
-  title: string | null | undefined,
-  epNum: number
-): string | null {
+function formatEpisodeTitle(title: string | null | undefined, epNum: number): string | null {
   if (!title) return null
   const trimmed = title.trim()
   if (!trimmed) return null
 
   // Strip prefix like "Episode 1 - ", "Episode 1: ", "Episode 1. ", "Episode 01 - ", "Ep. 1 - ", "Ep 1: ", "#1 - ", etc.
-  const prefixRegex = new RegExp(
-    `^(?:Episode|Ep\\.?|#)\\s*0*${epNum}\\s*[:\\-–—.]\\s*`,
-    "i"
-  )
+  const prefixRegex = new RegExp(`^(?:Episode|Ep\\.?|#)\\s*0*${epNum}\\s*[:\\-–—.]\\s*`, "i")
   let cleaned = trimmed.replace(prefixRegex, "").trim()
 
   // Also handle "1 - ", "01 - ", "1: "
@@ -75,10 +64,7 @@ function formatEpisodeTitle(
   cleaned = cleaned.replace(numPrefixRegex, "").trim()
 
   // If the title is literally just "Episode 1", "Episode 01", "Ep 1", "Ep. 1", "#1", or the episode number itself
-  const exactRegex = new RegExp(
-    `^(?:(?:Episode|Ep\\.?|#)\\s*)?0*${epNum}$`,
-    "i"
-  )
+  const exactRegex = new RegExp(`^(?:(?:Episode|Ep\\.?|#)\\s*)?0*${epNum}$`, "i")
   if (exactRegex.test(cleaned) || exactRegex.test(trimmed)) {
     return null
   }
@@ -86,26 +72,19 @@ function formatEpisodeTitle(
   return cleaned || null
 }
 
-function getCurrentlyWatchingSeason(
-  seasonsList: TvSeasonItem[],
-  watched: WatchedEpisodeItem[]
-): number | null {
+function getCurrentlyWatchingSeason(seasonsList: TvSeasonItem[], watched: WatchedEpisodeItem[]): number | null {
   if (!seasonsList || seasonsList.length === 0) return null
 
   // Filter regular seasons (seasonNumber > 0)
   const regularSeasons = seasonsList.filter((s) => s.seasonNumber > 0)
-  const candidateSeasons =
-    regularSeasons.length > 0 ? regularSeasons : seasonsList
+  const candidateSeasons = regularSeasons.length > 0 ? regularSeasons : seasonsList
 
   const seasonStats = candidateSeasons.map((season) => {
     const seasonNum = season.seasonNumber
     const count = season.episodeCount || season.episodes?.length || 0
-    const watchedInSeason = watched.filter(
-      (we) => we.seasonNumber === seasonNum
-    ).length
+    const watchedInSeason = watched.filter((we) => we.seasonNumber === seasonNum).length
     const isFullyWatched = count > 0 && watchedInSeason >= count
-    const isPartiallyWatched =
-      count > 0 ? watchedInSeason > 0 && !isFullyWatched : watchedInSeason > 0
+    const isPartiallyWatched = count > 0 ? watchedInSeason > 0 && !isFullyWatched : watchedInSeason > 0
 
     return {
       seasonNum,
@@ -139,11 +118,7 @@ function getCurrentlyWatchingSeason(
   }
 
   // 3. Fallback: If all seasons are finished, default to the last regular season
-  return (
-    candidateSeasons[candidateSeasons.length - 1]?.seasonNumber ??
-    seasonsList[0]?.seasonNumber ??
-    null
-  )
+  return candidateSeasons[candidateSeasons.length - 1]?.seasonNumber ?? seasonsList[0]?.seasonNumber ?? null
 }
 
 export function MediaListTvTab({
@@ -162,11 +137,7 @@ export function MediaListTvTab({
   const effectiveSeasons: TvSeasonItem[] = useMemo(() => {
     if (seasons && seasons.length > 0) return seasons
     if (isLoading) return []
-    if (
-      (!seasonCount || seasonCount <= 1) &&
-      episodeCount &&
-      episodeCount > 0
-    ) {
+    if ((!seasonCount || seasonCount <= 1) && episodeCount && episodeCount > 0) {
       return [
         {
           seasonNumber: 1,
@@ -178,9 +149,7 @@ export function MediaListTvTab({
     return []
   }, [seasons, episodeCount, seasonCount, isLoading])
 
-  const [expandedSeasons, setExpandedSeasons] = useState<
-    Record<number, boolean>
-  >(() => {
+  const [expandedSeasons, setExpandedSeasons] = useState<Record<number, boolean>>(() => {
     const active = getCurrentlyWatchingSeason(effectiveSeasons, watchedEpisodes)
     return active !== null ? { [active]: true } : {}
   })
@@ -190,15 +159,9 @@ export function MediaListTvTab({
 
   useEffect(() => {
     if (effectiveSeasons.length > 0) {
-      if (
-        !hasAutoOpenedRef.current ||
-        effectiveSeasons.length !== prevCountRef.current
-      ) {
+      if (!hasAutoOpenedRef.current || effectiveSeasons.length !== prevCountRef.current) {
         prevCountRef.current = effectiveSeasons.length
-        const active = getCurrentlyWatchingSeason(
-          effectiveSeasons,
-          watchedEpisodes
-        )
+        const active = getCurrentlyWatchingSeason(effectiveSeasons, watchedEpisodes)
         if (active !== null) {
           setExpandedSeasons({ [active]: true })
           hasAutoOpenedRef.current = true
@@ -224,16 +187,9 @@ export function MediaListTvTab({
   // ==========================================
   const isAnime = category === "anime"
   const isOngoing = !episodeCount || episodeCount <= 0
-  const maxKnownCount =
-    typeof episodeCount === "number" && episodeCount > 0
-      ? episodeCount
-      : episodes && episodes.length > 0
-        ? episodes.length
-        : 0
+  const maxKnownCount = typeof episodeCount === "number" && episodeCount > 0 ? episodeCount : episodes && episodes.length > 0 ? episodes.length : 0
 
-  const animeTotalEpisodes = isOngoing
-    ? Math.max(progress + 1, maxKnownCount)
-    : Math.max(progress, maxKnownCount)
+  const animeTotalEpisodes = isOngoing ? Math.max(progress + 1, maxKnownCount) : Math.max(progress, maxKnownCount)
 
   const episodeMap = useMemo(() => {
     const map = new Map<number, AnimeEpisodeItem>()
@@ -259,23 +215,14 @@ export function MediaListTvTab({
   const handleAnimeToggleEpisode = (episodeNumber: number) => {
     const isCurrentProgress = progress === episodeNumber
     const nextProgress = isCurrentProgress ? episodeNumber - 1 : episodeNumber
-    const maxLimit =
-      typeof episodeCount === "number" && episodeCount > 0
-        ? episodeCount
-        : undefined
-    const clampedProgress =
-      maxLimit !== undefined
-        ? Math.min(maxLimit, Math.max(0, nextProgress))
-        : Math.max(0, nextProgress)
+    const maxLimit = typeof episodeCount === "number" && episodeCount > 0 ? episodeCount : undefined
+    const clampedProgress = maxLimit !== undefined ? Math.min(maxLimit, Math.max(0, nextProgress)) : Math.max(0, nextProgress)
     onProgressChange?.(clampedProgress)
   }
 
   const handleAnimeMarkAll = (markAll: boolean) => {
     if (markAll) {
-      const target =
-        typeof episodeCount === "number" && episodeCount > 0
-          ? episodeCount
-          : animeTotalEpisodes
+      const target = typeof episodeCount === "number" && episodeCount > 0 ? episodeCount : animeTotalEpisodes
       if (target > 0) onProgressChange?.(target)
     } else {
       onProgressChange?.(0)
@@ -286,10 +233,7 @@ export function MediaListTvTab({
   // TV Series Handling (Local state only, saves on Save button)
   // ==========================================
   const isEpisodeWatched = (seasonNumber: number, episodeNumber: number) => {
-    return watchedEpisodes.some(
-      (we) =>
-        we.seasonNumber === seasonNumber && we.episodeNumber === episodeNumber
-    )
+    return watchedEpisodes.some((we) => we.seasonNumber === seasonNumber && we.episodeNumber === episodeNumber)
   }
 
   const toggleSeasonExpanded = (seasonNum: number) => {
@@ -299,10 +243,7 @@ export function MediaListTvTab({
     }))
   }
 
-  const handleToggleTvEpisode = (
-    seasonNumber: number,
-    episodeNumber: number
-  ) => {
+  const handleToggleTvEpisode = (seasonNumber: number, episodeNumber: number) => {
     const currentlyWatched = isEpisodeWatched(seasonNumber, episodeNumber)
     const nextWatched = !currentlyWatched
 
@@ -317,13 +258,7 @@ export function MediaListTvTab({
         },
       ]
     } else {
-      nextWatchedList = watchedEpisodes.filter(
-        (we) =>
-          !(
-            we.seasonNumber === seasonNumber &&
-            we.episodeNumber === episodeNumber
-          )
-      )
+      nextWatchedList = watchedEpisodes.filter((we) => !(we.seasonNumber === seasonNumber && we.episodeNumber === episodeNumber))
     }
 
     onWatchedEpisodesChange?.(nextWatchedList)
@@ -332,65 +267,38 @@ export function MediaListTvTab({
     // If this completed the season, auto-advance to next season
     const season = effectiveSeasons.find((s) => s.seasonNumber === seasonNumber)
     const count = season?.episodeCount || season?.episodes?.length || 0
-    if (
-      count > 0 &&
-      nextWatched &&
-      nextWatchedList.filter((we) => we.seasonNumber === seasonNumber).length >=
-        count
-    ) {
-      const nextSeason = effectiveSeasons.find(
-        (s) => s.seasonNumber > seasonNumber
-      )
+    if (count > 0 && nextWatched && nextWatchedList.filter((we) => we.seasonNumber === seasonNumber).length >= count) {
+      const nextSeason = effectiveSeasons.find((s) => s.seasonNumber > seasonNumber)
       if (nextSeason) {
         setExpandedSeasons({ [nextSeason.seasonNumber]: true })
       }
     }
   }
 
-  const handleMarkTvSeasonAll = (
-    season: TvSeasonItem,
-    markWatched: boolean
-  ) => {
+  const handleMarkTvSeasonAll = (season: TvSeasonItem, markWatched: boolean) => {
     const seasonNum = season.seasonNumber ?? 1
-    const maxEpNum =
-      season.episodes?.reduce(
-        (max, ep) => Math.max(max, ep.episodeNumber ?? (ep as any).number ?? 0),
-        0
-      ) || 0
-    const totalEpisodes = Math.max(
-      season.episodeCount || 0,
-      season.episodes?.length || 0,
-      maxEpNum
-    )
+    const maxEpNum = season.episodes?.reduce((max, ep) => Math.max(max, ep.episodeNumber ?? (ep as any).number ?? 0), 0) || 0
+    const totalEpisodes = Math.max(season.episodeCount || 0, season.episodes?.length || 0, maxEpNum)
     if (totalEpisodes <= 0) return
 
     let nextWatchedList: WatchedEpisodeItem[]
     if (markWatched) {
-      const otherSeasonsWatched = watchedEpisodes.filter(
-        (we) => we.seasonNumber !== seasonNum
-      )
+      const otherSeasonsWatched = watchedEpisodes.filter((we) => we.seasonNumber !== seasonNum)
       const now = new Date().toISOString()
-      const newSeasonWatched = Array.from(
-        { length: totalEpisodes },
-        (_, i) => ({
-          seasonNumber: seasonNum,
-          episodeNumber: i + 1,
-          watchedAt: now,
-        })
-      )
+      const newSeasonWatched = Array.from({ length: totalEpisodes }, (_, i) => ({
+        seasonNumber: seasonNum,
+        episodeNumber: i + 1,
+        watchedAt: now,
+      }))
       nextWatchedList = [...otherSeasonsWatched, ...newSeasonWatched]
 
       // Auto-open next season and close completed season
-      const nextSeason = effectiveSeasons.find(
-        (s) => s.seasonNumber > seasonNum
-      )
+      const nextSeason = effectiveSeasons.find((s) => s.seasonNumber > seasonNum)
       if (nextSeason) {
         setExpandedSeasons({ [nextSeason.seasonNumber]: true })
       }
     } else {
-      nextWatchedList = watchedEpisodes.filter(
-        (we) => we.seasonNumber !== seasonNum
-      )
+      nextWatchedList = watchedEpisodes.filter((we) => we.seasonNumber !== seasonNum)
       setExpandedSeasons({ [seasonNum]: true })
     }
 
@@ -406,45 +314,25 @@ export function MediaListTvTab({
       return (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
           <IconDeviceTv className="size-8 opacity-40" />
-          <p className="mt-2 text-xs font-medium text-foreground">
-            No Episode Data Available
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            Use the episode progress input in the General tab to track episodes.
-          </p>
+          <p className="mt-2 text-xs font-medium text-foreground">No Episode Data Available</p>
+          <p className="text-[11px] text-muted-foreground">Use the episode progress input in the General tab to track episodes.</p>
         </div>
       )
     }
 
-    const isAllWatched =
-      typeof episodeCount === "number" && episodeCount > 0
-        ? progress >= episodeCount
-        : animeTotalEpisodes > 0 && progress >= animeTotalEpisodes
+    const isAllWatched = typeof episodeCount === "number" && episodeCount > 0 ? progress >= episodeCount : animeTotalEpisodes > 0 && progress >= animeTotalEpisodes
 
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">Episodes</h3>
-            <Badge
-              variant={isAllWatched ? "default" : "secondary"}
-              className="px-2 py-0.5 font-mono text-[10px]"
-            >
-              {progress} /{" "}
-              {typeof episodeCount === "number" && episodeCount > 0
-                ? episodeCount
-                : episodes && episodes.length > 0
-                  ? `${episodes.length}+`
-                  : "?"}
+            <Badge variant={isAllWatched ? "default" : "secondary"} className="px-2 py-0.5 font-mono text-[10px]">
+              {progress} / {typeof episodeCount === "number" && episodeCount > 0 ? episodeCount : episodes && episodes.length > 0 ? `${episodes.length}+` : "?"}
             </Badge>
           </div>
 
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={() => handleAnimeMarkAll(!isAllWatched)}
-            className="h-7 cursor-pointer border-border px-3 text-xs font-medium"
-          >
+          <Button variant="outline" size="xs" onClick={() => handleAnimeMarkAll(!isAllWatched)} className="h-7 cursor-pointer border-border px-3 text-xs font-medium">
             {isAllWatched ? "Reset All" : "Mark All Watched"}
           </Button>
         </div>
@@ -455,8 +343,7 @@ export function MediaListTvTab({
             const epNum = idx + 1
             const isWatched = epNum <= progress
             const epItem = episodeMap.get(epNum)
-            const rawTitle =
-              epItem?.titlePrimary || epItem?.titleSecondary || null
+            const rawTitle = epItem?.titlePrimary || epItem?.titleSecondary || null
             const displayTitle = formatEpisodeTitle(rawTitle, epNum)
             const isCurrentProgress = epNum === progress
 
@@ -467,32 +354,16 @@ export function MediaListTvTab({
                 type="button"
                 onClick={() => handleAnimeToggleEpisode(epNum)}
                 className={`group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-2.5 text-start transition-colors ${
-                  isWatched
-                    ? "border-primary/40 bg-primary/10 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:border-border/80 hover:bg-muted hover:text-foreground"
+                  isWatched ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:border-border/80 hover:bg-muted hover:text-foreground"
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">
-                    Ep {epNum}
-                  </span>
-                  {displayTitle ? (
-                    <span
-                      className={`truncate text-xs font-medium ${
-                        isWatched
-                          ? "font-semibold text-foreground"
-                          : "text-foreground"
-                      }`}
-                    >
-                      {displayTitle}
-                    </span>
-                  ) : null}
+                  <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">Ep {epNum}</span>
+                  {displayTitle ? <span className={`truncate text-xs font-medium ${isWatched ? "font-semibold text-foreground" : "text-foreground"}`}>{displayTitle}</span> : null}
                 </div>
                 <span
                   className={`flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                    isWatched
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card group-hover:border-foreground/40"
+                    isWatched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card group-hover:border-foreground/40"
                   }`}
                 >
                   {isWatched && <IconCheck className="size-2.5 stroke-[3]" />}
@@ -513,9 +384,7 @@ export function MediaListTvTab({
       return (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
           <IconDeviceTv className="size-8 animate-pulse opacity-50" />
-          <p className="mt-2 text-xs font-medium text-foreground">
-            Loading seasons & episodes...
-          </p>
+          <p className="mt-2 text-xs font-medium text-foreground">Loading seasons & episodes...</p>
         </div>
       )
     }
@@ -523,13 +392,8 @@ export function MediaListTvTab({
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
         <IconDeviceTv className="size-8 opacity-40" />
-        <p className="mt-2 text-xs font-medium text-foreground">
-          No Season Data Available
-        </p>
-        <p className="text-[11px] text-muted-foreground">
-          Use the general progress stepper on the first tab to track overall
-          episodes.
-        </p>
+        <p className="mt-2 text-xs font-medium text-foreground">No Season Data Available</p>
+        <p className="text-[11px] text-muted-foreground">Use the general progress stepper on the first tab to track overall episodes.</p>
       </div>
     )
   }
@@ -540,102 +404,46 @@ export function MediaListTvTab({
         {effectiveSeasons.map((season) => {
           const seasonNum = season.seasonNumber
           const isExpanded = Boolean(expandedSeasons[seasonNum])
-          const maxEpNum =
-            season.episodes?.reduce(
-              (max, ep) =>
-                Math.max(max, ep.episodeNumber ?? (ep as any).number ?? 0),
-              0
-            ) || 0
-          const count = Math.max(
-            season.episodeCount || 0,
-            season.episodes?.length || 0,
-            maxEpNum
-          )
+          const maxEpNum = season.episodes?.reduce((max, ep) => Math.max(max, ep.episodeNumber ?? (ep as any).number ?? 0), 0) || 0
+          const count = Math.max(season.episodeCount || 0, season.episodes?.length || 0, maxEpNum)
 
-          const watchedInSeason = watchedEpisodes.filter(
-            (we) => we.seasonNumber === seasonNum
-          ).length
+          const watchedInSeason = watchedEpisodes.filter((we) => we.seasonNumber === seasonNum).length
 
           const isFullyWatched = count > 0 && watchedInSeason >= count
 
           return (
-            <div
-              key={seasonNum}
-              className="overflow-hidden rounded-2xl border border-border bg-card"
-            >
+            <div key={seasonNum} className="overflow-hidden rounded-2xl border border-border bg-card">
               {/* Season Header Accordion Trigger */}
-              <div
-                className="flex cursor-pointer items-center justify-between gap-2 p-3 transition-colors hover:bg-muted/50"
-                onClick={() => toggleSeasonExpanded(seasonNum)}
-              >
+              <div className="flex cursor-pointer items-center justify-between gap-2 p-3 transition-colors hover:bg-muted/50" onClick={() => toggleSeasonExpanded(seasonNum)}>
                 <div className="flex min-w-0 items-center gap-2">
-                  <button
-                    type="button"
-                    className="text-muted-foreground transition-transform"
-                    aria-label="Expand season"
-                  >
-                    {isExpanded ? (
-                      <IconChevronDown className="size-4" />
-                    ) : (
-                      <IconChevronRight className="size-4" />
-                    )}
+                  <button type="button" className="text-muted-foreground transition-transform" aria-label="Expand season">
+                    {isExpanded ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
                   </button>
                   <span className="truncate text-xs font-semibold text-foreground">
                     Season {seasonNum}
-                    {season.title &&
-                    season.title.trim().toLowerCase() !==
-                      `season ${seasonNum}`.toLowerCase()
-                      ? ` • ${season.title}`
-                      : ""}
+                    {season.title && season.title.trim().toLowerCase() !== `season ${seasonNum}`.toLowerCase() ? ` • ${season.title}` : ""}
                   </span>
-                  <Badge
-                    variant={
-                      count > 0
-                        ? isFullyWatched
-                          ? "default"
-                          : "secondary"
-                        : "outline"
-                    }
-                    className="px-1.5 py-0 font-mono text-[10px]"
-                  >
+                  <Badge variant={count > 0 ? (isFullyWatched ? "default" : "secondary") : "outline"} className="px-1.5 py-0 font-mono text-[10px]">
                     {count > 0 ? `${watchedInSeason} / ${count}` : "0 episodes"}
                   </Badge>
                 </div>
 
-                <div
-                  className="flex shrink-0 items-center gap-1.5"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    isDisabled={count <= 0}
-                    onClick={() =>
-                      handleMarkTvSeasonAll(season, !isFullyWatched)
-                    }
-                    className="h-6.5 border-border text-[11px] font-medium disabled:opacity-40"
-                  >
+                <div className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <Button variant="outline" size="xs" isDisabled={count <= 0} onClick={() => handleMarkTvSeasonAll(season, !isFullyWatched)} className="h-6.5 border-border text-[11px] font-medium disabled:opacity-40">
                     {isFullyWatched ? "Reset" : "Mark Watched"}
                   </Button>
                 </div>
               </div>
 
               {/* Episode Vertical Scrollable List or Empty State */}
-              {isExpanded && (
-                count > 0 ? (
+              {isExpanded &&
+                (count > 0 ? (
                   <div className="no-scrollbar max-h-[300px] space-y-1.5 overflow-y-auto border-t border-border bg-muted/20 p-2.5 pe-1">
                     {Array.from({ length: count }, (_, idx) => {
                       const epNum = idx + 1
                       const isWatched = isEpisodeWatched(seasonNum, epNum)
-                      const epItem = season.episodes?.find(
-                        (e) => (e.episodeNumber ?? (e as any).number) === epNum
-                      )
-                      const rawTitle =
-                        epItem?.title ||
-                        (epItem as any)?.titlePrimary ||
-                        epItem?.name ||
-                        (epItem as any)?.titleSecondary ||
-                        null
+                      const epItem = season.episodes?.find((e) => (e.episodeNumber ?? (e as any).number) === epNum)
+                      const rawTitle = epItem?.title || (epItem as any)?.titlePrimary || epItem?.name || (epItem as any)?.titleSecondary || null
                       const displayTitle = formatEpisodeTitle(rawTitle, epNum)
 
                       return (
@@ -644,37 +452,19 @@ export function MediaListTvTab({
                           type="button"
                           onClick={() => handleToggleTvEpisode(seasonNum, epNum)}
                           className={`group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-2 text-xs font-medium transition-colors ${
-                            isWatched
-                              ? "border-primary/40 bg-primary/10 text-primary"
-                              : "border-border bg-card text-muted-foreground hover:border-border/80 hover:bg-muted hover:text-foreground"
+                            isWatched ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:border-border/80 hover:bg-muted hover:text-foreground"
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">
-                              Ep {epNum}
-                            </span>
-                            {displayTitle ? (
-                              <span
-                                className={`truncate text-xs font-medium ${
-                                  isWatched
-                                    ? "font-semibold text-foreground"
-                                    : "text-foreground"
-                                }`}
-                              >
-                                {displayTitle}
-                              </span>
-                            ) : null}
+                            <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">Ep {epNum}</span>
+                            {displayTitle ? <span className={`truncate text-xs font-medium ${isWatched ? "font-semibold text-foreground" : "text-foreground"}`}>{displayTitle}</span> : null}
                           </div>
                           <span
                             className={`flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                              isWatched
-                                ? "border-primary bg-primary text-primary-foreground"
-                                : "border-border bg-card group-hover:border-foreground/40"
+                              isWatched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card group-hover:border-foreground/40"
                             }`}
                           >
-                            {isWatched && (
-                              <IconCheck className="size-2.5 stroke-[3]" />
-                            )}
+                            {isWatched && <IconCheck className="size-2.5 stroke-[3]" />}
                           </span>
                         </button>
                       )
@@ -682,12 +472,9 @@ export function MediaListTvTab({
                   </div>
                 ) : (
                   <div className="border-t border-border bg-muted/10 p-4 text-center">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      No episodes released or available yet for Season {seasonNum}.
-                    </p>
+                    <p className="text-xs font-medium text-muted-foreground">No episodes released or available yet for Season {seasonNum}.</p>
                   </div>
-                )
-              )}
+                ))}
             </div>
           )
         })}

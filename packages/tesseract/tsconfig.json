@@ -3,7 +3,8 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "paths": {
-      "@workspace/ui/*": ["../ui/src/*"],
+      "@NamelessLiberty/hephaestus": ["../hephaestus/src/index.ts"],
+      "@NamelessLiberty/hephaestus/*": ["../hephaestus/src/*"],
       "@NamelessLiberty/tesseract": ["./src/index.ts"],
       "@NamelessLiberty/tesseract/*": ["./src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],

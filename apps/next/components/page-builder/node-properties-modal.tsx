@@ -17,17 +17,7 @@ export interface NodePropertiesModalProps {
   onDuplicateNode?: (path: NodePath) => void
 }
 
-export function NodePropertiesModal({
-  isOpen,
-  schema,
-  selectedPath,
-  onClose,
-  onSelectPath,
-  onUpdateNode,
-  onUpdateMeta,
-  onDeleteNode,
-  onDuplicateNode,
-}: NodePropertiesModalProps) {
+export function NodePropertiesModal({ isOpen, schema, selectedPath, onClose, onSelectPath, onUpdateNode, onUpdateMeta, onDeleteNode, onDuplicateNode }: NodePropertiesModalProps) {
   const [activeTab, setActiveTab] = React.useState<InspectorTab>("content")
 
   React.useEffect(() => {
@@ -39,8 +29,7 @@ export function NodePropertiesModal({
       }
     }
     window.addEventListener("keydown", handleKeyDown, { capture: true })
-    return () =>
-      window.removeEventListener("keydown", handleKeyDown, { capture: true })
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true })
   }, [isOpen, onClose])
 
   if (!isOpen) return null
@@ -54,11 +43,7 @@ export function NodePropertiesModal({
       }}
       className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-background/80 p-4 backdrop-blur-md duration-150 fade-in"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="relative flex max-h-[90vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-card shadow-2xl duration-150 zoom-in-95"
-      >
+      <div role="dialog" aria-modal="true" className="relative flex max-h-[90vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-card shadow-2xl duration-150 zoom-in-95">
         <NodeInspectorContent
           schema={schema}
           selectedPath={selectedPath}

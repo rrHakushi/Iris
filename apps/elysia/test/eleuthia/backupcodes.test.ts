@@ -1,9 +1,10 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { Elysia } from 'elysia'
-import { eleuthiaBackupCodes } from '../../src/apps/eleuthia/backupcodes/backupcodes.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt, generateBackupCodes } from '../../src/core/utils/auth-crypto'
-import { prisma } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { Elysia } from "elysia"
+import { eleuthiaBackupCodes } from "../../src/apps/eleuthia/backupcodes/backupcodes.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
+import { generateBackupCodes } from "../../src/core/utils/auth-crypto"
+import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Backup Codes
@@ -25,9 +26,9 @@ let mockUsers: MockUser[] = []
 function setupPrismaMock() {
   mockUsers = [
     {
-      id: 'user-alice-123',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "user-alice-123",
+      username: "alice",
+      email: "alice@example.com",
       permissions: [1],
       TOTPEnabled: true, // Alice has TOTP enabled
       emailMfaEnabled: false,
@@ -35,9 +36,9 @@ function setupPrismaMock() {
       passkeys: [],
     },
     {
-      id: 'user-bob-456',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "user-bob-456",
+      username: "bob",
+      email: "bob@example.com",
       permissions: [0],
       TOTPEnabled: false, // Bob has NO MFA
       emailMfaEnabled: false,
@@ -46,7 +47,7 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where, include }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -55,9 +56,9 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
-    if (!user) throw new Error('User not found')
+    if (!user) throw new Error("User not found")
     if (data.backupCodes !== undefined) user.backupCodes = data.backupCodes
     return { ...user }
   }
@@ -76,56 +77,56 @@ const app = new Elysia()
   })
   .use(eleuthiaBackupCodes)
 
-describe('Comprehensive Eleuthia Backup Codes Test Suite', () => {
+describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
   let aliceToken: string
   let bobToken: string
 
   beforeEach(async () => {
     setupPrismaMock()
     aliceToken = await signUserJwt({
-      id: 'user-alice-123',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "user-alice-123",
+      username: "alice",
+      email: "alice@example.com",
     })
     bobToken = await signUserJwt({
-      id: 'user-bob-456',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "user-bob-456",
+      username: "bob",
+      email: "bob@example.com",
     })
   })
 
   // ===========================================================================
   // 1. POST /eleuthia/auth/twofactor/backupcodes/generate Scenarios
   // ===========================================================================
-  describe('POST /eleuthia/auth/twofactor/backupcodes/generate', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/auth/twofactor/backupcodes/generate", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/generate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
         })
       )
       expect(res.status).toBe(401)
       const data = await res.json()
-      expect(data.code).toBe('unauthorized')
+      expect(data.code).toBe("unauthorized")
     })
 
-    it('fails (400) when user has NO multi-factor authentication active', async () => {
+    it("fails (400) when user has NO multi-factor authentication active", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/generate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
           headers: { authorization: `Bearer ${bobToken}` },
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('Multi-factor authentication must be enabled')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("Multi-factor authentication must be enabled")
     })
 
-    it('successfully generates 10 initial recovery backup codes', async () => {
+    it("successfully generates 10 initial recovery backup codes", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/generate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -136,65 +137,65 @@ describe('Comprehensive Eleuthia Backup Codes Test Suite', () => {
       expect(data.backupCodes[0]!).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/)
 
       // Verify stored in DB
-      const user = mockUsers.find((u) => u.id === 'user-alice-123')!
+      const user = mockUsers.find((u) => u.id === "user-alice-123")!
       expect(user.backupCodes.length).toBe(10)
     })
 
-    it('fails (400) when backup codes have already been generated for this user', async () => {
+    it("fails (400) when backup codes have already been generated for this user", async () => {
       // First generation succeeds
       await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/generate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
 
       // Second generation fails (must use regenerate)
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/generate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('already been generated')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("already been generated")
     })
   })
 
   // ===========================================================================
   // 2. POST /eleuthia/auth/twofactor/backupcodes/regenerate Scenarios
   // ===========================================================================
-  describe('POST /eleuthia/auth/twofactor/backupcodes/regenerate', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/auth/twofactor/backupcodes/regenerate", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate", {
+          method: "POST",
         })
       )
       expect(res.status).toBe(401)
     })
 
-    it('fails (400) when user has NO active MFA', async () => {
+    it("fails (400) when user has NO active MFA", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate", {
+          method: "POST",
           headers: { authorization: `Bearer ${bobToken}` },
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.detail).toContain('Multi-factor authentication must be enabled')
+      expect(data.detail).toContain("Multi-factor authentication must be enabled")
     })
 
-    it('successfully regenerates 10 new codes, replacing all prior codes', async () => {
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
-      aliceUser.backupCodes = ['old-hash-1', 'old-hash-2']
+    it("successfully regenerates 10 new codes, replacing all prior codes", async () => {
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
+      aliceUser.backupCodes = ["old-hash-1", "old-hash-2"]
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate", {
+          method: "POST",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -203,80 +204,80 @@ describe('Comprehensive Eleuthia Backup Codes Test Suite', () => {
       expect(data.success).toBe(true)
       expect(data.backupCodes.length).toBe(10)
       expect(aliceUser.backupCodes.length).toBe(10)
-      expect(aliceUser.backupCodes[0]!).not.toBe('old-hash-1')
+      expect(aliceUser.backupCodes[0]!).not.toBe("old-hash-1")
     })
   })
 
   // ===========================================================================
   // 3. POST /eleuthia/auth/twofactor/backupcodes/verify Scenarios
   // ===========================================================================
-  describe('POST /eleuthia/auth/twofactor/backupcodes/verify', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/auth/twofactor/backupcodes/verify", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ code: 'ABCD-EFGH-IJKL-MNOP' }),
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: "ABCD-EFGH-IJKL-MNOP" }),
         })
       )
       expect(res.status).toBe(401)
     })
 
-    it('fails (422) when code length is invalid', async () => {
+    it("fails (422) when code length is invalid", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: 'short' }),
+          body: JSON.stringify({ code: "short" }),
         })
       )
       expect(res.status).toBe(422)
     })
 
-    it('fails (400) when account has no backup codes generated', async () => {
+    it("fails (400) when account has no backup codes generated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: 'AAAA-BBBB-CCCC-DDDD' }),
+          body: JSON.stringify({ code: "AAAA-BBBB-CCCC-DDDD" }),
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('No backup codes exist')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("No backup codes exist")
     })
 
-    it('fails (400) when code is incorrect', async () => {
+    it("fails (400) when code is incorrect", async () => {
       const { hashed } = await generateBackupCodes()
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.backupCodes = hashed
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ code: 'XXXX-YYYY-ZZZZ-WWWW' }),
+          body: JSON.stringify({ code: "XXXX-YYYY-ZZZZ-WWWW" }),
         })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.code).toBe('bad-request')
-      expect(data.detail).toContain('Invalid or previously used')
+      expect(data.code).toBe("bad-request")
+      expect(data.detail).toContain("Invalid or previously used")
     })
 
-    it('successfully verifies and consumes a single-use backup code', async () => {
+    it("successfully verifies and consumes a single-use backup code", async () => {
       const { plain, hashed } = await generateBackupCodes()
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.backupCodes = [...hashed]
 
       const codeToUse = plain[0]!
@@ -284,10 +285,10 @@ describe('Comprehensive Eleuthia Backup Codes Test Suite', () => {
 
       // First verification succeeds
       const res1 = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ code: codeToUse }),
@@ -301,10 +302,10 @@ describe('Comprehensive Eleuthia Backup Codes Test Suite', () => {
 
       // Second verification of the SAME code fails (single-use consumption)
       const res2 = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ code: codeToUse }),
@@ -312,21 +313,21 @@ describe('Comprehensive Eleuthia Backup Codes Test Suite', () => {
       )
       expect(res2.status).toBe(400)
       const data2 = await res2.json()
-      expect(data2.detail).toContain('Invalid or previously used')
+      expect(data2.detail).toContain("Invalid or previously used")
     })
 
-    it('verifies unformatted code without hyphens', async () => {
+    it("verifies unformatted code without hyphens", async () => {
       const { plain, hashed } = await generateBackupCodes()
-      const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+      const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
       aliceUser.backupCodes = [...hashed]
 
-      const unformattedCode = plain[1]!.replaceAll('-', '')
+      const unformattedCode = plain[1]!.replaceAll("-", "")
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/auth/twofactor/backupcodes/verify', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ code: unformattedCode }),

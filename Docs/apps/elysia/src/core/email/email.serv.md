@@ -2,62 +2,35 @@
 
 - **Source**: [`core/email/email.serv.ts`](../../../../../../apps/elysia/src/core/email/email.serv.ts)
 - **Layer / Role**: Service (Business Logic)
-- **Inheritance**: `EmailServiceImpl extends BaseService`
 
 ## Exported Types, Methods & Algorithms
 
-### `class EmailServiceImpl` extends `BaseService` (L8)
-
-Application service for queuing transactional emails (MFA codes, password resets, raw emails). Worker lifecycle is managed exclusively by cluster primary (`src/index.ts`), never on module import.
-
-#### `constructor()` (L9)
-Application service for queuing transactional emails (MFA codes, password resets, raw emails). Worker lifecycle is managed exclusively by cluster primary (`src/index.ts`), never on module import.
-
-- _No executable statements_
-
-#### `sendMfaCodeEmail(email, code, expiryMinutes = 5)`: `Promise<void>` (L16)
-Enqueues an MFA verification email job.
-
-- **1.** `[Sequence]` Calls `addEmailJob`
-
-#### `sendPasswordResetEmail(email, resetUrl, expiryMinutes = 15)`: `Promise<void>` (L29)
-Enqueues a password reset link email job.
-
-- **1.** `[Sequence]` Calls `addEmailJob`
-
-#### `sendRawEmail(params)`: `Promise<void>` (L46)
-Enqueues a custom HTML/text email job.
-
-- **1.** `[Sequence]` Calls `addEmailJob`
-
-### `const emailServ` (L60)
-
-### `class EmailService` (L65)
+### `class EmailService` (L8)
 
 Static compatibility facade preserving existing callers (`EmailService.send*`).
 
-#### `sendMfaCodeEmail(email, code, expiryMinutes = 5)`: `Promise<void>` (L66)
+#### `sendMfaCodeEmail(email, code, expiryMinutes = EMAIL_EXPIRY_MINUTES.MFA)`: `Promise<void>` (L9)
 Static compatibility facade preserving existing callers (`EmailService.send*`).
 
 - **1.** `[Return]`  — `await emailServ.sendMfaCodeEmail(email, code, expiryMinutes)`
 
-#### `sendMfaVerificationEmail(email, code, expiryMinutes = 5)`: `Promise<void>` (L70)
+#### `sendMfaVerificationEmail(email, code, expiryMinutes = EMAIL_EXPIRY_MINUTES.MFA)`: `Promise<void>` (L13)
 
 - **1.** `[Return]`  — `await emailServ.sendMfaCodeEmail(email, code, expiryMinutes)`
 
-#### `sendPasswordResetEmail(email, resetUrl, expiryMinutes = 15)`: `Promise<void>` (L74)
+#### `sendPasswordResetEmail(email, resetUrl, expiryMinutes = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET)`: `Promise<void>` (L17)
 
 - **1.** `[Return]`  — `await emailServ.sendPasswordResetEmail(email, resetUrl, expiryMinutes)`
 
-#### `sendRawEmail(params)`: `Promise<void>` (L82)
+#### `sendRawEmail(params)`: `Promise<void>` (L21)
 
 - **1.** `[Return]`  — `await emailServ.sendRawEmail(params)`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- [core/base/base.serv.ts](../base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
-- [core/email/email.queue.ts](./email.queue.md) ([[core/email/email.queue]]) — `addEmailJob`
+- [constants.ts](../../constants.md) ([[constants]]) — `EMAIL_EXPIRY_MINUTES`
+- [core/email/email.impl.ts](./email.impl.md) ([[core/email/email.impl]]) — `emailServ`
 
 ### External / Workspace Packages
 - _None_

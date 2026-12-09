@@ -18,10 +18,13 @@ export class CacheError extends Error {
    * @param message - Descriptive error message
    * @param cause - Optional root cause error or explanation
    */
-  constructor(message: string, public readonly cause?: Error | string) {
-    super(message);
-    this.name = 'CacheError';
-    Object.setPrototypeOf(this, new.target.prototype);
+  constructor(
+    message: string,
+    public readonly cause?: Error | string
+  ) {
+    super(message)
+    this.name = "CacheError"
+    Object.setPrototypeOf(this, new.target.prototype)
   }
 }
 
@@ -45,10 +48,13 @@ export class MissingEnvError extends CacheError {
    * @param missingVariables - Array of missing environment variable names
    * @param customMessage - Optional custom error message
    */
-  constructor(public readonly missingVariables: string[], customMessage?: string) {
-    const defaultMsg = `Required cache environment variable(s) missing: ${missingVariables.join(', ')}. Define them in your .env or provide configuration explicitly.`;
-    super(customMessage ?? defaultMsg);
-    this.name = 'MissingEnvError';
+  constructor(
+    public readonly missingVariables: string[],
+    customMessage?: string
+  ) {
+    const defaultMsg = `Required cache environment variable(s) missing: ${missingVariables.join(", ")}. Define them in your .env or provide configuration explicitly.`
+    super(customMessage ?? defaultMsg)
+    this.name = "MissingEnvError"
   }
 }
 
@@ -67,8 +73,8 @@ export class RedisConnectionError extends CacheError {
    * @param cause - Optional root cause error or explanation
    */
   constructor(message: string, cause?: Error | string) {
-    super(message, cause);
-    this.name = 'RedisConnectionError';
+    super(message, cause)
+    this.name = "RedisConnectionError"
   }
 }
 
@@ -93,7 +99,7 @@ export class SerializationError extends CacheError {
    * @param cause - Optional root cause error or explanation
    */
   constructor(message: string, cause?: Error | string) {
-    super(message, cause);
-    this.name = 'SerializationError';
+    super(message, cause)
+    this.name = "SerializationError"
   }
 }

@@ -7,20 +7,21 @@
 
 | Method | Path | Summary | Tags | Request Schemas | Responses | Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/akaromi/encryption/keys` | Get user post-quantum encryption keys and cryptographic salt | Akaromi Encryption | — | `200`: `AkaromiEncryptionModel.encryptionKeysResponse`<br>`400`: `AkaromiEncryptionModel.badRequestError`<br>`401`: `AkaromiEncryptionModel.unauthorizedError`<br>`404`: `AkaromiEncryptionModel.notFoundError`<br>`422`: `AkaromiEncryptionModel.validationError` | `AkaromiEncryptionServ.getEncryptionKeys` |
+| `GET` | `/akaromi/encryption/keys` | Get user post-quantum encryption keys and cryptographic salt | Akaromi Encryption | — | — | `AkaromiEncryptionServ.getEncryptionKeys` |
 
-### `GET /akaromi/encryption/keys` (L6)
+### `GET /akaromi/encryption/keys` (L7)
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await AkaromiEncryptionServ.getEncryptionKeys(user.id)`
 
 ## Exported Types, Methods & Algorithms
 
-### `const akaromiEncryption` (L6)
+### `const akaromiEncryption` (L7)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `HTTP_STATUS`
 - [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `session`
 - `apps/akaromi/encryption/encryption.model.ts` — `AkaromiEncryptionModel`
 - [apps/akaromi/encryption/encryption.serv.ts](./encryption.serv.md) ([[apps/akaromi/encryption/encryption.serv]]) — `AkaromiEncryptionServ`
@@ -29,4 +30,4 @@
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_1`
+- [apps/index.ts](../../index.md) ([[apps/index]]) — `akaromiEncryption`

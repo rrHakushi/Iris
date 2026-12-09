@@ -1,23 +1,7 @@
 import type React from "react"
-import {
-  IconDeviceTv,
-  IconBook2,
-  IconMovie,
-  IconDeviceGamepad,
-  IconBook,
-  IconMusic,
-  IconCategory,
-} from "@tabler/icons-react"
+import { IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconCategory } from "@NamelessLiberty/hephaestus/icons"
 
-export type MediaListType =
-  | "anime"
-  | "manga"
-  | "movie"
-  | "tv"
-  | "game"
-  | "book"
-  | "music"
-  | "other"
+export type MediaListType = "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other"
 
 export interface MediaCategoryConfig {
   key: MediaListType
@@ -96,16 +80,7 @@ export const MEDIA_CATEGORIES: MediaCategoryConfig[] = [
   },
 ]
 
-export type StatusKey =
-  | "ALL"
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "COMPLETED"
-  | "DROPPED"
-  | "PLANNED"
-  | "MAYBE"
-  | "ALBUMS"
-  | "TRACKS"
+export type StatusKey = "ALL" | "IN_PROGRESS" | "ON_HOLD" | "COMPLETED" | "DROPPED" | "PLANNED" | "MAYBE" | "ALBUMS" | "TRACKS"
 
 export interface StatusOption {
   key: StatusKey
@@ -113,14 +88,7 @@ export interface StatusOption {
   badgeKey?: string
 }
 
-export type SortByOption =
-  | "updatedAt"
-  | "score"
-  | "title"
-  | "progress"
-  | "addedAt"
-  | "createdAt"
-  | "priority"
+export type SortByOption = "updatedAt" | "score" | "title" | "progress" | "addedAt" | "createdAt" | "priority"
 export type SortOrderOption = "asc" | "desc"
 export type ListViewTab = "list" | "comments" | "stats" | "activity"
 
@@ -146,7 +114,7 @@ export interface ListEntryData {
   entry: {
     id: number
     status: string
-    priority?: "LOW" | "MEDIUM" | "HIGH" | "ULTRA" | string
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME" | string
     progress?: number
     playCount?: number
     chaptersProgress?: number

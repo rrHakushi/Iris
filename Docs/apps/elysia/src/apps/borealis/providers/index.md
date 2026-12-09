@@ -32,4 +32,5 @@
 
 ### Called By / Imported By
 - [apps/borealis/search/external-search.serv.ts](../search/external-search.serv.md) ([[apps/borealis/search/external-search.serv]]) — `anilistProvider`, `tvdbProvider`, `igdbProvider`, `googleBooksProvider`, `deezerProvider`
-- [apps/borealis/sync/media-entity.syncer.ts](../sync/media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `anilistProvider`, `AniListAnimePayload`, `AniListMangaPayload`, `tvdbProvider`, `normalizeTvdbImageUrl`, `TvdbCharacter`, `TvdbEpisode`, `igdbProvider`, `googleBooksProvider`, `deezerProvider`, `animeMappingProvider`
+- [apps/borealis/sync/media-entity.syncer.ts](../sync/media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `anilistProvider`, `tvdbProvider`, `normalizeTvdbImageUrl`, `igdbProvider`, `googleBooksProvider`, `deezerProvider`, `animeMappingProvider`
+- [apps/borealis/sync/media-entity.syncer.ts](../sync/media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `AniListAnimePayload`, `AniListMangaPayload`, `AniListHeight`, `TvdbCharacter`

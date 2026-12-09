@@ -1,12 +1,12 @@
-import { Worker, type Job, type WorkerOptions } from 'bullmq'
-import { LogFactory } from '@NamelessLiberty/logger'
-import { attachBullMQErrorHandler, getBullMQConnectionOptions } from './redis'
-import { BullMQRegistry } from './registry'
+import { Worker } from "bullmq"
+import type { Job, WorkerOptions } from "bullmq"
+import { attachBullMQErrorHandler, getBullMQConnectionOptions } from "./redis"
+import { BullMQRegistry } from "./registry"
 
 export interface BaseWorkerConfig {
   queueName: string
   concurrency?: number
-  limiter?: WorkerOptions['limiter']
+  limiter?: WorkerOptions["limiter"]
   lockDuration?: number
   stalledInterval?: number
   maxStalledCount?: number
@@ -18,7 +18,6 @@ export interface BaseWorkerConfig {
  * instrumentation, and coordinated graceful shutdown via `BullMQRegistry`.
  */
 export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
-  protected readonly logger: LogFactory
   public readonly queueName: string
   protected readonly config: BaseWorkerConfig
 
@@ -27,7 +26,6 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
   protected constructor(config: BaseWorkerConfig) {
     this.queueName = config.queueName
     this.config = config
-    this.logger = new LogFactory(`BullMQ:Worker:${config.queueName}`)
   }
 
   /**
@@ -43,37 +41,33 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
     if (this._worker) return this._worker
 
     // Step 2: Instantiate Worker with BullMQ-compliant Redis config & concurrency limits
-    this._worker = new Worker<TData, TResult>(
-      this.queueName,
-      async (job) => await this.processJob(job),
-      {
-        connection: getBullMQConnectionOptions(),
-        concurrency: this.config.concurrency ?? 2,
-        ...(this.config.limiter ? { limiter: this.config.limiter } : {}),
-        ...(this.config.lockDuration ? { lockDuration: this.config.lockDuration } : {}),
-        ...(this.config.stalledInterval ? { stalledInterval: this.config.stalledInterval } : {}),
-        ...(this.config.maxStalledCount ? { maxStalledCount: this.config.maxStalledCount } : {}),
-      }
-    )
+    this._worker = new Worker<TData, TResult>(this.queueName, async (job) => await this.processJob(job), {
+      connection: getBullMQConnectionOptions(),
+      concurrency: this.config.concurrency ?? 2,
+      ...(this.config.limiter ? { limiter: this.config.limiter } : {}),
+      ...(this.config.lockDuration ? { lockDuration: this.config.lockDuration } : {}),
+      ...(this.config.stalledInterval ? { stalledInterval: this.config.stalledInterval } : {}),
+      ...(this.config.maxStalledCount ? { maxStalledCount: this.config.maxStalledCount } : {}),
+    })
 
     // Step 3: Attach required lifecycle and failure listeners
     attachBullMQErrorHandler(this._worker, `Worker:${this.queueName}`)
 
-    this._worker.on('completed', (job) => {
-      this.logger.info(`Job ${job.id} (${job.name}) completed`)
+    this._worker.on("completed", (job) => {
+      console.info(`Job ${job.id} (${job.name}) completed`)
     })
 
-    this._worker.on('failed', (job, err) => {
-      this.logger.error(`Job ${job?.id ?? 'unknown'} (${job?.name ?? 'unknown'}) failed:`, err)
+    this._worker.on("failed", (job, err) => {
+      console.error(`Job ${job?.id ?? "unknown"} (${job?.name ?? "unknown"}) failed:`, err)
     })
 
-    this._worker.on('stalled', (jobId) => {
-      this.logger.warn(`Job ${jobId} stalled and will be reprocessed`)
+    this._worker.on("stalled", (jobId) => {
+      console.warn(`Job ${jobId} stalled and will be reprocessed`)
     })
 
     // Step 4: Register worker with central cluster-primary coordinator
     BullMQRegistry.registerWorker(this)
-    this.logger.info(`Worker started (concurrency=${this.config.concurrency ?? 2})`)
+    console.info(`Worker started (concurrency=${this.config.concurrency ?? 2})`)
 
     return this._worker
   }
@@ -97,11 +91,13 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
 
     try {
       // Step 2: Pause new job fetching and close cleanly
-      await worker.pause().catch(() => {})
+      await worker.pause().catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
       await worker.close()
-      this.logger.info('Worker shut down cleanly')
+      console.info("Worker shut down cleanly")
     } catch (err) {
-      this.logger.error('Error while closing worker:', err)
+      console.error("Error while closing worker:", err)
     }
   }
 }

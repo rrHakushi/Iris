@@ -1,16 +1,6 @@
 import React from "react"
-import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Section,
-  Text,
-  Heading,
-  Button,
-  Hr,
-  Preview,
-} from "@react-email/components"
+import { EMAIL_EXPIRY_MINUTES } from "../../../constants"
+import { Html, Head, Body, Container, Section, Text, Heading, Button, Hr, Preview } from "@react-email/components"
 
 export interface PasswordResetEmailProps {
   resetUrl: string
@@ -18,11 +8,7 @@ export interface PasswordResetEmailProps {
   appName?: string
 }
 
-export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({
-  resetUrl,
-  validityMinutes = 15,
-  appName = "IRIS",
-}) => {
+export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({ resetUrl, validityMinutes = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET, appName = "IRIS" }) => {
   return (
     <Html>
       <Head />
@@ -40,10 +26,7 @@ export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({
             <Heading as="h3" style={cardHeading}>
               Password Reset Request
             </Heading>
-            <Text style={cardText}>
-              We received a request to reset your password for your {appName}{" "}
-              account. Click the button below to choose a new password.
-            </Text>
+            <Text style={cardText}>We received a request to reset your password for your {appName} account. Click the button below to choose a new password.</Text>
 
             <Section style={buttonWrapper}>
               <Button style={resetButton} href={resetUrl}>
@@ -58,19 +41,14 @@ export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({
 
           {/* Alternative Link */}
           <Section style={fallbackSection}>
-            <Text style={fallbackText}>
-              If the button above does not work, copy and paste this URL into your
-              browser:
-            </Text>
+            <Text style={fallbackText}>If the button above does not work, copy and paste this URL into your browser:</Text>
             <Text style={urlText}>{resetUrl}</Text>
           </Section>
 
           {/* Footer Notice */}
           <Section style={footerSection}>
             <Text style={noticeText}>
-              <strong>Security Notice:</strong> If you did not request a password
-              reset, someone else may have entered your email by mistake. Your
-              password will remain unchanged.
+              <strong>Security Notice:</strong> If you did not request a password reset, someone else may have entered your email by mistake. Your password will remain unchanged.
             </Text>
             <Hr style={divider} />
             <Text style={copyrightText}>
@@ -88,8 +66,7 @@ export default PasswordResetEmail
 // --- Modern Dark-Themed Styles ---
 const main: React.CSSProperties = {
   backgroundColor: "#09090b",
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   padding: "40px 16px",
 }
 
@@ -186,8 +163,7 @@ const urlText: React.CSSProperties = {
   fontSize: "11px",
   wordBreak: "break-all",
   margin: 0,
-  fontFamily:
-    "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
 }
 
 const footerSection: React.CSSProperties = {

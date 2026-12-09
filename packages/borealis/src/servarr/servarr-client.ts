@@ -61,14 +61,9 @@ export function formatBytes(bytes?: number | null): string {
   return `${val.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`
 }
 
-export async function servarrRequest<T = any>(
-  app: ServarrApp,
-  path: string,
-  options: RequestInit = {}
-): Promise<ServarrEnvelope<T>> {
+export async function servarrRequest<T = any>(app: ServarrApp, path: string, options: RequestInit = {}): Promise<ServarrEnvelope<T>> {
   const cleanPath = path.replace(/^\/+/, "")
-  const isFormData =
-    typeof FormData !== "undefined" && options.body instanceof FormData
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData
 
   const res = await fetch(`/elysia/servarr/${app}/${cleanPath}`, {
     credentials: "include",
@@ -81,10 +76,7 @@ export async function servarrRequest<T = any>(
 
   const json = await res.json().catch(() => null)
   if (!res.ok) {
-    const errMsg =
-      json?.detail ||
-      json?.message ||
-      `Request failed with status ${res.status}`
+    const errMsg = json?.detail || json?.message || `Request failed with status ${res.status}`
     return {
       ok: false,
       success: false,

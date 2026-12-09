@@ -15,7 +15,7 @@
   /**
    * Helper to attempt one-time legacy IndexedDB migration to browser.storage.local
    */
-    // Step 1: Storage Migration & Compatibility
+  // Step 1: Storage Migration & Compatibility
   // Step 1.1: One-Time IndexedDB Legacy Migration
   async function checkAndMigrateLegacyIndexedDB() {
     if (hasMigratedFromIndexedDB) return
@@ -52,14 +52,7 @@
               if (rows.length > 0 && ext?.storage?.local) {
                 const migrated = {}
                 for (const row of rows) {
-                  if (
-                    row &&
-                    typeof row.key === "string" &&
-                    row.key !== "__proto__" &&
-                    row.key !== "constructor" &&
-                    row.key !== "prototype" &&
-                    row.value !== undefined
-                  ) {
+                  if (row && typeof row.key === "string" && row.key !== "__proto__" && row.key !== "constructor" && row.key !== "prototype" && row.value !== undefined) {
                     migrated[row.key] = row.value
                   }
                 }

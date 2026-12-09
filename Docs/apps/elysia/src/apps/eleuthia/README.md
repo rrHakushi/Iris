@@ -21,3 +21,9 @@
 - [recommendations/](./recommendations/README.md) ([[apps/eleuthia/recommendations/README]])
 - [totp/](./totp/README.md) ([[apps/eleuthia/totp/README]])
 - [users/](./users/README.md) ([[apps/eleuthia/users/README]])
+
+## Modules
+
+| Module | Role | Routes | Exports |
+| :--- | :--- | :--- | :--- |
+| [constants.ts](./constants.md) ([[apps/eleuthia/constants]]) | Module / Helper | 0 | `ELEUTHIA_SESSION`, `ELEUTHIA_API_KEY`, `ELEUTHIA_LIMITS`, `IMAGE_MAGIC` |

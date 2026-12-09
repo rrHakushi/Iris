@@ -1,10 +1,9 @@
-import React from 'react'
-import nodemailer, { type Transporter } from 'nodemailer'
-import { render } from '@react-email/render'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { MfaVerificationEmail, PasswordResetEmail } from './templates/index'
-
-const logger = new LogFactory('Mailer')
+import React from "react"
+import nodemailer from "nodemailer"
+import type { Transporter } from "nodemailer"
+import { render } from "@react-email/render"
+import { EMAIL_EXPIRY_MINUTES } from "../../constants"
+import { MfaVerificationEmail, PasswordResetEmail } from "./templates/index"
 
 export interface SendMailParams {
   to: string
@@ -26,16 +25,16 @@ export function getTransporter(): Transporter | null {
   const pass = Bun.env.SMTP_PASS
 
   if (!host || !port || !user || !pass) {
-    throw new Error('Missing required SMTP environment variable(s): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS')
+    throw new Error("Missing required SMTP environment variable(s): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS")
   }
 
   transporter = nodemailer.createTransport({
     host,
     port: parseInt(port, 10),
-    secure: port === '465',
+    secure: port === "465",
     auth: { user, pass },
   })
-  logger.info(`SMTP client configured for ${c.cyan(`${host}:${port}`)}`)
+  console.info(`SMTP client configured for ${`${host}:${port}`}`)
 
   return transporter
 }
@@ -48,19 +47,14 @@ export function getTransporter(): Transporter | null {
  * - In development: If `SEND_EMAIL_IN_DEV === "true"`, sends via SMTP.
  *   Otherwise, logs to the dev console outbox.
  */
-export async function sendDirectMail({
-  to,
-  subject,
-  html,
-  text,
-}: SendMailParams): Promise<boolean> {
-  const isDev = Bun.env.BUN_ENV === 'development' || !Bun.env.BUN_ENV
-  const sendEmailInDev = Bun.env.SEND_EMAIL_IN_DEV === 'true'
+export async function sendDirectMail({ to, subject, html, text }: SendMailParams): Promise<boolean> {
+  const isDev = Bun.env.BUN_ENV === "development"
+  const sendEmailInDev = Bun.env.SEND_EMAIL_IN_DEV === "true"
   const shouldSendRealMail = !isDev || sendEmailInDev
 
   const from = Bun.env.SMTP_FROM
   if (!from) {
-    throw new Error('Missing required environment variable: SMTP_FROM')
+    throw new Error("Missing required environment variable: SMTP_FROM")
   }
   const activeTransporter = shouldSendRealMail ? getTransporter() : null
 
@@ -73,24 +67,24 @@ export async function sendDirectMail({
         html,
         text,
       })
-      logger.info(`Email dispatched successfully to ${c.cyan(to)} (${subject})`)
+      console.info(`Email dispatched successfully to ${to} (${subject})`)
       return true
-    } catch (error: any) {
-      logger.error(`Failed to dispatch email to ${to}:`, error?.message || error)
+    } catch (error) {
+      console.error(`Failed to dispatch email to ${to}:`, error instanceof Error ? error.message : error)
       return false
     }
   }
 
   // Development Console Outbox Fallback
   console.log(`
-${c.yellow(c.bold('========================================='))}
-${c.yellow(c.bold('[DEV MAIL OUTBOX]'))}
-${c.bold('To:')}      ${c.cyan(to)}
-${c.bold('From:')}    ${c.dim(from)}
-${c.bold('Subject:')} ${c.green(subject)}
+${"========================================="}
+${"[DEV MAIL OUTBOX]"}
+${"To:"}      ${to}
+${"From:"}    ${from}
+${"Subject:"} ${subject}
 -----------------------------------------
 ${text.trim()}
-${c.yellow(c.bold('========================================='))}
+${"========================================="}
 `)
 
   return true
@@ -99,27 +93,14 @@ ${c.yellow(c.bold('========================================='))}
 /**
  * Direct renderer and dispatcher for Multi-Factor Authentication login/setup verification email.
  */
-export async function sendMfaVerificationEmailDirect({
-  to,
-  code,
-  validityMinutes = 5,
-  appName = 'IRIS',
-}: {
-  to: string
-  code: string
-  validityMinutes?: number
-  appName?: string
-}): Promise<boolean> {
+export async function sendMfaVerificationEmailDirect({ to, code, validityMinutes = EMAIL_EXPIRY_MINUTES.MFA, appName = "IRIS" }: { to: string; code: string; validityMinutes?: number; appName?: string }): Promise<boolean> {
   const emailElement = React.createElement(MfaVerificationEmail, {
     code,
     validityMinutes,
     appName,
   })
 
-  const [html, text] = await Promise.all([
-    render(emailElement),
-    render(emailElement, { plainText: true }),
-  ])
+  const [html, text] = await Promise.all([render(emailElement), render(emailElement, { plainText: true })])
 
   return await sendDirectMail({
     to,
@@ -132,27 +113,14 @@ export async function sendMfaVerificationEmailDirect({
 /**
  * Direct renderer and dispatcher for Password Reset email with reset link.
  */
-export async function sendPasswordResetEmailDirect({
-  to,
-  resetUrl,
-  validityMinutes = 15,
-  appName = 'IRIS',
-}: {
-  to: string
-  resetUrl: string
-  validityMinutes?: number
-  appName?: string
-}): Promise<boolean> {
+export async function sendPasswordResetEmailDirect({ to, resetUrl, validityMinutes = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET, appName = "IRIS" }: { to: string; resetUrl: string; validityMinutes?: number; appName?: string }): Promise<boolean> {
   const emailElement = React.createElement(PasswordResetEmail, {
     resetUrl,
     validityMinutes,
     appName,
   })
 
-  const [html, text] = await Promise.all([
-    render(emailElement),
-    render(emailElement, { plainText: true }),
-  ])
+  const [html, text] = await Promise.all([render(emailElement), render(emailElement, { plainText: true })])
 
   return await sendDirectMail({
     to,

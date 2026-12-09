@@ -1,26 +1,7 @@
 import type { ReactNode } from "react"
 import type { ListStatus } from "./media-list-status-text"
 
-export type BorealisEntityType =
-  | "anime"
-  | "manga"
-  | "movies"
-  | "movie"
-  | "tv"
-  | "books"
-  | "book"
-  | "games"
-  | "game"
-  | "music"
-  | "character"
-  | "characters"
-  | "staff"
-  | "people"
-  | "studio"
-  | "studios"
-  | "episode"
-  | "episodes"
-  | "other"
+export type BorealisEntityType = "anime" | "manga" | "movies" | "movie" | "tv" | "books" | "book" | "games" | "game" | "music" | "character" | "characters" | "staff" | "people" | "studio" | "studios" | "episode" | "episodes" | "other"
 
 export type BorealisAspectRatio = "poster" | "square" | "video"
 export type BorealisCardSize = "sm" | "md" | "lg"
@@ -67,7 +48,7 @@ export interface BorealisProgressInfo {
   chapterMax?: number | null
 }
 
-export type EntryPriority = "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
+export type EntryPriority = "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME"
 
 export interface BorealisCardSavePayload {
   status: ListStatus
@@ -236,4 +217,3 @@ export interface BorealisCardExpandedContentProps {
   showHoverCard?: boolean
   className?: string
 }
-

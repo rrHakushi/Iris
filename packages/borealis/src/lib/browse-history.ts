@@ -3,18 +3,7 @@
  * Handles recent search queries (max 5) and visited media items (max 18) per category in localStorage.
  */
 
-export type BrowseCategory =
-  | "anime"
-  | "manga"
-  | "movies"
-  | "tv"
-  | "games"
-  | "books"
-  | "music"
-  | "characters"
-  | "people"
-  | "studios"
-  | "other"
+export type BrowseCategory = "anime" | "manga" | "movies" | "tv" | "games" | "books" | "music" | "characters" | "people" | "studios" | "other"
 
 export const BROWSE_CATEGORIES: {
   key: BrowseCategory
@@ -170,9 +159,7 @@ export function createInitialBrowseHistory(): BrowseHistoryStore {
 }
 
 // Module-level immutable server snapshot
-export const SERVER_BROWSE_HISTORY_SNAPSHOT: BrowseHistoryStore = Object.freeze(
-  createInitialBrowseHistory()
-)
+export const SERVER_BROWSE_HISTORY_SNAPSHOT: BrowseHistoryStore = Object.freeze(createInitialBrowseHistory())
 
 /**
  * Safely reads the browse history store from localStorage.
@@ -193,22 +180,15 @@ export function getStoredBrowseHistory(): BrowseHistoryStore {
       const storedCat = parsed[cat.key]
       if (storedCat) {
         initial[cat.key] = {
-          recentBrowseQueries: Array.isArray(storedCat.recentBrowseQueries)
-            ? storedCat.recentBrowseQueries.slice(0, MAX_RECENT_QUERIES)
-            : [],
-          recentBrowseVisits: Array.isArray(storedCat.recentBrowseVisits)
-            ? storedCat.recentBrowseVisits.slice(0, MAX_RECENT_VISITS)
-            : [],
+          recentBrowseQueries: Array.isArray(storedCat.recentBrowseQueries) ? storedCat.recentBrowseQueries.slice(0, MAX_RECENT_QUERIES) : [],
+          recentBrowseVisits: Array.isArray(storedCat.recentBrowseVisits) ? storedCat.recentBrowseVisits.slice(0, MAX_RECENT_VISITS) : [],
         }
       }
     }
 
     return initial
   } catch (err) {
-    console.warn(
-      "[BrowseHistory] Failed to read history from localStorage:",
-      err
-    )
+    console.warn("[BrowseHistory] Failed to read history from localStorage:", err)
     return createInitialBrowseHistory()
   }
 }
@@ -220,36 +200,23 @@ export function persistBrowseHistory(store: BrowseHistoryStore): void {
   if (typeof window === "undefined" || !window.localStorage) return
 
   try {
-    window.localStorage.setItem(
-      BROWSE_HISTORY_STORAGE_KEY,
-      JSON.stringify(store)
-    )
-    window.dispatchEvent(
-      new CustomEvent(BROWSE_HISTORY_EVENT, { detail: store })
-    )
+    window.localStorage.setItem(BROWSE_HISTORY_STORAGE_KEY, JSON.stringify(store))
+    window.dispatchEvent(new CustomEvent(BROWSE_HISTORY_EVENT, { detail: store }))
   } catch (err) {
-    console.warn(
-      "[BrowseHistory] Failed to persist history to localStorage:",
-      err
-    )
+    console.warn("[BrowseHistory] Failed to persist history to localStorage:", err)
   }
 }
 
 /**
  * Adds a search query to the category history (max 5, deduplicated, latest first).
  */
-export function addBrowseQueryToStore(
-  category: BrowseCategory,
-  query: string
-): BrowseHistoryStore {
+export function addBrowseQueryToStore(category: BrowseCategory, query: string): BrowseHistoryStore {
   const clean = query.trim()
   const store = getStoredBrowseHistory()
   if (!clean) return store
 
   const catHistory = store[category] || createEmptyCategoryHistory()
-  const existing = catHistory.recentBrowseQueries.filter(
-    (q) => q.toLowerCase() !== clean.toLowerCase()
-  )
+  const existing = catHistory.recentBrowseQueries.filter((q) => q.toLowerCase() !== clean.toLowerCase())
 
   const updatedQueries = [clean, ...existing].slice(0, MAX_RECENT_QUERIES)
 
@@ -268,26 +235,17 @@ export function addBrowseQueryToStore(
 /**
  * Adds a visited media item to the category history (max 18, deduplicated by id, latest first).
  */
-export function addBrowseVisitToStore(
-  category: BrowseCategory,
-  item: Omit<VisitedMediaItem, "visitedAt"> & { visitedAt?: number }
-): BrowseHistoryStore {
+export function addBrowseVisitToStore(category: BrowseCategory, item: Omit<VisitedMediaItem, "visitedAt"> & { visitedAt?: number }): BrowseHistoryStore {
   const store = getStoredBrowseHistory()
   const catHistory = store[category] || createEmptyCategoryHistory()
 
-  const existingIndex = catHistory.recentBrowseVisits.findIndex(
-    (v) =>
-      String(v.id) === String(item.id) &&
-      (category !== "music" || v.type === item.type)
-  )
-  const previousItem =
-    existingIndex >= 0 ? catHistory.recentBrowseVisits[existingIndex] : null
+  const existingIndex = catHistory.recentBrowseVisits.findIndex((v) => String(v.id) === String(item.id) && (category !== "music" || v.type === item.type))
+  const previousItem = existingIndex >= 0 ? catHistory.recentBrowseVisits[existingIndex] : null
 
   const visitedItem: VisitedMediaItem = {
     id: item.id,
     title: item.title || previousItem?.title || "Untitled",
-    titlePrimary:
-      item.titlePrimary ?? previousItem?.titlePrimary ?? item.title ?? null,
+    titlePrimary: item.titlePrimary ?? previousItem?.titlePrimary ?? item.title ?? null,
     titleNative: item.titleNative ?? previousItem?.titleNative ?? null,
     titleSecondary: item.titleSecondary ?? previousItem?.titleSecondary ?? null,
     coverImage: item.coverImage ?? previousItem?.coverImage ?? null,
@@ -296,46 +254,27 @@ export function addBrowseVisitToStore(
     format: item.format ?? previousItem?.format ?? null,
     status: item.status ?? previousItem?.status ?? null,
     year: item.year ?? previousItem?.year ?? null,
-    seasonYear:
-      item.seasonYear ??
-      previousItem?.seasonYear ??
-      (typeof item.year === "number" ? item.year : null),
+    seasonYear: item.seasonYear ?? previousItem?.seasonYear ?? (typeof item.year === "number" ? item.year : null),
     averageScore: item.averageScore ?? previousItem?.averageScore ?? null,
     chapterCount: item.chapterCount ?? previousItem?.chapterCount ?? null,
     episodeCount: item.episodeCount ?? previousItem?.episodeCount ?? null,
     volumeCount: item.volumeCount ?? previousItem?.volumeCount ?? null,
-    genres:
-      Array.isArray(item.genres) && item.genres.length > 0
-        ? item.genres
-        : (previousItem?.genres ?? []),
-    studios:
-      Array.isArray(item.studios) && item.studios.length > 0
-        ? item.studios
-        : (previousItem?.studios ?? []),
-    queuedForFetch: Boolean(
-      item.queuedForFetch ?? previousItem?.queuedForFetch
-    ),
+    genres: Array.isArray(item.genres) && item.genres.length > 0 ? item.genres : (previousItem?.genres ?? []),
+    studios: Array.isArray(item.studios) && item.studios.length > 0 ? item.studios : (previousItem?.studios ?? []),
+    queuedForFetch: Boolean(item.queuedForFetch ?? previousItem?.queuedForFetch),
     visitedAt: item.visitedAt ?? Date.now(),
     type: item.type ?? previousItem?.type,
     artist: item.artist ?? previousItem?.artist ?? null,
     album: item.album ?? previousItem?.album ?? null,
     duration: item.duration ?? previousItem?.duration ?? null,
-    audioPreviewUrl:
-      item.audioPreviewUrl ?? previousItem?.audioPreviewUrl ?? null,
-    explicitLyrics:
-      item.explicitLyrics ?? previousItem?.explicitLyrics ?? null,
+    audioPreviewUrl: item.audioPreviewUrl ?? previousItem?.audioPreviewUrl ?? null,
+    explicitLyrics: item.explicitLyrics ?? previousItem?.explicitLyrics ?? null,
     gender: item.gender ?? previousItem?.gender ?? null,
     age: item.age ?? previousItem?.age ?? null,
     raw: item.raw ?? previousItem?.raw,
   }
 
-  const existing = catHistory.recentBrowseVisits.filter(
-    (v) =>
-      !(
-        String(v.id) === String(visitedItem.id) &&
-        (category !== "music" || v.type === visitedItem.type)
-      )
-  )
+  const existing = catHistory.recentBrowseVisits.filter((v) => !(String(v.id) === String(visitedItem.id) && (category !== "music" || v.type === visitedItem.type)))
 
   const updatedVisits = [visitedItem, ...existing].slice(0, MAX_RECENT_VISITS)
 
@@ -354,15 +293,10 @@ export function addBrowseVisitToStore(
 /**
  * Removes a single search query from a category's history.
  */
-export function removeBrowseQueryFromStore(
-  category: BrowseCategory,
-  query: string
-): BrowseHistoryStore {
+export function removeBrowseQueryFromStore(category: BrowseCategory, query: string): BrowseHistoryStore {
   const store = getStoredBrowseHistory()
   const catHistory = store[category] || createEmptyCategoryHistory()
-  const updatedQueries = catHistory.recentBrowseQueries.filter(
-    (q) => q.toLowerCase() !== query.trim().toLowerCase()
-  )
+  const updatedQueries = catHistory.recentBrowseQueries.filter((q) => q.toLowerCase() !== query.trim().toLowerCase())
 
   const newStore: BrowseHistoryStore = {
     ...store,
@@ -379,16 +313,10 @@ export function removeBrowseQueryFromStore(
 /**
  * Removes a single visited media item from a category's history.
  */
-export function removeBrowseVisitFromStore(
-  category: BrowseCategory,
-  id: number | string,
-  type?: "TRACK" | "ALBUM"
-): BrowseHistoryStore {
+export function removeBrowseVisitFromStore(category: BrowseCategory, id: number | string, type?: "TRACK" | "ALBUM"): BrowseHistoryStore {
   const store = getStoredBrowseHistory()
   const catHistory = store[category] || createEmptyCategoryHistory()
-  const updatedVisits = catHistory.recentBrowseVisits.filter(
-    (v) => !(String(v.id) === String(id) && (!type || v.type === type))
-  )
+  const updatedVisits = catHistory.recentBrowseVisits.filter((v) => !(String(v.id) === String(id) && (!type || v.type === type)))
 
   const newStore: BrowseHistoryStore = {
     ...store,
@@ -405,9 +333,7 @@ export function removeBrowseVisitFromStore(
 /**
  * Clears both recent queries and recent visits for a single category.
  */
-export function clearCategoryHistoryFromStore(
-  category: BrowseCategory
-): BrowseHistoryStore {
+export function clearCategoryHistoryFromStore(category: BrowseCategory): BrowseHistoryStore {
   const store = getStoredBrowseHistory()
   const newStore: BrowseHistoryStore = {
     ...store,

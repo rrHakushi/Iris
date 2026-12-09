@@ -5,9 +5,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface SendMailParams` (L9)
+### `interface SendMailParams` (L8)
 
-### `function getTransporter` (L18)
+### `function getTransporter` (L17)
 
 - **1.** `[If]` `transporter`
   - **1.1.** `[Return]`  — `transporter`
@@ -22,17 +22,18 @@
   - **3.1.** `[Error]` Throws `Error` — 'Missing required SMTP environment variable(s): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS'
 - **4.** `[Sequence]` Assign `transporter`
   ```typescript
-  transporter = nodemailer.createTransport({ host, port: parseInt(port, 10), secure: port === '465', auth: { user, pass }, })
+  transporter = nodemailer.createTransport({ host, port: parseInt(port, 10), secure: port === "465", auth: { user, pass }, })
   ```
-- **5.** `[Return]`  — `transporter`
+- **5.** `[Sequence]` Calls `console.info`
+- **6.** `[Return]`  — `transporter`
 
-### `function sendDirectMail` (L51)
+### `function sendDirectMail` (L50)
 
 Sends an email using SMTP or logs to console outbox in development. Rules: - In production: Always sends via SMTP. - In development: If `SEND_EMAIL_IN_DEV === "true"`, sends via SMTP. Otherwise, logs to the dev console outbox.
 
 - **1.** `[Sequence]` Define `isDev`, `sendEmailInDev`, `shouldSendRealMail`, `from`
   ```typescript
-  const isDev = Bun.env.BUN_ENV === 'development' || !Bun.env.BUN_ENV
+  const isDev = Bun.env.BUN_ENV === 'development'
   const sendEmailInDev = Bun.env.SEND_EMAIL_IN_DEV === 'true'
   const shouldSendRealMail = !isDev || sendEmailInDev
   const from = Bun.env.SMTP_FROM
@@ -46,13 +47,14 @@ Sends an email using SMTP or logs to console outbox in development. Rules: - In 
 - **4.** `[If]` `shouldSendRealMail && activeTransporter`
   - **4.1.** `[Try]` Try block
     - **4.1.1.** `[Sequence]` Calls `activeTransporter.sendMail`
-    - **4.1.2.** `[Return]`  — `true`
+    - **4.1.2.** `[Sequence]` Calls `console.info`
+    - **4.1.3.** `[Return]`  — `true`
   - **4.2.** `[Catch]` Catch (`error`)
-    - **4.2.1.** `[Sequence]` Calls `logger.error`
+    - **4.2.1.** `[Sequence]` Calls `console.error`
     - **4.2.2.** `[Return]`  — `false`
 - **5.** `[Return]`  — `true`
 
-### `function sendMfaVerificationEmailDirect` (L102)
+### `function sendMfaVerificationEmailDirect` (L96)
 
 Direct renderer and dispatcher for Multi-Factor Authentication login/setup verification email.
 
@@ -60,7 +62,7 @@ Direct renderer and dispatcher for Multi-Factor Authentication login/setup verif
 - **2.** `[Sequence]` Calls `Promise.all` and stores result as `[html, text]`
 - **3.** `[Return]`  — `await sendDirectMail({ to, subject: `${appName} - Verification Code (${code})`, html, text, })`
 
-### `function sendPasswordResetEmailDirect` (L135)
+### `function sendPasswordResetEmailDirect` (L116)
 
 Direct renderer and dispatcher for Password Reset email with reset link.
 
@@ -71,13 +73,14 @@ Direct renderer and dispatcher for Password Reset email with reset link.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../constants.md) ([[constants]]) — `EMAIL_EXPIRY_MINUTES`
 - [core/email/templates/index.ts](./templates/index.md) ([[core/email/templates/index]]) — `MfaVerificationEmail`, `PasswordResetEmail`
 
 ### External / Workspace Packages
 - `react` — `React`
-- `nodemailer` — `nodemailer`, `Transporter`
+- `nodemailer` — `nodemailer`
+- `nodemailer` — `Transporter`
 - `@react-email/render` — `render`
-- `@NamelessLiberty/logger` — `LogFactory`, `c`
 
 ### Called By / Imported By
 - [core/email/email.wrk.ts](./email.wrk.md) ([[core/email/email.wrk]]) — `sendEmail`, `sendMfaVerificationEmail`, `sendPasswordResetEmail`

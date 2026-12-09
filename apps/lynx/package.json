@@ -10,13 +10,14 @@
     "build": "bun run typecheck",
     "typecheck": "tsc --noEmit",
     "start": "bun src/index.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "lint": "bun lint",
+    "format": "bun fmt ."
   },
   "dependencies": {
     "@NamelessLiberty/cache": "workspace:*",
     "@NamelessLiberty/connections": "workspace:*",
     "@NamelessLiberty/db": "workspace:*",
-    "@NamelessLiberty/logger": "workspace:*",
     "discord.js": "^14.28.1",
     "yt-dlp-exec": "^1.0.2"
   },

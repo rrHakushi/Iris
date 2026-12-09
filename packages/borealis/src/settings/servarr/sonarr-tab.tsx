@@ -3,17 +3,25 @@
 import React from "react"
 import Link from "next/link"
 import { ServarrSettingsShell } from "@NamelessLiberty/borealis"
-import {
-  IconDeviceTv,
-  IconCloudDownload,
-  IconServer,
-} from "@tabler/icons-react"
+import { IconDeviceTv, IconCloudDownload, IconServer } from "@NamelessLiberty/hephaestus/icons"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 
 const SONARR_LINKS = [
-  { href: "/borealis/servarr/sonarr/series", label: "Series", icon: IconDeviceTv },
-  { href: "/borealis/servarr/sonarr/queue", label: "Queue", icon: IconCloudDownload },
-  { href: "/borealis/servarr/sonarr/system", label: "System", icon: IconServer },
+  {
+    href: "/borealis/servarr/sonarr/series",
+    label: "Series",
+    icon: IconDeviceTv,
+  },
+  {
+    href: "/borealis/servarr/sonarr/queue",
+    label: "Queue",
+    icon: IconCloudDownload,
+  },
+  {
+    href: "/borealis/servarr/sonarr/system",
+    label: "System",
+    icon: IconServer,
+  },
 ]
 
 export function SonarrSettingsTab({}: SettingsTabProps): React.JSX.Element {
@@ -23,11 +31,7 @@ export function SonarrSettingsTab({}: SettingsTabProps): React.JSX.Element {
         {SONARR_LINKS.map((item) => {
           const Icon = item.icon
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border/60 bg-muted/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-            >
+            <Link key={item.href} href={item.href} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border/60 bg-(--accent)/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-(--accent)">
               <Icon className="size-3.5 text-primary" />
               <span>{item.label}</span>
             </Link>

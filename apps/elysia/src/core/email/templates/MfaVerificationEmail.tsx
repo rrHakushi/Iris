@@ -1,15 +1,6 @@
 import React from "react"
-import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Section,
-  Text,
-  Heading,
-  Hr,
-  Preview,
-} from "@react-email/components"
+import { EMAIL_EXPIRY_MINUTES } from "../../../constants"
+import { Html, Head, Body, Container, Section, Text, Heading, Hr, Preview } from "@react-email/components"
 
 export interface MfaVerificationEmailProps {
   code: string
@@ -17,11 +8,7 @@ export interface MfaVerificationEmailProps {
   appName?: string
 }
 
-export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({
-  code,
-  validityMinutes = 5,
-  appName = "IRIS",
-}) => {
+export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({ code, validityMinutes = EMAIL_EXPIRY_MINUTES.MFA, appName = "IRIS" }) => {
   return (
     <Html>
       <Head />
@@ -39,10 +26,7 @@ export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({
             <Heading as="h3" style={cardHeading}>
               Two-Factor Authentication Code
             </Heading>
-            <Text style={cardText}>
-              Use the single-use verification code below to complete authentication or verify your email for{" "}
-              {appName}.
-            </Text>
+            <Text style={cardText}>Use the single-use verification code below to complete authentication or verify your email for {appName}.</Text>
 
             <Section style={codeWrapper}>
               <Text style={codeText}>{code}</Text>
@@ -56,8 +40,7 @@ export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({
           {/* Footer Notice */}
           <Section style={footerSection}>
             <Text style={noticeText}>
-              <strong>Security Notice:</strong> If you did not initiate this request,
-              please disregard this email or review your account password immediately.
+              <strong>Security Notice:</strong> If you did not initiate this request, please disregard this email or review your account password immediately.
             </Text>
             <Hr style={divider} />
             <Text style={copyrightText}>
@@ -75,8 +58,7 @@ export default MfaVerificationEmail
 // --- Modern Dark-Themed Styles ---
 const main: React.CSSProperties = {
   backgroundColor: "#09090b",
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   padding: "40px 16px",
 }
 
@@ -142,8 +124,7 @@ const codeWrapper: React.CSSProperties = {
 }
 
 const codeText: React.CSSProperties = {
-  fontFamily:
-    "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
   color: "#38bdf8",
   fontSize: "36px",
   fontWeight: 800,

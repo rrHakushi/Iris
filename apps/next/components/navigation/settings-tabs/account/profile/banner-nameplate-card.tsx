@@ -3,20 +3,9 @@
 import React, { useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
-import {
-  IconUpload,
-  IconDownload,
-  IconTrash,
-  IconPhoto,
-} from "@tabler/icons-react"
+import { Card, CardHeader, CardTitle, CardContent, ImageCropper } from "@NamelessLiberty/hephaestus"
+import { IconUpload, IconDownload, IconTrash, IconPhoto } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { ImageCropperModal } from "./image-cropper-modal"
 
 export interface BannerNameplateCardProps {
   bannerUrl?: string | null
@@ -35,15 +24,7 @@ type CropTarget = {
   onComplete: (croppedFile: File) => void
 }
 
-export function BannerNameplateCard({
-  bannerUrl,
-  bannerOverlayUrl,
-  nameplateUrl,
-  onPendingBannerChange,
-  onPendingOverlayChange,
-  onPendingNameplateChange,
-  disabled = false,
-}: BannerNameplateCardProps): React.JSX.Element {
+export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl, onPendingBannerChange, onPendingOverlayChange, onPendingNameplateChange, disabled = false }: BannerNameplateCardProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.profile")
 
   const bannerInputRef = useRef<HTMLInputElement>(null)
@@ -52,10 +33,7 @@ export function BannerNameplateCard({
 
   const [cropTarget, setCropTarget] = useState<CropTarget | null>(null)
 
-  const handleFileSelect = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    type: "banner" | "bannerOverlay" | "nameplate"
-  ) => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, type: "banner" | "bannerOverlay" | "nameplate") => {
     const file = e.target.files?.[0]
     if (!file) return
 
@@ -65,17 +43,12 @@ export function BannerNameplateCard({
       return
     }
 
-    const allowed =
-      type === "bannerOverlay"
-        ? ["image/png", "image/webp", "image/svg+xml", "image/gif"]
-        : ["image/png", "image/jpeg", "image/webp", "image/gif"]
+    const allowed = type === "bannerOverlay" ? ["image/png", "image/webp", "image/svg+xml", "image/gif"] : ["image/png", "image/jpeg", "image/webp", "image/gif"]
 
     if (!allowed.includes(file.type)) {
       toast.error(
         t("invalidFormat", {
-          formats: allowed
-            .map((f) => f.split("/")[1]?.toUpperCase())
-            .join(", "),
+          formats: allowed.map((f) => f.split("/")[1]?.toUpperCase()).join(", "),
         })
       )
       return
@@ -108,8 +81,7 @@ export function BannerNameplateCard({
       onComplete: (croppedFile) => {
         const previewUrl = URL.createObjectURL(croppedFile)
         if (type === "banner") onPendingBannerChange(croppedFile, previewUrl)
-        else if (type === "bannerOverlay")
-          onPendingOverlayChange(croppedFile, previewUrl)
+        else if (type === "bannerOverlay") onPendingOverlayChange(croppedFile, previewUrl)
         else onPendingNameplateChange(croppedFile, previewUrl)
 
         toast.success(t("assetCropped", { title: itemTitle }))
@@ -169,45 +141,30 @@ export function BannerNameplateCard({
 
   return (
     <>
-      <Card className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 shadow-xs">
-        <CardHeader className="pb-3">
+      <Card className="overflow-hidden">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconPhoto className="size-4 text-primary" />
             <span>Banners & Nameplate</span>
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="pt-0">
+        <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {items.map((item) => (
               <div key={item.id} className="flex flex-col gap-1.5">
                 {/* Hidden file input */}
-                <input
-                  ref={item.inputRef}
-                  type="file"
-                  accept={item.accept}
-                  className="hidden"
-                  onChange={(e) => handleFileSelect(e, item.id)}
-                />
+                <input ref={item.inputRef} type="file" accept={item.accept} className="hidden" onChange={(e) => handleFileSelect(e, item.id)} />
 
                 {/* Title */}
-                <span className="text-xs font-semibold text-foreground truncate">
-                  {item.title}
-                </span>
+                <span className="truncate text-xs font-semibold text-foreground">{item.title}</span>
 
                 {/* Preview / Upload Box */}
-                <div className="group relative h-24 w-full overflow-hidden rounded-xl border border-border/60 bg-muted/20 transition-all">
+                <div className="group relative h-24 w-full overflow-hidden rounded-xl border border-border/60 bg-(--accent)/20 transition-all">
                   {item.url ? (
                     <>
                       {/* Uploaded Image Preview */}
-                      <Image
-                        src={item.url}
-                        alt={item.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                        unoptimized
-                        className="object-cover"
-                      />
+                      <Image src={item.url} alt={item.title} fill sizes="(max-width: 640px) 100vw, 33vw" unoptimized className="object-cover" />
 
                       {/* On Hover Action Buttons Overlay */}
                       <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100">
@@ -218,7 +175,7 @@ export function BannerNameplateCard({
                             disabled={disabled}
                             onClick={() => item.inputRef.current?.click()}
                             aria-label="Change Image"
-                            className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background cursor-pointer"
+                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                           >
                             <IconUpload className="size-3.5" />
                           </button>
@@ -231,7 +188,7 @@ export function BannerNameplateCard({
                             disabled={disabled}
                             onClick={() => handleDownload(item.url, item.title)}
                             aria-label="Download Image"
-                            className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background cursor-pointer"
+                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                           >
                             <IconDownload className="size-3.5" />
                           </button>
@@ -244,7 +201,7 @@ export function BannerNameplateCard({
                             disabled={disabled}
                             onClick={item.onRemove}
                             aria-label="Remove Image"
-                            className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15 cursor-pointer"
+                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
                           >
                             <IconTrash className="size-3.5" />
                           </button>
@@ -257,9 +214,9 @@ export function BannerNameplateCard({
                       type="button"
                       disabled={disabled}
                       onClick={() => item.inputRef.current?.click()}
-                      className="flex size-full flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground cursor-pointer"
+                      className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-dim-pastel) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                     >
-                      <IconUpload className="size-4 text-muted-foreground" />
+                      <IconUpload className="size-4 text-(--color-dim-pastel)" />
                       <span className="text-[11px] font-medium">Upload Image</span>
                     </button>
                   )}
@@ -272,7 +229,7 @@ export function BannerNameplateCard({
 
       {/* Shared Cropper Modal */}
       {cropTarget && (
-        <ImageCropperModal
+        <ImageCropper
           open={Boolean(cropTarget)}
           onOpenChange={(open) => {
             if (!open) setCropTarget(null)

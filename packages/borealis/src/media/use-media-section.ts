@@ -3,15 +3,7 @@
 import { useEffect, useState } from "react"
 import { elysia } from "@/lib/elysia"
 
-export type MediaSection =
-  | "relations"
-  | "characters"
-  | "staff"
-  | "episodes"
-  | "seasons"
-  | "images"
-  | "stats"
-  | "similar"
+export type MediaSection = "relations" | "characters" | "staff" | "episodes" | "seasons" | "images" | "stats" | "similar"
 
 export interface SectionState<T> {
   data: T | null
@@ -44,12 +36,7 @@ function fetchSection(category: string, id: number, section: MediaSection) {
   return node.get(section === "similar" ? { query: { limit: 24 } } : undefined)
 }
 
-export function useMediaSection<T = any>(
-  category: string,
-  id: number,
-  section: MediaSection,
-  enabled: boolean
-): SectionState<T> {
+export function useMediaSection<T = any>(category: string, id: number, section: MediaSection, enabled: boolean): SectionState<T> {
   const key = `${category}:${id}:${section}`
   const [state, setState] = useState<SectionState<T>>(() => ({
     data: (dataCache.get(key) as T | undefined) ?? null,
@@ -60,7 +47,11 @@ export function useMediaSection<T = any>(
   useEffect(() => {
     if (!enabled) return
     if (dataCache.has(key)) {
-      setState({ data: dataCache.get(key) as T, isLoading: false, error: false })
+      setState({
+        data: dataCache.get(key) as T,
+        isLoading: false,
+        error: false,
+      })
       return
     }
 
@@ -69,9 +60,7 @@ export function useMediaSection<T = any>(
 
     let req = inFlight.get(key)
     if (!req) {
-      req = Promise.resolve(fetchSection(category, id, section)).finally(() =>
-        inFlight.delete(key)
-      )
+      req = Promise.resolve(fetchSection(category, id, section)).finally(() => inFlight.delete(key))
       inFlight.set(key, req)
     }
 
@@ -79,8 +68,7 @@ export function useMediaSection<T = any>(
       .then((res: any) => {
         if (res?.error || !res?.data) throw new Error("failed")
         dataCache.set(key, res.data)
-        if (!cancelled)
-          setState({ data: res.data as T, isLoading: false, error: false })
+        if (!cancelled) setState({ data: res.data as T, isLoading: false, error: false })
       })
       .catch(() => {
         if (!cancelled) setState({ data: null, isLoading: false, error: true })
@@ -99,4 +87,3 @@ export function pickList(data: any, keys: string[]): any[] {
   for (const k of keys) if (Array.isArray(data?.[k])) return data[k]
   return []
 }
-

@@ -1,11 +1,7 @@
 "use client"
 
 import { cn } from "cn"
-import {
-  Checkbox as CheckboxPrimitive,
-  composeRenderProps,
-  type CheckboxProps,
-} from "react-aria-components"
+import { Checkbox as CheckboxPrimitive, composeRenderProps, type CheckboxProps } from "react-aria-components"
 import { IconCheck } from "@tabler/icons-react"
 
 function Checkbox({ className, children, ...props }: CheckboxProps) {
@@ -18,23 +14,14 @@ function Checkbox({ className, children, ...props }: CheckboxProps) {
       )}
       {...props}
     >
-      {composeRenderProps(
-        children,
-        (children, { isSelected, isIndeterminate }) => (
-          <>
-            <span
-              data-slot="checkbox-indicator"
-              className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
-            >
-              {(isSelected || isIndeterminate) && (
-                <IconCheck
-                />
-              )}
-            </span>
-            {children}
-          </>
-        )
-      )}
+      {composeRenderProps(children, (children, { isSelected, isIndeterminate }) => (
+        <>
+          <span data-slot="checkbox-indicator" className="grid place-content-center text-current transition-none [&>svg]:size-3.5">
+            {(isSelected || isIndeterminate) && <IconCheck />}
+          </span>
+          {children}
+        </>
+      ))}
     </CheckboxPrimitive>
   )
 }

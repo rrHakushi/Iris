@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaUsersServ` extends `BaseService` (L176)
+### `class EleuthiaUsersServ` extends `BaseService` (L132)
 
-#### `constructor()` (L179)
+#### `constructor()` (L135)
 
 - _No executable statements_
 
-#### `resolveUser(identifier)` (L185)
+#### `resolveUser(identifier)` (L141)
 Resolves a user strictly by database user ID.
 
 - **1.** `[Sequence]` Define `trimmed`
@@ -26,7 +26,7 @@ Resolves a user strictly by database user ID.
   - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `User "${trimmed}" not found`
 - **5.** `[Return]`  — `user`
 
-#### `getUserProfileByUsername(username)` (L203)
+#### `getUserProfileByUsername(username)` (L159)
 Resolves a user profile by case-insensitive username.
 
 - **1.** `[Sequence]` Define `trimmed`
@@ -40,7 +40,7 @@ Resolves a user profile by case-insensitive username.
   - **4.1.** `[Error]` Throws `NotFound` (HTTP 404) — `User "${trimmed}" not found`
 - **5.** `[Return]`  — `await this.getUserProfile(user.id)`
 
-#### `listUsers(query)` (L221)
+#### `listUsers(query)` (L177)
 Search / list public users with pagination (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -78,7 +78,7 @@ Search / list public users with pagination (10 per page default).
   }
   ```
 
-#### `getUserProfile(identifier, viewerUserId)` (L280)
+#### `getUserProfile(identifier, viewerUserId)` (L232)
 Get user public profile info by ID or username.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -89,7 +89,7 @@ Get user public profile info by ID or username.
 - **3.** `[Sequence]` Database `all` on `Friend` and stores it as `[friendsCount, favoritesCount, rawConnections]`
 - **4.** `[Sequence]` Define `connections`
   ```typescript
-  const connections = rawConnections.filter((c) => isOwner || (c.settings as any)?.isPrivate !== true).map((c) => ({ id: c.id, provider: c.provider, displayName: c.displayName, avatarUrl: c.avatarUrl, profileUrl: c.profileUrl, status: c.status, ...)
+  const connections = rawConnections.filter((c) => isOwner || (c.settings as { isPrivate?: boolean } | null)?.isPrivate !== true).map((c) => ({ id: c.id, provider: c.provider, displayName: c.displayName, avatarUrl: c.avatarUrl, profileUrl: c.profileUrl, status: c.status, ...)
   ```
 - **5.** `[Sequence]` Calls `getProfileCustomization` and stores result as `profile`
 - **6.** `[Return]` 
@@ -111,7 +111,7 @@ Get user public profile info by ID or username.
       "badges": [
         "<...target.badges>"
       ],
-      "customization": "<target.customization as any>",
+      "customization": "<target.customization as Record<string, unknown> | null>",
       "createdAt": "<toDate(target.createdAt).toISOString()>",
       "stats": {
         "friendsCount": "<friendsCount>",
@@ -123,7 +123,7 @@ Get user public profile info by ID or username.
   }
   ```
 
-#### `blockUser(currentUserId, targetIdentifier)` (L340)
+#### `blockUser(currentUserId, targetIdentifier)` (L292)
 Block a target user.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -142,7 +142,7 @@ Block a target user.
   }
   ```
 
-#### `unblockUser(currentUserId, targetIdentifier)` (L386)
+#### `unblockUser(currentUserId, targetIdentifier)` (L328)
 Unblock a target user.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -155,7 +155,7 @@ Unblock a target user.
   }
   ```
 
-#### `getFriendshipStatus(currentUserId, targetIdentifier)` (L403)
+#### `getFriendshipStatus(currentUserId, targetIdentifier)` (L345)
 Get friendship & relation status between authenticated user and target user.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -164,7 +164,7 @@ Get friendship & relation status between authenticated user and target user.
     ```json
     {
       "success": true,
-      "status": "<'self' as const>",
+      "status": "<\"self\" as const>",
       "isFriend": false,
       "isBlocked": false,
       "isBlockedBy": false,
@@ -178,7 +178,7 @@ Get friendship & relation status between authenticated user and target user.
     ```json
     {
       "success": true,
-      "status": "<'blocked' as const>",
+      "status": "<\"blocked\" as const>",
       "isFriend": false,
       "isBlocked": true,
       "isBlockedBy": false,
@@ -192,7 +192,7 @@ Get friendship & relation status between authenticated user and target user.
     ```json
     {
       "success": true,
-      "status": "<'blocked_by' as const>",
+      "status": "<\"blocked_by\" as const>",
       "isFriend": false,
       "isBlocked": false,
       "isBlockedBy": true,
@@ -206,7 +206,7 @@ Get friendship & relation status between authenticated user and target user.
     ```json
     {
       "success": true,
-      "status": "<'friends' as const>",
+      "status": "<\"friends\" as const>",
       "isFriend": true,
       "isBlocked": false,
       "isBlockedBy": false,
@@ -224,7 +224,7 @@ Get friendship & relation status between authenticated user and target user.
     ```json
     {
       "success": true,
-      "status": "<isOutgoing ? ('outgoing_request' as const) : ('incoming_request' as const)>",
+      "status": "<isOutgoing ? (\"outgoing_request\" as const) : (\"incoming_request\" as const)>",
       "isFriend": false,
       "isBlocked": false,
       "isBlockedBy": false,
@@ -236,7 +236,7 @@ Get friendship & relation status between authenticated user and target user.
   ```json
   {
     "success": true,
-    "status": "<'none' as const>",
+    "status": "<\"none\" as const>",
     "isFriend": false,
     "isBlocked": false,
     "isBlockedBy": false,
@@ -245,7 +245,7 @@ Get friendship & relation status between authenticated user and target user.
   }
   ```
 
-#### `getUserAssets(targetIdentifier)` (L515)
+#### `getUserAssets(targetIdentifier)` (L441)
 Get user public assets (avatar, banner, decor).
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -266,7 +266,7 @@ Get user public assets (avatar, banner, decor).
   }
   ```
 
-#### `getUserBadges(targetIdentifier)` (L536)
+#### `getUserBadges(targetIdentifier)` (L462)
 Get user badges mapped with metadata from @NamelessLiberty/shared.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -283,18 +283,18 @@ Get user badges mapped with metadata from @NamelessLiberty/shared.
   }
   ```
 
-#### `evaluateBadges(currentUser, targetIdentifier)` (L562)
+#### `evaluateBadges(currentUser, targetIdentifier)` (L488)
 Evaluate and award eligible badges for target user.
 
 - **1.** `[Sequence]` Define `target`, `isSelf`
   ```typescript
-  const target = targetIdentifier === 'me' ? await this.resolveUser(currentUser.id) : await this.resolveUser(targetIdentifier)
+  const target = targetIdentifier === "me" ? await this.resolveUser(currentUser.id) : await this.resolveUser(targetIdentifier)
   const isSelf = target.id === currentUser.id
   ```
 - **2.** `[Sequence]` Calls `new IRISBitField(currentUser.permissions).has` and stores result as `isAdmin`
 - **3.** `[If]` `!isSelf && !isAdmin`
   - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You cannot evaluate badges for other users'
-- **4.** `[Sequence]` Database `all` on `AnimeList` and stores it as `[ animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount, ...`
+- **4.** `[Sequence]` Database `all` on `AnimeList` and stores it as `[animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount, musicCount, customListCount]`
 - **5.** `[Sequence]` Define `earnedBadgeIds`, `evaluateTrack`
   ```typescript
   const earnedBadgeIds = new Set<number>()
@@ -339,16 +339,16 @@ Evaluate and award eligible badges for target user.
     "newlyAwardedCount": "<newlyAwardedBadgeIds.length>",
     "newlyAwardedBadgeIds": "<newlyAwardedBadgeIds>",
     "badges": "<updatedBadges>",
-    "message": "<newlyAwardedBadgeIds.length > 0 ? `Successfully unlocked ${newlyAwardedBadgeIds.length} new badge(s)!` : 'All badge achievements are up to date.'>"
+    "message": "<newlyAwardedBadgeIds.length > 0 ? `Successfully unlocked ${newlyAwardedBadgeIds.length} new badge(s)!` : \"All badge achievements are up to date.\">"
   }
   ```
 
-#### `evaluateBadgesNonBlocking(userId)`: `void` (L667)
+#### `evaluateBadgesNonBlocking(userId)`: `void` (L573)
 Fires background badge evaluation for a user after list or playlist milestones.
 
-- **1.** `[Sequence]` Calls `setImmediate`
+- **1.** `[Warning]` Logs warning — () => { this.evaluateBadges({ id: userId, permissions: [] }, userId).catch((err) => { console.warn("Background badge evaluation failed:", err) }) }
 
-#### `getUserActivity(targetIdentifier, query, sessionUser)` (L676)
+#### `getUserActivity(targetIdentifier, query, sessionUser)` (L584)
 Get user full activity feed with pagination and privacy gating.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -388,14 +388,12 @@ Get user full activity feed with pagination and privacy gating.
   }
   ```
 
-#### `getUserActivityByCategory(targetIdentifier, category, query, sessionUser)` (L731)
-Get user activity feed filtered by category or media domain.
+#### `getUserActivityByCategory(targetIdentifier, category, query, sessionUser)` (L670)
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
-- **2.** `[Sequence]` Define `normCategory`, `allEnumKeys`, `mediaTypeFilter`, `allowedTypes`
+- **2.** `[Sequence]` Define `normCategory`, `mediaTypeFilter`, `allowedTypes`
   ```typescript
   const normCategory = category.toLowerCase().trim()
-  const allEnumKeys: ActivityType[] = [ 'LIST_ITEM_ADDED', 'LIST_STATUS_UPDATED', 'LIST_PROGRESS_UPDATED', 'LIST_SCORE_UPDATED', 'LIST_COMPLETED', 'LIST_REWATCH_STARTED', ...
   let mediaTypeFilter: MediaType | undefined
   let allowedTypes: ActivityType[] | undefined
   ```
@@ -412,7 +410,7 @@ Get user activity feed filtered by category or media domain.
       ```
     - **4.1.2.** `[Sequence]` Assign `allowedTypes`
       ```typescript
-      allowedTypes = [ 'LIST_ITEM_ADDED', 'LIST_STATUS_UPDATED', 'LIST_PROGRESS_UPDATED', 'LIST_SCORE_UPDATED', 'LIST_COMPLETED', 'LIST_REWATCH_STARTED', ...
+      allowedTypes = [...this.MEDIA_DOMAIN_ACTIVITY_TYPES]
       ```
   - **4.2.** `[Else]` Otherwise
     - **4.2.1.** `[If]` `ACTIVITY_CATEGORIES[normCategory]`
@@ -425,7 +423,7 @@ Get user activity feed filtered by category or media domain.
         ```typescript
         const upper = category.toUpperCase().trim() as ActivityType
         ```
-      - **4.2.2.2.** `[If]` `allEnumKeys.includes(upper)`
+      - **4.2.2.2.** `[If]` `this.ALL_ACTIVITY_ENUM_KEYS.includes(upper)`
         - **4.2.2.2.1.** `[Sequence]` Assign `allowedTypes`
           ```typescript
           allowedTypes = [upper]
@@ -447,7 +445,7 @@ Get user activity feed filtered by category or media domain.
       ```typescript
       const upperAction = query.action.toUpperCase().trim() as ActivityType
       ```
-    - **5.3.2.** `[If]` `allEnumKeys.includes(upperAction) && !allowedTypes || allowedTypes.includes(upperAction)`
+    - **5.3.2.** `[If]` `this.ALL_ACTIVITY_ENUM_KEYS.includes(upperAction) && !allowedTypes || allowedTypes.includes(upperAction)`
       - **5.3.2.1.** `[Sequence]` Assign `allowedTypes`
         ```typescript
         allowedTypes = [upperAction]
@@ -498,7 +496,7 @@ Get user activity feed filtered by category or media domain.
   }
   ```
 
-#### `deleteActivity(currentUserId, currentUserPermissions, activityId)` (L861)
+#### `deleteActivity(currentUserId, currentUserPermissions, activityId)` (L760)
 Delete an activity log item.
 
 - **1.** `[Sequence]` Database `first` on `ActivityLog` and stores it as `activity`
@@ -520,72 +518,573 @@ Delete an activity log item.
   }
   ```
 
-#### `enrichFavoritesWithEntities(rawFavorites, targetUserId)` (L890)
+#### `enrichFavoritesWithEntities(rawFavorites, targetUserId)` (L787)
 Helper to enrich raw favorite records with entity metadata (title, cover, link, format, score, list entry, media).
 
 - **1.** `[If]` `!rawFavorites.length`
   - **1.1.** `[Return]`  — `[]`
-- **2.** `[Sequence]` Define `animeIds`, `mangaIds`, `movieIds`, `tvIds`, `gameIds`, `bookIds`, `musicIds`, `characterIds`, `personIds`, `studioIds`, `otherIds`
-  ```typescript
-  const animeIds: number[] = []
-  const mangaIds: number[] = []
-  const movieIds: number[] = []
-  const tvIds: number[] = []
-  const gameIds: number[] = []
-  const bookIds: number[] = []
-  const musicIds: number[] = []
-  const characterIds: number[] = []
-  const personIds: number[] = []
-  const studioIds: number[] = []
-  const otherIds: number[] = []
-  ```
-- **3.** `[Loop]` Iterate `const item` over `rawFavorites`
-  - **3.1.** `[If]` `item.type === 'ANIME'`
-  - **3.2.** `[Else]` Otherwise
-    - **3.2.1.** `[If]` `item.type === 'MANGA'`
-    - **3.2.2.** `[Else]` Otherwise
-      - **3.2.2.1.** `[If]` `item.type === 'MOVIE'`
-      - **3.2.2.2.** `[Else]` Otherwise
-        - **3.2.2.2.1.** `[If]` `item.type === 'TV'`
-        - **3.2.2.2.2.** `[Else]` Otherwise
-          - **3.2.2.2.2.1.** `[If]` `item.type === 'GAME'`
-          - **3.2.2.2.2.2.** `[Else]` Otherwise
-            - **3.2.2.2.2.2.1.** `[If]` `item.type === 'BOOK'`
-            - **3.2.2.2.2.2.2.** `[Else]` Otherwise
-              - **3.2.2.2.2.2.2.1.** `[If]` `item.type === 'MUSIC_ALBUM' || item.type === 'MUSIC_TRACK'`
-              - **3.2.2.2.2.2.2.2.** `[Else]` Otherwise
-                - **3.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'OTHER'`
-                - **3.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
-                  - **3.2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'CHARACTER'`
-                  - **3.2.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
-                    - **3.2.2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'PERSON'`
-                    - **3.2.2.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
-                      - **3.2.2.2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'STUDIO'`
-- **4.** `[Sequence]` Database `all` on `Anime` and stores it as `[ animeList, mangaList, movieList, tvList, gameList, bookList, ...`
-- **5.** `[Sequence]` Define `animeMap`, `mangaMap`, `movieMap`, `tvMap`, `gameMap`, `bookMap`, `musicMap`, `characterMap`, `personMap`, `studioMap`, `otherMap`, `userAnimeMap`, `userMangaMap`, `userMovieMap`, `userTvMap`, `userGameMap`, `userBookMap`, `userOtherMap`
-  ```typescript
-  const animeMap = new Map<number, any>(animeList.map((i: any): [number, any] => [i.id, i]))
-  const mangaMap = new Map<number, any>(mangaList.map((i: any): [number, any] => [i.id, i]))
-  const movieMap = new Map<number, any>(movieList.map((i: any): [number, any] => [i.id, i]))
-  const tvMap = new Map<number, any>(tvList.map((i: any): [number, any] => [i.id, i]))
-  const gameMap = new Map<number, any>(gameList.map((i: any): [number, any] => [i.id, i]))
-  const bookMap = new Map<number, any>(bookList.map((i: any): [number, any] => [i.id, i]))
-  const musicMap = new Map<number, any>(musicList.map((i: any): [number, any] => [i.id, i]))
-  const characterMap = new Map<number, any>(characterList.map((i: any): [number, any] => [i.id, i]))
-  const personMap = new Map<number, any>(personList.map((i: any): [number, any] => [i.id, i]))
-  const studioMap = new Map<number, any>(studioList.map((i: any): [number, any] => [i.id, i]))
-  const otherMap = new Map<number, any>(otherList.map((i: any): [number, any] => [i.id, i]))
-  const userAnimeMap = new Map<number, any>(userAnimeEntries.map((e: any): [number, any] => [e.animeId, formatEntry(e)]))
-  const userMangaMap = new Map<number, any>(userMangaEntries.map((e: any): [number, any] => [e.mangaId, formatEntry(e)]))
-  const userMovieMap = new Map<number, any>(userMovieEntries.map((e: any): [number, any] => [e.movieId, formatEntry(e)]))
-  const userTvMap = new Map<number, any>(userTvEntries.map((e: any): [number, any] => [e.tvId, formatEntry(e)]))
-  const userGameMap = new Map<number, any>(userGameEntries.map((e: any): [number, any] => [e.gameId, formatEntry(e)]))
-  const userBookMap = new Map<number, any>(userBookEntries.map((e: any): [number, any] => [e.bookId, formatEntry(e)]))
-  const userOtherMap = new Map<number, any>(userOtherEntries.map((e: any): [number, any] => [e.otherId, formatEntry(e)]))
-  ```
-- **6.** `[Return]`  — `rawFavorites.map((f) => { let title = '' let subtitle: string | null = null let coverImage: string | null = null let link = '' let format: string | null = null let userEntry: any = null ...)`
+- **2.** `[Sequence]` Calls `this.loadFavoriteEntityAndUserMaps` and stores result as `maps`
+- **3.** `[Return]`  — `rawFavorites.map((f) => this.buildEnrichedFavorite(f, targetUserId, maps))`
 
-#### `getUserFavorites(targetIdentifier, query)` (L1421)
+#### `groupFavoriteTargetIds(rawFavorites)` (L803)
+
+- **1.** `[Sequence]` Define `ids`
+  ```typescript
+  const ids = { anime: [] as number[], manga: [] as number[], movie: [] as number[], tv: [] as number[], game: [] as number[], book: [] as number[], ...
+  ```
+- **2.** `[Loop]` Iterate `const item` over `rawFavorites`
+  - **2.1.** `[If]` `item.type === 'ANIME'`
+  - **2.2.** `[Else]` Otherwise
+    - **2.2.1.** `[If]` `item.type === 'MANGA'`
+    - **2.2.2.** `[Else]` Otherwise
+      - **2.2.2.1.** `[If]` `item.type === 'MOVIE'`
+      - **2.2.2.2.** `[Else]` Otherwise
+        - **2.2.2.2.1.** `[If]` `item.type === 'TV'`
+        - **2.2.2.2.2.** `[Else]` Otherwise
+          - **2.2.2.2.2.1.** `[If]` `item.type === 'GAME'`
+          - **2.2.2.2.2.2.** `[Else]` Otherwise
+            - **2.2.2.2.2.2.1.** `[If]` `item.type === 'BOOK'`
+            - **2.2.2.2.2.2.2.** `[Else]` Otherwise
+              - **2.2.2.2.2.2.2.1.** `[If]` `item.type === 'MUSIC_ALBUM' || item.type === 'MUSIC_TRACK'`
+              - **2.2.2.2.2.2.2.2.** `[Else]` Otherwise
+                - **2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'OTHER'`
+                - **2.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
+                  - **2.2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'CHARACTER'`
+                  - **2.2.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
+                    - **2.2.2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'PERSON'`
+                    - **2.2.2.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
+                      - **2.2.2.2.2.2.2.2.2.2.2.1.** `[If]` `item.type === 'STUDIO'`
+- **3.** `[Return]`  — `ids`
+
+#### `loadFavoriteVisualMediaMaps(ids)` (L833)
+
+- **1.** `[Sequence]` Database `all` on `Anime` and stores it as `[animeList, mangaList, movieList, tvList]`
+- **2.** `[Return]` 
+  ```json
+  {
+    "animeMap": "<new Map(animeList.map((i) => [i.id, i] as const))>",
+    "mangaMap": "<new Map(mangaList.map((i) => [i.id, i] as const))>",
+    "movieMap": "<new Map(movieList.map((i) => [i.id, i] as const))>",
+    "tvMap": "<new Map(tvList.map((i) => [i.id, i] as const))>"
+  }
+  ```
+
+#### `loadFavoriteOtherMediaMaps(ids)` (L868)
+
+- **1.** `[Sequence]` Database `all` on `Game` and stores it as `[gameList, bookList, musicList, otherList]`
+- **2.** `[Return]` 
+  ```json
+  {
+    "gameMap": "<new Map(gameList.map((i) => [i.id, i] as const))>",
+    "bookMap": "<new Map(bookList.map((i) => [i.id, i] as const))>",
+    "musicMap": "<new Map(musicList.map((i) => [i.id, i] as const))>",
+    "otherMap": "<new Map(otherList.map((i) => [i.id, i] as const))>"
+  }
+  ```
+
+#### `loadFavoriteUserListMaps(ids, targetUserId)` (L903)
+
+- **1.** `[Sequence]` Database `all` on `AnimeList` and stores it as `[userAnimeEntries, userMangaEntries, userMovieEntries, userTvEntries, userGameEntries, userBookEntries, userOtherEntries]`
+- **2.** `[Return]` 
+  ```json
+  {
+    "userAnimeMap": "<new Map(userAnimeEntries.map((e) => [e.animeId, formatEntry(e)] as const))>",
+    "userMangaMap": "<new Map(userMangaEntries.map((e) => [e.mangaId, formatEntry(e)] as const))>",
+    "userMovieMap": "<new Map(userMovieEntries.map((e) => [e.movieId, formatEntry(e)] as const))>",
+    "userTvMap": "<new Map(userTvEntries.map((e) => [e.tvId, formatEntry(e)] as const))>",
+    "userGameMap": "<new Map(userGameEntries.map((e) => [e.gameId, formatEntry(e)] as const))>",
+    "userBookMap": "<new Map(userBookEntries.map((e) => [e.bookId, formatEntry(e)] as const))>",
+    "userOtherMap": "<new Map(userOtherEntries.map((e) => [e.otherId, formatEntry(e)] as const))>"
+  }
+  ```
+
+#### `loadFavoriteEntityAndUserMaps(rawFavorites, targetUserId)` (L924)
+
+- **1.** `[Sequence]` Calls `this.groupFavoriteTargetIds` and stores result as `ids`
+- **2.** `[Sequence]` Database `all` on `Character` and stores it as `[visualMaps, otherMaps, userMaps, characterList, personList, studioList]`
+- **3.** `[Return]` 
+  ```json
+  {
+    "...visualMaps": "...",
+    "...otherMaps": "...",
+    "...userMaps": "...",
+    "characterMap": "<new Map(characterList.map((i) => [i.id, i] as const))>",
+    "personMap": "<new Map(personList.map((i) => [i.id, i] as const))>",
+    "studioMap": "<new Map(studioList.map((i) => [i.id, i] as const))>"
+  }
+  ```
+
+#### `buildEnrichedFavorite(f, targetUserId, maps)` (L956)
+
+- **1.** `[Sequence]` Define `{ animeMap, mangaMap, userAnimeMap, userMangaMap }`, `title`, `subtitle`, `coverImage`, `link`, `format`, `userEntry`, `media`
+  ```typescript
+  const { animeMap, mangaMap, userAnimeMap, userMangaMap } = maps
+  let title: string
+  let subtitle: string | null
+  let coverImage: string | null
+  let link: string
+  let format: string | null
+  let userEntry: ReturnType<typeof formatEntry> | null
+  let media: Record<string, unknown> | null
+  ```
+- **2.** `[If]` `f.type === 'ANIME'`
+  - **2.1.** `[Sequence]` Calls `animeMap.get` and stores result as `item`
+  - **2.2.** `[Sequence]` Assign `media`
+    ```typescript
+    media = item ? formatMedia(item) : null
+    ```
+  - **2.3.** `[Sequence]` Assign `userEntry`
+    ```typescript
+    userEntry = userAnimeMap.get(f.targetId) || { id: 0, userId: targetUserId, animeId: f.targetId, status: null, score: null, progress: 0, ...
+    ```
+  - **2.4.** `[Sequence]` Assign `title`
+    ```typescript
+    title = item?.titlePrimary || item?.titleSecondary || `Anime #${f.targetId}`
+    ```
+  - **2.5.** `[Sequence]` Assign `subtitle`
+    ```typescript
+    subtitle = item?.titleSecondary || item?.titleNative || null
+    ```
+  - **2.6.** `[Sequence]` Assign `coverImage`
+    ```typescript
+    coverImage = item?.coverImage || null
+    ```
+  - **2.7.** `[Sequence]` Assign `link`
+    ```typescript
+    link = `/borealis/anime/${f.targetId}`
+    ```
+  - **2.8.** `[Sequence]` Assign `format`
+    ```typescript
+    format = item?.format || "ANIME"
+    ```
+- **3.** `[Else]` Otherwise
+  - **3.1.** `[If]` `f.type === 'MANGA'`
+    - **3.1.1.** `[Sequence]` Calls `mangaMap.get` and stores result as `item`
+    - **3.1.2.** `[Sequence]` Assign `media`
+      ```typescript
+      media = item ? formatMedia(item) : null
+      ```
+    - **3.1.3.** `[Sequence]` Assign `userEntry`
+      ```typescript
+      userEntry = userMangaMap.get(f.targetId) || { id: 0, userId: targetUserId, mangaId: f.targetId, status: null, score: null, chaptersProgress: 0, ...
+      ```
+    - **3.1.4.** `[Sequence]` Assign `title`
+      ```typescript
+      title = item?.titlePrimary || item?.titleSecondary || `Manga #${f.targetId}`
+      ```
+    - **3.1.5.** `[Sequence]` Assign `subtitle`
+      ```typescript
+      subtitle = item?.titleSecondary || item?.titleNative || null
+      ```
+    - **3.1.6.** `[Sequence]` Assign `coverImage`
+      ```typescript
+      coverImage = item?.coverImage || null
+      ```
+    - **3.1.7.** `[Sequence]` Assign `link`
+      ```typescript
+      link = `/borealis/manga/${f.targetId}`
+      ```
+    - **3.1.8.** `[Sequence]` Assign `format`
+      ```typescript
+      format = item?.format || "MANGA"
+      ```
+  - **3.2.** `[Else]` Otherwise
+    - **3.2.1.** `[If]` `f.type === 'MOVIE' || f.type === 'TV' || f.type === 'GAME'`
+      - **3.2.1.1.** `[Sequence]` Assign `{ title, subtitle, coverImage, link, format, userEntry, media }`
+        ```typescript
+        { title, subtitle, coverImage, link, format, userEntry, media } = this.resolveMidFavoriteFields(f, targetUserId, maps)
+        ```
+    - **3.2.2.** `[Else]` Otherwise
+      - **3.2.2.1.** `[Sequence]` Assign `{ title, subtitle, coverImage, link, format, userEntry, media }`
+        ```typescript
+        { title, subtitle, coverImage, link, format, userEntry, media } = this.resolveSecondaryFavoriteFields(f, targetUserId, maps)
+        ```
+- **4.** `[Return]` 
+  ```json
+  {
+    "id": "<f.id>",
+    "userId": "<f.userId>",
+    "type": "<f.type>",
+    "targetId": "<f.targetId>",
+    "createdAt": "<toDate(f.createdAt).toISOString()>",
+    "entry": "<userEntry>",
+    "media": "<media>",
+    "entity": {
+      "id": "<f.targetId>",
+      "title": "<title>",
+      "subtitle": "<subtitle>",
+      "coverImage": "<coverImage>",
+      "link": "<link>",
+      "format": "<format>",
+      "score": "<userEntry?.score ?? null>",
+      "raw": "<media>"
+    }
+  }
+  ```
+
+#### `buildEmptyFavoriteEntry(targetUserId, extra, createdAt)` (L1047)
+
+- **1.** `[Return]` 
+  ```json
+  {
+    "id": 0,
+    "userId": "<targetUserId>",
+    "status": null,
+    "score": null,
+    "notes": null,
+    "private": false,
+    "startedAt": null,
+    "completedAt": null,
+    "createdAt": "<toDate(createdAt).toISOString()>",
+    "updatedAt": "<toDate(createdAt).toISOString()>",
+    "...extra": "..."
+  }
+  ```
+
+#### `resolveMidFavoriteFields(f, targetUserId, maps)` (L1063)
+
+- **1.** `[Sequence]` Define `{ movieMap, tvMap, gameMap, userMovieMap, userTvMap, userGameMap }`, `title`, `subtitle`, `coverImage`, `link`, `format`, `userEntry`, `media`
+  ```typescript
+  const { movieMap, tvMap, gameMap, userMovieMap, userTvMap, userGameMap } = maps
+  let title: string
+  let subtitle: string | null
+  let coverImage: string | null
+  let link: string
+  let format: string | null
+  let userEntry: ReturnType<typeof formatEntry> | null
+  let media: Record<string, unknown> | null
+  ```
+- **2.** `[If]` `f.type === 'MOVIE'`
+  - **2.1.** `[Sequence]` Calls `movieMap.get` and stores result as `item`
+  - **2.2.** `[Sequence]` Assign `media`
+    ```typescript
+    media = item ? formatMedia(item) : null
+    ```
+  - **2.3.** `[Sequence]` Assign `userEntry`
+    ```typescript
+    userEntry = userMovieMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { movieId: f.targetId }, f.createdAt)
+    ```
+  - **2.4.** `[Sequence]` Assign `title`
+    ```typescript
+    title = item?.titlePrimary || item?.titleSecondary || `Movie #${f.targetId}`
+    ```
+  - **2.5.** `[Sequence]` Assign `subtitle`
+    ```typescript
+    subtitle = item?.titleSecondary || item?.titleNative || null
+    ```
+  - **2.6.** `[Sequence]` Assign `coverImage`
+    ```typescript
+    coverImage = item?.coverImage || null
+    ```
+  - **2.7.** `[Sequence]` Assign `link`
+    ```typescript
+    link = `/borealis/movies/${f.targetId}`
+    ```
+  - **2.8.** `[Sequence]` Assign `format`
+    ```typescript
+    format = "MOVIE"
+    ```
+- **3.** `[Else]` Otherwise
+  - **3.1.** `[If]` `f.type === 'TV'`
+    - **3.1.1.** `[Sequence]` Calls `tvMap.get` and stores result as `item`
+    - **3.1.2.** `[Sequence]` Assign `media`
+      ```typescript
+      media = item ? formatMedia(item) : null
+      ```
+    - **3.1.3.** `[Sequence]` Assign `userEntry`
+      ```typescript
+      userEntry = userTvMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { tvId: f.targetId }, f.createdAt)
+      ```
+    - **3.1.4.** `[Sequence]` Assign `title`
+      ```typescript
+      title = item?.titlePrimary || item?.titleSecondary || `TV Series #${f.targetId}`
+      ```
+    - **3.1.5.** `[Sequence]` Assign `subtitle`
+      ```typescript
+      subtitle = item?.titleSecondary || item?.titleNative || null
+      ```
+    - **3.1.6.** `[Sequence]` Assign `coverImage`
+      ```typescript
+      coverImage = item?.coverImage || null
+      ```
+    - **3.1.7.** `[Sequence]` Assign `link`
+      ```typescript
+      link = `/borealis/tv/${f.targetId}`
+      ```
+    - **3.1.8.** `[Sequence]` Assign `format`
+      ```typescript
+      format = "TV"
+      ```
+  - **3.2.** `[Else]` Otherwise
+    - **3.2.1.** `[If]` `f.type === 'GAME'`
+      - **3.2.1.1.** `[Sequence]` Calls `gameMap.get` and stores result as `item`
+      - **3.2.1.2.** `[Sequence]` Assign `media`
+        ```typescript
+        media = item ? formatMedia(item) : null
+        ```
+      - **3.2.1.3.** `[Sequence]` Assign `userEntry`
+        ```typescript
+        userEntry = userGameMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { gameId: f.targetId }, f.createdAt)
+        ```
+      - **3.2.1.4.** `[Sequence]` Assign `title`
+        ```typescript
+        title = item?.titlePrimary || item?.titleSecondary || `Game #${f.targetId}`
+        ```
+      - **3.2.1.5.** `[Sequence]` Assign `subtitle`
+        ```typescript
+        subtitle = item?.titleSecondary || null
+        ```
+      - **3.2.1.6.** `[Sequence]` Assign `coverImage`
+        ```typescript
+        coverImage = item?.coverImage || null
+        ```
+      - **3.2.1.7.** `[Sequence]` Assign `link`
+        ```typescript
+        link = `/borealis/games/${f.targetId}`
+        ```
+      - **3.2.1.8.** `[Sequence]` Assign `format`
+        ```typescript
+        format = "GAME"
+        ```
+    - **3.2.2.** `[Else]` Otherwise
+      - **3.2.2.1.** `[Sequence]` Assign `title`
+        ```typescript
+        title = ""
+        ```
+      - **3.2.2.2.** `[Sequence]` Assign `subtitle`
+        ```typescript
+        subtitle = null
+        ```
+      - **3.2.2.3.** `[Sequence]` Assign `coverImage`
+        ```typescript
+        coverImage = null
+        ```
+      - **3.2.2.4.** `[Sequence]` Assign `link`
+        ```typescript
+        link = ""
+        ```
+      - **3.2.2.5.** `[Sequence]` Assign `format`
+        ```typescript
+        format = null
+        ```
+      - **3.2.2.6.** `[Sequence]` Assign `userEntry`
+        ```typescript
+        userEntry = null
+        ```
+      - **3.2.2.7.** `[Sequence]` Assign `media`
+        ```typescript
+        media = null
+        ```
+- **4.** `[Return]` 
+  ```json
+  {
+    "title": "<title>",
+    "subtitle": "<subtitle>",
+    "coverImage": "<coverImage>",
+    "link": "<link>",
+    "format": "<format>",
+    "userEntry": "<userEntry>",
+    "media": "<media>"
+  }
+  ```
+
+#### `resolveSecondaryFavoriteFields(f, targetUserId, maps)` (L1122)
+
+- **1.** `[Sequence]` Define `{ bookMap, musicMap, otherMap, characterMap, personMap, studioMap, userBookMap, userOtherMap }`, `title`, `subtitle`, `coverImage`, `link`, `format`, `userEntry`, `media`
+  ```typescript
+  const { bookMap, musicMap, otherMap, characterMap, personMap, studioMap, userBookMap, userOtherMap } = maps
+  let title: string
+  let subtitle: string | null = null
+  let coverImage: string | null = null
+  let link = ''
+  let format: string | null
+  let userEntry: ReturnType<typeof formatEntry> | null = null
+  let media: Record<string, unknown> | null = null
+  ```
+- **2.** `[If]` `f.type === 'BOOK'`
+  - **2.1.** `[Sequence]` Calls `bookMap.get` and stores result as `item`
+  - **2.2.** `[Sequence]` Assign `media`
+    ```typescript
+    media = item ? formatMedia(item) : null
+    ```
+  - **2.3.** `[Sequence]` Assign `userEntry`
+    ```typescript
+    userEntry = userBookMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { bookId: f.targetId }, f.createdAt)
+    ```
+  - **2.4.** `[Sequence]` Assign `title`
+    ```typescript
+    title = item?.titlePrimary || item?.titleSecondary || `Book #${f.targetId}`
+    ```
+  - **2.5.** `[Sequence]` Assign `subtitle`
+    ```typescript
+    subtitle = item?.titleSecondary || null
+    ```
+  - **2.6.** `[Sequence]` Assign `coverImage`
+    ```typescript
+    coverImage = item?.coverImage || null
+    ```
+  - **2.7.** `[Sequence]` Assign `link`
+    ```typescript
+    link = `/borealis/books/${f.targetId}`
+    ```
+  - **2.8.** `[Sequence]` Assign `format`
+    ```typescript
+    format = "BOOK"
+    ```
+- **3.** `[Else]` Otherwise
+  - **3.1.** `[If]` `f.type === 'MUSIC_ALBUM' || f.type === 'MUSIC_TRACK'`
+    - **3.1.1.** `[Sequence]` Calls `musicMap.get` and stores result as `item`
+    - **3.1.2.** `[Sequence]` Assign `title`
+      ```typescript
+      title = item?.titlePrimary || item?.titleSecondary || `Music #${f.targetId}`
+      ```
+    - **3.1.3.** `[Sequence]` Assign `subtitle`
+      ```typescript
+      subtitle = item?.titleSecondary || null
+      ```
+    - **3.1.4.** `[Sequence]` Assign `coverImage`
+      ```typescript
+      coverImage = item?.coverImage || null
+      ```
+    - **3.1.5.** `[Sequence]` Define `subPath`
+      ```typescript
+      const subPath = item?.type === "ALBUM" ? "albums" : "tracks"
+      ```
+    - **3.1.6.** `[Sequence]` Assign `link`
+      ```typescript
+      link = `/borealis/music/${subPath}/${f.targetId}`
+      ```
+    - **3.1.7.** `[Sequence]` Assign `format`
+      ```typescript
+      format = item?.type || "MUSIC"
+      ```
+  - **3.2.** `[Else]` Otherwise
+    - **3.2.1.** `[If]` `f.type === 'CHARACTER'`
+      - **3.2.1.1.** `[Sequence]` Calls `characterMap.get` and stores result as `item`
+      - **3.2.1.2.** `[Sequence]` Assign `title`
+        ```typescript
+        title = item?.namePrimary || `Character #${f.targetId}`
+        ```
+      - **3.2.1.3.** `[Sequence]` Assign `subtitle`
+        ```typescript
+        subtitle = item?.nameNative || null
+        ```
+      - **3.2.1.4.** `[Sequence]` Assign `coverImage`
+        ```typescript
+        coverImage = item?.image || null
+        ```
+      - **3.2.1.5.** `[Sequence]` Assign `link`
+        ```typescript
+        link = `/borealis/characters/${f.targetId}`
+        ```
+      - **3.2.1.6.** `[Sequence]` Assign `format`
+        ```typescript
+        format = "CHARACTER"
+        ```
+      - **3.2.1.7.** `[Sequence]` Assign `media`
+        ```typescript
+        media = item ? { ...item } : null
+        ```
+    - **3.2.2.** `[Else]` Otherwise
+      - **3.2.2.1.** `[If]` `f.type === 'PERSON'`
+        - **3.2.2.1.1.** `[Sequence]` Calls `personMap.get` and stores result as `item`
+        - **3.2.2.1.2.** `[Sequence]` Assign `title`
+          ```typescript
+          title = item?.namePrimary || `Person #${f.targetId}`
+          ```
+        - **3.2.2.1.3.** `[Sequence]` Assign `subtitle`
+          ```typescript
+          subtitle = item?.nameNative || null
+          ```
+        - **3.2.2.1.4.** `[Sequence]` Assign `coverImage`
+          ```typescript
+          coverImage = item?.image || null
+          ```
+        - **3.2.2.1.5.** `[Sequence]` Assign `link`
+          ```typescript
+          link = `/borealis/people/${f.targetId}`
+          ```
+        - **3.2.2.1.6.** `[Sequence]` Assign `format`
+          ```typescript
+          format = "PERSON"
+          ```
+        - **3.2.2.1.7.** `[Sequence]` Assign `media`
+          ```typescript
+          media = item ? { ...item } : null
+          ```
+      - **3.2.2.2.** `[Else]` Otherwise
+        - **3.2.2.2.1.** `[If]` `f.type === 'STUDIO'`
+          - **3.2.2.2.1.1.** `[Sequence]` Calls `studioMap.get` and stores result as `item`
+          - **3.2.2.2.1.2.** `[Sequence]` Assign `title`
+            ```typescript
+            title = item?.name || `Studio #${f.targetId}`
+            ```
+          - **3.2.2.2.1.3.** `[Sequence]` Assign `link`
+            ```typescript
+            link = `/borealis/studios/${f.targetId}`
+            ```
+          - **3.2.2.2.1.4.** `[Sequence]` Assign `format`
+            ```typescript
+            format = "STUDIO"
+            ```
+          - **3.2.2.2.1.5.** `[Sequence]` Assign `media`
+            ```typescript
+            media = item ? { ...item } : null
+            ```
+        - **3.2.2.2.2.** `[Else]` Otherwise
+          - **3.2.2.2.2.1.** `[If]` `f.type === 'OTHER'`
+            - **3.2.2.2.2.1.1.** `[Sequence]` Calls `otherMap.get` and stores result as `item`
+            - **3.2.2.2.2.1.2.** `[Sequence]` Assign `media`
+              ```typescript
+              media = item ? formatMedia(item) : null
+              ```
+            - **3.2.2.2.2.1.3.** `[Sequence]` Assign `userEntry`
+              ```typescript
+              userEntry = userOtherMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { otherId: f.targetId }, f.createdAt)
+              ```
+            - **3.2.2.2.2.1.4.** `[Sequence]` Assign `title`
+              ```typescript
+              title = item?.titlePrimary || item?.titleSecondary || `Item #${f.targetId}`
+              ```
+            - **3.2.2.2.2.1.5.** `[Sequence]` Assign `subtitle`
+              ```typescript
+              subtitle = item?.titleSecondary || null
+              ```
+            - **3.2.2.2.2.1.6.** `[Sequence]` Assign `coverImage`
+              ```typescript
+              coverImage = item?.coverImage || null
+              ```
+            - **3.2.2.2.2.1.7.** `[Sequence]` Assign `link`
+              ```typescript
+              link = `/borealis/other/${f.targetId}`
+              ```
+            - **3.2.2.2.2.1.8.** `[Sequence]` Assign `format`
+              ```typescript
+              format = "OTHER"
+              ```
+          - **3.2.2.2.2.2.** `[Else]` Otherwise
+            - **3.2.2.2.2.2.1.** `[Sequence]` Assign `title`
+              ```typescript
+              title = `${f.type} #${f.targetId}`
+              ```
+            - **3.2.2.2.2.2.2.** `[Sequence]` Assign `format`
+              ```typescript
+              format = f.type
+              ```
+- **4.** `[Return]` 
+  ```json
+  {
+    "title": "<title>",
+    "subtitle": "<subtitle>",
+    "coverImage": "<coverImage>",
+    "link": "<link>",
+    "format": "<format>",
+    "userEntry": "<userEntry>",
+    "media": "<media>"
+  }
+  ```
+
+#### `getUserFavorites(targetIdentifier, query)` (L1200)
 Get user favorites with pagination.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -618,7 +1117,7 @@ Get user favorites with pagination.
   }
   ```
 
-#### `getUserFavoritesByCategory(targetIdentifier, category, query)` (L1462)
+#### `getUserFavoritesByCategory(targetIdentifier, category, query)` (L1238)
 Get user favorites filtered by category.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -658,20 +1157,20 @@ Get user favorites filtered by category.
   }
   ```
 
-#### `getAllUserFavorites(targetIdentifier, query)` (L1516)
+#### `getAllUserFavorites(targetIdentifier, query)` (L1286)
 Get all user favorites grouped by category at once (excludes music).
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limitPerCategory`
 - **3.** `[Sequence]` Define `allowedTypes`
   ```typescript
-  const allowedTypes: FavoriteType[] = [ 'ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', ...
+  const allowedTypes: FavoriteType[] = ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "CHARACTER", "PERSON", "STUDIO", "OTHER"]
   ```
 - **4.** `[Sequence]` Database `all` on `Favorite` and stores it as `rawFavorites`
 - **5.** `[Sequence]` Calls `this.enrichFavoritesWithEntities` and stores result as `enriched`
 - **6.** `[Sequence]` Define `categories`, `counts`
   ```typescript
-  const categories: Record<string, any[]> = { anime: [], manga: [], movie: [], tv: [], game: [], book: [], ...
+  const categories: Record<string, Array<Record<string, unknown>>> = { anime: [], manga: [], movie: [], tv: [], game: [], book: [], ...
   const counts: Record<string, number> = { anime: 0, manga: 0, movie: 0, tv: 0, game: 0, book: 0, ...
   ```
 - **7.** `[Loop]` Iterate `const fav` over `enriched`
@@ -682,61 +1181,61 @@ Get all user favorites grouped by category at once (excludes music).
   - **7.2.** `[If]` `fav.type === 'ANIME'`
     - **7.2.1.** `[Sequence]` Assign `cat`
       ```typescript
-      cat = 'anime'
+      cat = "anime"
       ```
   - **7.3.** `[Else]` Otherwise
     - **7.3.1.** `[If]` `fav.type === 'MANGA'`
       - **7.3.1.1.** `[Sequence]` Assign `cat`
         ```typescript
-        cat = 'manga'
+        cat = "manga"
         ```
     - **7.3.2.** `[Else]` Otherwise
       - **7.3.2.1.** `[If]` `fav.type === 'MOVIE'`
         - **7.3.2.1.1.** `[Sequence]` Assign `cat`
           ```typescript
-          cat = 'movie'
+          cat = "movie"
           ```
       - **7.3.2.2.** `[Else]` Otherwise
         - **7.3.2.2.1.** `[If]` `fav.type === 'TV'`
           - **7.3.2.2.1.1.** `[Sequence]` Assign `cat`
             ```typescript
-            cat = 'tv'
+            cat = "tv"
             ```
         - **7.3.2.2.2.** `[Else]` Otherwise
           - **7.3.2.2.2.1.** `[If]` `fav.type === 'GAME'`
             - **7.3.2.2.2.1.1.** `[Sequence]` Assign `cat`
               ```typescript
-              cat = 'game'
+              cat = "game"
               ```
           - **7.3.2.2.2.2.** `[Else]` Otherwise
             - **7.3.2.2.2.2.1.** `[If]` `fav.type === 'BOOK'`
               - **7.3.2.2.2.2.1.1.** `[Sequence]` Assign `cat`
                 ```typescript
-                cat = 'book'
+                cat = "book"
                 ```
             - **7.3.2.2.2.2.2.** `[Else]` Otherwise
               - **7.3.2.2.2.2.2.1.** `[If]` `fav.type === 'CHARACTER'`
                 - **7.3.2.2.2.2.2.1.1.** `[Sequence]` Assign `cat`
                   ```typescript
-                  cat = 'character'
+                  cat = "character"
                   ```
               - **7.3.2.2.2.2.2.2.** `[Else]` Otherwise
                 - **7.3.2.2.2.2.2.2.1.** `[If]` `fav.type === 'PERSON'`
                   - **7.3.2.2.2.2.2.2.1.1.** `[Sequence]` Assign `cat`
                     ```typescript
-                    cat = 'person'
+                    cat = "person"
                     ```
                 - **7.3.2.2.2.2.2.2.2.** `[Else]` Otherwise
                   - **7.3.2.2.2.2.2.2.2.1.** `[If]` `fav.type === 'STUDIO'`
                     - **7.3.2.2.2.2.2.2.2.1.1.** `[Sequence]` Assign `cat`
                       ```typescript
-                      cat = 'studio'
+                      cat = "studio"
                       ```
                   - **7.3.2.2.2.2.2.2.2.2.** `[Else]` Otherwise
                     - **7.3.2.2.2.2.2.2.2.2.1.** `[If]` `fav.type === 'OTHER'`
                       - **7.3.2.2.2.2.2.2.2.2.1.1.** `[Sequence]` Assign `cat`
                         ```typescript
-                        cat = 'other'
+                        cat = "other"
                         ```
   - **7.4.** `[Sequence]` Assign `counts[cat]`
     ```typescript
@@ -756,7 +1255,7 @@ Get all user favorites grouped by category at once (excludes music).
   }
   ```
 
-#### `getUserFriends(targetIdentifier, query, viewerUserId)` (L1612)
+#### `getUserFriends(targetIdentifier, query, viewerUserId)` (L1370)
 Get user public friends with pagination.
 
 - **1.** `[Sequence]` Calls `this.resolveUser` and stores result as `target`
@@ -798,7 +1297,7 @@ Get user public friends with pagination.
   }
   ```
 
-#### `getMe(currentUserId)` (L1676)
+#### `getMe(currentUserId)` (L1430)
 Return full account info for authenticated user.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `dbUser`
@@ -812,8 +1311,8 @@ Return full account info for authenticated user.
       "id": "<dbUser.id>",
       "username": "<dbUser.username>",
       "email": "<dbUser.email>",
-      "customization": "<dbUser.customization as any>",
-      "settings": "<dbUser.settings as any>",
+      "customization": "<dbUser.customization as Record<string, unknown> | null>",
+      "settings": "<dbUser.settings as Record<string, unknown> | null>",
       "permissions": [
         "<...dbUser.permissions>"
       ],
@@ -829,99 +1328,108 @@ Return full account info for authenticated user.
   }
   ```
 
-#### `updateMe(currentUserId, body)` (L1705)
+#### `validateUniqueIdentityUpdates(currentUser, currentUserId, body)`: `Promise<{ username?: string; email?: string }>` (L1461)
 Update account info, customization, settings, and assets for authenticated user.
+
+- **1.** `[Sequence]` Define `identityUpdates`
+  ```typescript
+  const identityUpdates: { username?: string; email?: string } = {}
+  ```
+- **2.** `[If]` `body?.username`
+  - **2.1.** `[Sequence]` Define `newUsername`
+    ```typescript
+    const newUsername = body.username.trim()
+    ```
+  - **2.2.** `[If]` `newUsername.toLowerCase() !== currentUser.username.toLowerCase()`
+    - **2.2.1.** `[Sequence]` Database `first` on `User` and stores it as `existingUser`
+    - **2.2.2.** `[If]` `existingUser`
+      - **2.2.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Username "${newUsername}" is already taken`
+    - **2.2.3.** `[Sequence]` Assign `identityUpdates.username`
+      ```typescript
+      identityUpdates.username = newUsername
+      ```
+- **3.** `[If]` `body?.email`
+  - **3.1.** `[Sequence]` Define `newEmail`
+    ```typescript
+    const newEmail = body.email.trim().toLowerCase()
+    ```
+  - **3.2.** `[If]` `newEmail !== currentUser.email.toLowerCase()`
+    - **3.2.1.** `[Sequence]` Database `first` on `User` and stores it as `existingEmail`
+    - **3.2.2.** `[If]` `existingEmail`
+      - **3.2.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Email "${newEmail}" is already in use`
+    - **3.2.3.** `[Sequence]` Assign `identityUpdates.email`
+      ```typescript
+      identityUpdates.email = newEmail
+      ```
+- **4.** `[Return]`  — `identityUpdates`
+
+#### `updateMe(currentUserId, body)` (L1482)
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `currentUser`
 - **2.** `[If]` `!currentUser`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — 'User not found'
 - **3.** `[Sequence]` Define `updates`
   ```typescript
-  const updates: Record<string, any> = {}
+  const updates: Record<string, unknown> = {}
   ```
-- **4.** `[If]` `body?.username`
-  - **4.1.** `[Sequence]` Define `newUsername`
-    ```typescript
-    const newUsername = body.username.trim()
-    ```
-  - **4.2.** `[If]` `newUsername.toLowerCase() !== currentUser.username.toLowerCase()`
-    - **4.2.1.** `[Sequence]` Database `first` on `User` and stores it as `existingUser`
-    - **4.2.2.** `[If]` `existingUser`
-      - **4.2.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Username "${newUsername}" is already taken`
-    - **4.2.3.** `[Sequence]` Assign `updates.username`
-      ```typescript
-      updates.username = newUsername
-      ```
-- **5.** `[If]` `body?.email`
-  - **5.1.** `[Sequence]` Define `newEmail`
-    ```typescript
-    const newEmail = body.email.trim().toLowerCase()
-    ```
-  - **5.2.** `[If]` `newEmail !== currentUser.email.toLowerCase()`
-    - **5.2.1.** `[Sequence]` Database `first` on `User` and stores it as `existingEmail`
-    - **5.2.2.** `[If]` `existingEmail`
-      - **5.2.2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Email "${newEmail}" is already in use`
-    - **5.2.3.** `[Sequence]` Assign `updates.email`
-      ```typescript
-      updates.email = newEmail
-      ```
-- **6.** `[Sequence]` Define `currentCustomization`
+- **4.** `[Sequence]` Calls `Object.assign`
+- **5.** `[Sequence]` Define `currentCustomization`
   ```typescript
   let currentCustomization = body?.customization !== undefined ? body.customization : currentUser.customization
   ```
-- **7.** `[If]` `body?.assets`
-  - **7.1.** `[Sequence]` Define `patchAssets`
+- **6.** `[If]` `body?.assets`
+  - **6.1.** `[Sequence]` Define `patchAssets`
     ```typescript
     const patchAssets: Record<string, string | null> = {}
     ```
-  - **7.2.** `[If]` `body.assets.avatarUrl !== undefined`
-    - **7.2.1.** `[Sequence]` Assign `patchAssets.avatarUrl`
+  - **6.2.** `[If]` `body.assets.avatarUrl !== undefined`
+    - **6.2.1.** `[Sequence]` Assign `patchAssets.avatarUrl`
       ```typescript
       patchAssets.avatarUrl = body.assets.avatarUrl
       ```
-  - **7.3.** `[If]` `body.assets.bannerUrl !== undefined`
-    - **7.3.1.** `[Sequence]` Assign `patchAssets.bannerUrl`
+  - **6.3.** `[If]` `body.assets.bannerUrl !== undefined`
+    - **6.3.1.** `[Sequence]` Assign `patchAssets.bannerUrl`
       ```typescript
       patchAssets.bannerUrl = body.assets.bannerUrl
       ```
-  - **7.4.** `[If]` `body.assets.bannerOverlayUrl !== undefined`
-    - **7.4.1.** `[Sequence]` Assign `patchAssets.bannerOverlayUrl`
+  - **6.4.** `[If]` `body.assets.bannerOverlayUrl !== undefined`
+    - **6.4.1.** `[Sequence]` Assign `patchAssets.bannerOverlayUrl`
       ```typescript
       patchAssets.bannerOverlayUrl = body.assets.bannerOverlayUrl
       ```
-  - **7.5.** `[If]` `body.assets.nameplateUrl !== undefined`
-    - **7.5.1.** `[Sequence]` Assign `patchAssets.nameplateUrl`
+  - **6.5.** `[If]` `body.assets.nameplateUrl !== undefined`
+    - **6.5.1.** `[Sequence]` Assign `patchAssets.nameplateUrl`
       ```typescript
       patchAssets.nameplateUrl = body.assets.nameplateUrl
       ```
-  - **7.6.** `[If]` `body.assets.avatarFrame !== undefined`
-    - **7.6.1.** `[Sequence]` Assign `patchAssets.avatarFrame`
+  - **6.6.** `[If]` `body.assets.avatarFrame !== undefined`
+    - **6.6.1.** `[Sequence]` Assign `patchAssets.avatarFrame`
       ```typescript
       patchAssets.avatarFrame = body.assets.avatarFrame
       ```
-  - **7.7.** `[Sequence]` Assign `currentCustomization`
+  - **6.7.** `[Sequence]` Assign `currentCustomization`
     ```typescript
-    currentCustomization = setProfileCustomization( currentCustomization ?? {}, patchAssets )
+    currentCustomization = setProfileCustomization(currentCustomization ?? {}, patchAssets)
     ```
-- **8.** `[If]` `currentCustomization !== undefined`
-  - **8.1.** `[Sequence]` Assign `updates.customization`
+- **7.** `[If]` `currentCustomization !== undefined`
+  - **7.1.** `[Sequence]` Assign `updates.customization`
     ```typescript
-    updates.customization = currentCustomization as any
+    updates.customization = currentCustomization as Parameters<typeof prisma.orm.public.User.update>[0]["customization"]
     ```
-- **9.** `[If]` `body?.settings !== undefined`
-  - **9.1.** `[Sequence]` Define `existingSettings`, `patchSettings`
+- **8.** `[If]` `body?.settings !== undefined`
+  - **8.1.** `[Sequence]` Define `existingSettings`, `patchSettings`
     ```typescript
-    const existingSettings = typeof currentUser.settings === 'object' && currentUser.settings !== null ? (currentUser.settings as Record<string, unknown>) : {}
-    const patchSettings = typeof body.settings === 'object' && body.settings !== null ? (body.settings as Record<string, unknown>) : {}
+    const existingSettings = typeof currentUser.settings === "object" && currentUser.settings !== null ? (currentUser.settings as Record<string, unknown>) : {}
+    const patchSettings = typeof body.settings === "object" && body.settings !== null ? (body.settings as Record<string, unknown>) : {}
     ```
-  - **9.2.** `[Sequence]` Assign `updates.settings`
+  - **8.2.** `[Sequence]` Assign `updates.settings`
     ```typescript
-    updates.settings = { ...existingSettings, ...patchSettings } as any
+    updates.settings = { ...existingSettings, ...patchSettings, } as Parameters<typeof prisma.orm.public.User.update>[0]["settings"]
     ```
-- **10.** `[Sequence]` Database `update` on `User` and stores it as `updatedUser`
-- **11.** `[If]` `!updatedUser`
-  - **11.1.** `[Error]` Throws `NotFound` (HTTP 404) — 'User not found'
-- **12.** `[Return]` 
+- **9.** `[Sequence]` Database `update` on `User` and stores it as `updatedUser`
+- **10.** `[If]` `!updatedUser`
+  - **10.1.** `[Error]` Throws `NotFound` (HTTP 404) — 'User not found'
+- **11.** `[Return]` 
   ```json
   {
     "success": true,
@@ -930,8 +1438,8 @@ Update account info, customization, settings, and assets for authenticated user.
       "id": "<updatedUser.id>",
       "username": "<updatedUser.username>",
       "email": "<updatedUser.email>",
-      "customization": "<updatedUser.customization as any>",
-      "settings": "<updatedUser.settings as any>",
+      "customization": "<updatedUser.customization as Record<string, unknown> | null>",
+      "settings": "<updatedUser.settings as Record<string, unknown> | null>",
       "permissions": [
         "<...updatedUser.permissions>"
       ],
@@ -947,19 +1455,19 @@ Update account info, customization, settings, and assets for authenticated user.
   }
   ```
 
-#### `uploadAsset(userId, body)` (L1830)
+#### `uploadAsset(userId, body)` (L1569)
 Upload user asset (avatar, banner, etc.) to RustFS S3 storage.
 
 - **1.** `[Sequence]` Define `{ file, assetType }`, `allowedTypes`
   ```typescript
   const { file, assetType } = body
-  const allowedTypes = [ 'image/jpeg', 'image/png', 'image/webp', 'image/gif', ]
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"]
   ```
 - **2.** `[If]` `!allowedTypes.includes(file.type)`
   - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Unsupported file format. Please upload JPEG, PNG, WebP, or GIF.'
 - **3.** `[Sequence]` Define `maxSizeBytes`
   ```typescript
-  const maxSizeBytes = 10 * 1024 * 1024
+  const maxSizeBytes = ELEUTHIA_LIMITS.MIN_LIST_LIMIT * BYTE_SIZE.MB
   ```
 - **4.** `[If]` `file.size > maxSizeBytes`
   - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'File size exceeds 10MB limit.'
@@ -1013,19 +1521,19 @@ Upload user asset (avatar, banner, etc.) to RustFS S3 storage.
 - **8.** `[If]` `file.type === 'image/jpeg'`
   - **8.1.** `[Sequence]` Assign `ext`
     ```typescript
-    ext = 'jpg'
+    ext = "jpg"
     ```
 - **9.** `[Else]` Otherwise
   - **9.1.** `[If]` `file.type === 'image/webp'`
     - **9.1.1.** `[Sequence]` Assign `ext`
       ```typescript
-      ext = 'webp'
+      ext = "webp"
       ```
   - **9.2.** `[Else]` Otherwise
     - **9.2.1.** `[If]` `file.type === 'image/gif'`
       - **9.2.1.1.** `[Sequence]` Assign `ext`
         ```typescript
-        ext = 'gif'
+        ext = "gif"
         ```
 - **10.** `[Sequence]` Define `key`
   ```typescript
@@ -1045,7 +1553,7 @@ Upload user asset (avatar, banner, etc.) to RustFS S3 storage.
   }
   ```
 
-#### `deleteAsset(userId, key)` (L1912)
+#### `deleteAsset(userId, key)` (L1646)
 Delete user asset from RustFS S3 storage.
 
 - **1.** `[Sequence]` Define `targetKey`
@@ -1065,13 +1573,16 @@ Delete user asset from RustFS S3 storage.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `BYTE_SIZE`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Forbidden`, `NotFound`
 - [core/utils/s3.ts](../../../core/utils/s3.md) ([[core/utils/s3]]) — `uploadPublicAsset`, `deletePublicAsset`, `extractS3Key`
 - [apps/eleuthia/activity/activity.serv.ts](../activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`
+- [apps/eleuthia/constants.ts](../constants.md) ([[apps/eleuthia/constants]]) — `CUSTOM_LIST_BADGE_IDS`, `CUSTOM_LIST_MILESTONES`, `IMAGE_MAGIC`, `MEDIA_BADGE_MAP`, `MEDIA_MILESTONES`, `ELEUTHIA_LIMITS`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `or`, `countOf`, `toDate`, `ActivityType`, `FavoriteType`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `and`, `or`, `countOf`, `toDate`
+- `@NamelessLiberty/db` — `ActivityType`, `FavoriteType`, `MediaType`
 - `@NamelessLiberty/shared` — `getBadgeById`, `getProfileCustomization`, `setProfileCustomization`
 - `@NamelessLiberty/permissions` — `IRISBitField`, `IRISFlags`
 

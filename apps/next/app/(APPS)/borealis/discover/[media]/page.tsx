@@ -1,10 +1,7 @@
 import React, { Suspense } from "react"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import {
-  type DiscoverCategory,
-  DISCOVER_MEDIA_METAS,
-} from "@NamelessLiberty/borealis"
+import { type DiscoverCategory, DISCOVER_MEDIA_METAS } from "@NamelessLiberty/borealis"
 import { DiscoverPageClient } from "@NamelessLiberty/borealis"
 import { DiscoverSkeleton } from "@NamelessLiberty/borealis"
 
@@ -12,24 +9,9 @@ interface DiscoverMediaPageProps {
   params: Promise<{ media: string }>
 }
 
-const VALID_CATEGORIES: Set<string> = new Set([
-  "anime",
-  "manga",
-  "movies",
-  "tv",
-  "games",
-  "books",
-  "music",
-  "other",
-  "characters",
-  "staff",
-  "people",
-  "studios",
-])
+const VALID_CATEGORIES: Set<string> = new Set(["anime", "manga", "movies", "tv", "games", "books", "music", "other", "characters", "staff", "people", "studios"])
 
-export async function generateMetadata({
-  params,
-}: DiscoverMediaPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: DiscoverMediaPageProps): Promise<Metadata> {
   const { media } = await params
   if (!VALID_CATEGORIES.has(media)) {
     return {
@@ -42,15 +24,11 @@ export async function generateMetadata({
 
   return {
     title: `Borealis | Discover > ${label}`,
-    description:
-      meta?.description ||
-      `Discover trending and top-rated ${label} on Borealis`,
+    description: meta?.description || `Discover trending and top-rated ${label} on Borealis`,
   }
 }
 
-export default async function DiscoverMediaPage({
-  params,
-}: DiscoverMediaPageProps) {
+export default async function DiscoverMediaPage({ params }: DiscoverMediaPageProps) {
   const { media } = await params
 
   if (!VALID_CATEGORIES.has(media)) {
@@ -60,7 +38,7 @@ export default async function DiscoverMediaPage({
   const category = media as DiscoverCategory
 
   return (
-    <div className="flex w-full flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8">
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
       <Suspense fallback={<DiscoverSkeleton />}>
         <DiscoverPageClient category={category} />
       </Suspense>

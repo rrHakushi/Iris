@@ -1,21 +1,37 @@
 import { describe, expect, test } from "bun:test"
-import {
-  appendPageToSidebarTree,
-  extractPageIdsFromSidebarTree,
-  RELIQUARY_MAX_SIDEBAR_DEPTH,
-  removePageFromSidebarTree,
-  updateNodeInSidebarTree,
-  validateSidebarTreeDepth,
-  type ReliquarySidebarNode,
-} from "./reliquary"
+import { appendPageToSidebarTree, extractPageIdsFromSidebarTree, RELIQUARY_MAX_SIDEBAR_DEPTH, removePageFromSidebarTree, updateNodeInSidebarTree, validateSidebarTreeDepth, type ReliquarySidebarNode } from "./reliquary"
 
 describe("Reliquary sidebar tree helpers", () => {
   test("validates trees up to 5 levels deep and rejects level 6", () => {
-    const level5: ReliquarySidebarNode = { id: "n5", label: "Level 5", pageId: "p5" }
-    const level4: ReliquarySidebarNode = { id: "n4", label: "Level 4", pageId: "p4", children: [level5] }
-    const level3: ReliquarySidebarNode = { id: "n3", label: "Level 3", pageId: "p3", children: [level4] }
-    const level2: ReliquarySidebarNode = { id: "n2", label: "Level 2", pageId: "p2", children: [level3] }
-    const level1: ReliquarySidebarNode = { id: "n1", label: "Level 1", pageId: "p1", children: [level2] }
+    const level5: ReliquarySidebarNode = {
+      id: "n5",
+      label: "Level 5",
+      pageId: "p5",
+    }
+    const level4: ReliquarySidebarNode = {
+      id: "n4",
+      label: "Level 4",
+      pageId: "p4",
+      children: [level5],
+    }
+    const level3: ReliquarySidebarNode = {
+      id: "n3",
+      label: "Level 3",
+      pageId: "p3",
+      children: [level4],
+    }
+    const level2: ReliquarySidebarNode = {
+      id: "n2",
+      label: "Level 2",
+      pageId: "p2",
+      children: [level3],
+    }
+    const level1: ReliquarySidebarNode = {
+      id: "n1",
+      label: "Level 1",
+      pageId: "p1",
+      children: [level2],
+    }
 
     const validRes = validateSidebarTreeDepth([level1])
     expect(validRes.valid).toBe(true)
@@ -86,12 +102,7 @@ describe("Reliquary sidebar tree helpers", () => {
       { id: "n4", label: "FAQ", pageId: "page-4" },
     ]
 
-    expect(extractPageIdsFromSidebarTree(tree)).toEqual([
-      "page-1",
-      "page-2",
-      "page-3",
-      "page-4",
-    ])
+    expect(extractPageIdsFromSidebarTree(tree)).toEqual(["page-1", "page-2", "page-3", "page-4"])
   })
 
   test("removePageFromSidebarTree promotes child nodes up one level in place", () => {
@@ -116,20 +127,9 @@ describe("Reliquary sidebar tree helpers", () => {
 
     const result = removePageFromSidebarTree(tree, "p1")
     expect(result.removed).toBe(true)
-    expect(result.nodes.map((n) => n.label)).toEqual([
-      "Intro",
-      "Child A",
-      "Child B",
-      "End",
-    ])
+    expect(result.nodes.map((n) => n.label)).toEqual(["Intro", "Child A", "Child B", "End"])
     expect(result.nodes[1]?.children?.[0]?.pageId).toBe("p3")
-    expect(extractPageIdsFromSidebarTree(result.nodes)).toEqual([
-      "p0",
-      "p2",
-      "p3",
-      "p4",
-      "p5",
-    ])
+    expect(extractPageIdsFromSidebarTree(result.nodes)).toEqual(["p0", "p2", "p3", "p4", "p5"])
   })
 
   test("appendPageToSidebarTree enforces max depth 5 and updates existing node metadata", () => {
@@ -159,18 +159,10 @@ describe("Reliquary sidebar tree helpers", () => {
       },
     ]
 
-    const blocked = appendPageToSidebarTree(
-      deepTree,
-      { id: "6", label: "L6", pageId: "p6" },
-      "5"
-    )
+    const blocked = appendPageToSidebarTree(deepTree, { id: "6", label: "L6", pageId: "p6" }, "5")
     expect(blocked.added).toBe(false)
 
-    const allowed = appendPageToSidebarTree(
-      deepTree,
-      { id: "5b", label: "L5 Sibling", pageId: "p5b" },
-      "4"
-    )
+    const allowed = appendPageToSidebarTree(deepTree, { id: "5b", label: "L5 Sibling", pageId: "p5b" }, "4")
     expect(allowed.added).toBe(true)
     expect(validateSidebarTreeDepth(allowed.nodes).maxDepthFound).toBe(5)
 

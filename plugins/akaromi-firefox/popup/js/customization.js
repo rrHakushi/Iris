@@ -6,7 +6,7 @@
   "use strict"
 
   // Font presets matching @NamelessLiberty/shared
-    // Step 1: Typography Presets & Asset Resolution
+  // Step 1: Typography Presets & Asset Resolution
   // Step 1.1: Embedded Font Family Presets & Media URL Resolution
   const FONT_PRESETS = [
     { id: "default", family: "var(--font-sans, inherit)" },
@@ -16,7 +16,10 @@
     { id: "orbitron", family: "'Orbitron', sans-serif" },
     { id: "cinzel", family: "'Cinzel', serif" },
     { id: "script", family: "'Dancing Script', cursive" },
-    { id: "cyberpunk", family: "'Blender Pro', 'Orbitron', monospace, sans-serif" },
+    {
+      id: "cyberpunk",
+      family: "'Blender Pro', 'Orbitron', monospace, sans-serif",
+    },
     { id: "pixel", family: "'Press Start 2P', monospace" },
     { id: "blackletter", family: "'UnifrakturMaguntia', 'Cinzel', serif" },
   ]
@@ -25,28 +28,17 @@
     if (!url || typeof url !== "string") return false
     const trimmed = url.trim()
     if (!trimmed || trimmed === "none") return false
-    return (
-      trimmed.startsWith("/") ||
-      trimmed.startsWith("http://") ||
-      trimmed.startsWith("https://") ||
-      trimmed.startsWith("data:") ||
-      trimmed.startsWith("blob:")
-    )
+    return trimmed.startsWith("/") || trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")
   }
 
   function resolveMediaUrl(url, serverUrl) {
     if (!url || typeof url !== "string") return ""
     const trimmed = url.trim()
     if (!trimmed || trimmed === "none") return ""
-    if (
-      trimmed.startsWith("http://") ||
-      trimmed.startsWith("https://") ||
-      trimmed.startsWith("data:") ||
-      trimmed.startsWith("blob:")
-    ) {
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
       return trimmed
     }
-    const base = (serverUrl || "http://localhost:4000").replace(/\/$/, "")
+    const base = (serverUrl || "http://localhost:3000/elysia").replace(/\/$/, "")
     const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`
     return `${base}${path}`
   }
@@ -69,11 +61,7 @@
     const legacyDisplayName = typeof raw.displayName === "string" ? raw.displayName : ""
     const legacySidebar = isValidImageUrl(raw.sidebarCardBackgroundUrl) ? raw.sidebarCardBackgroundUrl : null
 
-    const nameplate = isValidImageUrl(profile.nameplateUrl)
-      ? profile.nameplateUrl
-      : isValidImageUrl(profile.sidebarBannerUrl)
-        ? profile.sidebarBannerUrl
-        : legacySidebar
+    const nameplate = isValidImageUrl(profile.nameplateUrl) ? profile.nameplateUrl : isValidImageUrl(profile.sidebarBannerUrl) ? profile.sidebarBannerUrl : legacySidebar
 
     return {
       displayName: profile.displayName || legacyDisplayName || "",

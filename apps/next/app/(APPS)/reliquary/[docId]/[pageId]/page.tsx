@@ -3,24 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import {
-  IconBook,
-  IconBookmark,
-  IconCategory,
-  IconCode,
-  IconCompass,
-  IconLoader2,
-  IconPlus,
-  IconSchool,
-  IconSearch,
-  IconSparkles,
-  IconTag,
-  IconX,
-} from "@tabler/icons-react"
-import {
-  RELIQUARY_CATEGORIES,
-  type ReliquaryCategory,
-} from "@NamelessLiberty/shared"
+import { IconBook, IconBookmark, IconCategory, IconCode, IconCompass, IconLoader2, IconPlus, IconSchool, IconSearch, IconSparkles, IconTag, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { RELIQUARY_CATEGORIES, type ReliquaryCategory } from "@NamelessLiberty/shared"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -30,10 +14,7 @@ import { elysia } from "@/lib/elysia"
 import { CreateDocDialog } from "@NamelessLiberty/reliquary"
 import { DocSummaryCard } from "@NamelessLiberty/reliquary"
 import { useReliquaryContext } from "@NamelessLiberty/reliquary"
-import {
-  extractApiErrorMessage,
-  type ReliquaryDocSummary,
-} from "@NamelessLiberty/reliquary"
+import { extractApiErrorMessage, type ReliquaryDocSummary } from "@NamelessLiberty/reliquary"
 
 interface PaginationState {
   page: number
@@ -42,10 +23,7 @@ interface PaginationState {
   totalPages: number
 }
 
-const CATEGORY_ICONS: Record<
-  "all" | ReliquaryCategory,
-  React.ComponentType<{ className?: string }>
-> = {
+const CATEGORY_ICONS: Record<"all" | ReliquaryCategory, React.ComponentType<{ className?: string }>> = {
   all: IconSparkles,
   API_DOCS: IconCode,
   WIKI: IconBook,
@@ -66,9 +44,7 @@ export default function ReliquaryBrowsePage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [searchInput, setSearchInput] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState<
-    "all" | ReliquaryCategory
-  >("all")
+  const [selectedCategory, setSelectedCategory] = useState<"all" | ReliquaryCategory>("all")
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
@@ -103,9 +79,7 @@ export default function ReliquaryBrowsePage() {
         const res = await elysia.reliquary.docs.get({
           query: {
             ...(debouncedQuery ? { q: debouncedQuery } : {}),
-            ...(selectedCategory !== "all"
-              ? { category: selectedCategory }
-              : {}),
+            ...(selectedCategory !== "all" ? { category: selectedCategory } : {}),
             ...(selectedTag ? { tag: selectedTag } : {}),
             page,
             limit: 24,
@@ -141,10 +115,7 @@ export default function ReliquaryBrowsePage() {
     })).filter((group) => group.items.length > 0)
   }, [docs])
 
-  const filterKeys: Array<"all" | ReliquaryCategory> = [
-    "all",
-    ...RELIQUARY_CATEGORIES,
-  ]
+  const filterKeys: Array<"all" | ReliquaryCategory> = ["all", ...RELIQUARY_CATEGORIES]
 
   return (
     <div className="flex w-full flex-1 flex-col bg-background text-foreground">
@@ -155,20 +126,12 @@ export default function ReliquaryBrowsePage() {
 
           {/* Category Pill Navigation */}
           <div className="flex items-center justify-between gap-2">
-            <nav
-              aria-label={tBrowse("title")}
-              className="relative flex min-w-0 flex-1 items-center overflow-hidden"
-            >
-              <div
-                role="tablist"
-                aria-orientation="horizontal"
-                className="-mx-4 no-scrollbar flex max-w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:max-w-full sm:px-0"
-              >
+            <nav aria-label={tBrowse("title")} className="relative flex min-w-0 flex-1 items-center overflow-hidden">
+              <div role="tablist" aria-orientation="horizontal" className="-mx-4 no-scrollbar flex max-w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:max-w-full sm:px-0">
                 {filterKeys.map((key) => {
                   const Icon = CATEGORY_ICONS[key]
                   const isActive = selectedCategory === key
-                  const label =
-                    key === "all" ? t("categories.all") : tCat(key)
+                  const label = key === "all" ? t("categories.all") : tCat(key)
 
                   return (
                     <Button
@@ -182,20 +145,10 @@ export default function ReliquaryBrowsePage() {
                       }}
                       className={cn(
                         "group relative flex h-auto shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-all select-none",
-                        isActive
-                          ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20"
-                          : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.98]"
+                        isActive ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.98]"
                       )}
                     >
-                      <Icon
-                        className={cn(
-                          "size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110",
-                          isActive
-                            ? "text-primary-foreground"
-                            : "text-muted-foreground"
-                        )}
-                        aria-hidden="true"
-                      />
+                      <Icon className={cn("size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110", isActive ? "text-primary-foreground" : "text-muted-foreground")} aria-hidden="true" />
                       <span>{label}</span>
                     </Button>
                   )
@@ -204,11 +157,7 @@ export default function ReliquaryBrowsePage() {
             </nav>
 
             {session?.user && (
-              <Button
-                size="sm"
-                onPress={() => setCreateOpen(true)}
-                className="shrink-0 gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
-              >
+              <Button size="sm" onPress={() => setCreateOpen(true)} className="shrink-0 gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium">
                 <IconPlus className="size-3.5" />
                 <span>{t("newDocument")}</span>
               </Button>
@@ -218,14 +167,7 @@ export default function ReliquaryBrowsePage() {
           {/* Full-width Rounded-2xl Title Search Bar */}
           <div className="relative flex w-full items-center">
             <div className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center ps-3.5 text-muted-foreground">
-              {loading ? (
-                <IconLoader2
-                  className="size-4.5 animate-spin text-primary"
-                  aria-hidden="true"
-                />
-              ) : (
-                <IconSearch className="size-4.5" aria-hidden="true" />
-              )}
+              {loading ? <IconLoader2 className="size-4.5 animate-spin text-primary" aria-hidden="true" /> : <IconSearch className="size-4.5" aria-hidden="true" />}
             </div>
 
             <Input
@@ -274,10 +216,7 @@ export default function ReliquaryBrowsePage() {
                 }}
                 className="cursor-pointer"
               >
-                <Badge
-                  variant={selectedTag === null ? "default" : "outline"}
-                  className="rounded-full text-xs"
-                >
+                <Badge variant={selectedTag === null ? "default" : "outline"} className="rounded-full text-xs">
                   {tBrowse("allTags")}
                 </Badge>
               </button>
@@ -291,10 +230,7 @@ export default function ReliquaryBrowsePage() {
                   }}
                   className="cursor-pointer"
                 >
-                  <Badge
-                    variant={selectedTag === tag ? "default" : "outline"}
-                    className="rounded-full text-xs"
-                  >
+                  <Badge variant={selectedTag === tag ? "default" : "outline"} className="rounded-full text-xs">
                     #{tag}
                   </Badge>
                 </button>
@@ -307,42 +243,28 @@ export default function ReliquaryBrowsePage() {
         {loading ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {Array.from({ length: 10 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-36 animate-pulse rounded-xl bg-muted/50"
-              />
+              <div key={i} className="h-36 animate-pulse rounded-xl bg-muted/50" />
             ))}
           </div>
         ) : docs.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/70 p-12 text-center">
             <IconBook className="size-8 text-muted-foreground" />
-            <h2 className="text-base font-medium text-foreground">
-              {tBrowse("emptyTitle")}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {tBrowse("emptyHint")}
-            </p>
+            <h2 className="text-base font-medium text-foreground">{tBrowse("emptyTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{tBrowse("emptyHint")}</p>
           </div>
         ) : selectedCategory === "all" ? (
           <div className="flex flex-col gap-8">
             {docsByCategory.map(({ category, items }) => (
               <section key={category} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-semibold text-foreground">
-                    {tCat(category)}
-                  </h2>
+                  <h2 className="text-base font-semibold text-foreground">{tCat(category)}</h2>
                   <Badge variant="secondary" className="text-xs">
                     {items.length}
                   </Badge>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                   {items.map((doc) => (
-                    <DocSummaryCard
-                      key={doc.id}
-                      doc={doc}
-                      showCategoryBadge={false}
-                      showVisibilityBadge={doc.visibility !== "PUBLIC"}
-                    />
+                    <DocSummaryCard key={doc.id} doc={doc} showCategoryBadge={false} showVisibilityBadge={doc.visibility !== "PUBLIC"} />
                   ))}
                 </div>
               </section>
@@ -351,12 +273,7 @@ export default function ReliquaryBrowsePage() {
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {docs.map((doc) => (
-              <DocSummaryCard
-                key={doc.id}
-                doc={doc}
-                showCategoryBadge={false}
-                showVisibilityBadge={doc.visibility !== "PUBLIC"}
-              />
+              <DocSummaryCard key={doc.id} doc={doc} showCategoryBadge={false} showVisibilityBadge={doc.visibility !== "PUBLIC"} />
             ))}
           </div>
         )}
@@ -364,25 +281,13 @@ export default function ReliquaryBrowsePage() {
         {/* Pagination */}
         {pagination.totalPages > 1 && (
           <div className="flex items-center justify-between border-t border-border/60 pt-4">
-            <Button
-              size="sm"
-              variant="outline"
-              isDisabled={page <= 1}
-              onPress={() => setPage((p) => Math.max(1, p - 1))}
-            >
+            <Button size="sm" variant="outline" isDisabled={page <= 1} onPress={() => setPage((p) => Math.max(1, p - 1))}>
               {tBrowse("previous")}
             </Button>
             <span className="text-xs text-muted-foreground">
               {pagination.page} / {pagination.totalPages}
             </span>
-            <Button
-              size="sm"
-              variant="outline"
-              isDisabled={page >= pagination.totalPages}
-              onPress={() =>
-                setPage((p) => Math.min(pagination.totalPages, p + 1))
-              }
-            >
+            <Button size="sm" variant="outline" isDisabled={page >= pagination.totalPages} onPress={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}>
               {tBrowse("next")}
             </Button>
           </div>

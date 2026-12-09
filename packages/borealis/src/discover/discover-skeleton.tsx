@@ -1,46 +1,40 @@
 import React from "react"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Card, Grid, Skeleton } from "@NamelessLiberty/hephaestus"
 
 export function DiscoverSkeleton() {
   return (
-    <div className="flex w-full flex-col gap-6 py-4">
+    <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
       {/* Status Card Skeleton */}
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/90 p-3 shadow-sm">
-        {/* Top Row: Media Type Pills + Browse History */}
-        <div className="flex items-center justify-between pb-3">
-          <div className="flex gap-2">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <Skeleton key={i} className="h-7 w-20 rounded-full" />
-            ))}
-          </div>
-          <Skeleton className="hidden h-7 w-28 rounded-full sm:block" />
+      <Card variant="default" size="m" borderRadius="xl" className="gap-3 p-4 sm:p-5">
+        <div className="no-scrollbar flex items-center justify-center gap-1.5 overflow-x-auto py-0.5">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} className="h-7 w-20 shrink-0" borderRadius="full" />
+          ))}
         </div>
 
-        {/* Bottom Row: Search Input & Filter Dropdowns */}
-        <div className="flex flex-col gap-3 border-t border-border/40 pt-3 lg:flex-row lg:items-center lg:justify-between">
-          <Skeleton className="h-9 w-full max-w-md rounded-2xl" />
+        <div className="flex flex-col gap-3 border-t border-(--border) pt-3 lg:flex-row lg:items-center lg:justify-between">
+          <Skeleton className="h-9 w-full max-w-md" borderRadius="xl" />
           <div className="flex flex-wrap gap-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-8 w-24 rounded-2xl" />
+              <Skeleton key={i} className="h-7 w-24" borderRadius="xl" />
             ))}
-            <Skeleton className="h-8 w-28 rounded-2xl" />
-            <Skeleton className="size-8 rounded-2xl" />
+            <Skeleton className="h-7 w-28" borderRadius="xl" />
+            <Skeleton className="size-7" borderRadius="xl" />
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Media Grid Skeleton */}
-      <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 sm:gap-4 w-full">
-        {Array.from({ length: 24 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex flex-col gap-2 rounded-2xl border border-frost bg-frost p-2 shadow-xs backdrop-blur-md"
-          >
-            <Skeleton className="aspect-[2/3] w-full rounded-xl" />
-            <Skeleton className="h-4 w-3/4 rounded-md" />
-            <Skeleton className="h-3 w-full rounded-md" />
-          </div>
-        ))}
+      <div className="mx-auto w-full max-w-6xl">
+        <Grid mode="auto-fill" minColumnWidth="10rem" gap="m">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <Card key={i} variant="default" size="s" borderRadius="xl" className="gap-2 p-2">
+              <Skeleton className="aspect-[2/3] w-full" borderRadius="l" />
+              <Skeleton className="h-4 w-3/4" borderRadius="m" />
+              <Skeleton className="h-3 w-full" borderRadius="m" />
+            </Card>
+          ))}
+        </Grid>
       </div>
     </div>
   )

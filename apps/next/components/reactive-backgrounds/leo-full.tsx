@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  ReactiveBackground,
-  type ReactiveBackgroundVariantProps,
-} from "./reactive-background"
+import { ReactiveBackground, type ReactiveBackgroundVariantProps } from "./reactive-background"
 
 const UV_RECT = [0.58, 0, 0.42, 0.999111] as const
 
@@ -22,4 +19,3 @@ export function LeoFullBackground(props: ReactiveBackgroundVariantProps) {
     />
   )
 }
-

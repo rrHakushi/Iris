@@ -1,47 +1,16 @@
 "use client"
 
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useCallback,
-  useContext,
-} from "react"
+import React, { useState, useEffect, useMemo, useCallback, useContext } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import type { SettingsTabProps } from "../types"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconCheck,
-  IconRotate2,
-  IconRefresh,
-  IconDeviceMobile,
-  IconSparkles,
-  IconApps,
-} from "@tabler/icons-react"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconRotate2, IconRefresh, IconDeviceMobile, IconSparkles, IconApps } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import {
-  getDockCustomization,
-  DEFAULT_DOCK_POSITIONS,
-  type CustomDockGroup,
-  type AppDockCustomization,
-} from "@NamelessLiberty/shared"
-import type {
-  DockPositions,
-  SidebarItem,
-  SidebarItemChild,
-  SidebarConfig,
-} from "@/types/sidebar-config"
+import { getDockCustomization, DEFAULT_DOCK_POSITIONS, type CustomDockGroup, type AppDockCustomization } from "@NamelessLiberty/shared"
+import type { DockPositions, SidebarItem, SidebarItemChild, SidebarConfig } from "@/types/sidebar-config"
 import { filterSidebarConfig } from "@/lib/navigation"
 import {
   useAllAppSidebarConfigs,
@@ -54,7 +23,6 @@ import { SidebarNavigationContext } from "../../sidebar-provider"
 import { IrisBottomDock } from "../../iris-bottom-dock"
 import { DockShortcutsGrid } from "./dock/dock-shortcuts-grid"
 import { DockCustomGroupDialog } from "./dock/dock-custom-group-dialog"
-import { cn } from "@workspace/ui/lib/utils"
 
 const DOCK_STORAGE_KEY = "iris-phone-dock-items-default"
 const DOCK_GROUPS_STORAGE_KEY = "iris-phone-dock-custom-groups"
@@ -67,24 +35,14 @@ function getDefaultDockPositionsForApp(appConfig: SidebarConfig): DockPositions 
   const phoneSection = appConfig.find((s) => {
     const sec = s.section?.toLowerCase() || ""
     const dk = s.dataKey?.toLowerCase() || ""
-    return (
-      sec.startsWith("#$") ||
-      sec === "phone" ||
-      sec === "#$phone" ||
-      dk.startsWith("#$") ||
-      dk === "phone" ||
-      dk === "mobile-dock"
-    )
+    return sec.startsWith("#$") || sec === "phone" || sec === "#$phone" || dk.startsWith("#$") || dk === "phone" || dk === "mobile-dock"
   })
 
   if (phoneSection && phoneSection.items.length > 0) {
     // 1. By explicit item.position (1-4)
     phoneSection.items.forEach((item) => {
       if (item.position && [1, 2, 3, 4].includes(item.position)) {
-        const itemKey =
-          item.href ||
-          item.dataKey ||
-          (item.component ? `label:${item.label}` : null)
+        const itemKey = item.href || item.dataKey || (item.component ? `label:${item.label}` : null)
         if (itemKey) {
           defs[item.position.toString()] = itemKey
         }
@@ -95,10 +53,7 @@ function getDefaultDockPositionsForApp(appConfig: SidebarConfig): DockPositions 
     phoneSection.items.slice(0, 4).forEach((item, idx) => {
       const pos = (idx + 1).toString()
       if (!defs[pos]) {
-        const itemKey =
-          item.href ||
-          item.dataKey ||
-          (item.component ? `label:${item.label}` : null)
+        const itemKey = item.href || item.dataKey || (item.component ? `label:${item.label}` : null)
         if (itemKey) {
           defs[pos] = itemKey
         }
@@ -109,9 +64,7 @@ function getDefaultDockPositionsForApp(appConfig: SidebarConfig): DockPositions 
   return defs
 }
 
-export function DockSettingsTab({
-  setFooterContent,
-}: SettingsTabProps): React.JSX.Element {
+export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.dockSettings")
   const { data: session } = useSession()
   const { user, updateDock } = useUser()
@@ -126,20 +79,13 @@ export function DockSettingsTab({
 
   // Resolve initial active app with priority: pathname match -> active config match -> default 'borealis'
   const defaultActiveAppId = useMemo(() => {
-    if (pathname.startsWith("/akaromi") || pathname.startsWith("/iris-pass"))
-      return "akaromi"
-    if (pathname.startsWith("/kiroshi") || pathname.startsWith("/iris-search"))
-      return "kiroshi"
+    if (pathname.startsWith("/akaromi") || pathname.startsWith("/iris-pass")) return "akaromi"
+    if (pathname.startsWith("/kiroshi") || pathname.startsWith("/iris-search")) return "kiroshi"
     if (pathname.startsWith("/tesseract")) return "tesseract"
     if (pathname.startsWith("/reliquary")) return "reliquary"
-    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account"))
-      return "eleuthia"
+    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account")) return "eleuthia"
     if (currentActiveConfig && currentActiveConfig.length > 0) {
-      const match = baseAppConfigs.find((app) =>
-        app.config.some((sec) =>
-          currentActiveConfig.some((s) => s.section === sec.section)
-        )
-      )
+      const match = baseAppConfigs.find((app) => app.config.some((sec) => currentActiveConfig.some((s) => s.section === sec.section)))
       if (match) return match.appId
     }
     return "borealis"
@@ -151,11 +97,7 @@ export function DockSettingsTab({
   const allAppConfigs = useMemo(() => {
     return baseAppConfigs.map((app) => {
       let resolvedConfig = app.config
-      if (
-        app.appId === defaultActiveAppId &&
-        currentActiveConfig &&
-        currentActiveConfig.length > 0
-      ) {
+      if (app.appId === defaultActiveAppId && currentActiveConfig && currentActiveConfig.length > 0) {
         resolvedConfig = currentActiveConfig
       }
       // @app:eleuthia:start
@@ -183,10 +125,7 @@ export function DockSettingsTab({
   }, [allAppConfigs])
 
   // Helper to resolve initial customizations map across all apps
-  const getInitialAppCustomizations = useCallback((): Record<
-    string,
-    AppDockCustomization
-  > => {
+  const getInitialAppCustomizations = useCallback((): Record<string, AppDockCustomization> => {
     const map: Record<string, AppDockCustomization> = {}
 
     // 1. From user profile customization
@@ -195,32 +134,20 @@ export function DockSettingsTab({
       if (dockCust.apps && typeof dockCust.apps === "object") {
         Object.entries(dockCust.apps).forEach(([appId, appCust]) => {
           if (appCust && typeof appCust === "object") {
-            const hasPos =
-              appCust.positions &&
-              Object.values(appCust.positions).some(Boolean)
+            const hasPos = appCust.positions && Object.values(appCust.positions).some(Boolean)
             map[appId] = {
-              positions: hasPos
-                ? { ...DEFAULT_DOCK_POSITIONS, ...appCust.positions }
-                : undefined,
-              customGroups: Array.isArray(appCust.customGroups)
-                ? appCust.customGroups
-                : [],
+              positions: hasPos ? { ...DEFAULT_DOCK_POSITIONS, ...appCust.positions } : undefined,
+              customGroups: Array.isArray(appCust.customGroups) ? appCust.customGroups : [],
             }
           }
         })
       }
 
       // Legacy top-level positions for Borealis
-      if (
-        dockCust.positions &&
-        Object.values(dockCust.positions).some(Boolean) &&
-        !map["borealis"]?.positions
-      ) {
+      if (dockCust.positions && Object.values(dockCust.positions).some(Boolean) && !map["borealis"]?.positions) {
         map["borealis"] = {
           positions: { ...DEFAULT_DOCK_POSITIONS, ...dockCust.positions },
-          customGroups: Array.isArray(dockCust.customGroups)
-            ? dockCust.customGroups
-            : map["borealis"]?.customGroups || [],
+          customGroups: Array.isArray(dockCust.customGroups) ? dockCust.customGroups : map["borealis"]?.customGroups || [],
         }
       }
     }
@@ -231,25 +158,11 @@ export function DockSettingsTab({
         const appId = app.appId
         if (!map[appId]?.positions) {
           try {
-            const stored =
-              localStorage.getItem(`iris-phone-dock-items-${appId}`) ||
-              (appId === "borealis"
-                ? localStorage.getItem(DOCK_STORAGE_KEY)
-                : null)
+            const stored = localStorage.getItem(`iris-phone-dock-items-${appId}`) || (appId === "borealis" ? localStorage.getItem(DOCK_STORAGE_KEY) : null)
             if (stored) {
               const parsed = JSON.parse(stored)
-              if (
-                parsed &&
-                typeof parsed === "object" &&
-                Object.values(parsed).some(Boolean)
-              ) {
-                const storedGroups =
-                  localStorage.getItem(
-                    `iris-phone-dock-custom-groups-${appId}`
-                  ) ||
-                  (appId === "borealis"
-                    ? localStorage.getItem(DOCK_GROUPS_STORAGE_KEY)
-                    : null)
+              if (parsed && typeof parsed === "object" && Object.values(parsed).some(Boolean)) {
+                const storedGroups = localStorage.getItem(`iris-phone-dock-custom-groups-${appId}`) || (appId === "borealis" ? localStorage.getItem(DOCK_GROUPS_STORAGE_KEY) : null)
                 const parsedGroups = storedGroups ? JSON.parse(storedGroups) : []
                 map[appId] = {
                   positions: { ...DEFAULT_DOCK_POSITIONS, ...parsed },
@@ -280,10 +193,8 @@ export function DockSettingsTab({
   }, [user?.customization, allAppConfigs, defaultPositionsMap])
 
   // Per-app customization state: Record<appId, AppDockCustomization>
-  const [tempAppCustomizations, setTempAppCustomizations] =
-    useState<Record<string, AppDockCustomization>>(getInitialAppCustomizations)
-  const [savedAppCustomizations, setSavedAppCustomizations] =
-    useState<Record<string, AppDockCustomization>>(getInitialAppCustomizations)
+  const [tempAppCustomizations, setTempAppCustomizations] = useState<Record<string, AppDockCustomization>>(getInitialAppCustomizations)
+  const [savedAppCustomizations, setSavedAppCustomizations] = useState<Record<string, AppDockCustomization>>(getInitialAppCustomizations)
 
   // Re-sync when user customization changes
   useEffect(() => {
@@ -293,11 +204,7 @@ export function DockSettingsTab({
   }, [user?.customization, getInitialAppCustomizations])
 
   // Current active app customization values
-  const activeAppEntry = useMemo(
-    () =>
-      allAppConfigs.find((a) => a.appId === activeAppId) || allAppConfigs[0],
-    [allAppConfigs, activeAppId]
-  )
+  const activeAppEntry = useMemo(() => allAppConfigs.find((a) => a.appId === activeAppId) || allAppConfigs[0], [allAppConfigs, activeAppId])
 
   const userPermissions = user?.permissions
   const currentAppConfig = useMemo(() => {
@@ -306,9 +213,7 @@ export function DockSettingsTab({
   }, [activeAppEntry, userPermissions])
 
   const defaultPositionsForActiveApp = useMemo(() => {
-    return (
-      defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }
-    )
+    return defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }
   }, [defaultPositionsMap, activeAppId])
 
   const currentAppCustomization = useMemo(() => {
@@ -329,10 +234,7 @@ export function DockSettingsTab({
 
   // Dirty check across all app configurations
   const isDirty = useMemo(() => {
-    return (
-      JSON.stringify(tempAppCustomizations) !==
-      JSON.stringify(savedAppCustomizations)
-    )
+    return JSON.stringify(tempAppCustomizations) !== JSON.stringify(savedAppCustomizations)
   }, [tempAppCustomizations, savedAppCustomizations])
 
   // Lookup helper for preview dock items (including custom groups and cross-app items)
@@ -345,9 +247,7 @@ export function DockSettingsTab({
         const groupId = key.slice("group:".length)
         const group = customGroups.find((g) => g.id === groupId)
         if (group) {
-          const children = group.itemKeys
-            .map((k) => findItemByKey(k))
-            .filter(Boolean) as SidebarItem[]
+          const children = group.itemKeys.map((k) => findItemByKey(k)).filter(Boolean) as SidebarItem[]
           return {
             label: group.label,
             icon: renderDockGroupIcon(group.icon, "size-5"),
@@ -362,16 +262,8 @@ export function DockSettingsTab({
       }
 
       const matchItem = (item: SidebarItem | SidebarItemChild): boolean => {
-        const itemKey =
-          item.href ||
-          (item as any).dataKey ||
-          (item.component ? `label:${item.label}` : undefined)
-        return (
-          itemKey === key ||
-          (item as any).dataKey === key ||
-          item.href === key ||
-          item.label === key
-        )
+        const itemKey = item.href || (item as any).dataKey || (item.component ? `label:${item.label}` : undefined)
+        return itemKey === key || (item as any).dataKey === key || item.href === key || item.label === key
       }
 
       // 2. Check active app config (including #$Phone and all regular sections)
@@ -411,32 +303,21 @@ export function DockSettingsTab({
   const groupedItems = useMemo(() => {
     const map: Record<string, SidebarItem[]> = {}
     currentAppConfig.forEach((sec) => {
-      const secNameLower =
-        sec.section?.toLowerCase().replace(/[^a-z]/g, "") || ""
+      const secNameLower = sec.section?.toLowerCase().replace(/[^a-z]/g, "") || ""
       const dkLower = sec.dataKey?.toLowerCase() || ""
-      if (
-        secNameLower === "phone" ||
-        dkLower === "mobile-dock" ||
-        sec.section?.startsWith("#$")
-      ) {
+      if (secNameLower === "phone" || dkLower === "mobile-dock" || sec.section?.startsWith("#$")) {
         return
       }
 
       sec.items.forEach((item) => {
         const secName = sec.section || t("general")
-        const itemKey =
-          item.href ||
-          item.dataKey ||
-          (item.component ? `label:${item.label}` : undefined)
+        const itemKey = item.href || item.dataKey || (item.component ? `label:${item.label}` : undefined)
         const hasChildren = item.children && item.children.length > 0
 
         if (itemKey || hasChildren) {
           if (!map[secName]) map[secName] = []
           const isAlreadyAdded = map[secName].some((i) => {
-            const existingKey =
-              i.href ||
-              i.dataKey ||
-              (i.component ? `label:${i.label}` : undefined)
+            const existingKey = i.href || i.dataKey || (i.component ? `label:${i.label}` : undefined)
             if (existingKey === itemKey && itemKey !== undefined) return true
             if (existingKey === undefined && i.label === item.label) return true
             return false
@@ -559,12 +440,9 @@ export function DockSettingsTab({
           },
           customGroups: [],
         }
-        const updatedGroups = (appCust.customGroups || []).filter(
-          (g) => g.id !== groupId
-        )
+        const updatedGroups = (appCust.customGroups || []).filter((g) => g.id !== groupId)
         const updatedPositions = {
-          ...(appCust.positions ||
-            defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }),
+          ...(appCust.positions || defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }),
         }
         Object.keys(updatedPositions).forEach((pos) => {
           if (updatedPositions[pos] === groupKey) {
@@ -591,8 +469,9 @@ export function DockSettingsTab({
 
   // Reset active app to its default positions
   const handleResetToOriginal = useCallback(() => {
-    const defaultPos =
-      defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }
+    const defaultPos = defaultPositionsMap[activeAppId] || {
+      ...DEFAULT_DOCK_POSITIONS,
+    }
     setTempAppCustomizations((prev) => ({
       ...prev,
       [activeAppId]: {
@@ -614,39 +493,25 @@ export function DockSettingsTab({
       if (typeof window !== "undefined") {
         Object.entries(tempAppCustomizations).forEach(([appId, appCust]) => {
           if (appCust.positions) {
-            localStorage.setItem(
-              `iris-phone-dock-items-${appId}`,
-              JSON.stringify(appCust.positions)
-            )
+            localStorage.setItem(`iris-phone-dock-items-${appId}`, JSON.stringify(appCust.positions))
           }
           if (appCust.customGroups) {
-            localStorage.setItem(
-              `iris-phone-dock-custom-groups-${appId}`,
-              JSON.stringify(appCust.customGroups)
-            )
+            localStorage.setItem(`iris-phone-dock-custom-groups-${appId}`, JSON.stringify(appCust.customGroups))
           }
         })
 
         // Legacy storage keys for Borealis
         const borealisCust = tempAppCustomizations["borealis"]
         if (borealisCust?.positions) {
-          localStorage.setItem(
-            DOCK_STORAGE_KEY,
-            JSON.stringify(borealisCust.positions)
-          )
+          localStorage.setItem(DOCK_STORAGE_KEY, JSON.stringify(borealisCust.positions))
         }
         if (borealisCust?.customGroups) {
-          localStorage.setItem(
-            DOCK_GROUPS_STORAGE_KEY,
-            JSON.stringify(borealisCust.customGroups)
-          )
+          localStorage.setItem(DOCK_GROUPS_STORAGE_KEY, JSON.stringify(borealisCust.customGroups))
         }
       }
 
       // 2. Persist to server / cloud user profile
-      const primaryApp =
-        tempAppCustomizations["borealis"] ||
-        tempAppCustomizations[activeAppId]
+      const primaryApp = tempAppCustomizations["borealis"] || tempAppCustomizations[activeAppId]
       await updateDock({
         positions: primaryApp?.positions,
         customGroups: primaryApp?.customGroups,
@@ -680,36 +545,19 @@ export function DockSettingsTab({
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400"
-            >
+            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleReset}
-            className="cursor-pointer rounded-xl text-xs"
-          >
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
           </Button>
 
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleSave}
-            className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-          >
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave} className="gap-1.5 font-bold">
             {isSaving ? (
               <>
                 <Spinner className="size-3.5" />
@@ -743,22 +591,17 @@ export function DockSettingsTab({
   return (
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       {/* Interactive Mobile Dock Mockup Preview Card */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <IconDeviceMobile
-                className="size-4.5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <CardTitle className="text-sm font-semibold whitespace-nowrap">
-                {t("mobileBottomDock")}
-              </CardTitle>
+              <IconDeviceMobile className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("mobileBottomDock")}</CardTitle>
             </div>
 
             {/* Per-App Selector Tabs */}
             {allAppConfigs.length > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
+              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-(--accent)/40 p-1">
                 {allAppConfigs.map((app) => (
                   <button
                     key={app.appId}
@@ -766,9 +609,7 @@ export function DockSettingsTab({
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId
-                        ? "bg-background text-foreground font-bold shadow-2xs"
-                        : "text-muted-foreground hover:text-foreground"
+                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />
@@ -779,21 +620,12 @@ export function DockSettingsTab({
             )}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center justify-between pt-1 gap-2">
-            <Badge
-              variant="outline"
-              className="border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary"
-            >
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-1">
+            <Badge variant="outline" className="border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary">
               {t("slotSelected", { slot: focusedSlot || "—" })}
             </Badge>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              onPress={handleResetToOriginal}
-              className="cursor-pointer gap-1 rounded-xl text-[11px] text-muted-foreground hover:text-foreground"
-            >
+            <Button type="button" variant="outline" size="xs" onClick={handleResetToOriginal} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
               <IconRefresh data-icon="inline-start" className="size-3" />
               <span>{t("resetToOriginal")}</span>
             </Button>
@@ -801,7 +633,7 @@ export function DockSettingsTab({
         </CardHeader>
 
         <CardContent className="space-y-3">
-          <div className="flex justify-center rounded-2xl border border-border/60 bg-muted/40 p-4 shadow-inner">
+          <div className="flex justify-center rounded-2xl border border-border/60 bg-(--accent)/40 p-4 shadow-inner">
             <IrisBottomDock
               pathname={activeAppPath}
               appId={activeAppId}
@@ -815,23 +647,16 @@ export function DockSettingsTab({
               customGroups={customGroups}
             />
           </div>
-          <p className="text-center text-xs text-muted-foreground">
-            {t("selectSlotPrompt")}
-          </p>
+          <p className="text-center text-xs text-(--color-dim-pastel)">{t("selectSlotPrompt")}</p>
         </CardContent>
       </Card>
 
       {/* Available Navigation Shortcuts Section */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <IconSparkles
-              className="size-4.5 text-primary"
-              aria-hidden="true"
-            />
-            <CardTitle className="text-sm font-semibold">
-              {t("dockShortcuts")}
-            </CardTitle>
+            <IconSparkles className="size-4.5 text-primary" aria-hidden="true" />
+            <CardTitle className="text-sm font-semibold">{t("dockShortcuts")}</CardTitle>
           </div>
         </CardHeader>
 
@@ -850,13 +675,7 @@ export function DockSettingsTab({
       </Card>
 
       {/* Create / Edit Custom Group Dialog */}
-      <DockCustomGroupDialog
-        open={groupDialogOpen}
-        onOpenChange={setGroupDialogOpen}
-        initialGroup={editingGroup}
-        onSaveGroup={handleSaveGroup}
-        allAppConfigs={allAppConfigs}
-      />
+      <DockCustomGroupDialog open={groupDialogOpen} onOpenChange={setGroupDialogOpen} initialGroup={editingGroup} onSaveGroup={handleSaveGroup} allAppConfigs={allAppConfigs} />
     </div>
   )
 }

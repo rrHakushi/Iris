@@ -48,5 +48,6 @@ Enqueues an email delivery job onto the `email-queue`.
 - _None_
 
 ### Called By / Imported By
-- [core/email/email.serv.ts](./email.serv.md) ([[core/email/email.serv]]) — `addEmailJob`
-- [core/email/email.wrk.ts](./email.wrk.md) ([[core/email/email.wrk]]) — `EMAIL_QUEUE_NAME`, `EmailJobData`
+- [core/email/email.impl.ts](./email.impl.md) ([[core/email/email.impl]]) — `addEmailJob`
+- [core/email/email.wrk.ts](./email.wrk.md) ([[core/email/email.wrk]]) — `EMAIL_QUEUE_NAME`
+- [core/email/email.wrk.ts](./email.wrk.md) ([[core/email/email.wrk]]) — `EmailJobData`

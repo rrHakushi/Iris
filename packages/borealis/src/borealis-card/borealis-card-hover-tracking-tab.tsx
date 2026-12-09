@@ -1,16 +1,8 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import {
-  IconActivity,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconPlus,
-  IconRefresh,
-  IconX,
-} from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconActivity, IconPlayerPause, IconPlayerPlay, IconPlus, IconRefresh, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { Button, cn } from "@NamelessLiberty/hephaestus"
 import { getBackendMediaId } from "./borealis-card-hover-tabs"
 
 interface TrackedEntry {
@@ -35,10 +27,7 @@ interface TauriGlobal {
     invoke?: <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>
   }
   event?: {
-    listen?: <T = unknown>(
-      event: string,
-      handler: (event: { payload: T }) => void
-    ) => Promise<() => void>
+    listen?: <T = unknown>(event: string, handler: (event: { payload: T }) => void) => Promise<() => void>
   }
 }
 
@@ -59,10 +48,7 @@ export interface BorealisCardHoverTrackingTabProps {
   isHoverCardEditing?: boolean
 }
 
-export function BorealisCardHoverTrackingTab({
-  data,
-  isHoverCardEditing = false,
-}: BorealisCardHoverTrackingTabProps): React.JSX.Element {
+export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false }: BorealisCardHoverTrackingTabProps): React.JSX.Element {
   const mediaId = getBackendMediaId(data)
   const mediaType = data?.type === "other" ? "other" : "game"
   const title = data?.title || data?.raw?.title || "Untitled"
@@ -108,9 +94,7 @@ export function BorealisCardHoverTrackingTab({
     let unlistenState: (() => void) | undefined
     let unlistenGlobalPause: (() => void) | undefined
     void listen<TrackedEntry[]>("tracker-state", (ev) => {
-      const match = ev.payload?.find(
-        (item) => item.mediaType === mediaType && item.mediaId === mediaId
-      )
+      const match = ev.payload?.find((item) => item.mediaType === mediaType && item.mediaId === mediaId)
       if (match) {
         setEntry(match)
       }
@@ -183,9 +167,7 @@ export function BorealisCardHoverTrackingTab({
 
   const handleRemoveExe = async (exeName: string) => {
     const current = entry?.executables ?? []
-    await updateExecutables(
-      current.filter((e) => e.toLowerCase() !== exeName.toLowerCase())
-    )
+    await updateExecutables(current.filter((e) => e.toLowerCase() !== exeName.toLowerCase()))
   }
 
   const handleTogglePause = async () => {
@@ -208,22 +190,12 @@ export function BorealisCardHoverTrackingTab({
   const pendingSyncHours = entry?.pendingSyncHours ?? 0
 
   const statusLabel = isPaused ? "PAUSED" : isRunning ? "TRACKING" : "STOPPED"
-  const statusClasses = isPaused
-    ? "border-amber-500/40 bg-amber-500/15 text-amber-400"
-    : isRunning
-      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
-      : "border-zinc-700 bg-zinc-800/70 text-zinc-400"
+  const statusClasses = isPaused ? "border-amber-500/40 bg-amber-500/15 text-amber-400" : isRunning ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400" : "border-zinc-700 bg-zinc-800/70 text-zinc-400"
 
   const filteredProcesses = useMemo(() => {
     const q = processFilter.trim().toLowerCase()
     if (!q) return processes.slice(0, 40)
-    return processes
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.exePath.toLowerCase().includes(q)
-      )
-      .slice(0, 40)
+    return processes.filter((p) => p.name.toLowerCase().includes(q) || p.exePath.toLowerCase().includes(q)).slice(0, 40)
   }, [processFilter, processes])
 
   return (
@@ -231,29 +203,14 @@ export function BorealisCardHoverTrackingTab({
       {/* Status + Pause/Resume */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide",
-              statusClasses
-            )}
-          >
+          <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide", statusClasses)}>
             <IconActivity className="size-3" />
             {statusLabel}
           </span>
-          {pendingSyncHours > 0 && (
-            <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">
-              +{pendingSyncHours}h queued
-            </span>
-          )}
+          {pendingSyncHours > 0 && <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">+{pendingSyncHours}h queued</span>}
         </div>
 
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => void handleTogglePause()}
-          className="h-7 gap-1.5 px-2.5 text-xs"
-        >
+        <Button type="button" size="s" variant="outline" onClick={() => void handleTogglePause()} className="h-7 gap-1.5 px-2.5 text-xs">
           {isEntryPaused ? (
             <>
               <IconPlayerPlay className="size-3.5" />
@@ -277,22 +234,14 @@ export function BorealisCardHoverTrackingTab({
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-          <div
-            className={cn(
-              "h-full rounded-full transition-all duration-300",
-              isPaused ? "bg-amber-500/80" : "bg-primary"
-            )}
-            style={{ width: `${progressPct}%` }}
-          />
+          <div className={cn("h-full rounded-full transition-all duration-300", isPaused ? "bg-amber-500/80" : "bg-primary")} style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
       {/* Linked Executables (Multiple) */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="font-medium text-muted-foreground">
-            Linked Processes ({linkedExecutables.length})
-          </span>
+          <span className="font-medium text-muted-foreground">Linked Processes ({linkedExecutables.length})</span>
           {isHoverCardEditing && (
             <button
               type="button"
@@ -301,7 +250,7 @@ export function BorealisCardHoverTrackingTab({
                 setShowProcessPicker(next)
                 if (next) void loadRunningProcesses()
               }}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-primary hover:underline"
             >
               <IconRefresh className={cn("size-3", loadingProcesses && "animate-spin")} />
               {showProcessPicker ? "Hide running" : "Detect running"}
@@ -312,19 +261,10 @@ export function BorealisCardHoverTrackingTab({
         {linkedExecutables.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {linkedExecutables.map((exe) => (
-              <span
-                key={exe}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-foreground"
-              >
+              <span key={exe} className="inline-flex items-center gap-1 rounded-md border border-border bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-foreground">
                 <span className="max-w-[160px] truncate">{exe}</span>
                 {isHoverCardEditing && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => void handleRemoveExe(exe)}
-                    aria-label={`Remove ${exe}`}
-                    className="text-muted-foreground hover:text-destructive cursor-pointer"
-                  >
+                  <button type="button" disabled={saving} onClick={() => void handleRemoveExe(exe)} aria-label={`Remove ${exe}`} className="cursor-pointer text-muted-foreground hover:text-destructive">
                     <IconX className="size-3" />
                   </button>
                 )}
@@ -332,11 +272,7 @@ export function BorealisCardHoverTrackingTab({
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-muted-foreground">
-            {isHoverCardEditing
-              ? "No processes linked yet. Add an executable or pick a running app below."
-              : "No processes linked yet. Click edit to link an executable."}
-          </p>
+          <p className="text-[11px] text-muted-foreground">{isHoverCardEditing ? "No processes linked yet. Add an executable or pick a running app below." : "No processes linked yet. Click edit to link an executable."}</p>
         )}
 
         {/* Manual Executable Input & Running Process Picker (Edit mode only) */}
@@ -354,15 +290,9 @@ export function BorealisCardHoverTrackingTab({
                 value={manualExe}
                 onChange={(e) => setManualExe(e.target.value)}
                 placeholder="e.g. eldenring.exe"
-                className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary focus:outline-none"
               />
-              <Button
-                type="submit"
-                size="sm"
-                variant="secondary"
-                disabled={saving || !manualExe.trim()}
-                className="h-7 gap-1 px-2 text-xs"
-              >
+              <Button type="submit" size="s" variant="secondary" disabled={saving || !manualExe.trim()} className="h-7 gap-1 px-2 text-xs">
                 <IconPlus className="size-3.5" />
                 Add
               </Button>
@@ -377,24 +307,16 @@ export function BorealisCardHoverTrackingTab({
                   placeholder="Filter running processes..."
                   className="h-7 w-full rounded-md border border-border bg-zinc-900 px-2 text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
-                <div className="max-h-32 overflow-y-auto space-y-1">
+                <div className="max-h-32 space-y-1 overflow-y-auto">
                   {loadingProcesses ? (
-                    <div className="py-2 text-center text-[11px] text-muted-foreground">
-                      Scanning processes...
-                    </div>
+                    <div className="py-2 text-center text-[11px] text-muted-foreground">Scanning processes...</div>
                   ) : processError ? (
-                    <div className="py-2 text-center text-[11px] text-destructive">
-                      {processError}
-                    </div>
+                    <div className="py-2 text-center text-[11px] text-destructive">{processError}</div>
                   ) : filteredProcesses.length === 0 ? (
-                    <div className="py-2 text-center text-[11px] text-muted-foreground">
-                      No matching processes found.
-                    </div>
+                    <div className="py-2 text-center text-[11px] text-muted-foreground">No matching processes found.</div>
                   ) : (
                     filteredProcesses.map((proc) => {
-                      const alreadyLinked = linkedExecutables.some(
-                        (e) => e.toLowerCase() === proc.name.toLowerCase()
-                      )
+                      const alreadyLinked = linkedExecutables.some((e) => e.toLowerCase() === proc.name.toLowerCase())
                       return (
                         <button
                           key={`${proc.pid}-${proc.name}`}
@@ -403,15 +325,11 @@ export function BorealisCardHoverTrackingTab({
                           onClick={() => void handleAddExe(proc.name)}
                           className={cn(
                             "flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-start text-[11px] transition-colors",
-                            alreadyLinked
-                              ? "cursor-default bg-primary/10 text-primary"
-                              : "cursor-pointer hover:bg-zinc-800/80 text-foreground"
+                            alreadyLinked ? "cursor-default bg-primary/10 text-primary" : "cursor-pointer text-foreground hover:bg-zinc-800/80"
                           )}
                         >
                           <span className="truncate font-mono">{proc.name}</span>
-                          <span className="shrink-0 text-[10px] text-muted-foreground">
-                            {alreadyLinked ? "Linked" : "+ Link"}
-                          </span>
+                          <span className="shrink-0 text-[10px] text-muted-foreground">{alreadyLinked ? "Linked" : "+ Link"}</span>
                         </button>
                       )
                     })

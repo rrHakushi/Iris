@@ -5,29 +5,11 @@ import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { cn } from "@workspace/ui/lib/utils"
 import { useIrisApps } from "@/config/irisApps"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  IconCheck,
-  IconDeviceMobile,
-  IconLayoutNavbar,
-  IconLayoutBottombar,
-  IconLayoutSidebar,
-  IconLayoutSidebarRight,
-  IconPlus,
-} from "@tabler/icons-react"
-import type {
-  DockPositions,
-  SidebarItem,
-  SidebarPosition,
-} from "@/types/sidebar-config"
+import { IconCheck, IconDeviceMobile, IconLayoutNavbar, IconLayoutBottombar, IconLayoutSidebar, IconLayoutSidebarRight, IconPlus } from "@NamelessLiberty/hephaestus/icons"
+import type { DockPositions, SidebarItem, SidebarPosition } from "@/types/sidebar-config"
 import { useIrisSidebar } from "./sidebar-provider"
 import { IrisBottomDock } from "./iris-bottom-dock"
 
@@ -38,17 +20,12 @@ export interface IrisDockSettingsModalProps {
 
 const DOCK_STORAGE_KEY = "iris-phone-dock-items-default"
 
-export function IrisDockSettingsModal({
-  open,
-  onOpenChange,
-}: IrisDockSettingsModalProps): React.JSX.Element {
+export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsModalProps): React.JSX.Element {
   const t = useTranslations("navigation.dockSettings")
   const pathname = usePathname() || "/"
   const irisApps = useIrisApps()
   const activeApp = useMemo(() => {
-    const current = irisApps.find((app) =>
-      app.href !== "/" ? pathname.startsWith(app.href) : pathname === "/"
-    )
+    const current = irisApps.find((app) => (app.href !== "/" ? pathname.startsWith(app.href) : pathname === "/"))
     return current || irisApps[0]
   }, [pathname, irisApps])
   const activeAppId = activeApp?.id || "default"
@@ -56,8 +33,7 @@ export function IrisDockSettingsModal({
 
   const { sidebarConfig, position, setPosition } = useIrisSidebar()
 
-  const [selectedPosition, setSelectedPosition] =
-    useState<SidebarPosition>(position)
+  const [selectedPosition, setSelectedPosition] = useState<SidebarPosition>(position)
   const [focusedSlot, setFocusedSlot] = useState<string | null>("1")
   const [tempPositions, setTempPositions] = useState<DockPositions>({
     "1": null,
@@ -78,19 +54,11 @@ export function IrisDockSettingsModal({
     if (!open) return
 
     try {
-      const stored =
-        localStorage.getItem(storageKey) ||
-        (activeAppId === "borealis"
-          ? localStorage.getItem(DOCK_STORAGE_KEY)
-          : null)
+      const stored = localStorage.getItem(storageKey) || (activeAppId === "borealis" ? localStorage.getItem(DOCK_STORAGE_KEY) : null)
       if (stored) {
         setTempPositions(JSON.parse(stored))
       } else {
-        const phoneSection = sidebarConfig.find(
-          (s) =>
-            s.section?.toLowerCase().replace(/[^a-z]/g, "") === "phone" ||
-            s.dataKey?.toLowerCase() === "phone"
-        )
+        const phoneSection = sidebarConfig.find((s) => s.section?.toLowerCase().replace(/[^a-z]/g, "") === "phone" || s.dataKey?.toLowerCase() === "phone")
         const defaults: DockPositions = {
           "1": null,
           "2": null,
@@ -100,8 +68,7 @@ export function IrisDockSettingsModal({
         if (phoneSection) {
           phoneSection.items.forEach((item) => {
             if (item.position && [1, 2, 3, 4].includes(item.position)) {
-              defaults[item.position.toString()] =
-                item.href || item.dataKey || item.label
+              defaults[item.position.toString()] = item.href || item.dataKey || item.label
             }
           })
         }
@@ -198,11 +165,7 @@ export function IrisDockSettingsModal({
   }
 
   return (
-    <Dialog
-      isOpen={open}
-      onOpenChange={onOpenChange}
-      className="max-h-[90vh] sm:max-w-xl"
-    >
+    <Dialog isOpen={open} onOpenChange={onOpenChange} className="max-h-[90vh] sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>{t("description")}</DialogDescription>
@@ -211,9 +174,7 @@ export function IrisDockSettingsModal({
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pe-1">
         {/* Section 1: Sidebar Position Settings */}
         <div className="space-y-3">
-          <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            {t("sidebarOrientation")}
-          </h4>
+          <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t("sidebarOrientation")}</h4>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {/* Left */}
             <button
@@ -221,9 +182,7 @@ export function IrisDockSettingsModal({
               onClick={() => setSelectedPosition("left")}
               className={cn(
                 "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-3 text-xs font-medium transition-all",
-                selectedPosition === "left"
-                  ? "border-primary bg-primary/10 font-semibold text-primary shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                selectedPosition === "left" ? "border-primary bg-primary/10 font-semibold text-primary shadow-xs" : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
             >
               <IconLayoutSidebar className="size-5" />
@@ -236,9 +195,7 @@ export function IrisDockSettingsModal({
               onClick={() => setSelectedPosition("right")}
               className={cn(
                 "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-3 text-xs font-medium transition-all",
-                selectedPosition === "right"
-                  ? "border-primary bg-primary/10 font-semibold text-primary shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                selectedPosition === "right" ? "border-primary bg-primary/10 font-semibold text-primary shadow-xs" : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
             >
               <IconLayoutSidebarRight className="size-5" />
@@ -246,11 +203,7 @@ export function IrisDockSettingsModal({
             </button>
 
             {/* Top (Architectural placeholder) */}
-            <button
-              type="button"
-              disabled
-              className="flex cursor-not-allowed flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 p-3 text-xs font-medium opacity-50"
-            >
+            <button type="button" disabled className="flex cursor-not-allowed flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 p-3 text-xs font-medium opacity-50">
               <IconLayoutNavbar className="size-5 text-muted-foreground" />
               <span className="flex items-center gap-1">
                 {t("top")}
@@ -261,11 +214,7 @@ export function IrisDockSettingsModal({
             </button>
 
             {/* Bottom (Architectural placeholder) */}
-            <button
-              type="button"
-              disabled
-              className="flex cursor-not-allowed flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 p-3 text-xs font-medium opacity-50"
-            >
+            <button type="button" disabled className="flex cursor-not-allowed flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 p-3 text-xs font-medium opacity-50">
               <IconLayoutBottombar className="size-5 text-muted-foreground" />
               <span className="flex items-center gap-1">
                 {t("bottom")}
@@ -284,36 +233,21 @@ export function IrisDockSettingsModal({
               <IconDeviceMobile className="size-4 text-primary" />
               <span>{t("mobileBottomDock")}</span>
             </h4>
-            <span className="text-[11px] text-muted-foreground">
-              {t("slotSelected", { slot: focusedSlot || "—" })}
-            </span>
+            <span className="text-[11px] text-muted-foreground">{t("slotSelected", { slot: focusedSlot || "—" })}</span>
           </div>
 
           {/* Interactive Dock Mockup Preview */}
           <div className="flex justify-center rounded-2xl border border-border/60 bg-muted/40 p-3">
-            <IrisBottomDock
-              pathname="/"
-              isPreview={true}
-              tempPositions={tempPositions}
-              focusedSlot={focusedSlot}
-              onFocusSlot={setFocusedSlot}
-              onClearSlot={handleClearSlot}
-              findItemByKey={findItemByKey}
-              emptySlotLabel={t("empty")}
-            />
+            <IrisBottomDock pathname="/" isPreview={true} tempPositions={tempPositions} focusedSlot={focusedSlot} onFocusSlot={setFocusedSlot} onClearSlot={handleClearSlot} findItemByKey={findItemByKey} emptySlotLabel={t("empty")} />
           </div>
 
           {/* Shortcut Picker Grid */}
           <div className="space-y-2">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t("clickItemToAssign", { slot: focusedSlot || "1" })}
-            </span>
+            <span className="text-xs font-medium text-muted-foreground">{t("clickItemToAssign", { slot: focusedSlot || "1" })}</span>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {availableItems.map((item) => {
                 const itemKey = item.href || item.dataKey || item.label
-                const assignedSlot = Object.keys(tempPositions).find(
-                  (slot) => tempPositions[slot] === itemKey
-                )
+                const assignedSlot = Object.keys(tempPositions).find((slot) => tempPositions[slot] === itemKey)
 
                 return (
                   <button
@@ -322,9 +256,7 @@ export function IrisDockSettingsModal({
                     onClick={() => handleSelectItem(itemKey)}
                     className={cn(
                       "flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-start text-xs font-medium transition-all",
-                      assignedSlot
-                        ? "border-primary/50 bg-primary/5 text-primary"
-                        : "border-border/80 hover:border-border hover:bg-muted/50"
+                      assignedSlot ? "border-primary/50 bg-primary/5 text-primary" : "border-border/80 hover:border-border hover:bg-muted/50"
                     )}
                   >
                     <span className="flex items-center gap-2 truncate">
@@ -332,10 +264,7 @@ export function IrisDockSettingsModal({
                       <span className="truncate">{item.label}</span>
                     </span>
                     {assignedSlot ? (
-                      <Badge
-                        variant="secondary"
-                        className="h-4 shrink-0 bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
-                      >
+                      <Badge variant="secondary" className="h-4 shrink-0 bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
                         {t("slotBadge", { slot: assignedSlot })}
                       </Badge>
                     ) : (

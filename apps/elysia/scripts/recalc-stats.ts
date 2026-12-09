@@ -1,4 +1,4 @@
-import { prisma, type FavoriteType } from '@NamelessLiberty/db'
+import { prisma } from "@NamelessLiberty/db"
 
 function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
@@ -22,7 +22,7 @@ function computeStats(entries: EntryItem[]) {
   let rawScoreSum = 0
 
   for (const item of entries) {
-    const status = item.status || 'PLANNING'
+    const status = item.status || "PLANNING"
     statusDistribution[status] = (statusDistribution[status] || 0) + 1
 
     if (item.score !== null && item.score !== undefined && item.score > 0) {
@@ -53,7 +53,7 @@ function computeStats(entries: EntryItem[]) {
 }
 
 async function main() {
-  console.log('🔄 [1/4] Resetting media stats and favorites on all media records...')
+  console.log("🔄 [1/4] Resetting media stats and favorites on all media records...")
 
   const resetData = {
     averageScore: null,
@@ -74,12 +74,7 @@ async function main() {
     prisma.book.updateMany({ data: resetData }),
   ])
 
-  await Promise.all([
-    prisma.music.updateMany({ data: { favorites: 0 } }),
-    prisma.character.updateMany({ data: { favorites: 0 } }),
-    prisma.person.updateMany({ data: { favorites: 0 } }),
-    prisma.studio.updateMany({ data: { favorites: 0 } }),
-  ])
+  await Promise.all([prisma.music.updateMany({ data: { favorites: 0 } }), prisma.character.updateMany({ data: { favorites: 0 } }), prisma.person.updateMany({ data: { favorites: 0 } }), prisma.studio.updateMany({ data: { favorites: 0 } })])
 
   console.log(
     `✅ Reset completed for:\n` +
@@ -91,9 +86,9 @@ async function main() {
       `  • Book: ${bookCount.count}`
   )
 
-  console.log('\n💖 [2/4] Recalculating favorites from Favorite table...')
+  console.log("\n💖 [2/4] Recalculating favorites from Favorite table...")
   const favoritesGrouped = await prisma.favorite.groupBy({
-    by: ['type', 'targetId'],
+    by: ["type", "targetId"],
     _count: { _all: true },
   })
 
@@ -104,36 +99,68 @@ async function main() {
 
     try {
       switch (type) {
-        case 'ANIME':
-          await prisma.anime.update({ where: { id: targetId }, data: { favorites: count } })
+        case "ANIME":
+          await prisma.anime.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'MANGA':
-          await prisma.manga.update({ where: { id: targetId }, data: { favorites: count } })
+        case "MANGA":
+          await prisma.manga.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'MOVIE':
-          await prisma.movie.update({ where: { id: targetId }, data: { favorites: count } })
+        case "MOVIE":
+          await prisma.movie.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'TV':
-          await prisma.tv.update({ where: { id: targetId }, data: { favorites: count } })
+        case "TV":
+          await prisma.tv.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'GAME':
-          await prisma.game.update({ where: { id: targetId }, data: { favorites: count } })
+        case "GAME":
+          await prisma.game.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'BOOK':
-          await prisma.book.update({ where: { id: targetId }, data: { favorites: count } })
+        case "BOOK":
+          await prisma.book.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'MUSIC_ALBUM':
-        case 'MUSIC_TRACK':
-          await prisma.music.update({ where: { id: targetId }, data: { favorites: count } })
+        case "MUSIC_ALBUM":
+        case "MUSIC_TRACK":
+          await prisma.music.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'CHARACTER':
-          await prisma.character.update({ where: { id: targetId }, data: { favorites: count } })
+        case "CHARACTER":
+          await prisma.character.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'PERSON':
-          await prisma.person.update({ where: { id: targetId }, data: { favorites: count } })
+        case "PERSON":
+          await prisma.person.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'STUDIO':
-          await prisma.studio.update({ where: { id: targetId }, data: { favorites: count } })
+        case "STUDIO":
+          await prisma.studio.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
+          break
+        default:
           break
       }
       favoritesUpdated++
@@ -143,7 +170,7 @@ async function main() {
   }
   console.log(`✅ Updated favorites count for ${favoritesUpdated} entities.`)
 
-  console.log('\n📊 [3/4] Recalculating community stats from user lists...')
+  console.log("\n📊 [3/4] Recalculating community stats from user lists...")
 
   // 1. Anime Lists
   const animeLists = await prisma.animeList.findMany({
@@ -157,7 +184,9 @@ async function main() {
   }
   for (const [id, entries] of animeMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.anime.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.anime.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${animeMap.size} anime titles`)
 
@@ -173,7 +202,9 @@ async function main() {
   }
   for (const [id, entries] of mangaMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.manga.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.manga.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${mangaMap.size} manga titles`)
 
@@ -189,7 +220,9 @@ async function main() {
   }
   for (const [id, entries] of movieMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.movie.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.movie.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${movieMap.size} movie titles`)
 
@@ -205,7 +238,9 @@ async function main() {
   }
   for (const [id, entries] of tvMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.tv.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.tv.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${tvMap.size} TV series`)
 
@@ -221,7 +256,9 @@ async function main() {
   }
   for (const [id, entries] of gameMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.game.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.game.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${gameMap.size} games`)
 
@@ -237,16 +274,18 @@ async function main() {
   }
   for (const [id, entries] of bookMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.book.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.book.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${bookMap.size} books`)
 
-  console.log('\n🎉 [4/4] All media statistics and favorites recalculations completed!')
+  console.log("\n🎉 [4/4] All media statistics and favorites recalculations completed!")
 }
 
 main()
   .catch((err) => {
-    console.error('❌ Error executing recalc-stats script:', err)
+    console.error("❌ Error executing recalc-stats script:", err)
     process.exit(1)
   })
   .finally(async () => {

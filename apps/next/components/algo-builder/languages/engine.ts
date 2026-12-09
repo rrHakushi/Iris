@@ -125,13 +125,7 @@ export function tokenizeAlgoLine(line: string, config: AlgoLanguageConfig): Algo
       const match = line.slice(i).match(/^[A-Za-z_$][A-Za-z0-9_$]*/)
       if (match) {
         const word = match[0]
-        const kind = config.keywords.has(word)
-          ? "keyword"
-          : config.types.has(word)
-            ? "type"
-            : config.builtins.has(word)
-              ? "builtin"
-              : "plain"
+        const kind = config.keywords.has(word) ? "keyword" : config.types.has(word) ? "type" : config.builtins.has(word) ? "builtin" : "plain"
         tokens.push({ kind, value: word })
         i += word.length
         continue
@@ -169,10 +163,7 @@ export function tokenizeAlgoLine(line: string, config: AlgoLanguageConfig): Algo
   return tokens
 }
 
-export function checkAlgoSyntaxWithConfig(
-  code: string,
-  config: AlgoLanguageConfig
-): SyntaxDiagnostic[] {
+export function checkAlgoSyntaxWithConfig(code: string, config: AlgoLanguageConfig): SyntaxDiagnostic[] {
   const diagnostics: SyntaxDiagnostic[] = []
   if (!code.trim()) return diagnostics
 

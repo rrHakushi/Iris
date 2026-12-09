@@ -7,21 +7,21 @@
 
 | Method | Path | Summary | Tags | Request Schemas | Responses | Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/eleuthia/auth/twofactor/backupcodes/generate` | Generate initial backup codes | Eleuthia Two-Factor Backup Codes | — | `200`: `EleuthiaBackupCodesModel.generateResponse`<br>`400`: `EleuthiaBackupCodesModel.badRequestError`<br>`401`: `EleuthiaBackupCodesModel.unauthorizedError`<br>`404`: `EleuthiaBackupCodesModel.notFoundError` | `EleuthiaBackupCodesServ.generateCodes` |
-| `POST` | `/eleuthia/auth/twofactor/backupcodes/regenerate` | Regenerate backup codes | Eleuthia Two-Factor Backup Codes | — | `200`: `EleuthiaBackupCodesModel.regenerateResponse`<br>`400`: `EleuthiaBackupCodesModel.badRequestError`<br>`401`: `EleuthiaBackupCodesModel.unauthorizedError`<br>`404`: `EleuthiaBackupCodesModel.notFoundError` | `EleuthiaBackupCodesServ.regenerateCodes` |
-| `POST` | `/eleuthia/auth/twofactor/backupcodes/verify` | Verify backup code | Eleuthia Two-Factor Backup Codes | body: `EleuthiaBackupCodesModel.verifyBody` | `200`: `EleuthiaBackupCodesModel.verifyResponse`<br>`400`: `EleuthiaBackupCodesModel.badRequestError`<br>`401`: `EleuthiaBackupCodesModel.unauthorizedError`<br>`404`: `EleuthiaBackupCodesModel.notFoundError`<br>`422`: `EleuthiaBackupCodesModel.validationError` | `EleuthiaBackupCodesServ.verifyCode` |
+| `POST` | `/eleuthia/auth/twofactor/backupcodes/generate` | Generate initial backup codes | Eleuthia Two-Factor Backup Codes | — | — | `EleuthiaBackupCodesServ.generateCodes` |
+| `POST` | `/eleuthia/auth/twofactor/backupcodes/regenerate` | Regenerate backup codes | Eleuthia Two-Factor Backup Codes | — | — | `EleuthiaBackupCodesServ.regenerateCodes` |
+| `POST` | `/eleuthia/auth/twofactor/backupcodes/verify` | Verify backup code | Eleuthia Two-Factor Backup Codes | body: `EleuthiaBackupCodesModel.verifyBody` | — | `EleuthiaBackupCodesServ.verifyCode` |
 
-### `POST /eleuthia/auth/twofactor/backupcodes/generate` (L7)
+### `POST /eleuthia/auth/twofactor/backupcodes/generate` (L8)
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await EleuthiaBackupCodesServ.generateCodes(user.id)`
 
-### `POST /eleuthia/auth/twofactor/backupcodes/regenerate` (L7)
+### `POST /eleuthia/auth/twofactor/backupcodes/regenerate` (L8)
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await EleuthiaBackupCodesServ.regenerateCodes(user.id)`
 
-### `POST /eleuthia/auth/twofactor/backupcodes/verify` (L7)
+### `POST /eleuthia/auth/twofactor/backupcodes/verify` (L8)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `EleuthiaBackupCodesModel.verifyBody`
 - **2.** `[Sequence]` Calls `EleuthiaBackupCodesServ.verifyCode` and stores result as `res`
@@ -32,11 +32,12 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `const eleuthiaBackupCodes` (L7)
+### `const eleuthiaBackupCodes` (L8)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../../constants.md) ([[constants]]) — `TIME`, `HTTP_STATUS`
 - [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `session`
 - `apps/eleuthia/backupcodes/backupcodes.model.ts` — `EleuthiaBackupCodesModel`
 - [apps/eleuthia/backupcodes/backupcodes.serv.ts](./backupcodes.serv.md) ([[apps/eleuthia/backupcodes/backupcodes.serv]]) — `EleuthiaBackupCodesServ`
@@ -46,4 +47,4 @@
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_19`
+- [apps/index.ts](../../index.md) ([[apps/index]]) — `eleuthiaBackupCodes`

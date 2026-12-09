@@ -1,46 +1,42 @@
-import { LynxClient } from "../client/client";
-import path from "path";
-import { Event } from "../structures/Event";
-import { pathToFileURL } from "url";
-import { Handler } from "../structures/Handler";
+import { LynxClient } from "../client/client"
+import path from "path"
+import { Event } from "../structures/Event"
+import { pathToFileURL } from "url"
+import { Handler } from "../structures/Handler"
 
 export class EventHandler extends Handler {
   constructor(client: LynxClient) {
-    super(client, "Event Handler");
+    super(client, "Event Handler")
   }
 
   public async loadEvents() {
-    const glob = new Bun.Glob("src/events/**/*.{js,ts}");
-    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map(
-      (filepath) => path.resolve(filepath),
-    );
+    const glob = new Bun.Glob("src/events/**/*.{js,ts}")
+    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map((filepath) => path.resolve(filepath))
 
     await Promise.all(
       files.map(async (file: string) => {
         try {
-          const { default: EventClass } = await import(pathToFileURL(file).href);
-          const event: Event = new EventClass(this.client);
-          this.client.events.set(event.name, event as Event);
-          if (!event.enabled) return;
+          const { default: EventClass } = await import(pathToFileURL(file).href)
+          const event: Event = new EventClass(this.client)
+          this.client.events.set(event.name, event as Event)
+          if (!event.enabled) return
 
           if (!event.name) {
-            this.logger.error(
-              `Event: ${path.basename(file)} does not have a name`,
-            );
-            return;
+            this.logger.error(`Event: ${path.basename(file)} does not have a name`)
+            return
           }
-          const execute = (...args: any) => event.eventExecute(...args);
-          if (event.once) this.client.once(event.type as string, execute);
-          else this.client.on(event.type as string, execute);
+          const execute = (...args: any) => event.eventExecute(...args)
+          if (event.once) this.client.once(event.type as string, execute)
+          else this.client.on(event.type as string, execute)
 
-          this.logger.log(`Loaded event: ${event.name}`);
+          this.logger.log(`Loaded event: ${event.name}`)
         } catch (err) {
-          this.logger.error(`Error loading ${file}: ${err}`);
+          this.logger.error(`Error loading ${file}: ${err}`)
         }
-      }),
-    );
+      })
+    )
 
-    this.client.areEventsLoaded = true;
-    this.logger.log("All events loaded");
+    this.client.areEventsLoaded = true
+    this.logger.log("All events loaded")
   }
 }

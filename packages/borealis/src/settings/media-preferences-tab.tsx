@@ -6,29 +6,16 @@ import { useUser } from "@/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 import { type MediaTitleLanguage, getMediaPreferences } from "@NamelessLiberty/shared"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCheck, IconRotate2, IconLanguage } from "@tabler/icons-react"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Spinner, cn } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconRotate2, IconLanguage } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { cn } from "@workspace/ui/lib/utils"
 
-export function MediaPreferencesSettingsTab({
-  setFooterContent,
-}: SettingsTabProps): React.JSX.Element {
+export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.customization.media")
   const { user, refetchUser } = useUser()
 
-  const currentPref =
-    getMediaPreferences(user?.customization).title || "primary"
-  const [selectedTitle, setSelectedTitle] =
-    useState<MediaTitleLanguage>(currentPref)
+  const currentPref = getMediaPreferences(user?.customization).title || "primary"
+  const [selectedTitle, setSelectedTitle] = useState<MediaTitleLanguage>(currentPref)
   const [savedTitle, setSavedTitle] = useState<MediaTitleLanguage>(currentPref)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -53,8 +40,7 @@ export function MediaPreferencesSettingsTab({
 
     try {
       const existingCustomization = user?.customization || {}
-      const existingPreferences =
-        (existingCustomization as any).preferences || {}
+      const existingPreferences = (existingCustomization as any).preferences || {}
       const existingMedia = existingPreferences.media || {}
 
       const updatedCustomization = {
@@ -78,10 +64,7 @@ export function MediaPreferencesSettingsTab({
       )
 
       if (error || !data?.user) {
-        const errorMsg =
-          error && typeof error.value === "object" && error.value && "message" in error.value
-            ? String((error.value as { message?: unknown }).message)
-            : "Failed to update media preferences"
+        const errorMsg = error && typeof error.value === "object" && error.value && "message" in error.value ? String((error.value as { message?: unknown }).message) : "Failed to update media preferences"
         throw new Error(errorMsg)
       }
 
@@ -102,39 +85,22 @@ export function MediaPreferencesSettingsTab({
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400"
-            >
+            <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleReset}
-            className="cursor-pointer rounded-xl text-xs"
-          >
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
           </Button>
 
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleSave}
-            className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-          >
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave}>
             {isSaving ? (
               <>
-                <Spinner className="size-3.5" />
+                <Spinner />
                 <span>{t("saving")}</span>
               </>
             ) : (
@@ -178,16 +144,11 @@ export function MediaPreferencesSettingsTab({
   return (
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       {/* Title Language Selection Card */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
-        <CardHeader className="pb-3">
+      <Card>
+        <CardHeader>
           <div className="flex items-center gap-2">
-            <IconLanguage
-              className="size-4.5 text-primary"
-              aria-hidden="true"
-            />
-            <CardTitle className="text-sm font-semibold">
-              {t("titleDisplayLanguage")}
-            </CardTitle>
+            <IconLanguage className="size-4.5 text-primary" aria-hidden="true" />
+            <CardTitle>{t("titleDisplayLanguage")}</CardTitle>
           </div>
         </CardHeader>
 
@@ -203,36 +164,19 @@ export function MediaPreferencesSettingsTab({
                   onClick={() => setSelectedTitle(opt.value)}
                   className={cn(
                     "group relative flex flex-col items-start justify-between rounded-2xl border p-3.5 text-start transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    isSelected
-                      ? "border-primary bg-primary/10 shadow-xs shadow-primary/15"
-                      : "border-border/60 bg-muted/20 hover:border-border hover:bg-muted/40"
+                    isSelected ? "border-primary bg-primary/10 shadow-xs shadow-primary/15" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   <div className="flex w-full items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground">
-                      {opt.label}
-                    </span>
-                    <div
-                      className={cn(
-                        "flex size-4.5 items-center justify-center rounded-full border transition-colors",
-                        isSelected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border/80 bg-background"
-                      )}
-                    >
-                      {isSelected && (
-                        <IconCheck className="size-3" aria-hidden="true" />
-                      )}
+                    <span className="text-xs font-semibold text-foreground">{opt.label}</span>
+                    <div className={cn("flex size-4.5 items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border/80 bg-background")}>
+                      {isSelected && <IconCheck className="size-3" aria-hidden="true" />}
                     </div>
                   </div>
 
                   <div className="mt-3 w-full rounded-xl border border-border/40 bg-background/50 p-2">
-                    <span className="block text-[9px] font-bold tracking-wider text-muted-foreground uppercase">
-                      {t("preview")}
-                    </span>
-                    <span className="block truncate text-xs font-semibold text-foreground">
-                      {opt.exampleAnime}
-                    </span>
+                    <span className="block text-[9px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{t("preview")}</span>
+                    <span className="block truncate text-xs font-semibold text-foreground">{opt.exampleAnime}</span>
                   </div>
                 </button>
               )

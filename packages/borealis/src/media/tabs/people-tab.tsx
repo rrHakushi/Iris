@@ -3,24 +3,11 @@
 import React, { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import {
-  IconStar,
-  IconPlayerPlay,
-  IconCheck,
-  IconClock,
-  IconPlayerPause,
-  IconX,
-  IconFilter,
-  IconUsers,
-} from "@tabler/icons-react"
+import { IconStar, IconPlayerPlay, IconCheck, IconClock, IconPlayerPause, IconX, IconFilter, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import {
-  getDisplayNameStyleCss,
-  getDisplayNameEffectClasses,
-  getProfileCustomization,
-} from "@NamelessLiberty/shared"
+import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getProfileCustomization } from "@NamelessLiberty/shared"
 import { cn } from "@workspace/ui/lib/utils"
 import { elysia, API_URL } from "@/lib/elysia"
 
@@ -63,13 +50,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
   const isPlaying = mediaCategory === "game"
   const isListening = mediaCategory === "music"
 
-  const inProgressLabel = isReading
-    ? "Reading"
-    : isPlaying
-      ? "Playing"
-      : isListening
-        ? "Listening"
-        : "Watching"
+  const inProgressLabel = isReading ? "Reading" : isPlaying ? "Playing" : isListening ? "Listening" : "Watching"
 
   useEffect(() => {
     let cancelled = false
@@ -87,19 +68,14 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
       }
 
       const rawCat = mediaCategory.toLowerCase()
-      const targetCat =
-        rawCat === "movie" ? "movies" : rawCat === "game" ? "games" : rawCat === "book" ? "books" : rawCat
+      const targetCat = rawCat === "movie" ? "movies" : rawCat === "game" ? "games" : rawCat === "book" ? "books" : rawCat
 
-      requestPromise = fetch(
-        `${API_URL}/borealis/${encodeURIComponent(targetCat)}/${encodeURIComponent(mediaId)}/people?${queryParams.toString()}`,
-        { credentials: "include" }
-      )
-        .then(async (res) => {
-          if (!res.ok) {
-            throw new Error(`Failed to load community members: ${res.statusText}`)
-          }
-          return await res.json()
-        })
+      requestPromise = fetch(`${API_URL}/borealis/${encodeURIComponent(targetCat)}/${encodeURIComponent(mediaId)}/people?${queryParams.toString()}`, { credentials: "include" }).then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load community members: ${res.statusText}`)
+        }
+        return await res.json()
+      })
 
       inFlightPeopleRequests.set(key, requestPromise)
     }
@@ -247,32 +223,27 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
           <span>Status:</span>
         </span>
         {statusOptions.map((opt) => {
-            const isActive = selectedStatus === opt.key
-            return (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => handleStatusFilter(opt.key)}
-                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none transition-colors select-none ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                }`}
-              >
-                {opt.label}
-              </button>
-            )
-          })}
-        </div>
+          const isActive = selectedStatus === opt.key
+          return (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => handleStatusFilter(opt.key)}
+              className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
+                isActive ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+              }`}
+            >
+              {opt.label}
+            </button>
+          )
+        })}
+      </div>
 
       {/* Main Grid Content */}
       {isLoading && people.length === 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-border/40 bg-card/60 p-4"
-            >
+            <div key={i} className="flex flex-col justify-between gap-3 rounded-2xl border border-border/40 bg-card/60 p-4">
               <div className="flex items-start gap-3">
                 <Skeleton className="size-11 rounded-full" />
                 <div className="flex-1 space-y-2">
@@ -289,12 +260,10 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         </div>
       ) : people.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-          <IconUsers className="mx-auto size-8 text-muted-foreground/40 mb-2" />
+          <IconUsers className="mx-auto mb-2 size-8 text-muted-foreground/40" />
           <p className="text-sm font-medium text-foreground">No users found</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {selectedStatus === "ALL"
-              ? "No public list entries found for this media title yet."
-              : `No users currently have this title marked as ${statusOptions.find((o) => o.key === selectedStatus)?.label}.`}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {selectedStatus === "ALL" ? "No public list entries found for this media title yet." : `No users currently have this title marked as ${statusOptions.find((o) => o.key === selectedStatus)?.label}.`}
           </p>
         </div>
       ) : (
@@ -304,12 +273,8 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
               const profile = getProfileCustomization(person.user.customization)
               const nameToShow = profile.displayName || person.user.displayName || person.user.username
               const initial = nameToShow.charAt(0).toUpperCase()
-              const nameStyle = getDisplayNameStyleCss(
-                profile.displayNameStyle || person.user.displayNameStyle
-              )
-              const nameEffect = getDisplayNameEffectClasses(
-                (profile.displayNameStyle || person.user.displayNameStyle)?.effect
-              )
+              const nameStyle = getDisplayNameStyleCss(profile.displayNameStyle || person.user.displayNameStyle)
+              const nameEffect = getDisplayNameEffectClasses((profile.displayNameStyle || person.user.displayNameStyle)?.effect)
 
               const dateStr = new Date(person.updatedAt).toLocaleDateString(undefined, {
                 year: "numeric",
@@ -318,26 +283,14 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
               })
 
               return (
-                <div
-                  key={`${person.id}-${person.userId}`}
-                  className="group flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/70 p-4 shadow-xs transition-colors hover:border-primary/40 hover:bg-card"
-                >
+                <div key={`${person.id}-${person.userId}`} className="group flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/70 p-4 shadow-xs transition-colors hover:border-primary/40 hover:bg-card">
                   {/* Top: Avatar & User Info */}
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-border bg-card">
                       {profile.avatarUrl || person.user.avatarUrl ? (
-                        <Image
-                          src={profile.avatarUrl || person.user.avatarUrl!}
-                          alt={nameToShow}
-                          fill
-                          sizes="44px"
-                          unoptimized
-                          className="size-full object-cover"
-                        />
+                        <Image src={profile.avatarUrl || person.user.avatarUrl!} alt={nameToShow} fill sizes="44px" unoptimized className="size-full object-cover" />
                       ) : (
-                        <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-xs font-bold text-primary uppercase">
-                          {initial}
-                        </div>
+                        <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-xs font-bold text-primary uppercase">{initial}</div>
                       )}
                       {(profile.avatarFrame || person.user.avatarFrame) && (
                         <div
@@ -349,35 +302,19 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                             left: "-15%",
                           }}
                         >
-                          <Image
-                            src={profile.avatarFrame || person.user.avatarFrame!}
-                            alt="Frame"
-                            fill
-                            sizes="58px"
-                            unoptimized
-                            className="size-full object-contain"
-                          />
+                          <Image src={profile.avatarFrame || person.user.avatarFrame!} alt="Frame" fill sizes="58px" unoptimized className="size-full object-contain" />
                         </div>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Link
-                          href={`/eleuthia/users/${person.user.id}`}
-                          className={cn(
-                            "max-w-[150px] truncate font-heading text-xs font-bold text-foreground hover:underline",
-                            nameEffect
-                          )}
-                          style={nameStyle}
-                        >
+                        <Link href={`/eleuthia/users/${person.user.id}`} className={cn("max-w-[150px] truncate font-heading text-xs font-bold text-foreground hover:underline", nameEffect)} style={nameStyle}>
                           {nameToShow}
                         </Link>
                       </div>
 
-                      <p className="font-mono text-[11px] text-muted-foreground">
-                        @{person.user.username}
-                      </p>
+                      <p className="font-mono text-[11px] text-muted-foreground">@{person.user.username}</p>
                     </div>
                   </div>
 
@@ -395,9 +332,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                           <span>{person.score}</span>
                         </Badge>
                       )}
-                      <span className="text-[10px] text-muted-foreground">
-                        {dateStr}
-                      </span>
+                      <span className="text-[10px] text-muted-foreground">{dateStr}</span>
                     </div>
                   </div>
                 </div>
@@ -408,12 +343,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
           {/* Load More Button */}
           {hasMore && (
             <div className="flex justify-center pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                isDisabled={isLoading}
-                onPress={() => setPage((p) => p + 1)}
-              >
+              <Button variant="outline" size="sm" isDisabled={isLoading} onPress={() => setPage((p) => p + 1)}>
                 {isLoading ? "Loading..." : "Load More"}
               </Button>
             </div>
@@ -423,4 +353,3 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
     </div>
   )
 }
-

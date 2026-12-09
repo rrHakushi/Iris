@@ -22,10 +22,7 @@ export function deriveVaultKey(unlockedSecretKey: Uint8Array): Uint8Array {
  * Encrypts arbitrary plaintext string using AES-256-GCM and the derived VaultKey.
  * Output format: ivHex:authTagHex:cipherHex
  */
-export function encryptVaultData(
-  plaintext: string,
-  vaultKey: Uint8Array
-): string {
+export function encryptVaultData(plaintext: string, vaultKey: Uint8Array): string {
   const iv = crypto.getRandomValues(new Uint8Array(12)) // 96-bit IV
   const plainBytes = new TextEncoder().encode(plaintext)
 
@@ -41,10 +38,7 @@ export function encryptVaultData(
 /**
  * Decrypts an encrypted payload (ivHex:authTagHex:cipherHex) using AES-256-GCM.
  */
-export function decryptVaultData(
-  encryptedPayload: string,
-  vaultKey: Uint8Array
-): string {
+export function decryptVaultData(encryptedPayload: string, vaultKey: Uint8Array): string {
   const parts = encryptedPayload.split(":")
   if (parts.length === 3) {
     const [ivHex, authTagHex, cipherHex] = parts
@@ -94,10 +88,7 @@ export function encryptVaultObject<T>(obj: T, vaultKey: Uint8Array): string {
 /**
  * Decrypts an encrypted payload and parses the resulting JSON.
  */
-export function decryptVaultObject<T>(
-  encryptedPayload: string,
-  vaultKey: Uint8Array
-): T {
+export function decryptVaultObject<T>(encryptedPayload: string, vaultKey: Uint8Array): T {
   const json = decryptVaultData(encryptedPayload, vaultKey)
   return JSON.parse(json) as T
 }
@@ -116,10 +107,7 @@ export function zeroize(bytes: Uint8Array): void {
 /**
  * Derives a key via scrypt and encrypts the 256-bit vault key for fast PIN unlock.
  */
-export function setupPinUnlock(
-  pin: string,
-  vaultKey: Uint8Array
-): PinUnlockData {
+export function setupPinUnlock(pin: string, vaultKey: Uint8Array): PinUnlockData {
   if (!pin || pin.length < 4) {
     throw new Error("PIN must be at least 4 digits")
   }
@@ -152,16 +140,8 @@ export function setupPinUnlock(
 /**
  * Unlocks the vault key using a PIN and saved PIN unlock data.
  */
-export function unlockWithPin(
-  pin: string,
-  pinData: PinUnlockData
-): Uint8Array {
-  if (
-    !pinData?.saltHex ||
-    !pinData?.ivHex ||
-    !pinData?.authTagHex ||
-    !pinData?.cipherHex
-  ) {
+export function unlockWithPin(pin: string, pinData: PinUnlockData): Uint8Array {
+  if (!pinData?.saltHex || !pinData?.ivHex || !pinData?.authTagHex || !pinData?.cipherHex) {
     throw new Error("Invalid or missing PIN unlock data")
   }
 
@@ -191,4 +171,3 @@ export function unlockWithPin(
     throw new Error("Incorrect PIN")
   }
 }
-

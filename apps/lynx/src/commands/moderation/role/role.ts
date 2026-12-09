@@ -1,9 +1,6 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-} from "discord.js";
-import { Command } from "../../../structures/Command";
-import { client } from "../../../index";
+import { ApplicationCommandOptionType, ChatInputCommandInteraction } from "discord.js"
+import { Command } from "../../../structures/Command"
+import { client } from "../../../index"
 
 export default class RoleCommand extends Command {
   constructor() {
@@ -84,7 +81,7 @@ Main command for role management.
 - **add**: Assign a role to a member.
 - **remove**: Take a role from a member.
 - **info**: View detailed role metadata.`,
-    });
+    })
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {

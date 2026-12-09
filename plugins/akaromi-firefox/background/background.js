@@ -20,6 +20,31 @@ const INLINE_SEARCH_TTL_MS = 2 * 60 * 1000
 // Tracks active popup-initiated QR capture session { tabId, expiresAt }
 let activeQrCaptureSession = null
 
+// Holds login password briefly in background memory across MFA popup close/reopen (5 min TTL)
+const pendingMfaPasswords = new Map()
+const MFA_PASSWORD_TTL_MS = 5 * 60 * 1000
+
+// Immediate credential purge when backend reports an invalid/expired session (401)
+let isPurgingSession = false
+async function purgeInvalidSession() {
+  if (isPurgingSession) return
+  isPurgingSession = true
+  try {
+    lockVault()
+    await IrisApi.clearLocalAuth()
+    try {
+      ext.action.setBadgeText({ text: "" })
+    } catch {}
+    try {
+      ext.runtime.sendMessage({ action: "SESSION_INVALIDATED" }).catch(() => {})
+    } catch {}
+  } finally {
+    isPurgingSession = false
+  }
+}
+
+IrisApi.onSessionInvalid = purgeInvalidSession
+
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"])
 
 function getCallerScopeKey(urlStr) {
@@ -33,14 +58,7 @@ function getCallerScopeKey(urlStr) {
 }
 
 function isLoginCipher(c) {
-  return Boolean(
-    c &&
-      !c.deletedAt &&
-      c.type !== "SSH_KEY" &&
-      c.type !== 2 &&
-      (!c.data?.itemType || c.data.itemType === "login") &&
-      (c.type === "LOGIN" || c.type === 1 || c.data?.itemType === "login")
-  )
+  return Boolean(c && !c.deletedAt && c.type !== "SSH_KEY" && c.type !== 2 && (!c.data?.itemType || c.data.itemType === "login") && (c.type === "LOGIN" || c.type === 1 || c.data?.itemType === "login"))
 }
 
 function matchesSearchPattern(haystack, pattern) {
@@ -60,18 +78,14 @@ function matchesSearchPattern(haystack, pattern) {
 
 function filterLoginCiphersByQuery(ciphers, rawQuery) {
   if (!rawQuery || !rawQuery.trim()) return ciphers
-  const tokens = (rawQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || [])
-    .map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase())
-    .filter(Boolean)
+  const tokens = (rawQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase()).filter(Boolean)
   if (tokens.length === 0) return ciphers
 
   return ciphers.filter((c) => {
     const title = (c.title || "").toLowerCase()
     const username = (c.login?.username || c.data?.username || "").toLowerCase()
     const email = (c.data?.email || "").toLowerCase()
-    const urisList = (c.data?.uris || c.login?.uris || c.data?.websites || [])
-      .map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase())
-      .filter(Boolean)
+    const urisList = (c.data?.uris || c.login?.uris || c.data?.websites || []).map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase()).filter(Boolean)
     if (c.data?.passkey?.rpId) urisList.push(String(c.data.passkey.rpId).toLowerCase())
     const notes = (c.data?.notes || c.data?.noteBody || "").toLowerCase()
 
@@ -96,13 +110,7 @@ function filterLoginCiphersByQuery(ciphers, rawQuery) {
         const val = tok.replace(/^notes?:/, "")
         return matchesSearchPattern(notes, val)
       }
-      return (
-        matchesSearchPattern(title, tok) ||
-        matchesSearchPattern(username, tok) ||
-        matchesSearchPattern(email, tok) ||
-        urisList.some((u) => matchesSearchPattern(u, tok)) ||
-        matchesSearchPattern(notes, tok)
-      )
+      return matchesSearchPattern(title, tok) || matchesSearchPattern(username, tok) || matchesSearchPattern(email, tok) || urisList.some((u) => matchesSearchPattern(u, tok)) || matchesSearchPattern(notes, tok)
     })
   })
 }
@@ -166,7 +174,10 @@ function validateWebAuthnCaller(senderUrl, requestedRpId) {
     return { ok: false, error: "WebAuthn requires HTTPS or localhost origin" }
   }
 
-  const rpId = String(requestedRpId || host).toLowerCase().trim().replace(/\.+$/, "")
+  const rpId = String(requestedRpId || host)
+    .toLowerCase()
+    .trim()
+    .replace(/\.+$/, "")
   if (!rpId) {
     return { ok: false, error: "Invalid Relying Party ID" }
   }
@@ -174,26 +185,37 @@ function validateWebAuthnCaller(senderUrl, requestedRpId) {
   const isIp = /^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(":")
   if (!LOOPBACK_HOSTS.has(rpId)) {
     if (isIp && rpId !== host) {
-      return { ok: false, error: `Caller ${host} is not authorized for RP ID ${rpId}` }
+      return {
+        ok: false,
+        error: `Caller ${host} is not authorized for RP ID ${rpId}`,
+      }
     }
     if (!isIp) {
       if (!rpId.includes(".")) {
-        return { ok: false, error: "Invalid RP ID: bare domain label is not permitted" }
+        return {
+          ok: false,
+          error: "Invalid RP ID: bare domain label is not permitted",
+        }
       }
       const isPublicSuffix =
         (typeof IrisMatching.isPublicSuffix === "function" && IrisMatching.isPublicSuffix(rpId)) ||
         (Array.isArray(IrisMatching.PUBLIC_SUFFIXES) && IrisMatching.PUBLIC_SUFFIXES.includes(rpId)) ||
-        (typeof IrisMatching.extractBaseDomain === "function" &&
-          IrisMatching.extractBaseDomain("sub." + rpId) !== IrisMatching.extractBaseDomain(rpId))
+        (typeof IrisMatching.extractBaseDomain === "function" && IrisMatching.extractBaseDomain("sub." + rpId) !== IrisMatching.extractBaseDomain(rpId))
       if (isPublicSuffix) {
-        return { ok: false, error: "Invalid RP ID: public suffix is not permitted" }
+        return {
+          ok: false,
+          error: "Invalid RP ID: public suffix is not permitted",
+        }
       }
     }
   }
 
   const isDomainValid = host === rpId || (!isIp && !LOOPBACK_HOSTS.has(rpId) && host.endsWith("." + rpId))
   if (!isDomainValid) {
-    return { ok: false, error: `Cannot use passkey: Caller domain ${host} is not authorized for RP ID ${rpId}` }
+    return {
+      ok: false,
+      error: `Cannot use passkey: Caller domain ${host} is not authorized for RP ID ${rpId}`,
+    }
   }
 
   return {
@@ -223,7 +245,11 @@ async function persistPasskeyCipherUpdate(cipher) {
       const cached = Array.isArray(sData?.cachedEncryptedCiphers) ? [...sData.cachedEncryptedCiphers] : []
       const idx = cached.findIndex((item) => item.id === cipher.id)
       if (idx !== -1) {
-        cached[idx] = { ...cached[idx], encryptedTitle: encTitle, encryptedData: encData }
+        cached[idx] = {
+          ...cached[idx],
+          encryptedTitle: encTitle,
+          encryptedData: encData,
+        }
         await storage.set({ cachedEncryptedCiphers: cached })
       }
     } catch {}
@@ -265,74 +291,52 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return
       }
       await ensureVaultActive()
-      const { authToken, apiKey } = await IrisApi.getToken()
       const pinState = await getPinUnlockState()
-      const sData = await storage.get([
-        "user",
-        "lastSyncTimestamp",
-        "isDefaultPasswordManager",
-        "autoLockMinutes",
-      ])
-
-      if (!isPrivileged) {
-        sendResponse({
-          isAuthenticated: Boolean(authToken || apiKey),
-          isUnlocked: Boolean(inMemoryVaultKey),
-          pinUnlockEnabled: Boolean(pinState.pinUnlockEnabled),
-        })
-        return
-      }
-
+      const sData = await storage.get(["user", "lastSyncTimestamp", "isDefaultPasswordManager", "autoLockMinutes"])
       const serverUrl = await IrisApi.getServerUrl()
       let user = sData.user || null
 
-      if (!authToken && !apiKey) {
+      let auth = { authenticated: false, user: null, invalid: false }
+      try {
+        auth = await IrisApi.checkAuth()
+      } catch (e) {
+        // Transient network/offline error: fall back to cached user if available
+        if (user) {
+          auth = { authenticated: true, user, invalid: false }
+        }
+      }
+
+      if (auth.invalid || !auth.authenticated) {
+        if (user || inMemoryVaultKey) {
+          await purgeInvalidSession()
+        }
         sendResponse({
           isAuthenticated: false,
           isUnlocked: false,
           serverUrl,
           user: null,
           cipherCount: 0,
-          pinUnlockEnabled: Boolean(pinState.pinUnlockEnabled),
-          pinRequireMasterOnRestart: Boolean(pinState.pinRequireMasterOnRestart),
-          lastSyncTimestamp: sData.lastSyncTimestamp || 0,
+          pinUnlockEnabled: false,
+          pinRequireMasterOnRestart: false,
+          lastSyncTimestamp: 0,
           isDefaultPasswordManager: Boolean(sData.isDefaultPasswordManager),
           autoLockMinutes: sData.autoLockMinutes !== undefined ? sData.autoLockMinutes : 15,
         })
         return
       }
 
-      // If token exists, verify with server if user not cached or missing customization
-      const profile = user?.customization?.profile
-      if (!user || !user.customization || !profile || !profile.displayNameStyle) {
-        try {
-          const auth = await IrisApi.checkAuth()
-          if (auth.authenticated && auth.user) {
-            user = auth.user
-            await storage.set({ user })
-          } else if (!user) {
-            // Token is invalid/expired
-            await storage.clear()
-            if (ext.storage?.local) {
-              await ext.storage.local.clear().catch(() => {})
-            }
-            sendResponse({
-              isAuthenticated: false,
-              isUnlocked: false,
-              serverUrl,
-              user: null,
-              cipherCount: 0,
-              pinUnlockEnabled: false,
-              pinRequireMasterOnRestart: false,
-              lastSyncTimestamp: 0,
-              isDefaultPasswordManager: false,
-              autoLockMinutes: 15,
-            })
-            return
-          }
-        } catch (e) {
-          // Offline or network error: preserve existing state
-        }
+      if (auth.user) {
+        user = auth.user
+        await storage.set({ user })
+      }
+
+      if (!isPrivileged) {
+        sendResponse({
+          isAuthenticated: true,
+          isUnlocked: Boolean(inMemoryVaultKey),
+          pinUnlockEnabled: Boolean(pinState.pinUnlockEnabled),
+        })
+        return
       }
 
       sendResponse({
@@ -373,6 +377,12 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         // 1b. Check if Two-Factor Authentication is required
         if (loginData.mfaRequired) {
+          if (loginData.mfaTicket && password) {
+            pendingMfaPasswords.set(loginData.mfaTicket, {
+              password,
+              expiresAt: Date.now() + MFA_PASSWORD_TTL_MS,
+            })
+          }
           sendResponse({
             success: true,
             mfaRequired: true,
@@ -380,10 +390,6 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
             allowedMfaTypes: loginData.allowedMfaTypes || ["totp"],
           })
           return
-        }
-
-        if (!loginData?.token) {
-          throw new Error("Invalid username or password")
         }
 
         // 2. Automatically attempt vault key decryption with the same password
@@ -424,14 +430,18 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         // 1. Verify MFA code with IRIS backend
         const mfaData = await IrisApi.verifyMfa(mfaTicket, code, mfaType)
-        if (!mfaData?.success || !mfaData?.token) {
+        if (!mfaData?.success) {
           throw new Error("Invalid verification code")
         }
 
-        // 2. Automatically attempt vault key decryption with preserved password
-        if (password) {
+        // 2. Automatically attempt vault key decryption with preserved password (from payload or background MFA cache)
+        const cachedMfa = pendingMfaPasswords.get(mfaTicket)
+        const effectivePassword = password || (cachedMfa && cachedMfa.expiresAt > Date.now() ? cachedMfa.password : "")
+        pendingMfaPasswords.delete(mfaTicket)
+
+        if (effectivePassword) {
           try {
-            await unlockWithPassword(password)
+            await unlockWithPassword(effectivePassword)
             pinFailedAttempts = 0
             pinLockoutUntil = 0
             await storage.remove(["akaromi_pin_lockout"]).catch(() => {})
@@ -469,49 +479,9 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ success: true, ...res })
       } catch (err) {
         console.error("[Akaromi] Send MFA email error:", err)
-        sendResponse({ success: false, error: err.message || "Failed to send email OTP" })
-      }
-    })()
-    return true
-  }
-
-  // 2c. Log in via API Key & Master Password
-  if (action === "LOGIN_API_KEY") {
-    ;(async () => {
-      try {
-        if (!isPrivilegedSender(sender)) {
-          throw new Error("Unauthorized sender context")
-        }
-        const { apiKey, masterPassword, accountPassword, serverUrl } = payload
-        const pass = accountPassword || masterPassword
-        if (!apiKey) throw new Error("API Key is required")
-        if (!pass) throw new Error("Account Password is required to unlock your vault")
-
-        if (serverUrl) {
-          await IrisApi.setServerUrl(serverUrl)
-        }
-
-        // 1. Test & save API key
-        const user = await IrisApi.loginWithApiKey(apiKey)
-
-        // 2. Decrypt vault with Account Password
-        try {
-          await unlockWithPassword(pass)
-        } catch (vaultErr) {
-          console.warn("[Akaromi] API key valid, but vault unlock failed:", vaultErr)
-          throw new Error("API key connected, but Account Password is incorrect for this vault")
-        }
-
-        sendResponse({
-          success: true,
-          user,
-          isUnlocked: Boolean(inMemoryVaultKey),
-        })
-      } catch (err) {
-        console.error("[Akaromi] API Key login error:", err)
         sendResponse({
           success: false,
-          error: err.message || "Failed to connect with API key",
+          error: err.message || "Failed to send email OTP",
         })
       }
     })()
@@ -545,9 +515,14 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
             const delayMs = Math.min(15 * 60 * 1000, 5000 * Math.pow(2, masterFailedAttempts - 3))
             masterLockoutUntil = Date.now() + delayMs
           }
-          await storage.set({
-            akaromi_master_lockout: { failedAttempts: masterFailedAttempts, lockoutUntil: masterLockoutUntil },
-          }).catch(() => {})
+          await storage
+            .set({
+              akaromi_master_lockout: {
+                failedAttempts: masterFailedAttempts,
+                lockoutUntil: masterLockoutUntil,
+              },
+            })
+            .catch(() => {})
           throw unlockErr
         }
 
@@ -600,7 +575,10 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ success: true, pinRequireMasterOnRestart: false })
       } catch (err) {
         console.error("[Akaromi] Setup PIN error:", err)
-        sendResponse({ success: false, error: err.message || "Failed to set up PIN" })
+        sendResponse({
+          success: false,
+          error: err.message || "Failed to set up PIN",
+        })
       }
     })()
     return true
@@ -649,12 +627,18 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
           } else if (pinFailedAttempts >= 3) {
             pinLockoutUntil = Date.now() + 5000
             await storage.set({
-              akaromi_pin_lockout: { failedAttempts: pinFailedAttempts, lockoutUntil: pinLockoutUntil },
+              akaromi_pin_lockout: {
+                failedAttempts: pinFailedAttempts,
+                lockoutUntil: pinLockoutUntil,
+              },
             })
             throw new Error(`Incorrect PIN (${pinFailedAttempts}/5 attempts). Please wait 5 seconds.`)
           } else {
             await storage.set({
-              akaromi_pin_lockout: { failedAttempts: pinFailedAttempts, lockoutUntil: pinLockoutUntil },
+              akaromi_pin_lockout: {
+                failedAttempts: pinFailedAttempts,
+                lockoutUntil: pinLockoutUntil,
+              },
             })
             throw new Error(`Incorrect PIN (${pinFailedAttempts}/5 attempts)`)
           }
@@ -720,14 +704,17 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse(result)
       } catch (err) {
         console.error("[Akaromi] Manual sync error:", err)
-        sendResponse({ success: false, error: err.message || "Failed to sync vault" })
+        sendResponse({
+          success: false,
+          error: err.message || "Failed to sync vault",
+        })
       }
     })()
     return true
   }
 
   // 3j. Default Password Manager Toggle
-    // Step 4: Native Firefox Privacy Service Integration
+  // Step 4: Native Firefox Privacy Service Integration
   // Step 4.1: Native Password Saving & Form Autofill Handover
   if (action === "SET_DEFAULT_PASSWORD_MANAGER" || action === "SET_DEFAULT_PM") {
     ;(async () => {
@@ -826,14 +813,19 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
     ;(async () => {
       const isPrivileged = isPrivilegedSender(sender)
       if (!sender || sender.id !== ext.runtime.id || (!isPrivileged && sender.frameId !== 0)) {
-        sendResponse({ matches: [], url: "", isUnlocked: false, error: "Unauthorized sender context" })
+        sendResponse({
+          matches: [],
+          url: "",
+          isUnlocked: false,
+          error: "Unauthorized sender context",
+        })
         return
       }
       await ensureVaultActive()
       if (isPrivileged) {
         resetAutoLock()
       }
-      let targetUrl = isPrivileged && payload?.url ? payload.url : (sender.url || "")
+      let targetUrl = isPrivileged && payload?.url ? payload.url : sender.url || ""
       if (isPrivileged && (!targetUrl || targetUrl.startsWith("moz-extension:"))) {
         try {
           let tabs = await ext.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => [])
@@ -873,7 +865,11 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }))
       }
 
-      sendResponse({ matches: responseMatches, url: targetUrl, isUnlocked: Boolean(inMemoryVaultKey) })
+      sendResponse({
+        matches: responseMatches,
+        url: targetUrl,
+        isUnlocked: Boolean(inMemoryVaultKey),
+      })
     })()
     return true
   }
@@ -883,7 +879,11 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
     ;(async () => {
       const isPrivileged = isPrivilegedSender(sender)
       if (!sender || sender.id !== ext.runtime.id || (!isPrivileged && sender.frameId !== 0)) {
-        sendResponse({ ciphers: [], isUnlocked: false, error: "Unauthorized sender context" })
+        sendResponse({
+          ciphers: [],
+          isUnlocked: false,
+          error: "Unauthorized sender context",
+        })
         return
       }
       await ensureVaultActive()
@@ -976,13 +976,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
           if (!uriMatched && userSelected && sender.tab?.id) {
             const scopeKey = getCallerScopeKey(callerUrl)
             const searchAuth = inlineSearchAuthorizedByTab.get(sender.tab.id)
-            searchAuthorized = Boolean(
-              searchAuth &&
-                scopeKey &&
-                searchAuth.origin === scopeKey &&
-                Date.now() < searchAuth.expiresAt &&
-                searchAuth.cipherIds.has(cipher.id)
-            )
+            searchAuthorized = Boolean(searchAuth && scopeKey && searchAuth.origin === scopeKey && Date.now() < searchAuth.expiresAt && searchAuth.cipherIds.has(cipher.id))
           }
           if (!uriMatched && !searchAuthorized) {
             throw new Error("Credential URI does not match sender origin")
@@ -1009,15 +1003,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
         }
 
-        const rawTotp =
-          cipher.data?.totpSecret ||
-          cipher.data?.totp ||
-          cipher.data?.totpUri ||
-          cipher.data?.otpauth ||
-          cipher.totpSecret ||
-          cipher.totp ||
-          cipher.login?.totp ||
-          ""
+        const rawTotp = cipher.data?.totpSecret || cipher.data?.totp || cipher.data?.totpUri || cipher.data?.otpauth || cipher.totpSecret || cipher.totp || cipher.login?.totp || ""
         const totpSecret = typeof rawTotp === "string" ? rawTotp.trim() : ""
 
         let generatedTotpCode = ""
@@ -1065,38 +1051,24 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
           const callerOrigin = getCallerScopeKey(callerUrl)
           const uriMatched = callerUrl && getMatchingLogins(callerUrl).some((m) => m.id === cipher.id)
           const tabAuth = lastAutofilledCipherByTab.get(sender.tab.id)
-          const wasAutofilledInTab = Boolean(
-            tabAuth &&
-            tabAuth.cipherId === cipher.id &&
-            tabAuth.origin &&
-            tabAuth.origin === callerOrigin &&
-            Date.now() < tabAuth.expiresAt
-          )
+          const wasAutofilledInTab = Boolean(tabAuth && tabAuth.cipherId === cipher.id && tabAuth.origin && tabAuth.origin === callerOrigin && Date.now() < tabAuth.expiresAt)
           if (!uriMatched && !wasAutofilledInTab) {
             throw new Error("Cipher not authorized for this tab")
           }
         }
 
-        const rawTotp =
-          cipher.data?.totpSecret ||
-          cipher.data?.totp ||
-          cipher.data?.totpUri ||
-          cipher.data?.otpauth ||
-          cipher.totpSecret ||
-          cipher.totp ||
-          cipher.login?.totp ||
-          ""
+        const rawTotp = cipher.data?.totpSecret || cipher.data?.totp || cipher.data?.totpUri || cipher.data?.otpauth || cipher.totpSecret || cipher.totp || cipher.login?.totp || ""
         const totpSecret = typeof rawTotp === "string" ? rawTotp.trim() : ""
         if (!totpSecret) throw new Error("No 2FA configured on this item")
 
         const totpCode = typeof IrisTotp !== "undefined" ? await IrisTotp.generateTotp(totpSecret) : ""
-        const remainingSeconds =
-          typeof IrisTotp !== "undefined" && typeof IrisTotp.getRemainingSeconds === "function"
-            ? IrisTotp.getRemainingSeconds()
-            : 30
+        const remainingSeconds = typeof IrisTotp !== "undefined" && typeof IrisTotp.getRemainingSeconds === "function" ? IrisTotp.getRemainingSeconds() : 30
         sendResponse({ success: true, totpCode, remainingSeconds })
       } catch (err) {
-        sendResponse({ success: false, error: err.message || "Failed to generate 2FA code" })
+        sendResponse({
+          success: false,
+          error: err.message || "Failed to generate 2FA code",
+        })
       }
     })()
     return true
@@ -1112,7 +1084,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
       await ensureVaultActive()
       resetAutoLock()
       sendResponse({
-        ciphers: inMemoryCiphers.filter((c) => !c.deletedAt),
+        ciphers: inMemoryCiphers,
         isUnlocked: Boolean(inMemoryVaultKey),
       })
     })()
@@ -1131,18 +1103,10 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const cipher = inMemoryCiphers.find((c) => c.id === cipherId)
         if (!cipher) throw new Error("Cipher not found")
 
-        const targetTabId =
-          tabId ||
-          sender.tab?.id ||
-          (await ext.tabs.query({ active: true, currentWindow: true }))[0]?.id
+        const targetTabId = tabId || sender.tab?.id || (await ext.tabs.query({ active: true, currentWindow: true }))[0]?.id
         if (!targetTabId) throw new Error("Target tab not found")
 
-        const rawTotp =
-          cipher.data?.totpSecret ||
-          cipher.data?.totp ||
-          cipher.data?.totpUri ||
-          cipher.data?.otpauth ||
-          ""
+        const rawTotp = cipher.data?.totpSecret || cipher.data?.totp || cipher.data?.totpUri || cipher.data?.otpauth || ""
         const hasTotp = Boolean(typeof rawTotp === "string" && rawTotp.trim())
         let totpCode = ""
         if (hasTotp && typeof IrisTotp !== "undefined") {
@@ -1337,27 +1301,26 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         const { bounds, tabId } = payload || {}
         const targetTabId = tabId || sender.tab?.id
-        if (
-          !activeQrCaptureSession ||
-          activeQrCaptureSession.expiresAt < Date.now() ||
-          activeQrCaptureSession.tabId !== targetTabId
-        ) {
+        if (!activeQrCaptureSession || activeQrCaptureSession.expiresAt < Date.now() || activeQrCaptureSession.tabId !== targetTabId) {
           throw new Error("QR capture session expired or not initiated from Akaromi popup")
         }
         activeQrCaptureSession = null
 
         const targetWindowId = sender.tab?.windowId
-        const screenshotUrl = targetWindowId !== undefined && targetWindowId !== null
-          ? await ext.tabs.captureVisibleTab(targetWindowId, { format: "png" })
-          : await ext.tabs.captureVisibleTab({ format: "png" })
+        const screenshotUrl =
+          targetWindowId !== undefined && targetWindowId !== null
+            ? await ext.tabs.captureVisibleTab(targetWindowId, {
+                format: "png",
+              })
+            : await ext.tabs.captureVisibleTab({ format: "png" })
         if (!screenshotUrl) throw new Error("Failed to capture screen")
 
         const res = await fetch(screenshotUrl)
         const blob = await res.blob()
         const fullBitmap = await createImageBitmap(blob)
 
-        const viewportW = bounds?.innerWidth || (bounds?.x + bounds?.width) || (fullBitmap.width / (bounds?.dpr || 1))
-        const viewportH = bounds?.innerHeight || (bounds?.y + bounds?.height) || (fullBitmap.height / (bounds?.dpr || 1))
+        const viewportW = bounds?.innerWidth || bounds?.x + bounds?.width || fullBitmap.width / (bounds?.dpr || 1)
+        const viewportH = bounds?.innerHeight || bounds?.y + bounds?.height || fullBitmap.height / (bounds?.dpr || 1)
 
         const scaleX = fullBitmap.width / viewportW
         const scaleY = fullBitmap.height / viewportH
@@ -1411,20 +1374,25 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
 
         if (targetTabId) {
-          ext.tabs.sendMessage(
-            targetTabId,
-            {
-              action: "QR_SCAN_SUCCESS",
-              payload: safeResult,
-            },
-            { frameId: 0 }
-          ).catch(() => {})
+          ext.tabs
+            .sendMessage(
+              targetTabId,
+              {
+                action: "QR_SCAN_SUCCESS",
+                payload: safeResult,
+              },
+              { frameId: 0 }
+            )
+            .catch(() => {})
         }
 
         sendResponse({ success: true, result: safeResult })
       } catch (err) {
         console.warn("[Akaromi] QR Screen Capture error:", err)
-        sendResponse({ success: false, error: err.message || "Failed to decode QR code" })
+        sendResponse({
+          success: false,
+          error: err.message || "Failed to decode QR code",
+        })
       }
     })()
     return true
@@ -1472,8 +1440,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         let saved
         if (id) {
           const existingCipher = inMemoryCiphers.find((c) => c.id === id)
-          const resolvedFavorite =
-            favorite !== undefined ? Boolean(favorite) : Boolean(existingCipher?.favorite)
+          const resolvedFavorite = favorite !== undefined ? Boolean(favorite) : Boolean(existingCipher?.favorite)
           saved = await IrisApi.updateCipher(id, {
             type,
             encryptedTitle,
@@ -1498,7 +1465,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
 
-  // 9b. Delete Credential
+  // 9b. Delete Credential (soft delete to trash or permanent)
   if (action === "DELETE_CIPHER") {
     ;(async () => {
       try {
@@ -1507,10 +1474,52 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         await ensureVaultActive()
         if (!inMemoryVaultKey) throw new Error("Vault is locked")
-        const { id } = payload
+        const { id, permanent } = payload || {}
         if (!id) throw new Error("Item ID is required")
 
-        await IrisApi.deleteCipher(id)
+        await IrisApi.deleteCipher(id, Boolean(permanent))
+        await syncVault({ force: true })
+        sendResponse({ success: true })
+      } catch (err) {
+        sendResponse({ success: false, error: err.message })
+      }
+    })()
+    return true
+  }
+
+  // 9b-2. Restore Credential from Trash
+  if (action === "RESTORE_CIPHER") {
+    ;(async () => {
+      try {
+        if (!isPrivilegedSender(sender)) {
+          throw new Error("Unauthorized sender context")
+        }
+        await ensureVaultActive()
+        if (!inMemoryVaultKey) throw new Error("Vault is locked")
+        const { id } = payload || {}
+        if (!id) throw new Error("Item ID is required")
+
+        await IrisApi.restoreCipher(id)
+        await syncVault({ force: true })
+        sendResponse({ success: true })
+      } catch (err) {
+        sendResponse({ success: false, error: err.message })
+      }
+    })()
+    return true
+  }
+
+  // 9b-3. Empty Trash
+  if (action === "EMPTY_TRASH") {
+    ;(async () => {
+      try {
+        if (!isPrivilegedSender(sender)) {
+          throw new Error("Unauthorized sender context")
+        }
+        await ensureVaultActive()
+        if (!inMemoryVaultKey) throw new Error("Vault is locked")
+
+        await IrisApi.emptyTrash()
         await syncVault({ force: true })
         sendResponse({ success: true })
       } catch (err) {
@@ -1580,10 +1589,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return id.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
         }
 
-        const rawAllowed =
-          Array.isArray(payload?.allowCredentials) && payload.allowCredentials.length > 0
-            ? payload.allowCredentials.map((c) => (typeof c === "string" ? c : c.id))
-            : null
+        const rawAllowed = Array.isArray(payload?.allowCredentials) && payload.allowCredentials.length > 0 ? payload.allowCredentials.map((c) => (typeof c === "string" ? c : c.id)) : null
         const allowedIds = rawAllowed ? rawAllowed.map(normalizeB64) : null
 
         let matched = []
@@ -1644,15 +1650,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
 
         const callerUrl = sender.url || ""
-        const {
-          rpId,
-          rpName,
-          userId,
-          userName,
-          userDisplayName,
-          challenge,
-          targetCipherId,
-        } = payload || {}
+        const { rpId, rpName, userId, userName, userDisplayName, challenge, targetCipherId } = payload || {}
         if (typeof challenge !== "string" || !challenge) {
           throw new Error("Missing WebAuthn challenge")
         }
@@ -1664,11 +1662,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const effectiveRpId = rpCheck.validatedRpId
         const origin = rpCheck.callerOrigin
 
-        const keyPair = await crypto.subtle.generateKey(
-          { name: "ECDSA", namedCurve: "P-256" },
-          true,
-          ["sign", "verify"]
-        )
+        const keyPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])
 
         const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey)
         const privJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey)
@@ -1677,14 +1671,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const xBytes = new Uint8Array(base64UrlToBuffer(pubJwk.x))
         const yBytes = new Uint8Array(base64UrlToBuffer(pubJwk.y))
 
-        const coseKey = new Uint8Array([
-          0xa5,
-          0x01, 0x02,
-          0x03, 0x26,
-          0x20, 0x01,
-          0x21, 0x58, 0x20, ...xBytes,
-          0x22, 0x58, 0x20, ...yBytes,
-        ])
+        const coseKey = new Uint8Array([0xa5, 0x01, 0x02, 0x03, 0x26, 0x20, 0x01, 0x21, 0x58, 0x20, ...xBytes, 0x22, 0x58, 0x20, ...yBytes])
 
         const credIdBytes = crypto.getRandomValues(new Uint8Array(32))
         const credIdB64 = bufferToBase64Url(credIdBytes)
@@ -1704,15 +1691,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const aaguid = new Uint8Array(16)
         const credIdLen = new Uint8Array([(credIdBytes.length >> 8) & 0xff, credIdBytes.length & 0xff])
 
-        const authData = new Uint8Array([
-          ...rpIdHash,
-          flags,
-          ...signCount,
-          ...aaguid,
-          ...credIdLen,
-          ...credIdBytes,
-          ...coseKey,
-        ])
+        const authData = new Uint8Array([...rpIdHash, flags, ...signCount, ...aaguid, ...credIdLen, ...credIdBytes, ...coseKey])
 
         const attestationObject = encodeCborAttestation(authData)
 
@@ -1852,26 +1831,11 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         matchedPasskey.signCount = (matchedPasskey.signCount || 0) + 1
         const signCount = matchedPasskey.signCount
-        const signCountBytes = [
-          (signCount >>> 24) & 0xff,
-          (signCount >>> 16) & 0xff,
-          (signCount >>> 8) & 0xff,
-          signCount & 0xff,
-        ]
-        const authData = new Uint8Array([
-          ...rpIdHash,
-          flags,
-          ...signCountBytes,
-        ])
+        const signCountBytes = [(signCount >>> 24) & 0xff, (signCount >>> 16) & 0xff, (signCount >>> 8) & 0xff, signCount & 0xff]
+        const authData = new Uint8Array([...rpIdHash, flags, ...signCountBytes])
 
         const signData = new Uint8Array([...authData, ...clientDataHash])
-        const privKey = await crypto.subtle.importKey(
-          "jwk",
-          matchedPasskey.privateKey,
-          { name: "ECDSA", namedCurve: "P-256" },
-          false,
-          ["sign"]
-        )
+        const privKey = await crypto.subtle.importKey("jwk", matchedPasskey.privateKey, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"])
         const rawSig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privKey, signData)
         const derSig = rawToDerSignature(new Uint8Array(rawSig))
 
@@ -1946,15 +1910,12 @@ ext.runtime.onInstalled?.addListener(async () => {
       if (!tab.id) continue
       try {
         if (ext.scripting?.insertCSS) {
-          await ext.scripting.insertCSS({
-            target: { tabId: tab.id, allFrames: false },
-            files: [
-              "content/badge.css",
-              "content/menu.css",
-              "content/passkey.css",
-              "content/content.css",
-            ],
-          }).catch(() => {})
+          await ext.scripting
+            .insertCSS({
+              target: { tabId: tab.id, allFrames: false },
+              files: ["content/badge.css", "content/menu.css", "content/passkey.css", "content/content.css"],
+            })
+            .catch(() => {})
         }
         if (ext.scripting?.executeScript) {
           await ext.scripting.executeScript({
@@ -1968,15 +1929,7 @@ ext.runtime.onInstalled?.addListener(async () => {
           })
           await ext.scripting.executeScript({
             target: { tabId: tab.id, allFrames: false },
-            files: [
-              "lib/icons.js",
-              "lib/totp.js",
-              "content/detection.js",
-              "content/badge.js",
-              "content/menu.js",
-              "content/fill.js",
-              "content/content.js",
-            ],
+            files: ["lib/icons.js", "lib/totp.js", "content/detection.js", "content/badge.js", "content/menu.js", "content/fill.js", "content/content.js"],
           })
         }
       } catch {

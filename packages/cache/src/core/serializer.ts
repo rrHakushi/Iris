@@ -1,5 +1,5 @@
-import { SerializationError } from '../errors.js';
-import type { SerializableValue } from '../types.js';
+import { SerializationError } from "../errors.js"
+import type { SerializableValue } from "../types.js"
 
 /**
  * Standard serializer interface for transforming in-memory objects to and from strings.
@@ -12,7 +12,7 @@ export interface ISerializer {
    * @returns String representation
    * @throws {SerializationError} When serialization fails
    */
-  serialize<T = SerializableValue>(value: T): string;
+  serialize<T = SerializableValue>(value: T): string
 
   /**
    * Deserialize a raw string back into a typed JavaScript value.
@@ -21,7 +21,7 @@ export interface ISerializer {
    * @returns Deserialized JavaScript value
    * @throws {SerializationError} When parsing fails
    */
-  deserialize<T = SerializableValue>(raw: string): T;
+  deserialize<T = SerializableValue>(raw: string): T
 }
 
 /**
@@ -37,13 +37,13 @@ export class JsonSerializer implements ISerializer {
    */
   public serialize<T = SerializableValue>(value: T): string {
     if (value === undefined) {
-      return JSON.stringify(null);
+      return JSON.stringify(null)
     }
     try {
-      return JSON.stringify(value);
+      return JSON.stringify(value)
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown serialization failure';
-      throw new SerializationError(`Failed to serialize cache value to JSON: ${message}`, message);
+      const message = err instanceof Error ? err.message : "Unknown serialization failure"
+      throw new SerializationError(`Failed to serialize cache value to JSON: ${message}`, message)
     }
   }
 
@@ -56,16 +56,13 @@ export class JsonSerializer implements ISerializer {
    */
   public deserialize<T = SerializableValue>(raw: string): T {
     if (raw === null || raw === undefined) {
-      return null as T;
+      return null as T
     }
     try {
-      return JSON.parse(raw) as T;
+      return JSON.parse(raw) as T
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Invalid JSON input';
-      throw new SerializationError(
-        `Failed to deserialize JSON value "${raw.slice(0, 100)}": ${message}`,
-        message,
-      );
+      const message = err instanceof Error ? err.message : "Invalid JSON input"
+      throw new SerializationError(`Failed to deserialize JSON value "${raw.slice(0, 100)}": ${message}`, message)
     }
   }
 }
@@ -73,4 +70,4 @@ export class JsonSerializer implements ISerializer {
 /**
  * Global default JSON serializer singleton instance.
  */
-export const defaultSerializer = new JsonSerializer();
+export const defaultSerializer = new JsonSerializer()

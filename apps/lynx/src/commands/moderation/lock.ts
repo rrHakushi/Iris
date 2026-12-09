@@ -1,24 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChannelType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  TextChannel,
-  PermissionFlagsBits,
-  MessageFlags,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
+import { ApplicationCommandOptionType, ChannelType, ChatInputCommandInteraction, EmbedBuilder, TextChannel, PermissionFlagsBits, MessageFlags } from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error");
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success");
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class LockCommand extends Command {
   constructor() {
@@ -53,56 +39,51 @@ Lock a channel by denying @everyone permission to send messages.
 
 ### Details
 - Permissions modified: \`SendMessages\`.`,
-    });
+    })
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const channel = (interaction.options.getChannel("channel") ||
-      interaction.channel) as TextChannel;
+    const channel = (interaction.options.getChannel("channel") || interaction.channel) as TextChannel
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
     successEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
 
     if (!channel) {
-      errorEmbed.setDescription("Could not resolve the channel.");
+      errorEmbed.setDescription("Could not resolve the channel.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
-    if (
-      channel.permissionOverwrites.cache
-        .get(interaction.guild!.id)
-        ?.deny.has(PermissionFlagsBits.SendMessages)
-    ) {
-      errorEmbed.setDescription("This channel is already locked.");
+    if (channel.permissionOverwrites.cache.get(interaction.guild!.id)?.deny.has(PermissionFlagsBits.SendMessages)) {
+      errorEmbed.setDescription("This channel is already locked.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     try {
       await channel.permissionOverwrites.edit(interaction.guild!.id, {
         SendMessages: false,
-      });
+      })
 
-      successEmbed.setDescription(`Successfully locked ${channel}.`);
-      return interaction.reply({ embeds: [successEmbed] });
+      successEmbed.setDescription(`Successfully locked ${channel}.`)
+      return interaction.reply({ embeds: [successEmbed] })
     } catch (error) {
-      console.error(error);
-      errorEmbed.setDescription("An error occurred while locking the channel.");
+      console.error(error)
+      errorEmbed.setDescription("An error occurred while locking the channel.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
   }
 }

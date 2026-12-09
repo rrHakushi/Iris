@@ -7,45 +7,13 @@ import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import { useIrisSidebar } from "../../sidebar-provider"
 import type { SettingsTabProps } from "../types"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconCheck,
-  IconRotate2,
-  IconRefresh,
-  IconLayoutSidebar,
-  IconLayoutSidebarRight,
-  IconLayoutNavbar,
-  IconLayoutBottombar,
-  IconAdjustmentsHorizontal,
-  IconApps,
-} from "@tabler/icons-react"
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconRotate2, IconRefresh, IconLayoutSidebar, IconLayoutSidebarRight, IconLayoutNavbar, IconLayoutBottombar, IconAdjustmentsHorizontal, IconApps } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import {
-  getSidebarCustomization,
-  getAppSidebarCustomization,
-  type SidebarPosition,
-} from "@NamelessLiberty/shared"
-import { cn } from "@workspace/ui/lib/utils"
-import type {
-  AppSidebarCustomization,
-  CustomSidebarGroup,
-  CustomSidebarItem,
-} from "@/types/sidebar-config"
+import { getSidebarCustomization, getAppSidebarCustomization, type SidebarPosition } from "@NamelessLiberty/shared"
+import type { AppSidebarCustomization, CustomSidebarGroup, CustomSidebarItem } from "@/types/sidebar-config"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
-import {
-  filterSidebarConfig,
-  applySidebarCustomization,
-  getSectionKey,
-} from "@/lib/navigation"
+import { filterSidebarConfig, applySidebarCustomization, getSectionKey } from "@/lib/navigation"
 import { SidebarCanvasEditor } from "./sidebar/sidebar-canvas-editor"
 import { SidebarCustomGroupDialog } from "./sidebar/sidebar-custom-group-dialog"
 import { SidebarCustomLinkDialog } from "./sidebar/sidebar-custom-link-dialog"
@@ -82,37 +50,24 @@ const POSITION_OPTIONS: PositionOption[] = [
   },
 ]
 
-export function SidebarSettingsTab({
-  setFooterContent,
-}: SettingsTabProps): React.JSX.Element {
+export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.sidebarSettings")
   const { data: session } = useSession()
   const { user, updateSidebar } = useUser()
   const pathname = usePathname() || "/"
-  const {
-    sidebarConfig: currentActiveConfig,
-    position: currentActivePosition,
-    setPosition: setGlobalPosition,
-  } = useIrisSidebar()
+  const { sidebarConfig: currentActiveConfig, position: currentActivePosition, setPosition: setGlobalPosition } = useIrisSidebar()
 
   // Multi-app navigation configurations registry
   const baseAppConfigs = useAllAppSidebarConfigs(session)
 
   // Resolve currently active app with priority: pathname match -> active config match -> default 'borealis'
   const defaultActiveAppId = useMemo(() => {
-    if (pathname.startsWith("/akaromi") || pathname.startsWith("/iris-pass"))
-      return "akaromi"
-    if (pathname.startsWith("/kiroshi") || pathname.startsWith("/iris-search"))
-      return "kiroshi"
+    if (pathname.startsWith("/akaromi") || pathname.startsWith("/iris-pass")) return "akaromi"
+    if (pathname.startsWith("/kiroshi") || pathname.startsWith("/iris-search")) return "kiroshi"
     if (pathname.startsWith("/tesseract")) return "tesseract"
-    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account"))
-      return "eleuthia"
+    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account")) return "eleuthia"
     if (currentActiveConfig && currentActiveConfig.length > 0) {
-      const match = baseAppConfigs.find((app) =>
-        app.config.some((sec) =>
-          currentActiveConfig.some((s) => s.section === sec.section)
-        )
-      )
+      const match = baseAppConfigs.find((app) => app.config.some((sec) => currentActiveConfig.some((s) => s.section === sec.section)))
       if (match) return match.appId
     }
     return "borealis"
@@ -146,9 +101,7 @@ export function SidebarSettingsTab({
     }
     if (typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem(
-          POSITION_STORAGE_KEY
-        ) as SidebarPosition | null
+        const stored = localStorage.getItem(POSITION_STORAGE_KEY) as SidebarPosition | null
         if (stored && ["left", "right", "top", "bottom"].includes(stored)) {
           return stored
         }
@@ -159,16 +112,11 @@ export function SidebarSettingsTab({
     return currentActivePosition || "left"
   }, [user?.customization, currentActivePosition])
 
-  const [tempPosition, setTempPosition] =
-    useState<SidebarPosition>(initialResolvedPosition)
-  const [savedPosition, setSavedPosition] =
-    useState<SidebarPosition>(initialResolvedPosition)
+  const [tempPosition, setTempPosition] = useState<SidebarPosition>(initialResolvedPosition)
+  const [savedPosition, setSavedPosition] = useState<SidebarPosition>(initialResolvedPosition)
 
   // Per-app customization state map: appId -> AppSidebarCustomization
-  const initialAppCustomizations = useMemo((): Record<
-    string,
-    AppSidebarCustomization
-  > => {
+  const initialAppCustomizations = useMemo((): Record<string, AppSidebarCustomization> => {
     const map: Record<string, AppSidebarCustomization> = {}
 
     if (user?.customization) {
@@ -195,17 +143,14 @@ export function SidebarSettingsTab({
     return map
   }, [user?.customization])
 
-  const [tempAppCustomizations, setTempAppCustomizations] =
-    useState<Record<string, AppSidebarCustomization>>(initialAppCustomizations)
-  const [savedAppCustomizations, setSavedAppCustomizations] =
-    useState<Record<string, AppSidebarCustomization>>(initialAppCustomizations)
+  const [tempAppCustomizations, setTempAppCustomizations] = useState<Record<string, AppSidebarCustomization>>(initialAppCustomizations)
+  const [savedAppCustomizations, setSavedAppCustomizations] = useState<Record<string, AppSidebarCustomization>>(initialAppCustomizations)
 
   const [isSaving, setIsSaving] = useState(false)
 
   // Dialogs state
   const [groupDialogOpen, setGroupDialogOpen] = useState(false)
-  const [editingGroup, setEditingGroup] =
-    useState<CustomSidebarGroup | null>(null)
+  const [editingGroup, setEditingGroup] = useState<CustomSidebarGroup | null>(null)
   const [linkDialogOpen, setLinkDialogOpen] = useState(false)
   const [editingLink, setEditingLink] = useState<CustomSidebarItem | null>(null)
 
@@ -213,10 +158,7 @@ export function SidebarSettingsTab({
   useEffect(() => {
     if (user?.customization) {
       const sidebarCust = getSidebarCustomization(user.customization)
-      if (
-        sidebarCust.position &&
-        ["left", "right", "top", "bottom"].includes(sidebarCust.position)
-      ) {
+      if (sidebarCust.position && ["left", "right", "top", "bottom"].includes(sidebarCust.position)) {
         setTempPosition(sidebarCust.position)
         setSavedPosition(sidebarCust.position)
       }
@@ -229,32 +171,17 @@ export function SidebarSettingsTab({
 
   const isDirty = useMemo(() => {
     const posDirty = tempPosition !== savedPosition
-    const custDirty =
-      JSON.stringify(tempAppCustomizations) !==
-      JSON.stringify(savedAppCustomizations)
+    const custDirty = JSON.stringify(tempAppCustomizations) !== JSON.stringify(savedAppCustomizations)
     return posDirty || custDirty
-  }, [
-    tempPosition,
-    savedPosition,
-    tempAppCustomizations,
-    savedAppCustomizations,
-  ])
+  }, [tempPosition, savedPosition, tempAppCustomizations, savedAppCustomizations])
 
   // Current active app raw base configuration
-  const activeAppEntry = useMemo(
-    () =>
-      allAppConfigs.find((a) => a.appId === activeAppId) || allAppConfigs[0],
-    [allAppConfigs, activeAppId]
-  )
+  const activeAppEntry = useMemo(() => allAppConfigs.find((a) => a.appId === activeAppId) || allAppConfigs[0], [allAppConfigs, activeAppId])
 
   const userPermissions = user?.permissions
   const filteredBaseConfig = useMemo(() => {
     // If editing the currently active app and active config is available, use currently active config as default
-    if (
-      activeAppId === defaultActiveAppId &&
-      currentActiveConfig &&
-      currentActiveConfig.length > 0
-    ) {
+    if (activeAppId === defaultActiveAppId && currentActiveConfig && currentActiveConfig.length > 0) {
       return currentActiveConfig
     }
     if (!activeAppEntry) return []
@@ -280,12 +207,7 @@ export function SidebarSettingsTab({
 
   // Preview config with customizations applied (excluding hidden items from sidebar canvas, preserving empty sections)
   const previewConfig = useMemo(() => {
-    return applySidebarCustomization(
-      filteredBaseConfig,
-      currentAppCustomization,
-      allAppConfigs,
-      { includeHidden: false, preserveEmptySections: true }
-    )
+    return applySidebarCustomization(filteredBaseConfig, currentAppCustomization, allAppConfigs, { includeHidden: false, preserveEmptySections: true })
   }, [filteredBaseConfig, currentAppCustomization, allAppConfigs])
 
   // Existing sections for target section pickers
@@ -398,10 +320,7 @@ export function SidebarSettingsTab({
       // 1. Save to local storage for instant zero-latency access
       try {
         localStorage.setItem(POSITION_STORAGE_KEY, tempPosition)
-        localStorage.setItem(
-          SIDEBAR_CUSTOMIZATION_STORAGE_KEY,
-          JSON.stringify(tempAppCustomizations)
-        )
+        localStorage.setItem(SIDEBAR_CUSTOMIZATION_STORAGE_KEY, JSON.stringify(tempAppCustomizations))
       } catch {
         // ignore
       }
@@ -436,13 +355,7 @@ export function SidebarSettingsTab({
     } finally {
       setIsSaving(false)
     }
-  }, [
-    tempPosition,
-    tempAppCustomizations,
-    setGlobalPosition,
-    updateSidebar,
-    t,
-  ])
+  }, [tempPosition, tempAppCustomizations, setGlobalPosition, updateSidebar, t])
 
   // Inject Save/Reset footer actions into settings modal
   useEffect(() => {
@@ -450,36 +363,19 @@ export function SidebarSettingsTab({
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400"
-            >
+            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleResetAll}
-            className="cursor-pointer rounded-xl text-xs"
-          >
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleResetAll}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
           </Button>
 
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleSave}
-            className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-          >
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave} className="gap-1.5 font-bold">
             {isSaving ? (
               <>
                 <Spinner className="size-3.5" />
@@ -504,32 +400,19 @@ export function SidebarSettingsTab({
   return (
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       {/* 1. Position Selector Grid */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
-              <IconAdjustmentsHorizontal
-                className="size-4.5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <CardTitle className="text-sm font-semibold whitespace-nowrap">
-                {t("position")}
-              </CardTitle>
+              <IconAdjustmentsHorizontal className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("position")}</CardTitle>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              onPress={handleResetToDefault}
-              className="cursor-pointer gap-1 rounded-xl text-[11px] text-muted-foreground hover:text-foreground"
-            >
+            <Button type="button" variant="outline" size="xs" onClick={handleResetToDefault} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
               <IconRefresh data-icon="inline-start" className="size-3" />
               <span>{t("resetToDefault")}</span>
             </Button>
           </div>
-          <CardDescription className="text-xs">
-            {t("positionDescription")}
-          </CardDescription>
+          <CardDescription className="text-xs">{t("positionDescription")}</CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -544,21 +427,19 @@ export function SidebarSettingsTab({
                   type="button"
                   onClick={() => handleSelectPosition(opt.id)}
                   className={cn(
-                    "group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-4 text-start transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                    isSelected
-                      ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30"
-                      : "border-border/70 bg-muted/20 hover:border-border hover:bg-muted/40"
+                    "group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-4 text-start transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+                    isSelected ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30" : "border-border/70 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   {/* Visual Layout Mockup Diagram */}
                   <div className="flex h-20 w-full items-center justify-center rounded-xl border border-border/60 bg-background/80 p-2 shadow-inner">
-                    <div className="relative flex h-full w-full overflow-hidden rounded-lg border border-border/70 bg-muted/40">
+                    <div className="relative flex h-full w-full overflow-hidden rounded-lg border border-border/70 bg-(--accent)/40">
                       {opt.id === "left" && (
                         <div className="flex size-full flex-row">
                           <div className="h-full w-1/4 rounded-s-md border-e border-primary/40 bg-primary/30" />
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                         </div>
                       )}
@@ -566,8 +447,8 @@ export function SidebarSettingsTab({
                       {opt.id === "right" && (
                         <div className="flex size-full flex-row">
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                           <div className="h-full w-1/4 rounded-e-md border-s border-primary/40 bg-primary/30" />
                         </div>
@@ -575,13 +456,13 @@ export function SidebarSettingsTab({
 
                       {opt.id === "top" && (
                         <div className="flex size-full flex-col">
-                          <div className="h-1/3 w-full rounded-t-md border-b border-primary/40 bg-primary/30 flex items-center px-1 gap-1">
+                          <div className="flex h-1/3 w-full items-center gap-1 rounded-t-md border-b border-primary/40 bg-primary/30 px-1">
                             <div className="size-1.5 rounded-full bg-primary" />
                             <div className="h-1.5 w-1/3 rounded-xs bg-primary/50" />
                           </div>
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                         </div>
                       )}
@@ -589,10 +470,10 @@ export function SidebarSettingsTab({
                       {opt.id === "bottom" && (
                         <div className="flex size-full flex-col">
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
-                          <div className="h-1/3 w-full rounded-b-md border-t border-primary/40 bg-primary/30 flex items-center px-1 gap-1">
+                          <div className="flex h-1/3 w-full items-center gap-1 rounded-b-md border-t border-primary/40 bg-primary/30 px-1">
                             <div className="size-1.5 rounded-full bg-primary" />
                             <div className="h-1.5 w-1/3 rounded-xs bg-primary/50" />
                           </div>
@@ -604,23 +485,14 @@ export function SidebarSettingsTab({
                   {/* Header & Title */}
                   <div className="flex w-full items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div
-                        className={cn(
-                          "flex size-7 items-center justify-center rounded-lg transition-colors",
-                          isSelected
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground group-hover:text-foreground"
-                        )}
-                      >
+                      <div className={cn("flex size-7 items-center justify-center rounded-lg transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel) group-hover:text-foreground")}>
                         <Icon className="size-4" />
                       </div>
-                      <span className="text-xs font-semibold text-foreground">
-                        {t(opt.labelKey)}
-                      </span>
+                      <span className="text-xs font-semibold text-foreground">{t(opt.labelKey)}</span>
                     </div>
 
                     {isSelected && (
-                      <Badge className="size-5 shrink-0 rounded-full bg-primary p-0 text-primary-foreground flex items-center justify-center">
+                      <Badge className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary p-0 text-primary-foreground">
                         <IconCheck className="size-3 stroke-[3]" />
                       </Badge>
                     )}
@@ -633,19 +505,17 @@ export function SidebarSettingsTab({
       </Card>
 
       {/* 2. Desktop Sidebar Layout & Available Inventory */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <IconLayoutSidebar className="size-4.5 text-primary" />
-              <CardTitle className="text-sm font-semibold">
-                {t("sidebarLayout")}
-              </CardTitle>
+              <CardTitle className="text-sm font-semibold">{t("sidebarLayout")}</CardTitle>
             </div>
 
             {/* App Selector Tabs */}
             {allAppConfigs.length > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
+              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-(--accent)/40 p-1">
                 {allAppConfigs.map((app) => (
                   <button
                     key={app.appId}
@@ -653,9 +523,7 @@ export function SidebarSettingsTab({
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId
-                        ? "bg-background text-foreground font-bold shadow-2xs"
-                        : "text-muted-foreground hover:text-foreground"
+                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />
@@ -694,22 +562,9 @@ export function SidebarSettingsTab({
       </Card>
 
       {/* Modals */}
-      <SidebarCustomGroupDialog
-        open={groupDialogOpen}
-        onOpenChange={setGroupDialogOpen}
-        initialGroup={editingGroup}
-        onSaveGroup={handleSaveGroup}
-        allAppConfigs={allAppConfigs}
-        existingSections={existingSections}
-      />
+      <SidebarCustomGroupDialog open={groupDialogOpen} onOpenChange={setGroupDialogOpen} initialGroup={editingGroup} onSaveGroup={handleSaveGroup} allAppConfigs={allAppConfigs} existingSections={existingSections} />
 
-      <SidebarCustomLinkDialog
-        open={linkDialogOpen}
-        onOpenChange={setLinkDialogOpen}
-        initialLink={editingLink}
-        onSaveLink={handleSaveLink}
-        existingSections={existingSections}
-      />
+      <SidebarCustomLinkDialog open={linkDialogOpen} onOpenChange={setLinkDialogOpen} initialLink={editingLink} onSaveLink={handleSaveLink} existingSections={existingSections} />
     </div>
   )
 }

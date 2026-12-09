@@ -14,15 +14,11 @@ import {
   IconUsers,
   IconBuildingStore,
   IconCategory,
-} from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
-import { Button } from "@workspace/ui/components/button"
+} from "@NamelessLiberty/hephaestus/icons"
+import { Button, cn } from "@NamelessLiberty/hephaestus"
 import { type BrowseCategory, BROWSE_CATEGORIES } from "@NamelessLiberty/borealis/lib/browse-history"
 
-const CATEGORY_ICONS: Record<
-  BrowseCategory,
-  React.ComponentType<{ className?: string }>
-> = {
+const CATEGORY_ICONS: Record<BrowseCategory, React.ComponentType<{ className?: string }>> = {
   anime: IconTheater,
   manga: IconBook,
   movies: IconMovie,
@@ -42,10 +38,7 @@ interface BrowseCategoryNavProps {
   className?: string
 }
 
-export function getCategoryLabel(
-  cat: BrowseCategory,
-  t: (key: string) => string
-): string {
+export function getCategoryLabel(cat: BrowseCategory, t: (key: string) => string): string {
   switch (cat) {
     case "anime":
       return t("categories.anime")
@@ -72,25 +65,16 @@ export function getCategoryLabel(
   }
 }
 
-export function BrowseCategoryNav({
-  activeCategory,
-  onSelectCategory,
-  className,
-}: BrowseCategoryNavProps) {
+export function BrowseCategoryNav({ activeCategory, onSelectCategory, className }: BrowseCategoryNavProps) {
   const t = useTranslations("browse")
   const containerRef = useRef<HTMLDivElement>(null)
   const activeBtnRef = useRef<HTMLButtonElement>(null)
 
-  // Scroll active category tab into view smoothly
   useEffect(() => {
     if (activeBtnRef.current && containerRef.current) {
       const container = containerRef.current
       const btn = activeBtnRef.current
-      const btnLeft = btn.offsetLeft
-      const btnWidth = btn.offsetWidth
-      const containerWidth = container.offsetWidth
-
-      const targetScroll = btnLeft - containerWidth / 2 + btnWidth / 2
+      const targetScroll = btn.offsetLeft - container.offsetWidth / 2 + btn.offsetWidth / 2
       container.scrollTo({
         left: Math.max(0, targetScroll),
         behavior: "smooth",
@@ -99,17 +83,15 @@ export function BrowseCategoryNav({
   }, [activeCategory])
 
   return (
-    <nav
-      aria-label={t("title")}
-      className={cn("relative flex items-center overflow-hidden", className)}
-    >
+    <nav aria-label={t("title")} className={cn("relative flex items-center justify-center overflow-hidden", className)}>
       <div
         ref={containerRef}
         role="tablist"
         aria-orientation="horizontal"
-        className="-mx-4 no-scrollbar flex max-w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:max-w-full sm:px-0"
+        className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5"
       >
-        {BROWSE_CATEGORIES.map((cat) => {
+        <div className="mx-auto flex w-max items-center gap-1.5">
+          {BROWSE_CATEGORIES.map((cat) => {
           const Icon = CATEGORY_ICONS[cat.key]
           const isActive = activeCategory === cat.key
 
@@ -117,11 +99,14 @@ export function BrowseCategoryNav({
             <Button
               key={cat.key}
               ref={isActive ? activeBtnRef : null}
-              variant={isActive ? "default" : "secondary"}
-              size="sm"
+              type="button"
+              variant={isActive ? "primary" : "outline"}
+              size="s"
+              borderRadius="xl"
+              startIcon={<Icon className="size-3.5" aria-hidden="true" />}
               aria-current={isActive ? "page" : undefined}
               id={`tab-${cat.key}`}
-              onPress={() => onSelectCategory(cat.key)}
+              onClick={() => onSelectCategory(cat.key)}
               onKeyDown={(e) => {
                 const tabs = BROWSE_CATEGORIES.map((c) => c.key)
                 const currentIndex = tabs.indexOf(activeCategory)
@@ -131,29 +116,20 @@ export function BrowseCategoryNav({
                   onSelectCategory(tabs[nextIndex]!)
                 } else if (e.key === "ArrowLeft") {
                   e.preventDefault()
-                  const prevIndex =
-                    (currentIndex - 1 + tabs.length) % tabs.length
+                  const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length
                   onSelectCategory(tabs[prevIndex]!)
                 }
               }}
               className={cn(
-                "group relative flex h-auto shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-all select-none",
-                isActive
-                  ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20"
-                  : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.98]"
+                "shrink-0 rounded-full text-xs",
+                !isActive && "bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
               )}
             >
-              <Icon
-                className={cn(
-                  "size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110",
-                  isActive ? "text-primary-foreground" : "text-muted-foreground"
-                )}
-                aria-hidden="true"
-              />
-              <span>{getCategoryLabel(cat.key, t)}</span>
+              {getCategoryLabel(cat.key, t)}
             </Button>
           )
         })}
+        </div>
       </div>
     </nav>
   )
