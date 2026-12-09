@@ -34,7 +34,7 @@ RUN --mount=type=secret,id=app_env,target=/app/.env \
     set -a && . /app/.env && set +a && \
     export INFISICAL_TOKEN="$(cat /run/secrets/infisical_token)" && \
     export INFISICAL_API_URL="${INFISICAL_SITE_URL%/}/api" && \
-    bun run codegen && \
+    bun x turbo run build --filter=@NamelessLiberty/elysia && \
     bun build \
     --compile \
     --minify-whitespace \
