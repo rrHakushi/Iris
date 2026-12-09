@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import { IconExternalLink } from "@tabler/icons-react"
+import { IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 interface BorealisFormattedTextProps {

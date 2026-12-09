@@ -3,12 +3,16 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 
-import { IconCheck, IconStar, IconX } from "@tabler/icons-react"
+import { IconCheck, IconStar, IconX } from "@NamelessLiberty/hephaestus/icons"
 
-import { cn } from "@workspace/ui/lib/utils"
-
-import { Button } from "@workspace/ui/components/button"
-import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import {
+  Button,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownTrigger,
+  cn,
+} from "@NamelessLiberty/hephaestus"
 import { useBorealisCard } from "../borealis-card-context"
 
 import { normalizeListStatus, type ListStatus } from "../media-list-status-text"
@@ -32,7 +36,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
   const effectiveOnScoreChange = onScoreChange ?? config.onScoreChange
 
   const containerClassName = cn(
-    "relative block w-full overflow-hidden rounded-xl bg-muted outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
+    "relative block w-full overflow-hidden rounded-(--radius-lg) bg-(--accent) outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
     effectiveRatio === "square" && "aspect-square",
     (effectiveRatio === "poster" || !effectiveRatio) && "aspect-2/3 aspect-[2/3]",
     effectiveRatio === "video" && "aspect-video",
@@ -99,47 +103,60 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
 
               if (effectiveOnScoreChange || config.onSaveEntry) {
                 return (
-                  <div className="pointer-events-auto">
-                    <DropdownMenuTrigger>
-                      <Button
+                  <div
+                    className="pointer-events-auto"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                    }}
+                  >
+                    <Dropdown>
+                      <DropdownTrigger
                         variant="ghost"
-                        size="sm"
+                        size="xs"
+                        effect="frost"
+                        borderRadius="m"
                         className={cn(
-                          "h-5 cursor-pointer gap-1 rounded-md border px-1.5 text-[10px] font-black shadow-md backdrop-blur-md transition-colors select-none",
-                          hasScore ? "bg-frost border-primary/40 text-foreground hover:border-primary hover:bg-black/60" : "bg-frost border-zinc-700/60 text-zinc-400 hover:border-zinc-500 hover:bg-black/60"
+                          "h-5 cursor-pointer gap-1 px-1.5 text-[10px] font-black shadow-md select-none",
+                          hasScore ? "border-primary/50 bg-(--surface)/90! text-(--foreground)!" : "border-(--border) bg-(--surface)/90! text-(--foreground)/75!"
                         )}
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                        }}
                         aria-label={`Score: ${displayScore}. Click to change.`}
                       >
-                        <IconStar className={cn("size-3", hasScore ? "text-primary" : "text-zinc-500")} />
+                        <IconStar className={cn("size-3", hasScore ? "text-primary" : "text-muted-foreground")} />
                         <span>{displayScore}</span>
-                      </Button>
-                      <DropdownMenu
-                        placement="bottom start"
-                        className="z-[100] max-h-[108px] w-auto min-w-[115px] [scrollbar-width:thin] overflow-y-auto overscroll-contain border border-primary/40 bg-black/65 text-[10px] text-foreground shadow-2xl backdrop-blur-md"
+                      </DropdownTrigger>
+                      <DropdownContent
+                        side="bottom"
+                        align="start"
+                        effect="frost"
+                        className="z-[100]! max-h-[140px] w-auto min-w-[115px] [scrollbar-width:thin] overflow-y-auto overscroll-contain text-[10px] shadow-2xl"
                       >
                         {SCORE_OPTIONS.map((scoreVal) => {
                           const isSelected = currentScoreNum !== null && (currentScoreNum === scoreVal || currentScoreNum / 10 === scoreVal || currentScoreNum === scoreVal * 10)
                           return (
-                            <DropdownMenuItem key={scoreVal} onAction={() => handleScoreSelect(scoreVal)} className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[10px] font-medium">
+                            <DropdownItem
+                              key={scoreVal}
+                              onClick={() => handleScoreSelect(scoreVal)}
+                              className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[10px] font-medium"
+                            >
                               <IconStar className="size-3 shrink-0 text-primary" />
-                              <span className={cn(isSelected && "font-bold text-foreground")}>
+                              <span className={cn(isSelected && "font-bold text-(--foreground)")}>
                                 {scoreVal} <span className="text-primary">/</span> 10
                               </span>
                               {isSelected && <IconCheck className="ms-auto size-3 shrink-0 text-primary" />}
-                            </DropdownMenuItem>
+                            </DropdownItem>
                           )
                         })}
-                        <DropdownMenuItem onAction={() => handleScoreSelect(null)} className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[9px] font-medium text-primary hover:text-primary">
+                        <DropdownItem
+                          onClick={() => handleScoreSelect(null)}
+                          className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[9px] font-medium text-primary"
+                        >
                           <IconX className="size-3 shrink-0 text-primary" />
                           <span>N/A</span>
                           {!hasScore && <IconCheck className="ms-auto size-3 shrink-0 text-primary" />}
-                        </DropdownMenuItem>
-                      </DropdownMenu>
-                    </DropdownMenuTrigger>
+                        </DropdownItem>
+                      </DropdownContent>
+                    </Dropdown>
                   </div>
                 )
               }
@@ -147,11 +164,11 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
               return (
                 <div
                   className={cn(
-                    "inline-flex h-5 items-center gap-1 rounded-md border px-1.5 font-mono text-[10px] font-black shadow-md backdrop-blur-md",
-                    hasScore ? "bg-frost border-primary/40 text-foreground hover:border-primary hover:bg-black/60" : "bg-frost border-zinc-700/60 text-zinc-400"
+                    "inline-flex h-5 items-center gap-1 rounded-(--radius-md) border bg-(--surface)/90 px-1.5 font-mono text-[10px] font-black shadow-md backdrop-blur-md",
+                    hasScore ? "border-primary/50 text-(--foreground)" : "border-(--border) text-(--foreground)/75"
                   )}
                 >
-                  <IconStar className={cn("size-3", hasScore ? "text-primary" : "text-zinc-500")} />
+                  <IconStar className={cn("size-3", hasScore ? "text-primary" : "text-(--foreground)/60")} />
                   <span>{displayScore}</span>
                 </div>
               )

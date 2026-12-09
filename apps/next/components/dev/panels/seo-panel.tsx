@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { IconAlertTriangle, IconCircleCheck, IconEye, IconRefresh } from "@tabler/icons-react"
+import { IconAlertTriangle, IconCircleCheck, IconEye, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { PlatformPreviews } from "../platform-previews"

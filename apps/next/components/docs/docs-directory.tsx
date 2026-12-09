@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { IconAlertTriangle, IconFileCode, IconRoute, IconSearch } from "@tabler/icons-react"
+import { IconAlertTriangle, IconFileCode, IconRoute, IconSearch } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"

@@ -93,7 +93,7 @@ export const RELIQUARY_VISIBILITIES = ["PUBLIC", "UNLISTED", "PRIVATE"] as const
 
 export const RELIQUARY_CATEGORIES = ["API_DOCS", "WIKI", "GUIDES", "TUTORIALS", "REFERENCE", "OTHER"] as const satisfies readonly ReliquaryCategory[]
 
-export const ENTRY_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "ULTRA"] as const
+export const ENTRY_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "HIGHER", "ULTRA", "EXTREME"] as const
 
 export const LIST_STATUSES = ["IN_PROGRESS", "ON_HOLD", "DROPPED", "COMPLETED", "PLANNED", "MAYBE"] as const satisfies readonly ListStatus[]
 

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useMemo, useRef, useEffect } from "react"
-import { IconChevronDown, IconChevronRight, IconCheck, IconDeviceTv } from "@tabler/icons-react"
+import { IconChevronDown, IconChevronRight, IconCheck, IconDeviceTv } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import type { CanonicalMediaCategory } from "./types"

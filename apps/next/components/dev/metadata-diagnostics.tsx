@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import { IconCircleCheck, IconAlertTriangle, IconAlertCircle, IconInfoCircle, IconCopy, IconCheck, IconSearch, IconCode } from "@tabler/icons-react"
+import { IconCircleCheck, IconAlertTriangle, IconAlertCircle, IconInfoCircle, IconCopy, IconCheck, IconSearch, IconCode } from "@NamelessLiberty/hephaestus/icons"
 import type { PageMetadataInfo, DiagnosticItem, DiagnosticStatus } from "./types"
 
 interface MetadataDiagnosticsProps {

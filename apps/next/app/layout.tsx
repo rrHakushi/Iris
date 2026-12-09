@@ -1,7 +1,5 @@
-import { Instrument_Sans, Oxanium, JetBrains_Mono } from "next/font/google"
 import "@workspace/ui/globals.css"
 import "./globals.css"
-import { cn } from "@workspace/ui/lib/utils"
 import React from "react"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages } from "next-intl/server"
@@ -16,19 +14,6 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
 }
-
-const oxaniumHeading = Oxanium({
-  subsets: ["latin"],
-  variable: "--font-heading",
-})
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-})
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -64,7 +49,7 @@ export default async function RootLayout({
   const [locale, messages] = await Promise.all([getLocale(), getMessages()])
 
   return (
-    <html lang={locale} suppressHydrationWarning className={cn("dark antialiased", instrumentSans.variable, oxaniumHeading.variable, "font-mono", jetbrainsMono.variable)}>
+    <html lang={locale} suppressHydrationWarning className="dark antialiased font-sans">
       <body suppressHydrationWarning className="min-h-svh bg-background text-foreground selection:bg-primary/20 selection:text-primary">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <TauriTitlebar />

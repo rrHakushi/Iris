@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { IconBrandYoutube, IconPlayerPlay, IconVideo } from "@tabler/icons-react"
+import { IconBrandYoutube, IconPlayerPlay, IconVideo } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Dialog, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import type { TrailerItem } from "../media-types"

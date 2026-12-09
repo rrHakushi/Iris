@@ -29,11 +29,10 @@ import {
   IconStar,
   IconTrash,
   IconX,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { BorealisDatePicker } from "../date-picker"
-import { cn } from "@workspace/ui/lib/utils"
 import { elysia } from "@/lib/elysia"
-import { Button } from "@workspace/ui/components/button"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 import { getMediaListStatusIcon } from "../media-list-status-badge"
 
@@ -355,34 +354,30 @@ export function BorealisCardHoverEditForm({
 
   return (
     <div className="flex shrink-0 flex-col gap-3 p-4 select-none">
-      {/* Row 1: STATUS (Dropdown) | SCORE (with steppers) | REWATCHES (with steppers) */}
-      <div className={cn("grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] gap-1.5", statusDropdownOpen ? "relative z-50" : "relative z-20")}>
-        {/* Status Dropdown - High Z-index with frosted blur surface */}
+      {/* Row 1: Status | Score | Rewatches */}
+      <div className={cn("grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] gap-2", statusDropdownOpen ? "relative z-50" : "relative z-20")}>
+        {/* Status Dropdown */}
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase">
-            <IconActivity className="size-3 shrink-0" />
+          <label className="flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground">
+            <IconActivity className="size-3 shrink-0 text-primary" />
             <span className="truncate">Status</span>
           </label>
           <div ref={statusContainerRef} className={cn("relative", statusDropdownOpen && "z-50")}>
             <button
               type="button"
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className="border-frost bg-frost flex h-8 w-full cursor-pointer items-center justify-between gap-1 rounded-lg border px-2 text-xs font-semibold text-foreground backdrop-blur-md transition-colors hover:border-zinc-500"
+              className="flex h-8 w-full cursor-pointer items-center justify-between gap-1 rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2.5 text-xs font-medium text-(--foreground) transition-colors hover:border-primary/40"
             >
               <div className="flex items-center gap-1.5 truncate">
                 <CurrentStatusIcon className={cn("size-3.5 shrink-0", currentStatusColor)} />
-                <span className="truncate text-[11px]">{currentStatusLabel}</span>
+                <span className="truncate text-xs">{currentStatusLabel}</span>
               </div>
-              <IconChevronDown className="size-3 shrink-0 text-zinc-400" />
+              <IconChevronDown className="size-3 shrink-0 text-muted-foreground" />
             </button>
             {statusDropdownOpen && (
               <div
-                style={{
-                  backdropFilter: "blur(24px)",
-                  WebkitBackdropFilter: "blur(24px)",
-                  zIndex: 99999,
-                }}
-                className="border-frost absolute top-full left-0 z-[99999] mt-1 w-48 rounded-2xl border bg-zinc-950/80 p-1.5 text-zinc-100 shadow-2xl backdrop-blur-2xl"
+                style={{ zIndex: 99999 }}
+                className="absolute start-0 top-full z-[99999] mt-1 w-48 rounded-(--radius-lg) border border-(--frost-border) bg-(--frost-bg) p-1.5 text-(--foreground) shadow-2xl [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
               >
                 {STATUS_DROPDOWN_OPTIONS.filter((st) => {
                   const mediaStatus = String((data.raw?.media ?? data.raw)?.status ?? "").toUpperCase()
@@ -401,8 +396,8 @@ export function BorealisCardHoverEditForm({
                         setStatusDropdownOpen(false)
                       }}
                       className={cn(
-                        "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                        isSelected ? "bg-primary/25 font-bold text-white shadow-xs" : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                        "flex w-full cursor-pointer items-center justify-between rounded-(--radius-md) px-2.5 py-1.5 text-xs font-medium transition-colors",
+                        isSelected ? "bg-primary/15 font-semibold text-(--foreground)" : "text-muted-foreground hover:bg-(--accent) hover:text-(--foreground)"
                       )}
                     >
                       <div className="flex items-center gap-2 truncate">
@@ -418,13 +413,13 @@ export function BorealisCardHoverEditForm({
           </div>
         </div>
 
-        {/* Score (0-10) with Increment/Decrement Chevrons - Neutral color matching everything else */}
+        {/* Score (0-10) */}
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase">
+          <label className="flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground">
             <IconStar className="size-3 shrink-0 text-primary" />
             <span className="truncate">Score</span>
           </label>
-          <div className="border-frost bg-frost/80 flex h-8 items-center justify-between rounded-lg border px-2 backdrop-blur-md">
+          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
             <input
               type="number"
               min={0}
@@ -437,10 +432,10 @@ export function BorealisCardHoverEditForm({
                 if (val === null || isNaN(val)) setDraftScore(null)
                 else setDraftScore(Math.min(10, Math.max(0, Math.round(val * 10) / 10)))
               }}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/10</span>
-            <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
+            <span className="shrink-0 pe-1 text-[10px] font-medium text-muted-foreground">/10</span>
+            <div className="flex shrink-0 flex-col gap-0.5 text-muted-foreground">
               <button
                 type="button"
                 onClick={() => {
@@ -448,7 +443,7 @@ export function BorealisCardHoverEditForm({
                   const next = Math.min(10, cur + 0.5)
                   setDraftScore(Math.round(next * 10) / 10)
                 }}
-                className="cursor-pointer hover:text-white"
+                className="cursor-pointer hover:text-(--foreground)"
                 aria-label="Increment score"
               >
                 <IconChevronUp className="size-2.5" />
@@ -460,7 +455,7 @@ export function BorealisCardHoverEditForm({
                   const next = Math.max(0, cur - 0.5)
                   setDraftScore(Math.round(next * 10) / 10)
                 }}
-                className="cursor-pointer hover:text-white"
+                className="cursor-pointer hover:text-(--foreground)"
                 aria-label="Decrement score"
               >
                 <IconChevronDown className="size-2.5" />
@@ -469,25 +464,25 @@ export function BorealisCardHoverEditForm({
           </div>
         </div>
 
-        {/* Rewatches / Repeats with Increment/Decrement Chevrons */}
+        {/* Rewatches / Repeats */}
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase" title={repeatLabel}>
+          <label className="flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground" title={repeatLabel}>
             <IconRotate2 className="size-3 shrink-0 text-primary" />
             <span className="truncate">{repeatLabel}</span>
           </label>
-          <div className="border-frost bg-frost/80 flex h-8 items-center justify-between rounded-lg border px-2 backdrop-blur-md">
+          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
             <input
               type="number"
               min={0}
               value={draftRewatched}
               onChange={(e) => setDraftRewatched(Math.max(0, Number(e.target.value) || 0))}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
-              <button type="button" onClick={() => setDraftRewatched(draftRewatched + 1)} className="cursor-pointer hover:text-white" aria-label="Increment repeats">
+            <div className="flex shrink-0 flex-col gap-0.5 text-muted-foreground">
+              <button type="button" onClick={() => setDraftRewatched(draftRewatched + 1)} className="cursor-pointer hover:text-(--foreground)" aria-label="Increment repeats">
                 <IconChevronUp className="size-2.5" />
               </button>
-              <button type="button" onClick={() => setDraftRewatched(Math.max(0, draftRewatched - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement repeats">
+              <button type="button" onClick={() => setDraftRewatched(Math.max(0, draftRewatched - 1))} className="cursor-pointer hover:text-(--foreground)" aria-label="Decrement repeats">
                 <IconChevronDown className="size-2.5" />
               </button>
             </div>
@@ -495,16 +490,15 @@ export function BorealisCardHoverEditForm({
         </div>
       </div>
 
-      {/* Row 2: Primary progress | Secondary progress (if only 1 exists then stretch it) */}
+      {/* Row 2: Progress */}
       {isMangaOrBook ? (
         <div className="relative z-10 grid grid-cols-2 gap-2">
-          {/* Primary: Chapters */}
           <div className="flex min-w-0 flex-col gap-1">
-            <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase">
-              <IconBook className="size-3 shrink-0" />
+            <label className="flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground">
+              <IconBook className="size-3 shrink-0 text-primary" />
               <span className="truncate">Chapters</span>
             </label>
-            <div className="border-frost bg-frost/80 flex h-8 items-center justify-between rounded-lg border px-2 backdrop-blur-md">
+            <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
               <input
                 type="number"
                 min={0}
@@ -518,10 +512,10 @@ export function BorealisCardHoverEditForm({
                     handleStatusChange("COMPLETED")
                   }
                 }}
-                className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {maxChapters ? <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/ {maxChapters}</span> : null}
-              <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
+              {maxChapters ? <span className="shrink-0 pe-1 text-[10px] font-medium text-muted-foreground">/ {maxChapters}</span> : null}
+              <div className="flex shrink-0 flex-col gap-0.5 text-muted-foreground">
                 <button
                   type="button"
                   onClick={() => {
@@ -532,25 +526,24 @@ export function BorealisCardHoverEditForm({
                       handleStatusChange("COMPLETED")
                     }
                   }}
-                  className="cursor-pointer hover:text-white"
+                  className="cursor-pointer hover:text-(--foreground)"
                   aria-label="Increment chapters"
                 >
                   <IconChevronUp className="size-2.5" />
                 </button>
-                <button type="button" onClick={() => setDraftChaptersProgress(Math.max(0, draftChaptersProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement chapters">
+                <button type="button" onClick={() => setDraftChaptersProgress(Math.max(0, draftChaptersProgress - 1))} className="cursor-pointer hover:text-(--foreground)" aria-label="Decrement chapters">
                   <IconChevronDown className="size-2.5" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Secondary: Volumes */}
           <div className="flex min-w-0 flex-col gap-1">
-            <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase">
-              <IconBook2 className="size-3 shrink-0" />
+            <label className="flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground">
+              <IconBook2 className="size-3 shrink-0 text-primary" />
               <span className="truncate">Volumes</span>
             </label>
-            <div className="border-frost bg-frost/80 flex h-8 items-center justify-between rounded-lg border px-2 backdrop-blur-md">
+            <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
               <input
                 type="number"
                 min={0}
@@ -560,22 +553,22 @@ export function BorealisCardHoverEditForm({
                   const val = Math.max(0, Number(e.target.value) || 0)
                   setDraftVolumesProgress(maxVolumes ? Math.min(maxVolumes, val) : val)
                 }}
-                className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {maxVolumes ? <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/ {maxVolumes}</span> : null}
-              <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
+              {maxVolumes ? <span className="shrink-0 pe-1 text-[10px] font-medium text-muted-foreground">/ {maxVolumes}</span> : null}
+              <div className="flex shrink-0 flex-col gap-0.5 text-muted-foreground">
                 <button
                   type="button"
                   onClick={() => {
                     const next = draftVolumesProgress + 1
                     setDraftVolumesProgress(maxVolumes ? Math.min(maxVolumes, next) : next)
                   }}
-                  className="cursor-pointer hover:text-white"
+                  className="cursor-pointer hover:text-(--foreground)"
                   aria-label="Increment volumes"
                 >
                   <IconChevronUp className="size-2.5" />
                 </button>
-                <button type="button" onClick={() => setDraftVolumesProgress(Math.max(0, draftVolumesProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement volumes">
+                <button type="button" onClick={() => setDraftVolumesProgress(Math.max(0, draftVolumesProgress - 1))} className="cursor-pointer hover:text-(--foreground)" aria-label="Decrement volumes">
                   <IconChevronDown className="size-2.5" />
                 </button>
               </div>
@@ -584,25 +577,25 @@ export function BorealisCardHoverEditForm({
         </div>
       ) : isGame ? (
         <div className="relative z-10 flex w-full flex-col gap-1">
-          <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
-            <IconClock className="size-3" />
+          <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+            <IconClock className="size-3 text-primary" />
             <span>Playtime (Hours)</span>
           </label>
-          <div className="border-frost bg-frost/80 flex h-8 items-center justify-between rounded-lg border px-2 backdrop-blur-md">
+          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
             <input
               type="number"
               min={0}
               placeholder="0"
               value={draftProgress}
               onChange={(e) => setDraftProgress(Math.max(0, Number(e.target.value) || 0))}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">hrs</span>
-            <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
-              <button type="button" onClick={() => setDraftProgress(draftProgress + 1)} className="cursor-pointer hover:text-white" aria-label="Increment playtime">
+            <span className="shrink-0 pe-1 text-[10px] font-medium text-muted-foreground">hrs</span>
+            <div className="flex shrink-0 flex-col gap-0.5 text-muted-foreground">
+              <button type="button" onClick={() => setDraftProgress(draftProgress + 1)} className="cursor-pointer hover:text-(--foreground)" aria-label="Increment playtime">
                 <IconChevronUp className="size-2.5" />
               </button>
-              <button type="button" onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement playtime">
+              <button type="button" onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))} className="cursor-pointer hover:text-(--foreground)" aria-label="Decrement playtime">
                 <IconChevronDown className="size-2.5" />
               </button>
             </div>
@@ -610,11 +603,11 @@ export function BorealisCardHoverEditForm({
         </div>
       ) : (
         <div className="relative z-10 flex w-full flex-col gap-1">
-          <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
-            <IconDeviceTv className="size-3" />
+          <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+            <IconDeviceTv className="size-3 text-primary" />
             <span>{isTvOrAnime ? "Episodes" : "Progress"}</span>
           </label>
-          <div className="border-frost bg-frost/80 flex h-8 items-center justify-between rounded-lg border px-2 backdrop-blur-md">
+          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
             <input
               type="number"
               min={0}
@@ -629,10 +622,10 @@ export function BorealisCardHoverEditForm({
                   handleStatusChange("COMPLETED")
                 }
               }}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            {maxUnits ? <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/ {maxUnits}</span> : null}
-            <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
+            {maxUnits ? <span className="shrink-0 pe-1 text-[10px] font-medium text-muted-foreground">/ {maxUnits}</span> : null}
+            <div className="flex shrink-0 flex-col gap-0.5 text-muted-foreground">
               <button
                 type="button"
                 onClick={() => {
@@ -643,12 +636,12 @@ export function BorealisCardHoverEditForm({
                     handleStatusChange("COMPLETED")
                   }
                 }}
-                className="cursor-pointer hover:text-white"
+                className="cursor-pointer hover:text-(--foreground)"
                 aria-label="Increment episodes"
               >
                 <IconChevronUp className="size-2.5" />
               </button>
-              <button type="button" onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement episodes">
+              <button type="button" onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))} className="cursor-pointer hover:text-(--foreground)" aria-label="Decrement episodes">
                 <IconChevronDown className="size-2.5" />
               </button>
             </div>
@@ -656,18 +649,18 @@ export function BorealisCardHoverEditForm({
         </div>
       )}
 
-      {/* Row 3: StartDate | End Date with BorealisDatePicker (Calendar component with constraints) */}
+      {/* Row 3: Start Date | End Date */}
       <div className="relative z-0 grid grid-cols-2 gap-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
-            <IconCalendar className="size-3 shrink-0" />
+          <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+            <IconCalendar className="size-3 shrink-0 text-primary" />
             <span>Start Date</span>
           </label>
           <BorealisDatePicker value={draftStartedAt} maxValue={draftCompletedAt || undefined} onChange={(val) => setDraftStartedAt(val || "")} placeholder="Pick date" />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
-            <IconCalendar className="size-3 shrink-0" />
+          <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+            <IconCalendar className="size-3 shrink-0 text-primary" />
             <span>End Date</span>
           </label>
           <BorealisDatePicker value={draftCompletedAt} minValue={draftStartedAt || undefined} onChange={(val) => setDraftCompletedAt(val || "")} placeholder="Pick date" />
@@ -675,32 +668,44 @@ export function BorealisCardHoverEditForm({
       </div>
 
       {/* Row 4: Privacy Toggle */}
-      <div className="border-frost bg-frost/80 relative z-0 flex items-center justify-between rounded-lg border px-2.5 py-1.5 backdrop-blur-md">
+      <div className="relative z-0 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2.5 py-1.5">
         <div className="flex items-center gap-1.5">
           <IconLock className="size-3.5 text-primary" />
-          <span className="text-[11px] font-semibold text-primary">Private Entry</span>
+          <span className="text-xs font-medium text-(--foreground)">Private Entry</span>
         </div>
-        <input type="checkbox" checked={draftIsPrivate} onChange={(e) => setDraftIsPrivate(e.target.checked)} className="size-4 cursor-pointer rounded border-zinc-700 bg-zinc-900 text-primary accent-primary" />
+        <input type="checkbox" checked={draftIsPrivate} onChange={(e) => setDraftIsPrivate(e.target.checked)} className="size-4 cursor-pointer rounded border-(--border) bg-(--surface) text-primary accent-primary" />
       </div>
 
       {/* Row 4b: Priority Segmented Control */}
       <div className="relative z-0 flex flex-col gap-1">
-        <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
-          <IconFlag className="size-3" />
+        <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+          <IconFlag className="size-3 text-primary" />
           <span>Priority</span>
         </label>
-        <div className="border-frost bg-frost/80 grid grid-cols-4 gap-1 rounded-xl border p-1 backdrop-blur-md">
-          {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
+        <div className="grid grid-cols-3 gap-1 rounded-(--radius-lg) border border-(--border) bg-(--surface)/55 p-1">
+          {(["LOW", "MEDIUM", "HIGH", "HIGHER", "ULTRA", "EXTREME"] as const).map((p) => {
             const isSelected = (draftPriority || "LOW").toUpperCase() === p
             const label = p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()
+            const activeClass =
+              p === "EXTREME"
+                ? "border-(--color-priority-extreme-vibrant)/50 bg-(--color-priority-extreme-vibrant)/15 text-(--color-priority-extreme-vibrant)"
+                : p === "ULTRA"
+                  ? "border-(--color-priority-ultra-vibrant)/50 bg-(--color-priority-ultra-vibrant)/15 text-(--color-priority-ultra-vibrant)"
+                  : p === "HIGHER"
+                    ? "border-(--color-priority-higher-vibrant)/50 bg-(--color-priority-higher-vibrant)/15 text-(--color-priority-higher-vibrant)"
+                    : p === "HIGH"
+                      ? "border-(--color-priority-high-vibrant)/50 bg-(--color-priority-high-vibrant)/15 text-(--color-priority-high-vibrant)"
+                      : p === "MEDIUM"
+                        ? "border-(--color-priority-medium-vibrant)/50 bg-(--color-priority-medium-vibrant)/15 text-(--color-priority-medium-vibrant)"
+                        : "border-(--color-priority-low-vibrant)/50 bg-(--color-priority-low-vibrant)/15 text-(--color-priority-low-vibrant)"
             return (
               <button
                 key={p}
                 type="button"
                 onClick={() => setDraftPriority(p)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-center rounded-lg border py-1 text-[11px] font-semibold transition-all select-none",
-                  isSelected ? "border-primary/50 bg-primary/15 text-foreground shadow-xs" : "border-transparent text-foreground/75 hover:bg-muted/70 hover:text-primary dark:hover:bg-zinc-800/60"
+                  "flex cursor-pointer items-center justify-center rounded-(--radius-md) border py-1 text-xs font-medium transition-colors select-none",
+                  isSelected ? activeClass : "border-transparent text-muted-foreground hover:bg-(--accent) hover:text-(--foreground)"
                 )}
               >
                 {label}
@@ -712,8 +717,8 @@ export function BorealisCardHoverEditForm({
 
       {/* Row 5: Notes */}
       <div className="relative z-0 flex flex-col gap-1">
-        <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
-          <IconFileText className="size-3" />
+        <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+          <IconFileText className="size-3 text-primary" />
           <span>Notes</span>
         </label>
         <textarea
@@ -721,7 +726,7 @@ export function BorealisCardHoverEditForm({
           onChange={(e) => setDraftNotes(e.target.value)}
           placeholder="Personal thoughts or notes..."
           rows={2}
-          className="border-frost bg-frost/80 w-full resize-none rounded-lg border p-2 text-xs text-foreground backdrop-blur-md placeholder:text-zinc-500 focus:border-primary focus:outline-none"
+          className="w-full resize-none rounded-(--radius-md) border border-(--border) bg-(--surface)/55 p-2 text-xs text-(--foreground) placeholder:text-muted-foreground focus:border-primary focus:outline-none"
         />
       </div>
     </div>
@@ -988,17 +993,17 @@ export function BorealisCardHoverEpisodesTab({
             const seasonTitle = rawTitle && rawTitle.trim().toLowerCase() !== `season ${seasonNum}`.toLowerCase() ? rawTitle.trim() : null
 
             return (
-              <div key={seasonNum} className="dark:border-frost min-h-[42px] shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/40 transition-all dark:bg-zinc-900/60">
+              <div key={seasonNum} className="min-h-[42px] shrink-0 overflow-hidden rounded-xl border border-(--border) bg-(--surface)/70 transition-all">
                 {/* Season Header Accordion Trigger */}
-                <div onClick={() => toggleSeasonExpanded(seasonNum)} className="flex cursor-pointer items-center justify-between gap-2 p-2.5 transition-colors select-none hover:bg-muted/70 dark:hover:bg-zinc-800/60">
+                <div onClick={() => toggleSeasonExpanded(seasonNum)} className="flex cursor-pointer items-center justify-between gap-2 p-2.5 transition-colors select-none hover:bg-(--accent)">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="text-muted-foreground">{isExpanded ? <IconChevronDown className="size-4 shrink-0" /> : <IconChevronRight className="size-4 shrink-0" />}</span>
-                    <span className="truncate text-xs font-semibold text-foreground">
+                    <span className="truncate text-xs font-semibold text-(--foreground)">
                       Season {seasonNum}
                       {seasonTitle ? ` • ${seasonTitle}` : ""}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 font-mono text-[10px] font-bold text-foreground/80 tabular-nums dark:bg-zinc-800 dark:text-zinc-300">
+                  <span className="shrink-0 rounded-full border border-(--border) bg-(--accent) px-2 py-0.5 font-mono text-[10px] font-bold text-(--foreground) tabular-nums">
                     {watchedInSeason} / {count}
                   </span>
                 </div>
@@ -1006,7 +1011,7 @@ export function BorealisCardHoverEpisodesTab({
                 {/* Episodes inside expanded season - Scrollable list */}
                 {isExpanded &&
                   (count > 0 ? (
-                    <div className="dark:border-frost flex max-h-64 [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto border-t border-border/60 bg-background/40 p-2 pe-1 dark:bg-zinc-950/40">
+                    <div className="flex max-h-64 [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto border-t border-(--border) bg-(--background)/50 p-2 pe-1">
                       {Array.from({ length: count }, (_, idx) => {
                         const epNum = idx + 1
                         const ep = season.episodes?.find((e: any) => Number(e.episodeNumber ?? e.number) === epNum) || seasonEps.find((e: any) => Number(e.number ?? e.episodeNumber) === epNum) || episodeMap.get(epNum)
@@ -1023,11 +1028,11 @@ export function BorealisCardHoverEpisodesTab({
                               canEditEpisodes ? "cursor-pointer" : "cursor-default",
                               watched
                                 ? "border-primary/40 bg-primary/10"
-                                : "border-border/60 bg-background/60 hover:border-border hover:bg-muted/70 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/40"
+                                : "border-(--border) bg-(--surface)/70 hover:bg-(--accent)"
                             )}
                           >
                             <div className="flex min-w-0 items-center gap-2">
-                              <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary" : "font-semibold text-foreground")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
+                              <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary" : "font-semibold text-(--foreground)")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
                                 #{epNum}
                                 {cleanTitle ? ` - ${cleanTitle}` : ""}
                               </span>
@@ -1035,7 +1040,7 @@ export function BorealisCardHoverEpisodesTab({
                             <div
                               className={cn(
                                 "flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                                watched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-transparent hover:border-foreground/40 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500"
+                                watched ? "border-primary bg-primary text-primary-foreground" : "border-(--border) bg-(--background) text-transparent hover:border-primary/50"
                               )}
                             >
                               {watched && <IconCheck className="size-3 stroke-[2.5]" />}
@@ -1067,11 +1072,11 @@ export function BorealisCardHoverEpisodesTab({
                 className={cn(
                   "flex w-full items-center justify-between gap-2 rounded-lg border p-2 text-start text-xs font-medium transition-colors select-none",
                   canEditEpisodes ? "cursor-pointer" : "cursor-default",
-                  watched ? "border-primary/40 bg-primary/10" : "border-border/60 bg-background/60 hover:border-border hover:bg-muted/70 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/40"
+                  watched ? "border-primary/40 bg-primary/10" : "border-(--border) bg-(--surface)/70 hover:bg-(--accent)"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary" : "font-semibold text-foreground")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
+                  <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary" : "font-semibold text-(--foreground)")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
                     #{epNum}
                     {cleanTitle ? ` - ${cleanTitle}` : ""}
                   </span>
@@ -1079,7 +1084,7 @@ export function BorealisCardHoverEpisodesTab({
                 <div
                   className={cn(
                     "flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                    watched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-transparent hover:border-foreground/40 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500"
+                    watched ? "border-primary bg-primary text-primary-foreground" : "border-(--border) bg-(--background) text-transparent hover:border-primary/50"
                   )}
                 >
                   {watched && <IconCheck className="size-3 stroke-[2.5]" />}
@@ -1554,7 +1559,7 @@ export function BorealisCardHoverConnectionsTab({
           <button
             type="button"
             onClick={() => setSearchProvider(null)}
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-800/80 text-zinc-300 transition-colors hover:text-white"
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:bg-(--accent)"
             aria-label="Back"
           >
             <IconChevronLeft className="size-3.5" />
@@ -1570,14 +1575,14 @@ export function BorealisCardHoverConnectionsTab({
           className="flex items-center gap-2"
         >
           <div className="relative min-w-0 flex-1">
-            <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-500" />
+            <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, ID (id:123) or URL..."
-              className="border-frost bg-frost/80 h-8 w-full rounded-lg border ps-8 pe-2 text-xs text-white backdrop-blur-md placeholder:text-zinc-500 focus:border-primary/60 focus:outline-none"
+              className="h-8 w-full rounded-lg border border-(--border) bg-(--surface) ps-8 pe-2 text-xs text-(--foreground) placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none"
             />
           </div>
           <button type="submit" disabled={isSearching || !searchQuery.trim()} className="h-8 shrink-0 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
@@ -1587,7 +1592,7 @@ export function BorealisCardHoverConnectionsTab({
 
         <div className="flex max-h-64 [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto pe-1">
           {isSearching && (
-            <div className="flex items-center justify-center py-6 text-zinc-400">
+            <div className="flex items-center justify-center py-6 text-muted-foreground">
               <IconLoader2 className="size-5 animate-spin text-primary" />
             </div>
           )}
@@ -1601,22 +1606,22 @@ export function BorealisCardHoverConnectionsTab({
             searchResults.map((result, idx) => {
               const isCurrent = activeId != null && String(activeId) === String(result.externalId)
               return (
-                <div key={`${result.externalId}-${idx}`} className={cn("flex items-center justify-between gap-2 rounded-xl border p-2", isCurrent ? "border-primary/50 bg-primary/10" : "border-zinc-800 bg-zinc-900/60")}>
+                <div key={`${result.externalId}-${idx}`} className={cn("flex items-center justify-between gap-2 rounded-xl border p-2", isCurrent ? "border-primary/50 bg-primary/10" : "border-(--border) bg-(--surface)/75")}>
                   <div className="flex min-w-0 items-center gap-2">
                     {result.coverImage ? (
-                      <img src={result.coverImage} alt={result.title} loading="lazy" className="h-12 w-8 shrink-0 rounded-md border border-zinc-700 bg-zinc-800 object-cover" />
+                      <img src={result.coverImage} alt={result.title} loading="lazy" className="h-12 w-8 shrink-0 rounded-md border border-(--border) bg-(--accent) object-cover" />
                     ) : (
-                      <div className="flex h-12 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-700 bg-zinc-800 text-zinc-500">
+                      <div className="flex h-12 w-8 shrink-0 items-center justify-center rounded-md border border-(--border) bg-(--accent) text-muted-foreground">
                         <IconPhotoOff className="size-3.5" />
                       </div>
                     )}
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-xs font-semibold text-zinc-100">{result.title}</span>
-                      {result.titleSecondary && <span className="truncate text-[10px] text-zinc-400">{result.titleSecondary}</span>}
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-medium text-zinc-300">
-                        {result.format && <span className="text-zinc-300 uppercase">{result.format}</span>}
-                        {result.releaseYear && <span className="text-zinc-300">{result.releaseYear}</span>}
-                        <span className="text-zinc-400">#{result.externalId}</span>
+                      <span className="truncate text-xs font-semibold text-(--foreground)">{result.title}</span>
+                      {result.titleSecondary && <span className="truncate text-[10px] text-muted-foreground">{result.titleSecondary}</span>}
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                        {result.format && <span className="uppercase">{result.format}</span>}
+                        {result.releaseYear && <span>{result.releaseYear}</span>}
+                        <span>#{result.externalId}</span>
                       </div>
                     </div>
                   </div>
@@ -1655,9 +1660,9 @@ export function BorealisCardHoverConnectionsTab({
                     {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover" />}
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className={cn("inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
-                      <span className="truncate text-xs font-semibold text-zinc-100">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : "Connected")}</span>
+                      <span className="truncate text-xs font-semibold text-(--foreground)">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : "Connected")}</span>
                       {((prov.connData?.id && prov.connData.id !== "linked") || prov.detectedId || prov.connData?.year || prov.connData?.format) && (
-                        <span className="truncate font-mono text-[10px] font-medium text-zinc-300">
+                        <span className="truncate font-mono text-[10px] font-medium text-muted-foreground">
                           {[prov.connData?.format, prov.connData?.year, prov.connData?.id && prov.connData.id !== "linked" ? `#${prov.connData.id}` : prov.detectedId ? `#${prov.detectedId}` : null].filter(Boolean).join(" · ")}
                         </span>
                       )}
@@ -1670,7 +1675,7 @@ export function BorealisCardHoverConnectionsTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-700/60 bg-zinc-800/80 text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+                      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:bg-(--accent)"
                       title={`Open ${prov.name}`}
                       aria-label={`Open ${prov.name}`}
                     >
@@ -1713,7 +1718,7 @@ export function BorealisCardHoverConnectionsTab({
                     <button
                       type="button"
                       onClick={() => openSearch(prov)}
-                      className="border-frost bg-frost/80 flex size-7 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:text-primary"
+                      className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:border-primary/50 hover:text-primary"
                       title={`Change ${prov.name} link`}
                       aria-label={`Change ${prov.name} link`}
                     >
@@ -1725,7 +1730,7 @@ export function BorealisCardHoverConnectionsTab({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="border-frost bg-frost/80 flex size-7 shrink-0 items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:text-primary"
+                        className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:border-primary/50 hover:text-primary"
                         title={`Open ${prov.name}`}
                         aria-label={`Open ${prov.name}`}
                       >
@@ -1747,12 +1752,12 @@ export function BorealisCardHoverConnectionsTab({
             </div>
           )}
 
-          {connectedProviders.length > 0 && unconnectedProviders.length > 0 && <div className="border-frost my-0.5 border-t" />}
+          {connectedProviders.length > 0 && unconnectedProviders.length > 0 && <div className="my-0.5 border-t border-(--border)" />}
 
           {unconnectedProviders.length > 0 && (
             <div className="flex flex-col gap-1.5">
               {unconnectedProviders.map((prov) => (
-                <div key={prov.key} className="border-frost bg-frost/60 hover:bg-frost/80 flex items-center justify-between gap-2.5 rounded-xl border p-2.5 backdrop-blur-md transition-colors hover:border-primary/30">
+                <div key={prov.key} className="flex items-center justify-between gap-2.5 rounded-xl border border-(--border) bg-(--surface)/70 p-2.5 transition-colors hover:border-primary/30">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className={cn("inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
                   </div>
@@ -1944,7 +1949,7 @@ export function BorealisCardHoverWatchlistsTab({
             onChange={(e) => setNewName(e.target.value)}
             placeholder="New list name..."
             disabled={isCreatingList}
-            className="border-frost bg-frost/80 h-8 min-w-0 flex-1 rounded-lg border px-2.5 text-xs text-white backdrop-blur-md placeholder:text-zinc-500 focus:border-primary/60 focus:outline-none"
+            className="h-8 min-w-0 flex-1 rounded-lg border border-(--border) bg-(--surface) px-2.5 text-xs text-(--foreground) placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none"
           />
           <button
             type="submit"
@@ -1978,14 +1983,14 @@ export function BorealisCardHoverWatchlistsTab({
                 key={wl.id}
                 className={cn(
                   "flex items-center justify-between gap-2.5 rounded-xl border p-2.5 backdrop-blur-md transition-colors",
-                  checked ? "border-primary/40 bg-primary/10" : "border-frost bg-frost/60 hover:bg-frost/80 hover:border-primary/30"
+                  checked ? "border-primary/40 bg-primary/10" : "border-(--border) bg-(--surface)/70 hover:border-primary/30"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <IconFolder className="size-4 shrink-0 text-primary" />
-                  <span className="truncate text-xs font-semibold text-foreground">{wl.name}</span>
-                  {wl.isPrivate && <IconLock className="size-3 shrink-0 text-foreground/70" />}
-                  <span className="border-frost shrink-0 rounded-full border bg-black/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground/80 tabular-nums">{wl.entriesCount}</span>
+                  <span className="truncate text-xs font-semibold text-(--foreground)">{wl.name}</span>
+                  {wl.isPrivate && <IconLock className="size-3 shrink-0 text-muted-foreground" />}
+                  <span className="shrink-0 rounded-full border border-(--border) bg-(--accent) px-1.5 py-0.5 font-mono text-[10px] font-medium text-(--foreground) tabular-nums">{wl.entriesCount}</span>
                 </div>
                 {canEdit && isHoverCardEditing ? (
                   <button
@@ -1997,7 +2002,7 @@ export function BorealisCardHoverWatchlistsTab({
                     onClick={() => toggle(wl)}
                     className={cn(
                       "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:opacity-50",
-                      checked ? "border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary/90" : "border-zinc-700/60 bg-zinc-800/80 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-700 hover:text-white"
+                      checked ? "border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary/90" : "border-(--border) bg-(--surface) text-(--foreground) hover:bg-(--accent)"
                     )}
                   >
                     {isOperating ? <IconLoader2 className="size-3.5 animate-spin" /> : checked ? <IconCheck className="size-3.5 stroke-[3]" /> : <IconPlus className="size-3.5" />}

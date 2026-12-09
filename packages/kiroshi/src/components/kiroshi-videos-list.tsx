@@ -1,8 +1,8 @@
 "use client"
 
 import React, { memo } from "react"
-import { IconPlayerPlay, IconExternalLink } from "@tabler/icons-react"
-import { Badge } from "@workspace/ui/components/badge"
+import { IconPlayerPlay, IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { trackKiroshiClick } from "@NamelessLiberty/kiroshi/lib/kiroshi-tracking"
 import type { SearchResult } from "./types"
 
@@ -40,7 +40,7 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
       {results.map((res, i) => {
         const thumb = res.thumbnail || res.img_src
         return (
-          <article key={`${res.url}-${i}`} className="group relative flex flex-col gap-3.5 rounded-2xl border border-border/40 bg-card/40 p-3.5 transition-all duration-200 hover:border-primary/40 hover:bg-card/60 sm:flex-row sm:p-4">
+          <article key={`${res.url}-${i}`} className="group relative flex flex-col gap-3.5 rounded-2xl border border-(--border) bg-(--surface) p-3.5 transition-all duration-200 hover:border-(--color-primary-vibrant)/40 sm:flex-row sm:p-4">
             {thumb && (
               <a
                 href={res.url}
@@ -55,11 +55,11 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
                     thumbnail: thumb,
                   })
                 }
-                className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-muted/40 shadow-xs transition-transform duration-300 group-hover:scale-[1.02] sm:w-52"
+                className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-(--accent)/40 shadow-xs transition-transform duration-300 group-hover:scale-[1.02] sm:w-52"
               >
                 <img src={thumb} alt={res.title} className="size-full object-cover" loading="lazy" />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-[1px] transition-opacity group-hover:bg-black/10">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-md transition-transform group-hover:scale-110">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-(--color-primary-vibrant)/90 text-(--color-primary-vibrant)-foreground shadow-md transition-transform group-hover:scale-110">
                     <IconPlayerPlay className="ms-0.5 size-5" />
                   </div>
                 </div>
@@ -68,7 +68,7 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
 
             <div className="flex min-w-0 flex-1 flex-col justify-between space-y-1.5">
               <div className="space-y-1">
-                <div className="font-mono text-[11px] break-all text-muted-foreground/80">{formatBreadcrumb(res.url)}</div>
+                <div className="font-mono text-[11px] break-all text-(--color-dim-pastel)/80">{formatBreadcrumb(res.url)}</div>
                 <h3 className="text-base leading-snug font-semibold">
                   <a
                     href={res.url}
@@ -83,16 +83,16 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
                         thumbnail: thumb || undefined,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 text-foreground transition-colors hover:text-primary hover:underline"
+                    className="inline-flex items-center gap-1.5 text-(--foreground) transition-colors hover:text-(--color-primary-vibrant) hover:underline"
                   >
                     <span>{res.title}</span>
                     <IconExternalLink className="size-3.5 opacity-0 transition-opacity group-hover:opacity-70" />
                   </a>
                 </h3>
-                {res.content && <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{res.content}</p>}
+                {res.content && <p className="line-clamp-2 text-xs leading-relaxed text-(--color-dim-pastel)">{res.content}</p>}
               </div>
 
-              <div className="flex items-center gap-2 pt-1 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-2 pt-1 text-[11px] text-(--color-dim-pastel)">
                 {res.engine && (
                   <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
                     {res.engine}

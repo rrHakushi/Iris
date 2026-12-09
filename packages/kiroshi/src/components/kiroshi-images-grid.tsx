@@ -3,7 +3,7 @@
 import React, { memo, useState, useEffect, useMemo } from "react"
 import type { SearchResult } from "./types"
 import { KiroshiImageLightbox } from "./kiroshi-image-lightbox"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { trackKiroshiClick } from "@NamelessLiberty/kiroshi/lib/kiroshi-tracking"
 
 export interface KiroshiImagesGridProps {
@@ -98,9 +98,9 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({ results, quer
                   key={`${res.url}-${itemIndex}`}
                   type="button"
                   onClick={() => handleOpenLightbox(res)}
-                  className="group relative block w-full shrink-0 cursor-pointer overflow-hidden rounded-xl border border-border/40 bg-card text-start transition-all duration-200 hover:border-primary/50 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="group relative block w-full shrink-0 cursor-pointer overflow-hidden rounded-xl border border-(--border)/40 bg-(--surface) text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/50 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
-                  <div className="relative w-full overflow-hidden bg-muted/30" style={ratio ? { aspectRatio: String(ratio) } : undefined}>
+                  <div className="relative w-full overflow-hidden bg-(--accent)/30" style={ratio ? { aspectRatio: String(ratio) } : undefined}>
                     <img
                       src={imgUrl}
                       alt={res.title}

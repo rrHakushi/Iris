@@ -1,2 +1,2 @@
-export { RegisterForm } from "./register/register-form"
-export { PasswordChecklist } from "./register/password-checklist"
+export { RegisterCard, type RegisterCardProps } from "./register/register-card"
+export { RegisterForm, type RegisterFormProps } from "./register/register-form"

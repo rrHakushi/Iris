@@ -26,7 +26,7 @@ import {
   IconHistory,
   IconEdit,
   IconDeviceTv,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"

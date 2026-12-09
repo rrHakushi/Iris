@@ -6,7 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
-import { IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 
 export interface ServarrCustomFilterRule {

@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import dynamic from "next/dynamic"
-import { IconInbox, IconChevronDown, IconChevronRight, IconChevronUp, IconLayoutGrid } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { IconInbox, IconChevronDown, IconChevronRight, IconChevronUp, IconLayoutGrid } from "@NamelessLiberty/hephaestus/icons"
+import { Button, Spinner, cn } from "@NamelessLiberty/hephaestus"
 import type { NormalizedMediaData } from "../media/media-types"
 
 const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
@@ -16,11 +14,11 @@ import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 
 export function MediaListCardSkeleton({ isMusic = false }: { isMusic?: boolean }): React.JSX.Element {
   return (
-    <div className="relative flex animate-pulse flex-col overflow-hidden rounded-xl border border-border/40 bg-card/60">
-      <div className={cn("w-full bg-muted/60", isMusic ? "aspect-square" : "aspect-2/3")} />
+    <div className="relative flex animate-pulse flex-col overflow-hidden rounded-xl border border-(--border) bg-(--surface)/60">
+      <div className={cn("w-full bg-(--accent)/60", isMusic ? "aspect-square" : "aspect-2/3")} />
       <div className="flex flex-col gap-1.5 p-2.5">
-        <div className="h-3.5 w-3/4 rounded bg-muted/70" />
-        <div className="h-2.5 w-1/2 rounded bg-muted/40" />
+        <div className="h-3.5 w-3/4 rounded bg-(--accent)/70" />
+        <div className="h-2.5 w-1/2 rounded bg-(--accent)/40" />
       </div>
     </div>
   )
@@ -305,7 +303,7 @@ function LibraryStatusSection({
         headerClassName="border-b-0 pb-0"
         actions={
           !isCollapsed && (isOverflowing || isExpanded) ? (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setIsExpanded((prev) => !prev)} className="h-7 cursor-pointer gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100">
+            <Button type="button" variant="ghost" size="s" onClick={() => setIsExpanded((prev) => !prev)}>
               {isExpanded ? (
                 <>
                   <span>Show less</span>
@@ -626,10 +624,10 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       )}
 
       {/* Infinite Scroll Sentinel & Loading Indicator */}
-      <div ref={sentinelRef} className="flex h-12 w-full items-center justify-center">
+      <div ref={sentinelRef} className={cn("flex w-full items-center justify-center", isLoadingMore ? "h-12" : "h-px")}>
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Spinner className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+            <Spinner size="s" />
             <span>Loading more items…</span>
           </div>
         )}

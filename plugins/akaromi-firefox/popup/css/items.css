@@ -306,5 +306,5 @@
 .cipher-item-card.active .card-badge-icon,
 .cipher-item-card.active .card-badge-icon.badge-totp,
 .cipher-item-card.active .card-badge-icon.badge-passkey {
-  color: #f4f4f5 !important;
+  color: var(--foreground) !important;
 }

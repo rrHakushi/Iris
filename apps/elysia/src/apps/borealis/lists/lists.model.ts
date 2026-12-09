@@ -10,9 +10,9 @@ export const ListStatusSchema = t.Union([t.Literal("IN_PROGRESS"), t.Literal("ON
 
 /**
  * Unified entry priority accepted/returned by every list type.
- * LOW, MEDIUM, HIGH, ULTRA
+ * LOW, MEDIUM, HIGH, HIGHER, ULTRA, EXTREME
  */
-export const EntryPrioritySchema = t.Union([t.Literal("LOW"), t.Literal("MEDIUM"), t.Literal("HIGH"), t.Literal("ULTRA")])
+export const EntryPrioritySchema = t.Union([t.Literal("LOW"), t.Literal("MEDIUM"), t.Literal("HIGH"), t.Literal("HIGHER"), t.Literal("ULTRA"), t.Literal("EXTREME")])
 
 /**
  * Reusable pagination metadata schema (40 per page default)
@@ -92,7 +92,7 @@ export const BorealisListsModel = {
     userId: t.Optional(t.String({ description: "Target user ID (for public profile lists)" })),
     priority: t.Optional(
       t.String({
-        description: "Filter by priority (LOW, MEDIUM, HIGH, ULTRA) comma-separated",
+        description: "Filter by priority (LOW, MEDIUM, HIGH, HIGHER, ULTRA, EXTREME) comma-separated",
       })
     ),
     privacy: t.Optional(t.String({ description: "Filter by privacy (public, private)" })),
@@ -817,6 +817,24 @@ export const BorealisListsModel = {
     },
     { description: "Request payload validation failed" }
   ),
+
+  insightsQuery: t.Object({
+    mediaType: t.Union([
+      t.Literal("anime"),
+      t.Literal("manga"),
+      t.Literal("movie"),
+      t.Literal("tv"),
+      t.Literal("game"),
+      t.Literal("book"),
+      t.Literal("music"),
+      t.Literal("other"),
+    ]),
+  }),
+
+  insightsResponse: t.Object({
+    success: t.Boolean(),
+    missingRelations: t.Array(t.Any()),
+  }),
 } as const
 
 export type BorealisListsModel = {

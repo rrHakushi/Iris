@@ -4,11 +4,7 @@ import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
 import { type UserProfileCustomization, type DisplayNameStyle, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { Dialog, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogHeader, DialogTitle, Spinner } from "@NamelessLiberty/hephaestus"
 import { DisplayNameStyleCard } from "./profile/display-name-style-card"
 import { MarkdownBioEditor } from "./profile/markdown-bio-editor"
 import { AvatarFrameCard } from "./profile/avatar-frame-card"
@@ -19,7 +15,7 @@ import { SocialLinksCard } from "./profile/social-links-card"
 import { PinnedSpotlightCard } from "./profile/pinned-spotlight-card"
 import { BadgeShowcaseCard } from "./profile/badge-showcase-card"
 import { elysia } from "@/lib/elysia"
-import { IconCheck, IconRotate2, IconEye, IconWriting } from "@tabler/icons-react"
+import { IconCheck, IconRotate2, IconEye, IconWriting } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 
 export interface ProfileTabProps {
@@ -173,22 +169,22 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
+            <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSaving} onPress={handleReset} className="cursor-pointer rounded-xl text-xs">
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             {t("reset")}
           </Button>
 
-          <Button type="button" variant="default" size="sm" isDisabled={!isDirty || isSaving} onPress={handleSave} className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave}>
             {isSaving ? (
               <>
-                <Spinner className="size-3.5" />
+                <Spinner />
                 <span>{t("saving")}</span>
               </>
             ) : (
@@ -228,7 +224,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
           />
 
           {/* Card 2: Markdown Bio */}
-          <Card className="rounded-2xl border border-border/60 bg-card/60 shadow-xs">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-sm font-bold">
                 <IconWriting className="size-4 text-primary" />
@@ -287,23 +283,25 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
 
       {/* Mobile Floating Action Button (FAB) to open Preview Modal */}
       <div className="fixed end-6 bottom-18 z-40 xl:hidden">
-        <Button type="button" variant="default" size="sm" onPress={() => setMobilePreviewOpen(true)} className="h-10 cursor-pointer gap-2 rounded-full bg-primary px-4 font-bold text-primary-foreground shadow-xl">
+        <Button type="button" onClick={() => setMobilePreviewOpen(true)} className="rounded-full shadow-xl">
           <IconEye className="size-4" />
           <span>{t("preview")}</span>
         </Button>
       </div>
 
       {/* Mobile Preview Dialog */}
-      <Dialog isOpen={mobilePreviewOpen} onOpenChange={setMobilePreviewOpen} className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md">
-        <DialogHeader className="pb-2">
-          <DialogTitle className="flex items-center gap-2 text-sm font-bold">
-            <IconEye className="size-4 text-primary" />
-            {t("preview")}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="pt-2">
-          <ProfilePreviewCard profile={draftProfile} username={username} userId={user?.id} email={email} />
-        </div>
+      <Dialog open={mobilePreviewOpen} onOpenChange={setMobilePreviewOpen}>
+        <DialogContent>
+          <DialogHeader className="pb-2">
+            <DialogTitle className="flex items-center gap-2 text-sm font-bold">
+              <IconEye className="size-4 text-primary" />
+              {t("preview")}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="pt-2">
+            <ProfilePreviewCard profile={draftProfile} username={username} userId={user?.id} email={email} />
+          </div>
+        </DialogContent>
       </Dialog>
     </div>
   )

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { memo } from "react"
-import { IconExternalLink, IconWorld } from "@tabler/icons-react"
+import { IconExternalLink, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import type { SearchResult } from "./types"
 import { trackKiroshiClick } from "@NamelessLiberty/kiroshi/lib/kiroshi-tracking"
 
@@ -24,7 +24,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
 
     return parts.map((part, i) =>
       regex.test(part) ? (
-        <strong key={i} className="font-semibold text-foreground">
+        <strong key={i} className="font-semibold text-(--foreground)">
           {part}
         </strong>
       ) : (
@@ -71,10 +71,10 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
         return (
           <article
             key={`${res.url}-${i}`}
-            className="group relative flex w-full min-w-0 flex-col space-y-2 overflow-hidden rounded-2xl border border-border/40 bg-card/40 p-3.5 text-start shadow-xs transition-all duration-200 hover:border-primary/40 hover:bg-card/70 sm:p-4"
+            className="group relative flex w-full min-w-0 flex-col space-y-2 overflow-hidden rounded-2xl border border-(--border)/40 bg-(--surface)/40 p-3.5 text-start shadow-xs transition-all duration-200 hover:border-(--color-primary-vibrant)/40 hover:bg-(--surface)/70 sm:p-4"
           >
             {/* Domain & Favicon header row */}
-            <div className="flex items-center gap-2 text-[11px] leading-normal break-all text-muted-foreground/80 sm:text-xs">
+            <div className="flex items-center gap-2 text-[11px] leading-normal break-all text-(--color-dim-pastel)/80 sm:text-xs">
               {domain ? (
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
@@ -94,14 +94,14 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
               <div className="min-w-0 flex-1 space-y-1">
                 {/* Title */}
                 <h2 className="text-base leading-snug font-medium break-words sm:text-lg">
-                  <a href={res.url} target="_blank" rel="noopener noreferrer" onClick={() => handleTrackClick(res, thumbUrl)} className="inline-flex items-center gap-1.5 text-primary/90 transition-colors hover:text-primary hover:underline">
+                  <a href={res.url} target="_blank" rel="noopener noreferrer" onClick={() => handleTrackClick(res, thumbUrl)} className="inline-flex items-center gap-1.5 text-(--color-primary-vibrant)/90 transition-colors hover:text-(--color-primary-vibrant) hover:underline">
                     <span>{res.title}</span>
                     <IconExternalLink className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-70" />
                   </a>
                 </h2>
 
                 {/* Content Snippet */}
-                {res.content && <p className="line-clamp-4 text-xs leading-relaxed break-words text-muted-foreground sm:text-sm">{highlightSnippet(res.content, query)}</p>}
+                {res.content && <p className="line-clamp-4 text-xs leading-relaxed break-words text-(--color-dim-pastel) sm:text-sm">{highlightSnippet(res.content, query)}</p>}
               </div>
 
               {/* Optional Thumbnail */}
@@ -111,7 +111,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => handleTrackClick(res, thumbUrl)}
-                  className="shrink-0 overflow-hidden rounded-xl border border-border/40 bg-muted/30 transition-transform duration-200 hover:scale-105"
+                  className="shrink-0 overflow-hidden rounded-xl border border-(--border)/40 bg-(--accent)/30 transition-transform duration-200 hover:scale-105"
                 >
                   <img
                     src={thumbUrl}
@@ -128,20 +128,20 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
             </div>
 
             {/* Bottom Row: Engine Badges & Archive/Cache link */}
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-[10px] text-muted-foreground/70 sm:text-[11px]">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-[10px] text-(--color-dim-pastel)/70 sm:text-[11px]">
               {res.engines && res.engines.length > 0 ? (
                 res.engines.map((eng) => (
-                  <span key={eng} className="rounded-md bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-foreground">
+                  <span key={eng} className="rounded-md bg-(--accent)/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-(--foreground)">
                     {eng}
                   </span>
                 ))
               ) : res.engine ? (
-                <span className="rounded-md bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-foreground">{res.engine}</span>
+                <span className="rounded-md bg-(--accent)/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-(--foreground)">{res.engine}</span>
               ) : null}
 
               <span className="opacity-40">â€¢</span>
 
-              <a href={`https://web.archive.org/web/${res.url}`} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground hover:underline">
+              <a href={`https://web.archive.org/web/${res.url}`} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--foreground) hover:underline">
                 cached
               </a>
             </div>

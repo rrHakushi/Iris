@@ -38,7 +38,7 @@ export default async function DiscoverMediaPage({ params }: DiscoverMediaPagePro
   const category = media as DiscoverCategory
 
   return (
-    <div className="flex w-full flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8">
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
       <Suspense fallback={<DiscoverSkeleton />}>
         <DiscoverPageClient category={category} />
       </Suspense>

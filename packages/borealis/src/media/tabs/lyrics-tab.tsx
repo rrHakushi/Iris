@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { IconMicrophone } from "@tabler/icons-react"
+import { IconMicrophone } from "@NamelessLiberty/hephaestus/icons"
 import { MusicLyrics } from "../music/music-lyrics"
 
 interface LyricsTabProps {

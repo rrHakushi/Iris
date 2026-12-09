@@ -1,13 +1,14 @@
 "use client"
 
 import React, { useEffect, useMemo, useState } from "react"
-import { IconCalendar, IconChartBar, IconClock, IconExternalLink, IconEye, IconEyeOff, IconHash, IconHeartFilled, IconInfoCircle, IconLanguage, IconMicrophone, IconMovie, IconWorld } from "@tabler/icons-react"
+import { IconCalendar, IconChartBar, IconClock, IconExternalLink, IconEye, IconEyeOff, IconHash, IconHeartFilled, IconInfoCircle, IconLanguage, IconMicrophone, IconMovie, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import type { CharacterDetails } from "@NamelessLiberty/elysia"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { addBrowseVisitToStore } from "@NamelessLiberty/borealis/lib/browse-history"
-import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { BorealisCard, BorealisCardGroup, getGenderTextClass, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import { GlassCard } from "../../glass-card"
 import { FormattedDescription } from "../formatted-description"
 import { FavoriteButton } from "../favorite-button"
@@ -532,7 +533,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
                   {character.gender && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
                       <span className="shrink-0 text-muted-foreground">Gender</span>
-                      <span className="text-end font-medium text-foreground">{character.gender}</span>
+                      <span className={cn("text-end font-medium", getGenderTextClass(character.gender))}>{character.gender}</span>
                     </div>
                   )}
 

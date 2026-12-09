@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: [
-      "@tabler/icons-react",
       "recharts",
       "@workspace/ui",
       "@NamelessLiberty/shared",
@@ -23,11 +22,12 @@ const nextConfig: NextConfig = {
       "@NamelessLiberty/akaromi",
       "@NamelessLiberty/kiroshi",
       "@NamelessLiberty/eleuthia",
+      "@NamelessLiberty/hephaestus",
       "@NamelessLiberty/reliquary",
       "@NamelessLiberty/tesseract",
     ],
   },
-  transpilePackages: ["@workspace/ui", "@NamelessLiberty/akaromi", "@NamelessLiberty/borealis", "@NamelessLiberty/eleuthia", "@NamelessLiberty/iris", "@NamelessLiberty/kiroshi", "@NamelessLiberty/reliquary", "@NamelessLiberty/tesseract"],
+  transpilePackages: ["@workspace/ui", "@NamelessLiberty/akaromi", "@NamelessLiberty/borealis", "@NamelessLiberty/eleuthia", "@NamelessLiberty/hephaestus", "@NamelessLiberty/iris", "@NamelessLiberty/kiroshi", "@NamelessLiberty/reliquary", "@NamelessLiberty/tesseract"],
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 180, // 6 months (180 days)

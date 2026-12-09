@@ -2,9 +2,8 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import { Switch } from "@workspace/ui/components/switch"
-import { Badge } from "@workspace/ui/components/badge"
-import { IconMail, IconMailCheck } from "@tabler/icons-react"
+import { Switch, Badge } from "@NamelessLiberty/hephaestus"
+import { IconMail, IconMailCheck } from "@NamelessLiberty/hephaestus/icons"
 
 export interface Email2faCardProps {
   enabled: boolean
@@ -19,7 +18,7 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
   const isDirty = enabled !== originalEnabled
 
   return (
-    <div className="space-y-3.5 rounded-2xl border border-border/60 bg-muted/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
+    <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
@@ -29,11 +28,11 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="text-sm font-semibold text-foreground">{t("emailTwoFactor")}</h4>
               {enabled ? (
-                <Badge variant="outline" className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400">
+                <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                   {t("enabled")}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="h-4.5 border-border px-2 text-[10px] font-medium text-muted-foreground">
+                <Badge variant="outline" className="text-(--color-dim-pastel)">
                   {t("disabled")}
                 </Badge>
               )}
@@ -42,15 +41,15 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
           </div>
         </div>
 
-        <Switch isSelected={enabled} onChange={onChange} isDisabled={disabled} aria-label={t("toggleEmail2faAria")} />
+        <Switch checked={enabled} onCheckedChange={onChange} disabled={disabled} aria-label={t("toggleEmail2faAria")} />
       </div>
 
       <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
           <IconMailCheck className="size-4 shrink-0 text-primary" />
           <span>{t("codesDeliveredTo")}</span>
         </div>
-        <span className="truncate rounded-lg border border-border/60 bg-muted/60 px-2.5 py-1 font-mono text-xs font-medium text-foreground">{email || t("noEmailLinked")}</span>
+        <span className="truncate rounded-lg border border-border/60 bg-(--accent)/60 px-2.5 py-1 font-mono text-xs font-medium text-foreground">{email || t("noEmailLinked")}</span>
       </div>
     </div>
   )

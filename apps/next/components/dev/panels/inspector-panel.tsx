@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { createPortal } from "react-dom"
-import { IconBorderAll, IconCheck, IconClick, IconCopy, IconLayoutDashboard, IconPalette, IconTextDirectionLtr, IconTextDirectionRtl } from "@tabler/icons-react"
+import { IconBorderAll, IconCheck, IconClick, IconCopy, IconLayoutDashboard, IconPalette, IconTextDirectionLtr, IconTextDirectionRtl } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 

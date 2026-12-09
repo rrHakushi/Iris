@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { IconCloudDownload, IconEye, IconEyeOff, IconFileImport, IconHeart, IconHeartFilled, IconLoader2, IconLock, IconMessageCircle, IconPlaylist, IconSend, IconSparkles, IconTrash, IconTrophy, IconUserPlus } from "@tabler/icons-react"
+import { IconCloudDownload, IconEye, IconEyeOff, IconFileImport, IconHeart, IconHeartFilled, IconLoader2, IconLock, IconMessageCircle, IconPlaylist, IconSend, IconSparkles, IconTrash, IconTrophy, IconUserPlus } from "@NamelessLiberty/hephaestus/icons"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@workspace/ui/components/alert-dialog"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"

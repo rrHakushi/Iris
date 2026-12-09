@@ -2,8 +2,8 @@
 
 import React, { useState } from "react"
 import { MediaStatsTab, CombinedStatsView, type MediaListType } from "@NamelessLiberty/borealis"
-import { IconChartBar, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconChartBar, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad } from "@NamelessLiberty/hephaestus/icons"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface StatsTabProps {
   username: string
@@ -33,7 +33,7 @@ export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element
   return (
     <div className="space-y-6">
       {/* Media Type Switcher Bar */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-card/60 p-3.5 shadow-xs">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-3.5 shadow-xs">
         {STATS_CATEGORIES.map((type) => {
           const Icon = type.icon
           const isSelected = selectedType === type.id
@@ -44,7 +44,7 @@ export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element
               onClick={() => setSelectedType(type.id)}
               className={cn(
                 "flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                isSelected ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs" : "border border-border/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                isSelected ? "border border-(--color-primary-vibrant) bg-(--color-primary-vibrant)/15 font-bold text-(--color-primary-vibrant) shadow-2xs" : "border border-(--border)/50 text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-(--foreground)"
               )}
             >
               <Icon className="size-3.5" />

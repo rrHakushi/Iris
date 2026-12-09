@@ -19,7 +19,7 @@ import {
   IconSortAscending,
   IconSortDescending,
   IconLayersLinked,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { DialogTrigger, Popover, Dialog } from "react-aria-components"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button, buttonVariants } from "@workspace/ui/components/button"

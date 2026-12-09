@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { signIn, useSession } from "@/context/session-context"
-import { Button } from "@workspace/ui/components/button"
-import { IconArrowRight } from "@tabler/icons-react"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import { useTranslations } from "next-intl"
 import { startAuthentication } from "@simplewebauthn/browser"
 import { elysia } from "@/lib/elysia"
@@ -13,14 +13,45 @@ import { LoginCredentials } from "./login-credentials"
 import { LoginQuickConnect } from "./login-quick-connect"
 import { LoginMfa, type MfaType } from "./login-mfa"
 
-type LoginView = "credentials" | "quickconnect" | "mfa"
+export type LoginView = "credentials" | "quickconnect" | "mfa"
 
-interface LoginFormProps {
+export interface LoginFormProps {
   header?: React.ReactNode
   footer?: React.ReactNode
+  className?: string
+  defaultView?: LoginView
+  showSignedInBanner?: boolean
+  showContinueWith?: boolean
+  showPasskey?: boolean
+  showQuickConnect?: boolean
+  showOAuth?: boolean
+  showApiUrl?: boolean
+  apiUrl?: string
+  defaultApiUrl?: string
+  onApiUrlChange?: (url: string) => void
+  apiUrlLabel?: string
+  apiUrlPlaceholder?: string
+  onSuccess?: (result: { apiUrl: string }) => void
 }
 
-export function LoginForm({ header, footer }: LoginFormProps) {
+export function LoginForm({
+  header,
+  footer,
+  className,
+  defaultView = "credentials",
+  showSignedInBanner = true,
+  showContinueWith = true,
+  showPasskey = true,
+  showQuickConnect = true,
+  showOAuth = true,
+  showApiUrl = false,
+  apiUrl: apiUrlProp,
+  defaultApiUrl = "",
+  onApiUrlChange,
+  apiUrlLabel,
+  apiUrlPlaceholder,
+  onSuccess,
+}: LoginFormProps) {
   const t = useTranslations("auth.login")
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -42,9 +73,18 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   }
 
   // Form View State
-  const [view, setView] = useState<LoginView>("credentials")
+  const [view, setView] = useState<LoginView>(defaultView)
 
   // Credentials State
+  const [internalApiUrl, setInternalApiUrl] = useState(defaultApiUrl)
+  const apiUrl = apiUrlProp !== undefined ? apiUrlProp : internalApiUrl
+  const handleApiUrlChange = (nextUrl: string) => {
+    if (apiUrlProp === undefined) {
+      setInternalApiUrl(nextUrl)
+    }
+    onApiUrlChange?.(nextUrl)
+  }
+
   const [identifier, setIdentifier] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -92,9 +132,10 @@ export function LoginForm({ header, footer }: LoginFormProps) {
     const errorParam = searchParams.get("error")
 
     if (ticketParam) {
-      const types = (typesParam ? typesParam.split(",").filter(Boolean) : ["totp"]) as MfaType[]
+      const rawTypes = (typesParam ? typesParam.split(",").filter(Boolean) : ["totp"]) as MfaType[]
+      const types = (showPasskey ? rawTypes : rawTypes.filter((t) => t !== "passkey")) as MfaType[]
       setMfaTicket(ticketParam)
-      setAllowedMfaTypes(types)
+      setAllowedMfaTypes(types.length > 0 ? types : ["totp"])
       setActiveMfaType(types[0] || "totp")
       setMfaError(null)
       setMfaCode("")
@@ -186,6 +227,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   }, [view, quickConnectSessionToken])
 
   const handleSafeRedirect = () => {
+    onSuccess?.({ apiUrl })
     let safeUrl = "/"
     if (callbackUrl.startsWith("/")) {
       safeUrl = callbackUrl
@@ -222,8 +264,9 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
       if (res?.mfaRequired && res?.mfaTicket) {
         setMfaTicket(res.mfaTicket)
-        const types = (res.allowedMfaTypes || ["totp"]) as MfaType[]
-        setAllowedMfaTypes(types)
+        const rawTypes = (res.allowedMfaTypes || ["totp"]) as MfaType[]
+        const types = (showPasskey ? rawTypes : rawTypes.filter((t) => t !== "passkey")) as MfaType[]
+        setAllowedMfaTypes(types.length > 0 ? types : ["totp"])
         setActiveMfaType(types[0] || "totp")
         setMfaError(null)
         setMfaCode("")
@@ -410,15 +453,15 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
   return (
     <>
-      {view === "credentials" && sessionStatus === "authenticated" && session?.user && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3">
+      {showSignedInBanner && view === "credentials" && sessionStatus === "authenticated" && session?.user && (
+        <div className="flex items-center justify-between gap-3 rounded-(--radius-lg) border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10 p-3">
           <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-foreground">
-              Already signed in as <span className="font-semibold text-primary">{session.user.username || session.user.name || session.user.email}</span>
+            <p className="truncate text-xs font-medium text-(--foreground)">
+              Already signed in as <span className="font-semibold text-(--color-primary-vibrant)">{session.user.username || session.user.name || session.user.email}</span>
             </p>
-            <p className="text-[11px] text-muted-foreground">Continue to your last visited app</p>
+            <p className="text-[11px] text-(--color-dim-pastel)">Continue to your last visited app</p>
           </div>
-          <Button type="button" size="sm" onClick={handleContinueToLastApp} className="shrink-0 cursor-pointer gap-1.5">
+          <Button type="button" size="s" onClick={handleContinueToLastApp} className="shrink-0">
             <span>Continue</span>
             <IconArrowRight className="size-3.5" />
           </Button>
@@ -450,6 +493,16 @@ export function LoginForm({ header, footer }: LoginFormProps) {
           }}
           header={header}
           footer={footer}
+          className={className}
+          showContinueWith={showContinueWith}
+          showPasskey={showPasskey}
+          showQuickConnect={showQuickConnect}
+          showOAuth={showOAuth}
+          showApiUrl={showApiUrl}
+          apiUrl={apiUrl}
+          onApiUrlChange={handleApiUrlChange}
+          apiUrlLabel={apiUrlLabel}
+          apiUrlPlaceholder={apiUrlPlaceholder}
         />
       )}
 

@@ -20,8 +20,7 @@
   },
   "dependencies": {
     "@NamelessLiberty/shared": "workspace:*",
-    "@tabler/icons-react": "^3.55.0",
-    "@workspace/ui": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "fflate": "^0.8.3",
     "sonner": "^2.0.8"
   },

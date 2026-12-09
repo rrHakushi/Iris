@@ -69,33 +69,6 @@ export class BorealisMangaServ extends BaseBorealisMediaService {
     return q
   }
 
-  private static formatCatalogItems<
-    T extends {
-      id: number
-      titlePrimary: string
-      titleSecondary?: string | null
-      titleNative?: string | null
-      coverImage?: string | null
-      bannerImage?: string | null
-      averageScore?: number | null
-      format?: unknown
-      type?: unknown
-      status?: unknown
-      startDateYear?: number | null
-      seasonYear?: number | null
-      releaseDateYear?: number | null
-      firstAiredYear?: number | null
-      artistName?: string | null
-      duration?: number | null
-      description?: string | null
-      genres?: Array<{ genre?: { id: number; name: string } | null }>
-      tags?: Array<{ tag?: { id: number; name: string } | null }>
-    },
-  >(rawItems: T[]) {
-    const items = this.formatCatalogItems(rawItems)
-    return items
-  }
-
   public static async getCatalog(query?: MangaCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
     const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.DEFAULT_LIST)))

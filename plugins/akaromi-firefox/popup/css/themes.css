@@ -1,0 +1,245 @@
+/* ==========================================================================
+   Hephaestus Design System Tokens for Akaromi Firefox Extension
+   Supports: Dark (default), AMOLED, Light, System
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-sans: "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Lora", Georgia, serif;
+  --font-mono: "Inconsolata", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius: 0.5rem;
+  --radius-none: 0px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-xlg: 24px;
+  --radius-full: 9999px;
+
+  /* Brand & Semantic */
+  --color-primary-vibrant: #bf00ff;
+  --color-primary-hover: #cc33ff;
+  --color-primary-glow: rgba(191, 0, 255, 0.28);
+  --color-primary-soft: rgba(191, 0, 255, 0.14);
+  --color-primary-border: rgba(191, 0, 255, 0.35);
+
+  --color-success: #22c55e;
+  --color-success-soft: rgba(34, 197, 94, 0.14);
+  --color-warning: #f59e0b;
+  --color-warning-soft: rgba(245, 158, 11, 0.14);
+  --color-danger: #ef4444;
+  --color-danger-soft: rgba(239, 68, 68, 0.14);
+  --color-danger-border: rgba(239, 68, 68, 0.35);
+  --color-info: #3b82f6;
+  --color-info-soft: rgba(59, 130, 246, 0.14);
+
+  /* Hephaestus Dark Surfaces */
+  --bg: #0c0c10;
+  --surface: #121218;
+  --surface-elevated: #181822;
+  --surface-hover: rgba(255, 255, 255, 0.055);
+  --surface-active: rgba(255, 255, 255, 0.09);
+  --input-bg: #0f0f15;
+
+  --fg: #f4f4f8;
+  --fg-muted: #a1a1b5;
+  --fg-subtle: #6f6f85;
+
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-focus: rgba(191, 0, 255, 0.55);
+
+  --frost-bg: rgba(18, 18, 24, 0.82);
+  --frost-blur: 16px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+
+  /* Semantic UI Tokens mapped to Hephaestus Dark */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--fg);
+  --primary: var(--color-primary-vibrant);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-elevated);
+  --secondary-foreground: var(--fg);
+  --muted: var(--surface-elevated);
+  --muted-foreground: var(--fg-muted);
+  --accent: rgba(255, 255, 255, 0.07);
+  --accent-foreground: var(--fg);
+  --destructive: var(--color-danger);
+  --destructive-foreground: #ffffff;
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: var(--color-primary-vibrant);
+  --sidebar: #09090d;
+  --frost: var(--frost-bg);
+  --frost-border: rgba(255, 255, 255, 0.12);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --danger: var(--color-danger);
+  --primary-soft: var(--color-primary-soft);
+}
+
+[data-theme="amoled"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --surface: #08080a;
+  --surface-elevated: #101015;
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-active: rgba(255, 255, 255, 0.085);
+  --input-bg: #040406;
+
+  --fg: #fafafa;
+  --fg-muted: #9b9ba8;
+  --fg-subtle: #666675;
+
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --frost-bg: rgba(9, 9, 11, 0.86);
+  --sidebar: #030305;
+  --frost-border: rgba(63, 63, 70, 0.75);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-primary-vibrant: #a200d9;
+  --color-primary-hover: #8800b8;
+  --color-primary-glow: rgba(162, 0, 217, 0.22);
+  --color-primary-soft: rgba(162, 0, 217, 0.10);
+  --color-primary-border: rgba(162, 0, 217, 0.30);
+
+  --color-success: #16a34a;
+  --color-success-soft: rgba(22, 163, 74, 0.12);
+  --color-warning: #d97706;
+  --color-warning-soft: rgba(217, 119, 6, 0.12);
+  --color-danger: #dc2626;
+  --color-danger-soft: rgba(220, 38, 38, 0.10);
+  --color-danger-border: rgba(220, 38, 38, 0.30);
+  --color-info: #2563eb;
+  --color-info-soft: rgba(37, 99, 235, 0.10);
+
+  --bg: #f6f6f9;
+  --surface: #ffffff;
+  --surface-elevated: #efeef5;
+  --surface-hover: rgba(15, 15, 25, 0.045);
+  --surface-active: rgba(15, 15, 25, 0.08);
+  --input-bg: #ffffff;
+
+  --fg: #111118;
+  --fg-muted: #525266;
+  --fg-subtle: #7e7e94;
+
+  --border: rgba(15, 15, 25, 0.11);
+  --border-strong: rgba(15, 15, 25, 0.20);
+  --border-focus: rgba(162, 0, 217, 0.48);
+
+  --frost-bg: rgba(255, 255, 255, 0.85);
+  --shadow-sm: 0 2px 8px rgba(15, 15, 30, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 15, 30, 0.10);
+  --shadow-lg: 0 16px 40px rgba(15, 15, 30, 0.14);
+
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--surface);
+  --popover-foreground: var(--fg);
+  --primary: var(--color-primary-vibrant);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-elevated);
+  --secondary-foreground: var(--fg);
+  --muted: var(--surface-elevated);
+  --muted-foreground: var(--fg-muted);
+  --accent: rgba(15, 15, 25, 0.06);
+  --accent-foreground: var(--fg);
+  --destructive: var(--color-danger);
+  --destructive-foreground: #ffffff;
+  --input: rgba(15, 15, 25, 0.16);
+  --ring: var(--color-primary-vibrant);
+  --sidebar: #f0f0f6;
+  --frost: var(--frost-bg);
+  --frost-border: rgba(15, 15, 25, 0.12);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --danger: var(--color-danger);
+  --primary-soft: var(--color-primary-soft);
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] {
+    color-scheme: light;
+
+    --color-primary-vibrant: #a200d9;
+    --color-primary-hover: #8800b8;
+    --color-primary-glow: rgba(162, 0, 217, 0.22);
+    --color-primary-soft: rgba(162, 0, 217, 0.10);
+    --color-primary-border: rgba(162, 0, 217, 0.30);
+
+    --color-success: #16a34a;
+    --color-success-soft: rgba(22, 163, 74, 0.12);
+    --color-warning: #d97706;
+    --color-warning-soft: rgba(217, 119, 6, 0.12);
+    --color-danger: #dc2626;
+    --color-danger-soft: rgba(220, 38, 38, 0.10);
+    --color-danger-border: rgba(220, 38, 38, 0.30);
+    --color-info: #2563eb;
+    --color-info-soft: rgba(37, 99, 235, 0.10);
+
+    --bg: #f6f6f9;
+    --surface: #ffffff;
+    --surface-elevated: #efeef5;
+    --surface-hover: rgba(15, 15, 25, 0.045);
+    --surface-active: rgba(15, 15, 25, 0.08);
+    --input-bg: #ffffff;
+
+    --fg: #111118;
+    --fg-muted: #525266;
+    --fg-subtle: #7e7e94;
+
+    --border: rgba(15, 15, 25, 0.11);
+    --border-strong: rgba(15, 15, 25, 0.20);
+    --border-focus: rgba(162, 0, 217, 0.48);
+
+    --frost-bg: rgba(255, 255, 255, 0.85);
+    --shadow-sm: 0 2px 8px rgba(15, 15, 30, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 15, 30, 0.10);
+    --shadow-lg: 0 16px 40px rgba(15, 15, 30, 0.14);
+
+    --background: var(--bg);
+    --foreground: var(--fg);
+    --card: var(--surface);
+    --card-foreground: var(--fg);
+    --popover: var(--surface);
+    --popover-foreground: var(--fg);
+    --primary: var(--color-primary-vibrant);
+    --primary-foreground: #ffffff;
+    --secondary: var(--surface-elevated);
+    --secondary-foreground: var(--fg);
+    --muted: var(--surface-elevated);
+    --muted-foreground: var(--fg-muted);
+    --accent: rgba(15, 15, 25, 0.06);
+    --accent-foreground: var(--fg);
+    --destructive: var(--color-danger);
+    --destructive-foreground: #ffffff;
+    --input: rgba(15, 15, 25, 0.16);
+    --ring: var(--color-primary-vibrant);
+    --sidebar: #f0f0f6;
+    --frost: var(--frost-bg);
+    --frost-border: rgba(15, 15, 25, 0.12);
+    --success: var(--color-success);
+    --warning: var(--color-warning);
+    --danger: var(--color-danger);
+    --primary-soft: var(--color-primary-soft);
+  }
+}

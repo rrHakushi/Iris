@@ -7,14 +7,10 @@ import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import { useIrisSidebar } from "../../sidebar-provider"
 import type { SettingsTabProps } from "../types"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCheck, IconRotate2, IconRefresh, IconLayoutSidebar, IconLayoutSidebarRight, IconLayoutNavbar, IconLayoutBottombar, IconAdjustmentsHorizontal, IconApps } from "@tabler/icons-react"
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconRotate2, IconRefresh, IconLayoutSidebar, IconLayoutSidebarRight, IconLayoutNavbar, IconLayoutBottombar, IconAdjustmentsHorizontal, IconApps } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import { getSidebarCustomization, getAppSidebarCustomization, type SidebarPosition } from "@NamelessLiberty/shared"
-import { cn } from "@workspace/ui/lib/utils"
 import type { AppSidebarCustomization, CustomSidebarGroup, CustomSidebarItem } from "@/types/sidebar-config"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { filterSidebarConfig, applySidebarCustomization, getSectionKey } from "@/lib/navigation"
@@ -374,12 +370,12 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSaving} onPress={handleResetAll} className="cursor-pointer rounded-xl text-xs">
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleResetAll}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
           </Button>
 
-          <Button type="button" variant="default" size="sm" isDisabled={!isDirty || isSaving} onPress={handleSave} className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave} className="gap-1.5 font-bold">
             {isSaving ? (
               <>
                 <Spinner className="size-3.5" />
@@ -404,14 +400,14 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
   return (
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       {/* 1. Position Selector Grid */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <IconAdjustmentsHorizontal className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
               <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("position")}</CardTitle>
             </div>
-            <Button type="button" variant="outline" size="xs" onPress={handleResetToDefault} className="cursor-pointer gap-1 rounded-xl text-[11px] text-muted-foreground hover:text-foreground">
+            <Button type="button" variant="outline" size="xs" onClick={handleResetToDefault} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
               <IconRefresh data-icon="inline-start" className="size-3" />
               <span>{t("resetToDefault")}</span>
             </Button>
@@ -432,18 +428,18 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                   onClick={() => handleSelectPosition(opt.id)}
                   className={cn(
                     "group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-4 text-start transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                    isSelected ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30" : "border-border/70 bg-muted/20 hover:border-border hover:bg-muted/40"
+                    isSelected ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30" : "border-border/70 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   {/* Visual Layout Mockup Diagram */}
                   <div className="flex h-20 w-full items-center justify-center rounded-xl border border-border/60 bg-background/80 p-2 shadow-inner">
-                    <div className="relative flex h-full w-full overflow-hidden rounded-lg border border-border/70 bg-muted/40">
+                    <div className="relative flex h-full w-full overflow-hidden rounded-lg border border-border/70 bg-(--accent)/40">
                       {opt.id === "left" && (
                         <div className="flex size-full flex-row">
                           <div className="h-full w-1/4 rounded-s-md border-e border-primary/40 bg-primary/30" />
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                         </div>
                       )}
@@ -451,8 +447,8 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                       {opt.id === "right" && (
                         <div className="flex size-full flex-row">
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                           <div className="h-full w-1/4 rounded-e-md border-s border-primary/40 bg-primary/30" />
                         </div>
@@ -465,8 +461,8 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                             <div className="h-1.5 w-1/3 rounded-xs bg-primary/50" />
                           </div>
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                         </div>
                       )}
@@ -474,8 +470,8 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                       {opt.id === "bottom" && (
                         <div className="flex size-full flex-col">
                           <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
+                            <div className="h-2 w-3/4 rounded-xs bg-(--color-dim-pastel)/20" />
+                            <div className="h-2 w-1/2 rounded-xs bg-(--color-dim-pastel)/15" />
                           </div>
                           <div className="flex h-1/3 w-full items-center gap-1 rounded-b-md border-t border-primary/40 bg-primary/30 px-1">
                             <div className="size-1.5 rounded-full bg-primary" />
@@ -489,7 +485,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                   {/* Header & Title */}
                   <div className="flex w-full items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className={cn("flex size-7 items-center justify-center rounded-lg transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:text-foreground")}>
+                      <div className={cn("flex size-7 items-center justify-center rounded-lg transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel) group-hover:text-foreground")}>
                         <Icon className="size-4" />
                       </div>
                       <span className="text-xs font-semibold text-foreground">{t(opt.labelKey)}</span>
@@ -509,7 +505,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
       </Card>
 
       {/* 2. Desktop Sidebar Layout & Available Inventory */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
@@ -519,7 +515,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
 
             {/* App Selector Tabs */}
             {allAppConfigs.length > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
+              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-(--accent)/40 p-1">
                 {allAppConfigs.map((app) => (
                   <button
                     key={app.appId}
@@ -527,7 +523,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />

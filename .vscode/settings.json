@@ -5,5 +5,8 @@
   "jellyfinDevDataDir": "${workspaceFolder}/plugins/JellyBorealis/.jellyfin/data",
   "jellyfinSystemDataDir": "${env:HOME}/.local/share/jellyfin",
   "pluginName": "JellyBorealis",
-  "editor.showUnused": true
+  "editor.showUnused": true,
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
 }

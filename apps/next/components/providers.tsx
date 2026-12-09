@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { ThemeProvider } from "next-themes"
 import { RouterProvider } from "react-aria-components"
 import { SessionProvider } from "@/context/session-context"
 import { DirectionProvider } from "@workspace/ui/components/direction"
@@ -32,7 +33,11 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
   const origError = console.error
   console.error = (...args: unknown[]) => {
     const firstArg = typeof args[0] === "string" ? args[0] : ""
-    if (firstArg.includes("data-akaromi-attached") || firstArg.includes("akaromi")) {
+    if (
+      firstArg.includes("data-akaromi-attached") ||
+      firstArg.includes("akaromi") ||
+      firstArg.includes("Encountered a script tag while rendering React component")
+    ) {
       return
     }
     origError.apply(console, args)
@@ -43,7 +48,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   return (
-    <RouterProvider navigate={router.push}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      themes={["dark", "light", "amoled"]}
+      enableSystem={false}
+      disableTransitionOnChange
+    >
+      <RouterProvider navigate={router.push}>
       <SessionProvider refetchOnWindowFocus={false} refetchInterval={0} refetchWhenOffline={false}>
         <LastAppTracker />
         <UserProvider>
@@ -61,5 +73,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         </UserProvider>
       </SessionProvider>
     </RouterProvider>
+    </ThemeProvider>
   )
 }

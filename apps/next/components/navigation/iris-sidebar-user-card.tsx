@@ -2,10 +2,10 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { IconSelector } from "@tabler/icons-react"
+import { IconSelector } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
-import { formatBadgeNumber } from "@/lib/numbers"
+import { Avatar, AvatarFallback, AvatarImage } from "@NamelessLiberty/hephaestus"
+import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type DisplayNameStyle } from "@NamelessLiberty/shared"
 
 function isValidFrameUrl(url?: string | null): url is string {
@@ -69,12 +69,12 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           </Avatar>
           {isValidFrameUrl(avatarFrame) && (
             <div className="pointer-events-none absolute -inset-1.5 z-10 size-12 max-w-none select-none">
-              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" unoptimized className="object-contain" />
+              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" loading="eager" unoptimized className="object-contain" />
             </div>
           )}
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary px-1 text-[8px] font-bold text-primary-foreground">
-              {formatBadgeNumber(unreadCount, 2)}
+              {NumberUtils.formatBadge(unreadCount, 2)}
             </span>
           )}
         </div>
@@ -85,7 +85,7 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
       <div
         ref={ref}
         {...props}
-        className={cn("relative isolate flex items-center gap-3 overflow-hidden rounded-xl border border-border/50 bg-card/60 px-3 py-2 normal-case backdrop-blur-xl transition-all duration-300 select-none", className)}
+        className={cn("relative isolate flex items-center gap-3 overflow-hidden rounded-xl border border-(--border) bg-(--surface)/80 px-3 py-2 normal-case backdrop-blur-xl transition-all duration-300 select-none", className)}
       >
         {/* Background nameplate image & gradient overlay */}
         {activeNameplate && (
@@ -103,12 +103,12 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           </Avatar>
           {isValidFrameUrl(avatarFrame) && (
             <div className="pointer-events-none absolute -inset-1.5 z-10 size-12 max-w-none select-none">
-              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" unoptimized className="object-contain" />
+              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" loading="eager" unoptimized className="object-contain" />
             </div>
           )}
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary px-1 text-[8px] font-bold text-primary-foreground">
-              {formatBadgeNumber(unreadCount, 2)}
+              {NumberUtils.formatBadge(unreadCount, 2)}
             </span>
           )}
         </div>

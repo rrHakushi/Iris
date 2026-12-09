@@ -1,4 +1,5 @@
 /* Akaromi for Firefox — Popup Main Stylesheet */
+@import "css/themes.css";
 @import "css/base.css";
 @import "css/auth.css";
 @import "css/header.css";
@@ -6,3 +7,4 @@
 @import "css/detail.css";
 @import "css/drawer.css";
 @import "css/modals.css";
+@import "css/home-tools.css";

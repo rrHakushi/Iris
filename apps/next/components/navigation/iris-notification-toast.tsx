@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { IconCheck, IconX, IconLock, IconSend, IconArrowRight, IconSquare, IconSquareCheck } from "@tabler/icons-react"
+import { IconCheck, IconX, IconLock, IconSend, IconArrowRight, IconSquare, IconSquareCheck } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import type { NotificationItem, NotificationPriority } from "@/context/notification-context"
 

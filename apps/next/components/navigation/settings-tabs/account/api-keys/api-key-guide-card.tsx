@@ -2,11 +2,9 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { IconCopy, IconCheck, IconChevronDown, IconChevronUp, IconTerminal2, IconBrandJavascript, IconBrandPython } from "@tabler/icons-react"
+import { Badge, Button, cn } from "@NamelessLiberty/hephaestus"
+import { IconCopy, IconCheck, IconChevronDown, IconChevronUp, IconTerminal2, IconBrandJavascript, IconBrandPython } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { cn } from "@workspace/ui/lib/utils"
 
 type SnippetTab = "curl" | "fetch" | "python"
 
@@ -53,9 +51,9 @@ print(response.json())`,
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-muted/15 shadow-2xs transition-all">
+    <div className="overflow-hidden rounded-2xl border border-border/60 bg-(--accent)/15 shadow-2xs transition-all">
       {/* Accordion Header */}
-      <button type="button" onClick={() => setIsExpanded((prev) => !prev)} className="flex w-full cursor-pointer items-center justify-between p-4 text-start transition-colors hover:bg-muted/25 sm:p-4.5">
+      <button type="button" onClick={() => setIsExpanded((prev) => !prev)} className="flex w-full cursor-pointer items-center justify-between p-4 text-start transition-colors hover:bg-(--accent)/25 sm:p-4.5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
             <IconTerminal2 className="size-4" />
@@ -63,15 +61,15 @@ print(response.json())`,
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-sm font-semibold text-foreground">{t("guideTitle")}</h4>
-              <Badge variant="outline" className="h-4.5 border-border px-1.5 text-[10px] text-muted-foreground">
+              <Badge variant="outline">
                 {t("developerBadge")}
               </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t("guideDescription", { header: "x-api" })}</p>
+            <p className="mt-0.5 text-xs text-(--color-dim-pastel)">{t("guideDescription", { header: "x-api" })}</p>
           </div>
         </div>
 
-        <div className="pl-2 text-muted-foreground">{isExpanded ? <IconChevronUp className="size-4.5" /> : <IconChevronDown className="size-4.5" />}</div>
+        <div className="pl-2 text-(--color-dim-pastel)">{isExpanded ? <IconChevronUp className="size-4.5" /> : <IconChevronDown className="size-4.5" />}</div>
       </button>
 
       {/* Accordion Body */}
@@ -85,7 +83,7 @@ print(response.json())`,
                 onClick={() => setActiveTab("curl")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                  activeTab === "curl" ? "bg-muted font-semibold text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                  activeTab === "curl" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                 )}
               >
                 <IconTerminal2 className="size-3.5" />
@@ -97,7 +95,7 @@ print(response.json())`,
                 onClick={() => setActiveTab("fetch")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                  activeTab === "fetch" ? "bg-muted font-semibold text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                  activeTab === "fetch" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                 )}
               >
                 <IconBrandJavascript className="size-3.5" />
@@ -109,7 +107,7 @@ print(response.json())`,
                 onClick={() => setActiveTab("python")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                  activeTab === "python" ? "bg-muted font-semibold text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                  activeTab === "python" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                 )}
               >
                 <IconBrandPython className="size-3.5" />
@@ -118,7 +116,7 @@ print(response.json())`,
             </div>
 
             {/* Copy Button */}
-            <Button type="button" variant="outline" size="sm" onClick={handleCopy} className="h-7 gap-1.5 rounded-lg px-2.5 text-xs">
+            <Button type="button" variant="outline" onClick={handleCopy}>
               {copied ? (
                 <>
                   <IconCheck className="size-3.5 text-emerald-400" />
@@ -138,7 +136,7 @@ print(response.json())`,
             <pre className="leading-relaxed whitespace-pre-wrap select-all">{snippets[activeTab]}</pre>
           </div>
 
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[11px] text-(--color-dim-pastel)">
             {t("headerNote", {
               headers: "x-api-key, apikey",
               param: "?api_key=...",

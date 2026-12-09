@@ -1,10 +1,17 @@
 "use client"
 
 import React, { memo, useState } from "react"
-import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui/components/dialog"
-import { Button, buttonVariants } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { IconExternalLink, IconCopy, IconCheck, IconPhoto, IconWorld } from "@tabler/icons-react"
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Separator,
+} from "@NamelessLiberty/hephaestus"
+import { IconExternalLink, IconCopy, IconCheck, IconPhoto, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import { trackKiroshiClick } from "@NamelessLiberty/kiroshi/lib/kiroshi-tracking"
 import type { SearchResult } from "./types"
@@ -38,87 +45,90 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange} className="max-w-3xl gap-0 overflow-hidden border-border/70 bg-card/95 p-0 backdrop-blur-xl sm:max-w-3xl">
-      <div className="relative flex max-h-[65vh] w-full items-center justify-center overflow-hidden bg-black/40">
-        {imageUrl && !imageError ? (
-          <img src={imageUrl} alt={item.title} onError={() => setImageError(true)} className="max-h-[65vh] w-auto max-w-full object-contain transition-all" />
-        ) : (
-          <div className="flex h-64 w-full flex-col items-center justify-center gap-2 text-muted-foreground">
-            <IconPhoto className="size-12 opacity-40" />
-            <span className="text-xs">Image unavailable</span>
-          </div>
-        )}
-      </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent borderRadius="xl" className="w-[95vw] max-w-3xl gap-0 overflow-hidden p-0 sm:max-w-3xl">
+        <div className="relative flex max-h-[65vh] w-full items-center justify-center overflow-hidden bg-black/50">
+          {imageUrl && !imageError ? (
+            <img src={imageUrl} alt={item.title} onError={() => setImageError(true)} className="max-h-[65vh] w-auto max-w-full object-contain transition-all" />
+          ) : (
+            <div className="flex h-64 w-full flex-col items-center justify-center gap-2 text-(--color-dim-pastel)">
+              <IconPhoto className="size-12 opacity-40" />
+              <span className="text-xs">Image unavailable</span>
+            </div>
+          )}
+        </div>
 
-      <div className="space-y-3 p-4 sm:p-5">
-        <DialogHeader className="space-y-1 text-start">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <IconWorld className="size-3.5 shrink-0" />
-            <span className="font-mono">{domain}</span>
-            {item.resolution && (
-              <Badge variant="outline" className="font-mono text-[10px]">
-                {item.resolution}
-              </Badge>
-            )}
-          </div>
-          <DialogTitle className="text-base leading-snug font-semibold sm:text-lg">{item.title}</DialogTitle>
-          {item.content && <DialogDescription className="line-clamp-2 text-xs text-muted-foreground">{item.content}</DialogDescription>}
-        </DialogHeader>
+        <div className="space-y-3 p-4 sm:p-5">
+          <DialogHeader className="space-y-1 text-start">
+            <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+              <IconWorld className="size-3.5 shrink-0" />
+              <span className="font-mono">{domain}</span>
+              {item.resolution && (
+                <Badge variant="outline" size="xs" className="font-mono">
+                  {item.resolution}
+                </Badge>
+              )}
+            </div>
+            <DialogTitle className="text-base leading-snug font-semibold sm:text-lg">{item.title}</DialogTitle>
+            {item.content && <DialogDescription className="line-clamp-2 text-xs text-(--color-dim-pastel)">{item.content}</DialogDescription>}
+          </DialogHeader>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
-          <Button variant="outline" size="sm" onClick={handleCopyLink} className="gap-1.5 text-xs">
-            {copied ? <IconCheck className="size-3.5 text-emerald-500" /> : <IconCopy className="size-3.5" />}
-            <span>Copy Image Link</span>
-          </Button>
+          <Separator />
 
-          <div className="flex items-center gap-2">
-            {imageUrl && (
-              <a
-                href={imageUrl}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="s"
+              onClick={handleCopyLink}
+              startIcon={copied ? <IconCheck className="size-3.5 text-(--color-positive-vibrant)" /> : <IconCopy className="size-3.5" />}
+            >
+              Copy Image Link
+            </Button>
+
+            <div className="flex items-center gap-2">
+              {imageUrl && (
+                <Button
+                  href={imageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="ghost"
+                  size="s"
+                  endIcon={<IconExternalLink className="size-3" />}
+                  onClick={() =>
+                    trackKiroshiClick({
+                      url: imageUrl,
+                      title: item.title,
+                      category: "images",
+                      thumbnail: imageUrl,
+                    })
+                  }
+                >
+                  Direct Image
+                </Button>
+              )}
+              <Button
+                href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                variant="primary"
+                size="s"
+                endIcon={<IconExternalLink className="size-3.5" />}
                 onClick={() =>
                   trackKiroshiClick({
-                    url: imageUrl,
+                    url: item.url,
                     title: item.title,
                     category: "images",
                     thumbnail: imageUrl,
                   })
                 }
-                className={buttonVariants({
-                  variant: "ghost",
-                  size: "sm",
-                  className: "gap-1.5 text-xs text-muted-foreground hover:text-foreground",
-                })}
               >
-                <span>Direct Image</span>
-                <IconExternalLink className="size-3" />
-              </a>
-            )}
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                trackKiroshiClick({
-                  url: item.url,
-                  title: item.title,
-                  category: "images",
-                  thumbnail: imageUrl,
-                })
-              }
-              className={buttonVariants({
-                variant: "default",
-                size: "sm",
-                className: "gap-1.5 text-xs",
-              })}
-            >
-              <span>Visit Website</span>
-              <IconExternalLink className="size-3.5" />
-            </a>
+                Visit Website
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      </DialogContent>
     </Dialog>
   )
 })

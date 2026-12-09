@@ -18,11 +18,12 @@
     "./components/*": "./src/components/*.tsx"
   },
   "dependencies": {
+    "@NamelessLiberty/akaromi": "workspace:*",
     "@NamelessLiberty/borealis": "workspace:*",
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
     "@simplewebauthn/browser": "^14.0.0",
-    "@tabler/icons-react": "^3.55.0",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "@workspace/ui": "workspace:*",
     "sonner": "^2.0.8"
   },

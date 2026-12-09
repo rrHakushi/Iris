@@ -3,7 +3,7 @@
 import React from "react"
 import Link from "next/link"
 
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 import { useBorealisCard } from "../borealis-card-context"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
@@ -31,7 +31,7 @@ export function BorealisCardExtras({ className, showActor = true, showMetaPills 
         {actor.image ? (
           <img src={actor.image} alt={actor.namePrimary} loading="lazy" className="size-5 shrink-0 rounded-full object-cover ring-1 ring-border/50" />
         ) : (
-          <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[8px] font-bold text-muted-foreground">VA</div>
+          <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-(--accent) text-[8px] font-bold text-muted-foreground">VA</div>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -55,7 +55,7 @@ export function BorealisCardExtras({ className, showActor = true, showMetaPills 
         {media.coverImage ? (
           <img src={media.coverImage} alt={media.titlePrimary} loading="lazy" className="h-6 w-4.5 shrink-0 rounded-xs object-cover ring-1 ring-border/50" />
         ) : (
-          <div className="flex size-5 shrink-0 items-center justify-center rounded-xs bg-muted text-[8px] font-bold text-muted-foreground">{media.mediaType.slice(0, 2)}</div>
+          <div className="flex size-5 shrink-0 items-center justify-center rounded-xs bg-(--accent) text-[8px] font-bold text-muted-foreground">{media.mediaType.slice(0, 2)}</div>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">

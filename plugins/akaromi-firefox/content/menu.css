@@ -1,28 +1,45 @@
-/* Akaromi for Firefox — Floating Dropdown & In-Page Overlay Styles */
+/* Akaromi for Firefox — Floating Dropdown & In-Page Overlay Styles (Hephaestus) */
 
-.akaromi-dropdown,
-.akaromi-dropdown *,
+.akaromi-dropdown {
+  --ak-bg: #0c0c10;
+  --ak-surface: #121218;
+  --ak-fg: #f4f4f8;
+  --ak-muted: #a1a1b5;
+  --ak-border: rgba(255, 255, 255, 0.12);
+  --ak-primary: #bf00ff;
+}
+
+@media (prefers-color-scheme: light) {
+  .akaromi-dropdown {
+    --ak-bg: #ffffff;
+    --ak-surface: #f4f4f8;
+    --ak-fg: #111118;
+    --ak-muted: #525266;
+    --ak-border: rgba(15, 15, 25, 0.14);
+    --ak-primary: #a200d9;
+  }
+}
+
 .akaromi-dropdown,
 .akaromi-dropdown * {
   box-sizing: border-box !important;
 }
 
 /* In-Page Dropdown */
-.akaromi-dropdown,
 .akaromi-dropdown {
   position: fixed !important;
   z-index: 2147483645 !important;
   width: 280px !important;
   min-width: 240px !important;
   max-width: 320px !important;
-  background: #000000 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: var(--ak-bg) !important;
+  border: 1px solid var(--ak-border) !important;
   border-radius: 12px !important;
   box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.05) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
-  color: #fafafa !important;
+    0 10px 30px rgba(0, 0, 0, 0.35),
+    0 0 0 1px var(--ak-border) !important;
+  font-family: "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  color: var(--ak-fg) !important;
   font-size: 13px !important;
   overflow: hidden !important;
   user-select: none !important;

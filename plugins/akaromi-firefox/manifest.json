@@ -5,19 +5,31 @@
   "description": "Self hosted password manager to keep your login credentials safe.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "akaromi@namelessliberty",
+      "id": "akaromi@namelessliberty-dev",
       "strict_min_version": "142.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     },
     "gecko_android": {
       "strict_min_version": "142.0"
     }
   },
-  "permissions": ["activeTab", "tabs", "storage", "privacy", "scripting", "clipboardWrite", "alarms"],
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage",
+    "privacy",
+    "scripting",
+    "clipboardWrite",
+    "alarms"
+  ],
   "incognito": "spanning",
-  "host_permissions": ["<all_urls>"],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "background": {
     "scripts": [
       "lib/noble.js",
@@ -52,30 +64,62 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content/event-shield.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/event-shield.js"
+      ],
       "run_at": "document_start",
       "all_frames": false
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["content/passkey-injected.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/passkey-injected.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start",
       "all_frames": false
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["lib/icons.js", "lib/totp.js", "content/detection.js", "content/badge.js", "content/fill.js", "content/menu.js", "content/content.js"],
-      "css": ["content/badge.css", "content/menu.css", "content/passkey.css", "content/content.css"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "lib/icons.js",
+        "lib/totp.js",
+        "content/detection.js",
+        "content/badge.js",
+        "content/fill.js",
+        "content/menu.js",
+        "content/content.js"
+      ],
+      "css": [
+        "content/badge.css",
+        "content/menu.css",
+        "content/passkey.css",
+        "content/content.css"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icons/icon-16.png", "icons/icon-48.png", "icons/icons.svg", "content/badge.css", "content/menu.css", "content/passkey.css"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "icons/icon-16.png",
+        "icons/icon-48.png",
+        "icons/icons.svg",
+        "content/badge.css",
+        "content/menu.css",
+        "content/passkey.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ],
   "content_security_policy": {

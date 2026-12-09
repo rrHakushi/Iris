@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
-import { IconFolderPlus, IconLock, IconWorld, IconCheck, IconLoader2, IconListDetails } from "@tabler/icons-react"
+import { IconFolderPlus, IconLock, IconWorld, IconCheck, IconLoader2, IconListDetails } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"

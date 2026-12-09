@@ -2,10 +2,8 @@
 
 import React, { useState } from "react"
 import { useSession } from "@/context/session-context"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconWorldDownload, IconLock, IconEye, IconEyeOff, IconArrowRight } from "@tabler/icons-react"
+import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconWorldDownload, IconLock, IconEye, IconEyeOff, IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { ImportItemSelectionDialog, type ImportItemPayload } from "./import-item-selection-dialog"
@@ -153,7 +151,7 @@ export function RemoteUrlImportCard(): React.JSX.Element {
 
   return (
     <>
-      <div className="rounded-2xl border border-border/60 bg-card p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -161,21 +159,21 @@ export function RemoteUrlImportCard(): React.JSX.Element {
             </div>
             <div>
               <h4 className="text-sm font-semibold text-foreground">Import from Remote IRIS Instance</h4>
-              <p className="text-[11px] text-muted-foreground">Enter an Export Share URL and Password generated on another IRIS app to synchronize lists directly.</p>
+              <p className="text-[11px] text-(--color-dim-pastel)">Enter an Export Share URL and Password generated on another IRIS app to synchronize lists directly.</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">Export Share URL</label>
-              <Input placeholder="https://iris-app.com/api/lists/export/share/..." value={url} onChange={(e) => setUrl(e.target.value)} className="h-8 text-xs" />
+              <label className="text-[11px] font-medium text-(--color-dim-pastel)">Export Share URL</label>
+              <Input placeholder="https://iris-app.com/api/lists/export/share/..." value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">Password</label>
+              <label className="text-[11px] font-medium text-(--color-dim-pastel)">Password</label>
               <div className="relative">
-                <Input type={showPassword ? "text" : "password"} placeholder="Enter export password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-8 pe-8 text-xs" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                <Input type={showPassword ? "text" : "password"} placeholder="Enter export password" value={password} onChange={(e) => setPassword(e.target.value)} className="pe-8" />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-foreground">
                   {showPassword ? <IconEyeOff className="h-3.5 w-3.5" /> : <IconEye className="h-3.5 w-3.5" />}
                 </button>
               </div>
@@ -183,10 +181,10 @@ export function RemoteUrlImportCard(): React.JSX.Element {
           </div>
 
           <div className="flex items-center justify-end pt-1">
-            <Button variant="default" size="sm" onClick={handleFetchPreview} disabled={isFetching || !url.trim() || !password} className="h-8 gap-1.5 text-xs">
+            <Button onClick={handleFetchPreview} disabled={isFetching || !url.trim() || !password}>
               {isFetching ? (
                 <>
-                  <Spinner className="h-3.5 w-3.5" />
+                  <Spinner />
                   <span>Connecting...</span>
                 </>
               ) : (

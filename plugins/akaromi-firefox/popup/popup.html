@@ -17,7 +17,10 @@
           <button type="button" id="btn-menu-drawer" class="header-brand-trigger" title="Open menu" aria-label="Open menu">
             <img src="../icons/icon-128.png" alt="Akaromi" class="header-brand-icon" />
           </button>
-          <span class="header-brand-title" id="header-brand-title">Akaromi</span>
+          <nav class="header-nav-tabs" id="header-nav-tabs" aria-label="Primary Views">
+            <button type="button" class="header-nav-tab active" data-main-tab="vault">Vault</button>
+            <button type="button" class="header-nav-tab" data-main-tab="tools">Tools</button>
+          </nav>
         </div>
 
         <!-- Center: Search in all items -->
@@ -137,7 +140,7 @@
               </div>
               <span class="user-card-subtitle" id="drawer-user-subtitle">
                 <span id="drawer-user-status" class="user-card-status" style="display: none"></span>
-                <span id="drawer-user-server" class="user-card-server">localhost:4000</span>
+                <span id="drawer-user-server" class="user-card-server">localhost:3000/elysia</span>
               </span>
             </div>
           </div>
@@ -187,14 +190,7 @@
       <!-- State 1: Login Screen (Not logged in) -->
       <div id="view-login" class="view-panel" style="display: none">
         <div class="auth-card">
-          <h2 class="auth-title">Sign in to Akaromi</h2>
-          <p class="auth-subtitle">Connect to your zero-knowledge password vault</p>
-
-          <!-- Method Switcher (Account vs API Key) -->
-          <div class="login-type-selector">
-            <button type="button" id="btn-login-tab-account" class="type-btn active">Account</button>
-            <button type="button" id="btn-login-tab-apikey" class="type-btn">API Key</button>
-          </div>
+          <h2 class="auth-title">Sign In with Eleuthia Account</h2>
 
           <form id="form-login" class="auth-form">
             <div id="login-error" class="error-badge" style="display: none"></div>
@@ -216,37 +212,13 @@
               </div>
             </div>
 
-            <!-- API Key Fields -->
-            <div id="login-apikey-fields" class="login-fields-group" style="display: none">
-              <div class="input-wrap">
-                <input type="password" id="login-api-key" placeholder="IRIS API Key (iris_...)" />
-                <button type="button" id="btn-toggle-apikey-eye" class="eye-btn" tabindex="-1">
-                  <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="2" />
-                    <path d="M22 12c-2.667 4.667-6 7-10 7s-7.333-2.333-10-7c2.667-4.667 6-7 10-7s7.333 2.333 10 7" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="input-wrap">
-                <input type="password" id="login-api-masterpass" placeholder="Account Password" />
-                <button type="button" id="btn-toggle-masterpass-eye" class="eye-btn" tabindex="-1">
-                  <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="2" />
-                    <path d="M22 12c-2.667 4.667-6 7-10 7s-7.333-2.333-10-7c2.667-4.667 6-7 10-7s7.333 2.333 10 7" />
-                  </svg>
-                </button>
-              </div>
-              <p class="field-hint">Account password decrypts your vault locally on this device.</p>
-            </div>
-
             <button type="submit" id="btn-login-submit" class="btn-primary">Sign In</button>
           </form>
 
           <!-- Instance Configuration Dropdown -->
           <div class="server-config-section">
             <button type="button" id="toggle-server-config" class="server-config-toggle">
-              <span>Server: <strong id="login-server-label">http://localhost:4000</strong></span>
+              <span>Server: <strong id="login-server-label">http://localhost:3000/elysia</strong></span>
               <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -254,7 +226,7 @@
             <div id="server-config-body" class="server-config-body" style="display: none">
               <label for="login-server-url">Instance Base URL</label>
               <div class="server-input-group">
-                <input type="url" id="login-server-url" value="http://localhost:4000" placeholder="https://iris.example.com" />
+                <input type="url" id="login-server-url" value="http://localhost:3000/elysia" placeholder="https://iris.example.com" />
                 <button type="button" id="btn-save-server-url" class="btn-secondary mini">Apply</button>
               </div>
             </div>
@@ -359,60 +331,96 @@
         </div>
       </div>
 
-      <!-- State 4: Unlocked Master-Detail Vault View (Proton Pass Style) -->
+      <!-- State 4b: Local Security Tools View -->
+      <section id="view-tools" class="view-pane" style="display: none">
+        <div class="tools-shell">
+          <div class="tools-subnav" id="tools-subnav">
+            <button type="button" class="tools-tab-btn active" data-tool="password">Password</button>
+            <button type="button" class="tools-tab-btn" data-tool="passphrase">Passphrase</button>
+            <button type="button" class="tools-tab-btn" data-tool="base64">Base64</button>
+            <button type="button" class="tools-tab-btn" data-tool="rsa">RSA</button>
+            <button type="button" class="tools-tab-btn" data-tool="openssl">OpenSSL</button>
+            <button type="button" class="tools-tab-btn" data-tool="hash">Hash &amp; HMAC</button>
+            <button type="button" class="tools-tab-btn" data-tool="ssh">SSH Key</button>
+          </div>
+          <div class="tools-body" id="tools-body"></div>
+        </div>
+      </section>
+
+      <!-- State 4: Unlocked Master-Detail Vault View -->
       <main id="view-unlocked" class="view-unlocked" style="display: none">
+        <div class="vault-category-bar" id="vault-category-bar">
+          <button type="button" class="vault-cat-pill active" data-vault-cat="all">All Items</button>
+          <button type="button" class="vault-cat-pill" data-vault-cat="favorites">Favorites</button>
+          <button type="button" class="vault-cat-pill" data-vault-cat="login">Logins</button>
+          <button type="button" class="vault-cat-pill" data-vault-cat="note">Notes</button>
+          <button type="button" class="vault-cat-pill" data-vault-cat="card">Cards</button>
+          <button type="button" class="vault-cat-pill" data-vault-cat="ssh">SSH Keys</button>
+          <button type="button" class="vault-cat-pill" data-vault-cat="identity">Identities</button>
+          <button type="button" class="vault-cat-pill trash-pill" data-vault-cat="trash">Trash</button>
+
+          <div class="sort-wrapper">
+            <button type="button" id="btn-sort-toggle" class="icon-btn-round mini" title="Sort items" aria-haspopup="true" aria-expanded="false">
+              <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5" />
+              </svg>
+            </button>
+            <div id="sort-dropdown-menu" class="dropdown-popover right sort-dropdown-popover" style="display: none">
+              <div class="dropdown-header">Sort By</div>
+              <button type="button" class="sort-dropdown-item active" data-sort="title_asc">
+                <span class="sort-label">Title (A → Z)</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="title_desc">
+                <span class="sort-label">Title (Z → A)</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="updated">
+                <span class="sort-label">Recently updated</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="updated_asc">
+                <span class="sort-label">Least recently updated</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="created_desc">
+                <span class="sort-label">Created (Newest first)</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="created_asc">
+                <span class="sort-label">Created (Oldest first)</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="recent_used">
+                <span class="sort-label">Recently used</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="autofilled_desc">
+                <span class="sort-label">Last autofilled</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="favorites_first">
+                <span class="sort-label">Favorites first</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="type_asc">
+                <span class="sort-label">Category</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+              <button type="button" class="sort-dropdown-item" data-sort="username_asc">
+                <span class="sort-label">Username (A → Z)</span>
+                <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="trash-banner" class="trash-banner" style="display: none">
+          <span>Items in Trash are hidden from autofill.</span>
+          <button type="button" id="btn-empty-trash" class="btn-danger mini">Empty Trash</button>
+        </div>
         <div class="master-detail-container">
           <!-- Left Column: Items List -->
           <section class="items-list-pane" id="items-list-pane">
-            <!-- Filter / Sort Bar -->
-            <div class="list-filters-bar">
-              <div class="sort-wrapper">
-                <button type="button" id="btn-sort-toggle" class="icon-btn-round mini" title="Sort items" aria-haspopup="true" aria-expanded="false">
-                  <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m3 9 4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5" />
-                  </svg>
-                </button>
-                <div id="sort-dropdown-menu" class="dropdown-popover right sort-dropdown-popover" style="display: none">
-                  <div class="dropdown-header">Sort By</div>
-                  <button type="button" class="sort-dropdown-item active" data-sort="title_asc">
-                    <span class="sort-label">Title (A → Z)</span>
-                    <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </button>
-                  <button type="button" class="sort-dropdown-item" data-sort="title_desc">
-                    <span class="sort-label">Title (Z → A)</span>
-                    <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </button>
-                  <button type="button" class="sort-dropdown-item" data-sort="updated">
-                    <span class="sort-label">Recently updated</span>
-                    <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </button>
-                  <button type="button" class="sort-dropdown-item" data-sort="created_desc">
-                    <span class="sort-label">Created (Newest first)</span>
-                    <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </button>
-                  <button type="button" class="sort-dropdown-item" data-sort="created_asc">
-                    <span class="sort-label">Created (Oldest first)</span>
-                    <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </button>
-                  <button type="button" class="sort-dropdown-item" data-sort="recent_used">
-                    <span class="sort-label">Recently used</span>
-                    <svg class="tabler-icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
 
             <!-- Items List Container -->
             <div id="ciphers-scroll-container" class="ciphers-scroll-container">
@@ -475,12 +483,17 @@
                 </div>
 
                 <div class="detail-actions-group">
+                  <button type="button" id="btn-detail-restore" class="detail-action-btn primary" style="display: none" title="Restore from Trash">
+                    <span>Restore</span>
+                  </button>
                   <button type="button" id="btn-detail-edit" class="detail-action-btn primary" title="Edit Item">
                     <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4zM13.5 6.5l4 4" />
                     </svg>
                     <span>Edit</span>
                   </button>
+                  <button type="button" id="btn-detail-save" class="detail-action-btn primary" style="display: none">Save</button>
+                  <button type="button" id="btn-detail-cancel-edit" class="detail-action-btn" style="display: none">Cancel</button>
 
                   <div class="detail-menu-wrapper">
                     <button type="button" id="btn-detail-more" class="icon-btn-round" title="More options" aria-haspopup="true">
@@ -515,8 +528,11 @@
                 </div>
               </div>
 
+              <!-- Inline Edit Mode Container -->
+              <div id="detail-inline-edit-container" style="display: none"></div>
+
               <!-- Credentials Box Card -->
-              <div class="proton-card">
+              <div class="proton-card" id="detail-view-card">
                 <!-- Email Row -->
                 <div class="proton-field-row clickable" id="row-detail-email" style="display: none" title="Click to copy email">
                   <div class="field-icon-cell">
@@ -574,7 +590,7 @@
                 </div>
 
                 <!-- TOTP Authenticator Row -->
-                <div class="proton-field-row clickable" id="row-detail-totp" style="display: none" title="Click to copy 2FA code">
+                <div class="proton-field-row" id="row-detail-totp" style="display: none">
                   <div class="field-icon-cell">
                     <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10" />
@@ -582,13 +598,19 @@
                     </svg>
                   </div>
                   <div class="field-data-cell">
-                    <div class="field-label">2FA Code</div>
-                    <div class="totp-code-display font-mono" id="detail-val-totp">------</div>
-                    <div class="totp-next-display font-mono" id="detail-val-next-totp" style="display: none">Next: ------</div>
+                    <div class="field-label">TOTP Code</div>
+                    <div class="totp-codes-row">
+                      <button type="button" class="totp-code-pill" id="detail-val-totp" title="Click to copy TOTP code">------</button>
+                      <button type="button" class="totp-next-pill" id="detail-val-next-totp" style="display: none" title="Click to copy next TOTP code">Next: ------</button>
+                    </div>
                   </div>
                   <div class="field-inline-actions">
-                    <div class="totp-circular-progress" id="detail-totp-circle" title="Time remaining">
-                      <span id="detail-totp-seconds">30</span>
+                    <div class="totp-ring-wrap" id="detail-totp-circle" title="Time remaining">
+                      <svg class="totp-ring-svg" viewBox="0 0 36 36">
+                        <circle class="totp-ring-track" cx="18" cy="18" r="15" />
+                        <circle class="totp-ring-progress" id="detail-totp-ring-progress" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="0" />
+                      </svg>
+                      <span class="totp-ring-text" id="detail-totp-seconds">30</span>
                     </div>
                   </div>
                 </div>
@@ -605,7 +627,7 @@
                   </div>
                 </div>
 
-                <!-- Websites List Row -->
+                <!-- Addresses List Row -->
                 <div class="proton-field-row websites-block" id="row-detail-websites" style="display: none">
                   <div class="field-icon-cell">
                     <svg class="tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -614,7 +636,7 @@
                     </svg>
                   </div>
                   <div class="field-data-cell">
-                    <div class="field-label">Websites</div>
+                    <div class="field-label">Addresses</div>
                     <div id="detail-websites-container" class="websites-list-view"></div>
                   </div>
                 </div>
@@ -632,7 +654,7 @@
                   </div>
                   <div class="field-data-cell">
                     <div class="field-label">Notes</div>
-                    <div class="field-value notes-text" id="detail-val-notes"></div>
+                    <div class="field-value notes-text note-blur-box" id="detail-val-notes"></div>
                   </div>
                 </div>
               </div>
@@ -898,7 +920,7 @@
                       <path d="M12 2a14.5 14.5 0 0 0 0 20M12 2a14.5 14.5 0 0 1 0 20M2 12h20" />
                     </svg>
                   </div>
-                  <span class="form-field-label">Websites</span>
+                  <span class="form-field-label">Addresses</span>
                 </div>
                 <div id="edit-websites-list" class="edit-websites-list">
                   <!-- Inputs populated dynamically -->
@@ -1153,6 +1175,25 @@
           </div>
 
           <div class="settings-content-scroll">
+            <!-- Appearance & Theme -->
+            <div class="settings-section">
+              <div class="settings-section-title">Appearance</div>
+              <div class="settings-card">
+                <div class="settings-row" style="flex-direction: column; align-items: stretch; gap: 8px">
+                  <div class="settings-row-text">
+                    <div class="settings-row-label">Theme</div>
+                    <div class="settings-row-sub">Hephaestus color scheme for popup</div>
+                  </div>
+                  <div class="theme-picker-grid" id="theme-picker-grid">
+                    <button type="button" class="theme-picker-btn" data-theme-choice="system">System</button>
+                    <button type="button" class="theme-picker-btn active" data-theme-choice="dark">Dark</button>
+                    <button type="button" class="theme-picker-btn" data-theme-choice="amoled">AMOLED</button>
+                    <button type="button" class="theme-picker-btn" data-theme-choice="light">Light</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Security Section -->
             <div class="settings-section">
               <div class="settings-section-title">Security & Locking</div>
@@ -1217,7 +1258,7 @@
                 <div class="form-field-group">
                   <label for="setting-server-url" class="form-field-label">Instance Server URL</label>
                   <div class="server-input-group">
-                    <input type="url" id="setting-server-url" class="form-input font-mono" placeholder="http://localhost:4000" />
+                    <input type="url" id="setting-server-url" class="form-input font-mono" placeholder="http://localhost:3000/elysia" />
                     <button type="button" id="btn-save-settings-server" class="btn-secondary mini">Save</button>
                   </div>
                 </div>
@@ -1298,6 +1339,7 @@
     <script src="js/editor.js"></script>
     <script src="js/generator.js"></script>
     <script src="js/settings.js"></script>
+    <script src="js/tools.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/popup.js"></script>
   </body>

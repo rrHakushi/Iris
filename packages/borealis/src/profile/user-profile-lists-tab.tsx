@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react"
 import dynamic from "next/dynamic"
 import { elysia } from "@/lib/elysia"
-import { LinkButton } from "@workspace/ui/components/button"
-import { IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconArrowRight, IconPlayerPlay, IconCategory } from "@tabler/icons-react"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconArrowRight, IconPlayerPlay, IconCategory, IconChevronUp, IconLayoutGrid } from "@NamelessLiberty/hephaestus/icons"
 import { resolveUserId } from "@/lib/user-profile"
 import { BorealisCard, BorealisCardGroup, BorealisSectionHeader } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
@@ -111,6 +111,8 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
         }
   )
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const [overflowSections, setOverflowSections] = useState<Record<string, boolean>>({})
   const [isLoading, setIsLoading] = useState(!isFresh)
   const [editingItem, setEditingItem] = useState<{
     item: ListEntryData
@@ -414,6 +416,8 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
             if (categoryItems.length === 0) return null
 
             const isCollapsed = Boolean(collapsedSections[config.id])
+            const isExpanded = Boolean(expandedSections[config.id])
+            const isOverflowing = Boolean(overflowSections[config.id])
             const SectionIcon = config.icon
 
             return (
@@ -425,15 +429,44 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
                   isCollapsed={isCollapsed}
                   onToggle={() => handleToggleCollapse(config.id)}
                   actions={
-                    <LinkButton href={`/borealis/lists/${resolvedId || userId || username}/${config.path}`} variant="ghost" size="sm" className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground">
-                      <span>See Full List</span>
-                      <IconArrowRight className="size-3.5" />
-                    </LinkButton>
+                    <div className="flex items-center gap-1.5">
+                      {!isCollapsed && (isOverflowing || isExpanded) && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="s"
+                          onClick={() => setExpandedSections((prev) => ({ ...prev, [config.id]: !prev[config.id] }))}
+                          endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
+                          className="h-7 shrink-0 px-2.5 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                        >
+                          {isExpanded ? "Show less" : "Show more"}
+                        </Button>
+                      )}
+                      <Button
+                        href={`/borealis/lists/${resolvedId || userId || username}/${config.path}`}
+                        variant="ghost"
+                        size="s"
+                        endIcon={<IconArrowRight className="size-3.5" />}
+                        className="h-7 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                      >
+                        See Full List
+                      </Button>
+                    </div>
                   }
                 />
 
                 {!isCollapsed && (
-                  <BorealisCardGroup rowCount={1} dragFree className="w-full">
+                  <BorealisCardGroup
+                    rowCount={1}
+                    dragFree
+                    grid={isExpanded}
+                    slideStep={3}
+                    contentClassName={isExpanded ? "grid-cols-[repeat(auto-fill,10rem)]" : undefined}
+                    onOverflowChange={(over) =>
+                      setOverflowSections((prev) => (prev[config.id] === over ? prev : { ...prev, [config.id]: over }))
+                    }
+                    className="w-full"
+                  >
                     {categoryItems.map((item, idx) => {
                       const normalizedItem: ListEntryData =
                         item.entry && item.media

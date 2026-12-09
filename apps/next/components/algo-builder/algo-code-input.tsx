@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconAlertTriangle, IconCheck, IconCode } from "@tabler/icons-react"
+import { IconAlertTriangle, IconCheck, IconCode } from "@NamelessLiberty/hephaestus/icons"
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockLine, CodeBlockTitle } from "@workspace/ui/components/code-block"
 import { Badge } from "@workspace/ui/components/badge"
 import { ALGO_LANGUAGE_CONFIGS, checkAlgoSyntax, getAlgoLanguageConfig, highlightAlgoLine, type AlgoLanguageId, type AlgoTokenKind } from "./languages"

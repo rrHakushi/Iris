@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import { IconBook, IconBookmark, IconCategory, IconCode, IconCompass, IconLoader2, IconPlus, IconSchool, IconSearch, IconSparkles, IconTag, IconX } from "@tabler/icons-react"
+import { IconBook, IconBookmark, IconCategory, IconCode, IconCompass, IconLoader2, IconPlus, IconSchool, IconSearch, IconSparkles, IconTag, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { RELIQUARY_CATEGORIES, type ReliquaryCategory } from "@NamelessLiberty/shared"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"

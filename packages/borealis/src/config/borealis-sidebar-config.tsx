@@ -21,7 +21,7 @@ import {
   IconSettings,
   IconCompass,
   IconFolders,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@/context/session-context"
 
 export function getBorealisSidebarConfig(session: Session | null, t: (key: string) => string, _connectedServarr: string[] = []): SidebarConfig {

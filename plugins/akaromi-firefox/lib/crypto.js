@@ -187,9 +187,17 @@
    * Unbiased random password generator
    */
   // Step 5: Cryptographically Secure Credential Generators
-  // Step 5.1: Unbiased Random Password Generator with Ambiguity Filter
+  // Step 5.1: Unbiased Random Password Generator with Ambiguity & Exclude Filter
   IrisCrypto.generatePassword = function (options = {}) {
-    const { length = 24, uppercase = true, lowercase = true, numbers = true, symbols = true, avoidAmbiguous = true } = options
+    const {
+      length = 24,
+      uppercase = true,
+      lowercase = true,
+      numbers = true,
+      symbols = true,
+      avoidAmbiguous = true,
+      excludeChars = "",
+    } = options
 
     let upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     let lower = "abcdefghijklmnopqrstuvwxyz"
@@ -201,6 +209,15 @@
       lower = lower.replace(/[lo]/g, "")
       num = num.replace(/[01]/g, "")
       sym = sym.replace(/[{}\[\]()\/\\'"`~,;:.<>]/g, "")
+    }
+
+    if (excludeChars && typeof excludeChars === "string") {
+      const excluded = new Set(excludeChars.split(""))
+      const filterStr = (s) => s.split("").filter((ch) => !excluded.has(ch)).join("")
+      upper = filterStr(upper)
+      lower = filterStr(lower)
+      num = filterStr(num)
+      sym = filterStr(sym)
     }
 
     let charset = ""
@@ -695,6 +712,139 @@
     if (/[^a-zA-Z0-9]/.test(password)) pool += 33
     if (pool === 0) pool = 1
     return Math.round(password.length * (Math.log(pool) / Math.LN2))
+  }
+
+  /**
+   * Strict Password Strength Evaluation matching Akaromi Web
+   * Returns { score100, level (1..5), label, rules, improvements }
+   */
+  IrisCrypto.evaluatePasswordStrength = function (password) {
+    const val = typeof password === "string" ? password : ""
+    if (!val) {
+      return {
+        score100: 0,
+        level: 0,
+        label: "Empty",
+        rules: {
+          minLength: false,
+          hasUpper: false,
+          hasLower: false,
+          hasTwoDigits: false,
+          hasSymbol: false,
+          noRepeat3: true,
+        },
+        improvements: [
+          "At least 14 characters",
+          "Uppercase letter (A-Z)",
+          "Lowercase letter (a-z)",
+          "At least 2 numbers (0-9)",
+          "Special symbol (!@#$...)",
+        ],
+      }
+    }
+
+    const digitMatches = val.match(/[0-9]/g) || []
+    const rules = {
+      minLength: val.length >= 14,
+      hasUpper: /[A-Z]/.test(val),
+      hasLower: /[a-z]/.test(val),
+      hasTwoDigits: digitMatches.length >= 2,
+      hasSymbol: /[^a-zA-Z0-9]/.test(val),
+      noRepeat3: !/(.)\1\1/.test(val),
+    }
+
+    let score = 0
+    score += Math.min(35, Math.round((val.length / 16) * 35))
+    if (rules.hasUpper) score += 13
+    if (rules.hasLower) score += 12
+    if (rules.hasTwoDigits) score += 15
+    else if (digitMatches.length === 1) score += 7
+    if (rules.hasSymbol) score += 15
+    if (rules.noRepeat3) score += 10
+    else score = Math.max(0, score - 15)
+
+    // Bonus for very long passwords (>= 18)
+    if (val.length >= 18) score = Math.min(100, score + 5)
+
+    const score100 = Math.max(0, Math.min(100, score))
+    let level = 1
+    let label = "Weak"
+    if (score100 >= 90) {
+      level = 5
+      label = "Very Strong"
+    } else if (score100 >= 75) {
+      level = 4
+      label = "Strong"
+    } else if (score100 >= 55) {
+      level = 3
+      label = "Good"
+    } else if (score100 >= 35) {
+      level = 2
+      label = "Fair"
+    }
+
+    const improvements = []
+    if (!rules.minLength) improvements.push("At least 14 characters")
+    if (!rules.hasUpper) improvements.push("Uppercase letter (A-Z)")
+    if (!rules.hasLower) improvements.push("Lowercase letter (a-z)")
+    if (!rules.hasTwoDigits) improvements.push("At least 2 numbers (0-9)")
+    if (!rules.hasSymbol) improvements.push("Special symbol (!@#$...)")
+    if (!rules.noRepeat3) improvements.push("No 3+ repeated characters")
+
+    return { score100, level, label, rules, improvements }
+  }
+
+  /**
+   * Generate RSA-OAEP PEM Keypair (2048 / 4096 bits)
+   */
+  IrisCrypto.generateRsaKeypair = async function (modulusLength = 2048) {
+    function toPem(buffer, label) {
+      const bytes = new Uint8Array(buffer)
+      let bin = ""
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+      const lines = btoa(bin).match(/.{1,64}/g) || []
+      return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----`
+    }
+    const pair = await crypto.subtle.generateKey(
+      {
+        name: "RSA-OAEP",
+        modulusLength,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: "SHA-256",
+      },
+      true,
+      ["encrypt", "decrypt"]
+    )
+    const spki = await crypto.subtle.exportKey("spki", pair.publicKey)
+    const pkcs8 = await crypto.subtle.exportKey("pkcs8", pair.privateKey)
+    return {
+      publicKey: toPem(spki, "PUBLIC KEY"),
+      privateKey: toPem(pkcs8, "PRIVATE KEY"),
+    }
+  }
+
+  /**
+   * Compute SHA-1 / SHA-256 / SHA-384 / SHA-512 Digest or HMAC
+   */
+  IrisCrypto.computeHash = async function (algorithm = "SHA-256", text = "", hmacKey = "") {
+    const enc = new TextEncoder()
+    const data = enc.encode(text)
+    let digest
+    if (hmacKey) {
+      const key = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(hmacKey),
+        { name: "HMAC", hash: algorithm },
+        false,
+        ["sign"]
+      )
+      digest = await crypto.subtle.sign("HMAC", key, data)
+    } else {
+      digest = await crypto.subtle.digest(algorithm, data)
+    }
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
   }
 
   /**

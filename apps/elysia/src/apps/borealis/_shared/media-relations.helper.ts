@@ -333,3 +333,79 @@ function appendMusicQuery(musicIds: number[], targetMap: Map<string, HydratedMed
     )
   }
 }
+
+export interface MissingListRelationItem {
+  targetId: number
+  type: string
+  sourceId: number
+  target: HydratedMediaTarget | null
+}
+
+/**
+ * Finds all same-type `MediaRelation` targets connected to `userMediaIds`
+ * that are NOT present in `userMediaIds`, and hydrates the target metadata.
+ */
+export async function fetchMissingSameTypeRelations(
+  mediaType: MediaType,
+  userMediaIds: number[]
+): Promise<MissingListRelationItem[]> {
+  if (userMediaIds.length === 0) return []
+
+  const uniqueUserIds = Array.from(new Set(userMediaIds))
+  const userSet = new Set(uniqueUserIds)
+
+  const rawRelations = await prisma.orm.public.MediaRelation.where((r) =>
+    and(
+      r.sourceType.eq(mediaType),
+      r.targetType.eq(mediaType),
+      or(r.sourceId.in(uniqueUserIds), r.targetId.in(uniqueUserIds))
+    )
+  ).all()
+
+  if (!rawRelations || rawRelations.length === 0) return []
+
+  const missingByTarget = new Map<number, { targetId: number; type: string; sourceId: number }>()
+
+  for (const rel of rawRelations) {
+    if (userSet.has(rel.sourceId) && !userSet.has(rel.targetId)) {
+      if (!missingByTarget.has(rel.targetId)) {
+        missingByTarget.set(rel.targetId, {
+          targetId: rel.targetId,
+          type: rel.type,
+          sourceId: rel.sourceId,
+        })
+      }
+    } else if (userSet.has(rel.targetId) && !userSet.has(rel.sourceId)) {
+      if (!missingByTarget.has(rel.sourceId)) {
+        missingByTarget.set(rel.sourceId, {
+          targetId: rel.sourceId,
+          type: invertRelationType(rel.type),
+          sourceId: rel.targetId,
+        })
+      }
+    }
+  }
+
+  const missingList = Array.from(missingByTarget.values())
+  if (missingList.length === 0) return []
+
+  const pseudoRelations = missingList.map((m) => ({
+    targetType: String(mediaType),
+    targetId: m.targetId,
+  }))
+  const { animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds } = groupRelationTargetIds(pseudoRelations)
+
+  const targetMap = new Map<string, HydratedMediaTarget>()
+  const queries: PromiseLike<void>[] = []
+  appendAnimeAndMangaQueries(animeIds, mangaIds, targetMap, queries)
+  appendMovieAndTvQueries(movieIds, tvIds, targetMap, queries)
+  appendGameBookMusicQueries(gameIds, bookIds, musicIds, targetMap, queries)
+  await Promise.all(queries)
+
+  return missingList
+    .map((m) => ({
+      ...m,
+      target: targetMap.get(`${mediaType}:${m.targetId}`) ?? null,
+    }))
+    .filter((m) => m.target !== null)
+}

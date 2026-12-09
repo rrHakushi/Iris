@@ -2,11 +2,8 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconFingerprint, IconPlus, IconTrash, IconKey, IconAlertTriangle } from "@tabler/icons-react"
+import { Button, Input, Badge, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconFingerprint, IconPlus, IconTrash, IconKey, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { startRegistration } from "@simplewebauthn/browser"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
@@ -128,7 +125,7 @@ export function PasskeysCard(): React.JSX.Element {
   }
 
   return (
-    <div className="space-y-3.5 rounded-2xl border border-border/60 bg-muted/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
+    <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
@@ -137,7 +134,7 @@ export function PasskeysCard(): React.JSX.Element {
           <div className="flex min-w-0 items-center gap-2">
             <h4 className="truncate text-sm font-semibold text-foreground">{t("passkeys")}</h4>
             {passkeys.length > 0 && (
-              <Badge variant="secondary" className="h-4.5 shrink-0 px-1.5 text-[10px] font-semibold">
+              <Badge variant="secondary">
                 {passkeys.length}
               </Badge>
             )}
@@ -145,7 +142,7 @@ export function PasskeysCard(): React.JSX.Element {
         </div>
 
         {!showAddInput && (
-          <Button type="button" variant="outline" size="sm" onPress={() => setShowAddInput(true)} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold">
+          <Button type="button" variant="outline" onClick={() => setShowAddInput(true)} className="shrink-0">
             <IconPlus className="size-3.5" />
             <span>{t("addPasskey")}</span>
           </Button>
@@ -170,38 +167,38 @@ export function PasskeysCard(): React.JSX.Element {
                 setShowAddInput(false)
                 setPasskeyName("")
               }}
-              className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground"
+              className="cursor-pointer text-[11px] text-(--color-dim-pastel) hover:text-foreground"
             >
               {t("cancel")}
             </button>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Input type="text" value={passkeyName} onChange={(e) => setPasskeyName(e.target.value)} placeholder={t("passkeyNicknamePlaceholder")} className="h-9 flex-1 rounded-xl bg-background text-xs" autoFocus />
-            <Button type="submit" size="sm" isDisabled={isRegistering} className="h-9 shrink-0 gap-1.5 rounded-xl px-4 text-xs font-semibold">
+            <Input type="text" value={passkeyName} onChange={(e) => setPasskeyName(e.target.value)} placeholder={t("passkeyNicknamePlaceholder")} className="flex-1" autoFocus />
+            <Button type="submit" disabled={isRegistering} className="shrink-0">
               {isRegistering ? <Spinner className="size-3.5" /> : <IconFingerprint className="size-3.5" />}
               <span>{isRegistering ? t("prompting") : t("register")}</span>
             </Button>
           </div>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">{t("passkeyPromptDesc")}</p>
+          <p className="text-[11px] leading-relaxed text-(--color-dim-pastel)">{t("passkeyPromptDesc")}</p>
         </form>
       )}
 
       {/* Passkeys List */}
       <div className="space-y-2 pt-0.5">
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 py-6 text-xs text-(--color-dim-pastel)">
             <Spinner className="size-4" />
             <span>{t("loadingPasskeys")}</span>
           </div>
         ) : passkeys.length === 0 ? (
           <div className="flex flex-col items-center justify-center space-y-2 rounded-xl border border-dashed border-border/70 bg-background/40 p-4 py-6 text-center">
-            <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <div className="flex size-10 items-center justify-center rounded-full bg-(--accent) text-(--color-dim-pastel)">
               <IconKey className="size-5" />
             </div>
             <div className="space-y-0.5">
               <p className="text-xs font-semibold text-foreground">{t("noPasskeysRegistered")}</p>
-              <p className="max-w-xs text-[11px] text-muted-foreground">{t("noPasskeysDesc")}</p>
+              <p className="max-w-xs text-[11px] text-(--color-dim-pastel)">{t("noPasskeysDesc")}</p>
             </div>
           </div>
         ) : (
@@ -212,24 +209,24 @@ export function PasskeysCard(): React.JSX.Element {
               const displayName = pk.name || t("defaultPasskeyName")
 
               return (
-                <div key={pk.id} className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-muted/30 sm:p-3.5">
+                <div key={pk.id} className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-(--accent)/30 sm:p-3.5">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
                       <IconKey className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <span className="block truncate text-xs font-semibold text-foreground">{displayName}</span>
-                      <p className="text-[11px] text-muted-foreground">{t("addedOn", { date: formattedDate })}</p>
+                      <p className="text-[11px] text-(--color-dim-pastel)">{t("addedOn", { date: formattedDate })}</p>
                     </div>
                   </div>
 
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-xs"
-                    isDisabled={isDeleting}
-                    onPress={() => handleDeletePasskey(pk.id, pk.name)}
-                    className="size-7 shrink-0 cursor-pointer rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    iconOnly
+                    disabled={isDeleting}
+                    onClick={() => handleDeletePasskey(pk.id, pk.name)}
+                    className="shrink-0 text-(--color-dim-pastel) hover:bg-destructive/10 hover:text-destructive"
                     aria-label={t("deletePasskeyAria", { name: displayName })}
                   >
                     {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}

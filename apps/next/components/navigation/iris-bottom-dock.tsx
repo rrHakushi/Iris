@@ -1,15 +1,19 @@
 "use client"
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
+import React, { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { cn } from "@workspace/ui/lib/utils"
-import { Badge } from "@workspace/ui/components/badge"
-import { formatBadgeNumber } from "@/lib/numbers"
+import {
+  DockItem,
+  ScrollContainer,
+  dockVariants,
+} from "@NamelessLiberty/hephaestus"
+import type { DockItemData as HephaestusDockItemData } from "@NamelessLiberty/hephaestus"
+import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { isRouteActive } from "@/lib/navigation"
 import type { SidebarConfig, SidebarItem, SidebarItemChild, DockItemData } from "@/types/sidebar-config"
-import { IconLayoutGrid, IconX } from "@tabler/icons-react"
+import { IconLayoutGrid, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { IrisMobileLauncher } from "./iris-mobile-launcher"
 import { useUser } from "@/context/user-context"
 import { getDockCustomization, type CustomDockGroup } from "@NamelessLiberty/shared"
@@ -45,92 +49,6 @@ export interface IrisBottomDockProps {
   customGroups?: CustomDockGroup[]
 }
 
-/**
- * Hook to hide the bottom dock when the page is scrolled past the top ~10%,
- * and restore visibility when back near the top of the page.
- */
-function useDockScrollVisibility(pathname?: string, isPreview = false): boolean {
-  const [isVisible, setIsVisible] = useState(true)
-  const isVisibleRef = useRef(true)
-
-  useEffect(() => {
-    if (isPreview) return
-
-    // Immediately restore visibility on route changes
-    setIsVisible(true)
-    isVisibleRef.current = true
-
-    let rafId: number | null = null
-
-    const checkScroll = (e?: Event) => {
-      let scrollTop = 0
-      let maxScroll = 0
-
-      const target = e?.target
-
-      if (target instanceof HTMLElement && target !== document.documentElement && target !== document.body) {
-        const isMain = target.tagName === "MAIN" || target.getAttribute("data-slot") === "sidebar-inset"
-        if (isMain || target.scrollHeight > window.innerHeight) {
-          scrollTop = target.scrollTop
-          maxScroll = target.scrollHeight - target.clientHeight
-        } else {
-          return
-        }
-      } else {
-        const mainEl = (document.querySelector('main[data-slot="sidebar-inset"]') as HTMLElement | null) || (document.querySelector("main") as HTMLElement | null)
-
-        if (mainEl && mainEl.scrollHeight > mainEl.clientHeight + 5) {
-          scrollTop = mainEl.scrollTop
-          maxScroll = mainEl.scrollHeight - mainEl.clientHeight
-        } else {
-          const doc = document.documentElement
-          scrollTop = window.scrollY || doc.scrollTop || document.body.scrollTop || 0
-          maxScroll = Math.max(doc.scrollHeight, document.body.scrollHeight) - (window.innerHeight || doc.clientHeight)
-        }
-      }
-
-      // Show when at top ~10% of page or within initial 60px buffer
-      let nextVisible = true
-      if (maxScroll > 0) {
-        const scrollPercentage = (scrollTop / maxScroll) * 100
-        nextVisible = scrollPercentage <= 10 || scrollTop <= 60
-      }
-
-      if (isVisibleRef.current !== nextVisible) {
-        isVisibleRef.current = nextVisible
-        setIsVisible(nextVisible)
-      }
-    }
-
-    const handleScroll = (e?: Event) => {
-      if (rafId !== null) return
-      rafId = requestAnimationFrame(() => {
-        rafId = null
-        checkScroll(e)
-      })
-    }
-
-    const initTimer = setTimeout(() => {
-      checkScroll()
-    }, 50)
-
-    window.addEventListener("scroll", handleScroll, {
-      capture: true,
-      passive: true,
-    })
-
-    return () => {
-      clearTimeout(initTimer)
-      window.removeEventListener("scroll", handleScroll, { capture: true })
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId)
-      }
-    }
-  }, [pathname, isPreview])
-
-  return isVisible
-}
-
 export function IrisBottomDock({
   pathname,
   appId: appIdProp,
@@ -155,7 +73,6 @@ export function IrisBottomDock({
   const hookSearchParams = useSearchParams()
   const searchParams = searchParamsProp ?? hookSearchParams
   const [launcherOpen, setLauncherOpen] = useState(false)
-  const isScrollVisible = useDockScrollVisibility(pathname, isPreview)
   const resolvedEmptyLabel = emptySlotLabel || t("empty")
 
   const allAppConfigs = useAllAppSidebarConfigs(null)
@@ -374,7 +291,7 @@ export function IrisBottomDock({
     return (
       <div
         onContextMenu={(e) => e.preventDefault()}
-        className={cn("pointer-events-auto relative flex w-full max-w-md items-center justify-between gap-1 rounded-full border border-border bg-background/90 px-3 py-2 shadow-lg backdrop-blur-md select-none sm:gap-2", className)}
+        className={cn(dockVariants({ effect: "frost" }), "relative w-full max-w-md justify-between px-3 py-2 select-none sm:gap-2", className)}
       >
         <div className="flex min-w-0 flex-1 items-center justify-around gap-1">
           {renderPreviewSlot("1")}
@@ -498,6 +415,17 @@ export function IrisBottomDock({
     return isDirectActive || !!isChildActive
   }
 
+  const mapChildItem = (child: SidebarItemChild): HephaestusDockItemData => ({
+    id: child.dataKey || child.label,
+    label: child.label,
+    icon: child.icon,
+    href: child.href,
+    isActive: child.isActive !== undefined ? child.isActive : isRouteActive(pathname, child.href, searchParams),
+    badge: child.badge ? NumberUtils.formatBadge(Number(child.badge) || 0, 2) : undefined,
+    component: child.component,
+    onClick: child.onClick,
+  })
+
   const mapItem = (item?: SidebarItem) => {
     if (!item) {
       return (
@@ -506,34 +434,31 @@ export function IrisBottomDock({
         </div>
       )
     }
+    const dockData: HephaestusDockItemData = {
+      id: item.href || item.dataKey || item.label,
+      label: item.label,
+      icon: item.icon,
+      href: item.href,
+      isActive: checkActive(item),
+      badge: item.badge ? NumberUtils.formatBadge(Number(item.badge) || 0, 2) : undefined,
+      component: item.component,
+      children: item.children?.map(mapChildItem),
+      onClick: item.onClick,
+    }
     return (
       <div className="flex max-w-16 min-w-0 flex-1 justify-center">
-        <IrisDockItem
-          key={item.href || item.dataKey || item.label}
-          item={{
-            label: item.label,
-            icon: item.icon,
-            href: item.href,
-            isActive: checkActive(item),
-            component: item.component,
-            children: item.children,
-            onClick: item.onClick,
-          }}
-          pathname={pathname}
-          searchParams={searchParams}
-        />
+        <DockItem item={dockData} pathname={pathname} />
       </div>
     )
   }
-
-  const shouldShow = isPreview || launcherOpen || isScrollVisible
 
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
-        "fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-border bg-background/90 px-3 py-1.5 shadow-xl backdrop-blur-md transition-all duration-300 ease-in-out select-none sm:gap-2 md:hidden",
-        shouldShow ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-28 opacity-0",
+        dockVariants({ effect: "frost" }),
+        "fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-1 px-3 py-1.5 transition-all duration-300 ease-in-out select-none sm:gap-2 md:hidden",
+        "pointer-events-auto translate-y-0 opacity-100",
         className
       )}
     >
@@ -571,283 +496,41 @@ export function IrisBottomDock({
   )
 }
 
-function IrisDockItem({ item, pathname, searchParams }: { item: DockItemData; pathname?: string; searchParams?: URLSearchParams | { get: (name: string) => string | null; toString: () => string } | null }): React.JSX.Element {
-  const router = useRouter()
-  const [dropdownOpen, setDropdownOpen] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const isLongPressRef = useRef(false)
-  const cleanupContextMenuRef = useRef<(() => void) | null>(null)
-  const menuRef = useRef<HTMLDivElement | null>(null)
-
-  // Close dropdown when clicking or tapping anywhere outside
-  useEffect(() => {
-    if (!dropdownOpen) return
-
-    const handleOutside = (e: MouseEvent | TouchEvent | PointerEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false)
-      }
-    }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDropdownOpen(false)
-      }
-    }
-
-    document.addEventListener("pointerdown", handleOutside, { capture: true })
-    document.addEventListener("touchstart", handleOutside, { capture: true })
-    document.addEventListener("keydown", handleKeyDown)
-
-    return () => {
-      document.removeEventListener("pointerdown", handleOutside, {
-        capture: true,
-      })
-      document.removeEventListener("touchstart", handleOutside, {
-        capture: true,
-      })
-      document.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [dropdownOpen])
-
-  const startPress = (e: React.MouseEvent | React.TouchEvent) => {
-    if ("button" in e && e.button !== 0) return
-    if (!item.children || item.children.length === 0) return
-
-    if (cleanupContextMenuRef.current) {
-      cleanupContextMenuRef.current()
-    }
-
-    isLongPressRef.current = false
-
-    const blockContextMenu = (ev: Event) => {
-      ev.preventDefault()
-      ev.stopPropagation()
-    }
-    window.addEventListener("contextmenu", blockContextMenu, { capture: true })
-
-    const cleanup = () => {
-      setTimeout(() => {
-        window.removeEventListener("contextmenu", blockContextMenu, {
-          capture: true,
-        })
-      }, 500)
-      window.removeEventListener("mouseup", cleanup)
-      window.removeEventListener("touchend", cleanup)
-      window.removeEventListener("touchcancel", cleanup)
-      cleanupContextMenuRef.current = null
-    }
-
-    cleanupContextMenuRef.current = cleanup
-
-    window.addEventListener("mouseup", cleanup)
-    window.addEventListener("touchend", cleanup)
-    window.addEventListener("touchcancel", cleanup)
-
-    timerRef.current = setTimeout(() => {
-      isLongPressRef.current = true
-      setDropdownOpen(true)
-      if (typeof navigator !== "undefined" && navigator.vibrate) {
-        try {
-          navigator.vibrate(50)
-        } catch {
-          // ignore
-        }
-      }
-    }, 250)
-  }
-
-  const endPress = (e: React.MouseEvent | React.TouchEvent) => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-    if (isLongPressRef.current) {
-      e.preventDefault()
-      e.stopPropagation()
-      setTimeout(() => {
-        isLongPressRef.current = false
-      }, 100)
-    }
-  }
-
-  const cancelPress = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-    if (cleanupContextMenuRef.current) {
-      cleanupContextMenuRef.current()
-    }
-  }
-
-  const handleClick = (e: React.MouseEvent) => {
-    if (isLongPressRef.current) {
-      e.preventDefault()
-      e.stopPropagation()
-      return
-    }
-    if (item.onClick) {
-      e.preventDefault()
-      item.onClick()
-    } else if (item.href) {
-      router.push(item.href)
-    }
-  }
-
-  const buttonClass = cn(
-    "pointer-events-auto relative flex min-h-11 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1 transition-colors duration-150 select-none",
-    item.isActive ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground"
-  )
-
-  const content = (
-    <>
-      {item.isActive && <span className="pointer-events-none absolute inset-0 rounded-full border border-primary/20 bg-primary/10" aria-hidden="true" />}
-      <span className={cn("relative z-10 transition-transform duration-150 [&>svg]:size-5", item.isActive && "scale-105")}>{item.icon}</span>
-      <span className="relative z-10 max-w-full truncate px-0.5 text-center text-[10px] leading-tight font-medium whitespace-nowrap">{item.label}</span>
-    </>
-  )
-
-  // If item has sub-items (children), handle both tap navigation and long-press dropdown
-  if (item.children && item.children.length > 0) {
-    return (
-      <div ref={menuRef} className="relative flex w-full flex-col items-center">
-        {item.href ? (
-          <Link
-            href={item.href}
-            className={buttonClass}
-            style={{ WebkitTouchCallout: "none" }}
-            onClick={handleClick}
-            onMouseDown={startPress}
-            onTouchStart={startPress}
-            onMouseUp={endPress}
-            onTouchEnd={endPress}
-            onMouseLeave={cancelPress}
-            onTouchMove={cancelPress}
-            onTouchCancel={cancelPress}
-            onContextMenu={(e: React.MouseEvent) => e.preventDefault()}
-          >
-            {content}
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className={buttonClass}
-            style={{ WebkitTouchCallout: "none" }}
-            onClick={handleClick}
-            onMouseDown={startPress}
-            onTouchStart={startPress}
-            onMouseUp={endPress}
-            onTouchEnd={endPress}
-            onMouseLeave={cancelPress}
-            onTouchMove={cancelPress}
-            onTouchCancel={cancelPress}
-            onContextMenu={(e: React.MouseEvent) => e.preventDefault()}
-          >
-            {content}
-          </button>
-        )}
-
-        {/* Long-press floating sub-items menu */}
-        {dropdownOpen && (
-          <>
-            <div
-              className="backdrop-blur-2xs fixed inset-0 z-40 bg-black/20 md:hidden"
-              onClick={(e) => {
-                e.stopPropagation()
-                setDropdownOpen(false)
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault()
-                setDropdownOpen(false)
-              }}
-            />
-            <div
-              className="absolute bottom-full left-1/2 z-50 mb-3 no-scrollbar flex max-h-[276px] max-w-60 min-w-44 -translate-x-1/2 animate-in touch-pan-y flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-2xl border border-border/80 bg-card/95 p-1.5 shadow-2xl backdrop-blur-2xl duration-150 fade-in-0 select-none zoom-in-95"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {item.children.map((child) => {
-                const isChildActive = child.isActive !== undefined ? child.isActive : isRouteActive(pathname || "", child.href, searchParams)
-                return child.component ? (
-                  <div key={child.label} className="shrink-0" onClick={() => setDropdownOpen(false)}>
-                    {child.component}
-                  </div>
-                ) : (
-                  <Link
-                    key={child.label}
-                    href={child.href || "#"}
-                    onClick={() => setDropdownOpen(false)}
-                    className={cn(
-                      "flex h-9 w-full shrink-0 items-center justify-between rounded-xl px-3 text-xs font-medium transition-colors duration-150",
-                      isChildActive ? "bg-primary/15 font-semibold text-primary" : "text-foreground/90 hover:bg-muted/70 hover:text-foreground active:bg-muted"
-                    )}
-                  >
-                    <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                      {child.icon && <span className="shrink-0 text-foreground [&>svg]:size-4.5">{child.icon}</span>}
-                      <span className="truncate text-sm font-medium">{child.label}</span>
-                    </span>
-                    {child.badge && (
-                      <Badge variant="secondary" className="ml-auto h-4 shrink-0 px-1.5 text-[10px]">
-                        {formatBadgeNumber(Number(child.badge) || 0, 2)}
-                      </Badge>
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
-          </>
-        )}
-      </div>
-    )
-  }
-
-  if (item.component) {
-    return <>{item.component}</>
-  }
-
-  if (item.onClick) {
-    return (
-      <button type="button" onClick={item.onClick} className={buttonClass}>
-        {content}
-      </button>
-    )
-  }
-
-  return (
-    <Link href={item.href || "#"} className={buttonClass}>
-      {content}
-    </Link>
-  )
-}
-
 function IrisCustomBottomDock({ customItems, pathname, className }: { customItems: DockItemData[]; pathname: string; className?: string }): React.JSX.Element {
-  const isScrollVisible = useDockScrollVisibility(pathname)
-  const scrollRef = useRef<HTMLDivElement>(null)
-
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const el = scrollRef.current
-    if (!el) return
-    if (e.deltaY !== 0) {
-      el.scrollLeft += e.deltaY
-    }
-  }
-
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
-        "fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 overflow-hidden rounded-full border border-border bg-background/90 shadow-xl backdrop-blur-md transition-all duration-300 ease-in-out select-none md:hidden",
-        isScrollVisible ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-28 opacity-0",
+        dockVariants({ effect: "frost" }),
+        "fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 overflow-hidden p-1.5 select-none md:hidden",
+        "pointer-events-auto translate-y-0 opacity-100",
         className
       )}
     >
-      <div ref={scrollRef} onWheel={handleWheel} className="no-scrollbar flex w-full touch-pan-x snap-x snap-mandatory items-center overflow-x-auto px-2 py-1.5">
-        {customItems.map((item) => (
-          <div key={item.label} className="flex flex-[0_0_20%] shrink-0 snap-center justify-center">
-            <IrisDockItem item={item} pathname={pathname} />
-          </div>
-        ))}
-      </div>
+      <ScrollContainer
+        orientation="horizontal"
+        scrollbar={false}
+        dragScroll
+        className="w-full"
+        contentClassName="items-center gap-1"
+      >
+        {customItems.map((item) => {
+          const dockData: HephaestusDockItemData = {
+            id: item.href || item.label,
+            label: item.label,
+            icon: item.icon,
+            href: item.href,
+            isActive: item.isActive,
+            component: item.component,
+            onClick: item.onClick,
+          }
+          return (
+            <div key={item.label} className="flex flex-[0_0_20%] shrink-0 snap-center justify-center">
+              <DockItem item={dockData} pathname={pathname} />
+            </div>
+          )
+        })}
+      </ScrollContainer>
     </div>
   )
 }

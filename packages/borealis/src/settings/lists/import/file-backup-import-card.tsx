@@ -2,10 +2,8 @@
 
 import React, { useState, useRef } from "react"
 import { useSession } from "@/context/session-context"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconFileCode, IconUpload, IconX, IconCheck, IconFileTypeXml, IconFileTypeCsv, IconFileZip } from "@tabler/icons-react"
+import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconFileCode, IconUpload, IconX, IconCheck, IconFileTypeXml, IconFileTypeCsv, IconFileZip } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { ImportItemSelectionDialog, type ImportItemPayload } from "./import-item-selection-dialog"
@@ -336,23 +334,17 @@ export function FileBackupImportCard(): React.JSX.Element {
 
   return (
     <>
-      <div className="rounded-2xl border border-border/60 bg-card p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-sm font-semibold text-foreground">Import from Backup File</h4>
-              <p className="text-[11px] text-muted-foreground">Supports IRIS JSON, MyAnimeList XML (.xml, .xml.gz), and Simkl backup files (.json, .csv).</p>
+              <p className="text-[11px] text-(--color-dim-pastel)">Supports IRIS JSON, MyAnimeList XML (.xml, .xml.gz), and Simkl backup files (.json, .csv).</p>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="secondary" className="text-[10px]">
-                JSON
-              </Badge>
-              <Badge variant="secondary" className="text-[10px]">
-                MAL XML
-              </Badge>
-              <Badge variant="secondary" className="text-[10px]">
-                SIMKL
-              </Badge>
+              <Badge variant="secondary">JSON</Badge>
+              <Badge variant="secondary">MAL XML</Badge>
+              <Badge variant="secondary">SIMKL</Badge>
             </div>
           </div>
 
@@ -382,17 +374,17 @@ export function FileBackupImportCard(): React.JSX.Element {
               }}
               onClick={() => fileInputRef.current?.click()}
               className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                isDragging ? "border-primary bg-primary/5 text-primary" : "border-border/60 bg-muted/20 hover:border-border hover:bg-muted/30"
+                isDragging ? "border-primary bg-primary/5 text-primary" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
               }`}
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--accent) text-(--color-dim-pastel)">
                 <IconUpload className="h-5 w-5" />
               </div>
               <p className="mt-2 text-xs font-medium text-foreground">{isParsing ? "Reading and analyzing file..." : "Drag & drop backup file here"}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">or click to browse from your computer (.json, .xml, .xml.gz, .csv)</p>
+              <p className="mt-0.5 text-[11px] text-(--color-dim-pastel)">or click to browse from your computer (.json, .xml, .xml.gz, .csv)</p>
             </div>
           ) : (
-            <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 p-3">
+            <div className="flex items-center justify-between rounded-xl border border-border/60 bg-(--accent)/30 p-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   {detectedFormat?.includes("XML") ? (
@@ -407,16 +399,16 @@ export function FileBackupImportCard(): React.JSX.Element {
                 </div>
                 <div className="max-w-[280px] truncate text-start">
                   <p className="truncate text-xs font-medium text-foreground">{selectedFile.name}</p>
-                  <p className="text-[11px] text-muted-foreground">{parsedSummary}</p>
+                  <p className="text-[11px] text-(--color-dim-pastel)">{parsedSummary}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onPress={handleClear} isDisabled={isImporting} className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground">
+                <Button variant="ghost" onClick={handleClear} disabled={isImporting}>
                   <IconX className="h-3.5 w-3.5" />
                   <span>Clear</span>
                 </Button>
-                <Button variant="default" size="sm" onPress={() => setSelectionDialogOpen(true)} isDisabled={isImporting} className="h-8 gap-1.5 text-xs">
+                <Button onClick={() => setSelectionDialogOpen(true)} disabled={isImporting}>
                   <IconCheck className="h-3.5 w-3.5" />
                   <span>Review & Import</span>
                 </Button>

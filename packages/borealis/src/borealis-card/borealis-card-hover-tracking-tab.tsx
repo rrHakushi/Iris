@@ -1,9 +1,8 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { IconActivity, IconPlayerPause, IconPlayerPlay, IconPlus, IconRefresh, IconX } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconActivity, IconPlayerPause, IconPlayerPlay, IconPlus, IconRefresh, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { Button, cn } from "@NamelessLiberty/hephaestus"
 import { getBackendMediaId } from "./borealis-card-hover-tabs"
 
 interface TrackedEntry {
@@ -211,7 +210,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
           {pendingSyncHours > 0 && <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">+{pendingSyncHours}h queued</span>}
         </div>
 
-        <Button type="button" size="sm" variant="outline" onClick={() => void handleTogglePause()} className="h-7 gap-1.5 px-2.5 text-xs">
+        <Button type="button" size="s" variant="outline" onClick={() => void handleTogglePause()} className="h-7 gap-1.5 px-2.5 text-xs">
           {isEntryPaused ? (
             <>
               <IconPlayerPlay className="size-3.5" />
@@ -293,7 +292,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                 placeholder="e.g. eldenring.exe"
                 className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary focus:outline-none"
               />
-              <Button type="submit" size="sm" variant="secondary" disabled={saving || !manualExe.trim()} className="h-7 gap-1 px-2 text-xs">
+              <Button type="submit" size="s" variant="secondary" disabled={saving || !manualExe.trim()} className="h-7 gap-1 px-2 text-xs">
                 <IconPlus className="size-3.5" />
                 Add
               </Button>

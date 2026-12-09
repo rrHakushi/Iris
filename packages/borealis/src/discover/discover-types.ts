@@ -1,5 +1,5 @@
 import type React from "react"
-import { IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconUserHeart, IconUserCheck, IconBuildingSkyscraper, IconCategory } from "@tabler/icons-react"
+import { IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconUserHeart, IconUserCheck, IconBuildingSkyscraper, IconCategory } from "@NamelessLiberty/hephaestus/icons"
 
 export type DiscoverCategory = "anime" | "manga" | "movies" | "tv" | "games" | "books" | "music" | "other" | "characters" | "staff" | "studios"
 

@@ -1,5 +1,5 @@
 import type React from "react"
-import { IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconCategory } from "@tabler/icons-react"
+import { IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconCategory } from "@NamelessLiberty/hephaestus/icons"
 
 export type MediaListType = "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other"
 
@@ -114,7 +114,7 @@ export interface ListEntryData {
   entry: {
     id: number
     status: string
-    priority?: "LOW" | "MEDIUM" | "HIGH" | "ULTRA" | string
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME" | string
     progress?: number
     playCount?: number
     chaptersProgress?: number

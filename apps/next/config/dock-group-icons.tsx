@@ -20,8 +20,8 @@ import {
   IconMusic,
   IconDeviceGamepad,
   IconUser,
-  type TablerIcon,
-} from "@tabler/icons-react"
+  type HephaestusIcon as TablerIcon,
+} from "@NamelessLiberty/hephaestus/icons"
 
 export interface DockGroupIconOption {
   id: string

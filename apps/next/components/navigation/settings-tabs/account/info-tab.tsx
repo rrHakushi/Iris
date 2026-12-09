@@ -4,13 +4,8 @@ import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
 import { type UserProfileCustomization, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Badge } from "@workspace/ui/components/badge"
-import { Switch } from "@workspace/ui/components/switch"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconInfoCircle, IconCake, IconMapPin, IconClock, IconWorld, IconCheck, IconRotate2 } from "@tabler/icons-react"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Spinner, Switch } from "@NamelessLiberty/hephaestus"
+import { IconInfoCircle, IconCake, IconMapPin, IconClock, IconWorld, IconCheck, IconRotate2 } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 
 export interface InfoTabProps {
@@ -255,22 +250,22 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
+            <Badge variant="warning" className="animate-pulse">
               Unsaved changes
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSaving} onPress={handleReset} className="cursor-pointer rounded-xl text-xs">
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             Reset
           </Button>
 
-          <Button type="button" variant="default" size="sm" isDisabled={!isDirty || isSaving} onPress={handleSave} className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave}>
             {isSaving ? (
               <>
-                <Spinner className="size-3.5" />
+                <Spinner />
                 <span>Saving...</span>
               </>
             ) : (
@@ -293,7 +288,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
     <div className="w-full max-w-4xl flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       <div className="space-y-6">
         {/* Personal Details Card */}
-        <Card className="rounded-2xl border border-border/60 bg-card/60 shadow-xs">
+        <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
               <IconInfoCircle className="size-4 text-primary" />
@@ -309,17 +304,17 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                   <IconCake className="size-3.5 text-rose-400" />
                   <span>Birthday</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground select-none">
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-dim-pastel) select-none">
                   <span>Show birth year</span>
                   <Switch
-                    isSelected={draftProfile.showBirthdayYear ?? true}
-                    onChange={(checked) =>
+                    checked={draftProfile.showBirthdayYear ?? true}
+                    onCheckedChange={(checked) =>
                       setDraftProfile((prev) => ({
                         ...prev,
                         showBirthdayYear: checked,
                       }))
                     }
-                    isDisabled={isLoading || isSaving}
+                    disabled={isLoading || isSaving}
                   />
                 </label>
               </div>
@@ -333,7 +328,6 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                   }))
                 }
                 disabled={isLoading || isSaving}
-                className="h-8 text-xs"
               />
             </div>
 
@@ -357,7 +351,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                       updateLocation(val, regionInput)
                     }}
                     disabled={isLoading || isSaving}
-                    className="flex h-8 w-full rounded-xl border border-border/60 bg-muted/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-muted-foreground/60 focus:border-ring focus:outline-hidden"
+                    className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-dim-pastel)/60 focus:border-ring focus:outline-hidden"
                   />
                   <datalist id="countries-list">
                     {allCountries.map((c) => (
@@ -386,7 +380,6 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                   }}
                   maxLength={60}
                   disabled={isLoading || isSaving}
-                  className="h-8 text-xs"
                 />
               </div>
             </div>
@@ -418,7 +411,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                     }))
                   }}
                   disabled={isLoading || isSaving}
-                  className="flex h-8 w-full rounded-xl border border-border/60 bg-muted/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-muted-foreground/60 focus:border-ring focus:outline-hidden"
+                  className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-dim-pastel)/60 focus:border-ring focus:outline-hidden"
                 />
                 <datalist id="timezones-list">
                   {allTimezones.map((tz) => (
@@ -448,7 +441,6 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                 }
                 maxLength={200}
                 disabled={isLoading || isSaving}
-                className="h-8 text-xs"
               />
             </div>
           </CardContent>

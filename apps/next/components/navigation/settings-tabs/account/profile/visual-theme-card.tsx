@@ -1,11 +1,8 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Input } from "@workspace/ui/components/input"
-import { Button } from "@workspace/ui/components/button"
-import { IconPalette, IconColorPicker, IconRotate2 } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
+import { Card, CardHeader, CardTitle, CardContent, Input, Button } from "@NamelessLiberty/hephaestus"
+import { IconPalette, IconColorPicker, IconRotate2 } from "@NamelessLiberty/hephaestus/icons"
 
 export interface VisualThemeCardProps {
   accentColor?: string | null
@@ -40,15 +37,15 @@ export function VisualThemeCard({ accentColor, onAccentColorChange, disabled = f
   }
 
   return (
-    <Card className="rounded-2xl border border-border/60 bg-card/60 shadow-xs">
-      <CardHeader className="pb-3">
+    <Card>
+      <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconPalette className="size-4 text-primary" />
             Profile Accent Color
           </CardTitle>
           {accentColor && (
-            <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={handleReset} className="h-7 cursor-pointer gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">
+            <Button type="button" variant="ghost" disabled={disabled} onClick={handleReset}>
               <IconRotate2 className="size-3" />
               Reset to Default
             </Button>
@@ -78,21 +75,21 @@ export function VisualThemeCard({ accentColor, onAccentColorChange, disabled = f
           </div>
 
           <div className="relative flex-1">
-            <Input type="text" disabled={disabled} placeholder="#RRGGBB (e.g. #8b5cf6)" value={customHex} onChange={(e) => handleHexInput(e.target.value)} maxLength={7} className="h-8 font-mono text-xs uppercase" />
+            <Input type="text" disabled={disabled} placeholder="#RRGGBB (e.g. #8b5cf6)" value={customHex} onChange={(e) => handleHexInput(e.target.value)} maxLength={7} className="font-mono uppercase" />
           </div>
 
           {customHex && /^#[0-9A-Fa-f]{6}$/.test(customHex.trim()) && <div className="size-8 shrink-0 rounded-lg border border-border/60 shadow-2xs" style={{ backgroundColor: customHex.trim() }} title="Current custom color preview" />}
 
           {accentColor && (
             <span title="Reset to default color">
-              <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={handleReset} aria-label="Reset to default color" className="h-8 cursor-pointer gap-1 rounded-xl px-2.5 text-xs font-medium">
+              <Button type="button" variant="outline" disabled={disabled} onClick={handleReset} aria-label="Reset to default color">
                 <IconRotate2 className="size-3.5" />
                 <span className="hidden sm:inline">Reset</span>
               </Button>
             </span>
           )}
         </div>
-        <p className="text-[11px] text-muted-foreground">Choose any custom accent color to highlight your profile cards, tags, and badges.</p>
+        <p className="text-[11px] text-(--color-dim-pastel)">Choose any custom accent color to highlight your profile cards, tags, and badges.</p>
       </CardContent>
     </Card>
   )

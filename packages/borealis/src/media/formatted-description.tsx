@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react"
 import Link from "next/link"
-import { IconExternalLink } from "@tabler/icons-react"
+import { IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 interface FormattedDescriptionProps {

@@ -3,7 +3,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 import { useBorealisCard } from "../borealis-card-context"
 

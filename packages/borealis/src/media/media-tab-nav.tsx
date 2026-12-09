@@ -2,7 +2,7 @@
 
 import React from "react"
 import { usePathname, useSearchParams } from "next/navigation"
-import { IconChartBar, IconDeviceTv, IconDisc, IconFileText, IconGitBranch, IconLayoutGrid, IconPhoto, IconPlayerPlay, IconSparkles, IconUserCheck, IconUserHeart, IconUsers, IconUsersGroup, type TablerIcon } from "@tabler/icons-react"
+import { IconChartBar, IconDeviceTv, IconDisc, IconFileText, IconGitBranch, IconLayoutGrid, IconPhoto, IconPlayerPlay, IconSparkles, IconUserCheck, IconUserHeart, IconUsers, IconUsersGroup, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import type { MediaTabItem, MediaTabKey } from "./media-types"
 

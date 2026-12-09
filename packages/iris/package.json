@@ -18,8 +18,8 @@
     "./components/*": "./src/components/*.tsx"
   },
   "dependencies": {
-    "@tabler/icons-react": "^3.55.0",
-    "@workspace/ui": "workspace:*"
+    "@workspace/ui": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*"
   },
   "peerDependencies": {
     "next": "^16.0.0",

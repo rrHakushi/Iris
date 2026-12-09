@@ -1,8 +1,8 @@
 "use client"
 
 import React from "react"
-import { IconDeviceTv, IconBook2, IconClock, IconCalendarEvent, IconStar, IconChartDots, IconPlayerPlay, IconCheck } from "@tabler/icons-react"
-import { Card } from "@workspace/ui/components/card"
+import { IconDeviceTv, IconBook2, IconClock, IconCalendarEvent, IconStar, IconChartDots, IconPlayerPlay, IconCheck } from "@NamelessLiberty/hephaestus/icons"
+import { Card } from "@NamelessLiberty/hephaestus"
 import type { MediaListType } from "../types"
 
 export interface StatsOverviewData {
@@ -99,15 +99,15 @@ export function StatsOverviewCards({ mediaType, overview }: StatsOverviewCardsPr
       {cards.map((card) => {
         const IconComp = card.icon
         return (
-          <Card key={card.label} className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/70 flex flex-col justify-between rounded-2xl border p-4 shadow-xs backdrop-blur-xl transition-all">
+          <Card key={card.label} className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface)/70 flex flex-col justify-between rounded-2xl border p-4 shadow-xs backdrop-blur-xl transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{card.label}</span>
+              <span className="text-[11px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase">{card.label}</span>
               <IconComp className={`size-4 shrink-0 ${card.iconColor}`} />
             </div>
 
             <div className="mt-3">
-              <span className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{card.value}</span>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{card.subtext}</p>
+              <span className="font-heading text-2xl font-bold tracking-tight text-(--foreground) sm:text-3xl">{card.value}</span>
+              <p className="mt-0.5 truncate text-xs text-(--color-dim-pastel)">{card.subtext}</p>
             </div>
           </Card>
         )

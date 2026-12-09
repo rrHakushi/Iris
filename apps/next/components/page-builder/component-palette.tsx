@@ -21,7 +21,7 @@ import {
   IconToggleLeft,
   IconTypography,
   IconUser,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"

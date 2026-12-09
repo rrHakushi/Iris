@@ -2,13 +2,9 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Input } from "@workspace/ui/components/input"
-import { Field, FieldLabel, FieldGroup } from "@workspace/ui/components/field"
-import { Select, SelectTrigger, SelectValue, SelectPopover, SelectList, SelectItem } from "@workspace/ui/components/select"
-import { cn } from "@workspace/ui/lib/utils"
+import { Card, CardHeader, CardTitle, CardContent, Input, Field, FieldLabel, FieldGroup, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, cn } from "@NamelessLiberty/hephaestus"
 import { FONT_PRESETS, TEXT_EFFECT_PRESETS, COLOR_PRESETS, GRADIENT_PRESETS, PRISM_PRESETS, type DisplayNameStyle, type DisplayNameEffectType, getDisplayNameStyleCss } from "@NamelessLiberty/shared"
-import { IconTypography, IconSparkles, IconColorSwatch, IconCheck } from "@tabler/icons-react"
+import { IconTypography, IconSparkles, IconColorSwatch, IconCheck } from "@NamelessLiberty/hephaestus/icons"
 import { GradientSpectrumEditor } from "./gradient-spectrum-editor"
 
 function renderEffectPreview(effectId: string, label: string) {
@@ -366,8 +362,8 @@ export function DisplayNameStyleCard({
   }
 
   return (
-    <Card className="rounded-2xl border border-border/60 bg-card/60 shadow-xs">
-      <CardHeader className="pb-3">
+    <Card>
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-bold">
           <IconTypography className="size-4 text-primary" />
           {t("displayNameAndStyling")}
@@ -381,7 +377,7 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-8">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="display-name" className="text-xs font-semibold">
+                <FieldLabel htmlFor="display-name">
                   {t("displayName")}
                 </FieldLabel>
                 <Input
@@ -392,7 +388,6 @@ export function DisplayNameStyleCard({
                   onChange={(e) => onDisplayNameChange(e.target.value)}
                   placeholder={username || t("yourCustomNamePlaceholder")}
                   maxLength={32}
-                  className="h-9 rounded-xl bg-background/50 text-xs"
                 />
               </Field>
             </FieldGroup>
@@ -402,7 +397,7 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-4">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="pronouns" className="text-xs font-semibold">
+                <FieldLabel htmlFor="pronouns">
                   {t("pronouns")}
                 </FieldLabel>
                 <Input
@@ -413,7 +408,6 @@ export function DisplayNameStyleCard({
                   onChange={(e) => onPronounsChange?.(e.target.value)}
                   placeholder={t("pronounsPlaceholder")}
                   maxLength={24}
-                  className="h-9 rounded-xl bg-background/50 text-xs"
                 />
               </Field>
             </FieldGroup>
@@ -423,7 +417,7 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-12">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="status-text" className="text-xs font-semibold">
+                <FieldLabel htmlFor="status-text">
                   {t("status")}
                 </FieldLabel>
                 <Input
@@ -434,7 +428,6 @@ export function DisplayNameStyleCard({
                   onChange={(e) => onStatusTextChange?.(e.target.value)}
                   placeholder={t("statusPlaceholder")}
                   maxLength={128}
-                  className="h-9 rounded-xl bg-background/50 text-xs"
                 />
               </Field>
             </FieldGroup>
@@ -449,30 +442,28 @@ export function DisplayNameStyleCard({
               <IconTypography className="size-3.5 text-primary" />
               <span>{t("font")}</span>
             </div>
-            <Select selectedKey={currentFont} onSelectionChange={(key) => key && onStyleChange({ ...style, font: key as string })} aria-label={t("font")} isDisabled={disabled} className="w-full">
-              <SelectTrigger size="default" className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium">
+            <Select value={currentFont} onValueChange={(key) => key && onStyleChange({ ...style, font: key })} disabled={disabled}>
+              <SelectTrigger aria-label={t("font")}>
                 <SelectValue>
-                  {() => {
+                  {(() => {
                     const fontPreset = FONT_PRESETS.find((p) => p.id === currentFont) || FONT_PRESETS[0]
                     return (
                       <span className="truncate text-xs font-semibold" style={{ fontFamily: fontPreset?.family }}>
                         {fontPreset?.name}
                       </span>
                     )
-                  }}
+                  })()}
                 </SelectValue>
               </SelectTrigger>
-              <SelectPopover className="max-h-64 w-(--trigger-width) rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
-                <SelectList className="flex flex-col gap-0.5 p-0">
-                  {FONT_PRESETS.map((preset) => (
-                    <SelectItem key={preset.id} id={preset.id} textValue={preset.name} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
-                      <span className="truncate" style={{ fontFamily: preset.family }}>
-                        {preset.name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectList>
-              </SelectPopover>
+              <SelectContent className="max-h-64">
+                {FONT_PRESETS.map((preset) => (
+                  <SelectItem key={preset.id} value={preset.id} textValue={preset.name}>
+                    <span className="truncate" style={{ fontFamily: preset.family }}>
+                      {preset.name}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
 
@@ -483,38 +474,29 @@ export function DisplayNameStyleCard({
               <span>{t("effect")}</span>
             </div>
             <Select
-              selectedKey={currentEffect}
-              onSelectionChange={(key) =>
+              value={currentEffect}
+              onValueChange={(key) =>
                 key &&
                 onStyleChange({
                   ...style,
                   effect: key as DisplayNameEffectType,
                 })
               }
-              aria-label={t("effect")}
-              isDisabled={disabled}
-              className="w-full"
+              disabled={disabled}
             >
-              <SelectTrigger size="default" className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium">
-                <SelectValue>
-                  {() => {
-                    const label = getEffectLabel(currentEffect)
-                    return renderEffectPreview(currentEffect, label)
-                  }}
-                </SelectValue>
+              <SelectTrigger aria-label={t("effect")}>
+                <SelectValue>{renderEffectPreview(currentEffect, getEffectLabel(currentEffect))}</SelectValue>
               </SelectTrigger>
-              <SelectPopover className="max-h-72 w-(--trigger-width) rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
-                <SelectList className="flex flex-col gap-0.5 p-0">
-                  {TEXT_EFFECT_PRESETS.map((eff) => {
-                    const label = getEffectLabel(eff.id)
-                    return (
-                      <SelectItem key={eff.id} id={eff.id} textValue={label} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
-                        {renderEffectPreview(eff.id, label)}
-                      </SelectItem>
-                    )
-                  })}
-                </SelectList>
-              </SelectPopover>
+              <SelectContent className="max-h-72">
+                {TEXT_EFFECT_PRESETS.map((eff) => {
+                  const label = getEffectLabel(eff.id)
+                  return (
+                    <SelectItem key={eff.id} value={eff.id} textValue={label}>
+                      {renderEffectPreview(eff.id, label)}
+                    </SelectItem>
+                  )
+                })}
+              </SelectContent>
             </Select>
           </div>
         </div>
@@ -538,7 +520,7 @@ export function DisplayNameStyleCard({
                     className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                     title={t("customColorTitle")}
                   />
-                  <span className="font-mono text-[10px] text-muted-foreground">{currentColor}</span>
+                  <span className="font-mono text-[10px] text-(--color-dim-pastel)">{currentColor}</span>
                 </div>
               </div>
 
@@ -579,7 +561,7 @@ export function DisplayNameStyleCard({
                         className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                         title={t("customColorTitle")}
                       />
-                      <span className="font-mono text-[10px] text-muted-foreground">{currentColor2}</span>
+                      <span className="font-mono text-[10px] text-(--color-dim-pastel)">{currentColor2}</span>
                     </div>
                   </div>
                 </div>
@@ -624,7 +606,7 @@ export function DisplayNameStyleCard({
 
               {/* Gradient Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-muted-foreground">Presets ({GRADIENT_PRESETS.length})</span>
+                <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Presets ({GRADIENT_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {GRADIENT_PRESETS.map((gp) => {
                     const gpColors = gp.colors || [gp.color1, gp.color2]
@@ -646,7 +628,7 @@ export function DisplayNameStyleCard({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
+                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
                         )}
                       >
                         <div
@@ -698,7 +680,7 @@ export function DisplayNameStyleCard({
 
               {/* Prism Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-muted-foreground">Presets ({PRISM_PRESETS.length})</span>
+                <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Presets ({PRISM_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {PRISM_PRESETS.map((pp) => {
                     const isSelected = currentPrismColors.length === pp.colors.length && currentPrismColors.every((c, i) => c.toLowerCase() === pp.colors[i]?.toLowerCase())
@@ -717,7 +699,7 @@ export function DisplayNameStyleCard({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
+                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
                         )}
                       >
                         <div

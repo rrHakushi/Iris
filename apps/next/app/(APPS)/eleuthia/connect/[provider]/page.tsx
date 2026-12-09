@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconPlugConnected, IconAlertCircle, IconCheck, IconLogin, IconRefresh } from "@tabler/icons-react"
+import { IconPlugConnected, IconAlertCircle, IconCheck, IconLogin, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 
 export default function EleuthiaProviderConnectPage(): React.JSX.Element {

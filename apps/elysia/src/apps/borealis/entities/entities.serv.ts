@@ -10,6 +10,7 @@ export interface CharacterCatalogQuery {
   limit?: number
   search?: string
   gender?: string
+  mediaTypes?: string
   sortBy?: "popularity" | "favorites" | "name"
   sortOrder?: "asc" | "desc"
 }
@@ -45,7 +46,14 @@ export class BorealisEntitiesServ extends BaseService {
     const skip = (page - 1) * limit
 
     const search = query?.search?.trim()
-    const gender = query?.gender?.trim()
+    const genders = (query?.gender || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const mediaTypes = (query?.mediaTypes || "")
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean)
     const sortBy = query?.sortBy ?? "popularity"
     const sortOrder = query?.sortOrder ?? (sortBy === "name" ? "asc" : "desc")
 
@@ -53,8 +61,23 @@ export class BorealisEntitiesServ extends BaseService {
     if (search) {
       q = q.where((c) => or(c.namePrimary.ilike(`%${search}%`), c.nameNative.ilike(`%${search}%`)))
     }
-    if (gender) {
-      q = q.where((c) => c.gender.ilike(gender))
+    if (genders.length === 1) {
+      q = q.where((c) => c.gender.ilike(genders[0]!))
+    } else if (genders.length > 1) {
+      q = q.where((c) => or(...genders.map((g) => c.gender.ilike(g))))
+    }
+    if (mediaTypes.length > 0) {
+      const includesOther = mediaTypes.includes("OTHER")
+      if (includesOther) {
+        q = q.where((c) =>
+          or(
+            c.mediaCharacters.some((mc) => mc.mediaType.in(mediaTypes as Parameters<typeof mc.mediaType.in>[0])),
+            c.otherCharacters.some()
+          )
+        )
+      } else {
+        q = q.where((c) => c.mediaCharacters.some((mc) => mc.mediaType.in(mediaTypes as Parameters<typeof mc.mediaType.in>[0])))
+      }
     }
 
     let itemsQ = q
@@ -96,14 +119,32 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getCharacterFilters() {
     return cache.getOrSet(
-      "borealis:filters:characters",
+      "borealis:filters:characters:v2",
       async () => {
-        const [genders, total] = await Promise.all([
+        const [genders, mediaTypeGroups, otherCharCount, total] = await Promise.all([
           prisma.orm.public.Character.groupBy("gender").aggregate((a) => ({
             count: a.count(),
           })),
+          prisma.orm.public.MediaCharacter.groupBy("mediaType").aggregate((a) => ({
+            count: a.count(),
+          })),
+          countOf(prisma.orm.public.OtherCharacter),
           countOf(prisma.orm.public.Character),
         ])
+
+        const mediaTypeMap = new Map<string, number>()
+        for (const row of mediaTypeGroups) {
+          if (row.mediaType) {
+            mediaTypeMap.set(String(row.mediaType).toUpperCase(), row.count)
+          }
+        }
+        if (otherCharCount > 0) {
+          mediaTypeMap.set("OTHER", (mediaTypeMap.get("OTHER") ?? 0) + otherCharCount)
+        }
+
+        const mediaTypes = Array.from(mediaTypeMap.entries())
+          .map(([value, count]) => ({ value, count }))
+          .sort((a, b) => b.count - a.count)
 
         return {
           success: true,
@@ -111,6 +152,7 @@ export class BorealisEntitiesServ extends BaseService {
             .filter((r) => Boolean(r.gender))
             .map((r) => ({ value: r.gender as string, count: r.count }))
             .sort((a, b) => b.count - a.count),
+          mediaTypes,
           total,
         }
       },

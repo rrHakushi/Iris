@@ -22,7 +22,7 @@
     "@NamelessLiberty/db": "workspace:*",
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
-    "@tabler/icons-react": "^3.55.0",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "@workspace/ui": "workspace:*",
     "sonner": "^2.0.8"
   },

@@ -5,9 +5,8 @@ import { useSession } from "@/context/session-context"
 import { useAkaromiSidebarConfig } from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
-import { SidebarInset, useSidebar } from "@workspace/ui/components/sidebar"
+import { SidebarInset, cn, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
-import { cn } from "@workspace/ui/lib/utils"
 
 export interface IrisPassNavProviderProps {
   children: React.ReactNode
@@ -30,7 +29,7 @@ export default function IrisPassNavProvider({ children }: IrisPassNavProviderPro
   }, [rawConfig, session?.user])
 
   return (
-    <div className={cn("flex size-full overflow-hidden bg-sidebar", isHorizontal ? "flex-col" : "flex-row")}>
+    <div className={cn("flex size-full overflow-hidden bg-(--surface) text-(--foreground)", isHorizontal ? "flex-col" : "flex-row")}>
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(

@@ -19,6 +19,7 @@ export const BorealisEntitiesModel = {
       ),
       search: t.Optional(t.String({ description: "Filter by character name keyword" })),
       gender: t.Optional(t.String({ description: "Filter by gender" })),
+      mediaTypes: t.Optional(t.String({ description: "Filter by comma-separated media types (ANIME, MANGA, MOVIE, TV, BOOK, GAME, OTHER)" })),
       sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")], { default: "popularity" })),
       sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     })
@@ -53,6 +54,7 @@ export const BorealisEntitiesModel = {
   characterFiltersResponse: t.Object({
     success: t.Boolean(),
     genders: t.Array(t.Object({ value: t.String(), count: t.Number() })),
+    mediaTypes: t.Array(t.Object({ value: t.String(), count: t.Number() })),
     total: t.Number(),
   }),
 

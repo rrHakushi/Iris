@@ -20,6 +20,31 @@ const INLINE_SEARCH_TTL_MS = 2 * 60 * 1000
 // Tracks active popup-initiated QR capture session { tabId, expiresAt }
 let activeQrCaptureSession = null
 
+// Holds login password briefly in background memory across MFA popup close/reopen (5 min TTL)
+const pendingMfaPasswords = new Map()
+const MFA_PASSWORD_TTL_MS = 5 * 60 * 1000
+
+// Immediate credential purge when backend reports an invalid/expired session (401)
+let isPurgingSession = false
+async function purgeInvalidSession() {
+  if (isPurgingSession) return
+  isPurgingSession = true
+  try {
+    lockVault()
+    await IrisApi.clearLocalAuth()
+    try {
+      ext.action.setBadgeText({ text: "" })
+    } catch {}
+    try {
+      ext.runtime.sendMessage({ action: "SESSION_INVALIDATED" }).catch(() => {})
+    } catch {}
+  } finally {
+    isPurgingSession = false
+  }
+}
+
+IrisApi.onSessionInvalid = purgeInvalidSession
+
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"])
 
 function getCallerScopeKey(urlStr) {
@@ -266,69 +291,52 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return
       }
       await ensureVaultActive()
-      const { authToken, apiKey } = await IrisApi.getToken()
       const pinState = await getPinUnlockState()
       const sData = await storage.get(["user", "lastSyncTimestamp", "isDefaultPasswordManager", "autoLockMinutes"])
-
-      if (!isPrivileged) {
-        sendResponse({
-          isAuthenticated: Boolean(authToken || apiKey),
-          isUnlocked: Boolean(inMemoryVaultKey),
-          pinUnlockEnabled: Boolean(pinState.pinUnlockEnabled),
-        })
-        return
-      }
-
       const serverUrl = await IrisApi.getServerUrl()
       let user = sData.user || null
 
-      if (!authToken && !apiKey) {
+      let auth = { authenticated: false, user: null, invalid: false }
+      try {
+        auth = await IrisApi.checkAuth()
+      } catch (e) {
+        // Transient network/offline error: fall back to cached user if available
+        if (user) {
+          auth = { authenticated: true, user, invalid: false }
+        }
+      }
+
+      if (auth.invalid || !auth.authenticated) {
+        if (user || inMemoryVaultKey) {
+          await purgeInvalidSession()
+        }
         sendResponse({
           isAuthenticated: false,
           isUnlocked: false,
           serverUrl,
           user: null,
           cipherCount: 0,
-          pinUnlockEnabled: Boolean(pinState.pinUnlockEnabled),
-          pinRequireMasterOnRestart: Boolean(pinState.pinRequireMasterOnRestart),
-          lastSyncTimestamp: sData.lastSyncTimestamp || 0,
+          pinUnlockEnabled: false,
+          pinRequireMasterOnRestart: false,
+          lastSyncTimestamp: 0,
           isDefaultPasswordManager: Boolean(sData.isDefaultPasswordManager),
           autoLockMinutes: sData.autoLockMinutes !== undefined ? sData.autoLockMinutes : 15,
         })
         return
       }
 
-      // If token exists, verify with server if user not cached or missing customization
-      const profile = user?.customization?.profile
-      if (!user || !user.customization || !profile || !profile.displayNameStyle) {
-        try {
-          const auth = await IrisApi.checkAuth()
-          if (auth.authenticated && auth.user) {
-            user = auth.user
-            await storage.set({ user })
-          } else if (!user) {
-            // Token is invalid/expired
-            await storage.clear()
-            if (ext.storage?.local) {
-              await ext.storage.local.clear().catch(() => {})
-            }
-            sendResponse({
-              isAuthenticated: false,
-              isUnlocked: false,
-              serverUrl,
-              user: null,
-              cipherCount: 0,
-              pinUnlockEnabled: false,
-              pinRequireMasterOnRestart: false,
-              lastSyncTimestamp: 0,
-              isDefaultPasswordManager: false,
-              autoLockMinutes: 15,
-            })
-            return
-          }
-        } catch (e) {
-          // Offline or network error: preserve existing state
-        }
+      if (auth.user) {
+        user = auth.user
+        await storage.set({ user })
+      }
+
+      if (!isPrivileged) {
+        sendResponse({
+          isAuthenticated: true,
+          isUnlocked: Boolean(inMemoryVaultKey),
+          pinUnlockEnabled: Boolean(pinState.pinUnlockEnabled),
+        })
+        return
       }
 
       sendResponse({
@@ -369,6 +377,12 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         // 1b. Check if Two-Factor Authentication is required
         if (loginData.mfaRequired) {
+          if (loginData.mfaTicket && password) {
+            pendingMfaPasswords.set(loginData.mfaTicket, {
+              password,
+              expiresAt: Date.now() + MFA_PASSWORD_TTL_MS,
+            })
+          }
           sendResponse({
             success: true,
             mfaRequired: true,
@@ -376,10 +390,6 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
             allowedMfaTypes: loginData.allowedMfaTypes || ["totp"],
           })
           return
-        }
-
-        if (!loginData?.token) {
-          throw new Error("Invalid username or password")
         }
 
         // 2. Automatically attempt vault key decryption with the same password
@@ -420,14 +430,18 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         // 1. Verify MFA code with IRIS backend
         const mfaData = await IrisApi.verifyMfa(mfaTicket, code, mfaType)
-        if (!mfaData?.success || !mfaData?.token) {
+        if (!mfaData?.success) {
           throw new Error("Invalid verification code")
         }
 
-        // 2. Automatically attempt vault key decryption with preserved password
-        if (password) {
+        // 2. Automatically attempt vault key decryption with preserved password (from payload or background MFA cache)
+        const cachedMfa = pendingMfaPasswords.get(mfaTicket)
+        const effectivePassword = password || (cachedMfa && cachedMfa.expiresAt > Date.now() ? cachedMfa.password : "")
+        pendingMfaPasswords.delete(mfaTicket)
+
+        if (effectivePassword) {
           try {
-            await unlockWithPassword(password)
+            await unlockWithPassword(effectivePassword)
             pinFailedAttempts = 0
             pinLockoutUntil = 0
             await storage.remove(["akaromi_pin_lockout"]).catch(() => {})
@@ -468,49 +482,6 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({
           success: false,
           error: err.message || "Failed to send email OTP",
-        })
-      }
-    })()
-    return true
-  }
-
-  // 2c. Log in via API Key & Master Password
-  if (action === "LOGIN_API_KEY") {
-    ;(async () => {
-      try {
-        if (!isPrivilegedSender(sender)) {
-          throw new Error("Unauthorized sender context")
-        }
-        const { apiKey, masterPassword, accountPassword, serverUrl } = payload
-        const pass = accountPassword || masterPassword
-        if (!apiKey) throw new Error("API Key is required")
-        if (!pass) throw new Error("Account Password is required to unlock your vault")
-
-        if (serverUrl) {
-          await IrisApi.setServerUrl(serverUrl)
-        }
-
-        // 1. Test & save API key
-        const user = await IrisApi.loginWithApiKey(apiKey)
-
-        // 2. Decrypt vault with Account Password
-        try {
-          await unlockWithPassword(pass)
-        } catch (vaultErr) {
-          console.warn("[Akaromi] API key valid, but vault unlock failed:", vaultErr)
-          throw new Error("API key connected, but Account Password is incorrect for this vault")
-        }
-
-        sendResponse({
-          success: true,
-          user,
-          isUnlocked: Boolean(inMemoryVaultKey),
-        })
-      } catch (err) {
-        console.error("[Akaromi] API Key login error:", err)
-        sendResponse({
-          success: false,
-          error: err.message || "Failed to connect with API key",
         })
       }
     })()
@@ -1113,7 +1084,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
       await ensureVaultActive()
       resetAutoLock()
       sendResponse({
-        ciphers: inMemoryCiphers.filter((c) => !c.deletedAt),
+        ciphers: inMemoryCiphers,
         isUnlocked: Boolean(inMemoryVaultKey),
       })
     })()
@@ -1494,7 +1465,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
 
-  // 9b. Delete Credential
+  // 9b. Delete Credential (soft delete to trash or permanent)
   if (action === "DELETE_CIPHER") {
     ;(async () => {
       try {
@@ -1503,10 +1474,52 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         await ensureVaultActive()
         if (!inMemoryVaultKey) throw new Error("Vault is locked")
-        const { id } = payload
+        const { id, permanent } = payload || {}
         if (!id) throw new Error("Item ID is required")
 
-        await IrisApi.deleteCipher(id)
+        await IrisApi.deleteCipher(id, Boolean(permanent))
+        await syncVault({ force: true })
+        sendResponse({ success: true })
+      } catch (err) {
+        sendResponse({ success: false, error: err.message })
+      }
+    })()
+    return true
+  }
+
+  // 9b-2. Restore Credential from Trash
+  if (action === "RESTORE_CIPHER") {
+    ;(async () => {
+      try {
+        if (!isPrivilegedSender(sender)) {
+          throw new Error("Unauthorized sender context")
+        }
+        await ensureVaultActive()
+        if (!inMemoryVaultKey) throw new Error("Vault is locked")
+        const { id } = payload || {}
+        if (!id) throw new Error("Item ID is required")
+
+        await IrisApi.restoreCipher(id)
+        await syncVault({ force: true })
+        sendResponse({ success: true })
+      } catch (err) {
+        sendResponse({ success: false, error: err.message })
+      }
+    })()
+    return true
+  }
+
+  // 9b-3. Empty Trash
+  if (action === "EMPTY_TRASH") {
+    ;(async () => {
+      try {
+        if (!isPrivilegedSender(sender)) {
+          throw new Error("Unauthorized sender context")
+        }
+        await ensureVaultActive()
+        if (!inMemoryVaultKey) throw new Error("Vault is locked")
+
+        await IrisApi.emptyTrash()
         await syncVault({ force: true })
         sendResponse({ success: true })
       } catch (err) {

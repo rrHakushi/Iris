@@ -1,6 +1,6 @@
 "use client"
 
-import { IconSparkles } from "@tabler/icons-react"
+import { IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 
 interface EmptyTabProps {
   type?: "recommendations"

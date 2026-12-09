@@ -6,7 +6,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/c
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
-import { IconPin, IconCheck, IconColorPicker, IconTrash, IconFolder, IconPlus, IconX } from "@tabler/icons-react"
+import { IconPin, IconCheck, IconColorPicker, IconTrash, IconFolder, IconPlus, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { BOOKMARK_ICON_OPTIONS, BOOKMARK_COLOR_PRESETS, renderBookmarkIcon, type BookmarkIconOption } from "@/config/bookmark-icons"
 import { useIrisApps, renderIrisAppIcon, type IrisApp } from "@/config/irisApps"
 import { type UserBookmark } from "@NamelessLiberty/shared"

@@ -7,7 +7,7 @@ import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconFolderOpen, IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconFolderOpen, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { formatBytes, servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrFilesystemDialog } from "../servarr-filesystem-dialog"
 

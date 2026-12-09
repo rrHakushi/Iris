@@ -1,9 +1,9 @@
 "use client"
 
 import React, { memo, useState } from "react"
-import { IconSparkles, IconCopy, IconCheck } from "@tabler/icons-react"
+import { IconSparkles, IconCopy, IconCheck } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button, Card, cn } from "@NamelessLiberty/hephaestus"
 
 export interface KiroshiAnswersCardProps {
   answers: string[]
@@ -27,18 +27,31 @@ export const KiroshiAnswersCard = memo(function KiroshiAnswersCard({ answers, cl
   return (
     <div className={cn("w-full min-w-0 space-y-3", className)}>
       {answers.map((ans, idx) => (
-        <div key={idx} className="relative w-full min-w-0 space-y-2 overflow-hidden rounded-2xl border border-primary/25 bg-primary/5 p-4 text-start shadow-xs backdrop-blur-sm transition-all duration-200 hover:border-primary/40 sm:p-5">
+        <Card
+          key={idx}
+          borderRadius="xl"
+          className="relative w-full min-w-0 gap-2 border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 p-4 text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/40 sm:p-5"
+        >
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-primary uppercase">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-(--color-primary-vibrant) uppercase">
               <IconSparkles className="size-4 shrink-0" />
               <span>Quick Answer</span>
             </div>
-            <button type="button" onClick={() => handleCopy(ans, idx)} className="rounded-lg p-1 text-muted-foreground/70 transition-colors hover:bg-primary/10 hover:text-primary" title="Copy answer" aria-label="Copy answer">
-              {copiedIndex === idx ? <IconCheck className="size-3.5 text-emerald-500" /> : <IconCopy className="size-3.5" />}
-            </button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              iconOnly
+              onClick={() => handleCopy(ans, idx)}
+              title="Copy answer"
+              aria-label="Copy answer"
+              className="text-(--color-dim-pastel) hover:text-(--color-primary-vibrant)"
+            >
+              {copiedIndex === idx ? <IconCheck className="size-3.5 text-(--color-positive-vibrant)" /> : <IconCopy className="size-3.5" />}
+            </Button>
           </div>
-          <p className="text-sm leading-relaxed break-words text-foreground/95 sm:text-base">{ans}</p>
-        </div>
+          <p className="text-sm leading-relaxed break-words text-(--foreground) sm:text-base">{ans}</p>
+        </Card>
       ))}
     </div>
   )

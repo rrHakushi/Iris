@@ -49,8 +49,12 @@
     matchingCiphers: [],
     selectedCipherId: null,
     currentSearchQuery: "",
-    activeListFilter: "all", // "all" | "recent"
-    activeSortOption: "title_asc", // "title_asc" | "title_desc" | "updated" | "created_desc" | "created_asc" | "recent_used"
+    activeListFilter: "all", // "all" | "favorites" | "login" | "note" | "card" | "ssh" | "identity" | "trash" | "recent"
+    activeSortOption: "title_asc",
+    mainTab: "vault", // "home" | "vault" | "tools"
+    activeTool: "password",
+    inlineEditing: false,
+    theme: "dark",
     editingCipherId: null,
     currentEditType: "login",
     generatorMode: "password",

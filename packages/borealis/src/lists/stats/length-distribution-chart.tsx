@@ -1,8 +1,8 @@
 "use client"
 
 import React from "react"
-import { Card } from "@workspace/ui/components/card"
-import { Progress } from "@workspace/ui/components/progress"
+import { Card } from "@NamelessLiberty/hephaestus"
+import { Progress } from "@NamelessLiberty/hephaestus"
 export interface LengthBucketItem {
   label: string
   count: number
@@ -37,19 +37,19 @@ export function LengthDistributionChart({ buckets, mediaType }: LengthDistributi
   }
 
   return (
-    <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
-      <h3 className="mb-4 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">{getHeader()}</h3>
+    <Card className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface) flex flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
+      <h3 className="mb-4 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{getHeader()}</h3>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {buckets.map((b) => {
           const pct = total > 0 ? Math.round((b.count / total) * 1000) / 10 : 0
           return (
-            <div key={b.label} className="flex flex-col justify-between rounded-xl border border-border/50 bg-background/40 p-3.5 transition-colors hover:border-border/80">
+            <div key={b.label} className="flex flex-col justify-between rounded-xl border border-(--border)/50 bg-(--background)/40 p-3.5 transition-colors hover:border-(--border)/80">
               <div>
-                <span className="text-xs font-semibold text-foreground">{b.label}</span>
+                <span className="text-xs font-semibold text-(--foreground)">{b.label}</span>
                 <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="font-heading text-xl font-bold text-primary">{b.count.toLocaleString()}</span>
-                  <span className="text-[11px] text-muted-foreground">({pct}%)</span>
+                  <span className="font-heading text-xl font-bold text-(--color-primary-vibrant)">{b.count.toLocaleString()}</span>
+                  <span className="text-[11px] text-(--color-dim-pastel)">({pct}%)</span>
                 </div>
               </div>
               <Progress value={pct} aria-label={`${b.label}: ${b.count.toLocaleString()} titles (${pct}%)`} className="mt-3 h-1" />

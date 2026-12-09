@@ -1528,6 +1528,28 @@ const routes13 = new Elysia()
     }
   )
 
+const routes14 = new Elysia()
+  .use(session())
+  .get(
+    "/insights",
+    {
+      query: BorealisListsModel.insightsQuery,
+      detail: {
+        summary: "Get owner list insights (missing same-type relations)",
+        description: "Returns same-type MediaRelation targets connected to entries in the user's list that are not yet in the list.",
+        tags: ["Borealis Lists - Global"],
+      },
+      response: {
+        [HTTP_STATUS.OK]: BorealisListsModel.insightsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+      },
+    },
+    async ({ query, session: userSession }) => {
+      const user = userSession.requireUser()
+      return await BorealisListsServ.getListInsights(user.id, query.mediaType)
+    }
+  )
+
 export const borealisLists = new Elysia({ prefix: "/borealis/lists" })
   .use(routes1)
   .use(routes2)
@@ -1542,5 +1564,6 @@ export const borealisLists = new Elysia({ prefix: "/borealis/lists" })
   .use(routes11)
   .use(routes12)
   .use(routes13)
+  .use(routes14)
 
 export default borealisLists

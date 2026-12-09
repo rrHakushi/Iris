@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { IconBook2, IconBookmark, IconCircleCheck, IconDeviceGamepad2, IconHeadphones, IconHelpCircle, IconPlayerPause, IconPlayerPlay, IconTrash, type TablerIcon } from "@tabler/icons-react"
+import { IconBook2, IconBookmark, IconCircleCheck, IconDeviceGamepad2, IconHeadphones, IconHelpCircle, IconPlayerPause, IconPlayerPlay, IconTrash, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { getMediaListStatusText, normalizeListStatus, type ListStatus } from "./media-list-status-text"
 import { getMediaListStatusColor, getMediaListStatusDotBg } from "./status"
@@ -16,9 +16,13 @@ export interface MediaListStatusBadgeProps {
   t?: (key: string) => string
 }
 
-export function getMediaListStatusIcon(canonical: ListStatus, _mediaType?: string | null): TablerIcon {
+export function getMediaListStatusIcon(canonical: ListStatus, mediaType?: string | null): TablerIcon {
+  const type = String(mediaType || "").toLowerCase()
   switch (canonical) {
     case "IN_PROGRESS":
+      if (type === "manga" || type === "book" || type === "books") return IconBook2
+      if (type === "game" || type === "games") return IconDeviceGamepad2
+      if (type === "music") return IconHeadphones
       return IconPlayerPlay
     case "COMPLETED":
       return IconCircleCheck
@@ -58,7 +62,7 @@ export function MediaListStatusBadge({ status, mediaType, showDot = false, showI
   return (
     <span
       className={cn(
-        "border-frost bg-frost inline-flex items-center gap-1.5 rounded-md border font-mono font-bold uppercase shadow-xs backdrop-blur-md transition-colors select-none",
+        "inline-flex items-center gap-1.5 rounded-md border border-(--frost-border) bg-(--frost-bg) font-mono font-bold uppercase shadow-xs [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] transition-colors select-none",
         color,
         size === "sm" && "px-1.5 py-0.5 text-[10px]",
         size === "md" && "px-2 py-1 text-xs",

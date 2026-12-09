@@ -1,8 +1,8 @@
 "use client"
 
 import React, { memo } from "react"
-import { IconWorld, IconPhoto, IconPlayerPlay, IconNews, IconMap, IconMusic, IconCode, IconAtom, IconFolder, IconUsers } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconWorld, IconPhoto, IconPlayerPlay, IconNews, IconMap, IconMusic, IconCode, IconAtom, IconFolder, IconUsers } from "@NamelessLiberty/hephaestus/icons"
+import { Button, cn } from "@NamelessLiberty/hephaestus"
 import type { SearchCategoryItem } from "./types"
 
 export const CATEGORIES: SearchCategoryItem[] = [
@@ -26,28 +26,34 @@ export interface KiroshiCategoryTabsProps {
 
 export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({ activeCategory, onSelectCategory, className }: KiroshiCategoryTabsProps): React.JSX.Element {
   return (
-    <div role="tablist" aria-label="Search categories" className={cn("-mx-3 no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border/30 px-3 pt-0.5 sm:mx-0 sm:px-0 sm:pt-1", className)}>
-      {CATEGORIES.map((cat) => {
-        const Icon = cat.icon
-        const isActive = activeCategory === cat.id
-        return (
-          <button
-            key={cat.id}
-            role="tab"
-            aria-selected={isActive}
-            type="button"
-            onClick={() => onSelectCategory(cat.id)}
-            className={cn(
-              "relative flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3 sm:py-2 sm:text-sm",
-              isActive ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Icon className="size-3.5 shrink-0 sm:size-4" />
-            <span>{cat.label}</span>
-            {isActive && <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-primary transition-all" />}
-          </button>
-        )
-      })}
-    </div>
+    <nav aria-label="Search categories" className={cn("relative flex items-center justify-center overflow-hidden", className)}>
+      <div role="tablist" aria-orientation="horizontal" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
+        <div className="mx-auto flex w-max items-center gap-1.5">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon
+            const isActive = activeCategory === cat.id
+            return (
+              <Button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                variant={isActive ? "primary" : "outline"}
+                size="s"
+                borderRadius="xl"
+                startIcon={<Icon className="size-3.5 shrink-0" aria-hidden="true" />}
+                onClick={() => onSelectCategory(cat.id)}
+                className={cn(
+                  "shrink-0 rounded-full text-xs",
+                  !isActive && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                )}
+              >
+                {cat.label}
+              </Button>
+            )
+          })}
+        </div>
+      </div>
+    </nav>
   )
 })

@@ -1,8 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button, Card, cn } from "@NamelessLiberty/hephaestus"
 import { CalendarItemCard } from "./calendar-item-card"
 import type { CalendarItem } from "./calendar-types"
 import { getMonthGridDays, getItemDateKey } from "./calendar-utils"
@@ -33,9 +32,9 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
   }, [items])
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-border/40 bg-card shadow-2xs">
+    <Card borderRadius="xl" className="flex-1 gap-0 p-0 shadow-2xs">
       {/* Weekday Header */}
-      <div className="grid grid-cols-7 border-b border-border/40 bg-muted/40 py-2.5 text-center text-xs font-semibold text-muted-foreground">
+      <div className="grid grid-cols-7 border-b border-(--border) bg-(--surface) py-2.5 text-center text-xs font-semibold text-(--color-dim-pastel)">
         {WEEKDAYS.map((day) => (
           <div key={day} className="truncate">
             {day}
@@ -44,7 +43,7 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
       </div>
 
       {/* Month Calendar Grid */}
-      <div className="grid flex-1 grid-cols-7 divide-x divide-y divide-border/30 bg-background/50">
+      <div className="grid flex-1 grid-cols-7 divide-x divide-y divide-(--border) bg-(--background)">
         {days.map((day) => {
           const dayItems = itemsByDate.get(day.dateKey) || []
           const maxVisible = 3
@@ -57,9 +56,9 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
               onClick={() => dayItems.length > 0 && onSelectDay(day.date, dayItems)}
               className={cn(
                 "group relative flex min-h-[110px] flex-col gap-1 p-1.5 transition-colors sm:min-h-[130px] sm:p-2",
-                !day.isCurrentMonth && "bg-muted/15 opacity-50",
-                day.isToday && "bg-primary/5",
-                dayItems.length > 0 && "cursor-pointer hover:bg-muted/30"
+                !day.isCurrentMonth && "bg-(--surface)/70 opacity-60",
+                day.isToday && "bg-(--color-primary-vibrant)/8",
+                dayItems.length > 0 && "cursor-pointer hover:bg-(--surface)/60"
               )}
             >
               {/* Day Number Header */}
@@ -67,13 +66,13 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
                 <span
                   className={cn(
                     "flex size-6 items-center justify-center rounded-full text-xs font-semibold select-none",
-                    day.isToday ? "bg-primary text-primary-foreground shadow-2xs" : day.isCurrentMonth ? "text-foreground group-hover:text-primary" : "text-muted-foreground"
+                    day.isToday ? "bg-(--color-primary-vibrant) text-white shadow-2xs" : day.isCurrentMonth ? "text-(--foreground) group-hover:text-(--color-primary-vibrant)" : "text-(--color-dim-pastel)"
                   )}
                 >
                   {day.date.getDate()}
                 </span>
 
-                {dayItems.length > 0 && <span className="text-[10px] font-medium text-muted-foreground">{dayItems.length}</span>}
+                {dayItems.length > 0 && <span className="text-[10px] font-medium text-(--color-dim-pastel)">{dayItems.length}</span>}
               </div>
 
               {/* Day Releases List */}
@@ -85,13 +84,14 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
                 {/* +N more overflow badge */}
                 {hiddenCount > 0 && (
                   <Button
+                    type="button"
                     variant="ghost"
-                    size="sm"
+                    size="xs"
                     onClick={(e) => {
                       e.stopPropagation()
                       onSelectDay(day.date, dayItems)
                     }}
-                    className="h-5 justify-start rounded-lg px-1.5 text-[10px] font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                    className="h-5 justify-start px-1.5 text-[10px] font-semibold text-(--color-primary-vibrant) hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
                   >
                     +{hiddenCount} more
                   </Button>
@@ -101,6 +101,6 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
           )
         })}
       </div>
-    </div>
+    </Card>
   )
 }

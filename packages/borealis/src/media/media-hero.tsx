@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { IconAlertTriangle, IconLock, IconWorld } from "@tabler/icons-react"
+import { IconAlertTriangle, IconLock, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"
 import { Badge } from "@workspace/ui/components/badge"

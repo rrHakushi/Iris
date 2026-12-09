@@ -27,7 +27,7 @@ import {
   IconLayoutGrid,
   IconEdit,
   IconExternalLink,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"

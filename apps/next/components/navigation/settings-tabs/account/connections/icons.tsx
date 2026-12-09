@@ -45,5 +45,5 @@ export function ProviderIcon({ provider, iconUrl, className = "size-5" }: Provid
     return <img src={resolvedUrl} alt={provider} className={`${className} object-contain`} loading="lazy" onError={() => setError(true)} />
   }
 
-  return <div className={`flex items-center justify-center rounded-md bg-muted text-[10px] font-bold text-foreground select-none ${className}`}>{(provider || "").slice(0, 2).toUpperCase()}</div>
+  return <div className={`flex items-center justify-center rounded-md bg-(--accent) text-[10px] font-bold text-foreground select-none ${className}`}>{(provider || "").slice(0, 2).toUpperCase()}</div>
 }

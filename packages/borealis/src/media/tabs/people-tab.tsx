@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { IconStar, IconPlayerPlay, IconCheck, IconClock, IconPlayerPause, IconX, IconFilter, IconUsers } from "@tabler/icons-react"
+import { IconStar, IconPlayerPlay, IconCheck, IconClock, IconPlayerPause, IconX, IconFilter, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"

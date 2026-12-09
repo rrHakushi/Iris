@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { useSession } from "@/context/session-context"
-import { IconHeart } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconHeart } from "@NamelessLiberty/hephaestus/icons"
+import { Button, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { useUser } from "@/context/user-context"
@@ -205,27 +203,29 @@ export function FavoriteButton({ targetId, type, title, variant = "secondary", s
 
   const buttonContent = (
     <Button
-      variant={variant}
+      variant={variant === "default" ? "primary" : variant}
+      size={size === "default" ? "m" : size === "sm" ? "s" : size === "icon-sm" ? "s" : size === "icon" ? "m" : "xs"}
+      iconOnly={size === "icon" || size === "icon-sm"}
+      disabled={isPending}
       aria-label={tooltipText}
       aria-pressed={isFavorited}
       aria-busy={isPending}
-      isDisabled={isPending}
-      onPress={handleToggleFavorite}
+      onClick={handleToggleFavorite}
       className={cn(
-        "transition-none", // strictly no animations
-        isFavorited ? "text-primary hover:text-primary" : "text-foreground hover:text-primary",
+        "transition-none",
+        isFavorited ? "text-primary hover:text-primary" : "text-(--foreground) hover:text-primary",
         className
       )}
     >
-      <IconHeart data-icon="inline-start" className={cn("transition-none", isFavorited && "fill-current text-primary")} aria-hidden="true" />
+      <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary")} aria-hidden="true" />
       {showLabel && <span className="text-xs font-semibold">{isFavorited ? "Favorited" : "Favorite"}</span>}
     </Button>
   )
 
   return (
-    <TooltipTrigger delay={200}>
-      {buttonContent}
-      <Tooltip className="transition-none">{tooltipText}</Tooltip>
-    </TooltipTrigger>
+    <Tooltip delayDuration={200}>
+      <TooltipTrigger>{buttonContent}</TooltipTrigger>
+      <TooltipContent className="transition-none">{tooltipText}</TooltipContent>
+    </Tooltip>
   )
 }

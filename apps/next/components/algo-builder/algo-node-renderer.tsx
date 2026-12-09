@@ -27,7 +27,7 @@ import {
   IconTrash,
   IconVariable,
   IconCheck,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"

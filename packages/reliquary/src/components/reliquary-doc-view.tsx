@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import { IconLock, IconLockOpen } from "@tabler/icons-react"
+import { IconLock, IconLockOpen } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { IrisPage } from "@/components/iris-page/iris-page"
 import type { IrisPageSchema } from "@/components/iris-page/types"

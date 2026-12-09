@@ -9,6 +9,7 @@ import { ActivityServ, normalizeDisplayScore } from "../../eleuthia/activity/act
 import type { ActivityDiffChange, MediaListAction } from "../../eleuthia/activity/activity.serv"
 import { EleuthiaUsersServ } from "../../eleuthia/users/users.serv"
 import { MediaStatsServ } from "../_shared/media-stats.serv"
+import { fetchMissingSameTypeRelations } from "../_shared/media-relations.helper"
 import { mediaStatsService } from "./user-stats.serv"
 
 function isReleasingMediaStatus(mediaStatus?: string | null): boolean {
@@ -608,7 +609,9 @@ function computeFilters(items: FilterableListItem[], mediaKey: "anime" | "manga"
     LOW: 0,
     MEDIUM: 0,
     HIGH: 0,
+    HIGHER: 0,
     ULTRA: 0,
+    EXTREME: 0,
   }
   const connectionCounts: Record<string, number> = {}
   const mediaAcc = {
@@ -3934,7 +3937,9 @@ export class BorealisListsServ extends BaseBorealisListService {
       LOW: 0,
       MEDIUM: 0,
       HIGH: 0,
+      HIGHER: 0,
       ULTRA: 0,
+      EXTREME: 0,
     }
     let publicCount = 0
     let privateCount = 0
@@ -5486,5 +5491,65 @@ export class BorealisListsServ extends BaseBorealisListService {
       },
       counts,
     }
+  }
+
+  static async getListInsights(userId: string, mediaTypeParam: string) {
+    const type = mediaTypeParam.toLowerCase()
+    if (type === "other") {
+      return { success: true, missingRelations: [] }
+    }
+
+    let dbMediaType: MediaType
+    let userMediaIds: number[] = []
+
+    switch (type) {
+      case "anime": {
+        dbMediaType = "ANIME"
+        const rows = await prisma.orm.public.AnimeList.where((r) => r.userId.eq(userId)).select("animeId").all()
+        userMediaIds = rows.map((r) => r.animeId)
+        break
+      }
+      case "manga": {
+        dbMediaType = "MANGA"
+        const rows = await prisma.orm.public.MangaList.where((r) => r.userId.eq(userId)).select("mangaId").all()
+        userMediaIds = rows.map((r) => r.mangaId)
+        break
+      }
+      case "movie": {
+        dbMediaType = "MOVIE"
+        const rows = await prisma.orm.public.MovieList.where((r) => r.userId.eq(userId)).select("movieId").all()
+        userMediaIds = rows.map((r) => r.movieId)
+        break
+      }
+      case "tv": {
+        dbMediaType = "TV"
+        const rows = await prisma.orm.public.TvList.where((r) => r.userId.eq(userId)).select("tvId").all()
+        userMediaIds = rows.map((r) => r.tvId)
+        break
+      }
+      case "game": {
+        dbMediaType = "GAME"
+        const rows = await prisma.orm.public.GameList.where((r) => r.userId.eq(userId)).select("gameId").all()
+        userMediaIds = rows.map((r) => r.gameId)
+        break
+      }
+      case "book": {
+        dbMediaType = "BOOK"
+        const rows = await prisma.orm.public.BookList.where((r) => r.userId.eq(userId)).select("bookId").all()
+        userMediaIds = rows.map((r) => r.bookId)
+        break
+      }
+      case "music": {
+        dbMediaType = "MUSIC"
+        const rows = await prisma.orm.public.MusicList.where((r) => r.userId.eq(userId)).select("musicId").all()
+        userMediaIds = rows.map((r) => r.musicId)
+        break
+      }
+      default:
+        return { success: true, missingRelations: [] }
+    }
+
+    const missingRelations = await fetchMissingSameTypeRelations(dbMediaType, userMediaIds)
+    return { success: true, missingRelations }
   }
 }

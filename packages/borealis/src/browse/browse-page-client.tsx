@@ -3,9 +3,8 @@
 import React, { useState, useEffect, useRef, useTransition, useCallback } from "react"
 import { useTranslations } from "next-intl"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
-import { IconMusic, IconDisc } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconMusic, IconDisc } from "@NamelessLiberty/hephaestus/icons"
+import { Button, ButtonGroup, Card } from "@NamelessLiberty/hephaestus"
 import { type BrowseCategory, type VisitedMediaItem, BROWSE_CATEGORIES } from "@NamelessLiberty/borealis/lib/browse-history"
 import { useBrowseHistory } from "@NamelessLiberty/borealis/hooks/use-browse-history"
 import { searchCategoryMedia } from "@NamelessLiberty/borealis/lib/browse-search"
@@ -24,7 +23,6 @@ export function BrowsePageClient() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // Category state (synced with URL ?category=...)
   const rawUrlCategory = (searchParams.get("category") || "").toLowerCase()
   const matchedCategory = BROWSE_CATEGORIES.find((c) => c.key.toLowerCase() === rawUrlCategory)?.key
   const initialCategory: BrowseCategory = matchedCategory ?? "anime"
@@ -39,7 +37,6 @@ export function BrowsePageClient() {
   const { user } = useUser()
   const mediaTitlePreference = getMediaPreferences(user?.customization).title || "primary"
 
-  // Search state initialized from URL query parameter
   const [searchQuery, setSearchQuery] = useState(initialQuery)
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.trim())
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([])
@@ -48,14 +45,12 @@ export function BrowsePageClient() {
   const [hasSearchedExternal, setHasSearchedExternal] = useState(false)
   const [, startTransition] = useTransition()
 
-  // Browse history hook
-  const { history, isLoaded, getCategoryHistory, addQuery, addVisit, removeQuery, removeVisit, clearCategory, clearAll } = useBrowseHistory()
+  const { isLoaded, getCategoryHistory, addQuery, addVisit, removeQuery, removeVisit, clearCategory, clearAll } = useBrowseHistory()
 
   const currentCategoryHistory = getCategoryHistory(activeCategory)
   const t = useTranslations("browse")
   const categoryLabel = getCategoryLabel(activeCategory, t)
 
-  // Keep URL query parameter in sync when category changes
   const handleSelectCategory = useCallback(
     (category: BrowseCategory) => {
       if (category === activeCategory) return
@@ -65,7 +60,6 @@ export function BrowsePageClient() {
       setSearchResults([])
       setMusicType("all")
 
-      // Update URL without full reload (clear q, clear type when switching category)
       const params = new URLSearchParams(searchParams.toString())
       params.set("category", category)
       params.delete("q")
@@ -89,13 +83,11 @@ export function BrowsePageClient() {
     [pathname, router, searchParams]
   )
 
-  // Reset external search state when debounced query changes
   useEffect(() => {
     setHasSearchedExternal(false)
     setIsSearchingExternal(false)
   }, [debouncedQuery])
 
-  // Debounce search query changes (500ms)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(searchQuery.trim())
@@ -103,7 +95,6 @@ export function BrowsePageClient() {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  // Sync debounced search query to URL ?q=...
   useEffect(() => {
     const currentQ = searchParams.get("q") || ""
     if (debouncedQuery !== currentQ) {
@@ -117,7 +108,6 @@ export function BrowsePageClient() {
     }
   }, [debouncedQuery, pathname, router, searchParams])
 
-  // Restore state when user navigates with browser Back / Forward buttons
   useEffect(() => {
     const rawCatParam = (searchParams.get("category") || "").toLowerCase()
     const matchedCat = BROWSE_CATEGORIES.find((c) => c.key.toLowerCase() === rawCatParam)?.key
@@ -140,7 +130,6 @@ export function BrowsePageClient() {
     }
   }, [searchParams])
 
-  // Execute search when debounced query or active category changes
   const abortControllerRef = useRef<AbortController | null>(null)
   const lastSavedQueryRef = useRef<{ category: string; query: string } | null>(null)
 
@@ -157,7 +146,6 @@ export function BrowsePageClient() {
 
     setIsSearching(true)
 
-    // Save query to history once per unique category + query combo
     if (lastSavedQueryRef.current?.category !== activeCategory || lastSavedQueryRef.current?.query !== debouncedQuery) {
       lastSavedQueryRef.current = {
         category: activeCategory,
@@ -191,7 +179,14 @@ export function BrowsePageClient() {
 
     setIsSearchingExternal(true)
     try {
-      const items = await searchCategoryMedia(activeCategory, debouncedQuery, undefined, mediaTitlePreference, activeCategory === "music" ? musicType : undefined, true)
+      const items = await searchCategoryMedia(
+        activeCategory,
+        debouncedQuery,
+        undefined,
+        mediaTitlePreference,
+        activeCategory === "music" ? musicType : undefined,
+        true
+      )
 
       startTransition(() => {
         setSearchResults((prev) => {
@@ -227,16 +222,14 @@ export function BrowsePageClient() {
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col bg-background text-foreground">
-      {/* Main Browse Container */}
-      <main className="flex w-full flex-1 flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
-        {/* Search header & input */}
-        <div className="flex flex-col gap-2.5 sm:gap-3">
-          <h1 className="sr-only">
-            {t("title")} - {categoryLabel}
-          </h1>
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
+      <main className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
+        <h1 className="sr-only">
+          {t("title")} - {categoryLabel}
+        </h1>
 
-          {/* Category pill navigation above search input */}
+        {/* Search-first Hephaestus Header Card */}
+        <Card variant="default" size="m" borderRadius="xl" className="gap-3 p-4 sm:p-5">
           <BrowseCategoryNav activeCategory={activeCategory} onSelectCategory={handleSelectCategory} className="w-full" />
 
           <BrowseSearchBar
@@ -246,56 +239,40 @@ export function BrowsePageClient() {
             onClear={handleClear}
             onSwitchCategory={handleSelectCategory}
             isLoading={isSearching}
-            showExternalButton={!isSearching && debouncedQuery.length >= 2 && ["anime", "manga", "movies", "tv", "games", "books", "music"].includes(activeCategory)}
+            showExternalButton={
+              !isSearching &&
+              debouncedQuery.length >= 2 &&
+              ["anime", "manga", "movies", "tv", "games", "books", "music"].includes(activeCategory)
+            }
             isSearchingExternal={isSearchingExternal}
             isExternalDisabled={hasSearchedExternal}
             onSearchExternal={handleSearchExternal}
           />
 
-          {/* Music-specific sub-type selector: All, Tracks, Albums */}
           {activeCategory === "music" && (
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <div role="radiogroup" aria-label={t("filterByType")} className="inline-flex items-center gap-1 rounded-2xl bg-muted/60 p-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
-                <Button
-                  variant={musicType === "all" ? "default" : "ghost"}
-                  size="xs"
-                  onPress={() => handleSelectMusicType("all")}
-                  className={cn(
-                    "rounded-xl px-3 py-1 text-xs font-medium transition-all select-none",
-                    musicType === "all" ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  <span>{t("all")}</span>
+            <div className="flex items-center justify-center pt-0.5">
+              <ButtonGroup size="xs" attached aria-label={t("filterByType")}>
+                <Button variant={musicType === "all" ? "primary" : "outline"} onClick={() => handleSelectMusicType("all")}>
+                  {t("all")}
                 </Button>
                 <Button
-                  variant={musicType === "tracks" ? "default" : "ghost"}
-                  size="xs"
-                  onPress={() => handleSelectMusicType("tracks")}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-medium transition-all select-none",
-                    musicType === "tracks" ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
+                  variant={musicType === "tracks" ? "primary" : "outline"}
+                  startIcon={<IconMusic className="size-3.5" aria-hidden="true" />}
+                  onClick={() => handleSelectMusicType("tracks")}
                 >
-                  <IconMusic className="size-3.5" aria-hidden="true" />
-                  <span>{t("tracks")}</span>
+                  {t("tracks")}
                 </Button>
                 <Button
-                  variant={musicType === "albums" ? "default" : "ghost"}
-                  size="xs"
-                  onPress={() => handleSelectMusicType("albums")}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-medium transition-all select-none",
-                    musicType === "albums" ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
+                  variant={musicType === "albums" ? "primary" : "outline"}
+                  startIcon={<IconDisc className="size-3.5" aria-hidden="true" />}
+                  onClick={() => handleSelectMusicType("albums")}
                 >
-                  <IconDisc className="size-3.5" aria-hidden="true" />
-                  <span>{t("albums")}</span>
+                  {t("albums")}
                 </Button>
-              </div>
+              </ButtonGroup>
             </div>
           )}
 
-          {/* 5 Recent Search Queries & Clear Actions */}
           <BrowseRecentQueries
             queries={isLoaded ? currentCategoryHistory.recentBrowseQueries : []}
             categoryLabel={categoryLabel}
@@ -305,21 +282,30 @@ export function BrowsePageClient() {
             onClearAll={clearAll}
             hasVisitedItems={isLoaded && currentCategoryHistory.recentBrowseVisits.length > 0}
           />
-        </div>
+        </Card>
 
-        {/* Content Area: Active Search Results OR 18 Last Visited Grid */}
-        {debouncedQuery.length >= 2 ? (
-          <BrowseSearchResults results={searchResults} query={debouncedQuery} category={activeCategory} categoryLabel={categoryLabel} isLoading={isSearching} onVisit={handleVisit} musicType={musicType} />
-        ) : (
-          <BrowseVisitedGrid
-            items={isLoaded ? currentCategoryHistory.recentBrowseVisits : []}
-            category={activeCategory}
-            categoryLabel={categoryLabel}
-            onVisit={handleVisit}
-            onRemove={(id, type) => removeVisit(activeCategory, id, type)}
-            musicType={musicType}
-          />
-        )}
+        <div className="mx-auto w-full max-w-6xl">
+          {debouncedQuery.length >= 2 ? (
+            <BrowseSearchResults
+              results={searchResults}
+              query={debouncedQuery}
+              category={activeCategory}
+              categoryLabel={categoryLabel}
+              isLoading={isSearching}
+              onVisit={handleVisit}
+              musicType={musicType}
+            />
+          ) : (
+            <BrowseVisitedGrid
+              items={isLoaded ? currentCategoryHistory.recentBrowseVisits : []}
+              category={activeCategory}
+              categoryLabel={categoryLabel}
+              onVisit={handleVisit}
+              onRemove={(id, type) => removeVisit(activeCategory, id, type)}
+              musicType={musicType}
+            />
+          )}
+        </div>
       </main>
     </div>
   )

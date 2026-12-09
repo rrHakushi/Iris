@@ -1,6 +1,6 @@
 {
   "name": "@NamelessLiberty/next",
-  "version": "0.0.4",
+  "version": "2.0.3",
   "type": "module",
   "private": true,
   "scripts": {
@@ -20,6 +20,7 @@
     "@NamelessLiberty/eleuthia": "workspace:*",
     "@NamelessLiberty/db": "workspace:*",
     "@NamelessLiberty/elysia": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "@NamelessLiberty/iris": "workspace:*",
     "@NamelessLiberty/kiroshi": "workspace:*",
     "@NamelessLiberty/permissions": "workspace:*",
@@ -33,8 +34,8 @@
     "@noble/hashes": "^2.4.0",
     "@shadcn/react": "^0.3.1",
     "@simplewebauthn/browser": "^14.0.0",
-    "@tabler/icons-react": "^3.55.0",
     "@workspace/ui": "workspace:*",
+    "next-themes": "^0.4.6",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "embla-carousel-react": "^8.6.0",

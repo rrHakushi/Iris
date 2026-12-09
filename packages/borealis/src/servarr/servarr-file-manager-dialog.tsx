@@ -5,7 +5,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconFile, IconTrash, IconRefresh, IconFolder, IconAlertTriangle } from "@tabler/icons-react"
+import { IconFile, IconTrash, IconRefresh, IconFolder, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"

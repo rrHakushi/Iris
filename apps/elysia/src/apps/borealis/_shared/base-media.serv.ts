@@ -100,4 +100,51 @@ export abstract class BaseBorealisMediaService extends BaseService {
       avatarUrl: profile.avatarUrl ?? null,
     }
   }
+
+  /**
+   * Formats raw catalog items into standardized response objects for media catalog endpoints.
+   */
+  protected static formatCatalogItems<
+    T extends {
+      id: number
+      titlePrimary: string
+      titleSecondary?: string | null
+      titleNative?: string | null
+      coverImage?: string | null
+      bannerImage?: string | null
+      averageScore?: number | null
+      format?: unknown
+      type?: unknown
+      status?: unknown
+      startDateYear?: number | null
+      seasonYear?: number | null
+      releaseDateYear?: number | null
+      firstAiredYear?: number | null
+      artistName?: string | null
+      duration?: number | null
+      description?: string | null
+      genres?: Array<{ genre?: { id: number; name: string } | null }>
+      tags?: Array<{ tag?: { id: number; name: string } | null }>
+    },
+  >(rawItems: T[]) {
+    return rawItems.map((m) => ({
+      id: m.id,
+      titlePrimary: m.titlePrimary,
+      titleSecondary: m.titleSecondary ?? null,
+      titleNative: m.titleNative ?? null,
+      coverImage: m.coverImage ?? null,
+      bannerImage: m.bannerImage ?? null,
+      averageScore: m.averageScore ?? null,
+      format: m.format ?? null,
+      type: m.type ?? null,
+      status: m.status ?? null,
+      startDateYear: m.startDateYear ?? m.seasonYear ?? m.releaseDateYear ?? m.firstAiredYear ?? null,
+      seasonYear: m.seasonYear ?? m.startDateYear ?? m.releaseDateYear ?? m.firstAiredYear ?? null,
+      artistName: m.artistName ?? null,
+      duration: m.duration ?? null,
+      description: m.description ?? null,
+      genres: (m.genres ?? []).map((g) => g.genre).filter((g): g is { id: number; name: string } => Boolean(g)),
+      tags: (m.tags ?? []).map((t) => t.tag).filter((t): t is { id: number; name: string } => Boolean(t)),
+    }))
+  }
 }

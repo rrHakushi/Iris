@@ -7,8 +7,8 @@ import { ProviderImportCard, type ProviderImportConfig } from "./import/provider
 import { RemoteUrlImportCard } from "./import/remote-url-import-card"
 import { FileBackupImportCard } from "./import/file-backup-import-card"
 import { ConnectDialog } from "@/components/navigation/settings-tabs/account/connections/connect-dialog"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconDeviceTv, IconBook, IconMovie, IconPlaylist } from "@tabler/icons-react"
+import { Spinner } from "@NamelessLiberty/hephaestus"
+import { IconDeviceTv, IconBook, IconMovie, IconPlaylist } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { useTranslations } from "next-intl"
 
@@ -137,7 +137,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       {isLoading ? (
         <div className="flex h-48 items-center justify-center">
-          <Spinner className="h-6 w-6 text-muted-foreground" />
+          <Spinner variant="dim" />
         </div>
       ) : (
         <div className="space-y-6">

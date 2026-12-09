@@ -74,33 +74,6 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
     return q
   }
 
-  private static formatCatalogItems<
-    T extends {
-      id: number
-      titlePrimary: string
-      titleSecondary?: string | null
-      titleNative?: string | null
-      coverImage?: string | null
-      bannerImage?: string | null
-      averageScore?: number | null
-      format?: unknown
-      type?: unknown
-      status?: unknown
-      startDateYear?: number | null
-      seasonYear?: number | null
-      releaseDateYear?: number | null
-      firstAiredYear?: number | null
-      artistName?: string | null
-      duration?: number | null
-      description?: string | null
-      genres?: Array<{ genre?: { id: number; name: string } | null }>
-      tags?: Array<{ tag?: { id: number; name: string } | null }>
-    },
-  >(rawItems: T[]) {
-    const items = this.formatCatalogItems(rawItems)
-    return items
-  }
-
   private static orderCatalogQuery(q: ReturnType<typeof BorealisAnimeServ.buildCatalogFilterQuery>, sortBy: string, sortOrder: "asc" | "desc") {
     if (sortBy === "score") {
       return q.orderBy([(x) => (sortOrder === "asc" ? x.averageScore.asc({ nulls: "last" }) : x.averageScore.desc({ nulls: "last" })), (x) => x.id.asc()])

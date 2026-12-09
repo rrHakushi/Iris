@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { IconBrandDiscord, IconBrandX, IconBrandGoogle, IconBrandSlack, IconBrandFacebook, IconBrandTelegram, IconExternalLink, IconSun, IconMoon, IconPhoto } from "@tabler/icons-react"
+import { IconBrandDiscord, IconBrandX, IconBrandGoogle, IconBrandSlack, IconBrandFacebook, IconBrandTelegram, IconExternalLink, IconSun, IconMoon, IconPhoto } from "@NamelessLiberty/hephaestus/icons"
 import type { PageMetadataInfo, SocialPlatformId } from "./types"
 
 interface PlatformPreviewsProps {

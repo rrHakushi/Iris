@@ -5,7 +5,7 @@ import { Dialog, DialogHeader, DialogTitle } from "@workspace/ui/components/dial
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconTrash, IconFolder } from "@tabler/icons-react"
+import { IconTrash, IconFolder } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 

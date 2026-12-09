@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { useSession } from "@/context/session-context"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { elysia } from "@/lib/elysia"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Skeleton, useDevice } from "@NamelessLiberty/hephaestus"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { CalendarHeader } from "./calendar-header"
@@ -16,10 +16,9 @@ import { CalendarDayDialog } from "./calendar-day-dialog"
 import type { CalendarItem, CalendarViewMode, CalendarMediaTypeFilter } from "./calendar-types"
 import { getMonthGridDays } from "./calendar-utils"
 import { CalendarLoadingFallback } from "./calendar-loading-fallback"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 export function CalendarPageClient() {
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
@@ -179,8 +178,8 @@ export function CalendarPageClient() {
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col bg-background">
-      <div className="flex w-full flex-1 flex-col gap-4 px-3 py-4 pb-32 sm:gap-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
+      <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 pb-32 sm:gap-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
         {/* Header Navigation & Filters */}
         <CalendarHeader
           currentDate={currentDate}
@@ -204,21 +203,21 @@ export function CalendarPageClient() {
           <div className="flex flex-1 flex-col gap-3">
             {isMobile ? (
               <div className="flex flex-col gap-3">
-                <Skeleton className="h-64 w-full rounded-3xl" />
-                <Skeleton className="h-20 w-full rounded-2xl" />
-                <Skeleton className="h-20 w-full rounded-2xl" />
-                <Skeleton className="h-20 w-full rounded-2xl" />
+                <Skeleton borderRadius="xl" className="h-64 w-full" />
+                <Skeleton borderRadius="xl" className="h-20 w-full" />
+                <Skeleton borderRadius="xl" className="h-20 w-full" />
+                <Skeleton borderRadius="xl" className="h-20 w-full" />
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 7 }).map((_, i) => (
-                    <Skeleton key={i} className="h-8 w-full rounded-2xl" />
+                    <Skeleton key={i} borderRadius="l" className="h-8 w-full" />
                   ))}
                 </div>
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 35 }).map((_, i) => (
-                    <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+                    <Skeleton key={i} borderRadius="xl" className="h-28 w-full" />
                   ))}
                 </div>
               </>

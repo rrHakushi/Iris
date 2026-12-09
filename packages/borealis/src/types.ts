@@ -48,7 +48,7 @@ export interface BorealisProgressInfo {
   chapterMax?: number | null
 }
 
-export type EntryPriority = "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
+export type EntryPriority = "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME"
 
 export interface BorealisCardSavePayload {
   status: ListStatus

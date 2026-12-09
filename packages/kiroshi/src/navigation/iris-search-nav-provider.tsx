@@ -5,9 +5,8 @@ import { useSession } from "@/context/session-context"
 import { useKiroshiSidebarConfig } from "@NamelessLiberty/kiroshi/config/kiroshi-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
-import { SidebarInset, useSidebar } from "@workspace/ui/components/sidebar"
+import { SidebarInset, useSidebar, cn } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
-import { cn } from "@workspace/ui/lib/utils"
 
 export interface IrisSearchNavProviderProps {
   children: React.ReactNode
@@ -30,11 +29,11 @@ export default function IrisSearchNavProvider({ children }: IrisSearchNavProvide
   }, [rawConfig, session?.user])
 
   return (
-    <div className={cn("flex size-full overflow-hidden bg-sidebar", isHorizontal ? "flex-col" : "flex-row")}>
+    <div className={cn("flex size-full overflow-hidden bg-(--surface) text-(--foreground)", isHorizontal ? "flex-col" : "flex-row")}>
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
+          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-(--background) pt-0 md:border md:border-(--border)",
           isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
           isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"

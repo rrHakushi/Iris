@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/componen
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCopy, IconEdit, IconFileImport, IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconCopy, IconEdit, IconFileImport, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrProviderModal, ServarrSchemaFields } from "../servarr-schema-form"
 

@@ -16,8 +16,7 @@ import { StatsTab } from "./tabs/stats-tab"
 import { ProfileFriendsTab } from "./tabs/friends-tab"
 import { useTranslations } from "next-intl"
 import { useEleuthiaUserSidebarConfig } from "@NamelessLiberty/eleuthia/config/eleuthia-user-sidebar-config"
-import { SidebarInset, useSidebar } from "@workspace/ui/components/sidebar"
-import { cn } from "@workspace/ui/lib/utils"
+import { SidebarInset, useSidebar, cn } from "@NamelessLiberty/hephaestus"
 import type { UserProfileCustomization } from "@NamelessLiberty/shared"
 
 export interface UserProfileViewProps {
@@ -79,14 +78,14 @@ export function UserProfileView({ user, profile }: UserProfileViewProps): React.
   const isBottom = position === "bottom"
 
   return (
-    <div className={cn("relative flex h-svh w-full overflow-hidden bg-sidebar transition-colors duration-300 selection:bg-primary/20 selection:text-primary", isHorizontal ? "flex-col" : "flex-row")} style={accentStyles}>
+    <div className={cn("relative flex h-svh w-full overflow-hidden bg-(--surface) text-(--foreground) transition-colors duration-300 selection:bg-(--color-primary-vibrant)/20 selection:text-(--color-primary-vibrant)", isHorizontal ? "flex-col" : "flex-row")} style={accentStyles}>
       {/* Left Sidebar (Desktop Vertical) */}
       {position === "left" && <IrisSidebar initialConfig={accountSidebarConfig} onOpenSettings={() => setSettingsOpen(true)} />}
 
       {/* Main Profile Page Body */}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0",
+          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-(--background) pt-0",
           isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
           isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"

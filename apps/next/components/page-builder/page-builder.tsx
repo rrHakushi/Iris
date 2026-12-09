@@ -23,7 +23,7 @@ import {
   IconTemplate,
   IconUpload,
   IconX,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 
 import { IrisPage, type IrisNode, type IrisPageSchema } from "@/components/iris-page"

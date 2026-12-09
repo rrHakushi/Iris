@@ -1,0 +1,758 @@
+/* Akaromi for Firefox — Floating Dropdown & In-Page Overlay Styles (Hephaestus) */
+
+.akaromi-dropdown {
+  --ak-bg: rgba(14, 14, 20, 0.72);
+  --ak-surface: rgba(255, 255, 255, 0.05);
+  --ak-fg: #f4f4f8;
+  --ak-muted: #a1a1b5;
+  --ak-border: rgba(255, 255, 255, 0.14);
+  --ak-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --ak-primary: #bf00ff;
+}
+
+@media (prefers-color-scheme: light) {
+  .akaromi-dropdown {
+    --ak-bg: rgba(255, 255, 255, 0.76);
+    --ak-surface: rgba(15, 15, 25, 0.05);
+    --ak-fg: #111118;
+    --ak-muted: #525266;
+    --ak-border: rgba(15, 15, 25, 0.14);
+    --ak-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    --ak-primary: #a200d9;
+  }
+}
+
+.akaromi-dropdown,
+.akaromi-dropdown * {
+  box-sizing: border-box !important;
+}
+
+/* In-Page Dropdown (Hephaestus Frost) */
+.akaromi-dropdown {
+  position: fixed !important;
+  z-index: 2147483645 !important;
+  width: 280px !important;
+  min-width: 240px !important;
+  max-width: 320px !important;
+  background: var(--ak-bg) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border: 1px solid var(--ak-border) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    var(--ak-highlight),
+    0 18px 36px -4px rgba(0, 0, 0, 0.45) !important;
+  font-family: "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  color: var(--ak-fg) !important;
+  font-size: 13px !important;
+  overflow: hidden !important;
+  user-select: none !important;
+  animation: akaromiFadeIn 0.15s ease-out !important;
+}
+
+@keyframes akaromiFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.akaromi-dropdown-header {
+  padding: 8px 12px !important;
+  border-bottom: 1px solid var(--ak-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: var(--ak-surface) !important;
+}
+
+.akaromi-dropdown-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.akaromi-dropdown-title {
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  color: #fafafa !important;
+}
+
+.akaromi-dropdown-count {
+  font-size: 10px !important;
+  background: oklch(0.15 0.005 285.885) !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  padding: 1px 6px !important;
+  border-radius: 9999px !important;
+}
+
+/* Inline Search Box */
+.akaromi-search-container {
+  padding: 6px 8px 4px 8px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.akaromi-search-input-wrap {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.akaromi-search-icon {
+  position: absolute !important;
+  left: 8px !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  pointer-events: none !important;
+}
+
+.akaromi-search-field {
+  width: 100% !important;
+  height: 28px !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 6px !important;
+  color: #fafafa !important;
+  font-size: 11px !important;
+  padding: 0 46px 0 26px !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+
+.akaromi-search-field:focus {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.akaromi-toggle-all-btn {
+  position: absolute !important;
+  right: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 6px !important;
+  height: 20px !important;
+  background: oklch(0.15 0.005 285.885) !important;
+  border: 1px solid oklch(0.17 0.006 285.885) !important;
+  border-radius: 4px !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.12s ease !important;
+}
+
+.akaromi-toggle-all-btn.active {
+  background: #fafafa !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+.akaromi-chips-row {
+  display: flex !important;
+  gap: 4px !important;
+  overflow-x: auto !important;
+  padding-bottom: 2px !important;
+}
+
+.akaromi-filter-chip {
+  padding: 1px 6px !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 4px !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  font-size: 10px !important;
+  font-family: ui-monospace, monospace !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: all 0.1s ease !important;
+}
+
+.akaromi-filter-chip:hover {
+  background: oklch(0.15 0.005 285.885) !important;
+  color: #e4e4e7 !important;
+}
+
+.akaromi-section-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 4px 8px !important;
+  margin-top: 4px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  color: oklch(0.65 0.012 286.067) !important;
+}
+
+.akaromi-section-header .sec-count {
+  font-size: 9px !important;
+  background: oklch(0.15 0.005 285.885) !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  padding: 0 4px !important;
+  border-radius: 4px !important;
+}
+
+.akaromi-dropdown-loading,
+.akaromi-dropdown-empty {
+  padding: 16px 12px !important;
+  text-align: center !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.akaromi-btn-unlock {
+  margin-top: 10px !important;
+  width: 100% !important;
+  padding: 6px 12px !important;
+  background: #fafafa !important;
+  color: #000000 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.akaromi-btn-unlock:hover {
+  opacity: 0.9 !important;
+}
+
+.akaromi-dropdown-list {
+  max-height: 280px !important;
+  overflow-y: auto !important;
+  padding: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.akaromi-dropdown-item {
+  border-radius: 8px !important;
+  background: transparent !important;
+  transition: background 0.12s ease !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  width: 100% !important;
+}
+
+.akaromi-item-main {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 10px !important;
+  min-height: 44px !important;
+  cursor: pointer !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.akaromi-item-main:hover {
+  background: oklch(0.15 0.005 285.885) !important;
+}
+
+.akaromi-item-icon {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 6px !important;
+  background: oklch(0.15 0.005 285.885) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  color: #fafafa !important;
+}
+
+.akaromi-item-meta {
+  flex: 1 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  overflow: hidden !important;
+}
+
+.akaromi-item-title {
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #fafafa !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.akaromi-item-user {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Sub-passwords Dropdown for Additional Passwords */
+.akaromi-sub-toggle-btn {
+  all: unset !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  margin-inline-start: auto !important;
+  flex-shrink: 0 !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+.akaromi-sub-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fafafa !important;
+}
+
+.akaromi-item-main:hover .akaromi-sub-toggle-btn {
+  color: oklch(0.65 0.012 286.067) !important;
+}
+
+.akaromi-sub-chevron,
+svg.akaromi-sub-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  max-width: 14px !important;
+  max-height: 14px !important;
+  flex-shrink: 0 !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  display: block !important;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 0.12s ease,
+    color 0.12s ease !important;
+}
+
+.akaromi-dropdown-item.open .akaromi-sub-chevron,
+.akaromi-dropdown-item.open svg.akaromi-sub-chevron {
+  transform: rotate(180deg) !important;
+  color: #fafafa !important;
+}
+
+.akaromi-sub-passwords-wrapper {
+  display: none !important;
+  padding: 4px 10px 8px 36px !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+.akaromi-dropdown-item.open .akaromi-sub-passwords-wrapper {
+  display: flex !important;
+}
+
+.akaromi-sub-list {
+  display: none !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  padding-top: 2px !important;
+}
+
+.akaromi-sub-passwords-wrapper.open .akaromi-sub-list {
+  display: flex !important;
+}
+
+.akaromi-sub-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 5px 8px !important;
+  border-radius: 6px !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #fafafa !important;
+  font-size: 11px !important;
+  cursor: pointer !important;
+  transition: all 0.12s ease !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.akaromi-sub-btn:hover {
+  background: oklch(0.15 0.005 285.885) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.akaromi-sub-btn .sub-label {
+  font-weight: 500 !important;
+  color: #e4e4e7 !important;
+}
+
+.akaromi-sub-btn .sub-masked {
+  font-family: ui-monospace, monospace !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  letter-spacing: 0.1em !important;
+}
+
+/* Floating Toast */
+.akaromi-toast {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  z-index: 2147483647 !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  color: #fafafa !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 8px !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  transition: all 0.2s ease !important;
+  pointer-events: none !important;
+}
+
+.akaromi-toast.visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+/* QR Capture Overlay */
+.iris-qr-capture-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647 !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  cursor: crosshair !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: none !important;
+  pointer-events: auto !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.iris-qr-capture-banner {
+  position: fixed !important;
+  top: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 9999px !important;
+  padding: 8px 18px !important;
+  color: #fafafa !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  z-index: 2147483647 !important;
+}
+
+.iris-qr-key-badge {
+  background: oklch(0.15 0.005 285.885) !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+
+.iris-qr-selection-box {
+  position: fixed !important;
+  border: 2px solid #38bdf8 !important;
+  background: rgba(56, 189, 248, 0.08) !important;
+  box-shadow:
+    0 0 0 99999px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  z-index: 2147483647 !important;
+}
+
+.iris-qr-size-badge {
+  position: absolute !important;
+  bottom: -24px !important;
+  right: 0 !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Floating TOTP Widget */
+.iris-totp-floating-widget {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  z-index: 2147483647 !important;
+  width: 280px !important;
+  background: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  color: #fafafa !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  pointer-events: auto !important;
+  box-sizing: border-box !important;
+  opacity: 0 !important;
+  transform: translateY(12px) !important;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.iris-totp-floating-widget.visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+.iris-totp-widget-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.iris-totp-widget-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #fafafa !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.iris-totp-widget-account-name {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 210px !important;
+}
+
+.iris-totp-widget-logo {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+}
+
+.iris-totp-widget-close {
+  background: transparent !important;
+  border: none !important;
+  color: oklch(0.65 0.012 286.067) !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: color 0.15s ease !important;
+}
+
+.iris-totp-widget-close:hover {
+  color: #fafafa !important;
+}
+
+.iris-totp-widget-body {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: oklch(0.09 0.003 285.885) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease !important;
+}
+
+@keyframes irisTotpPulse {
+  0% {
+    background-color: rgba(56, 189, 248, 0.28) !important;
+    border-color: #38bdf8 !important;
+  }
+  100% {
+    background-color: oklch(0.09 0.003 285.885) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+}
+
+.iris-totp-widget-body.flashing {
+  animation: irisTotpPulse 0.7s ease-out !important;
+}
+
+.iris-totp-widget-code-wrap {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.iris-totp-widget-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  color: #38bdf8 !important;
+}
+
+.iris-totp-widget-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.iris-totp-widget-copy-btn {
+  background: oklch(0.15 0.005 285.885) !important;
+  border: 1px solid oklch(0.17 0.006 285.885) !important;
+  border-radius: 6px !important;
+  color: #fafafa !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 4px 8px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease !important;
+}
+
+.iris-totp-widget-copy-btn:hover {
+  background: oklch(0.17 0.006 285.885) !important;
+  border-color: oklch(60.145% 0.25696 299.856) !important;
+}
+
+.iris-totp-widget-timer-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  background: rgba(56, 189, 248, 0.15) !important;
+  color: #38bdf8 !important;
+  min-width: 26px !important;
+  text-align: center !important;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease !important;
+}
+
+.iris-totp-widget-timer-badge.warning {
+  background: rgba(250, 204, 21, 0.15) !important;
+  color: #facc15 !important;
+}
+
+.iris-totp-widget-timer-badge.danger {
+  background: rgba(251, 113, 133, 0.15) !important;
+  color: #fb7185 !important;
+}
+
+.iris-totp-progress-track {
+  width: 100% !important;
+  height: 3px !important;
+  background: oklch(0.15 0.005 285.885) !important;
+  border-radius: 9999px !important;
+  overflow: hidden !important;
+  margin: 1px 0 !important;
+}
+
+.iris-totp-progress-bar {
+  height: 100% !important;
+  background: #38bdf8 !important;
+  border-radius: 9999px !important;
+  transition:
+    width 0.95s linear,
+    background-color 0.3s ease !important;
+}
+
+.iris-totp-widget-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 11px !important;
+  color: oklch(0.65 0.012 286.067) !important;
+}
+
+.iris-totp-status-hint {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  color: #34d399 !important;
+  font-weight: 500 !important;
+}
+
+.iris-totp-quick-fill-btn {
+  background: transparent !important;
+  border: 1px solid #38bdf8 !important;
+  color: #38bdf8 !important;
+  border-radius: 4px !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  padding: 2px 6px !important;
+  cursor: pointer !important;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease !important;
+}
+
+.iris-totp-quick-fill-btn:hover {
+  background: #38bdf8 !important;
+  color: #000000 !important;
+}

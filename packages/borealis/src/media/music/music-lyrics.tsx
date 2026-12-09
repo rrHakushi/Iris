@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import { IconMicrophone, IconCopy, IconCheck, IconChevronDown, IconChevronUp } from "@tabler/icons-react"
+import { IconMicrophone, IconCopy, IconCheck, IconChevronDown, IconChevronUp } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"

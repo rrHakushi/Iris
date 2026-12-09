@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { IconCpu, IconDatabase, IconLayoutDashboard, IconMaximize, IconMinimize, IconNetwork, IconSeo, IconTerminal2, IconTool, IconX } from "@tabler/icons-react"
+import { IconCpu, IconDatabase, IconLayoutDashboard, IconMaximize, IconMinimize, IconNetwork, IconSeo, IconTerminal2, IconTool, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { initDevInterceptors, useDevLogs } from "./dev-interceptors"
 import { usePageMetadata } from "./use-page-metadata"

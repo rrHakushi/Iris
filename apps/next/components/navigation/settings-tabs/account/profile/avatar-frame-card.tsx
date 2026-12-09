@@ -3,10 +3,9 @@
 import React, { useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { IconUpload, IconDownload, IconTrash, IconUser } from "@tabler/icons-react"
+import { Card, CardHeader, CardTitle, CardContent, ImageCropper } from "@NamelessLiberty/hephaestus"
+import { IconUpload, IconDownload, IconTrash, IconUser } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { ImageCropperModal } from "./image-cropper-modal"
 
 export interface AvatarFrameCardProps {
   avatarUrl?: string | null
@@ -101,15 +100,15 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
 
   return (
     <>
-      <Card className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 shadow-xs">
-        <CardHeader className="pb-3">
+      <Card className="overflow-hidden">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconUser className="size-4 text-primary" />
             <span>Profile Picture & Frame</span>
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="pt-0">
+        <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* 1. Profile Picture (Avatar) */}
             <div className="flex flex-col gap-1.5">
@@ -117,7 +116,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
 
               <span className="truncate text-xs font-semibold text-foreground">{t("profilePicture")}</span>
 
-              <div className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted/20 transition-all">
+              <div className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-(--accent)/20 transition-all">
                 {avatarUrl ? (
                   <>
                     {/* Circular Avatar */}
@@ -173,9 +172,9 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     type="button"
                     disabled={disabled}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
+                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-dim-pastel) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                   >
-                    <IconUpload className="size-4 text-muted-foreground" />
+                    <IconUpload className="size-4 text-(--color-dim-pastel)" />
                     <span className="text-[11px] font-medium">Upload Image</span>
                   </button>
                 )}
@@ -188,7 +187,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
 
               <span className="truncate text-xs font-semibold text-foreground">{t("avatarFrame")}</span>
 
-              <div className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted/20 transition-all">
+              <div className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-(--accent)/20 transition-all">
                 {hasValidFrame ? (
                   <>
                     {/* Avatar with Frame Preview */}
@@ -249,9 +248,9 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     type="button"
                     disabled={disabled}
                     onClick={() => frameInputRef.current?.click()}
-                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
+                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-dim-pastel) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                   >
-                    <IconUpload className="size-4 text-muted-foreground" />
+                    <IconUpload className="size-4 text-(--color-dim-pastel)" />
                     <span className="text-[11px] font-medium">Upload Frame</span>
                   </button>
                 )}
@@ -263,7 +262,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
 
       {/* Shared Cropper Modal */}
       {cropTarget && (
-        <ImageCropperModal
+        <ImageCropper
           open={Boolean(cropTarget)}
           onOpenChange={(open) => {
             if (!open) setCropTarget(null)

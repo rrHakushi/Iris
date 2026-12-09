@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@NamelessLiberty/hephaestus/styles.css";
+@import "@NamelessLiberty/hephaestus/tailwind.css";
+@source "../../../../../packages/hephaestus/src";
+@source "./InlineAutofillMenu.tsx";

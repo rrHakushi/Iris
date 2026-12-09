@@ -1,10 +1,15 @@
 "use client"
 
-import React, { useState } from "react"
+import React from "react"
 import { useTranslations } from "next-intl"
-import { IconHistory, IconX, IconTrash, IconChevronDown } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconHistory, IconX, IconTrash } from "@NamelessLiberty/hephaestus/icons"
+import {
+  Button,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownTrigger,
+} from "@NamelessLiberty/hephaestus"
 
 interface BrowseRecentQueriesProps {
   queries: string[]
@@ -16,121 +21,89 @@ interface BrowseRecentQueriesProps {
   hasVisitedItems?: boolean
 }
 
-export function BrowseRecentQueries({ queries, categoryLabel, onSelectQuery, onRemoveQuery, onClearCategory, onClearAll, hasVisitedItems = false }: BrowseRecentQueriesProps) {
+export function BrowseRecentQueries({
+  queries,
+  categoryLabel,
+  onSelectQuery,
+  onRemoveQuery,
+  onClearCategory,
+  onClearAll,
+}: BrowseRecentQueriesProps) {
   const t = useTranslations("browse")
-  const [showClearMenu, setShowClearMenu] = useState(false)
 
-  if (queries.length === 0 && !hasVisitedItems) {
+  if (queries.length === 0) {
     return null
   }
 
   return (
-    <section aria-label={t("recentSearches")} className="flex w-full flex-col gap-1.5 pt-1">
-      {/* Top row: Recent indicator on left, Clear button on right */}
-      <div className="flex items-center justify-between gap-2">
-        {queries.length > 0 ? (
-          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <IconHistory className="size-3.5 text-primary/80" aria-hidden="true" />
-            <span>{t("recent")}</span>
-          </div>
-        ) : (
-          <div />
-        )}
-
-        {/* Right: Clear button with dropdown */}
-        <div className="relative ms-auto">
-          <div className="inline-flex items-center rounded-xl border border-border/50 bg-background text-xs shadow-xs">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onPress={() => onClearCategory()}
-              className="h-7 gap-1 rounded-s-xl rounded-e-none px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted/50 hover:text-destructive"
-              aria-label={t("clearCategoryTitle", { category: categoryLabel })}
-            >
-              <IconTrash className="size-3.5" aria-hidden="true" />
-              <span>{t("clearCategory", { category: categoryLabel })}</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              onPress={() => setShowClearMenu((prev) => !prev)}
-              aria-label={t("moreClearOptions")}
-              aria-expanded={showClearMenu}
-              className="h-7 w-6 rounded-s-none rounded-e-xl border-s border-border/50 px-1 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-            >
-              <IconChevronDown className={cn("size-3 transition-transform duration-200", showClearMenu && "rotate-180")} aria-hidden="true" />
-            </Button>
-          </div>
-
-          {/* Clear options dropdown */}
-          {showClearMenu && (
-            <>
-              <div className="fixed inset-0 z-20" onClick={() => setShowClearMenu(false)} />
-              <div className="absolute end-0 top-full z-30 mt-1 w-48 rounded-xl border border-border bg-popover p-1 text-xs text-popover-foreground shadow-lg">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onPress={() => {
-                    onClearCategory()
-                    setShowClearMenu(false)
-                  }}
-                  className="w-full justify-start gap-2 rounded-lg px-2.5 py-2 text-start text-xs hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <IconTrash className="size-3.5" aria-hidden="true" />
-                  <span>{t("clearCategoryHistory", { category: categoryLabel })}</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onPress={() => {
-                    onClearAll()
-                    setShowClearMenu(false)
-                  }}
-                  className="w-full justify-start gap-2 rounded-lg px-2.5 py-2 text-start text-xs hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <IconTrash className="size-3.5" aria-hidden="true" />
-                  <span>{t("clearAllCategories")}</span>
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
+    <section aria-label={t("recentSearches")} className="flex w-full items-center gap-2 pt-0.5">
+      <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <IconHistory className="size-3.5 text-primary" aria-hidden="true" />
+        <span>{t("recent")}:</span>
       </div>
 
-      {/* Query chips: horizontally scrollable without breaking on phones */}
-      {queries.length > 0 && (
-        <div className="-mx-4 no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
-          {queries.map((q) => (
-            <div key={q} className="group inline-flex shrink-0 items-center rounded-full border border-border/60 bg-muted/30 text-xs font-normal text-foreground transition-all duration-150 hover:border-primary/40 hover:bg-muted/60">
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onPress={() => onSelectQuery(q)}
-                className="h-auto max-w-[200px] truncate rounded-s-full py-1 ps-3 pe-1.5 text-start font-normal text-foreground hover:bg-transparent hover:text-primary"
-                aria-label={t("searchFor", { query: q })}
-              >
-                <span className="truncate">{q}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onPress={() => onRemoveQuery(q)}
-                aria-label={t("removeRecentQuery", { query: q })}
-                className="size-5 rounded-full p-0 pe-1 text-muted-foreground hover:bg-transparent hover:text-destructive"
-              >
-                <IconX className="size-3" aria-hidden="true" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+        {queries.map((q) => (
+          <div
+            key={q}
+            className="inline-flex shrink-0 items-center rounded-full border border-(--border) bg-(--background)/60 text-xs text-(--foreground)"
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => onSelectQuery(q)}
+              className="h-6 max-w-[200px] truncate rounded-s-full rounded-e-none ps-2.5 pe-1 text-xs font-normal"
+              aria-label={t("searchFor", { query: q })}
+            >
+              <span className="truncate">{q}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              iconOnly
+              onClick={() => onRemoveQuery(q)}
+              aria-label={t("removeRecentQuery", { query: q })}
+              className="size-6 rounded-s-none rounded-e-full text-muted-foreground hover:text-(--color-negative-vibrant)"
+            >
+              <IconX className="size-3" aria-hidden="true" />
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      <div className="ms-auto shrink-0">
+        <Dropdown>
+          <DropdownTrigger
+            variant="outline"
+            size="xs"
+            iconOnly
+            aria-label={t("moreClearOptions")}
+            className="text-muted-foreground hover:text-(--color-negative-vibrant)"
+          >
+            <IconTrash className="size-3.5" aria-hidden="true" />
+          </DropdownTrigger>
+          <DropdownContent side="bottom" align="end" effect="frost" className="w-48">
+            <DropdownItem
+              variant="destructive"
+              onClick={() => onClearCategory()}
+              className="gap-2 text-xs"
+            >
+              <IconTrash className="size-3.5" aria-hidden="true" />
+              <span>{t("clearCategoryHistory", { category: categoryLabel })}</span>
+            </DropdownItem>
+            <DropdownItem
+              variant="destructive"
+              onClick={() => onClearAll()}
+              className="gap-2 text-xs"
+            >
+              <IconTrash className="size-3.5" aria-hidden="true" />
+              <span>{t("clearAllCategories")}</span>
+            </DropdownItem>
+          </DropdownContent>
+        </Dropdown>
+      </div>
     </section>
   )
 }

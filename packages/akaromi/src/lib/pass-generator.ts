@@ -2174,37 +2174,98 @@ export function generateUsername(serviceName?: string, baseEmail?: string): stri
   return `${adj}_${noun}${num}`
 }
 
+export interface PasswordStrengthRuleItem {
+  key: string
+  label: string
+  passed: boolean
+}
+
 export interface PasswordEntropyScore {
   entropyBits: number
-  score: 0 | 1 | 2 | 3 | 4 // 0: Very Weak, 1: Weak, 2: Fair, 3: Good, 4: Strong
+  score: 0 | 1 | 2 | 3 | 4 // 0: Empty, 1: Weak, 2: Fair, 3: Good, 4: Very Strong
+  score100: number
+  strengthLevel: 0 | 1 | 2 | 3 | 4 | 5
   label: string
+  rules: PasswordStrengthRuleItem[]
+  improvements: string[]
 }
 
 /**
- * Calculates Shannon entropy in bits for a given password string.
+ * Calculates strict password strength, Shannon entropy in bits, and actionable improvement hints.
  */
 export function calculatePasswordEntropy(password: string): PasswordEntropyScore {
   if (!password || password.length === 0) {
-    return { entropyBits: 0, score: 0, label: "Empty" }
+    return {
+      entropyBits: 0,
+      score: 0,
+      score100: 0,
+      strengthLevel: 0,
+      label: "Empty",
+      rules: [],
+      improvements: ["Enter a password"],
+    }
   }
 
   let poolSize = 0
-  if (/[a-z]/.test(password)) poolSize += 26
-  if (/[A-Z]/.test(password)) poolSize += 26
-  if (/[0-9]/.test(password)) poolSize += 10
-  if (/[^a-zA-Z0-9]/.test(password)) poolSize += 32
+  const hasLower = /[a-z]/.test(password)
+  const hasUpper = /[A-Z]/.test(password)
+  const digitMatches = password.match(/[0-9]/g) ?? []
+  const hasTwoDigits = digitMatches.length >= 2
+  const hasSpecial = /[^a-zA-Z0-9]/.test(password)
+  const hasMinLength = password.length >= 14
+  const noRepeats = !/(.)\1{2,}/.test(password)
 
+  if (hasLower) poolSize += 26
+  if (hasUpper) poolSize += 26
+  if (digitMatches.length > 0) poolSize += 10
+  if (hasSpecial) poolSize += 32
   if (poolSize === 0) poolSize = 10
 
-  const entropyBits = Math.round(password.length * (Math.log(poolSize) / Math.LN2))
+  // Penalize repeated characters in effective length
+  const uniqueChars = new Set(password).size
+  const diversityFactor = Math.min(1, uniqueChars / Math.max(1, password.length * 0.65))
+  const entropyBits = Math.round(password.length * (Math.log(poolSize) / Math.LN2) * diversityFactor)
 
-  if (entropyBits < 36) {
-    return { entropyBits, score: 1, label: "Weak" }
-  } else if (entropyBits < 56) {
-    return { entropyBits, score: 2, label: "Fair" }
-  } else if (entropyBits < 75) {
-    return { entropyBits, score: 3, label: "Good" }
+  const rules: PasswordStrengthRuleItem[] = [
+    { key: "length", label: "At least 14 characters", passed: hasMinLength },
+    { key: "uppercase", label: "Uppercase letter (A-Z)", passed: hasUpper },
+    { key: "lowercase", label: "Lowercase letter (a-z)", passed: hasLower },
+    { key: "numbers", label: "At least 2 numbers (0-9)", passed: hasTwoDigits },
+    { key: "special", label: "Special symbol (!@#$...)", passed: hasSpecial },
+    { key: "noRepeats", label: "No 3+ repeated characters", passed: noRepeats },
+  ]
+
+  const improvements = rules.filter((r) => !r.passed).map((r) => r.label)
+  const passedCount = rules.filter((r) => r.passed).length
+
+  let score: 0 | 1 | 2 | 3 | 4 = 1
+  let strengthLevel: 0 | 1 | 2 | 3 | 4 | 5 = 1
+  let label = "Weak"
+
+  if (entropyBits >= 90 && passedCount === rules.length) {
+    score = 4
+    strengthLevel = 5
+    label = "Very Strong"
+  } else if (entropyBits >= 72 && passedCount >= 5) {
+    score = 3
+    strengthLevel = 4
+    label = "Good"
+  } else if (entropyBits >= 52 && passedCount >= 3) {
+    score = 2
+    strengthLevel = 3
+    label = "Fair"
+  } else if (entropyBits >= 36 && passedCount >= 2) {
+    score = 1
+    strengthLevel = 2
+    label = "Weak"
   } else {
-    return { entropyBits, score: 4, label: "Very Strong" }
+    score = 1
+    strengthLevel = 1
+    label = "Very Weak"
   }
+
+  const rawScore100 = Math.min(100, Math.round((entropyBits / 100) * 65 + (passedCount / rules.length) * 35))
+  const score100 = score === 4 ? 100 : Math.min(95, rawScore100)
+
+  return { entropyBits, score, score100, strengthLevel, label, rules, improvements }
 }

@@ -32,7 +32,7 @@ import {
   IconSparkles,
   IconAlertCircle,
   IconUserHeart,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"

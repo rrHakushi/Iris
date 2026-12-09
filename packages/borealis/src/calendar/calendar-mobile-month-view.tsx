@@ -1,10 +1,8 @@
 "use client"
 
 import React, { useState, useMemo, useEffect } from "react"
-import { IconCalendar, IconCalendarEvent, IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { cn } from "@workspace/ui/lib/utils"
+import { IconCalendar, IconCalendarEvent, IconChevronLeft, IconChevronRight } from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, ButtonGroup, Card, cn } from "@NamelessLiberty/hephaestus"
 import { CalendarItemCard } from "./calendar-item-card"
 import type { CalendarItem } from "./calendar-types"
 import { getMonthGridDays, getItemDateKey, toDateKey, isSameDay, getMediaTypeColor } from "./calendar-utils"
@@ -95,9 +93,9 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
   return (
     <div className="flex flex-col gap-4">
       {/* 1. Mini Month Interactive Matrix */}
-      <div className="flex flex-col overflow-hidden rounded-3xl border border-border/40 bg-card p-3 shadow-2xs">
+      <Card borderRadius="xl" className="gap-0 p-3 shadow-2xs">
         {/* Weekday Row Header */}
-        <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-muted-foreground">
+        <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-(--color-dim-pastel)">
           {WEEKDAYS.map((day) => (
             <div key={day}>{day}</div>
           ))}
@@ -121,12 +119,12 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
                 className={cn(
                   "group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl p-1 transition-all outline-none",
                   isSelected
-                    ? "bg-primary font-bold text-primary-foreground shadow-xs"
+                    ? "bg-(--color-primary-vibrant) font-bold text-white shadow-xs"
                     : day.isToday
-                      ? "border border-primary/50 bg-primary/10 font-bold text-primary"
+                      ? "border border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/10 font-bold text-(--color-primary-vibrant)"
                       : day.isCurrentMonth
-                        ? "text-foreground hover:bg-muted/60"
-                        : "text-muted-foreground/40 hover:bg-muted/30"
+                        ? "text-(--foreground) hover:bg-(--accent)/60"
+                        : "text-(--color-dim-pastel)/40 hover:bg-(--accent)/30"
                 )}
                 aria-label={`${day.date.toDateString()}${hasReleases ? `, ${dayItems.length} releases` : ""}`}
               >
@@ -136,7 +134,7 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
                 {/* Media Indicator Dots / Count */}
                 <div className="mt-1 flex h-1.5 items-center justify-center gap-0.5">
                   {isSelected
-                    ? hasReleases && <span className="size-1 rounded-full bg-primary-foreground" />
+                    ? hasReleases && <span className="size-1 rounded-full bg-white" />
                     : hasReleases
                       ? uniqueTypes.map((type) => {
                           const color = getMediaTypeColor(type)
@@ -148,35 +146,43 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
             )
           })}
         </div>
-      </div>
+      </Card>
 
       {/* 2. Selected Day Schedule Section */}
       <div className="flex flex-col gap-3">
         {/* Day Schedule Header */}
-        <div className="flex items-center justify-between rounded-2xl border border-border/40 bg-card px-3.5 py-2.5 shadow-2xs">
+        <Card borderRadius="xl" className="flex-row items-center justify-between gap-2 px-3.5 py-2.5 shadow-2xs">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-foreground">{isSelectedToday ? "Today" : selectedFormattedDate}</h3>
-            {isSelectedToday && <span className="text-xs font-normal text-muted-foreground">({selectedFormattedDate})</span>}
-            <Badge variant={selectedDayItems.length > 0 ? "default" : "secondary"} className="h-5 px-1.5 font-mono text-[10px]">
+            <h3 className="text-sm font-bold text-(--foreground)">{isSelectedToday ? "Today" : selectedFormattedDate}</h3>
+            {isSelectedToday && <span className="text-xs font-normal text-(--color-dim-pastel)">({selectedFormattedDate})</span>}
+            <Badge variant={selectedDayItems.length > 0 ? "primary" : "secondary"} size="xs" className="font-mono">
               {selectedDayItems.length}
             </Badge>
           </div>
 
           <div className="flex items-center gap-1">
             {!isSelectedToday && (
-              <Button variant="ghost" size="xs" onClick={handleJumpToToday} className="h-7 gap-1 rounded-xl px-2 text-[11px] font-medium text-primary hover:bg-primary/10 hover:text-primary">
-                <IconCalendar className="size-3" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={handleJumpToToday}
+                startIcon={<IconCalendar className="size-3" />}
+                className="text-(--color-primary-vibrant) hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
+              >
                 Today
               </Button>
             )}
-            <Button variant="outline" size="icon" onClick={handlePrevDay} className="size-7 rounded-xl" aria-label="Previous day">
-              <IconChevronLeft className="size-3.5" />
-            </Button>
-            <Button variant="outline" size="icon" onClick={handleNextDay} className="size-7 rounded-xl" aria-label="Next day">
-              <IconChevronRight className="size-3.5" />
-            </Button>
+            <ButtonGroup size="s" attached>
+              <Button type="button" variant="outline" iconOnly onClick={handlePrevDay} aria-label="Previous day">
+                <IconChevronLeft className="size-3.5" />
+              </Button>
+              <Button type="button" variant="outline" iconOnly onClick={handleNextDay} aria-label="Next day">
+                <IconChevronRight className="size-3.5" />
+              </Button>
+            </ButtonGroup>
           </div>
-        </div>
+        </Card>
 
         {/* Selected Day Releases List */}
         {selectedDayItems.length > 0 ? (
@@ -186,13 +192,13 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-border/60 bg-muted/10 p-8 text-center">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
+          <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-(--border) bg-(--surface)/40 p-8 text-center">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-dim-pastel)">
               <IconCalendarEvent className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-foreground">No releases on this day</p>
-              <p className="text-[11px] text-muted-foreground">Select a highlighted date with indicator dots above to view its releases.</p>
+              <p className="text-xs font-semibold text-(--foreground)">No releases on this day</p>
+              <p className="text-[11px] text-(--color-dim-pastel)">Select a highlighted date with indicator dots above to view its releases.</p>
             </div>
           </div>
         )}

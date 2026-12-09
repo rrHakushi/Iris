@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
-import { SidebarProvider as BaseSidebarProvider } from "@workspace/ui/components/sidebar"
+import { SidebarProvider as BaseSidebarProvider } from "@NamelessLiberty/hephaestus"
 import { useUser } from "@/context/user-context"
 import { getSidebarCustomization } from "@NamelessLiberty/shared"
 import type { SidebarConfig, SidebarItem, SidebarItemChild, SidebarPosition, SidebarSection } from "@/types/sidebar-config"
@@ -233,7 +233,12 @@ export function IrisSidebarProvider({ children, initialConfig = [], defaultPosit
 
   return (
     <SidebarNavigationContext.Provider value={contextValue}>
-      <BaseSidebarProvider defaultOpen={defaultOpen} {...sidebarProps}>
+      <BaseSidebarProvider
+        defaultOpen={defaultOpen}
+        position={position}
+        onPositionChange={setPosition}
+        {...sidebarProps}
+      >
         {children}
       </BaseSidebarProvider>
     </SidebarNavigationContext.Provider>

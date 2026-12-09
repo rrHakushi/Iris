@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useMemo } from "react"
 import Link from "next/link"
-import { IconDisc, IconMusic, IconPlayerPlay, IconPlayerPause } from "@tabler/icons-react"
+import { IconDisc, IconMusic, IconPlayerPlay, IconPlayerPause } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"

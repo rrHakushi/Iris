@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import { IconLayoutDashboard, IconPlayerPlay, IconList, IconHeart, IconChartBar, IconUsers } from "@tabler/icons-react"
+import { IconLayoutDashboard, IconPlayerPlay, IconList, IconHeart, IconChartBar, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 
 export interface EleuthiaUserSidebarOptions {
   username?: string

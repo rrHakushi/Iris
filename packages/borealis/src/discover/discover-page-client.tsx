@@ -257,7 +257,10 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
                 value: g.value,
                 count: g.count,
               })),
-              genres: [],
+              genres: ((data as any).mediaTypes || []).map((m: { value: string; count: number }) => ({
+                value: m.value,
+                count: m.count,
+              })),
               years: [],
               seasons: [],
               artists: [],
@@ -363,10 +366,11 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
               page: 1,
               limit: 40,
               search: cleanSearch || undefined,
-              gender: selectedFormats[0] || undefined,
+              gender: selectedFormats.length > 0 ? selectedFormats.join(",") : undefined,
+              mediaTypes: selectedGenres.length > 0 ? selectedGenres.join(",") : undefined,
               sortBy: entitySortBy,
               sortOrder,
-            },
+            } as any,
           })
 
           if (!error && data && data.success) {
@@ -500,10 +504,11 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
             page: pageToFetch,
             limit: 40,
             search: cleanSearch || undefined,
-            gender: selectedFormats[0] || undefined,
+            gender: selectedFormats.length > 0 ? selectedFormats.join(",") : undefined,
+            mediaTypes: selectedGenres.length > 0 ? selectedGenres.join(",") : undefined,
             sortBy: entitySortBy,
             sortOrder,
-          },
+          } as any,
         })
 
         if (!error && data && data.success) {
@@ -609,7 +614,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
   const isSearching = Boolean(searchQuery.trim() && (isLoading || isFetchingRef.current || searchQuery.trim() !== debouncedSearch))
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-6 py-4">
+    <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
       {/* 1. Discover Status & Filter Card (Media Types on Top Row, Search & Multi-Filters on Bottom Row) */}
       <DiscoverStatusCard
         category={category}
@@ -636,17 +641,19 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
       />
 
       {/* 2. Infinitely Scrollable Media Grid */}
-      <DiscoverMediaGrid
-        category={category}
-        items={items}
-        isLoading={isLoading}
-        isLoadingMore={isLoadingMore}
-        hasMore={hasMore}
-        onLoadMore={handleLoadMore}
-        mediaTitlePreference={mediaTitlePreference}
-        searchQuery={searchQuery.trim()}
-        onClearFilters={handleClearFilters}
-      />
+      <div className="mx-auto w-full max-w-6xl">
+        <DiscoverMediaGrid
+          category={category}
+          items={items}
+          isLoading={isLoading}
+          isLoadingMore={isLoadingMore}
+          hasMore={hasMore}
+          onLoadMore={handleLoadMore}
+          mediaTitlePreference={mediaTitlePreference}
+          searchQuery={searchQuery.trim()}
+          onClearFilters={handleClearFilters}
+        />
+      </div>
     </div>
   )
 }

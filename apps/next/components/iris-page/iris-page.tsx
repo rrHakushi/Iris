@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useUser } from "@/context/user-context"
 import { IRISFlags, hasPermission } from "@NamelessLiberty/permissions"
 import { Button } from "@workspace/ui/components/button"
-import { IconPencil } from "@tabler/icons-react"
+import { IconPencil } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { IrisChild, IrisNode, IrisPageSchema } from "./types"

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { IconActivity, IconArrowLeft, IconArrowRight, IconCopy, IconMinus, IconPlayerPause, IconPlayerPlay, IconSquare, IconX } from "@tabler/icons-react"
+import { IconActivity, IconArrowLeft, IconArrowRight, IconCopy, IconMinus, IconPlayerPause, IconPlayerPlay, IconSquare, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { GlassCard } from "@NamelessLiberty/borealis/components/glass-card"
 import { cn } from "@workspace/ui/lib/utils"
 

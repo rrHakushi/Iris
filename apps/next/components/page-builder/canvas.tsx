@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconAdjustments, IconArrowDown, IconArrowUp, IconArrowsMaximize, IconChevronRight, IconCornerLeftUp, IconCopy, IconPlus, IconRowInsertBottom, IconRowInsertTop, IconTrash } from "@tabler/icons-react"
+import { IconAdjustments, IconArrowDown, IconArrowUp, IconArrowsMaximize, IconChevronRight, IconCornerLeftUp, IconCopy, IconPlus, IconRowInsertBottom, IconRowInsertTop, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 
 import { IrisErrorBoundary, VOID_HTML_TAGS, resolveComponent, resolveProps, type IrisChild, type IrisNode } from "@/components/iris-page"
 import { cn } from "@workspace/ui/lib/utils"

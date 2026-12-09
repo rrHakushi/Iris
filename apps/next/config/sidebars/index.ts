@@ -20,6 +20,9 @@ import { useTesseractSidebarConfig, getTesseractSidebarConfig } from "@NamelessL
 // @app:reliquary:start
 import { useReliquarySidebarConfig, getReliquarySidebarConfig } from "@NamelessLiberty/reliquary/config/reliquary-sidebar-config"
 // @app:reliquary:end
+// @app:hephaestus:start
+import { useHephaestusSidebarConfig, getHephaestusSidebarConfig } from "./hephaestus-sidebar-config"
+// @app:hephaestus:end
 
 export interface AppSidebarRegistryEntry {
   appId: string
@@ -50,6 +53,9 @@ export function useAllAppSidebarConfigs(session: Session | null): AppSidebarRegi
   // @app:reliquary:start
   const reliquaryConfig = useReliquarySidebarConfig(session)
   // @app:reliquary:end
+  // @app:hephaestus:start
+  const hephaestusConfig = useHephaestusSidebarConfig(session)
+  // @app:hephaestus:end
 
   return useMemo(
     () => [
@@ -95,6 +101,13 @@ export function useAllAppSidebarConfigs(session: Session | null): AppSidebarRegi
         config: reliquaryConfig,
       },
       // @app:reliquary:end
+      // @app:hephaestus:start
+      {
+        appId: "hephaestus",
+        appName: "Hephaestus",
+        config: hephaestusConfig,
+      },
+      // @app:hephaestus:end
     ],
     [
       // @app:borealis:start
@@ -115,6 +128,9 @@ export function useAllAppSidebarConfigs(session: Session | null): AppSidebarRegi
       // @app:reliquary:start
       reliquaryConfig,
       // @app:reliquary:end
+      // @app:hephaestus:start
+      hephaestusConfig,
+      // @app:hephaestus:end
     ]
   )
 }
@@ -166,6 +182,13 @@ export function getAllAppSidebarConfigs(session: Session | null, tList?: (key: s
       config: getReliquarySidebarConfig(session),
     },
     // @app:reliquary:end
+    // @app:hephaestus:start
+    {
+      appId: "hephaestus",
+      appName: "Hephaestus",
+      config: getHephaestusSidebarConfig(session),
+    },
+    // @app:hephaestus:end
   ]
 }
 
@@ -187,3 +210,6 @@ export * from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
 // @app:reliquary:start
 export * from "@NamelessLiberty/reliquary/config/reliquary-sidebar-config"
 // @app:reliquary:end
+// @app:hephaestus:start
+export * from "./hephaestus-sidebar-config"
+// @app:hephaestus:end

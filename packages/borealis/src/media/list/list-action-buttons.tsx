@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
-import { IconBookmark, IconPlus, IconCheck, IconLoader2, IconEye, IconBook, IconPlayerPlay, IconHeadphones, IconPlayerPause, IconX, IconClock, IconActivity, IconHelpCircle } from "@tabler/icons-react"
+import { IconBookmark, IconPlus, IconCheck, IconLoader2, IconEye, IconBook, IconPlayerPlay, IconHeadphones, IconPlayerPause, IconX, IconClock, IconActivity, IconHelpCircle } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"

@@ -1,10 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCheck, IconCloudDownload, IconArrowRight } from "@tabler/icons-react"
+import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconCloudDownload, IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import type { UserConnectionItem } from "../../account/connections/types"
 import { ImportMediaDialog, type ImportMediaTypeOption } from "./import-media-dialog"
 import { toast } from "sonner"
@@ -86,12 +84,12 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
 
   return (
     <>
-      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           {/* Top Row: Provider Logo, Name & Connection Status */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/40 bg-muted/40 p-2">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/40 p-2">
                 <img src={config.iconUrl} alt={config.name} className="h-6 w-6 object-contain" loading="lazy" />
               </div>
               <div>
@@ -105,8 +103,8 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
                       <span>{connection?.displayName || t("connected")}</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
+                    <div className="flex items-center gap-1 text-[11px] text-(--color-dim-pastel)">
+                      <span className="h-1.5 w-1.5 rounded-full bg-(--color-dim-pastel)/40" />
                       <span>{t("notConnected")}</span>
                     </div>
                   )}
@@ -116,14 +114,14 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
 
             {/* Top Action or Status Badge */}
             {isConnected ? (
-              <Badge variant="outline" className="border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Badge variant="positive">
                 <IconCheck className="me-1 h-3 w-3" />
                 {t("connected")}
               </Badge>
             ) : (
-              <Button variant="outline" size="sm" onClick={handleConnect} disabled={isConnecting} className="h-8 gap-1.5 text-xs">
+              <Button variant="outline" onClick={handleConnect} disabled={isConnecting}>
                 {isConnecting ? (
-                  <Spinner className="h-3.5 w-3.5" />
+                  <Spinner />
                 ) : (
                   <>
                     <span>{t("connect")}</span>
@@ -137,7 +135,7 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
           {/* Supported Media Categories Badges */}
           <div className="flex flex-wrap gap-1.5 pt-1">
             {config.availableMediaTypes.map((type) => (
-              <Badge key={type.id} variant="secondary" className="gap-1 bg-muted/60 px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
+              <Badge key={type.id} variant="secondary">
                 <type.icon className="h-3 w-3 text-foreground/70" />
                 {type.label}
               </Badge>
@@ -148,8 +146,8 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
         {/* Bottom Actions */}
         <div className="mt-4 flex items-center justify-end gap-2 border-t border-border/40 pt-3">
           {isConnected && (
-            <Button variant="default" size="sm" onClick={() => setImportDialogOpen(true)} disabled={isStartingImport} className="h-8 gap-1.5 text-xs">
-              {isStartingImport ? <Spinner className="h-3.5 w-3.5" /> : <IconCloudDownload className="h-3.5 w-3.5" />}
+            <Button onClick={() => setImportDialogOpen(true)} disabled={isStartingImport}>
+              {isStartingImport ? <Spinner /> : <IconCloudDownload className="h-3.5 w-3.5" />}
               <span>{t("startImport")}</span>
             </Button>
           )}

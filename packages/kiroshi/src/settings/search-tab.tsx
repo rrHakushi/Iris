@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from "react"
 import { elysia } from "@/lib/elysia"
-import { Button } from "@workspace/ui/components/button"
-import { Switch } from "@workspace/ui/components/switch"
-import { IconHistory, IconTrash, IconBrowser, IconCopy, IconCheck, IconInfoCircle } from "@tabler/icons-react"
+import { Button, Switch } from "@NamelessLiberty/hephaestus"
+import { IconHistory, IconTrash, IconBrowser, IconCopy, IconCheck, IconInfoCircle } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
@@ -90,29 +89,29 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
   }
 
   return (
-    <div className="space-y-6 text-foreground">
+    <div className="space-y-6 text-(--foreground)">
       {/* Search History Section */}
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-base font-semibold">
-          <IconHistory className="size-5 text-primary" />
+          <IconHistory className="size-5 text-(--color-primary-vibrant)" />
           <span>Search History</span>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-border/50 bg-card p-4">
+        <div className="space-y-4 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm font-medium">Record Search History</span>
-            <Switch isSelected={historyEnabled} isDisabled={isLoading || isUpdating} onChange={handleToggleHistory} />
+            <Switch checked={historyEnabled} disabled={isLoading || isUpdating} onCheckedChange={handleToggleHistory} />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-border/40 pt-2">
+          <div className="flex items-center justify-between gap-4 border-t border-(--border)/40 pt-2">
             <span className="text-sm font-medium text-destructive">Clear History</span>
             <div className="flex items-center gap-2">
               {confirmClear && (
-                <Button size="sm" variant="ghost" onPress={() => setConfirmClear(false)} isDisabled={isClearing}>
+                <Button size="s" variant="ghost" onClick={() => setConfirmClear(false)} disabled={isClearing}>
                   Cancel
                 </Button>
               )}
-              <Button size="sm" variant={confirmClear ? "destructive" : "outline"} isDisabled={isClearing} onPress={handleClearHistory} className="gap-1.5">
+              <Button size="s" variant={confirmClear ? "destructive" : "outline"} disabled={isClearing} onClick={handleClearHistory} className="gap-1.5">
                 <IconTrash className="size-4" />
                 {confirmClear ? "Confirm Clear" : "Clear All History"}
               </Button>
@@ -122,30 +121,30 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
       </div>
 
       {/* Browser Integration Section */}
-      <div className="space-y-4 border-t border-border/50 pt-4">
+      <div className="space-y-4 border-t border-(--border)/50 pt-4">
         <div className="flex items-center gap-2 text-base font-semibold">
-          <IconBrowser className="size-5 text-primary" />
+          <IconBrowser className="size-5 text-(--color-primary-vibrant)" />
           <span>Browser Search Engine</span>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-border/50 bg-card p-4">
+        <div className="space-y-3 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Search URL Template</span>
+            <span className="text-xs font-medium tracking-wider text-(--color-dim-pastel) uppercase">Search URL Template</span>
             <div className="flex items-center gap-2">
-              <div className="flex-1 truncate rounded-lg border border-border/30 bg-muted/60 p-2.5 font-mono text-xs select-all">{searchEngineUrl}</div>
-              <Button size="sm" variant="outline" onPress={() => copyToClipboard(searchEngineUrl)} className="shrink-0 gap-1.5">
+              <div className="flex-1 truncate rounded-lg border border-(--border)/30 bg-(--accent)/60 p-2.5 font-mono text-xs select-all">{searchEngineUrl}</div>
+              <Button size="s" variant="outline" onClick={() => copyToClipboard(searchEngineUrl)} className="shrink-0 gap-1.5">
                 {copiedUrl ? <IconCheck className="size-4 text-emerald-500" /> : <IconCopy className="size-4" />}
                 {copiedUrl ? "Copied" : "Copy"}
               </Button>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
-            <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-primary" />
+          <div className="flex items-start gap-2.5 rounded-lg bg-(--accent)/40 p-3 text-xs text-(--color-dim-pastel)">
+            <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-(--color-primary-vibrant)" />
             <div>
               <span>
                 <strong>Authentication:</strong> In your browser, search queries use your existing IRIS login session automatically. For external CLI scripts or extensions, pass the{" "}
-                <code className="rounded bg-muted px-1 py-0.5 text-foreground">x-api-key</code> or <code className="rounded bg-muted px-1 py-0.5 text-foreground">Authorization: Bearer &lt;key&gt;</code> header.
+                <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">x-api-key</code> or <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">Authorization: Bearer &lt;key&gt;</code> header.
               </span>
             </div>
           </div>

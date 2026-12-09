@@ -2,7 +2,7 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import { IconCheck, IconCircle } from "@tabler/icons-react"
+import { IconCheck, IconCircle } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 export interface PasswordCriteria {

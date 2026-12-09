@@ -4,7 +4,18 @@ export type AkaromiSubtype = "login" | "note" | "card" | "ssh" | "identity" | "o
 export type PassRepromptType = "NONE" | "REQUIRE_MASTER_PASSWORD"
 export type SshAlgorithm = "ED25519" | "RSA_2048" | "RSA_4096"
 
-export type PassSortOption = "title_asc" | "title_desc" | "updated" | "created_desc" | "created_asc" | "recent_used"
+export type PassSortOption =
+  | "title_asc"
+  | "title_desc"
+  | "favorites_first"
+  | "updated"
+  | "updated_asc"
+  | "created_desc"
+  | "created_asc"
+  | "recent_used"
+  | "strength_asc"
+  | "strength_desc"
+  | "type"
 
 export type BitwardenUriMatch = "BASE_DOMAIN" | "HOST" | "STARTS_WITH" | "EXACT" | "REGULAR_EXPRESSION" | "NEVER"
 

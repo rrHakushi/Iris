@@ -18,16 +18,27 @@ import {
   IconInfoCircle,
   IconLink,
   IconRefresh,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Checkbox } from "@workspace/ui/components/checkbox"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@workspace/ui/components/collapsible"
-import { Popover, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@workspace/ui/components/popover"
-import { ScrollArea } from "@workspace/ui/components/scroll-area"
-import { cn } from "@workspace/ui/lib/utils"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Badge,
+  Button,
+  Checkbox,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+  ScrollContainer,
+  cn,
+} from "@NamelessLiberty/hephaestus"
 import { useTesseract } from "@NamelessLiberty/tesseract/context/tesseract-context"
 import { copyTextToClipboard, formatBytes } from "@NamelessLiberty/tesseract/lib/device-info"
 import { supportsDirectoryPicker } from "@NamelessLiberty/tesseract/lib/download-writer"
@@ -190,7 +201,7 @@ export function SharedByOthersPanel() {
   const selectedTotalBytes = useMemo(() => selectedSpecs.reduce((acc, s) => acc + s.size, 0), [selectedSpecs])
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border/70 bg-card/50 p-4 shadow-xs">
+    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border/70 bg-(--surface)/50 p-4 shadow-xs">
       {/* Available Files Header */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +210,7 @@ export function SharedByOthersPanel() {
 
         <div className="flex flex-wrap items-center gap-1.5">
           {isAuthenticated && (
-            <Button type="button" size="xs" variant={myDevicesOnly ? "default" : "outline"} onClick={() => setMyDevicesOnly(!myDevicesOnly)} className={cn(myDevicesOnly && "bg-lime-500 text-zinc-950 hover:bg-lime-400")}>
+            <Button type="button" variant={myDevicesOnly ? "primary" : "outline"} onClick={() => setMyDevicesOnly(!myDevicesOnly)}>
               <IconDevices data-icon="inline-start" className="size-3.5" />
               <span>{t("header.myDevicesFilter")}</span>
             </Button>
@@ -217,17 +228,17 @@ export function SharedByOthersPanel() {
             })}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Button type="button" size="xs" onClick={() => void handleDownloadSelected("auto")} className="bg-lime-500 text-zinc-950 hover:bg-lime-400">
+            <Button type="button" onClick={() => void handleDownloadSelected("auto")}>
               <IconDownload data-icon="inline-start" className="size-3.5" />
               <span>{t("sharedByOthers.downloadSelected")}</span>
             </Button>
             {isAuthenticated && dirPickerSupported && (
-              <Button type="button" size="xs" variant="outline" onClick={() => void handleDownloadSelected("directory")}>
+              <Button type="button" variant="outline" onClick={() => void handleDownloadSelected("directory")}>
                 <IconFolderDown data-icon="inline-start" className="size-3.5" />
                 <span>{t("sharedByOthers.saveToFolder")}</span>
               </Button>
             )}
-            <Button type="button" size="xs" variant="ghost" onClick={() => setSelectedKeys(new Set())}>
+            <Button type="button" variant="ghost" onClick={() => setSelectedKeys(new Set())}>
               {t("common.clear")}
             </Button>
           </div>
@@ -235,11 +246,11 @@ export function SharedByOthersPanel() {
       )}
 
       {/* Available Files & Peer Shelves */}
-      <ScrollArea className="flex-1 pe-1">
+      <ScrollContainer className="flex-1 pe-1">
         {filteredPeers.length === 0 ? (
-          <div className="flex h-full min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/15 px-4 py-12 text-center">
+          <div className="flex h-full min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-(--accent)/15 px-4 py-12 text-center">
             <p className="text-xs font-medium text-foreground">{t("sharedByOthers.noPeersTitle")}</p>
-            <p className="mt-1 max-w-sm text-[11px] text-muted-foreground">{t("sharedByOthers.noPeersHint")}</p>
+            <p className="mt-1 max-w-sm text-[11px] text-(--color-dim-pastel)">{t("sharedByOthers.noPeersHint")}</p>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -253,11 +264,11 @@ export function SharedByOthersPanel() {
                   {/* Peer header row */}
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <DeviceTypeIcon deviceType={peer.deviceType} className="size-4 shrink-0 text-muted-foreground" />
+                      <DeviceTypeIcon deviceType={peer.deviceType} className="size-4 shrink-0 text-(--color-dim-pastel)" />
                       <span className="truncate text-xs font-semibold text-foreground">{peer.alias}</span>
 
                       {peer.user ? (
-                        <Badge variant="secondary" className="shrink-0 gap-1 py-0.5 ps-1 pe-2 text-[10px]">
+                        <Badge variant="secondary">
                           <Avatar className="size-3.5">
                             {peer.user.avatarUrl ? <AvatarImage src={peer.user.avatarUrl} alt={peer.user.displayName} /> : null}
                             <AvatarFallback className="text-[8px]">{peer.user.username.slice(0, 2).toUpperCase()}</AvatarFallback>
@@ -265,12 +276,12 @@ export function SharedByOthersPanel() {
                           <span>@{peer.user.username}</span>
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-muted-foreground">
+                        <Badge variant="outline">
                           {t("sharedByOthers.guestBadge")}
                         </Badge>
                       )}
 
-                      {isSameAccount && <Badge className="h-4 bg-lime-500/20 px-1.5 text-[10px] text-lime-600 dark:text-lime-400">{t("sharedByOthers.yourDeviceBadge")}</Badge>}
+                      {isSameAccount && <Badge variant="positive">{t("sharedByOthers.yourDeviceBadge")}</Badge>}
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -298,47 +309,46 @@ export function SharedByOthersPanel() {
                         <div className="flex items-center gap-1 text-[11px] text-rose-500">
                           <IconAlertTriangle className="size-3.5 shrink-0" />
                           <span>{t("sharedByOthers.p2pUnreachable")}</span>
-                          <Button type="button" size="xs" variant="ghost" onClick={() => retryPeerConnection(peer.peerId)} className="h-5 px-1.5 text-[11px]">
+                          <Button type="button" variant="ghost" onClick={() => retryPeerConnection(peer.peerId)}>
                             <IconRefresh className="size-3" />
                             <span>{t("common.retry")}</span>
                           </Button>
-                          <PopoverTrigger>
-                            <Button type="button" size="icon-xs" variant="ghost" aria-label={t("sharedByOthers.diagnosticsHelp")} className="size-5">
+                          <Popover>
+                            <PopoverTrigger iconOnly variant="ghost" aria-label={t("sharedByOthers.diagnosticsHelp")}>
                               <IconInfoCircle className="size-3.5" />
-                            </Button>
-                            <Popover className="w-72">
+                            </PopoverTrigger>
+                            <PopoverContent>
                               <PopoverHeader>
                                 <PopoverTitle>{t("sharedByOthers.diagnosticsTitle")}</PopoverTitle>
                                 <PopoverDescription>{diag.errorReason || t("sharedByOthers.diagnosticsHint")}</PopoverDescription>
                               </PopoverHeader>
-                            </Popover>
-                          </PopoverTrigger>
+                            </PopoverContent>
+                          </Popover>
                         </div>
                       )}
                     </div>
                   </div>
 
                   {items.length === 0 ? (
-                    <p className="py-2 text-center text-[11px] text-muted-foreground">{t("sharedByOthers.shelfEmpty")}</p>
+                    <p className="py-2 text-center text-[11px] text-(--color-dim-pastel)">{t("sharedByOthers.shelfEmpty")}</p>
                   ) : (
                     <ul className="flex flex-col gap-2">
                       {items.map((item) => {
                         if (item.kind === "file") {
                           const key = makeSelectionKey(peer.peerId, item.id)
                           return (
-                            <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-card/70 p-2.5">
+                            <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
                               <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                                <Checkbox isSelected={selectedKeys.has(key)} onChange={(val) => toggleKey(key, val)} aria-label={item.name} />
-                                <IconFile className="size-4 shrink-0 text-muted-foreground" />
+                                <Checkbox checked={selectedKeys.has(key)} onCheckedChange={(val) => toggleKey(key, val)} aria-label={item.name} />
+                                <IconFile className="size-4 shrink-0 text-(--color-dim-pastel)" />
                                 <div className="min-w-0">
                                   <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
-                                  <p className="text-[11px] text-muted-foreground">{formatBytes(item.size)}</p>
+                                  <p className="text-[11px] text-(--color-dim-pastel)">{formatBytes(item.size)}</p>
                                 </div>
                               </div>
 
                               <Button
                                 type="button"
-                                size="xs"
                                 variant="outline"
                                 onClick={() =>
                                   void pullItemsFromPeer({
@@ -366,10 +376,10 @@ export function SharedByOthersPanel() {
                           const { allSelected, indeterminate } = getFolderSelectionState(peer.peerId, item)
 
                           return (
-                            <li key={item.id} className="rounded-xl border border-border/50 bg-card/70 p-2.5">
+                            <li key={item.id} className="rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
                               <Collapsible
-                                isExpanded={isExpanded}
-                                onExpandedChange={(open) => {
+                                open={isExpanded}
+                                onOpenChange={(open) => {
                                   setExpandedFolders((prev) => {
                                     const next = new Set(prev)
                                     if (open) next.add(folderKey)
@@ -380,13 +390,13 @@ export function SharedByOthersPanel() {
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <div className="flex min-w-0 flex-1 items-center gap-2">
-                                    <Checkbox isSelected={allSelected} isIndeterminate={indeterminate} onChange={(val) => toggleFolderWhole(peer.peerId, item, val)} aria-label={item.name} />
+                                    <Checkbox checked={allSelected} indeterminate={indeterminate} onCheckedChange={(val) => toggleFolderWhole(peer.peerId, item, val)} aria-label={item.name} />
                                     <CollapsibleTrigger className="inline-flex min-w-0 items-center gap-1.5 text-start">
-                                      {isExpanded ? <IconChevronDown className="size-3.5 shrink-0 text-muted-foreground" /> : <IconChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />}
+                                      {isExpanded ? <IconChevronDown className="size-3.5 shrink-0 text-(--color-dim-pastel)" /> : <IconChevronRight className="size-3.5 shrink-0 text-(--color-dim-pastel) rtl:rotate-180" />}
                                       <IconFolder className="size-4 shrink-0 text-lime-500" />
                                       <div className="min-w-0">
                                         <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
-                                        <p className="text-[11px] text-muted-foreground">
+                                        <p className="text-[11px] text-(--color-dim-pastel)">
                                           {t("common.folderSummary", {
                                             count: item.fileCount,
                                             size: formatBytes(item.totalSize),
@@ -398,12 +408,12 @@ export function SharedByOthersPanel() {
 
                                   <div className="flex items-center gap-1.5">
                                     {isAuthenticated && dirPickerSupported && (
-                                      <Button type="button" size="xs" variant="outline" onClick={() => void handleDownloadFolder(peer.peerId, item, "directory")}>
+                                      <Button type="button" variant="outline" onClick={() => void handleDownloadFolder(peer.peerId, item, "directory")}>
                                         <IconFolderDown data-icon="inline-start" className="size-3.5" />
                                         <span>{t("sharedByOthers.saveFolder")}</span>
                                       </Button>
                                     )}
-                                    <Button type="button" size="xs" variant="outline" onClick={() => void handleDownloadFolder(peer.peerId, item, "zip")}>
+                                    <Button type="button" variant="outline" onClick={() => void handleDownloadFolder(peer.peerId, item, "zip")}>
                                       <IconDownload data-icon="inline-start" className="size-3.5" />
                                       <span>{t("sharedByOthers.downloadZip")}</span>
                                     </Button>
@@ -415,16 +425,16 @@ export function SharedByOthersPanel() {
                                     {item.files.map((entry) => {
                                       const entryKey = makeSelectionKey(peer.peerId, entry.id)
                                       return (
-                                        <li key={entry.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-muted/50">
+                                        <li key={entry.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-(--accent)/50">
                                           <div className="flex min-w-0 flex-1 items-center gap-2">
-                                            <Checkbox isSelected={selectedKeys.has(entryKey)} onChange={(val) => toggleKey(entryKey, val)} aria-label={entry.relativePath} />
+                                            <Checkbox checked={selectedKeys.has(entryKey)} onCheckedChange={(val) => toggleKey(entryKey, val)} aria-label={entry.relativePath} />
                                             <span className="truncate text-[11px] text-foreground">{entry.relativePath}</span>
                                           </div>
                                           <div className="flex shrink-0 items-center gap-2">
-                                            <span className="text-[11px] text-muted-foreground">{formatBytes(entry.size)}</span>
+                                            <span className="text-[11px] text-(--color-dim-pastel)">{formatBytes(entry.size)}</span>
                                             <Button
                                               type="button"
-                                              size="icon-xs"
+                                              iconOnly
                                               variant="ghost"
                                               aria-label={t("common.download")}
                                               onClick={() =>
@@ -454,25 +464,25 @@ export function SharedByOthersPanel() {
                         }
 
                         return (
-                          <li key={item.id} className="flex items-start justify-between gap-2 rounded-xl border border-border/50 bg-card/70 p-2.5">
+                          <li key={item.id} className="flex items-start justify-between gap-2 rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
                             <div className="flex min-w-0 flex-1 items-start gap-2.5">
                               <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-lime-500/10 text-lime-500">
                                 {item.isUrl ? <IconLink className="size-3.5" /> : <IconClipboardText className="size-3.5" />}
                               </div>
                               <div className="min-w-0 flex-1">
                                 {item.title && <p className="truncate text-xs font-medium text-foreground">{item.title}</p>}
-                                <p className="line-clamp-3 text-xs break-all text-muted-foreground">{item.content}</p>
+                                <p className="line-clamp-3 text-xs break-all text-(--color-dim-pastel)">{item.content}</p>
                               </div>
                             </div>
 
                             <div className="flex shrink-0 items-center gap-1">
-                              <Button type="button" size="xs" variant="outline" onClick={() => handleCopyText(item.id, item.content)}>
+                              <Button type="button" variant="outline" onClick={() => handleCopyText(item.id, item.content)}>
                                 {copiedId === item.id ? <IconCheck data-icon="inline-start" className="size-3.5 text-lime-500" /> : <IconCopy data-icon="inline-start" className="size-3.5" />}
                                 <span>{t("common.copy")}</span>
                               </Button>
 
                               {item.isUrl && /^https?:\/\//i.test(item.content) && (
-                                <a href={item.content} target="_blank" rel="noopener noreferrer" className="inline-flex h-6 items-center gap-1 rounded-2xl border border-border px-2 text-xs font-medium text-foreground hover:bg-muted">
+                                <a href={item.content} target="_blank" rel="noopener noreferrer" className="inline-flex h-6 items-center gap-1 rounded-2xl border border-border px-2 text-xs font-medium text-foreground hover:bg-(--accent)">
                                   <IconExternalLink className="size-3.5" />
                                   <span>{t("sharedByOthers.openLink")}</span>
                                 </a>
@@ -488,7 +498,7 @@ export function SharedByOthersPanel() {
             })}
           </div>
         )}
-      </ScrollArea>
+      </ScrollContainer>
 
       {/* Compact transfer status docked inside the right area */}
       {transfers.length > 0 && (

@@ -7,18 +7,35 @@ import { useSession, signIn, signOut } from "@/context/session-context"
 import { useTranslations } from "next-intl"
 import { usePathname } from "next/navigation"
 import { useRouter } from "next/navigation"
-import { Popover, PopoverTrigger } from "@workspace/ui/components/popover"
-import { Sheet, SheetHeader, SheetTitle } from "@workspace/ui/components/sheet"
-import { Dialog as AriaDialog } from "react-aria-components"
-import { Button, LinkButton } from "@workspace/ui/components/button"
-import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import { Badge } from "@workspace/ui/components/badge"
-import { DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import { useTheme } from "next-themes"
+import {
+  Button,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownLabel,
+  DropdownSeparator,
+  DropdownTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  ScrollContainer,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@NamelessLiberty/hephaestus"
 import {
   IconBell,
   IconSettings,
   IconPalette,
   IconLanguage,
+  IconMoon,
+  IconMoonStars,
+  IconSun,
   IconUsers,
   IconLogout,
   IconLogin,
@@ -36,7 +53,7 @@ import {
   IconDotsVertical,
   IconLock,
   IconLockOpen,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { useIrisSidebar } from "./sidebar-provider"
 import { IrisSidebarUserCard } from "./iris-sidebar-user-card"
 import type { IrisSettingsCategory } from "./iris-settings-modal"
@@ -45,8 +62,8 @@ const IrisNotificationsModal = dynamic(() => import("./iris-notifications-modal"
 const IrisFriendsModal = dynamic(() => import("./iris-friends-modal").then((m) => m.IrisFriendsModal), { ssr: false })
 const IrisSettingsModal = dynamic(() => import("./iris-settings-modal").then((m) => m.IrisSettingsModal), { ssr: false })
 const BookmarkDialog = dynamic(() => import("./bookmark-dialog").then((m) => m.BookmarkDialog), { ssr: false })
-const UnlockVaultDialog = dynamic(() => import("./unlock-vault-dialog").then((m) => m.UnlockVaultDialog), { ssr: false })
-import { formatBadgeNumber } from "@/lib/numbers"
+import { UnlockVaultPopover } from "@NamelessLiberty/akaromi"
+import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { useNotifications } from "@/context/notification-context"
 import { useUser } from "@/context/user-context"
 import { useEncryption } from "@/context/encryption-context"
@@ -58,7 +75,7 @@ import { renderBookmarkIcon } from "@/config/bookmark-icons"
 import { elysia } from "@/lib/elysia"
 import { hasPermission } from "@NamelessLiberty/permissions"
 import { type UserBookmark } from "@NamelessLiberty/shared"
-import { useDragScroll } from "@/hooks/use-drag-scroll"
+import { useDragScroll } from "@NamelessLiberty/hephaestus/hooks/use-drag-scroll"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
@@ -114,6 +131,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   const { isActive: isEncryptionActive, lockVault } = useEncryption()
   const [unlockVaultOpen, setUnlockVaultOpen] = useState(false)
   const { unreadCount, isModalOpen: notificationsOpen, setIsModalOpen: setNotificationsOpen } = useNotifications()
+  const { theme: activeTheme, setTheme } = useTheme()
   const { position } = useIrisSidebar()
   const isRight = position === "right"
   const isTop = position === "top"
@@ -171,7 +189,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   const [editingBookmark, setEditingBookmark] = useState<UserBookmark | null>(null)
 
   // Mouse slide / drag-to-scroll & wheel helpers
-  const appsDragScroll = useDragScroll()
   const appFilterDragScroll = useDragScroll()
   const groupFilterDragScroll = useDragScroll()
 
@@ -659,7 +676,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       <div
         key={bm.id}
         className={cn(
-          "group relative flex h-12 items-center gap-2 rounded-xl border border-border/50 bg-card/80 px-2.5 py-1.5 transition-all hover:border-border hover:bg-card hover:shadow-xs",
+          "group relative flex h-12 items-center gap-2 rounded-xl border border-(--border) bg-(--surface)/80 px-2.5 py-1.5 transition-all hover:bg-(--surface) hover:shadow-xs",
           isBmActive && "border-primary/60 bg-primary/10 font-bold ring-1 ring-primary/30"
         )}
       >
@@ -692,17 +709,18 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
         {/* 3-dot options menu */}
         <div className="absolute end-1.5 top-1/2 z-10 flex -translate-y-1/2 items-center">
-          <DropdownMenuTrigger>
-            <Button
+          <Dropdown>
+            <DropdownTrigger
               variant="ghost"
-              size="icon-xs"
+              size="xs"
+              iconOnly
               className="size-6 cursor-pointer rounded-lg p-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground"
               aria-label={tApp("options") || "Options"}
             >
               <IconDotsVertical className="size-3.5" />
-            </Button>
-            <DropdownMenu placement="bottom end" offset={4} className="z-[80]! min-w-32 rounded-xl p-1 shadow-xl">
-              <DropdownMenuItem onAction={() => handleTogglePin(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+            </DropdownTrigger>
+            <DropdownContent side="bottom" align="end" offset={4} className="z-[80]! min-w-32 rounded-xl p-1 shadow-xl">
+              <DropdownItem onClick={() => handleTogglePin(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
                 {bm.pinned ? (
                   <>
                     <IconPinFilled className="size-3.5 text-primary" />
@@ -714,21 +732,21 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                     <span>{tApp("pin") || "Pin"}</span>
                   </>
                 )}
-              </DropdownMenuItem>
-              <DropdownMenuItem onAction={() => handleOpenEditDialog(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              </DropdownItem>
+              <DropdownItem onClick={() => handleOpenEditDialog(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
                 <IconEdit className="size-3.5 text-muted-foreground" />
                 <span>{tApp("edit") || "Edit"}</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onAction={() => handleDeleteBookmark(bm.id)}
+              </DropdownItem>
+              <DropdownSeparator />
+              <DropdownItem
+                onClick={() => handleDeleteBookmark(bm.id)}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive"
               >
                 <IconTrash className="size-3.5" />
                 <span>{tApp("delete") || "Delete"}</span>
-              </DropdownMenuItem>
-            </DropdownMenu>
-          </DropdownMenuTrigger>
+              </DropdownItem>
+            </DropdownContent>
+          </Dropdown>
         </div>
       </div>
     )
@@ -753,7 +771,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         email={userEmail}
         unreadCount={unreadCount}
         showChevrons={!isCompact}
-        className={cn("w-full transition-colors", isCompact ? "border-0 bg-transparent px-2 py-1 shadow-none backdrop-blur-none hover:bg-muted/40" : "border-border/50 bg-card/60 px-3.5 py-2.5 shadow-xs hover:bg-muted/40")}
+        className={cn("w-full transition-colors", isCompact ? "border-0 bg-transparent px-2 py-1 shadow-none backdrop-blur-none hover:bg-(--accent)/60" : "border-(--border) bg-(--surface)/80 px-3.5 py-2.5 shadow-xs hover:bg-(--accent)/60")}
       />
     </Link>
   )
@@ -764,145 +782,231 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
     const isUnlocked = isEncryptionActive
     const label = isUnlocked ? t("vaultUnlocked") || "Vault unlocked (click to lock)" : t("vaultLocked") || "Vault locked (click to unlock)"
+    const triggerClassName = cn(
+      "shrink-0 cursor-pointer rounded-xl border shadow-2xs transition-all",
+      isUnlocked ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 hover:text-emerald-400" : "border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 hover:text-amber-400",
+      isCompact ? "size-8" : "size-9"
+    )
+
+    if (isUnlocked) {
+      return (
+        <Tooltip delayDuration={150}>
+          <TooltipTrigger>
+            <Button
+              variant="ghost"
+              size="xs"
+              iconOnly
+              className={triggerClassName}
+              onClick={() => {
+                lockVault()
+                toast.info(t("vaultLockedToast") || "Encryption vault locked")
+              }}
+              aria-label={label}
+            >
+              <IconLockOpen className="size-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+      )
+    }
 
     return (
-      <TooltipTrigger delay={150}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn(
-            "shrink-0 cursor-pointer rounded-xl border shadow-2xs transition-all",
-            isUnlocked ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 hover:text-emerald-400" : "border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 hover:text-amber-400",
-            isCompact ? "size-8" : "size-9"
-          )}
-          onPress={() => {
-            if (isUnlocked) {
-              lockVault()
-              toast.info(t("vaultLockedToast") || "Encryption vault locked")
-            } else {
-              setUnlockVaultOpen(true)
-            }
-          }}
-          aria-label={label}
-        >
-          {isUnlocked ? <IconLockOpen className="size-4" /> : <IconLock className="size-4" />}
-        </Button>
-        <Tooltip>{label}</Tooltip>
-      </TooltipTrigger>
+      <UnlockVaultPopover
+        open={unlockVaultOpen}
+        onOpenChange={setUnlockVaultOpen}
+        side={isCompact ? "bottom" : "top"}
+        align="end"
+        contentClassName="z-[110]!"
+        trigger={
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger>
+              <PopoverTrigger variant="ghost" size="xs" iconOnly className={triggerClassName} aria-label={label}>
+                <IconLock className="size-4" />
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        }
+      />
     )
   }
 
   // Quick Action Toolbar
   const renderToolbar = (isCompact = false) => (
-    <div className={cn("flex items-center", isCompact ? "shrink-0 gap-1" : "w-full shrink-0 justify-around gap-1 rounded-2xl border border-border/50 bg-card/60 p-2 shadow-xs")}>
+    <div className={cn("flex items-center", isCompact ? "shrink-0 gap-1" : "w-full shrink-0 justify-around gap-1 rounded-2xl border border-(--border) bg-(--surface)/80 p-2 shadow-xs")}>
       {/* Notifications with Badge */}
-      <TooltipTrigger delay={150}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn("relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
-          onPress={() => {
-            setMenuOpen(false)
-            setNotificationsOpen(true)
-          }}
-          aria-label={t("notifications")}
-        >
-          <IconBell className="size-4" />
-          {unreadCount > 0 && <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground shadow-xs">{formatBadgeNumber(unreadCount, 2)}</span>}
-        </Button>
-        <Tooltip>{t("notifications")}</Tooltip>
-      </TooltipTrigger>
+      <Tooltip delayDuration={150}>
+        <TooltipTrigger>
+          <Button
+            variant="ghost"
+            size="xs"
+            iconOnly
+            className={cn("relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+            onClick={() => {
+              setMenuOpen(false)
+              setNotificationsOpen(true)
+            }}
+            aria-label={t("notifications")}
+          >
+            <IconBell className="size-4" />
+            {unreadCount > 0 && <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground shadow-xs">{NumberUtils.formatBadge(unreadCount, 2)}</span>}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("notifications")}</TooltipContent>
+      </Tooltip>
 
       {/* Friends */}
-      <TooltipTrigger delay={150}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
-          onPress={() => {
-            setMenuOpen(false)
-            setFriendsOpen(true)
-          }}
-          aria-label={t("friends")}
-        >
-          <IconUsers className="size-4" />
-        </Button>
-        <Tooltip>{t("friends")}</Tooltip>
-      </TooltipTrigger>
+      <Tooltip delayDuration={150}>
+        <TooltipTrigger>
+          <Button
+            variant="ghost"
+            size="xs"
+            iconOnly
+            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+            onClick={() => {
+              setMenuOpen(false)
+              setFriendsOpen(true)
+            }}
+            aria-label={t("friends")}
+          >
+            <IconUsers className="size-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("friends")}</TooltipContent>
+      </Tooltip>
+
+      {/* Theme Switcher Dropdown */}
+      <Dropdown>
+        <Tooltip delayDuration={150}>
+          <TooltipTrigger>
+            <DropdownTrigger
+              variant="ghost"
+              size="xs"
+              iconOnly
+              className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+              aria-label="Theme"
+            >
+              {activeTheme === "light" ? (
+                <IconSun className="size-4" />
+              ) : activeTheme === "amoled" ? (
+                <IconMoonStars className="size-4" />
+              ) : (
+                <IconMoon className="size-4" />
+              )}
+            </DropdownTrigger>
+          </TooltipTrigger>
+          <TooltipContent>Theme</TooltipContent>
+        </Tooltip>
+        <DropdownContent side={isCompact ? "bottom" : "top"} align="end" offset={6} className="z-[80]! min-w-36 rounded-2xl p-1.5">
+          {[
+            { id: "dark", label: "Dark", icon: <IconMoon className="size-3.5" /> },
+            { id: "light", label: "Light", icon: <IconSun className="size-3.5" /> },
+            { id: "amoled", label: "AMOLED", icon: <IconMoonStars className="size-3.5" /> },
+          ].map((themeOption) => {
+            const isCurrent = activeTheme === themeOption.id
+            return (
+              <DropdownItem
+                key={themeOption.id}
+                onClick={() => setTheme(themeOption.id)}
+                className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary")}
+              >
+                <span className="flex items-center gap-2">
+                  {themeOption.icon}
+                  <span>{themeOption.label}</span>
+                </span>
+                {isCurrent && <IconCheck className="size-3.5" />}
+              </DropdownItem>
+            )
+          })}
+        </DropdownContent>
+      </Dropdown>
 
       {/* Language Switcher Dropdown */}
-      <DropdownMenuTrigger>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
-          aria-label={t("language")}
-        >
-          <IconLanguage className="size-4" />
-        </Button>
-        <DropdownMenu placement={isCompact ? "bottom end" : "top"} offset={6} className="z-[80]! min-w-40 rounded-2xl p-1.5">
-          <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{t("selectLanguage")}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
+      <Dropdown>
+        <Tooltip delayDuration={150}>
+          <TooltipTrigger>
+            <DropdownTrigger
+              variant="ghost"
+              size="xs"
+              iconOnly
+              className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+              aria-label={t("language")}
+            >
+              <IconLanguage className="size-4" />
+            </DropdownTrigger>
+          </TooltipTrigger>
+          <TooltipContent>{t("language")}</TooltipContent>
+        </Tooltip>
+        <DropdownContent side={isCompact ? "bottom" : "top"} align="end" offset={6} className="z-[80]! min-w-40 rounded-2xl p-1.5">
+          <DropdownLabel className="px-2 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{t("selectLanguage")}</DropdownLabel>
+          <DropdownSeparator />
           {locales.map((loc) => {
             const meta = localeNames[loc]
             const isCurrent = loc === currentLocale
             return (
-              <DropdownMenuItem key={loc} onAction={() => handleSelectLanguage(loc)} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary")}>
+              <DropdownItem key={loc} onClick={() => handleSelectLanguage(loc)} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary")}>
                 <span className="flex items-center gap-2">
                   <span>{meta.flag}</span>
                   <span>{meta.nativeName}</span>
                 </span>
                 {isCurrent && <IconCheck className="size-3.5" />}
-              </DropdownMenuItem>
+              </DropdownItem>
             )
           })}
-        </DropdownMenu>
-      </DropdownMenuTrigger>
+        </DropdownContent>
+      </Dropdown>
 
       {/* Settings */}
-      <TooltipTrigger delay={150}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
-          onPress={() => {
-            setMenuOpen(false)
-            if (onOpenSettings) {
-              onOpenSettings()
-            } else {
-              setSettingsDefaultCategory("profile")
-              setSettingsOpen(true)
-            }
-          }}
-          aria-label={t("settings")}
-        >
-          <IconSettings className="size-4" />
-        </Button>
-        <Tooltip>{t("settings")}</Tooltip>
-      </TooltipTrigger>
+      <Tooltip delayDuration={150}>
+        <TooltipTrigger>
+          <Button
+            variant="ghost"
+            size="xs"
+            iconOnly
+            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+            onClick={() => {
+              setMenuOpen(false)
+              if (onOpenSettings) {
+                onOpenSettings()
+              } else {
+                setSettingsDefaultCategory("profile")
+                setSettingsOpen(true)
+              }
+            }}
+            aria-label={t("settings")}
+          >
+            <IconSettings className="size-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("settings")}</TooltipContent>
+      </Tooltip>
 
       {/* Logout */}
-      <TooltipTrigger delay={150}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className={cn("cursor-pointer rounded-xl border border-rose-500/30 bg-background/50 text-rose-500 shadow-2xs transition-all hover:bg-rose-500/10 hover:text-rose-600", isCompact ? "size-8" : "size-9")}
-          onPress={() => {
-            setMenuOpen(false)
-            signOut()
-          }}
-          aria-label={t("logOut")}
-        >
-          <IconLogout className="size-4" />
-        </Button>
-        <Tooltip>{t("logOut")}</Tooltip>
-      </TooltipTrigger>
+      <Tooltip delayDuration={150}>
+        <TooltipTrigger>
+          <Button
+            variant="ghost"
+            size="xs"
+            iconOnly
+            className={cn("cursor-pointer rounded-xl border border-rose-500/30 bg-background/50 text-rose-500 shadow-2xs transition-all hover:bg-rose-500/10 hover:text-rose-600", isCompact ? "size-8" : "size-9")}
+            onClick={() => {
+              setMenuOpen(false)
+              signOut()
+            }}
+            aria-label={t("logOut")}
+          >
+            <IconLogout className="size-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("logOut")}</TooltipContent>
+      </Tooltip>
     </div>
   )
 
   // Applications Section
-  const renderApps = (isMobileSheet = false) => (
-    <div className={cn("flex shrink-0 flex-col gap-1.5 rounded-2xl border border-border/50 bg-card/60 px-3 pt-2.5 pb-2 shadow-xs", isMobileSheet ? "h-auto" : "h-[112px]")}>
+  const renderApps = (_isMobileSheet = false) => (
+    <div className="flex h-auto shrink-0 flex-col gap-1.5 rounded-2xl border border-(--border) bg-(--surface)/80 px-3 pt-2.5 pb-2 shadow-xs">
       {/* Apps Section Header */}
       <div className="flex shrink-0 items-center justify-between px-1">
         <div className="flex items-center gap-1.5">
@@ -937,8 +1041,20 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         )}
       </div>
 
-      {/* Horizontal Scrollable Apps Row */}
-      <div ref={appsDragScroll.ref} {...(isEditing ? {} : appsDragScroll.events)} className={cn("no-scrollbar flex gap-2 overflow-x-auto px-0.5 py-0.5 select-none", isEditing ? "cursor-default" : "cursor-grab active:cursor-grabbing")}>
+      {/* Horizontal Scrollable Apps Row (max 4 visible at once via ScrollContainer) */}
+      <ScrollContainer
+        orientation="horizontal"
+        limit={4}
+        scrollbar={false}
+        dragScroll={!isEditing}
+        className="w-full"
+        contentClassName="gap-2 py-0.5 select-none"
+        onWheel={(e) => {
+          if (e.deltaY !== 0) {
+            e.currentTarget.scrollLeft += e.deltaY
+          }
+        }}
+      >
         {sortedApps.map((app, index) => {
           const isCurrent = activeApp?.name === app.name
           const isDragging = draggedAppIndex === index
@@ -956,7 +1072,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               onDrop={(e) => handleAppDrop(e, index)}
               onDragEnd={handleAppDragEnd}
               className={cn(
-                "group flex w-[105px] shrink-0 flex-col items-center gap-1 transition-all duration-150 select-none",
+                "group flex w-[calc((100%-1.5rem)/4)] min-w-[108px] shrink-0 flex-col items-center gap-1.5 rounded-xl py-1 transition-all duration-150 select-none",
                 isEditing && "cursor-grab hover:scale-105 active:cursor-grabbing",
                 isDragging && "scale-90 opacity-30",
                 isDragOver && "ring-dashed scale-105 rounded-xl bg-primary/10 ring-2 ring-primary"
@@ -969,9 +1085,9 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   if (isEditing) e.preventDefault()
                   else setMenuOpen(false)
                 }}
-                className={cn("relative flex size-11 items-center justify-center transition-transform duration-200 select-none", isEditing ? "pointer-events-none cursor-grab active:cursor-grabbing" : "cursor-pointer hover:scale-110")}
+                className={cn("relative flex size-12 items-center justify-center transition-transform duration-200 select-none", isEditing ? "pointer-events-none cursor-grab active:cursor-grabbing" : "cursor-pointer hover:scale-110")}
               >
-                {renderIrisAppIcon(app, "size-10")}
+                {renderIrisAppIcon(app, "size-11")}
               </Link>
 
               {/* App Name Under Icon */}
@@ -989,13 +1105,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             </div>
           )
         })}
-      </div>
+      </ScrollContainer>
     </div>
   )
 
   // Bookmarks Section
   const renderBookmarks = (isMobileSheet = false) => (
-    <div className={cn("flex flex-col gap-2 rounded-2xl border border-border/50 bg-card/60 p-3 shadow-xs", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
+    <div className={cn("flex flex-col gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 p-3 shadow-xs", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
       {/* Bookmarks Section Header */}
       <div className="flex shrink-0 items-center justify-between gap-3 px-1">
         <div className="flex shrink-0 items-center gap-1.5">
@@ -1113,10 +1229,10 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
       {/* Bookmarks Display: Unauthenticated or Empty States */}
       {!isAuthenticated ? (
-        <LinkButton href="/auth/login" variant="ghost" className="h-auto w-full cursor-pointer justify-center gap-2 rounded-2xl border border-dashed border-border/70 py-3 text-xs font-medium text-muted-foreground hover:text-foreground">
+        <Button href="/auth/login" variant="ghost" className="h-auto w-full cursor-pointer justify-center gap-2 rounded-2xl border border-dashed border-border/70 py-3 text-xs font-medium text-muted-foreground hover:text-foreground">
           <IconLogin className="size-4 shrink-0" />
           <span>{tApp("loginToUseBookmarks")}</span>
-        </LinkButton>
+        </Button>
       ) : sortedBookmarks.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
           <IconBookmark className="mb-1.5 size-7 text-muted-foreground/40" />
@@ -1149,7 +1265,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         </div>
       ) : (
         /* Bookmarks Scrollable Card Box */
-        <div className={cn("rounded-xl border border-border/40 bg-muted/20 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
+        <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
           <div className={cn("no-scrollbar space-y-2.5 pr-0.5", isMobileSheet ? "" : "min-h-0 flex-1 overflow-y-auto")}>
             {pinnedFilteredBookmarks.length > 0 ? (
               <>
@@ -1203,8 +1319,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           onDelete={editingBookmark ? (id) => handleDeleteBookmark(id) : undefined}
         />
       )}
-
-      {unlockVaultOpen && <UnlockVaultDialog isOpen={unlockVaultOpen} onClose={() => setUnlockVaultOpen(false)} />}
     </>
   )
 
@@ -1214,7 +1328,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         {/* Closed Menu Button Trigger on Mobile */}
         <Button
           variant="ghost"
-          onPress={() => setMenuOpen(true)}
+          onClick={() => setMenuOpen(true)}
           className={cn(
             triggerVariant === "avatar" || triggerVariant === "responsive"
               ? "size-9 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0"
@@ -1234,44 +1348,45 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             unreadCount={unreadCount}
             showChevrons={!(triggerVariant === "avatar" || triggerVariant === "responsive")}
             avatarOnly={triggerVariant === "avatar" || triggerVariant === "responsive"}
-            className={triggerVariant === "avatar" || triggerVariant === "responsive" ? "size-9 p-0" : "h-full w-full border-border/40 hover:border-border/80 hover:bg-muted/50 data-[state=open]:border-border data-[state=open]:bg-muted/80"}
+            className={triggerVariant === "avatar" || triggerVariant === "responsive" ? "size-9 p-0" : "h-full w-full border-(--border) hover:bg-(--surface) data-[state=open]:bg-(--surface)"}
           />
         </Button>
 
         {/* Mobile Sheet: 1. Apps on top, 2. Bookmarks under it, 3. Toolbar, 4. User card */}
-        <Sheet
-          isOpen={menuOpen}
-          onOpenChange={setMenuOpen}
-          side="bottom"
-          showCloseButton={false}
-          className="z-[70] flex max-h-[65vh] flex-col overflow-hidden rounded-t-[2rem] border-t border-border/80 bg-background/95 p-0 shadow-2xl backdrop-blur-2xl md:hidden"
-        >
-          {/* Top Grab Handle */}
-          <div className="flex shrink-0 justify-center pt-3 pb-2">
-            <div className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
-          </div>
-
-          <SheetHeader className="sr-only">
-            <SheetTitle>{t("title") || "Navigation & Profile Menu"}</SheetTitle>
-          </SheetHeader>
-
-          {/* Scrollable Content */}
-          <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-2">
-            {/* 1. Apps on top */}
-            {renderApps(true)}
-
-            {/* 2. Bookmarks under it */}
-            {renderBookmarks(true)}
-
-            {/* 3. Toolbar */}
-            {renderToolbar(false)}
-
-            {/* 4. User card + Lock */}
-            <div className="flex w-full items-center gap-2">
-              <div className="min-w-0 flex-1">{renderUserCard(false)}</div>
-              {renderLockAction(false)}
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent
+            side="bottom"
+            showCloseButton={false}
+            effect="frost"
+            className="z-[70] flex max-h-[65vh] flex-col overflow-hidden rounded-t-[2rem] border-t border-border/80 p-0 shadow-2xl md:hidden"
+          >
+            {/* Top Grab Handle */}
+            <div className="flex shrink-0 justify-center pt-3 pb-2">
+              <div className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
             </div>
-          </div>
+
+            <SheetHeader className="sr-only">
+              <SheetTitle>{t("title") || "Navigation & Profile Menu"}</SheetTitle>
+            </SheetHeader>
+
+            {/* Scrollable Content */}
+            <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-2">
+              {/* 1. Apps on top */}
+              {renderApps(true)}
+
+              {/* 2. Bookmarks under it */}
+              {renderBookmarks(true)}
+
+              {/* 3. Toolbar */}
+              {renderToolbar(false)}
+
+              {/* 4. User card + Lock */}
+              <div className="flex w-full items-center gap-2">
+                <div className="min-w-0 flex-1">{renderUserCard(false)}</div>
+                {renderLockAction(false)}
+              </div>
+            </div>
+          </SheetContent>
         </Sheet>
 
         {/* Modals triggered from User Menu */}
@@ -1280,11 +1395,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     )
   }
 
+  const popoverSide = isTop ? "bottom" : isBottom ? "top" : isRight ? "left" : "right"
+
   return (
     <>
-      <PopoverTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
-        {/* Closed Menu Button Trigger on Desktop */}
-        <Button
+      <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+        <PopoverTrigger
           variant="ghost"
           className={cn(
             triggerVariant === "avatar"
@@ -1305,40 +1421,40 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             unreadCount={unreadCount}
             showChevrons={triggerVariant !== "avatar"}
             avatarOnly={triggerVariant === "avatar"}
-            className={triggerVariant === "avatar" ? "size-9 p-0 sm:size-10" : "h-full w-full border-border/40 hover:border-border/80 hover:bg-muted/50 data-[state=open]:border-border data-[state=open]:bg-muted/80"}
+            className={triggerVariant === "avatar" ? "size-9 p-0 sm:size-10" : "h-full w-full border-(--border) hover:bg-(--surface) data-[state=open]:bg-(--surface)"}
           />
-        </Button>
+        </PopoverTrigger>
 
         {/* Large Flyout Popover containing Quick Actions, Applications, and Bookmarks on Desktop */}
-        <Popover
-          placement={resolvedPlacement}
+        <PopoverContent
+          side={popoverSide}
+          align="end"
           offset={8}
+          effect="frost"
           style={{
             width: "min(540px, calc(100vw - 32px))",
             maxWidth: "calc(100vw - 32px)",
             height: "min(475px, calc(100vh - 32px))",
             maxHeight: "calc(100vh - 32px)",
           }}
-          className="z-[70]! flex hidden h-[475px]! max-h-[calc(100vh-32px)]! w-[540px]! max-w-[calc(100vw-32px)]! flex-col overflow-hidden rounded-3xl border border-border/50 bg-popover/80 p-3 shadow-2xl backdrop-blur-2xl md:flex"
+          className="z-[70]! hidden h-[475px]! max-h-[calc(100vh-32px)]! w-[540px]! max-w-[calc(100vw-32px)]! flex-col gap-2.5 overflow-hidden rounded-3xl p-3 shadow-2xl md:flex"
         >
-          <AriaDialog aria-label={t("title") || "Navigation & Profile Menu"} className="flex h-full min-h-0 flex-col gap-2.5 overflow-hidden outline-none">
-            {/* Desktop Top Bar: User Card on Left + Lock + Toolbar on Right */}
-            <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-border/50 bg-card/60 px-3 py-2 shadow-xs">
-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                {renderUserCard(true)}
-                {renderLockAction(true)}
-              </div>
-              {renderToolbar(true)}
+          {/* Desktop Top Bar: User Card on Left + Lock + Toolbar on Right */}
+          <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 px-3 py-2 shadow-xs">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              {renderUserCard(true)}
+              {renderLockAction(true)}
             </div>
+            {renderToolbar(true)}
+          </div>
 
-            {/* Applications Section */}
-            {renderApps(false)}
+          {/* Applications Section */}
+          {renderApps(false)}
 
-            {/* Bookmarks Section */}
-            {renderBookmarks(false)}
-          </AriaDialog>
-        </Popover>
-      </PopoverTrigger>
+          {/* Bookmarks Section */}
+          {renderBookmarks(false)}
+        </PopoverContent>
+      </Popover>
 
       {/* Modals triggered from User Menu */}
       {renderModals()}

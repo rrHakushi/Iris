@@ -2,7 +2,7 @@
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 
-import { IconBuildingSkyscraper, IconDisc, IconMovie, IconPhotoOff, IconUserCheck, IconUserHeart } from "@tabler/icons-react"
+import { IconBuildingSkyscraper, IconDisc, IconMovie, IconPhotoOff, IconUserCheck, IconUserHeart } from "@NamelessLiberty/hephaestus/icons"
 
 import { type ListStatus } from "../media-list-status-text"
 import type { BorealisEntityType } from "../types"

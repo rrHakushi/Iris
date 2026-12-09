@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import { IconDisc, IconSearch, IconClock } from "@tabler/icons-react"
+import { IconDisc, IconSearch, IconClock } from "@NamelessLiberty/hephaestus/icons"
 import { Input } from "@workspace/ui/components/input"
 import type { MusicTrackItem } from "../media-types"
 import { MusicTracklist } from "../music/music-tracklist"

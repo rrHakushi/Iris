@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import dynamic from "next/dynamic"
-import { IconAlertCircle, IconAlertTriangle, IconBulb, IconCheck, IconCode, IconCopy, IconInfoCircle, IconNote } from "@tabler/icons-react"
+import { IconAlertCircle, IconAlertTriangle, IconBulb, IconCheck, IconCode, IconCopy, IconInfoCircle, IconNote } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { TABLER_ICON_MAP, ALL_TABLER_ICON_NAMES, loadTablerIconCatalog, useTablerIconCatalogLoaded, resolveTablerIcon } from "./tabler-icons-catalog"
 

@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { Progress } from "@workspace/ui/components/progress"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
-import { IconActivity, IconAlertTriangle, IconArchive, IconClock, IconCloudDownload, IconDatabase, IconDownload, IconFileText, IconPlayerPlay, IconPower, IconRefresh, IconRestore, IconTrash, IconUpload } from "@tabler/icons-react"
+import { IconActivity, IconAlertTriangle, IconArchive, IconClock, IconCloudDownload, IconDatabase, IconDownload, IconFileText, IconPlayerPlay, IconPower, IconRefresh, IconRestore, IconTrash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
 

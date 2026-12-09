@@ -3,9 +3,9 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 
-import { IconCalendar, IconClock } from "@tabler/icons-react"
+import { IconCalendar, IconClock } from "@NamelessLiberty/hephaestus/icons"
 
-import { cn } from "@workspace/ui/lib/utils"
+import { Badge, cn } from "@NamelessLiberty/hephaestus"
 
 import { useBorealisCard } from "../borealis-card-context"
 
@@ -32,7 +32,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
       {/* 1. Thumbnail Image on Left or Right */}
       <div
         className={cn(
-          "relative shrink-0 overflow-hidden rounded-xl bg-muted select-none",
+          "relative shrink-0 overflow-hidden rounded-(--radius-lg) bg-(--accent) select-none",
           effectiveRatio === "video" && "aspect-video w-32 sm:w-44 md:w-52",
           effectiveRatio === "poster" && "aspect-2/3 w-20 sm:w-28",
           effectiveRatio === "square" && "aspect-square w-20 sm:w-28",
@@ -91,15 +91,18 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
           {data.badges && data.badges.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
               {data.badges.map((b, idx) => (
-                <span
+                <Badge
                   key={idx}
+                  variant="outline"
+                  size="xs"
+                  borderRadius="m"
                   className={cn(
-                    "inline-flex items-center justify-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase shadow-xs select-none",
-                    b.className || "border border-border/60 bg-muted/50 text-foreground"
+                    "px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase shadow-xs",
+                    b.className
                   )}
                 >
                   {b.label}
-                </span>
+                </Badge>
               ))}
             </div>
           )}

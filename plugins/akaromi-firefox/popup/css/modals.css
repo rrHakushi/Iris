@@ -247,7 +247,8 @@
 }
 
 .pass-row-name:focus {
-  border-color: var(--ring);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .pass-val-wrap {
@@ -272,7 +273,8 @@
 }
 
 .pass-row-value:focus {
-  border-color: var(--ring);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .pass-val-actions {
@@ -346,7 +348,8 @@
 }
 
 .custom-field-name:focus {
-  border-color: var(--ring);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .custom-field-val-wrap {
@@ -371,7 +374,8 @@
 }
 
 .custom-field-value:focus {
-  border-color: var(--ring);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .custom-field-val-actions {
@@ -454,12 +458,13 @@
 }
 
 .website-input-row .select-website-match:focus {
-  border-color: var(--ring);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .website-input-row .select-website-match option {
   background: var(--popover);
-  color: #fafafa;
+  color: var(--popover-foreground);
   padding: 6px 10px;
 }
 
@@ -691,7 +696,8 @@
 }
 
 .form-select.mini:focus {
-  border-color: var(--ring);`n  box-shadow: 0 0 0 1px var(--ring);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 /* Shadcn Zinc Toggle Switch */
@@ -734,7 +740,8 @@
 }
 
 .toggle-switch input:checked + .toggle-slider {
-  background-color: var(--primary);`n  border-color: var(--primary);
+  background-color: var(--primary);
+  border-color: var(--primary);
 }
 
 .toggle-switch input:checked + .toggle-slider:before {

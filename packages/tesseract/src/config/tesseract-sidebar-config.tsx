@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { IconHome } from "@tabler/icons-react"
+import { IconHome } from "@NamelessLiberty/hephaestus/icons"
 import type { SidebarConfig } from "@/types/sidebar-config"
 import type { Session } from "@/context/session-context"
 

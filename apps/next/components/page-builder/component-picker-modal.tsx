@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconBook, IconSearch, IconSparkles, IconX } from "@tabler/icons-react"
+import { IconBook, IconSearch, IconSparkles, IconX } from "@NamelessLiberty/hephaestus/icons"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"

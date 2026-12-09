@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@NamelessLiberty/hephaestus/styles.css";
+@import "@NamelessLiberty/hephaestus/tailwind.css";
+@source "../../../../../packages/hephaestus/src";
+@source "../../../../../packages/akaromi/src";
+@source "../../../../../packages/eleuthia/src";
+
+html,
+body,
+#root {
+  width: 800px;
+  min-width: 800px;
+  height: 580px;
+  min-height: 580px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+html.is-android,
+html.is-android body,
+html.is-android #root,
+html.is-unlock-window,
+html.is-unlock-window body,
+html.is-unlock-window #root {
+  width: 100% !important;
+  min-width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+}
+
+.note-blur-box {
+  filter: blur(5px);
+  transition: filter 0.16s ease;
+}
+
+.note-blur-box:hover,
+.note-blur-box:focus,
+.note-blur-box:focus-within {
+  filter: none;
+}
+
+/* Edge-to-edge layout for AkaromiVaultView inside extension popup */
+.akaromi-ext-vault > div > main {
+  max-width: none !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+.akaromi-ext-vault > div > main > :first-child {
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  padding: 8px 12px !important;
+}
+
+.akaromi-ext-vault > div > main > :nth-child(2) {
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+}
+
+@media (min-width: 640px) {
+  .akaromi-ext-vault > div > main > :nth-child(2) > div > :first-child {
+    width: 35% !important;
+    min-width: 0 !important;
+  }
+}

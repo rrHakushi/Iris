@@ -24,7 +24,7 @@
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/permissions": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
-    "@tabler/icons-react": "^3.55.0",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "@workspace/ui": "workspace:*",
     "react-aria-components": "^1.23.0",
     "recharts": "3.11.3",

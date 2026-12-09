@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { IconKey, IconNote, IconCreditCard, IconTerminal2, IconId, IconFileText } from "@tabler/icons-react"
+import { IconKey, IconNote, IconCreditCard, IconTerminal2, IconId, IconFileText } from "@NamelessLiberty/hephaestus/icons"
 import type { DecryptedCipher } from "@NamelessLiberty/akaromi/lib/pass-types"
 
 interface CipherIconProps {

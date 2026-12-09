@@ -3,9 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react"
 import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
-import { Dialog, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
+import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogTitle, cn } from "@NamelessLiberty/hephaestus"
 import {
   IconUser,
   IconInfoCircle,
@@ -31,8 +29,7 @@ import {
   IconSearch,
   IconDeviceDesktop,
   IconServer,
-} from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
+} from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { useUser } from "@/context/user-context"
 
@@ -72,7 +69,7 @@ const AppSettingsTab = dynamic(() => import("./settings-tabs/tauri/app-tab").the
 // Server Tab (Admin only)
 const ServerSettingsTab = dynamic(() => import("./settings-tabs/server/server-tab").then((m) => m.ServerSettingsTab), { ssr: false })
 
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { useDevice } from "@NamelessLiberty/hephaestus"
 
 export type IrisSettingsCategory =
   "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "import" | "export" | "accounts" | "search" | "app" | "server"
@@ -145,7 +142,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
   const t = useTranslations("navigation.settings")
   const { user } = useUser()
   const isAdmin = hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR)
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const [isTauri, setIsTauri] = useState(false)
 
   useEffect(() => {
@@ -326,25 +323,25 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
 
   return (
     <Dialog
-      isOpen={open}
+      open={open}
       onOpenChange={onOpenChange}
-      showCloseButton={false}
-      isDismissable={false}
-      className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden"
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
     >
-      <DialogTitle className="sr-only">{t("title")}</DialogTitle>
-      <DialogDescription className="sr-only">{t("description")}</DialogDescription>
+      <DialogContent className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden">
+        <DialogTitle className="sr-only">{t("title")}</DialogTitle>
+        <DialogDescription className="sr-only">{t("description")}</DialogDescription>
 
       {/* ========================================================================= */}
       {/* 1. DESKTOP VIEW (md:flex) -> Left Sidebar + Right Tab Content            */}
       {/* ========================================================================= */}
       <div className="relative hidden h-full min-h-0 w-full flex-row overflow-hidden rounded-3xl border border-border bg-background md:flex">
         {/* Left Sidebar */}
-        <aside className="flex h-full min-h-0 w-60 min-w-56 shrink-0 flex-col border-r border-border/60 bg-card/60">
+        <aside className="flex h-full min-h-0 w-60 min-w-56 shrink-0 flex-col border-r border-border/60 bg-(--surface)/60">
           <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-3">
             {groupedNavItems.map((group) => (
               <div key={group.group} className="space-y-0.5">
-                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-muted-foreground/75 uppercase">{group.group}</div>
+                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon
@@ -358,7 +355,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                         }}
                         className={cn(
                           "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-xs font-medium transition-all",
-                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-(--color-dim-pastel) hover:bg-primary/10 hover:text-primary"
                         )}
                       >
                         <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary" : "text-primary/75 group-hover:text-primary")} />
@@ -380,20 +377,20 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
           </div>
 
           {/* Desktop Pinned Footer */}
-          <footer className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-border/60 bg-card/40 px-6 py-3">
+          <footer className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-border/60 bg-(--surface)/40 px-6 py-3">
             <div className="flex min-w-0 flex-1 items-center justify-between">
               {footerContent ? (
                 footerContent
               ) : (
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
+                  <Badge variant="outline">
                     IRIS
                   </Badge>
                 </div>
               )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="sm" className="cursor-pointer rounded-xl text-xs" onPress={() => onOpenChange(false)}>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
                 {t("close")}
               </Button>
             </div>
@@ -406,10 +403,10 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
       {/* ========================================================================= */}
       <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-none border-0 bg-background md:hidden">
         {/* Mobile Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-muted/10 px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-(--accent)/10 px-4">
           {activeMobileItem ? (
             <div className="flex min-w-0 items-center gap-2">
-              <Button variant="ghost" size="sm" onPress={() => setMobileCategory(null)} className="-ml-2 shrink-0 cursor-pointer gap-1.5 rounded-xl px-2 text-xs text-muted-foreground hover:text-foreground">
+              <Button variant="ghost" onClick={() => setMobileCategory(null)}>
                 <IconChevronLeft className="size-4" />
                 <span className="font-medium">{t("back")}</span>
               </Button>
@@ -434,8 +431,8 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
             <div className="animate-in space-y-5 p-4 duration-200 fade-in slide-in-from-left-4">
               {groupedNavItems.map((group) => (
                 <div key={group.group} className="space-y-2">
-                  <div className="px-2 text-[10px] font-bold tracking-wider text-muted-foreground/75 uppercase">{group.group}</div>
-                  <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-card/60 shadow-2xs">
+                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
+                  <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-(--surface)/60 shadow-2xs">
                     {group.items.map((item) => {
                       const Icon = item.icon
                       return (
@@ -451,7 +448,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                             <Icon className="size-4.5 shrink-0 text-primary/75 transition-colors group-hover:text-primary" />
                             <span className="truncate">{item.name}</span>
                           </div>
-                          <IconChevronRight className="size-4 shrink-0 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
+                          <IconChevronRight className="size-4 shrink-0 text-(--color-dim-pastel)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
                         </button>
                       )
                     })}
@@ -464,29 +461,30 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
 
         {/* Mobile Pinned Footer */}
         {isMobile && (
-          <footer className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-card/40 px-4 py-3">
+          <footer className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-(--surface)/40 px-4 py-3">
             <div className="flex min-w-0 flex-1 items-center justify-between">
               {footerContent ? (
                 footerContent
               ) : (
-                <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
+                <Badge variant="outline">
                   IRIS
                 </Badge>
               )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {mobileCategory && !footerContent && (
-                <Button variant="ghost" size="sm" className="cursor-pointer rounded-xl text-xs" onPress={() => setMobileCategory(null)}>
+                <Button variant="ghost" onClick={() => setMobileCategory(null)}>
                   {t("back")}
                 </Button>
               )}
-              <Button variant="outline" size="sm" className="cursor-pointer rounded-xl text-xs" onPress={() => onOpenChange(false)}>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
                 {t("close")}
               </Button>
             </div>
           </footer>
         )}
       </div>
+      </DialogContent>
     </Dialog>
   )
 }

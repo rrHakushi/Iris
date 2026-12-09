@@ -11,14 +11,14 @@ singleQuote = false
 tabWidth = 2
 trailingComma = "es5"
 printWidth = 240
-ignorePatterns = ["dist/", "node_modules/", ".next/", ".turbo/", "coverage/", "pnpm-lock.yaml", ".pnpm-store/", "releases/", "Docs/", "apps/elysia-old/", ".agents/", ".vscode/"]
+ignorePatterns = ["dist/", "node_modules/", ".next/", ".turbo/", "coverage/", "pnpm-lock.yaml", ".pnpm-store/", "releases/", "Docs/", "apps/elysia-old/", ".agents/", ".vscode/", "graphify-out/"]
 
 [fmt.sortTailwindcss]
 stylesheet = "packages/ui/src/styles/globals.css"
 functions = ["cn", "cva"]
 
 [lint]
-ignorePatterns = ["dist/**", ".next/**", "**/.turbo/**", "**/coverage/**", "Docs/**", "releases/**", "apps/elysia-old/**", ".agents/**", ".vscode/**"]
+ignorePatterns = ["dist/**", ".next/**", "**/.turbo/**", "**/coverage/**", "Docs/**", "releases/**", "apps/elysia-old/**", ".agents/**", ".vscode/**", "graphify-out/**"]
 
 [lint.rules]
 # Core ESLint rules

@@ -22,11 +22,9 @@ import {
   IconRotate2,
   IconStar,
   IconX,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 
-import { cn } from "@workspace/ui/lib/utils"
-
-import { Button } from "@workspace/ui/components/button"
+import { Button, cn } from "@NamelessLiberty/hephaestus"
 
 import { useBorealisCard } from "../borealis-card-context"
 import {
@@ -48,6 +46,7 @@ import { FavoriteButton, type FavoriteType } from "../media/favorite-button"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 
 import { normalizeListStatus, type ListStatus } from "../media-list-status-text"
+import { getGenderBadgeClasses } from "../status"
 import type { BorealisCardHoverContentProps, BorealisCardSavePayload } from "../types"
 
 import { formatDateToYmd, synthesizeWatchedEpisodes } from "./shared"
@@ -441,34 +440,42 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
   const editActions = (
     <div className="flex items-center gap-1.5">
-      <button
+      <Button
         type="button"
+        variant="primary"
+        size="xs"
+        iconOnly
+        borderRadius="m"
         disabled={isSaving}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
           handleSave()
         }}
-        className="flex size-7 cursor-pointer items-center justify-center rounded-lg bg-primary font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:opacity-50"
+        className="size-7"
         aria-label="Save"
         title="Save"
       >
         {isSaving ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconCheck className="size-3.5 stroke-[2.5]" />}
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="outline"
+        size="xs"
+        iconOnly
+        borderRadius="m"
         disabled={isSaving}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
           handleCancel()
         }}
-        className="border-frost bg-frost/80 flex size-7 cursor-pointer items-center justify-center rounded-lg border text-primary/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-zinc-800 hover:text-primary disabled:opacity-50"
+        className="size-7"
         aria-label="Cancel"
         title="Cancel"
       >
         <IconX className="size-3.5" />
-      </button>
+      </Button>
     </div>
   )
 
@@ -493,7 +500,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
         zIndex: 9999,
       }}
       className={cn(
-        "border-frost bg-frost pointer-events-auto flex h-auto min-h-0 w-80 max-w-[calc(100vw-24px)] animate-in cursor-auto [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] flex-col overflow-y-auto overscroll-contain rounded-2xl border text-primary shadow-2xl backdrop-blur-2xl duration-150 fade-in-0 select-text zoom-in-95 sm:w-96",
+        "pointer-events-auto flex h-auto min-h-0 w-80 max-w-[calc(100vw-24px)] animate-in cursor-auto [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] flex-col overflow-y-auto overscroll-contain rounded-(--radius-xl) border border-(--frost-border) bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] duration-150 fade-in-0 select-text zoom-in-95 sm:w-96",
         className
       )}
     >
@@ -512,16 +519,15 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
         if (!activeHero) return null
 
         return (
-          <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-t-2xl bg-muted">
+          <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-t-2xl bg-(--surface)">
             <img src={activeHero} alt="" className={cn("size-full object-cover", !heroBanner && "scale-125 blur-md brightness-60")} />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-transparent dark:from-zinc-950 dark:via-zinc-950/50" />
           </div>
         )
       })()}
 
       {/* Tabs Icon Navigation Bar - Active tab expands icon with text label (only visible when showTabNav is true) */}
       {config.showTabNav && (
-        <div className="border-frost bg-frost/80 relative z-20 flex shrink-0 items-center justify-between gap-1 border-b px-2.5 py-1.5 backdrop-blur-md">
+        <div className="relative z-20 flex shrink-0 items-center justify-between gap-1 border-b border-(--frost-border) px-2.5 py-1.5">
           <div className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto">
             <button
               type="button"
@@ -625,19 +631,23 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
           {/* Edit button (pencil) -> save + cancel icons while editing */}
           {config.canEdit && !isHoverCardEditing && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="xs"
+              iconOnly
+              borderRadius="m"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
                 setIsHoverCardEditing?.(true)
               }}
-              className="border-frost bg-frost/80 relative z-20 ms-auto flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-muted hover:text-primary dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary"
+              className="relative z-20 ms-auto size-7 shrink-0"
               aria-label="Edit list entry"
               title="Edit list entry"
             >
               <IconPencil className="size-3.5" />
-            </button>
+            </Button>
           )}
           {config.canEdit && isHoverCardEditing && <div className="relative z-20 ms-auto">{editActions}</div>}
         </div>
@@ -699,7 +709,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                           : data.type === "studio" || data.type === "studios"
                             ? "STUDIO"
                             : (toBackendMediaType(data.type) as FavoriteType)
-                    return <FavoriteButton targetId={favId} type={favType} title={data.title} size="icon-sm" variant="secondary" className="border-frost size-7 rounded-lg border backdrop-blur-md" />
+                    return <FavoriteButton targetId={favId} type={favType} title={data.title} size="icon-sm" variant="outline" className="size-7 rounded-lg" />
                   })()}
                   {config.canEdit && !config.showTabNav && (
                     <button
@@ -740,7 +750,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
               {/* Score next to format badge */}
               {details?.scoreFormatted && (
-                <div className="bg-frost inline-flex items-center gap-1 rounded-md border border-primary/40 px-1.5 py-0.5 font-mono text-[10px] font-black text-foreground shadow-md backdrop-blur-md transition-colors hover:border-primary hover:bg-black/60">
+                <div className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-(--surface)/80 px-1.5 py-0.5 font-mono text-[10px] font-black text-(--foreground) shadow-xs">
                   <IconStar className="size-3 text-primary" />
                   <span>{details.scoreFormatted}</span>
                 </div>
@@ -770,7 +780,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
               {/* Gender badge for characters/people */}
               {effectiveGender && (
-                <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase transition-colors hover:text-primary">{effectiveGender}</span>
+                <span className={cn("inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase transition-colors", getGenderBadgeClasses(effectiveGender))}>{effectiveGender}</span>
               )}
 
               {/* Age badge for characters/people */}
@@ -801,9 +811,11 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md",
-                          draftPriority === "ULTRA" && "border-purple-500/50 bg-purple-500/15 text-purple-600 dark:text-purple-300",
-                          draftPriority === "HIGH" && "border-rose-500/50 bg-rose-500/15 text-rose-600 dark:text-rose-300",
-                          draftPriority === "MEDIUM" && "border-amber-500/50 bg-amber-500/15 text-amber-600 dark:text-amber-300"
+                          draftPriority === "EXTREME" && "border-(--color-priority-extreme-vibrant)/50 bg-(--color-priority-extreme-vibrant)/15 text-(--color-priority-extreme-vibrant)",
+                          draftPriority === "ULTRA" && "border-(--color-priority-ultra-vibrant)/50 bg-(--color-priority-ultra-vibrant)/15 text-(--color-priority-ultra-vibrant)",
+                          draftPriority === "HIGHER" && "border-(--color-priority-higher-vibrant)/50 bg-(--color-priority-higher-vibrant)/15 text-(--color-priority-higher-vibrant)",
+                          draftPriority === "HIGH" && "border-(--color-priority-high-vibrant)/50 bg-(--color-priority-high-vibrant)/15 text-(--color-priority-high-vibrant)",
+                          draftPriority === "MEDIUM" && "border-(--color-priority-medium-vibrant)/50 bg-(--color-priority-medium-vibrant)/15 text-(--color-priority-medium-vibrant)"
                         )}
                       >
                         <IconFlag className="size-3" />
@@ -837,11 +849,11 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
             {/* Voice Actor Spotlight for Characters */}
             {details?.actor && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-border/60 bg-muted/60 p-2.5 select-text">
+              <div className="flex items-center gap-2.5 rounded-xl border border-(--border) bg-(--surface)/70 p-2.5 select-text">
                 {details.actor.image ? (
-                  <img src={details.actor.image} alt={details.actor.namePrimary} className="size-9 shrink-0 rounded-full object-cover ring-1 ring-border/50" />
+                  <img src={details.actor.image} alt={details.actor.namePrimary} className="size-9 shrink-0 rounded-full object-cover ring-1 ring-(--border)" />
                 ) : (
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-primary">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--accent) text-xs font-bold text-primary">
                     <IconMicrophone className="size-4" />
                   </div>
                 )}
@@ -868,7 +880,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 if (appearances.length === 0) return null
 
                 return (
-                  <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/60 p-2.5 select-text">
+                  <div className="flex flex-col gap-2 rounded-xl border border-(--border) bg-(--surface)/70 p-2.5 select-text">
                     <span className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">{appearances.length === 1 ? "Appearance" : `Appearances (${appearances.length})`}</span>
                     <div className="flex max-h-48 [scrollbar-width:thin] flex-col gap-2 overflow-y-auto pe-1">
                       {appearances.map((app) => {
@@ -878,12 +890,12 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                             key={`${app.mediaType}-${app.id}`}
                             href={getMediaDetailHref(app.mediaType, app.id)}
                             onClick={(e) => e.stopPropagation()}
-                            className="group/app flex items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-muted/80"
+                            className="group/app flex items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-(--accent)"
                           >
                             {app.coverImage ? (
-                              <img src={app.coverImage} alt={app.titlePrimary} className="h-10 w-7 shrink-0 rounded-md object-cover ring-1 ring-border/50" />
+                              <img src={app.coverImage} alt={app.titlePrimary} className="h-10 w-7 shrink-0 rounded-md object-cover ring-1 ring-(--border)" />
                             ) : (
-                              <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-bold text-primary">
+                              <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded-md bg-(--accent) text-xs font-bold text-primary">
                                 <IconDeviceTv className="size-3.5" />
                               </div>
                             )}
@@ -903,7 +915,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
             {details?.genres && details.genres.length > 0 && (
               <div className="flex flex-wrap gap-1.5 border-t border-border/60 pt-2.5">
                 {details.genres.map((genre, idx) => (
-                  <span key={idx} className="rounded-md border border-border/60 bg-muted/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:text-primary">
+                  <span key={idx} className="rounded-md border border-(--border) bg-(--surface)/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-(--foreground) shadow-2xs transition-colors hover:border-primary/40 hover:text-primary">
                     {genre}
                   </span>
                 ))}

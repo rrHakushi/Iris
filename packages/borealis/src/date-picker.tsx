@@ -3,7 +3,7 @@
 import * as React from "react"
 import { parseDate, type CalendarDate, getLocalTimeZone, today } from "@internationalized/date"
 import { Dialog, Heading } from "react-aria-components"
-import { IconCalendar, IconX } from "@tabler/icons-react"
+import { IconCalendar, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Calendar } from "@workspace/ui/components/calendar"
 import { Popover, PopoverTrigger } from "@workspace/ui/components/popover"

@@ -133,7 +133,7 @@ export function getProgressUnitLabel(category: CanonicalMediaCategory): string {
 export interface MediaListEntryData {
   id?: number
   status: MediaListStatus
-  priority?: "LOW" | "MEDIUM" | "HIGH" | "ULTRA" | string
+  priority?: "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME" | string
   progress: number
   score: number | null
   notes: string | null

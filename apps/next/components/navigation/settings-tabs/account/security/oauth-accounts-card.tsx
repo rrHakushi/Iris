@@ -1,10 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconLink, IconUnlink, IconShieldCheck } from "@tabler/icons-react"
+import { Button, Badge, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconLink, IconUnlink, IconShieldCheck } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 
@@ -68,14 +66,14 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border/60 bg-muted/20 p-5">
+    <div className="space-y-4 rounded-2xl border border-border/60 bg-(--accent)/20 p-5">
       <div className="flex items-center gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
           <IconShieldCheck className="size-4.5" />
         </div>
         <div>
           <h3 className="text-sm font-semibold text-foreground">External OAuth Login</h3>
-          <p className="text-xs text-muted-foreground">Link external identity providers to sign in to your account.</p>
+          <p className="text-xs text-(--color-dim-pastel)">Link external identity providers to sign in to your account.</p>
         </div>
       </div>
 
@@ -91,17 +89,17 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-foreground">{item.name}</span>
                   {item.linked ? (
-                    <Badge variant="outline" className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400">
+                    <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                       Linked
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="h-4.5 border-border/70 px-2 text-[10px] font-normal text-muted-foreground">
+                    <Badge variant="outline" className="text-(--color-dim-pastel)">
                       Not linked
                     </Badge>
                   )}
                 </div>
                 {item.linked && (item.displayName || item.email) && (
-                  <p className="truncate text-[11px] text-muted-foreground">
+                  <p className="truncate text-[11px] text-(--color-dim-pastel)">
                     {item.displayName}
                     {item.displayName && item.email ? " • " : ""}
                     {item.email}
@@ -113,16 +111,15 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  isDisabled={unlinkingProvider === item.provider}
-                  onPress={() => void handleUnlink(item.provider, item.name)}
-                  className="h-8 gap-1.5 rounded-xl px-3 text-xs text-destructive hover:border-destructive/40 hover:bg-destructive/10"
+                  disabled={unlinkingProvider === item.provider}
+                  onClick={() => void handleUnlink(item.provider, item.name)}
+                  className="text-destructive hover:border-destructive/40 hover:bg-destructive/10"
                 >
                   {unlinkingProvider === item.provider ? <Spinner className="size-3.5" /> : <IconUnlink className="size-3.5" />}
                   <span>Unlink</span>
                 </Button>
               ) : (
-                <Button type="button" variant="outline" size="sm" onPress={() => handleLink(item.provider)} className="h-8 gap-1.5 rounded-xl px-3 text-xs">
+                <Button type="button" variant="outline" onClick={() => handleLink(item.provider)}>
                   <IconLink className="size-3.5" />
                   <span>Link</span>
                 </Button>

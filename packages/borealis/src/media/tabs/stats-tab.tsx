@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
-import { IconChartBar, IconClock, IconExternalLink, IconHeadphones, IconHeart, IconPlayerPlay, IconRepeat, IconStarFilled, IconTrendingUp, IconUsers } from "@tabler/icons-react"
+import { IconChartBar, IconClock, IconExternalLink, IconHeadphones, IconHeart, IconPlayerPlay, IconRepeat, IconStarFilled, IconTrendingUp, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import type { NormalizedMediaData } from "../media-types"
 
 interface StatsTabProps {

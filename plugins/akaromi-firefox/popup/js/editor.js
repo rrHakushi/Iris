@@ -1077,9 +1077,379 @@
   formEditCipher?.addEventListener("input", queueSaveEditDraft)
   formEditCipher?.addEventListener("change", saveEditDraftNow)
 
+  // ----------------------------------------------------
+  // Inline Edit Mode in Detail Pane (Akaromi Web Parity)
+  // ----------------------------------------------------
+  let activeInlineCipher = null
+  let inlineAddresses = []
+  let inlineExtraPasswords = []
+  let inlineFocusStates = { mainPw: false, extra: {} }
+
+  function isValidEmailFormat(val) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || "").trim())
+  }
+
+  function exitInlineEdit() {
+    state.inlineEditing = false
+    activeInlineCipher = null
+    const container = document.getElementById("detail-inline-edit-container")
+    const viewCard = document.getElementById("detail-view-card")
+    const btnEdit = document.getElementById("btn-detail-edit")
+    const btnSave = document.getElementById("btn-detail-save")
+    const btnCancel = document.getElementById("btn-detail-cancel-edit")
+    const btnMore = document.getElementById("btn-detail-more")
+    if (container) {
+      container.style.display = "none"
+      container.replaceChildren()
+    }
+    if (viewCard) viewCard.style.display = "block"
+    if (btnEdit) btnEdit.style.display = "inline-flex"
+    if (btnMore) btnMore.style.display = "inline-flex"
+    if (btnSave) btnSave.style.display = "none"
+    if (btnCancel) btnCancel.style.display = "none"
+  }
+
+  function renderInlineEditForm() {
+    const container = document.getElementById("detail-inline-edit-container")
+    if (!container || !activeInlineCipher) return
+    const d = activeInlineCipher._draftData
+    const subType = d.itemType || (activeInlineCipher.type === "SSH_KEY" ? "ssh" : "login")
+    const splitEmailMode = Boolean(d._splitEmailMode)
+
+    const addrRowsHtml = inlineAddresses
+      .map(
+        (u, idx) => `
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+          <input type="text" class="form-input inline-addr-uri" data-addr-idx="${idx}" value="${escapeHtml(u.uri || "")}" placeholder="https://example.com" style="flex:1" />
+          <select class="form-select mini inline-addr-match" data-addr-idx="${idx}">
+            <option value="domain" ${!u.match || u.match === "domain" ? "selected" : ""}>Base domain</option>
+            <option value="host" ${u.match === "host" ? "selected" : ""}>Host</option>
+            <option value="startsWith" ${u.match === "startsWith" ? "selected" : ""}>Starts with</option>
+            <option value="exact" ${u.match === "exact" ? "selected" : ""}>Exact</option>
+            <option value="regex" ${u.match === "regex" ? "selected" : ""}>Regex</option>
+          </select>
+          <button type="button" class="icon-btn-round mini inline-addr-del" data-addr-idx="${idx}" title="Remove">×</button>
+        </div>
+      `
+      )
+      .join("")
+
+    const extraPwHtml = inlineExtraPasswords
+      .map(
+        (ep, idx) => `
+        <div style="margin-bottom:10px;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+            <input type="text" class="form-input inline-ep-label" data-ep-idx="${idx}" value="${escapeHtml(ep.label || "")}" placeholder="Password" style="width:120px" />
+            <input type="password" class="form-input inline-ep-val" data-ep-idx="${idx}" value="${escapeHtml(ep.value || "")}" placeholder="Password..." style="flex:1" />
+            <button type="button" class="icon-btn-round mini inline-ep-gen" data-ep-idx="${idx}" title="Generate password">✨</button>
+            <button type="button" class="icon-btn-round mini inline-ep-del" data-ep-idx="${idx}" title="Remove">×</button>
+          </div>
+          <div id="inline-ep-strength-${idx}">${global.AkaromiTools ? global.AkaromiTools.renderStrengthCardHtml(ep.value || "", Boolean(inlineFocusStates.extra[idx])) : ""}</div>
+        </div>
+      `
+      )
+      .join("")
+
+    const loginSectionHtml =
+      subType === "login"
+        ? `
+        <div class="tool-card">
+          ${
+            splitEmailMode
+              ? `
+            <div class="tool-grid-2">
+              <div>
+                <div class="field-label" style="margin-bottom:4px">Username</div>
+                <input type="text" id="inline-edit-username" class="form-input" value="${escapeHtml(d.username || "")}" placeholder="Username" />
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:4px">Email</div>
+                <input type="email" id="inline-edit-email" class="form-input" value="${escapeHtml(d.email || "")}" placeholder="Email" />
+              </div>
+            </div>`
+              : `
+            <div>
+              <div class="field-label" style="margin-bottom:4px">Username or Email</div>
+              <input type="text" id="inline-edit-single-ident" class="form-input" value="${escapeHtml(d.email || d.username || "")}" placeholder="Username or Email" />
+              <button type="button" id="btn-inline-add-email" class="text-btn mini" style="margin-top:4px">+ Add Email</button>
+            </div>`
+          }
+
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Password</div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="password" id="inline-edit-password" class="form-input" value="${escapeHtml(d.password || "")}" placeholder="Password..." style="flex:1" />
+              <button type="button" id="btn-inline-gen-main" class="icon-btn-round mini" title="Generate password">✨</button>
+            </div>
+            <div id="inline-main-pw-strength">${global.AkaromiTools ? global.AkaromiTools.renderStrengthCardHtml(d.password || "", inlineFocusStates.mainPw) : ""}</div>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Additional Passwords</div>
+            ${extraPwHtml}
+            <button type="button" id="btn-inline-add-ep" class="text-btn mini">+ Add Password</button>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom:4px">TOTP Secret</div>
+            <input type="password" id="inline-edit-totp" class="form-input" value="${escapeHtml(d.totpSecret || "")}" placeholder="Base32 secret or otpauth:// URI" />
+          </div>
+        </div>
+
+        <div class="tool-card" style="margin-top:8px">
+          <div class="field-label">Addresses</div>
+          ${addrRowsHtml}
+          <button type="button" id="btn-inline-add-addr" class="text-btn mini">+ Add Address</button>
+        </div>
+      `
+        : ""
+
+    const html = `
+      <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:14px">
+        <div class="tool-card">
+          <div class="field-label">Title</div>
+          <input type="text" id="inline-edit-title" class="form-input" value="${escapeHtml(activeInlineCipher._draftTitle || "")}" placeholder="Item title" />
+        </div>
+        ${loginSectionHtml}
+        <div class="tool-card">
+          <div class="field-label">Notes</div>
+          <textarea id="inline-edit-notes" class="tool-textarea note-blur-box" placeholder="Notes...">${escapeHtml(d.notes || d.noteBody || "")}</textarea>
+        </div>
+      </div>
+    `
+
+    safeSetTemplate(container, html)
+
+    // Bind Title & Notes
+    document.getElementById("inline-edit-title")?.addEventListener("input", (e) => {
+      activeInlineCipher._draftTitle = e.target.value
+    })
+    document.getElementById("inline-edit-notes")?.addEventListener("input", (e) => {
+      d.notes = e.target.value
+    })
+
+    // Bind Smart Username / Email
+    document.getElementById("inline-edit-single-ident")?.addEventListener("input", (e) => {
+      const val = e.target.value
+      if (isValidEmailFormat(val)) {
+        d.email = val
+        d.username = ""
+      } else {
+        d.username = val
+        d.email = ""
+      }
+    })
+    document.getElementById("btn-inline-add-email")?.addEventListener("click", () => {
+      const cur = (document.getElementById("inline-edit-single-ident")?.value || "").trim()
+      if (isValidEmailFormat(cur)) {
+        d.email = cur
+        d.username = ""
+      } else {
+        d.username = cur
+        d.email = ""
+      }
+      d._splitEmailMode = true
+      renderInlineEditForm()
+    })
+    document.getElementById("inline-edit-username")?.addEventListener("input", (e) => (d.username = e.target.value))
+    document.getElementById("inline-edit-email")?.addEventListener("input", (e) => (d.email = e.target.value))
+
+    // Bind Main Password: reveal on focus, hide on blur, active-only strength tips
+    const mainPwEl = document.getElementById("inline-edit-password")
+    const updateMainStrength = () => {
+      const wrap = document.getElementById("inline-main-pw-strength")
+      if (wrap && global.AkaromiTools) {
+        safeSetTemplate(wrap, global.AkaromiTools.renderStrengthCardHtml(d.password || "", inlineFocusStates.mainPw))
+      }
+    }
+    mainPwEl?.addEventListener("focus", () => {
+      mainPwEl.type = "text"
+      inlineFocusStates.mainPw = true
+      updateMainStrength()
+    })
+    mainPwEl?.addEventListener("blur", () => {
+      mainPwEl.type = "password"
+      inlineFocusStates.mainPw = false
+      updateMainStrength()
+    })
+    mainPwEl?.addEventListener("input", (e) => {
+      d.password = e.target.value
+      updateMainStrength()
+    })
+    document.getElementById("btn-inline-gen-main")?.addEventListener("click", () => {
+      if (global.AkaromiGenerator?.openGeneratorModal && mainPwEl) {
+        global.AkaromiGenerator.openGeneratorModal(mainPwEl)
+      } else {
+        d.password = IrisCrypto.generatePassword({ length: 24 })
+        if (mainPwEl) mainPwEl.value = d.password
+        updateMainStrength()
+      }
+    })
+
+    // Bind TOTP Secret: reveal on focus, hide on blur
+    const totpEl = document.getElementById("inline-edit-totp")
+    totpEl?.addEventListener("focus", () => (totpEl.type = "text"))
+    totpEl?.addEventListener("blur", () => (totpEl.type = "password"))
+    totpEl?.addEventListener("input", (e) => (d.totpSecret = e.target.value))
+
+    // Bind Additional Passwords
+    container.querySelectorAll(".inline-ep-label").forEach((el) => {
+      el.addEventListener("input", (e) => {
+        const idx = parseInt(el.dataset.epIdx, 10)
+        if (inlineExtraPasswords[idx]) inlineExtraPasswords[idx].label = e.target.value
+      })
+    })
+    container.querySelectorAll(".inline-ep-val").forEach((el) => {
+      const idx = parseInt(el.dataset.epIdx, 10)
+      const refreshEpStrength = () => {
+        const wrap = document.getElementById(`inline-ep-strength-${idx}`)
+        if (wrap && global.AkaromiTools && inlineExtraPasswords[idx]) {
+          safeSetTemplate(wrap, global.AkaromiTools.renderStrengthCardHtml(inlineExtraPasswords[idx].value || "", Boolean(inlineFocusStates.extra[idx])))
+        }
+      }
+      el.addEventListener("focus", () => {
+        el.type = "text"
+        inlineFocusStates.extra[idx] = true
+        refreshEpStrength()
+      })
+      el.addEventListener("blur", () => {
+        el.type = "password"
+        inlineFocusStates.extra[idx] = false
+        refreshEpStrength()
+      })
+      el.addEventListener("input", (e) => {
+        if (inlineExtraPasswords[idx]) inlineExtraPasswords[idx].value = e.target.value
+        refreshEpStrength()
+      })
+    })
+    container.querySelectorAll(".inline-ep-gen").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.epIdx, 10)
+        const target = container.querySelector(`.inline-ep-val[data-ep-idx="${idx}"]`)
+        if (global.AkaromiGenerator?.openGeneratorModal && target) {
+          global.AkaromiGenerator.openGeneratorModal(target)
+        } else if (inlineExtraPasswords[idx]) {
+          inlineExtraPasswords[idx].value = IrisCrypto.generatePassword({ length: 24 })
+          renderInlineEditForm()
+        }
+      })
+    })
+    container.querySelectorAll(".inline-ep-del").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.epIdx, 10)
+        inlineExtraPasswords.splice(idx, 1)
+        renderInlineEditForm()
+      })
+    })
+    document.getElementById("btn-inline-add-ep")?.addEventListener("click", () => {
+      inlineExtraPasswords.push({ label: "Password", value: "" })
+      renderInlineEditForm()
+    })
+
+    // Bind Addresses
+    container.querySelectorAll(".inline-addr-uri").forEach((el) => {
+      el.addEventListener("input", (e) => {
+        const idx = parseInt(el.dataset.addrIdx, 10)
+        if (inlineAddresses[idx]) inlineAddresses[idx].uri = e.target.value
+      })
+    })
+    container.querySelectorAll(".inline-addr-match").forEach((el) => {
+      el.addEventListener("change", (e) => {
+        const idx = parseInt(el.dataset.addrIdx, 10)
+        if (inlineAddresses[idx]) inlineAddresses[idx].match = e.target.value
+      })
+    })
+    container.querySelectorAll(".inline-addr-del").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.addrIdx, 10)
+        inlineAddresses.splice(idx, 1)
+        renderInlineEditForm()
+      })
+    })
+    document.getElementById("btn-inline-add-addr")?.addEventListener("click", () => {
+      inlineAddresses.push({ uri: "", match: "domain" })
+      renderInlineEditForm()
+    })
+  }
+
+  function enterInlineEdit(cipher) {
+    if (!cipher) return
+    state.inlineEditing = true
+    const dataCopy = JSON.parse(JSON.stringify(cipher.data || {}))
+    dataCopy._splitEmailMode = Boolean(dataCopy.email && dataCopy.username && dataCopy.email !== dataCopy.username)
+    activeInlineCipher = {
+      ...cipher,
+      _draftTitle: cipher.title || "",
+      _draftData: dataCopy,
+    }
+    inlineAddresses = (dataCopy.uris || []).map((u) => (typeof u === "string" ? { uri: u, match: "domain" } : { uri: u.uri || "", match: u.match || "domain" }))
+    inlineExtraPasswords = Array.isArray(dataCopy.additionalPasswords)
+      ? dataCopy.additionalPasswords.map((p) => ({ label: p.label || "Password", value: p.value || "" }))
+      : []
+    inlineFocusStates = { mainPw: false, extra: {} }
+
+    const container = document.getElementById("detail-inline-edit-container")
+    const viewCard = document.getElementById("detail-view-card")
+    const btnEdit = document.getElementById("btn-detail-edit")
+    const btnSave = document.getElementById("btn-detail-save")
+    const btnCancel = document.getElementById("btn-detail-cancel-edit")
+    const btnMore = document.getElementById("btn-detail-more")
+    if (viewCard) viewCard.style.display = "none"
+    if (container) container.style.display = "block"
+    if (btnEdit) btnEdit.style.display = "none"
+    if (btnMore) btnMore.style.display = "none"
+    if (btnSave) btnSave.style.display = "inline-flex"
+    if (btnCancel) btnCancel.style.display = "inline-flex"
+
+    renderInlineEditForm()
+  }
+
+  async function saveInlineEdit() {
+    if (!activeInlineCipher) return
+    const title = (activeInlineCipher._draftTitle || "").trim()
+    if (!title) {
+      showToast("Title is required")
+      return
+    }
+    const d = activeInlineCipher._draftData
+    delete d._splitEmailMode
+    d.title = title
+    d.uris = inlineAddresses.filter((a) => a.uri && a.uri.trim()).map((a) => ({ uri: a.uri.trim(), match: a.match || "domain" }))
+    d.additionalPasswords = inlineExtraPasswords.filter((p) => p.value || p.label)
+
+    const btnSave = document.getElementById("btn-detail-save")
+    if (btnSave) btnSave.disabled = true
+    try {
+      await ext.runtime.sendMessage({
+        action: "UPDATE_CIPHER",
+        payload: {
+          id: activeInlineCipher.id,
+          type: activeInlineCipher.type || "LOGIN",
+          favorite: Boolean(activeInlineCipher.favorite),
+          title,
+          data: d,
+        },
+      })
+      showToast("Item updated")
+      exitInlineEdit()
+      if (global.AkaromiVault?.loadVaultData) {
+        await global.AkaromiVault.loadVaultData()
+      }
+    } catch (err) {
+      showToast(err.message || "Failed to update item")
+    } finally {
+      if (btnSave) btnSave.disabled = false
+    }
+  }
+
+  document.getElementById("btn-detail-save")?.addEventListener("click", saveInlineEdit)
+  document.getElementById("btn-detail-cancel-edit")?.addEventListener("click", exitInlineEdit)
+
   global.AkaromiEditor = {
     openCreateModal,
     openEditModal,
+    enterInlineEdit,
+    exitInlineEdit,
     saveEditDraftNow,
     clearEditDraft,
     restoreDraftState,

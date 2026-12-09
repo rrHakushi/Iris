@@ -40,7 +40,7 @@ import {
   IconTerminal2,
   IconUser,
   IconWorld,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 
 const CURATED_TABLER_ICONS: Record<string, React.ComponentType<any>> = {
   IconAlertCircle,
@@ -109,13 +109,13 @@ let catalogPromise: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
 /**
- * Lazily loads the full @tabler/icons-react catalog into a separate async chunk
- * only when needed (e.g. PageBuilder icon picker or un-curated dynamic icon).
+ * Lazily loads the full Hephaestus icon catalog into a separate async chunk
+ * when needed (e.g. PageBuilder icon picker or un-curated dynamic icon).
  */
 export function loadTablerIconCatalog(): Promise<void> {
   if (catalogLoaded) return Promise.resolve()
   if (!catalogPromise) {
-    catalogPromise = import("@tabler/icons-react")
+    catalogPromise = import("@NamelessLiberty/hephaestus/icons")
       .then((mod) => {
         for (const [exportName, Component] of Object.entries(mod)) {
           if (!exportName.startsWith("Icon") || !isValidIconComponent(Component)) {

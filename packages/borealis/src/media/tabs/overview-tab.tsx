@@ -28,10 +28,11 @@ import {
   IconMicrophone,
   IconPlayerPlay,
   IconPlayerPause,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { usePlayAudio } from "@NamelessLiberty/hephaestus/hooks/use-play-audio"
 import { GlassCard } from "../../glass-card"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences, parseMalThemeSong, getDeezerFallbackSearchUrl } from "@NamelessLiberty/shared"
@@ -204,43 +205,15 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
   const hasThemeSongs = opSongs.length > 0 || edSongs.length > 0
 
   // Theme songs 30s audio preview playback state
-  const [playingThemeAudio, setPlayingThemeAudio] = React.useState<string | null>(null)
-  const themeAudioRef = React.useRef<HTMLAudioElement | null>(null)
-
-  React.useEffect(() => {
-    return () => {
-      if (themeAudioRef.current) {
-        themeAudioRef.current.pause()
-        themeAudioRef.current = null
-      }
-    }
-  }, [])
+  const { currentSource: playingThemeAudioSource, isPlaying: isThemeAudioPlaying, toggle: toggleThemeAudio } = usePlayAudio()
+  const playingThemeAudio = isThemeAudioPlaying && typeof playingThemeAudioSource === "string" ? playingThemeAudioSource : null
 
   const handleToggleThemeAudio = React.useCallback(
     (audioUrl: string | null) => {
       if (!audioUrl) return
-
-      if (playingThemeAudio === audioUrl) {
-        if (themeAudioRef.current) {
-          themeAudioRef.current.pause()
-        }
-        setPlayingThemeAudio(null)
-      } else {
-        if (themeAudioRef.current) {
-          themeAudioRef.current.pause()
-        }
-        const audio = new Audio(audioUrl)
-        themeAudioRef.current = audio
-        setPlayingThemeAudio(audioUrl)
-        audio.play().catch(() => {
-          setPlayingThemeAudio(null)
-        })
-        audio.addEventListener("ended", () => {
-          setPlayingThemeAudio(null)
-        })
-      }
+      void toggleThemeAudio(audioUrl)
     },
-    [playingThemeAudio]
+    [toggleThemeAudio]
   )
 
   // Studios breakdown

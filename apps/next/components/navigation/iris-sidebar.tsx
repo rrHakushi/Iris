@@ -8,6 +8,18 @@ import { useTranslations } from "next-intl"
 import { hasPermission } from "@NamelessLiberty/permissions"
 import { cn } from "@workspace/ui/lib/utils"
 import {
+  Badge,
+  Button,
+  ButtonGroup,
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownLabel,
+  DropdownSeparator,
+  DropdownSub,
+  DropdownSubContent,
+  DropdownSubTrigger,
+  DropdownTrigger,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -15,38 +27,31 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   useSidebar,
-} from "@workspace/ui/components/sidebar"
-import { DropdownMenu, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@workspace/ui/components/dropdown-menu"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { IconChevronDown, IconAdjustmentsHorizontal } from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus"
+import { IconChevronDown, IconAdjustmentsHorizontal } from "@NamelessLiberty/hephaestus/icons"
 import { useUser } from "@/context/user-context"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { applySidebarCustomization, hasActiveDescendant, isRouteActive } from "@/lib/navigation"
 import { getAppSidebarCustomization, type AppSidebarCustomization } from "@NamelessLiberty/shared"
 import type { SidebarConfig, SidebarItem, SidebarItemChild, SidebarSection } from "@/types/sidebar-config"
-import { formatBadgeNumber } from "@/lib/numbers"
+import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { useIrisSidebar } from "./sidebar-provider"
 import { IrisBottomDock } from "./iris-bottom-dock"
 import { IrisAppMenu } from "./iris-app-menu"
 import { IrisUserMenu, openSettingsModal } from "./iris-user-menu"
-import { useDragScroll } from "@/hooks/use-drag-scroll"
+import { useDragScroll } from "@NamelessLiberty/hephaestus/hooks/use-drag-scroll"
 
 function formatBadge(badge: string | number | undefined): string | null {
   if (badge === undefined || badge === null || badge === "") return null
   if (typeof badge === "number") {
-    return formatBadgeNumber(badge, 2)
+    return NumberUtils.formatBadge(badge, 2)
   }
   const numeric = Number(badge)
   if (!isNaN(numeric) && String(badge).trim() !== "") {
-    return formatBadgeNumber(numeric, 2)
+    return NumberUtils.formatBadge(numeric, 2)
   }
   return String(badge)
 }
@@ -61,38 +66,36 @@ function renderHorizontalSubDropdowns(children: SidebarItemChild[], pathname: st
 
     if (nested) {
       return (
-        <DropdownMenuSub key={cIdx}>
-          <DropdownMenuSubTrigger textValue={child.label} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", (isSubActive || isDescActive) && "bg-primary/10 font-bold text-primary")}>
+        <DropdownSub key={cIdx}>
+          <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", (isSubActive || isDescActive) && "bg-primary/10 font-bold text-primary")}>
             <span className="flex items-center gap-2">
               {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
               <span>{child.label}</span>
             </span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent placement="end top" offset={6} className="min-w-44 rounded-2xl p-1.5 shadow-xl">
+          </DropdownSubTrigger>
+          <DropdownSubContent className="min-w-44 rounded-2xl p-1.5 shadow-xl">
             {child.href && (
-              <DropdownMenuItem
-                textValue={child.label}
+              <DropdownItem
                 className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary/10 font-bold text-primary")}
-                onAction={() => onNavigate(child)}
+                onClick={() => onNavigate(child)}
               >
                 <span className="flex items-center gap-2">
                   {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
                   <span>{child.label}</span>
                 </span>
-              </DropdownMenuItem>
+              </DropdownItem>
             )}
             {renderHorizontalSubDropdowns(nested, pathname, searchParams, onNavigate, depth + 1)}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+          </DropdownSubContent>
+        </DropdownSub>
       )
     }
 
     return (
-      <DropdownMenuItem
+      <DropdownItem
         key={cIdx}
-        textValue={child.label}
         className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary/10 font-bold text-primary")}
-        onAction={() => onNavigate(child)}
+        onClick={() => onNavigate(child)}
       >
         <span className="flex items-center gap-2">
           {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
@@ -103,7 +106,7 @@ function renderHorizontalSubDropdowns(children: SidebarItemChild[], pathname: st
             {formatBadge(child.badge)}
           </Badge>
         )}
-      </DropdownMenuItem>
+      </DropdownItem>
     )
   })
 }
@@ -119,10 +122,10 @@ function renderVerticalSubMenu(
   depth = 2
 ): React.ReactNode {
   return (
-    <SidebarMenuSub className="ms-3.5 me-0 mt-1 border-s border-sidebar-border/60 ps-2 pe-0">
+    <ul className="ms-3.5 me-0 mt-1 flex flex-col gap-0.5 border-s border-(--border)/60 ps-2 pe-0">
       {children.map((child, childIdx) => {
         if (child.component) {
-          return <SidebarMenuSubItem key={childIdx}>{child.component}</SidebarMenuSubItem>
+          return <SidebarMenuItem key={childIdx}>{child.component}</SidebarMenuItem>
         }
 
         const subKey = `${parentKey}:${child.dataKey || child.label || childIdx}`
@@ -133,10 +136,11 @@ function renderVerticalSubMenu(
 
         if (nested) {
           return (
-            <SidebarMenuSubItem key={childIdx}>
+            <SidebarMenuItem key={childIdx}>
               <div className="flex items-center gap-0.5">
                 {child.href && !child.preventRedirect ? (
-                  <SidebarMenuSubButton
+                  <SidebarMenuButton
+                    size="s"
                     href={child.href}
                     isActive={isSubDirectActive}
                     className={cn("min-w-0 flex-1 justify-between gap-2", isSubDirectActive ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary" : isNestedActive ? "font-medium text-foreground" : "")}
@@ -146,7 +150,7 @@ function renderVerticalSubMenu(
                       {child.icon && <span className="shrink-0">{child.icon}</span>}
                       <span className="truncate">{child.label}</span>
                     </span>
-                  </SidebarMenuSubButton>
+                  </SidebarMenuButton>
                 ) : (
                   <button
                     type="button"
@@ -170,13 +174,14 @@ function renderVerticalSubMenu(
                 </button>
               </div>
               {isSubOpen && renderVerticalSubMenu(nested, subKey, pathname, searchParams, openItems, toggleItem, handleNavClick, depth + 1)}
-            </SidebarMenuSubItem>
+            </SidebarMenuItem>
           )
         }
 
         return (
-          <SidebarMenuSubItem key={childIdx}>
-            <SidebarMenuSubButton
+          <SidebarMenuItem key={childIdx}>
+            <SidebarMenuButton
+              size="s"
               href={child.href || "#"}
               isActive={isSubDirectActive}
               className={cn("w-full justify-between gap-2", isSubDirectActive && "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary")}
@@ -193,11 +198,11 @@ function renderVerticalSubMenu(
                   {formatBadge(child.badge)}
                 </Badge>
               )}
-            </SidebarMenuSubButton>
-          </SidebarMenuSubItem>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         )
       })}
-    </SidebarMenuSub>
+    </ul>
   )
 }
 
@@ -387,6 +392,38 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
     return applySidebarCustomization(resolvedConfig, appCustomization, allAppConfigs)
   }, [resolvedConfig, appCustomization, allAppConfigs])
 
+  const allItemHrefs = useMemo(() => {
+    const hrefs: string[] = []
+    const collect = (items: SidebarItemChild[]) => {
+      for (const it of items) {
+        if (it.href && it.href !== "#") {
+          hrefs.push(it.href.split("#")[0] ?? "")
+        }
+        if (it.children) collect(it.children)
+      }
+    }
+    for (const sec of customizedConfig) {
+      collect(sec.items)
+    }
+    return hrefs
+  }, [customizedConfig])
+
+  const isBestRouteMatch = useCallback(
+    (href?: string) => {
+      if (!isRouteActive(pathname, href, searchParams)) return false
+      if (!href || href === "#") return true
+      const cleanHref = href.split("#")[0] ?? ""
+      const [targetPath = "", targetQuery = ""] = cleanHref.split("?")
+      return !allItemHrefs.some((other) => {
+        if (other === cleanHref || !isRouteActive(pathname, other, searchParams)) return false
+        const [otherPath = "", otherQuery = ""] = other.split("?")
+        if (otherPath.length > targetPath.length) return true
+        return otherPath === targetPath && otherQuery.length > targetQuery.length
+      })
+    },
+    [pathname, searchParams, allItemHrefs]
+  )
+
   // Ensure parent items of active children are opened on route change
   useEffect(() => {
     customizedConfig.forEach((section) => {
@@ -449,9 +486,9 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                   const hasValidSectionHref = Boolean(sectionHref && sectionHref !== "#")
 
                   const menuContent = (
-                    <DropdownMenu placement={isBottom ? "top start" : "bottom start"} offset={8} className="min-w-48 rounded-2xl p-1.5 shadow-xl">
-                      <DropdownMenuLabel className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{section.section}</DropdownMenuLabel>
-                      <DropdownMenuSeparator />
+                    <DropdownContent side={isBottom ? "top" : "bottom"} align="start" offset={8} className="min-w-48 rounded-2xl p-1.5 shadow-xl">
+                      <DropdownLabel className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{section.section}</DropdownLabel>
+                      <DropdownSeparator />
 
                       {visibleItems.map((item, itemIdx) => {
                         const isDirectActive = item.isActive !== undefined ? item.isActive : isRouteActive(pathname, item.href, searchParams)
@@ -469,14 +506,14 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
 
                         if (hasChildren) {
                           return (
-                            <DropdownMenuSub key={itemIdx}>
-                              <DropdownMenuSubTrigger textValue={item.label} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isChildActive && "bg-primary/10 font-bold text-primary")}>
+                            <DropdownSub key={itemIdx}>
+                              <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isChildActive && "bg-primary/10 font-bold text-primary")}>
                                 <span className="flex items-center gap-2">
                                   {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
                                   <span>{item.label}</span>
                                 </span>
-                              </DropdownMenuSubTrigger>
-                              <DropdownMenuSubContent placement="end top" offset={6} className="min-w-44 rounded-2xl p-1.5 shadow-xl">
+                              </DropdownSubTrigger>
+                              <DropdownSubContent className="min-w-44 rounded-2xl p-1.5 shadow-xl">
                                 {renderHorizontalSubDropdowns(
                                   item.children!,
                                   pathname,
@@ -487,17 +524,16 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                                   },
                                   2
                                 )}
-                              </DropdownMenuSubContent>
-                            </DropdownMenuSub>
+                              </DropdownSubContent>
+                            </DropdownSub>
                           )
                         }
 
                         return (
-                          <DropdownMenuItem
+                          <DropdownItem
                             key={itemIdx}
-                            textValue={item.label}
                             className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isActive && "bg-primary/10 font-bold text-primary")}
-                            onAction={() => {
+                            onClick={() => {
                               if (item.href) router.push(item.href)
                               else item.onClick?.()
                             }}
@@ -511,10 +547,10 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                                 {formatBadge(item.badge)}
                               </Badge>
                             )}
-                          </DropdownMenuItem>
+                          </DropdownItem>
                         )
                       })}
-                    </DropdownMenu>
+                    </DropdownContent>
                   )
 
                   if (hasValidSectionHref) {
@@ -537,10 +573,10 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                           <span>{section.section}</span>
                         </Link>
                         <span className={cn("h-3.5 w-px shrink-0 transition-colors", isSectionActive ? "bg-primary/30" : "bg-border/60")} />
-                        <DropdownMenuTrigger>
-                          <Button
+                        <Dropdown>
+                          <DropdownTrigger
                             variant="ghost"
-                            size="sm"
+                            size="s"
                             className={cn(
                               "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
                               isSectionActive ? "text-primary hover:bg-primary/20" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
@@ -548,18 +584,18 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                             aria-label={`${section.section} options`}
                           >
                             <IconChevronDown className="size-3.5 opacity-70" />
-                          </Button>
+                          </DropdownTrigger>
                           {menuContent}
-                        </DropdownMenuTrigger>
+                        </Dropdown>
                       </div>
                     )
                   }
 
                   return (
-                    <DropdownMenuTrigger key={sectionIdx}>
-                      <Button
+                    <Dropdown key={sectionIdx}>
+                      <DropdownTrigger
                         variant="ghost"
-                        size="sm"
+                        size="s"
                         className={cn(
                           "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
                           isSectionActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -567,9 +603,9 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                       >
                         <span>{section.section}</span>
                         <IconChevronDown className="size-3.5 opacity-60" />
-                      </Button>
+                      </DropdownTrigger>
                       {menuContent}
-                    </DropdownMenuTrigger>
+                    </Dropdown>
                   )
                 }
 
@@ -591,7 +627,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
 
                   if (hasChildren) {
                     const childrenMenu = (
-                      <DropdownMenu placement={isBottom ? "top start" : "bottom start"} offset={8} className="min-w-44 rounded-2xl p-1.5 shadow-xl">
+                      <DropdownContent side={isBottom ? "top" : "bottom"} align="start" offset={8} className="min-w-44 rounded-2xl p-1.5 shadow-xl">
                         {renderHorizontalSubDropdowns(
                           item.children!,
                           pathname,
@@ -602,7 +638,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                           },
                           2
                         )}
-                      </DropdownMenu>
+                      </DropdownContent>
                     )
 
                     if (hasValidHref) {
@@ -634,10 +670,10 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
 
                           <span className={cn("h-3.5 w-px shrink-0 transition-colors", isActive ? "bg-primary/30" : "bg-border/60")} />
 
-                          <DropdownMenuTrigger>
-                            <Button
+                          <Dropdown>
+                            <DropdownTrigger
                               variant="ghost"
-                              size="sm"
+                              size="s"
                               className={cn(
                                 "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
                                 isActive ? "text-primary hover:bg-primary/20" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
@@ -645,18 +681,18 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                               aria-label={`${item.label} options`}
                             >
                               <IconChevronDown className="size-3.5 opacity-70" />
-                            </Button>
+                            </DropdownTrigger>
                             {childrenMenu}
-                          </DropdownMenuTrigger>
+                          </Dropdown>
                         </div>
                       )
                     }
 
                     return (
-                      <DropdownMenuTrigger key={itemIdx}>
-                        <Button
+                      <Dropdown key={itemIdx}>
+                        <DropdownTrigger
                           variant="ghost"
-                          size="sm"
+                          size="s"
                           className={cn(
                             "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
                             isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -670,9 +706,9 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                             </Badge>
                           )}
                           <IconChevronDown className="size-3.5 opacity-60" />
-                        </Button>
+                        </DropdownTrigger>
                         {childrenMenu}
-                      </DropdownMenuTrigger>
+                      </Dropdown>
                     )
                   }
 
@@ -739,7 +775,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
   // --- VERTICAL SIDEBAR MODE (LEFT / RIGHT) ---
   return (
     <>
-      <Sidebar side={isRight ? "right" : "left"} variant={variant} className={cn(className)} {...props}>
+      <Sidebar position={isRight ? "right" : "left"} variant={variant} className={cn(className)} {...props}>
         {/* Header: App Context Switcher */}
         <SidebarHeader className="border-b border-sidebar-border/60 p-2">
           <IrisAppMenu />
@@ -759,7 +795,6 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
               <SidebarGroup key={sectionIdx} className="space-y-1 px-2 py-1">
                 {section.section && (
                   <SidebarGroupLabel
-                    elementType="div"
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -803,12 +838,12 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                 )}
 
                 {isExpanded && (
-                  <SidebarMenu className="gap-1 rounded-2xl border border-border/50 bg-card/50 p-1.5 shadow-xs transition-all group-data-[collapsible=icon]:border-border/40 group-data-[collapsible=icon]:bg-card/40 group-data-[collapsible=icon]:p-1">
+                  <SidebarMenu className="gap-1 shadow-xs transition-all group-data-[collapsible=icon]:p-1">
                     {visibleItems.map((item: SidebarItem, itemIdx: number) => {
                       const itemKey = item.dataKey || item.label
                       const hasChildren = !!(item.children && item.children.length > 0)
                       const isChildActive = hasChildren && hasActiveDescendant(item, pathname, searchParams, MAX_NAV_DEPTH)
-                      const isDirectActive = item.isActive !== undefined ? item.isActive : isRouteActive(pathname, item.href, searchParams)
+                      const isDirectActive = item.isActive !== undefined ? item.isActive : isBestRouteMatch(item.href)
                       const isActive = isDirectActive || isChildActive
 
                       const isOpen = openItems[itemKey] !== undefined ? openItems[itemKey] : isChildActive
@@ -822,13 +857,28 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                         <SidebarMenuItem key={itemIdx}>
                           {hasChildren ? (
                             <div className="flex w-full flex-col">
-                              <div className="relative flex w-full items-center">
-                                <SidebarMenuButton
+                              <ButtonGroup
+                                size="m"
+                                attached
+                                className={cn(
+                                  "w-full rounded-(--radius-md)",
+                                  isDirectActive &&
+                                    "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)] text-(--color-primary-vibrant)"
+                                )}
+                              >
+                                <Button
                                   href={item.href}
-                                  isActive={isActive}
-                                  tooltip={state === "collapsed" ? item.label : undefined}
-                                  className={cn("w-full justify-between gap-2 pe-7", isDirectActive ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary" : isChildActive ? "font-medium text-foreground" : "")}
-                                  onClick={(e) => {
+                                  variant="ghost"
+                                  startIcon={item.icon}
+                                  className={cn(
+                                    "h-9 min-w-0 flex-1 justify-start gap-2.5 px-2.5 text-sm",
+                                    isDirectActive
+                                      ? "font-semibold text-(--color-primary-vibrant) hover:bg-transparent hover:text-(--color-primary-vibrant)"
+                                      : isChildActive
+                                        ? "font-medium text-foreground"
+                                        : "text-foreground/80"
+                                  )}
+                                  onClick={(e: React.MouseEvent) => {
                                     if (item.href) {
                                       handleNavClick(e, item.href)
                                     } else {
@@ -836,22 +886,23 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                                     }
                                   }}
                                 >
-                                  <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                                    {item.icon && <span className="shrink-0">{item.icon}</span>}
-                                    <span className="truncate">{item.label}</span>
-                                  </span>
+                                  <span className="truncate">{item.label}</span>
                                   {item.badge && (
-                                    <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px]">
+                                    <Badge variant="secondary" className="ms-auto h-4 shrink-0 px-1.5 text-[10px]">
                                       {formatBadge(item.badge)}
                                     </Badge>
                                   )}
-                                </SidebarMenuButton>
-
-                                {/* Dedicated Chevron button to expand/collapse */}
-                                <SidebarMenuAction
-                                  showOnHover={false}
-                                  className="cursor-pointer"
-                                  onClick={(e) => {
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  iconOnly
+                                  className={cn(
+                                    "h-9 w-9",
+                                    isDirectActive
+                                      ? "text-(--color-primary-vibrant) hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_10%,transparent)] hover:text-(--color-primary-vibrant)"
+                                      : "text-muted-foreground hover:text-foreground"
+                                  )}
+                                  onClick={(e: React.MouseEvent) => {
                                     e.preventDefault()
                                     e.stopPropagation()
                                     toggleItem(itemKey, isOpen)
@@ -859,8 +910,8 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                                   aria-label={isOpen ? t("collapse") : t("expand")}
                                 >
                                   <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isOpen && "rotate-180")} />
-                                </SidebarMenuAction>
-                              </div>
+                                </Button>
+                              </ButtonGroup>
 
                               {isOpen && renderVerticalSubMenu(item.children!, itemKey, pathname, searchParams, openItems, toggleItem, handleNavClick, 2)}
                             </div>

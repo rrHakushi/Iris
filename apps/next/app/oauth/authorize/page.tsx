@@ -6,7 +6,7 @@ import { useSession } from "@/context/session-context"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Badge } from "@workspace/ui/components/badge"
-import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX } from "@tabler/icons-react"
+import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 

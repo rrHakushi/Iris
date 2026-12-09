@@ -1,23 +1,20 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconDeviceFloppy, IconEdit } from "@tabler/icons-react"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconDeviceFloppy, IconEdit } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import type { OAuthAppItem, EditOAuthAppPayload } from "./types"
 
 export interface EditOAuthAppDialogProps {
-  isOpen: boolean
+  open: boolean
   onOpenChange: (open: boolean) => void
   app: OAuthAppItem | null
   onSubmit: (id: string, payload: EditOAuthAppPayload) => Promise<boolean>
   isLoading?: boolean
 }
 
-export function EditOAuthAppDialog({ isOpen, onOpenChange, app, onSubmit, isLoading = false }: EditOAuthAppDialogProps): React.JSX.Element {
+export function EditOAuthAppDialog({ open, onOpenChange, app, onSubmit, isLoading = false }: EditOAuthAppDialogProps): React.JSX.Element {
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [websiteUrl, setWebsiteUrl] = useState("")
@@ -71,86 +68,88 @@ export function EditOAuthAppDialog({ isOpen, onOpenChange, app, onSubmit, isLoad
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-      <DialogHeader>
-        <div className="flex items-center gap-2.5 text-primary">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-            <IconEdit className="size-4.5" />
-          </div>
-          <DialogTitle>Edit OAuth Application</DialogTitle>
-        </div>
-      </DialogHeader>
-
-      <form onSubmit={handleSubmit} className="space-y-4 py-2">
-        <div className="space-y-1">
-          <label className="text-xs font-medium text-foreground">
-            Application Name <span className="text-primary">*</span>
-          </label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} disabled={isLoading} required className="text-xs" />
-        </div>
-
-        <div className="space-y-1">
-          <label className="text-xs font-medium text-foreground">Description</label>
-          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief overview of what this application does" disabled={isLoading} className="text-xs" />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-foreground">Homepage / Website URL</label>
-            <Input type="url" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} disabled={isLoading} className="text-xs" />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-foreground">Logo URL</label>
-            <Input type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} disabled={isLoading} className="text-xs" />
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-foreground">
-              Redirect URIs <span className="text-primary">*</span>
-            </label>
-            <span className="text-[11px] text-muted-foreground">One URI per line</span>
-          </div>
-          <textarea
-            rows={3}
-            value={redirectUrisText}
-            onChange={(e) => setRedirectUrisText(e.target.value)}
-            disabled={isLoading}
-            required
-            className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          />
-        </div>
-
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
-          <label className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary focus:ring-primary/30" />
-            <div className="text-xs">
-              <span className="font-medium text-foreground">Public Client (SPA, Mobile, CLI with PKCE)</span>
-              <p className="mt-0.5 leading-relaxed text-muted-foreground">Public clients authenticate exclusively with PKCE code challenges and do not use client secrets.</p>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="xl" className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <div className="flex items-center gap-2.5 text-primary">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <IconEdit className="size-4.5" />
             </div>
-          </label>
-        </div>
+            <DialogTitle>Edit OAuth Application</DialogTitle>
+          </div>
+        </DialogHeader>
 
-        <DialogFooter className="mt-6 flex items-center justify-end gap-2">
-          <Button type="button" variant="outline" disabled={isLoading} onClick={() => onOpenChange(false)} className="h-9 px-4 text-xs">
-            Cancel
-          </Button>
-          <Button type="submit" disabled={isLoading} className="h-9 gap-1.5 bg-primary px-5 text-xs text-primary-foreground hover:bg-primary/90">
-            {isLoading ? (
-              <>
-                <Spinner className="size-3.5" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <IconDeviceFloppy className="size-3.5" />
-                Save Changes
-              </>
-            )}
-          </Button>
-        </DialogFooter>
-      </form>
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-foreground">
+              Application Name <span className="text-primary">*</span>
+            </label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} disabled={isLoading} required />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-foreground">Description</label>
+            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief overview of what this application does" disabled={isLoading} />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-foreground">Homepage / Website URL</label>
+              <Input type="url" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} disabled={isLoading} />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-foreground">Logo URL</label>
+              <Input type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} disabled={isLoading} />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium text-foreground">
+                Redirect URIs <span className="text-primary">*</span>
+              </label>
+              <span className="text-[11px] text-(--color-dim-pastel)">One URI per line</span>
+            </div>
+            <textarea
+              rows={3}
+              value={redirectUrisText}
+              onChange={(e) => setRedirectUrisText(e.target.value)}
+              disabled={isLoading}
+              required
+              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-(--color-dim-pastel) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+
+          <div className="rounded-xl border border-border/70 bg-(--accent)/20 p-3">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary focus:ring-primary/30" />
+              <div className="text-xs">
+                <span className="font-medium text-foreground">Public Client (SPA, Mobile, CLI with PKCE)</span>
+                <p className="mt-0.5 leading-relaxed text-(--color-dim-pastel)">Public clients authenticate exclusively with PKCE code challenges and do not use client secrets.</p>
+              </div>
+            </label>
+          </div>
+
+          <DialogFooter className="mt-6 flex items-center justify-end gap-2">
+            <Button type="button" variant="outline" disabled={isLoading} onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Spinner />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <IconDeviceFloppy className="size-3.5" />
+                  Save Changes
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   )
 }

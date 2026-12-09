@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { IconBan, IconBroadcast, IconCalendarTime, IconCircleCheck, IconCircleDot, IconPlayerPause, type TablerIcon } from "@tabler/icons-react"
+import { IconBan, IconBroadcast, IconCalendarTime, IconCircleCheck, IconCircleDot, IconPlayerPause, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { getMediaStatusText, normalizeMediaStatus, type MediaStatus } from "./media-status-text"
 import { getMediaStatusColor, getMediaStatusDotBg } from "./status"
@@ -55,7 +55,7 @@ export function MediaStatusBadge({ status, showDot = false, showIcon = true, siz
   return (
     <span
       className={cn(
-        "border-frost bg-frost inline-flex items-center gap-1.5 rounded-md border font-mono font-bold uppercase shadow-xs backdrop-blur-md transition-colors select-none",
+        "inline-flex items-center gap-1.5 rounded-md border border-(--frost-border) bg-(--frost-bg) font-mono font-bold uppercase shadow-xs [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] transition-colors select-none",
         color,
         size === "sm" && "px-1.5 py-0.5 text-[10px]",
         size === "md" && "px-2 py-1 text-xs",

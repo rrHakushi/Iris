@@ -11,7 +11,6 @@ import { getMediaPreferences, type UserProfileCustomization } from "@NamelessLib
 import {
   UserListBanner,
   UserListToolbar,
-  UserListFilterSheet,
   type UserListFilterState,
   DEFAULT_USER_LIST_FILTER_STATE,
   type UserListFilterFacets,
@@ -27,9 +26,10 @@ import { matchesAnyFuzzy } from "../lib/fuzzy-search"
 const ListCommentsTab = dynamic(() => import("./list-comments-tab").then((m) => m.ListCommentsTab), { ssr: false })
 const ListActivityTab = dynamic(() => import("./list-activity-tab").then((m) => m.ListActivityTab), { ssr: false })
 const MediaStatsTab = dynamic(() => import("./stats/media-stats-tab").then((m) => m.MediaStatsTab), { ssr: false })
+const ListInsightsTab = dynamic(() => import("./list-insights-tab").then((m) => m.ListInsightsTab), { ssr: false })
 const CreateOtherItemDialog = dynamic(() => import("./other/create-other-item-dialog").then((m) => m.CreateOtherItemDialog), { ssr: false })
-import { IconPlus } from "@tabler/icons-react"
-import { Button } from "@workspace/ui/components/button"
+import { IconPlus } from "@NamelessLiberty/hephaestus/icons"
+import { Button } from "@NamelessLiberty/hephaestus"
 import { invalidateClientStats } from "./stats/media-stats-tab"
 import type { MediaListType, StatusKey, ListEntryData } from "./types"
 
@@ -162,7 +162,9 @@ function sortListItems(items: ListEntryData[], sortBy: SortByOption, sortOrder: 
       }
       case "priority": {
         const priorityOrder: Record<string, number> = {
-          ULTRA: 4,
+          EXTREME: 6,
+          ULTRA: 5,
+          HIGHER: 4,
           HIGH: 3,
           MEDIUM: 2,
           LOW: 1,
@@ -879,33 +881,46 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
     }
 
     // 7. Dates (Started / Completed)
-    if (filterState.startedAfter) {
-      const afterTime = new Date(filterState.startedAfter).getTime()
+    const END_OF_DAY_MS = 86_399_999
+    if (filterState.startedAfter && !filterState.startedBefore && !filterState.completedAfter) {
+      const fromTime = new Date(filterState.startedAfter).getTime()
+      const toTime = filterState.completedBefore ? new Date(filterState.completedBefore).getTime() + END_OF_DAY_MS : null
       result = result.filter(({ entry }) => {
-        if (!entry.startedAt) return false
-        return new Date(entry.startedAt).getTime() >= afterTime
+        const start = entry.startedAt ? new Date(entry.startedAt).getTime() : null
+        const end = entry.completedAt ? new Date(entry.completedAt).getTime() : null
+        const startMatches = start !== null && start >= fromTime && (toTime === null || start <= toTime)
+        const endMatches = end !== null && end >= fromTime && (toTime === null || end <= toTime)
+        return startMatches || endMatches
       })
-    }
-    if (filterState.startedBefore) {
-      const beforeTime = new Date(filterState.startedBefore).getTime()
-      result = result.filter(({ entry }) => {
-        if (!entry.startedAt) return false
-        return new Date(entry.startedAt).getTime() <= beforeTime
-      })
-    }
-    if (filterState.completedAfter) {
-      const afterTime = new Date(filterState.completedAfter).getTime()
-      result = result.filter(({ entry }) => {
-        if (!entry.completedAt) return false
-        return new Date(entry.completedAt).getTime() >= afterTime
-      })
-    }
-    if (filterState.completedBefore) {
-      const beforeTime = new Date(filterState.completedBefore).getTime()
-      result = result.filter(({ entry }) => {
-        if (!entry.completedAt) return false
-        return new Date(entry.completedAt).getTime() <= beforeTime
-      })
+    } else {
+      if (filterState.startedAfter) {
+        const afterTime = new Date(filterState.startedAfter).getTime()
+        result = result.filter(({ entry }) => {
+          if (!entry.startedAt) return false
+          return new Date(entry.startedAt).getTime() >= afterTime
+        })
+      }
+      if (filterState.startedBefore) {
+        const beforeTime = new Date(filterState.startedBefore).getTime() + END_OF_DAY_MS
+        result = result.filter(({ entry }) => {
+          if (!entry.startedAt) return false
+          return new Date(entry.startedAt).getTime() <= beforeTime
+        })
+      }
+      if (filterState.completedAfter) {
+        const afterTime = new Date(filterState.completedAfter).getTime()
+        result = result.filter(({ entry }) => {
+          if (!entry.completedAt) return false
+          return new Date(entry.completedAt).getTime() >= afterTime
+        })
+      }
+      if (filterState.completedBefore) {
+        const beforeTime = new Date(filterState.completedBefore).getTime() + END_OF_DAY_MS
+        result = result.filter(({ entry }) => {
+          if (!entry.completedAt) return false
+          return new Date(entry.completedAt).getTime() <= beforeTime
+        })
+      }
     }
 
     // 8. Privacy
@@ -1134,72 +1149,99 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
   }, [filterState.statuses])
 
   return (
-    <div className="flex min-h-svh w-full flex-col bg-background text-foreground">
-      {/* 1. Header Banner with Avatar and User Info */}
-      <UserListBanner username={username || "User"} profile={profileToDisplay} currentMediaType={mediaType} extended className="shrink-0" />
+    <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
+      {/* 1. Header Banner with Avatar, User Info & View Tabs */}
+      <UserListBanner
+        username={username || "User"}
+        profile={profileToDisplay}
+        currentMediaType={mediaType}
+        activeTab={!isOwner && activeTab === "insights" ? "list" : activeTab}
+        onTabChange={handleTabChange}
+        isOwner={isOwner}
+        className="shrink-0"
+      />
 
       {/* 2. Main Content Area */}
-      <main className="relative z-20 -mt-16 w-full flex-1 space-y-6 px-4 pt-2 pb-6 sm:-mt-20 sm:px-6 lg:px-8">
-        {/* Sleek Glassmorphic Toolbar */}
-        <UserListToolbar
-          className="sticky top-2 z-30"
-          mediaType={mediaType}
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          isSearching={isSearching}
-          sortBy={sortBy}
-          onSortByChange={setSortBy}
-          sortOrder={sortOrder}
-          onSortOrderChange={setSortOrder}
-          filters={filterState}
-          onFiltersChange={handleFiltersChange}
-          onOpenFilterSheet={handleOpenFilterSheet}
-          action={
-            mediaType === "other" && isOwner ? (
-              <Button variant="outline" size="sm" onPress={() => setIsCreateDialogOpen(true)} className="h-8 gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/20">
-                <IconPlus className="size-3.5" />
-                <span>Create Item</span>
-              </Button>
-            ) : undefined
-          }
-        />
-
-        {/* Right-sliding Filter Sheet */}
-        <UserListFilterSheet isOpen={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen} filters={filterState} onFiltersChange={handleFiltersChange} facets={facets} mediaType={mediaType} />
-
-        {/* Media Grid when List is selected */}
+      <main className="mx-auto w-full max-w-[84rem] flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        {/* Control Bar (only on List view) */}
         {activeTab === "list" && (
-          <MediaListGrid
+          <UserListToolbar
+            className="sticky top-2 z-30"
             mediaType={mediaType}
-            activeStatus={activeGridStatus}
-            items={deferredFilteredItems}
-            isLoading={isLoading}
-            isLoadingMore={isLoadingMore}
-            hasMore={hasMore}
-            onLoadMore={handleLoadMore}
-            isOwner={isOwner}
-            onItemUpdated={handleItemUpdated}
-            onIncrementProgress={isOwner ? handleIncrementProgress : undefined}
-            onIncrementVolume={isOwner ? handleIncrementVolume : undefined}
-            onStatusChange={isOwner ? handleStatusChange : undefined}
-            onScoreChange={isOwner ? handleScoreChange : undefined}
-            mediaTitlePreference={mediaTitlePreference}
-            searchQuery={debouncedSearch.trim()}
-            facets={facets as any}
-            totalCount={totalCount}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            isSearching={isSearching}
+            sortBy={sortBy}
+            onSortByChange={setSortBy}
+            sortOrder={sortOrder}
+            onSortOrderChange={setSortOrder}
+            filters={filterState}
+            onFiltersChange={handleFiltersChange}
+            facets={facets}
+            action={
+              mediaType === "other" && isOwner ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="s"
+                  borderRadius="xl"
+                  startIcon={<IconPlus className="size-3.5" />}
+                  onClick={() => setIsCreateDialogOpen(true)}
+                  className="rounded-full"
+                >
+                  Create Item
+                </Button>
+              ) : undefined
+            }
           />
         )}
 
-        {/* Comments Tab */}
-        {activeTab === "comments" && <ListCommentsTab username={username} userId={targetUserId} mediaType={mediaType} isOwner={isOwner} />}
+        <div className="mx-auto w-full max-w-6xl">
+          {/* Media Grid when List is selected */}
+          {activeTab === "list" && (
+            <MediaListGrid
+              mediaType={mediaType}
+              activeStatus={activeGridStatus}
+              items={deferredFilteredItems}
+              isLoading={isLoading}
+              isLoadingMore={isLoadingMore}
+              hasMore={hasMore}
+              onLoadMore={handleLoadMore}
+              isOwner={isOwner}
+              onItemUpdated={handleItemUpdated}
+              onIncrementProgress={isOwner ? handleIncrementProgress : undefined}
+              onIncrementVolume={isOwner ? handleIncrementVolume : undefined}
+              onStatusChange={isOwner ? handleStatusChange : undefined}
+              onScoreChange={isOwner ? handleScoreChange : undefined}
+              mediaTitlePreference={mediaTitlePreference}
+              searchQuery={debouncedSearch.trim()}
+              facets={facets as any}
+              totalCount={totalCount}
+            />
+          )}
 
-        {/* Activity Tab */}
-        {activeTab === "activity" && <ListActivityTab username={username} userId={targetUserId} mediaType={mediaType} isOwner={isOwner} />}
+          {/* Comments Tab */}
+          {activeTab === "comments" && <ListCommentsTab username={username} userId={targetUserId} mediaType={mediaType} isOwner={isOwner} />}
 
-        {/* Detailed Media Stats Tab */}
-        {activeTab === "stats" && <MediaStatsTab username={username} userId={targetUserId} mediaType={mediaType} />}
+          {/* Activity Tab */}
+          {activeTab === "activity" && <ListActivityTab username={username} userId={targetUserId} mediaType={mediaType} isOwner={isOwner} />}
+
+          {/* Detailed Media Stats Tab */}
+          {activeTab === "stats" && <MediaStatsTab username={username} userId={targetUserId} mediaType={mediaType} />}
+
+          {/* Owner Insights Tab */}
+          {activeTab === "insights" && isOwner && (
+            <ListInsightsTab
+              mediaType={mediaType}
+              items={items}
+              isLoadingList={isLoading}
+              mediaTitlePreference={mediaTitlePreference}
+              onItemUpdated={handleItemUpdated}
+            />
+          )}
+        </div>
 
         {/* Create Custom Item Modal */}
         {mediaType === "other" && isOwner && (

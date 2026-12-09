@@ -2,10 +2,8 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconDeviceTv, IconCheck, IconAlertTriangle, IconClipboard } from "@tabler/icons-react"
+import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconDeviceTv, IconCheck, IconAlertTriangle, IconClipboard } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 
@@ -75,7 +73,7 @@ export function QuickConnectCard(): React.JSX.Element {
   }
 
   return (
-    <form onSubmit={handleApprove} className="space-y-3.5 rounded-2xl border border-border/60 bg-muted/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
+    <form onSubmit={handleApprove} className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
@@ -106,13 +104,13 @@ export function QuickConnectCard(): React.JSX.Element {
           <label className="text-xs font-medium text-foreground/80">{t("pairingCodeLabel")}</label>
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Input type="text" value={code} onChange={(e) => handleCodeChange(e.target.value)} placeholder="XXXX-XXXX" maxLength={9} className="h-10 rounded-xl bg-background/70 pe-10 font-mono text-xs tracking-widest uppercase" />
-              <button type="button" tabIndex={-1} onClick={handlePaste} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-muted-foreground transition-colors hover:text-foreground" title={t("pasteClipboardTitle")}>
+              <Input type="text" value={code} onChange={(e) => handleCodeChange(e.target.value)} placeholder="XXXX-XXXX" maxLength={9} className="pe-10 font-mono tracking-widest uppercase" />
+              <button type="button" tabIndex={-1} onClick={handlePaste} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground" title={t("pasteClipboardTitle")}>
                 <IconClipboard className="size-4" />
               </button>
             </div>
 
-            <Button type="submit" size="sm" isDisabled={isApproving || code.replace(/[^A-Z0-9]/g, "").length < 6} className="h-10 shrink-0 gap-1.5 rounded-xl px-4 text-xs font-semibold">
+            <Button type="submit" disabled={isApproving || code.replace(/[^A-Z0-9]/g, "").length < 6} className="shrink-0">
               {isApproving ? <Spinner className="size-3.5" /> : <IconCheck className="size-3.5" />}
               <span>{t("approveDevice")}</span>
             </Button>

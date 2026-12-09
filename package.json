@@ -34,7 +34,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "plugins/akaromi-ext"
   ],
   "overrides": {
     "@peculiar/asn1-schema": "2.11.1"

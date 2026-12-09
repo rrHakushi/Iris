@@ -29,7 +29,7 @@ import {
   IconLock,
   IconFlag,
   IconHelpCircle,
-} from "@tabler/icons-react"
+} from "@NamelessLiberty/hephaestus/icons"
 import { ModalOverlay as AriaModalOverlay, Modal as AriaModal, Dialog as AriaDialog, Heading as AriaHeading } from "react-aria-components"
 import { fetchFavoriteStatusDeduplicated, updateFavoriteCache } from "../favorite-button"
 import { Button } from "@workspace/ui/components/button"
@@ -1686,8 +1686,8 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                 </div>
                 <span className="text-[11px] text-muted-foreground">Default: Low</span>
               </div>
-              <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-muted/60 p-1">
-                {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-muted/60 p-1 sm:grid-cols-6">
+                {(["LOW", "MEDIUM", "HIGH", "HIGHER", "ULTRA", "EXTREME"] as const).map((p) => {
                   const isSelected = (priority || "LOW").toUpperCase() === p
                   return (
                     <button
@@ -1697,17 +1697,21 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       className={cn(
                         "cursor-pointer rounded-lg py-1.5 text-center text-xs font-semibold transition-all select-none",
                         isSelected
-                          ? p === "ULTRA"
-                            ? "border border-purple-500/40 bg-purple-500/20 text-purple-400 shadow-xs"
-                            : p === "HIGH"
-                              ? "border border-red-500/40 bg-red-500/20 text-red-400 shadow-xs"
-                              : p === "MEDIUM"
-                                ? "border border-amber-500/40 bg-amber-500/20 text-amber-400 shadow-xs"
-                                : "border border-border/60 bg-background text-foreground shadow-xs"
+                          ? p === "EXTREME"
+                            ? "border border-(--color-priority-extreme-vibrant)/40 bg-(--color-priority-extreme-vibrant)/20 text-(--color-priority-extreme-vibrant) shadow-xs"
+                            : p === "ULTRA"
+                              ? "border border-(--color-priority-ultra-vibrant)/40 bg-(--color-priority-ultra-vibrant)/20 text-(--color-priority-ultra-vibrant) shadow-xs"
+                              : p === "HIGHER"
+                                ? "border border-(--color-priority-higher-vibrant)/40 bg-(--color-priority-higher-vibrant)/20 text-(--color-priority-higher-vibrant) shadow-xs"
+                                : p === "HIGH"
+                                  ? "border border-(--color-priority-high-vibrant)/40 bg-(--color-priority-high-vibrant)/20 text-(--color-priority-high-vibrant) shadow-xs"
+                                  : p === "MEDIUM"
+                                    ? "border border-(--color-priority-medium-vibrant)/40 bg-(--color-priority-medium-vibrant)/20 text-(--color-priority-medium-vibrant) shadow-xs"
+                                    : "border border-(--color-priority-low-vibrant)/40 bg-(--color-priority-low-vibrant)/20 text-(--color-priority-low-vibrant) shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       )}
                     >
-                      {p === "LOW" ? "Low" : p === "MEDIUM" ? "Med" : p === "HIGH" ? "High" : "Ultra"}
+                      {p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()}
                     </button>
                   )
                 })}

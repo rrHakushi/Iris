@@ -2,11 +2,8 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { IconCheck, IconClipboardText, IconFile, IconFolder, IconFolderDown, IconSend, IconX } from "@tabler/icons-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { IconCheck, IconClipboardText, IconFile, IconFolder, IconFolderDown, IconSend, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { Avatar, AvatarFallback, AvatarImage, Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
 import { useTesseract } from "@NamelessLiberty/tesseract/context/tesseract-context"
 import { formatBytes } from "@NamelessLiberty/tesseract/lib/device-info"
 import { supportsDirectoryPicker } from "@NamelessLiberty/tesseract/lib/download-writer"
@@ -21,16 +18,17 @@ export function IncomingTransferDialog() {
 
   return (
     <Dialog
-      isOpen={Boolean(currentOffer)}
-      isDismissable={false}
-      showCloseButton={false}
+      open={Boolean(currentOffer)}
+      closeOnBackdropClick={false}
+      closeOnEscape={false}
       onOpenChange={(open) => {
         if (!open && currentOffer) {
           void respondToDirectOffer(currentOffer.offerId, false)
         }
       }}
     >
-      {currentOffer && (
+      <DialogContent>
+        {currentOffer && (
         <>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -44,20 +42,20 @@ export function IncomingTransferDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/40 px-3 py-2">
+          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-(--accent)/40 px-3 py-2">
             <div className="flex items-center gap-2">
               {currentOffer.fromUser && (
-                <Avatar className="size-6">
+                <Avatar>
                   {currentOffer.fromUser.avatarUrl ? <AvatarImage src={currentOffer.fromUser.avatarUrl} alt={currentOffer.fromUser.displayName} /> : null}
-                  <AvatarFallback className="text-[10px]">{currentOffer.fromUser.username.slice(0, 2).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback>{currentOffer.fromUser.username.slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
               )}
               <div className="text-xs">
                 <p className="font-medium text-foreground">{currentOffer.fromAlias}</p>
-                {currentOffer.fromUser && <p className="text-[11px] text-muted-foreground">@{currentOffer.fromUser.username}</p>}
+                {currentOffer.fromUser && <p className="text-[11px] text-(--color-dim-pastel)">@{currentOffer.fromUser.username}</p>}
               </div>
             </div>
-            <Badge variant="secondary" className="text-xs">
+            <Badge variant="secondary">
               {currentOffer.totalBytes > 0 ? formatBytes(currentOffer.totalBytes) : t("incomingOffer.textOnlyBadge")}
             </Badge>
           </div>
@@ -71,11 +69,11 @@ export function IncomingTransferDialog() {
                   ) : item.kind === "text" ? (
                     <IconClipboardText className="size-4 shrink-0 text-lime-500" />
                   ) : (
-                    <IconFile className="size-4 shrink-0 text-muted-foreground" />
+                    <IconFile className="size-4 shrink-0 text-(--color-dim-pastel)" />
                   )}
                   <span className="truncate font-medium">{item.name}</span>
                 </div>
-                <span className="shrink-0 text-[11px] text-muted-foreground">
+                <span className="shrink-0 text-[11px] text-(--color-dim-pastel)">
                   {item.kind === "folder"
                     ? t("common.folderSummary", {
                         count: item.fileCount ?? 0,
@@ -100,13 +98,14 @@ export function IncomingTransferDialog() {
               </Button>
             )}
 
-            <Button type="button" onClick={() => void respondToDirectOffer(currentOffer.offerId, true, "auto")} className="bg-lime-500 text-zinc-950 hover:bg-lime-400">
+            <Button type="button" onClick={() => void respondToDirectOffer(currentOffer.offerId, true, "auto")}>
               <IconCheck data-icon="inline-start" className="size-4" />
               <span>{t("incomingOffer.accept")}</span>
             </Button>
           </DialogFooter>
-        </>
-      )}
+          </>
+        )}
+      </DialogContent>
     </Dialog>
   )
 }

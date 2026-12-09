@@ -1,0 +1,38 @@
+
+
+1. USED IN APP / PACKAGE CODE (35)
+----------------------------------------
+chart (app/pkg imports: 2, registry: 6)
+
+
+2. IMPORTED ONLY IN IRIS-PAGE REGISTRY (23)
+(apps/next/components/iris-page/registry.tsx)
+----------------------------------------
+accordion (registry imports: 1)
+aspect-ratio (registry imports: 1)
+attachment (registry imports: 1)
+breadcrumb (registry imports: 1)
+bubble (registry imports: 1)
+combobox (registry imports: 1)
+command (registry imports: 9)
+context-menu (registry imports: 1)
+drawer (registry imports: 1)
+empty (registry imports: 1)
+hover-card (registry imports: 1)
+input-group (registry imports: 1) [also used internally by packages/ui/src/components/select.tsx]
+item (registry imports: 1)
+kbd (registry imports: 1)
+marker (registry imports: 1)
+message (registry imports: 1)
+message-scroller (registry imports: 1)
+native-select (registry imports: 1)
+questionnaire (registry imports: 1)
+radio-group (registry imports: 1)
+resizable (registry imports: 3)
+toggle-group (registry imports: 1)
+
+3. UNUSED COMPONENTS (3)
+----------------------------------------
+sonner
+table
+trace

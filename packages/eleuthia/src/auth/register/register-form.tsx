@@ -3,30 +3,88 @@
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { IconArrowRight, IconCheck, IconEye, IconEyeOff } from "@tabler/icons-react"
+import { PassGeneratorDialog } from "@NamelessLiberty/akaromi"
+import {
+  Alert,
+  AlertBody,
+  AlertIcon,
+  Button,
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  InputGroupButton,
+  PasswordInput,
+  PasswordStrength,
+  type PasswordStrengthRule,
+  Spinner,
+  cn,
+} from "@NamelessLiberty/hephaestus"
+import { IconArrowRight, IconCheck, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { isReservedKeyword } from "@NamelessLiberty/shared"
 import { elysia } from "@/lib/elysia"
-import { cn } from "@workspace/ui/lib/utils"
-import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { Button } from "@workspace/ui/components/button"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { PasswordChecklist, type PasswordCriteria } from "@/components/shared/password-checklist"
 
-interface RegisterFormProps {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export interface RegisterFormProps {
   footer?: React.ReactNode
+  className?: string
+  /** Whether to show the Akaromi password generator button. Defaults to `true`. */
+  showPasswordGenerator?: boolean
+  /** Whether to show the password strength indicator. Defaults to `true`. */
+  showPasswordStrength?: boolean
+  /** Whether to show the optional API URL input field. Defaults to `false`. */
+  showApiUrl?: boolean
+  /** Controlled API URL value when `showApiUrl` is `true`. */
+  apiUrl?: string
+  /** Initial uncontrolled API URL value. Defaults to `""`. */
+  defaultApiUrl?: string
+  /** Callback fired when the API URL changes. */
+  onApiUrlChange?: (url: string) => void
+  /** Label for the optional API URL field. */
+  apiUrlLabel?: string
+  /** Placeholder for the optional API URL field. */
+  apiUrlPlaceholder?: string
+  /** Route to redirect to after registration, or `false` to disable automatic redirect. Defaults to `"/eleuthia/auth/login"`. */
+  redirectTo?: string | false
+  /** Optional callback fired upon successful registration. */
+  onSuccess?: (result: { apiUrl: string }) => void
 }
 
-export function RegisterForm({ footer }: RegisterFormProps) {
+export function RegisterForm({
+  footer,
+  className,
+  showPasswordGenerator = true,
+  showPasswordStrength = true,
+  showApiUrl = false,
+  apiUrl: apiUrlProp,
+  defaultApiUrl = "",
+  onApiUrlChange,
+  apiUrlLabel = "API URL",
+  apiUrlPlaceholder = "https://iris.example.com/elysia",
+  redirectTo = "/eleuthia/auth/login",
+  onSuccess,
+}: RegisterFormProps) {
   const t = useTranslations("auth.register")
   const router = useRouter()
 
+  const [internalApiUrl, setInternalApiUrl] = useState(defaultApiUrl)
+  const apiUrl = apiUrlProp !== undefined ? apiUrlProp : internalApiUrl
+  const handleApiUrlChange = (nextUrl: string) => {
+    if (apiUrlProp === undefined) {
+      setInternalApiUrl(nextUrl)
+    }
+    onApiUrlChange?.(nextUrl)
+  }
+
   const [username, setUsername] = useState("")
   const [email, setEmail] = useState("")
+  const [emailTouched, setEmailTouched] = useState(false)
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [isPasswordActive, setIsPasswordActive] = useState(false)
+  const [isGeneratorOpen, setIsGeneratorOpen] = useState(false)
 
   const [loading, setLoading] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -37,7 +95,7 @@ export function RegisterForm({ footer }: RegisterFormProps) {
     password?: string
   }>({})
 
-  const criteria: PasswordCriteria = {
+  const criteria = {
     length: password.length >= 12,
     maxLength: password.length > 0 && password.length <= 64,
     uppercase: /[A-Z]/.test(password),
@@ -48,6 +106,23 @@ export function RegisterForm({ footer }: RegisterFormProps) {
   const isPasswordValid = criteria.length && criteria.maxLength && criteria.uppercase && criteria.number && criteria.special
 
   const strengthScore = Object.values(criteria).filter(Boolean).length
+
+  const strengthLabel =
+    strengthScore >= 5
+      ? t("passwordStrengthStrong")
+      : strengthScore >= 4
+        ? t("passwordStrengthGood")
+        : strengthScore >= 3
+          ? t("passwordStrengthFair")
+          : t("passwordStrengthWeak")
+
+  const strengthRules: PasswordStrengthRule[] = [
+    { key: "length", label: t("passwordMinLen"), passed: criteria.length },
+    { key: "maxLength", label: t("passwordMaxLen"), passed: criteria.maxLength },
+    { key: "uppercase", label: t("passwordUpper"), passed: criteria.uppercase },
+    { key: "number", label: t("passwordNumber"), passed: criteria.number },
+    { key: "special", label: t("passwordSpecial"), passed: criteria.special },
+  ]
 
   const handleUsernameChange = (val: string) => {
     const sanitized = val
@@ -71,20 +146,31 @@ export function RegisterForm({ footer }: RegisterFormProps) {
     }
   }
 
+  const validateEmailValue = (val: string): string | undefined => {
+    const trimmed = val.trim()
+    if (!trimmed) return undefined
+    return EMAIL_REGEX.test(trimmed) ? undefined : t("invalidEmailFormat")
+  }
+
   const handleEmailChange = (val: string) => {
     setEmail(val)
-    if (fieldErrors.email) {
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) || val === "") {
-        setFieldErrors((prev) => ({ ...prev, email: undefined }))
-      }
+    if (emailTouched || fieldErrors.email) {
+      setFieldErrors((prev) => ({ ...prev, email: validateEmailValue(val) }))
     }
+  }
+
+  const handleEmailBlur = () => {
+    setEmailTouched(true)
+    setFieldErrors((prev) => ({ ...prev, email: validateEmailValue(email) }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSuccessMessage(null)
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const trimmedEmail = email.trim()
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setEmailTouched(true)
       setFieldErrors((prev) => ({ ...prev, email: t("invalidEmailFormat") }))
       return
     }
@@ -108,7 +194,7 @@ export function RegisterForm({ footer }: RegisterFormProps) {
     try {
       const payload = {
         username: cleanUsername,
-        email: email.trim().toLowerCase(),
+        email: trimmedEmail.toLowerCase(),
         password,
       }
 
@@ -146,11 +232,17 @@ export function RegisterForm({ footer }: RegisterFormProps) {
       setSuccessMessage(t("successRedirect"))
       setUsername("")
       setEmail("")
+      setEmailTouched(false)
       setPassword("")
+      onSuccess?.({ apiUrl })
 
-      setTimeout(() => {
-        router.push("/eleuthia/auth/login")
-      }, 1500)
+      if (redirectTo) {
+        setTimeout(() => {
+          router.push(redirectTo)
+        }, 1500)
+      } else {
+        setLoading(false)
+      }
     } catch (err: any) {
       setFieldErrors({ username: err.message || t("registrationFailed") })
       setLoading(false)
@@ -158,107 +250,133 @@ export function RegisterForm({ footer }: RegisterFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col justify-center">
-      <FieldGroup className="gap-4">
+    <form onSubmit={handleSubmit} className={cn("flex flex-col justify-center", className)}>
+      <FieldGroup className="gap-3.5">
         {successMessage && (
-          <Alert className="rounded-xl border-emerald-500/40 bg-emerald-500/10 py-2.5 text-emerald-500">
-            <IconCheck className="size-4" />
-            <AlertDescription className="text-xs font-medium">{successMessage}</AlertDescription>
+          <Alert className="items-center border-(--color-positive-vibrant)/40 bg-(--color-positive-vibrant)/10 text-(--color-positive-vibrant)">
+            <AlertIcon appearance="plain">
+              <IconCheck className="size-4" />
+            </AlertIcon>
+            <AlertBody className="font-medium">{successMessage}</AlertBody>
           </Alert>
         )}
 
+        {/* Optional API URL Field */}
+        {showApiUrl && (
+          <Field>
+            <FieldLabel htmlFor="register-api-url">{apiUrlLabel}</FieldLabel>
+            <Input
+              id="register-api-url"
+              type="url"
+              disabled={loading}
+              value={apiUrl}
+              onChange={(e) => handleApiUrlChange(e.target.value)}
+              placeholder={apiUrlPlaceholder}
+              autoComplete="url"
+            />
+          </Field>
+        )}
+
         {/* Username Field */}
-        <Field data-invalid={Boolean(fieldErrors.username)}>
+        <Field invalid={Boolean(fieldErrors.username)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="username" className="text-xs font-medium text-foreground/90 sm:text-sm">
-              {t("username")}
-            </FieldLabel>
-            {fieldErrors.username && <FieldError className="text-xs font-medium text-destructive">{fieldErrors.username}</FieldError>}
+            <FieldLabel htmlFor="username">{t("username")}</FieldLabel>
+            {fieldErrors.username && <FieldError>{fieldErrors.username}</FieldError>}
           </div>
           <Input
             id="username"
             type="text"
             required
             disabled={loading}
-            aria-invalid={Boolean(fieldErrors.username)}
+            invalid={fieldErrors.username ? true : undefined}
             value={username}
             onChange={(e) => handleUsernameChange(e.target.value)}
             placeholder={t("usernamePlaceholder")}
             autoComplete="username"
-            className={cn("h-11 rounded-xl text-sm", fieldErrors.username && "border-destructive focus-visible:ring-destructive/30")}
           />
         </Field>
 
         {/* Email Field */}
-        <Field data-invalid={Boolean(fieldErrors.email)}>
+        <Field invalid={Boolean(fieldErrors.email)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="email" className="text-xs font-medium text-foreground/90 sm:text-sm">
-              {t("email")}
-            </FieldLabel>
-            {fieldErrors.email && <FieldError className="text-xs font-medium text-destructive">{fieldErrors.email}</FieldError>}
+            <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+            {fieldErrors.email && <FieldError>{fieldErrors.email}</FieldError>}
           </div>
           <Input
             id="email"
             type="email"
             required
             disabled={loading}
-            aria-invalid={Boolean(fieldErrors.email)}
+            invalid={fieldErrors.email ? true : undefined}
             value={email}
             onChange={(e) => handleEmailChange(e.target.value)}
+            onBlur={handleEmailBlur}
             placeholder={t("emailPlaceholder")}
             autoComplete="email"
-            className={cn("h-11 rounded-xl text-sm", fieldErrors.email && "border-destructive focus-visible:ring-destructive/30")}
           />
         </Field>
 
         {/* Password Field */}
-        <Field data-invalid={Boolean(fieldErrors.password)}>
+        <Field invalid={Boolean(fieldErrors.password)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="password" className="text-xs font-medium text-foreground/90 sm:text-sm">
-              {t("password")}
-            </FieldLabel>
-            {fieldErrors.password && <FieldError className="text-xs font-medium text-destructive">{fieldErrors.password}</FieldError>}
+            <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+            {fieldErrors.password && <FieldError>{fieldErrors.password}</FieldError>}
           </div>
-          <div className="relative">
-            <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              required
-              disabled={loading}
-              aria-invalid={Boolean(fieldErrors.password)}
-              value={password}
-              maxLength={64}
-              onChange={(e) => {
-                setPassword(e.target.value)
-                if (fieldErrors.password) {
-                  setFieldErrors((prev) => ({ ...prev, password: undefined }))
-                }
-              }}
-              onFocus={() => setIsPasswordActive(true)}
-              onBlur={() => setIsPasswordActive(false)}
-              placeholder={t("passwordPlaceholder")}
-              autoComplete="new-password"
-              className={cn("h-11 rounded-xl pe-10 text-sm", fieldErrors.password && "border-destructive focus-visible:ring-destructive/30")}
-            />
-            <button
-              type="button"
-              tabIndex={-1}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
-              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-            >
-              {showPassword ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
-            </button>
-          </div>
+          <PasswordInput
+            id="password"
+            required
+            disabled={loading}
+            invalid={fieldErrors.password ? true : undefined}
+            revealed={showPassword}
+            onRevealedChange={setShowPassword}
+            value={password}
+            maxLength={64}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              if (fieldErrors.password) {
+                setFieldErrors((prev) => ({ ...prev, password: undefined }))
+              }
+            }}
+            onFocus={() => setIsPasswordActive(true)}
+            onBlur={() => setIsPasswordActive(false)}
+            placeholder={t("passwordPlaceholder")}
+            autoComplete="new-password"
+            endAdornment={
+              showPasswordGenerator ? (
+                <InputGroupButton
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  disabled={loading}
+                  onClick={() => setIsGeneratorOpen(true)}
+                  aria-label="Generate Password"
+                >
+                  <IconSparkles className="size-3.5" />
+                </InputGroupButton>
+              ) : undefined
+            }
+          />
 
-          {(isPasswordActive || password.length > 0) && <PasswordChecklist criteria={criteria} strengthScore={strengthScore} />}
+          {showPasswordStrength && (isPasswordActive || password.length > 0) && (
+            <PasswordStrength
+              title={t("passwordStrengthLabel")}
+              strengthLabel={strengthLabel}
+              score={strengthScore}
+              maxScore={5}
+              rules={strengthRules}
+            />
+          )}
         </Field>
 
-        <Button type="submit" isDisabled={loading || !isPasswordValid || Boolean(fieldErrors.username)} className="mt-1 h-11 w-full gap-2 rounded-xl text-sm font-semibold">
+        <Button
+          type="submit"
+          disabled={loading || !isPasswordValid || Boolean(fieldErrors.username) || Boolean(fieldErrors.email)}
+          fullWidth
+          className="mt-1"
+        >
           {loading ? (
             <>
-              <Spinner className="size-4" />
+              <Spinner size="s" />
               <span>{t("creatingAccount")}</span>
             </>
           ) : !isPasswordValid && password.length > 0 ? (
@@ -273,6 +391,21 @@ export function RegisterForm({ footer }: RegisterFormProps) {
 
         {footer}
       </FieldGroup>
+
+      {showPasswordGenerator && (
+        <PassGeneratorDialog
+          isOpen={isGeneratorOpen}
+          onOpenChange={setIsGeneratorOpen}
+          onApplyPassword={(generated) => {
+            setPassword(generated)
+            setShowPassword(true)
+            setIsPasswordActive(true)
+            if (fieldErrors.password) {
+              setFieldErrors((prev) => ({ ...prev, password: undefined }))
+            }
+          }}
+        />
+      )}
     </form>
   )
 }

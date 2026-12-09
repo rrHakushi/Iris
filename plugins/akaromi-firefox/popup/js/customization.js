@@ -38,7 +38,7 @@
     if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
       return trimmed
     }
-    const base = (serverUrl || "http://localhost:4000").replace(/\/$/, "")
+    const base = (serverUrl || "http://localhost:3000/elysia").replace(/\/$/, "")
     const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`
     return `${base}${path}`
   }

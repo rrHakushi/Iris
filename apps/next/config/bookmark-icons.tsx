@@ -40,8 +40,8 @@ import {
   IconLink,
   IconDatabase,
   IconPuzzle,
-  type TablerIcon,
-} from "@tabler/icons-react"
+  type HephaestusIcon as TablerIcon,
+} from "@NamelessLiberty/hephaestus/icons"
 
 export interface BookmarkIconOption {
   id: string

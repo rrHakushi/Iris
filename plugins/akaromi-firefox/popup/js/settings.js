@@ -16,6 +16,37 @@
   const toggleDefaultPm = document.getElementById("toggle-default-pm")
   const settingServerUrl = document.getElementById("setting-server-url")
   const btnSaveSettingsServer = document.getElementById("btn-save-settings-server")
+  const themePickerGrid = document.getElementById("theme-picker-grid")
+
+  function applyTheme(theme) {
+    const valid = ["system", "dark", "amoled", "light"]
+    const normalized = valid.includes(theme) ? theme : "dark"
+    state.theme = normalized
+    document.documentElement.setAttribute("data-theme", normalized)
+    if (themePickerGrid) {
+      themePickerGrid.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === normalized)
+      })
+    }
+  }
+
+  async function loadTheme() {
+    try {
+      const res = await storage.get("akaromi_theme")
+      applyTheme(res?.akaromi_theme || "dark")
+    } catch {
+      applyTheme("dark")
+    }
+  }
+
+  themePickerGrid?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-theme-choice]")
+    if (!btn) return
+    const choice = btn.dataset.themeChoice
+    applyTheme(choice)
+    await storage.set({ akaromi_theme: choice }).catch(() => {})
+    showToast(`Theme: ${choice.charAt(0).toUpperCase() + choice.slice(1)}`)
+  })
 
   // PIN Elements
   const togglePinUnlock = document.getElementById("toggle-pin-unlock")
@@ -104,7 +135,7 @@
       }
 
       if (settingServerUrl) {
-        settingServerUrl.value = data.serverUrl || "http://localhost:4000"
+        settingServerUrl.value = data.serverUrl || "http://localhost:3000/elysia"
       }
 
       const status = await ext.runtime.sendMessage({ action: "GET_STATUS" }).catch(() => null)
@@ -123,6 +154,7 @@
 
   async function openSettings() {
     closeDrawer()
+    await loadTheme()
     await loadSettings()
     if (modalSettings) modalSettings.style.display = "flex"
   }
@@ -345,7 +377,7 @@
     const avatarUrl = profile.avatarUrl || user.avatarUrl
     const avatarFrame = profile.avatarFrame || user.avatarFrame
 
-    const cleanServer = (serverUrl || "localhost:4000").replace(/^https?:\/\//, "").replace(/\/$/, "")
+    const cleanServer = (serverUrl || "localhost:3000/elysia").replace(/^https?:\/\//, "").replace(/\/$/, "")
 
     // 1. Nameplate Background & Overlay
     const nameplateEl = document.getElementById("user-card-nameplate")
@@ -468,5 +500,7 @@
     closeSettings,
     updateDrawerUserInfo,
     loadSettings,
+    applyTheme,
+    loadTheme,
   }
 })(typeof window !== "undefined" ? window : globalThis)

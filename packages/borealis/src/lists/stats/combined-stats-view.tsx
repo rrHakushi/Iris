@@ -3,16 +3,16 @@
 import React, { useState, useEffect } from "react"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import { Card } from "@workspace/ui/components/card"
-import { Progress } from "@workspace/ui/components/progress"
-import { Badge } from "@workspace/ui/components/badge"
-import { IconChartBarOff, IconStack2, IconClock, IconCalendarEvent, IconStar, IconChartDots, IconCheck, IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconCategory } from "@tabler/icons-react"
+import { Skeleton } from "@NamelessLiberty/hephaestus"
+import { Card } from "@NamelessLiberty/hephaestus"
+import { Progress } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { IconChartBarOff, IconStack2, IconClock, IconCalendarEvent, IconStar, IconChartDots, IconCheck, IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconCategory } from "@NamelessLiberty/hephaestus/icons"
 import { ScoreDistributionChart } from "./score-distribution-chart"
 import { YearTimelineChart } from "./year-timeline-chart"
 import { GenreStudioBreakdown } from "./genre-studio-breakdown"
 import { ActivityHeatmap } from "./activity-heatmap"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface CombinedStatsViewProps {
   username: string
@@ -152,12 +152,12 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
 
   if (hasError || !stats || stats.overview.totalTitles === 0) {
     return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/60 p-8 text-center backdrop-blur-md">
-        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
+      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-8 text-center backdrop-blur-md">
+        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-(--accent)/50 text-(--color-dim-pastel)">
           <IconChartBarOff className="size-7" />
         </div>
-        <h3 className="font-heading text-base font-semibold text-foreground">No Statistics Yet</h3>
-        <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+        <h3 className="font-heading text-base font-semibold text-(--foreground)">No Statistics Yet</h3>
+        <p className="mt-1 max-w-sm text-xs text-(--color-dim-pastel)">
           {stats?.overview?.totalTitles === 0 ? "There are no media entries in this user's lists yet. Once titles are added, aggregated statistics across all media will appear here." : "Could not load statistics at this time."}
         </p>
       </div>
@@ -222,15 +222,15 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
         {kpiCards.map((card) => {
           const IconComp = card.icon
           return (
-            <Card key={card.label} className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-md transition-all hover:border-border/90 hover:bg-card/90">
+            <Card key={card.label} className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md transition-all hover:border-(--border)/90 hover:bg-(--surface)/90">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{card.label}</span>
+                <span className="text-[11px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase">{card.label}</span>
                 <IconComp className={`size-4 shrink-0 ${card.iconColor}`} />
               </div>
 
               <div className="mt-3">
-                <span className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{card.value}</span>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground" title={card.subtext}>
+                <span className="font-heading text-2xl font-bold tracking-tight text-(--foreground) sm:text-3xl">{card.value}</span>
+                <p className="mt-0.5 truncate text-xs text-(--color-dim-pastel)" title={card.subtext}>
                   {card.subtext}
                 </p>
               </div>
@@ -244,9 +244,9 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
         const breakdown = (stats.mediaBreakdown || []).filter((item: any) => item.mediaType !== "music")
         if (breakdown.length === 0) return null
         return (
-          <Card className="rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-md">
+          <Card className="rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-5 backdrop-blur-md">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-heading text-sm font-semibold tracking-wide text-foreground uppercase">Cross-Media Breakdown</h3>
+              <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Cross-Media Breakdown</h3>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -254,19 +254,19 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
                 const IconComp = MEDIA_ICONS[item.mediaType] || IconStack2
                 const label = MEDIA_NAMES[item.mediaType] || item.mediaType
                 return (
-                  <div key={item.mediaType} className="flex flex-col justify-between rounded-xl border border-border/40 bg-background/40 p-3">
+                  <div key={item.mediaType} className="flex flex-col justify-between rounded-xl border border-(--border)/40 bg-(--background)/40 p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-foreground capitalize">{label}</span>
-                      <IconComp className="size-3.5 text-primary" />
+                      <span className="text-xs font-bold text-(--foreground) capitalize">{label}</span>
+                      <IconComp className="size-3.5 text-(--color-primary-vibrant)" />
                     </div>
 
                     <div className="mt-2 space-y-1">
                       <div className="flex items-baseline justify-between text-xs">
-                        <span className="font-semibold text-foreground">{item.count.toLocaleString()}</span>
-                        <span className="text-[11px] text-muted-foreground">{item.hours}h</span>
+                        <span className="font-semibold text-(--foreground)">{item.count.toLocaleString()}</span>
+                        <span className="text-[11px] text-(--color-dim-pastel)">{item.hours}h</span>
                       </div>
                       <Progress value={item.percentage} aria-label={`${label}: ${item.count.toLocaleString()} titles (${item.percentage}%)`} className="h-1" />
-                      <span className="block text-end text-[10px] text-muted-foreground">{item.percentage}%</span>
+                      <span className="block text-end text-[10px] text-(--color-dim-pastel)">{item.percentage}%</span>
                     </div>
                   </div>
                 )
@@ -282,18 +282,18 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
         <ScoreDistributionChart scores={stats.scoreDistribution.scores} unratedCount={stats.scoreDistribution.unratedCount} meanScore={stats.overview.meanScore} />
 
         {/* Status Distribution */}
-        <Card className="flex flex-col rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-md">
-          <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">Status Distribution</h3>
+        <Card className="flex flex-col rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-5 backdrop-blur-md">
+          <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Status Distribution</h3>
 
           <div className="flex-1 space-y-3 overflow-y-auto pe-1.5">
             {stats.statusDistribution.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No entries found</p>
+              <p className="text-xs text-(--color-dim-pastel)">No entries found</p>
             ) : (
               stats.statusDistribution.map((item: any) => (
                 <div key={item.name} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="text-foreground">{item.name.replace(/_/g, " ")}</span>
-                    <span className="text-muted-foreground">
+                    <span className="text-(--foreground)">{item.name.replace(/_/g, " ")}</span>
+                    <span className="text-(--color-dim-pastel)">
                       {item.count.toLocaleString()} ({item.percentage}%)
                     </span>
                   </div>

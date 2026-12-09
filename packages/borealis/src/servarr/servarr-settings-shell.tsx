@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
-import { IconSettings } from "@tabler/icons-react"
+import { IconSettings } from "@NamelessLiberty/hephaestus/icons"
 import type { ServarrApp } from "./servarr-client"
 import { ServarrSettingsMedia } from "./settings/servarr-settings-media"
 import { ServarrSettingsProfiles } from "./settings/servarr-settings-profiles"

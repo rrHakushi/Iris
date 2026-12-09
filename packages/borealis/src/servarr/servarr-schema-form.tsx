@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectVal
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCheck, IconEye, IconEyeOff, IconFolderOpen, IconPlugConnected, IconAlertTriangle } from "@tabler/icons-react"
+import { IconCheck, IconEye, IconEyeOff, IconFolderOpen, IconPlugConnected, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp, type ServarrField, type ServarrValidationError } from "./servarr-client"
 import { ServarrFilesystemDialog } from "./servarr-filesystem-dialog"
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { IconAdjustmentsHorizontal, IconBulb, IconCamera, IconChevronDown, IconChevronUp, IconFlipHorizontal, IconPalette, IconPhoto, IconPlayerPlay, IconRotate, IconSparkles, IconWand } from "@tabler/icons-react"
+import { IconAdjustmentsHorizontal, IconBulb, IconCamera, IconChevronDown, IconChevronUp, IconFlipHorizontal, IconPalette, IconPhoto, IconPlayerPlay, IconRotate, IconSparkles, IconWand } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Label } from "@workspace/ui/components/label"

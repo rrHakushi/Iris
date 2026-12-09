@@ -1,10 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconPlus, IconSearch, IconAlertCircle, IconWorld, IconRefresh } from "@tabler/icons-react"
+import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconPlus, IconSearch, IconAlertCircle, IconWorld, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
@@ -215,7 +213,7 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
     <div className="space-y-6">
       {/* Top Action Bar */}
       <div className="flex items-center justify-end">
-        <Button type="button" onPress={() => setCreateDialogOpen(true)} className="h-9 shrink-0 gap-1.5 bg-primary px-4 text-xs text-primary-foreground hover:bg-primary/90">
+        <Button type="button" onClick={() => setCreateDialogOpen(true)}>
           <IconPlus className="size-4" />
           Register Application
         </Button>
@@ -223,33 +221,33 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
 
       {/* Search Bar */}
       <div className="relative">
-        <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by application name or client ID..." className="h-9 ps-9 text-xs" />
+        <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-dim-pastel)" />
+        <Input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by application name or client ID..." className="ps-9" />
       </div>
 
       {/* Content Area */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Spinner className="size-7 text-primary" />
-          <p className="mt-3 text-xs text-muted-foreground">Loading applications...</p>
+          <Spinner />
+          <p className="mt-3 text-xs text-(--color-dim-pastel)">Loading applications...</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
           <IconAlertCircle className="mb-2 size-8 text-destructive" />
           <p className="text-sm font-medium text-foreground">{error}</p>
-          <Button type="button" variant="outline" onPress={() => fetchApps(true)} className="mt-4 h-8 text-xs">
+          <Button type="button" variant="outline" onClick={() => fetchApps(true)} className="mt-4">
             Retry
           </Button>
         </div>
       ) : filteredApps.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-muted/40 text-muted-foreground">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-dim-pastel)">
             <IconWorld className="size-6" />
           </div>
           <h3 className="font-heading text-sm font-semibold text-foreground">{searchQuery ? "No matching applications" : "No applications registered yet"}</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">{searchQuery ? "Try adjusting your search keywords." : "Register your first third-party client, mobile app, or remote IRIS instance connection."}</p>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-dim-pastel)">{searchQuery ? "Try adjusting your search keywords." : "Register your first third-party client, mobile app, or remote IRIS instance connection."}</p>
           {!searchQuery && (
-            <Button type="button" onPress={() => setCreateDialogOpen(true)} className="mt-4 h-8 gap-1.5 bg-primary px-4 text-xs text-primary-foreground hover:bg-primary/90">
+            <Button type="button" onClick={() => setCreateDialogOpen(true)} className="mt-4">
               <IconPlus className="size-3.5" />
               Register Application
             </Button>
@@ -275,11 +273,11 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
       )}
 
       {/* Dialogs */}
-      <CreateOAuthAppDialog isOpen={createDialogOpen} onOpenChange={setCreateDialogOpen} onSubmit={handleCreateApp} isLoading={isCreating} />
+      <CreateOAuthAppDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} onSubmit={handleCreateApp} isLoading={isCreating} />
 
-      <EditOAuthAppDialog isOpen={editDialogOpen} onOpenChange={setEditDialogOpen} app={selectedApp} onSubmit={handleEditApp} isLoading={isEditing} />
+      <EditOAuthAppDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} app={selectedApp} onSubmit={handleEditApp} isLoading={isEditing} />
 
-      <RevealOAuthSecretDialog isOpen={revealDialogOpen} onOpenChange={setRevealDialogOpen} rawSecret={revealedSecret} app={selectedApp} isRegenerated={isSecretRegenerated} />
+      <RevealOAuthSecretDialog open={revealDialogOpen} onOpenChange={setRevealDialogOpen} rawSecret={revealedSecret} app={selectedApp} isRegenerated={isSecretRegenerated} />
     </div>
   )
 }

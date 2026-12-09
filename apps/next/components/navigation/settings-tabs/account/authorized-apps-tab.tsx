@@ -1,10 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconApps, IconShieldCheck, IconRefresh, IconAlertCircle, IconExternalLink, IconTrash, IconCheck } from "@tabler/icons-react"
+import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconApps, IconShieldCheck, IconRefresh, IconAlertCircle, IconExternalLink, IconTrash, IconCheck } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
@@ -106,24 +104,24 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
       {/* Content Area */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Spinner className="size-7 text-primary" />
-          <p className="mt-3 text-xs text-muted-foreground">Loading authorized applications...</p>
+          <Spinner />
+          <p className="mt-3 text-xs text-(--color-dim-pastel)">Loading authorized applications...</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
           <IconAlertCircle className="mb-2 size-8 text-destructive" />
           <p className="text-sm font-medium text-foreground">{error}</p>
-          <Button type="button" variant="outline" onPress={() => fetchAuthorizations(true)} className="mt-4 h-8 text-xs">
+          <Button type="button" variant="outline" onClick={() => fetchAuthorizations(true)} className="mt-4">
             Retry
           </Button>
         </div>
       ) : authorizations.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-muted/40 text-muted-foreground">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-dim-pastel)">
             <IconApps className="size-6" />
           </div>
           <h3 className="font-heading text-sm font-semibold text-foreground">No authorized applications</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">You have not authorized any external applications or remote IRIS instances to access your account.</p>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-dim-pastel)">You have not authorized any external applications or remote IRIS instances to access your account.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -156,10 +154,10 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
             }
 
             return (
-              <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card/60 p-4 transition-all hover:border-border hover:bg-card">
+              <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-(--surface)/60 p-4 transition-all hover:border-border hover:bg-(--surface)">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/30">
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-(--accent)/30">
                       {appLogo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={appLogo} alt={appName} className="size-full object-cover" />
@@ -171,13 +169,13 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                       <div className="flex items-center gap-2">
                         <h3 className="truncate font-heading text-sm font-semibold text-foreground">{appName}</h3>
                         {isTrusted && (
-                          <Badge variant="secondary" className="h-4 px-1.5 py-0 text-[10px]">
+                          <Badge variant="secondary">
                             Verified
                           </Badge>
                         )}
                       </div>
                       {websiteUrl && (
-                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground">
+                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-(--color-dim-pastel) transition-colors hover:text-foreground">
                           <span>{hostname}</span>
                           <IconExternalLink className="size-3" />
                         </a>
@@ -185,13 +183,13 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                     </div>
                   </div>
 
-                  <Button variant="outline" size="sm" isDisabled={revokingId === item.id} onPress={() => handleRevoke(item)} className="h-8 shrink-0 px-3 text-xs text-destructive hover:border-destructive/40 hover:bg-destructive/10">
-                    {revokingId === item.id ? <Spinner className="me-1.5 size-3.5" /> : <IconTrash className="me-1.5 size-3.5" />}
+                  <Button variant="destructive" disabled={revokingId === item.id} onClick={() => handleRevoke(item)} className="shrink-0">
+                    {revokingId === item.id ? <Spinner /> : <IconTrash className="me-1.5 size-3.5" />}
                     Revoke
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/40 pt-1 text-[11px] text-muted-foreground">
+                <div className="flex items-center justify-between border-t border-border/40 pt-1 text-[11px] text-(--color-dim-pastel)">
                   <span>
                     Authorized on {formattedDate}
                     {lastUsedFormatted && ` • Last active: ${lastUsedFormatted}`}

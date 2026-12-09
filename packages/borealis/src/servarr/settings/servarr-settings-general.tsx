@@ -8,7 +8,7 @@ import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCopy, IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconCopy, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 
 export function ServarrSettingsTags({ app }: { app: ServarrApp }) {

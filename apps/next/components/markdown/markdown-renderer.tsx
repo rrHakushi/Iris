@@ -5,7 +5,7 @@ import Link from "next/link"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import remarkBreaks from "remark-breaks"
-import { IconCopy, IconCheck, IconExternalLink, IconEye, IconEyeOff } from "@tabler/icons-react"
+import { IconCopy, IconCheck, IconExternalLink, IconEye, IconEyeOff } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
 

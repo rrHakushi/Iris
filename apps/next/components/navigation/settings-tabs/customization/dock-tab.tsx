@@ -6,11 +6,8 @@ import { useTranslations } from "next-intl"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import type { SettingsTabProps } from "../types"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { IconCheck, IconRotate2, IconRefresh, IconDeviceMobile, IconSparkles, IconApps } from "@tabler/icons-react"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn, Spinner } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconRotate2, IconRefresh, IconDeviceMobile, IconSparkles, IconApps } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
 import { getDockCustomization, DEFAULT_DOCK_POSITIONS, type CustomDockGroup, type AppDockCustomization } from "@NamelessLiberty/shared"
 import type { DockPositions, SidebarItem, SidebarItemChild, SidebarConfig } from "@/types/sidebar-config"
@@ -26,7 +23,6 @@ import { SidebarNavigationContext } from "../../sidebar-provider"
 import { IrisBottomDock } from "../../iris-bottom-dock"
 import { DockShortcutsGrid } from "./dock/dock-shortcuts-grid"
 import { DockCustomGroupDialog } from "./dock/dock-custom-group-dialog"
-import { cn } from "@workspace/ui/lib/utils"
 
 const DOCK_STORAGE_KEY = "iris-phone-dock-items-default"
 const DOCK_GROUPS_STORAGE_KEY = "iris-phone-dock-custom-groups"
@@ -556,12 +552,12 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSaving} onPress={handleReset} className="cursor-pointer rounded-xl text-xs">
+          <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
           </Button>
 
-          <Button type="button" variant="default" size="sm" isDisabled={!isDirty || isSaving} onPress={handleSave} className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
+          <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave} className="gap-1.5 font-bold">
             {isSaving ? (
               <>
                 <Spinner className="size-3.5" />
@@ -595,7 +591,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
   return (
     <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
       {/* Interactive Mobile Dock Mockup Preview Card */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
@@ -605,7 +601,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
 
             {/* Per-App Selector Tabs */}
             {allAppConfigs.length > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
+              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-(--accent)/40 p-1">
                 {allAppConfigs.map((app) => (
                   <button
                     key={app.appId}
@@ -613,7 +609,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />
@@ -629,7 +625,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
               {t("slotSelected", { slot: focusedSlot || "—" })}
             </Badge>
 
-            <Button type="button" variant="outline" size="xs" onPress={handleResetToOriginal} className="cursor-pointer gap-1 rounded-xl text-[11px] text-muted-foreground hover:text-foreground">
+            <Button type="button" variant="outline" size="xs" onClick={handleResetToOriginal} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
               <IconRefresh data-icon="inline-start" className="size-3" />
               <span>{t("resetToOriginal")}</span>
             </Button>
@@ -637,7 +633,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
         </CardHeader>
 
         <CardContent className="space-y-3">
-          <div className="flex justify-center rounded-2xl border border-border/60 bg-muted/40 p-4 shadow-inner">
+          <div className="flex justify-center rounded-2xl border border-border/60 bg-(--accent)/40 p-4 shadow-inner">
             <IrisBottomDock
               pathname={activeAppPath}
               appId={activeAppId}
@@ -651,12 +647,12 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
               customGroups={customGroups}
             />
           </div>
-          <p className="text-center text-xs text-muted-foreground">{t("selectSlotPrompt")}</p>
+          <p className="text-center text-xs text-(--color-dim-pastel)">{t("selectSlotPrompt")}</p>
         </CardContent>
       </Card>
 
       {/* Available Navigation Shortcuts Section */}
-      <Card className="border border-border/70 bg-card/60 shadow-xs">
+      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
             <IconSparkles className="size-4.5 text-primary" aria-hidden="true" />

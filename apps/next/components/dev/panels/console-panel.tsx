@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import { IconAlertCircle, IconAlertTriangle, IconCheck, IconCopy, IconInfoCircle, IconSearch, IconTerminal, IconTrash, IconX } from "@tabler/icons-react"
+import { IconAlertCircle, IconAlertTriangle, IconCheck, IconCopy, IconInfoCircle, IconSearch, IconTerminal, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"

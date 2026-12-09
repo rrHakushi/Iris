@@ -3,10 +3,9 @@
 import React, { useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { IconUpload, IconDownload, IconTrash, IconPhoto } from "@tabler/icons-react"
+import { Card, CardHeader, CardTitle, CardContent, ImageCropper } from "@NamelessLiberty/hephaestus"
+import { IconUpload, IconDownload, IconTrash, IconPhoto } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "sonner"
-import { ImageCropperModal } from "./image-cropper-modal"
 
 export interface BannerNameplateCardProps {
   bannerUrl?: string | null
@@ -142,15 +141,15 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
 
   return (
     <>
-      <Card className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 shadow-xs">
-        <CardHeader className="pb-3">
+      <Card className="overflow-hidden">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconPhoto className="size-4 text-primary" />
             <span>Banners & Nameplate</span>
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="pt-0">
+        <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {items.map((item) => (
               <div key={item.id} className="flex flex-col gap-1.5">
@@ -161,7 +160,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                 <span className="truncate text-xs font-semibold text-foreground">{item.title}</span>
 
                 {/* Preview / Upload Box */}
-                <div className="group relative h-24 w-full overflow-hidden rounded-xl border border-border/60 bg-muted/20 transition-all">
+                <div className="group relative h-24 w-full overflow-hidden rounded-xl border border-border/60 bg-(--accent)/20 transition-all">
                   {item.url ? (
                     <>
                       {/* Uploaded Image Preview */}
@@ -215,9 +214,9 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                       type="button"
                       disabled={disabled}
                       onClick={() => item.inputRef.current?.click()}
-                      className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
+                      className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-dim-pastel) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                     >
-                      <IconUpload className="size-4 text-muted-foreground" />
+                      <IconUpload className="size-4 text-(--color-dim-pastel)" />
                       <span className="text-[11px] font-medium">Upload Image</span>
                     </button>
                   )}
@@ -230,7 +229,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
 
       {/* Shared Cropper Modal */}
       {cropTarget && (
-        <ImageCropperModal
+        <ImageCropper
           open={Boolean(cropTarget)}
           onOpenChange={(open) => {
             if (!open) setCropTarget(null)

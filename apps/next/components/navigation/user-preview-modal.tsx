@@ -7,7 +7,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
-import { IconArrowRight, IconSparkles, IconQuote, IconUser } from "@tabler/icons-react"
+import { IconArrowRight, IconSparkles, IconQuote, IconUser } from "@NamelessLiberty/hephaestus/icons"
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import { MarkdownRenderer } from "@/components/markdown"

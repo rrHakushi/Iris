@@ -22,8 +22,7 @@
     "@NamelessLiberty/shared": "workspace:*",
     "@noble/ciphers": "^2.4.0",
     "@noble/hashes": "^2.4.0",
-    "@tabler/icons-react": "^3.55.0",
-    "@workspace/ui": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "sonner": "^2.0.8"
   },
   "peerDependencies": {

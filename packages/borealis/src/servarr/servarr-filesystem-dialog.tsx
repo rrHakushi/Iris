@@ -6,7 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconArrowUp, IconCheck, IconFile, IconFolder, IconRefresh } from "@tabler/icons-react"
+import { IconArrowUp, IconCheck, IconFile, IconFolder, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 
 interface FilesystemEntry {

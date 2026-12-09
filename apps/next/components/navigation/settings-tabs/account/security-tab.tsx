@@ -3,9 +3,7 @@
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
 import { PasswordCard } from "./security/password-card"
 import { PasskeysCard } from "./security/passkeys-card"
 import { Email2faCard } from "./security/email-2fa-card"
@@ -181,18 +179,18 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
+            <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSavingAll} onPress={handleDiscard} className="h-8 px-3 text-xs">
+          <Button type="button" variant="ghost" disabled={!isDirty || isSavingAll} onClick={handleDiscard}>
             {t("discard")}
           </Button>
-          <Button type="button" size="sm" isDisabled={!isDirty || isSavingAll} onPress={handleSaveAll} className="h-8 px-4 text-xs font-semibold">
-            {isSavingAll ? <Spinner className="mr-1.5 size-3.5" /> : null}
+          <Button type="button" disabled={!isDirty || isSavingAll} onClick={handleSaveAll}>
+            {isSavingAll ? <Spinner /> : null}
             {t("saveChanges")}
           </Button>
         </div>

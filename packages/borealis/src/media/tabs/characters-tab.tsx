@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react"
 import Link from "next/link"
-import { IconPhotoOff, IconWorld } from "@tabler/icons-react"
+import { IconPhotoOff, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"

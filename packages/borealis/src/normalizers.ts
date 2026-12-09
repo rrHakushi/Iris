@@ -399,15 +399,15 @@ export function normalizeBorealisData(type: BorealisEntityType, raw: any, hrefOv
     if (roleRaw === "MAIN") {
       roleBadgeVariant = "default"
       roleLabel = "MAIN"
-      roleBadgeClass = "bg-frost border border-white/40 text-white font-mono text-[10px] font-black tracking-wider uppercase shadow-md backdrop-blur-md"
+      roleBadgeClass = "border border-(--border) bg-(--surface)/90 text-(--foreground) font-mono text-[10px] font-black tracking-wider uppercase shadow-md backdrop-blur-md"
     } else if (roleRaw === "SUPPORTING") {
       roleBadgeVariant = "secondary"
       roleLabel = "SUPPORTING"
-      roleBadgeClass = "bg-frost border border-frost text-zinc-200 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md"
+      roleBadgeClass = "border border-(--border) bg-(--surface)/90 text-(--foreground)/85 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md"
     } else if (roleRaw === "BACKGROUND") {
       roleBadgeVariant = "outline"
       roleLabel = "BACKGROUND"
-      roleBadgeClass = "bg-frost border border-frost text-zinc-400 font-mono text-[10px] font-medium tracking-wider uppercase shadow-md backdrop-blur-md"
+      roleBadgeClass = "border border-(--border) bg-(--surface)/90 text-muted-foreground font-mono text-[10px] font-medium tracking-wider uppercase shadow-md backdrop-blur-md"
     }
 
     const badges: BorealisBadge[] = [
@@ -531,7 +531,7 @@ export function normalizeBorealisData(type: BorealisEntityType, raw: any, hrefOv
           {
             label: String(role).replace(/_/g, " "),
             variant: "secondary",
-            className: "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
+            className: "border border-(--border) bg-(--surface)/90 text-(--foreground) font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
           },
         ]
       : []
@@ -651,7 +651,7 @@ export function normalizeBorealisData(type: BorealisEntityType, raw: any, hrefOv
       badges.push({
         label: item.seasonNumber !== undefined && item.seasonNumber !== null && item.seasonNumber > 0 ? `S${item.seasonNumber} · E${epNum}` : `EP ${epNum}`,
         variant: "secondary",
-        className: "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider shadow-md backdrop-blur-md",
+        className: "border border-(--border) bg-(--surface)/90 text-(--foreground) font-mono text-[10px] font-bold tracking-wider shadow-md backdrop-blur-md",
       })
       if (item.isFiller) {
         badges.push({
@@ -720,7 +720,7 @@ export function normalizeBorealisData(type: BorealisEntityType, raw: any, hrefOv
     badges.push({
       label: formatStr,
       variant: "secondary",
-      className: "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
+      className: "border border-(--border) bg-(--surface)/90 text-(--foreground) font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
     })
   }
 

@@ -8,9 +8,9 @@ import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuGroup 
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { Input } from "@workspace/ui/components/input"
-import { IconBell, IconCheck, IconChecks, IconTrash, IconSearch, IconX, IconChevronDown, IconArrowRight, IconSend, IconSquare, IconSquareCheck, IconAlertTriangle } from "@tabler/icons-react"
+import { IconBell, IconCheck, IconChecks, IconTrash, IconSearch, IconX, IconChevronDown, IconArrowRight, IconSend, IconSquare, IconSquareCheck, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
-import { formatBadgeNumber } from "@/lib/numbers"
+import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { useNotifications, type NotificationType, type NotificationPriority } from "@/context/notification-context"
 
 export interface IrisNotificationsModalProps {
@@ -142,7 +142,7 @@ export function IrisNotificationsModal({ open, onOpenChange }: IrisNotifications
               <h2 className="text-base font-bold tracking-tight text-foreground sm:text-lg">{t("title")}</h2>
               {unreadCount > 0 && (
                 <Badge variant="default" className="rounded-full px-2 py-0.5 text-[11px] font-bold">
-                  {formatBadgeNumber(unreadCount, 2)} {t("unread")}
+                  {NumberUtils.formatBadge(unreadCount, 2)} {t("unread")}
                 </Badge>
               )}
             </div>

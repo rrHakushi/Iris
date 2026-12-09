@@ -5,7 +5,7 @@ import { useSession } from "@/context/session-context"
 import { useBorealisSidebarConfig } from "@NamelessLiberty/borealis/config/borealis-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
-import { SidebarInset, useSidebar } from "@workspace/ui/components/sidebar"
+import { SidebarInset, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -30,7 +30,7 @@ export default function IrisListNavProvider({ children }: IrisListNavProviderPro
   }, [rawConfig, session?.user])
 
   return (
-    <div className={cn("flex size-full overflow-hidden bg-sidebar", isHorizontal ? "flex-col" : "flex-row")}>
+    <div className={cn("flex size-full overflow-hidden bg-(--surface) text-(--foreground)", isHorizontal ? "flex-col" : "flex-row")}>
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(

@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react"
 import dynamic from "next/dynamic"
 import { elysia } from "@/lib/elysia"
-import { IconHeart, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconUser, IconBuildingCommunity, IconSparkles, IconCategory } from "@tabler/icons-react"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { IconHeart, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconUser, IconBuildingCommunity, IconSparkles, IconCategory, IconChevronUp, IconLayoutGrid } from "@NamelessLiberty/hephaestus/icons"
 import { resolveUserId } from "@/lib/user-profile"
 import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
@@ -72,6 +73,8 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
         }
   )
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const [overflowSections, setOverflowSections] = useState<Record<string, boolean>>({})
   const [isLoading, setIsLoading] = useState(!isFresh)
   const [editingItem, setEditingItem] = useState<{
     item: ListEntryData
@@ -367,14 +370,46 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
             if (items.length === 0) return null
 
             const isCollapsed = Boolean(collapsedSections[cat.id])
+            const isExpanded = Boolean(expandedSections[cat.id])
+            const isOverflowing = Boolean(overflowSections[cat.id])
             const SectionIcon = cat.icon
 
             return (
               <section key={cat.id} aria-label={`${cat.name} favorites`} className="flex flex-col gap-3">
-                <BorealisSectionHeader title={cat.name} count={items.length} icon={SectionIcon} isCollapsed={isCollapsed} onToggle={() => handleToggleCollapse(cat.id)} />
+                <BorealisSectionHeader
+                  title={cat.name}
+                  count={items.length}
+                  icon={SectionIcon}
+                  isCollapsed={isCollapsed}
+                  onToggle={() => handleToggleCollapse(cat.id)}
+                  actions={
+                    !isCollapsed && (isOverflowing || isExpanded) ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="s"
+                        onClick={() => setExpandedSections((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))}
+                        endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
+                        className="h-7 shrink-0 px-2.5 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                      >
+                        {isExpanded ? "Show less" : "Show more"}
+                      </Button>
+                    ) : undefined
+                  }
+                />
 
                 {!isCollapsed && (
-                  <BorealisCardGroup rowCount={1} dragFree className="w-full">
+                  <BorealisCardGroup
+                    rowCount={1}
+                    dragFree
+                    grid={isExpanded}
+                    slideStep={3}
+                    contentClassName={isExpanded ? "grid-cols-[repeat(auto-fill,10rem)]" : undefined}
+                    onOverflowChange={(over) =>
+                      setOverflowSections((prev) => (prev[cat.id] === over ? prev : { ...prev, [cat.id]: over }))
+                    }
+                    className="w-full"
+                  >
                     {items.map((fav, idx) => {
                       const entity = fav.entity || {}
                       const title = entity.title || `${fav.type} #${fav.targetId}`
