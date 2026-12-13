@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react"
-import { Text } from "@NamelessLiberty/hephaestus"
+import { Text, toast } from "@NamelessLiberty/hephaestus"
 import { generateTotpCode, getTotpRemainingSeconds, parseOtpAuthUri } from "@NamelessLiberty/akaromi/lib/pass-totp"
-import { toast } from "sonner"
-
 export function TotpCard({ secret }: { secret: string }) {
   const [tick, setTick] = useState(() => Date.now())
 

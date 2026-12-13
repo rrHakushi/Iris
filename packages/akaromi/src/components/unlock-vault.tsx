@@ -23,6 +23,7 @@ import {
   Spinner,
   Text,
   cn,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import type {
   DialogEffect,
@@ -34,8 +35,6 @@ import type {
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock } from "@NamelessLiberty/hephaestus/icons"
 import { useEncryption } from "@/context/encryption-context"
-import { toast } from "sonner"
-
 const DEFAULT_TITLE = "Unlock Encryption Vault"
 const DEFAULT_DESCRIPTION =
   "Enter your account password to decrypt your zero-knowledge encryption keys."
@@ -120,7 +119,7 @@ export function UnlockVault({
       )}
 
       {error && (
-        <Alert priority="extreme">
+        <Alert priority="ultra">
           <AlertIcon>
             <IconAlertCircle />
           </AlertIcon>

@@ -6,9 +6,8 @@ import { useTranslations } from "next-intl"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import type { SettingsTabProps } from "../types"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconRotate2, IconRefresh, IconDeviceMobile, IconSparkles, IconApps } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { getDockCustomization, DEFAULT_DOCK_POSITIONS, type CustomDockGroup, type AppDockCustomization } from "@NamelessLiberty/shared"
 import type { DockPositions, SidebarItem, SidebarItemChild, SidebarConfig } from "@/types/sidebar-config"
 import { filterSidebarConfig } from "@/lib/navigation"
@@ -609,7 +608,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />
@@ -625,7 +624,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
               {t("slotSelected", { slot: focusedSlot || "—" })}
             </Badge>
 
-            <Button type="button" variant="outline" size="xs" onClick={handleResetToOriginal} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
+            <Button type="button" variant="outline" size="xs" onClick={handleResetToOriginal} className="gap-1 text-[11px] text-(--color-grey-vibrant) hover:text-foreground">
               <IconRefresh data-icon="inline-start" className="size-3" />
               <span>{t("resetToOriginal")}</span>
             </Button>
@@ -647,7 +646,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
               customGroups={customGroups}
             />
           </div>
-          <p className="text-center text-xs text-(--color-dim-pastel)">{t("selectSlotPrompt")}</p>
+          <p className="text-center text-xs text-(--color-grey-vibrant)">{t("selectSlotPrompt")}</p>
         </CardContent>
       </Card>
 

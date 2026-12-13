@@ -3,10 +3,8 @@
 import React, { useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Button, ImageCropper } from "@NamelessLiberty/hephaestus"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, Button, ImageCropper, toast } from "@NamelessLiberty/hephaestus"
 import { IconUpload, IconDownload, IconTrash, IconPhoto } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export interface MediaAssetCardProps {
   title: string
   description: string
@@ -126,7 +124,7 @@ export function MediaAssetCard({ title, description, assetType, currentUrl, avat
                         <Image src={currentUrl} alt="Avatar Frame" fill sizes="64px" unoptimized className="object-contain" />
                       </div>
                     ) : (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-full border-2 border-dashed border-(--color-dim-pastel)/30" />
+                      <div className="absolute inset-0 flex items-center justify-center rounded-full border-2 border-dashed border-(--color-grey-vibrant)/30" />
                     )}
                   </div>
                 ) : (
@@ -142,7 +140,7 @@ export function MediaAssetCard({ title, description, assetType, currentUrl, avat
                 {currentUrl ? (
                   <Image src={currentUrl} alt={title} fill sizes="192px" unoptimized className="object-cover" />
                 ) : (
-                  <div className="flex size-full flex-col items-center justify-center gap-1 text-[10px] text-(--color-dim-pastel)/50">
+                  <div className="flex size-full flex-col items-center justify-center gap-1 text-[10px] text-(--color-grey-vibrant)/50">
                     <IconPhoto className="size-4" />
                     <span>{t("noBannerSet")}</span>
                   </div>
@@ -155,7 +153,7 @@ export function MediaAssetCard({ title, description, assetType, currentUrl, avat
                 {currentUrl ? (
                   <Image src={currentUrl} alt={title} fill sizes="192px" unoptimized className="object-cover" />
                 ) : (
-                  <div className="flex size-full flex-col items-center justify-center gap-1 text-[10px] text-(--color-dim-pastel)/50">
+                  <div className="flex size-full flex-col items-center justify-center gap-1 text-[10px] text-(--color-grey-vibrant)/50">
                     <IconPhoto className="size-4" />
                     <span>{t("defaultNameplateStyle")}</span>
                   </div>

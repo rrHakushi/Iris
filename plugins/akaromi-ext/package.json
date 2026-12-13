@@ -23,22 +23,21 @@
     "@NamelessLiberty/eleuthia": "workspace:*",
     "@NamelessLiberty/hephaestus": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
-    "@elysia/eden": "^2.0.0-rc.1",
-    "@noble/ciphers": "^2.4.0",
-    "@noble/hashes": "^2.4.0",
+    "@elysia/eden": "^2.0.0-rc.2",
+    "@noble/ciphers": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sonner": "^2.0.8",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@NamelessLiberty/elysia": "workspace:*",
-    "@tailwindcss/vite": "^4.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@wxt-dev/module-react": "^1.1.0",
-    "tailwindcss": "^4.1.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "wxt": "^0.20.0"
+    "wxt": "^0.20.27"
   }
 }

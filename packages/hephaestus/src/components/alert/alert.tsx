@@ -10,50 +10,23 @@ import type { PriorityColor } from "../../types"
 import { AlertContext } from "./alert-context"
 import type { AlertContextValue } from "./alert-context"
 import { Button } from "../button/button"
-import type { ButtonBorderRadius } from "../button-group/button-group-context"
-
-/**
- * Surface effect options supported by {@link Alert}.
- */
-export type AlertEffect = "none" | "frost" | "blur"
 
 /**
  * Class-variance-authority definition for {@link Alert}.
  */
 export const alertVariants = cva(
-  "relative flex w-full items-start gap-2.5 overflow-hidden border p-3 text-start transition-all duration-150",
+  "relative flex w-full items-center gap-2.5 overflow-hidden rounded-(--radius-md) border bg-[color-mix(in_oklch,var(--frost-bg),var(--alert-accent)_var(--alert-frost-tint,22%))] p-3 text-start text-foreground shadow-(--frost-highlight) backdrop-blur-(--frost-blur) backdrop-saturate-(--frost-saturate) transition-[opacity,transform,box-shadow,border-color] duration-150 has-[[data-slot=alert-header]+[data-slot=alert-body]]:items-start has-[[data-slot=alert-controls]]:items-start",
   {
     variants: {
       priority: {
-        low: "[--alert-bg:var(--color-priority-low-vibrant)] border-(--color-priority-low-vibrant) bg-(--alert-bg) text-white",
-        medium:
-          "[--alert-bg:var(--color-priority-medium-vibrant)] border-(--color-priority-medium-vibrant) bg-(--alert-bg) text-[#09090b]",
-        high: "[--alert-bg:var(--color-priority-high-vibrant)] border-(--color-priority-high-vibrant) bg-(--alert-bg) text-[#09090b]",
-        higher:
-          "[--alert-bg:var(--color-priority-higher-vibrant)] border-(--color-priority-higher-vibrant) bg-(--alert-bg) text-white",
-        ultra:
-          "[--alert-bg:var(--color-priority-ultra-vibrant)] border-(--color-priority-ultra-vibrant) bg-(--alert-bg) text-white",
-        extreme:
-          "[--alert-bg:var(--color-priority-extreme-vibrant)] border-(--color-priority-extreme-vibrant) bg-(--alert-bg) text-white",
-      },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
-      effect: {
-        none: "",
-        frost:
-          "bg-(--frost-bg) text-foreground shadow-(--frost-highlight) backdrop-blur-(--frost-blur) backdrop-saturate-(--frost-saturate)",
-        blur: "bg-[color-mix(in_srgb,var(--alert-bg)_60%,transparent)] backdrop-blur-(--blur-med)",
+        low: "[--alert-accent:var(--color-priority-low-vibrant)] border-(--alert-accent)",
+        medium: "[--alert-accent:var(--color-priority-medium-vibrant)] border-(--alert-accent)",
+        high: "[--alert-accent:var(--color-priority-high-vibrant)] border-(--alert-accent)",
+        ultra: "[--alert-accent:var(--color-priority-ultra-vibrant)] border-(--alert-accent)",
       },
     },
     defaultVariants: {
       priority: "low",
-      borderRadius: "m",
-      effect: "none",
     },
   }
 )
@@ -78,10 +51,6 @@ export interface AlertProps
   open?: boolean
   /** Initial visibility state for uncontrolled usage. Defaults to `true`. */
   defaultOpen?: boolean
-  /** Corner radius token. Defaults to `"m"`. */
-  borderRadius?: ButtonBorderRadius
-  /** Optional glass/blur surface effect. Defaults to `"none"`. */
-  effect?: AlertEffect
   /** Pauses the `duration` countdown while hovering or focusing the alert. Defaults to `true`. */
   pauseOnHover?: boolean
   /** Displays a bottom countdown bar when `duration` is active. Defaults to `true`. */
@@ -129,64 +98,26 @@ function useAlertCountdown({
 function AlertCloseButton({
   closeLabel,
   onDismiss,
-  duration,
-  isPaused,
 }: {
   closeLabel: string
   onDismiss: () => void
-  duration?: number
-  isPaused: boolean
 }) {
-  const hasDuration = duration !== undefined && duration > 0
-
   return (
     <Button
       variant="icon"
       size="xs"
       aria-label={closeLabel}
       onClick={onDismiss}
-      className="relative ms-auto shrink-0 text-current hover:bg-black/15 hover:text-current"
+      className="relative ms-auto shrink-0 text-current hover:bg-foreground/10 hover:text-current"
     >
       <IconX />
-      {hasDuration ? (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="pointer-events-none absolute inset-0 size-full -rotate-90"
-        >
-          <circle
-            cx="12"
-            cy="12"
-            r="10"
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="2"
-          />
-          <circle
-            cx="12"
-            cy="12"
-            r="10"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray="62.83"
-            className="alert-countdown-ring"
-            style={{
-              animationDuration: `${duration}ms`,
-              animationPlayState: isPaused ? "paused" : "running",
-            }}
-          />
-        </svg>
-      ) : null}
     </Button>
   )
 }
 
 /**
- * Priority-driven notification banner using vibrant priority colors, timed auto-dismiss (`duration`)
- * rendered on the close button, `onClose` callbacks, and composable subcomponents.
+ * Priority-driven frosted notification banner with timed auto-dismiss (`duration`)
+ * rendered as a bottom countdown bar, `onClose` callbacks, and composable subcomponents.
  * Alerts containing {@link AlertControls} actions are automatically kept persistent.
  *
  * @example
@@ -212,9 +143,8 @@ export function Alert({
   closeLabel = "Close alert",
   open,
   defaultOpen = true,
-  borderRadius = "m",
-  effect = "none",
   pauseOnHover = true,
+  showProgress = true,
   children,
   onMouseEnter,
   onMouseLeave,
@@ -259,7 +189,7 @@ export function Alert({
   }
 
   const ariaRole =
-    priority === "high" || priority === "higher" || priority === "ultra" || priority === "extreme"
+    priority === "high" || priority === "ultra"
       ? "alert"
       : "status"
 
@@ -274,7 +204,7 @@ export function Alert({
         role={ariaRole}
         data-slot="alert"
         data-priority={priority}
-        className={cn(alertVariants({ priority, borderRadius, effect }), className)}
+        className={cn(alertVariants({ priority }), className)}
         onMouseEnter={(e) => {
           setPausedIfTimed(true)
           onMouseEnter?.(e)
@@ -296,12 +226,24 @@ export function Alert({
         {children}
 
         {showCloseButton ? (
-          <AlertCloseButton
-            closeLabel={closeLabel}
-            onDismiss={dismiss}
-            duration={effectiveDuration}
-            isPaused={isPaused}
-          />
+          <AlertCloseButton closeLabel={closeLabel} onDismiss={dismiss} />
+        ) : null}
+
+        {showProgress && effectiveDuration && effectiveDuration > 0 ? (
+          <div
+            key={effectiveDuration}
+            aria-hidden="true"
+            data-slot="alert-progress"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-foreground/10"
+          >
+            <div
+              className="alert-countdown-bar h-full w-full origin-left bg-(--alert-accent) rtl:origin-right"
+              style={{
+                animationDuration: `${effectiveDuration}ms`,
+                animationPlayState: isPaused ? "paused" : "running",
+              }}
+            />
+          </div>
         ) : null}
       </div>
     </AlertContext.Provider>

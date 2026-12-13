@@ -115,7 +115,6 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                         variant="ghost"
                         size="xs"
                         effect="frost"
-                        borderRadius="m"
                         className={cn(
                           "h-5 cursor-pointer gap-1 px-1.5 text-[10px] font-black shadow-md select-none",
                           hasScore ? "border-primary/50 bg-(--surface)/90! text-(--foreground)!" : "border-(--border) bg-(--surface)/90! text-(--foreground)/75!"

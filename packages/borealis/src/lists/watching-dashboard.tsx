@@ -22,8 +22,7 @@ import {
   IconLayoutGrid,
   IconCategory,
 } from "@NamelessLiberty/hephaestus/icons"
-import { Badge, Button, Card, Collapsible, CollapsibleContent, CollapsibleTrigger, Skeleton, Spinner, cn } from "@NamelessLiberty/hephaestus"
-import { toast } from "sonner"
+import { Badge, Button, Card, Collapsible, CollapsibleContent, CollapsibleTrigger, Skeleton, Spinner, cn, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
@@ -252,16 +251,16 @@ function WatchingCategorySection({
     return (
       <div className="min-h-[40px] w-full">
         {data.isLoading && (
-          <Card variant="default" size="s" borderRadius="xl" className="gap-3 p-4 sm:p-5">
+          <Card variant="default" size="s" className="gap-3 p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
-              <Skeleton className="size-6" borderRadius="m" />
+              <Skeleton className="size-6" />
               <SectionIcon className="size-4 text-primary" />
-              <Skeleton className="h-5 w-28" borderRadius="m" />
+              <Skeleton className="h-5 w-28" />
             </div>
             {!isCollapsed && (
               <div className="grid grid-cols-[repeat(auto-fill,140px)] gap-2.5">
                 {Array.from({ length: cols }).map((_, i) => (
-                  <Skeleton key={i} className="aspect-[2/3] w-[140px]" borderRadius="l" />
+                  <Skeleton key={i} className="aspect-[2/3] w-[140px]" />
                 ))}
               </div>
             )}
@@ -285,7 +284,6 @@ function WatchingCategorySection({
       <Collapsible
         variant="default"
         size="s"
-        borderRadius="xl"
         open={!isCollapsed}
         onOpenChange={() => onToggleCollapse(type)}
         className={cn(
@@ -300,7 +298,7 @@ function WatchingCategorySection({
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-primary">
               <SectionIcon className="size-4 shrink-0 text-primary" />
               <span className="truncate">{meta.label}</span>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+              <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {data.items.length}
               </Badge>
             </CollapsibleTrigger>
@@ -311,7 +309,6 @@ function WatchingCategorySection({
               type="button"
               variant="ghost"
               size="xs"
-              borderRadius="xl"
               onClick={() => setIsExpanded((prev) => !prev)}
               endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
               className="h-7 shrink-0 px-2.5 text-xs text-muted-foreground hover:text-(--foreground)"
@@ -1191,7 +1188,7 @@ export function WatchingDashboard(): React.JSX.Element {
   if (authStatus === "unauthenticated" || (!session && authStatus !== "loading")) {
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
-        <Card variant="default" size="l" borderRadius="xl" className="max-w-md items-center p-8 text-center">
+        <Card variant="default" size="l" className="max-w-md items-center p-8 text-center">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
             <IconEye className="size-7" />
           </div>
@@ -1201,7 +1198,6 @@ export function WatchingDashboard(): React.JSX.Element {
             type="button"
             variant="primary"
             size="m"
-            borderRadius="xl"
             startIcon={<IconLogin className="size-4" />}
             onClick={() => signIn()}
             className="mt-6 px-5 text-sm font-medium"
@@ -1236,7 +1232,7 @@ export function WatchingDashboard(): React.JSX.Element {
   if (allCategoriesChecked && totalActiveItems === 0) {
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
-        <Card variant="outline" size="l" borderRadius="xl" className="max-w-md items-center border-dashed p-8 text-center">
+        <Card variant="outline" size="l" className="max-w-md items-center border-dashed p-8 text-center">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
             <IconPlayerPlay className="size-7" />
           </div>
@@ -1267,7 +1263,6 @@ export function WatchingDashboard(): React.JSX.Element {
             variant="outline"
             size="s"
             effect="frost"
-            borderRadius="xl"
             startIcon={<IconRotateClockwise className="size-3.5" />}
             onClick={handleResetOrder}
             className="h-9 rounded-full border-(--border) bg-(--surface)/90 px-3 text-xs font-medium shadow-md backdrop-blur-md"
@@ -1281,7 +1276,6 @@ export function WatchingDashboard(): React.JSX.Element {
           variant={isEditMode ? "primary" : "outline"}
           size="s"
           effect={isEditMode ? undefined : "frost"}
-          borderRadius="xl"
           onClick={handleToggleEditMode}
           className={cn(
             "size-9 rounded-full p-0 shadow-md transition-all",

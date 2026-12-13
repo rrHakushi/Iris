@@ -40,7 +40,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -91,7 +91,7 @@ function ProgressPlayground() {
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Controls</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Controls</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="xs"
@@ -126,7 +126,7 @@ export default function ProgressShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Progress</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Determinate and indeterminate progress bars with labels, formatted values, and semantic variants.
         </p>
       </header>

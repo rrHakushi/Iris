@@ -173,7 +173,7 @@ export function SheetContent({
             iconOnly
             aria-label="Close sheet"
             onClick={() => setOpen(false)}
-            className="absolute end-4 top-4 text-(--color-dim-pastel) hover:text-(--foreground)"
+            className="absolute end-4 top-4 text-(--color-grey-vibrant) hover:text-(--foreground)"
           >
             <IconX aria-hidden="true" />
           </Button>

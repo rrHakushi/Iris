@@ -18,16 +18,11 @@ export type CheckboxVariant = "primary" | "secondary" | "dim"
 export type CheckboxSize = "s" | "m" | "l"
 
 /**
- * Supported border radius presets for {@link Checkbox}.
- */
-export type CheckboxBorderRadius = "none" | "s" | "m" | "full"
-
-/**
  * Class-variance-authority definition for {@link Checkbox}.
  */
 export const checkboxVariants = cva(
   [
-    "peer relative inline-flex shrink-0 cursor-pointer items-center justify-center border border-(--border) bg-(--surface)",
+    "peer relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-(--border) bg-(--surface)",
     "transition-all duration-150 outline-none select-none",
     "after:absolute after:-inset-x-2 after:-inset-y-2",
     "hover:border-[color-mix(in_srgb,var(--foreground)_35%,var(--border))]",
@@ -51,17 +46,10 @@ export const checkboxVariants = cva(
         m: "size-4 [&_svg]:size-3",
         l: "size-5 [&_svg]:size-3.5",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-[4px]",
-        m: "rounded-[6px]",
-        full: "rounded-full",
-      },
     },
     defaultVariants: {
       variant: "primary",
       size: "m",
-      borderRadius: "s",
     },
   }
 )
@@ -86,8 +74,6 @@ export type CheckboxProps = Omit<
     variant?: CheckboxVariant
     /** Checkbox size preset. Defaults to `"m"`. */
     size?: CheckboxSize
-    /** Corner radius preset. Defaults to `"s"`. */
-    borderRadius?: CheckboxBorderRadius
     /** Marks the checkbox as invalid. */
     invalid?: boolean
     /** Optional form field name; renders a hidden input when provided. */
@@ -103,7 +89,6 @@ export function Checkbox({
   className,
   variant = "primary",
   size = "m",
-  borderRadius = "s",
   checked,
   defaultChecked = false,
   indeterminate = false,
@@ -150,7 +135,7 @@ export function Checkbox({
         data-checked={isChecked ? "true" : undefined}
         data-disabled={disabled ? "true" : undefined}
         className={cn(
-          checkboxVariants({ variant, size, borderRadius }),
+          checkboxVariants({ variant, size }),
           className
         )}
         onClick={handleClick}

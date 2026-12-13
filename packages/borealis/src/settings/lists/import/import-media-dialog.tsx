@@ -83,7 +83,7 @@ export function ImportMediaDialog({ open, onOpenChange, providerName, providerIc
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${isChecked ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-dim-pastel)"}`}>
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${isChecked ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                       <Icon className="h-4 w-4" />
                     </div>
                     <span className="text-sm font-medium">{option.label}</span>

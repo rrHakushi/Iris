@@ -95,7 +95,6 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
                   key={idx}
                   variant="outline"
                   size="xs"
-                  borderRadius="m"
                   className={cn(
                     "px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase shadow-xs",
                     b.className

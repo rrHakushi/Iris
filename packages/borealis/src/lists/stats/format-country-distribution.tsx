@@ -36,13 +36,13 @@ export function FormatCountryDistribution({ formats, countries, statuses }: Form
 
         <div className="flex-1 space-y-3 overflow-y-auto pe-1.5">
           {statuses.length === 0 ? (
-            <p className="text-xs text-(--color-dim-pastel)">No entries found</p>
+            <p className="text-xs text-(--color-grey-vibrant)">No entries found</p>
           ) : (
             statuses.map((item) => (
               <div key={item.name} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-(--foreground)">{item.name.replace(/_/g, " ")}</span>
-                  <span className="text-(--color-dim-pastel)">
+                  <span className="text-(--color-grey-vibrant)">
                     {item.count.toLocaleString()} ({item.percentage}%)
                   </span>
                 </div>
@@ -59,13 +59,13 @@ export function FormatCountryDistribution({ formats, countries, statuses }: Form
 
         <div className="flex-1 space-y-3 overflow-y-auto pe-1.5">
           {formats.length === 0 ? (
-            <p className="text-xs text-(--color-dim-pastel)">No formats recorded</p>
+            <p className="text-xs text-(--color-grey-vibrant)">No formats recorded</p>
           ) : (
             formats.map((item) => (
               <div key={item.name} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-(--foreground)">{item.name.replace(/_/g, " ")}</span>
-                  <span className="text-(--color-dim-pastel)">
+                  <span className="text-(--color-grey-vibrant)">
                     {item.count.toLocaleString()} ({item.percentage}%)
                   </span>
                 </div>
@@ -82,7 +82,7 @@ export function FormatCountryDistribution({ formats, countries, statuses }: Form
 
         <div className="flex-1 space-y-3 overflow-y-auto pe-1.5">
           {countries.length === 0 ? (
-            <p className="text-xs text-(--color-dim-pastel)">No country data available</p>
+            <p className="text-xs text-(--color-grey-vibrant)">No country data available</p>
           ) : (
             countries.map((item) => {
               const displayName = COUNTRY_NAMES[item.name.toUpperCase()] || item.name
@@ -90,7 +90,7 @@ export function FormatCountryDistribution({ formats, countries, statuses }: Form
                 <div key={item.name} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium">
                     <span className="text-(--foreground)">{displayName}</span>
-                    <span className="text-(--color-dim-pastel)">
+                    <span className="text-(--color-grey-vibrant)">
                       {item.count.toLocaleString()} ({item.percentage}%)
                     </span>
                   </div>

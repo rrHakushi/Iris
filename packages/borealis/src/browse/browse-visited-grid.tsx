@@ -95,7 +95,6 @@ export function BrowseVisitedGrid({
             size="xs"
             iconOnly
             effect="frost"
-            borderRadius="xl"
             onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()

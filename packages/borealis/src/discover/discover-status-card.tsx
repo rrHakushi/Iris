@@ -261,7 +261,7 @@ export function DiscoverStatusCard({
   const yearsLabel = category === "characters" || category === "staff" ? "Birth Year" : "Year"
 
   return (
-    <Card variant="default" size="m" borderRadius="xl" className={cn("gap-3 p-4 sm:p-5", className)}>
+    <Card variant="default" size="m" className={cn("gap-3 p-4 sm:p-5", className)}>
       {/* 1. TOP ROW: Centered Media & Entity Type Selection Pills */}
       <nav aria-label="Discover Categories" className="relative flex items-center justify-center overflow-hidden">
         <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
@@ -275,7 +275,6 @@ export function DiscoverStatusCard({
                   href={item.href}
                   variant={isActive ? "primary" : "outline"}
                   size="s"
-                  borderRadius="xl"
                   startIcon={CATEGORY_ICON_MAP[item.key]}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
@@ -297,7 +296,7 @@ export function DiscoverStatusCard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Search input */}
         <div className="w-full lg:max-w-md lg:flex-1">
-          <InputGroup size="m" borderRadius="xl" className="h-9 bg-(--background)/70">
+          <InputGroup size="m" className="h-9 bg-(--background)/70">
             <InputGroupAddon align="inline-start">
               {isSearching ? (
                 <IconLoader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
@@ -359,7 +358,6 @@ export function DiscoverStatusCard({
             <DropdownTrigger
               variant="outline"
               size="s"
-              borderRadius="xl"
               endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
               className="rounded-full bg-(--background)/60 text-xs font-medium text-muted-foreground hover:text-(--foreground)"
             >
@@ -388,7 +386,6 @@ export function DiscoverStatusCard({
             variant="outline"
             size="s"
             iconOnly
-            borderRadius="xl"
             onClick={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
             aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
             className="rounded-full bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"

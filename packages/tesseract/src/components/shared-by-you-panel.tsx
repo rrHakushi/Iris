@@ -94,7 +94,7 @@ export function SharedByYouPanel() {
             >
               <DeviceTypeIcon deviceType={deviceInfo.deviceType} className="size-3 text-lime-500" />
               <span className="max-w-32 truncate">{alias}</span>
-              <IconPencil className="size-3 text-(--color-dim-pastel)" />
+              <IconPencil className="size-3 text-(--color-grey-vibrant)" />
             </button>
           )}
 
@@ -121,7 +121,7 @@ export function SharedByYouPanel() {
           <IconUpload className="size-5" />
         </div>
         <p className="text-sm font-medium text-foreground">{t("sharedByYou.dropTitle")}</p>
-        <p className="mt-0.5 text-xs text-(--color-dim-pastel)">{isAuthenticated ? t("sharedByYou.dropSubtitleAuth") : t("sharedByYou.dropSubtitleGuest")}</p>
+        <p className="mt-0.5 text-xs text-(--color-grey-vibrant)">{isAuthenticated ? t("sharedByYou.dropSubtitleAuth") : t("sharedByYou.dropSubtitleGuest")}</p>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Button type="button" onClick={() => fileInputRef.current?.click()}>
@@ -137,7 +137,7 @@ export function SharedByYouPanel() {
           ) : (
             <Link
               href="/eleuthia/auth/login"
-              className="inline-flex h-7 items-center gap-1.5 rounded-2xl border border-dashed border-border px-3 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:border-lime-500/50 hover:text-foreground"
+              className="inline-flex h-7 items-center gap-1.5 rounded-2xl border border-dashed border-border px-3 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:border-lime-500/50 hover:text-foreground"
             >
               <IconLock className="size-3.5" />
               <span>{t("sharedByYou.folderAccountLocked")}</span>
@@ -217,14 +217,14 @@ export function SharedByYouPanel() {
                     {item.kind === "file" && (
                       <>
                         <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
-                        <p className="text-[11px] text-(--color-dim-pastel)">{formatBytes(item.size)}</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">{formatBytes(item.size)}</p>
                       </>
                     )}
 
                     {item.kind === "folder" && (
                       <>
                         <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
-                        <p className="text-[11px] text-(--color-dim-pastel)">
+                        <p className="text-[11px] text-(--color-grey-vibrant)">
                           {t("common.folderSummary", {
                             count: item.fileCount,
                             size: formatBytes(item.totalSize),
@@ -236,7 +236,7 @@ export function SharedByYouPanel() {
                     {item.kind === "text" && (
                       <>
                         <p className="truncate text-xs font-medium text-foreground">{item.title || (item.isUrl ? t("sharedByYou.sharedLink") : t("sharedByYou.sharedSnippet"))}</p>
-                        <p className="line-clamp-2 text-[11px] break-all text-(--color-dim-pastel)">{item.content}</p>
+                        <p className="line-clamp-2 text-[11px] break-all text-(--color-grey-vibrant)">{item.content}</p>
                       </>
                     )}
                   </div>

@@ -188,7 +188,7 @@ export function GradientSpectrumEditor({
               <span className="hidden sm:inline">{t("distributeEvenly")}</span>
             </Button>
           </span>
-          <span className="text-[11px] font-medium text-(--color-dim-pastel)">{t("stopsCount", { count: colors.length, max: maxStops })}</span>
+          <span className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("stopsCount", { count: colors.length, max: maxStops })}</span>
           <span title={colors.length >= maxStops ? t("maxStopsReached") : t("addStop")}>
             <Button type="button" variant="outline" disabled={disabled || colors.length >= maxStops} onClick={handleAddStopAndSelect}>
               <IconPlus className="size-3" />
@@ -252,7 +252,7 @@ export function GradientSpectrumEditor({
             <span className="text-xs font-semibold text-foreground">{t("stopNumber", { number: activeStopIndex + 1 })}</span>
           </div>
 
-          <span className="text-[10px] text-(--color-dim-pastel)">
+          <span className="text-[10px] text-(--color-grey-vibrant)">
             ({activeStopIndex + 1}/{colors.length})
           </span>
 
@@ -309,7 +309,7 @@ export function GradientSpectrumEditor({
 
           {/* Manual Percentage Input */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-(--color-dim-pastel)">%</span>
+            <span className="text-[11px] font-medium text-(--color-grey-vibrant)">%</span>
             <div className="relative flex items-center">
               <Input
                 type="number"
@@ -326,7 +326,7 @@ export function GradientSpectrumEditor({
                 }}
                 className="w-16 pe-4 text-end font-mono"
               />
-              <span className="pointer-events-none absolute end-1.5 text-[10px] font-semibold text-(--color-dim-pastel)">%</span>
+              <span className="pointer-events-none absolute end-1.5 text-[10px] font-semibold text-(--color-grey-vibrant)">%</span>
             </div>
           </div>
 

@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Button, ButtonGroup, Separator, Toggle } from "@NamelessLiberty/hephaestus"
 import type {
-  ToggleBorderRadius,
   ToggleEffect,
   ToggleSize,
   ToggleVariant,
@@ -24,13 +23,11 @@ const VARIANTS: ToggleVariant[] = [
   "ghost",
 ]
 const SIZES: ToggleSize[] = ["xs", "s", "m", "l", "xl"]
-const RADII: ToggleBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: ToggleEffect[] = ["none", "frost", "blur"]
 
 function TogglePlayground() {
   const [variant, setVariant] = React.useState<ToggleVariant>("outline")
   const [size, setSize] = React.useState<ToggleSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<ToggleBorderRadius>("m")
   const [effect, setEffect] = React.useState<ToggleEffect>("none")
   const [pressed, setPressed] = React.useState(true)
 
@@ -38,7 +35,7 @@ function TogglePlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Pressed: {String(pressed)}
         </span>
       </div>
@@ -47,7 +44,6 @@ function TogglePlayground() {
         <Toggle
           variant={variant}
           size={size}
-          borderRadius={borderRadius}
           effect={effect}
           pressed={pressed}
           onPressedChange={setPressed}
@@ -59,7 +55,7 @@ function TogglePlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Variant</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Variant</p>
           <ButtonGroup size="xs" attached>
             {VARIANTS.map((v) => (
               <Button
@@ -74,7 +70,7 @@ function TogglePlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Size</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Size</p>
           <ButtonGroup size="xs" attached>
             {SIZES.map((s) => (
               <Button
@@ -89,22 +85,7 @@ function TogglePlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Border Radius</p>
-          <ButtonGroup size="xs" attached>
-            {RADII.map((r) => (
-              <Button
-                key={r}
-                variant={borderRadius === r ? "primary" : "outline"}
-                onClick={() => setBorderRadius(r)}
-              >
-                {r}
-              </Button>
-            ))}
-          </ButtonGroup>
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Effect</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Effect</p>
           <ButtonGroup size="xs" attached>
             {EFFECTS.map((ef) => (
               <Button
@@ -127,7 +108,7 @@ export default function ToggleShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Toggle</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Two-state pressable button supporting controlled and uncontrolled pressed states.
         </p>
       </header>

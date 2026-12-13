@@ -4,10 +4,8 @@ import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
 import { type UserProfileCustomization, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Spinner, Switch } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Spinner, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { IconInfoCircle, IconCake, IconMapPin, IconClock, IconWorld, IconCheck, IconRotate2 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export interface InfoTabProps {
   onOpenChange?: (open: boolean) => void
   setFooterContent?: (content: React.ReactNode) => void
@@ -304,7 +302,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                   <IconCake className="size-3.5 text-rose-400" />
                   <span>Birthday</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-dim-pastel) select-none">
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-grey-vibrant) select-none">
                   <span>Show birth year</span>
                   <Switch
                     checked={draftProfile.showBirthdayYear ?? true}
@@ -351,7 +349,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                       updateLocation(val, regionInput)
                     }}
                     disabled={isLoading || isSaving}
-                    className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-dim-pastel)/60 focus:border-ring focus:outline-hidden"
+                    className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
                   />
                   <datalist id="countries-list">
                     {allCountries.map((c) => (
@@ -411,7 +409,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                     }))
                   }}
                   disabled={isLoading || isSaving}
-                  className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-dim-pastel)/60 focus:border-ring focus:outline-hidden"
+                  className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
                 />
                 <datalist id="timezones-list">
                   {allTimezones.map((tz) => (

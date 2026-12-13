@@ -49,7 +49,7 @@ export function LengthDistributionChart({ buckets, mediaType }: LengthDistributi
                 <span className="text-xs font-semibold text-(--foreground)">{b.label}</span>
                 <div className="mt-1 flex items-baseline gap-1.5">
                   <span className="font-heading text-xl font-bold text-(--color-primary-vibrant)">{b.count.toLocaleString()}</span>
-                  <span className="text-[11px] text-(--color-dim-pastel)">({pct}%)</span>
+                  <span className="text-[11px] text-(--color-grey-vibrant)">({pct}%)</span>
                 </div>
               </div>
               <Progress value={pct} aria-label={`${b.label}: ${b.count.toLocaleString()} titles (${pct}%)`} className="mt-3 h-1" />

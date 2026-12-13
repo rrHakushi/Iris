@@ -11,7 +11,7 @@ import { UserProvider } from "@/context/user-context"
 import { EncryptionProvider } from "@/context/encryption-context"
 import { WebSocketProvider } from "@/context/websocket-context"
 import { NotificationProvider } from "@/context/notification-context"
-import { Toaster } from "@/components/ui/sonner"
+import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
 import { LastAppTracker } from "@/components/navigation/last-app-tracker"
 
 import dynamic from "next/dynamic"
@@ -61,13 +61,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <UserProvider>
           <EncryptionProvider>
             <WebSocketProvider>
-              <NotificationProvider>
-                <DirectionProvider direction="ltr">
-                  <IrisSidebarProvider>{children}</IrisSidebarProvider>
-                  <Toaster closeButton position="top-center" />
-                  {process.env.NODE_ENV === "development" && <IrisDevTools />}
-                </DirectionProvider>
-              </NotificationProvider>
+              <AlertBusProvider>
+                <NotificationProvider>
+                  <DirectionProvider direction="ltr">
+                    <IrisSidebarProvider>{children}</IrisSidebarProvider>
+                    <AlertBus />
+                    {process.env.NODE_ENV === "development" && <IrisDevTools />}
+                  </DirectionProvider>
+                </NotificationProvider>
+              </AlertBusProvider>
             </WebSocketProvider>
           </EncryptionProvider>
         </UserProvider>

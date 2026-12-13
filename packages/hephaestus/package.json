@@ -28,7 +28,7 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "shiki": "^4.6.0",
+    "shiki": "^4.6.1",
     "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
@@ -40,7 +40,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@workspace/typescript-config": "workspace:*",
-    "next": "^16.5.0",
+    "next": "^16.5.1",
     "typescript": "^7.0.2"
   }
 }

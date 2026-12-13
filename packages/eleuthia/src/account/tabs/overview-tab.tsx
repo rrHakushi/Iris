@@ -61,7 +61,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
             {profile.bio ? (
               <MarkdownRenderer content={profile.bio} size="xs" className="text-(--foreground)" />
             ) : (
-              <div className="rounded-xl border border-dashed border-(--border)/60 py-8 text-center text-xs text-(--color-dim-pastel)">@{username} has not written a bio yet.</div>
+              <div className="rounded-xl border border-dashed border-(--border)/60 py-8 text-center text-xs text-(--color-grey-vibrant)">@{username} has not written a bio yet.</div>
             )}
           </CardContent>
         </Card>
@@ -89,7 +89,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                 <div className="flex min-w-0 flex-1 flex-col justify-between space-y-2.5">
                   <div className="space-y-1">
                     {spotlight.title && <h4 className="truncate text-base font-bold text-(--foreground) sm:text-lg">{spotlight.title}</h4>}
-                    {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-dim-pastel)">{spotlight.subtitle}</p>}
+                    {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
                   </div>
 
                   {spotlight.customNote && (
@@ -144,7 +144,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
 
           <CardContent className="space-y-2.5">
             {connections.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-(--border)/60 py-6 text-center text-xs text-(--color-dim-pastel)">No connected services.</div>
+              <div className="rounded-xl border border-dashed border-(--border)/60 py-6 text-center text-xs text-(--color-grey-vibrant)">No connected services.</div>
             ) : (
               connections.map((conn) => (
                 <div key={conn.id} className="flex items-center justify-between rounded-xl border border-(--border)/50 bg-(--accent)/30 p-2.5 shadow-2xs">
@@ -157,7 +157,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                         <span className="truncate text-xs font-bold text-(--foreground) capitalize">{conn.provider.toLowerCase()}</span>
                         <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">Linked</Badge>
                       </div>
-                      <span className="block truncate text-[10px] text-(--color-dim-pastel)">{conn.displayName || "Account"}</span>
+                      <span className="block truncate text-[10px] text-(--color-grey-vibrant)">{conn.displayName || "Account"}</span>
                     </div>
                   </div>
 
@@ -166,7 +166,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                       href={conn.profileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
                     >
                       <IconExternalLink className="size-3" />
                     </a>

@@ -27,6 +27,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconBell,
@@ -78,8 +79,6 @@ import { type UserBookmark } from "@NamelessLiberty/shared"
 import { useDragScroll } from "@NamelessLiberty/hephaestus/hooks/use-drag-scroll"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
-import { toast } from "sonner"
-
 function isBookmarkActive(currentPath: string, bookmarkUrl?: string): boolean {
   if (!bookmarkUrl) return false
   const normCurrent = currentPath.replace(/\/$/, "") || "/"

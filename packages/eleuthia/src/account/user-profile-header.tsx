@@ -25,10 +25,10 @@ import {
   TooltipContent,
   TooltipTrigger,
   cn,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { BannerImage } from "@NamelessLiberty/borealis"
 import { IconCake, IconMapPin, IconClock, IconWorld, IconSparkles, IconPencil, IconShare, IconCheck, IconCopy, IconLink, IconUserPlus, IconUserCheck, IconTrash, IconSend, IconX } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, type UserProfileCustomization } from "@NamelessLiberty/shared"
@@ -439,11 +439,11 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                   </Badge>
                 )}
 
-                <span className="font-mono text-sm font-medium text-(--color-dim-pastel)">@{username}</span>
+                <span className="font-mono text-sm font-medium text-(--color-grey-vibrant)">@{username}</span>
               </div>
 
               {/* Quick Metadata Chips */}
-              <div className="flex flex-wrap items-center gap-2 text-xs text-(--color-dim-pastel)">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-(--color-grey-vibrant)">
                 {isLocationVisible && (
                   <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
                     <IconMapPin className="size-3.5 text-emerald-400" />
@@ -513,7 +513,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                             <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
                             <span className="text-xs font-bold text-(--foreground)">{badge.name}</span>
                           </div>
-                          <span className="text-[11px] text-(--color-dim-pastel)">{badge.description}</span>
+                          <span className="text-[11px] text-(--color-grey-vibrant)">{badge.description}</span>
                         </TooltipContent>
                       </Tooltip>
                     )
@@ -544,7 +544,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
               {/* Connected Services Quick Preview */}
               {connections && connections.length > 0 && (
-                <div className="flex items-center gap-1.5 rounded-xl border border-(--border)/40 bg-(--accent)/20 px-2.5 py-1 text-xs text-(--color-dim-pastel)">
+                <div className="flex items-center gap-1.5 rounded-xl border border-(--border)/40 bg-(--accent)/20 px-2.5 py-1 text-xs text-(--color-grey-vibrant)">
                   <span className="me-1 shrink-0 text-[11px] font-medium">Connected:</span>
                   <div className="flex max-w-[270px] scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5">
                     {connections.map((conn) => {
@@ -579,7 +579,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       {/* 3. ADD FRIEND DIALOG                                                      */}
       {/* ========================================================================= */}
       <Dialog open={addFriendDialogOpen} onOpenChange={setAddFriendDialogOpen}>
-        <DialogContent size="m" borderRadius="xl" className="p-6">
+        <DialogContent size="m" className="p-6">
           <DialogHeader>
             <DialogTitle>Add Friend</DialogTitle>
             <DialogDescription>
@@ -591,7 +591,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <label className="font-semibold text-(--foreground)">Optional Message</label>
-                <span className="font-mono text-[10px] text-(--color-dim-pastel)">{addFriendMessage.length}/50</span>
+                <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{addFriendMessage.length}/50</span>
               </div>
               <Input
                 type="text"
@@ -620,7 +620,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       {/* 4. EDIT NICKNAME DIALOG                                                   */}
       {/* ========================================================================= */}
       <Dialog open={nicknameDialogOpen} onOpenChange={setNicknameDialogOpen}>
-        <DialogContent size="m" borderRadius="xl" className="p-6">
+        <DialogContent size="m" className="p-6">
           <DialogHeader>
             <DialogTitle>Friend Nickname</DialogTitle>
             <DialogDescription>Assign a private custom nickname for @{username}. Only you will see this.</DialogDescription>

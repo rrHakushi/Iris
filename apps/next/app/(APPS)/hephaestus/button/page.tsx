@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Button, ButtonGroup, Separator } from "@NamelessLiberty/hephaestus"
 import type {
-  ButtonBorderRadius,
   ButtonEffect,
   ButtonSize,
   ButtonVariant,
@@ -30,13 +29,11 @@ const VARIANTS: ButtonVariant[] = [
 ]
 
 const SIZES: ButtonSize[] = ["xs", "s", "m", "l", "xl"]
-const RADII: ButtonBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: ButtonEffect[] = ["none", "frost", "blur", "shimmer"]
 
 function ButtonPlayground() {
   const [variant, setVariant] = React.useState<ButtonVariant>("primary")
   const [size, setSize] = React.useState<ButtonSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<ButtonBorderRadius>("m")
   const [effect, setEffect] = React.useState<ButtonEffect>("none")
   const [loading, setLoading] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
@@ -52,7 +49,6 @@ function ButtonPlayground() {
         <Button
           variant={variant}
           size={size}
-          borderRadius={borderRadius}
           effect={effect}
           loading={loading}
           disabled={disabled}
@@ -69,7 +65,7 @@ function ButtonPlayground() {
 
       <div className="grid gap-4 text-start md:grid-cols-2">
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Variant</span>
+          <span className="text-xs font-medium text-(--color-grey-vibrant)">Variant</span>
           <div className="flex flex-wrap gap-1.5">
             {VARIANTS.map((v) => (
               <Button key={v} size="xs" variant={variant === v ? "primary" : "outline"} onClick={() => setVariant(v)}>
@@ -80,7 +76,7 @@ function ButtonPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Size</span>
+          <span className="text-xs font-medium text-(--color-grey-vibrant)">Size</span>
           <div>
             <ButtonGroup size="xs" variant="outline">
               {SIZES.map((s) => (
@@ -93,20 +89,7 @@ function ButtonPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Border Radius</span>
-          <div>
-            <ButtonGroup size="xs" variant="outline">
-              {RADII.map((r) => (
-                <Button key={r} active={borderRadius === r} onClick={() => setBorderRadius(r)}>
-                  {r}
-                </Button>
-              ))}
-            </ButtonGroup>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Effect</span>
+          <span className="text-xs font-medium text-(--color-grey-vibrant)">Effect</span>
           <div>
             <ButtonGroup size="xs" variant="outline">
               {EFFECTS.map((ef) => (
@@ -145,7 +128,7 @@ export default function ButtonShowcasePage() {
     <div className="space-y-8">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-semibold">Button</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Interactive action trigger supporting 8 variants, 5 sizes, 5 border-radius tokens,
           surface/animation effects, loading states, icon slots, and anchor links.
         </p>
@@ -194,25 +177,13 @@ export default function ButtonShowcasePage() {
         </div>
       </section>
 
-      {/* Border Radius */}
-      <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Border Radius</h3>
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-          {RADII.map((r) => (
-            <Button key={r} size="xl" borderRadius={r} variant="outline">
-              radius: {r}
-            </Button>
-          ))}
-        </div>
-      </section>
-
       {/* Effects */}
       <section className="space-y-3 text-start">
         <h3 className="font-heading text-lg font-semibold">Effects</h3>
         <div className="grid gap-4 rounded-(--radius-lg) border border-(--border) bg-gradient-to-r from-[color-mix(in_srgb,var(--color-primary-vibrant)_30%,var(--surface))] via-(--surface) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_25%,var(--surface))] p-6 sm:grid-cols-2 lg:grid-cols-4">
           {EFFECTS.map((ef) => (
             <div key={ef} className="flex flex-col items-start gap-2">
-              <span className="font-mono text-xs text-(--color-dim-pastel)">effect=&quot;{ef}&quot;</span>
+              <span className="font-mono text-xs text-(--color-grey-vibrant)">effect=&quot;{ef}&quot;</span>
               <Button
                 effect={ef}
                 variant={ef === "frost" || ef === "blur" ? "outline" : "primary"}

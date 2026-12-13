@@ -24,6 +24,7 @@ import {
   SheetTitle,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconCheck,
@@ -47,7 +48,6 @@ import { generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaro
 import { BITWARDEN_MATCH_LABELS } from "@NamelessLiberty/akaromi/lib/pass-matching"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { PassGeneratorDialog } from "./pass-generator-dialog"
-import { toast } from "sonner"
 import type {
   AkaromiSubtype,
   BitwardenUriMatch,
@@ -396,7 +396,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
 
             <SheetTitle className="text-sm font-bold">{modalTitle}</SheetTitle>
 
-            <Button type="submit" size="s" borderRadius="xl" disabled={isSubmitting || !title.trim()} startIcon={<IconCheck />}>
+            <Button type="submit" size="s" disabled={isSubmitting || !title.trim()} startIcon={<IconCheck />}>
               {isSubmitting ? "Saving..." : "Save"}
             </Button>
           </div>
@@ -404,7 +404,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
           {/* Scrollable Form Body */}
           <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
             {/* Title Card */}
-            <Card size="s" borderRadius="l">
+            <Card size="s">
               <CardContent className="flex items-center gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--accent)/60 text-(--foreground)">
                   {getSubtypeIcon(subtype, "size-5")}
@@ -423,9 +423,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
 
             {subtype === "login" && (
               <div className="space-y-4">
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Credentials</CardTitle>
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Credentials</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {showEmailField ? (
@@ -594,9 +594,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                   </CardContent>
                 </Card>
 
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                       2-Step Verification (TOTP)
                     </CardTitle>
                   </CardHeader>
@@ -611,14 +611,14 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                   </CardContent>
                 </Card>
 
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Addresses</CardTitle>
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Addresses</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {uris.map((u, i) => (
                       <div key={i} className="flex items-center gap-2">
-                        <IconLink className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                        <IconLink className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                         <Input
                           value={u.uri}
                           onChange={(e) => handleUriChange(i, e.target.value)}
@@ -649,9 +649,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                 </Card>
 
                 {isEditing && passkey && (
-                  <Card borderRadius="l">
+                  <Card>
                     <CardHeader>
-                      <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Passkey</CardTitle>
+                      <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Passkey</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center justify-between rounded-xl border border-(--border) bg-(--accent)/30 p-3">
@@ -677,9 +677,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "note" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     Secure Note Content
                   </CardTitle>
                 </CardHeader>
@@ -696,9 +696,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "card" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Card Details</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Card Details</CardTitle>
                   {cardBrand && (
                     <Badge variant="outline" size="xs">
                       {cardBrand}
@@ -737,9 +737,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "ssh" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">SSH Keypair</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">SSH Keypair</CardTitle>
                   <Button type="button" variant="outline" size="xs" onClick={handleGenerateSsh} disabled={isGeneratingSsh} startIcon={<IconSparkles />}>
                     {isGeneratingSsh ? "Generating..." : "Generate in Browser"}
                   </Button>
@@ -816,9 +816,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "identity" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     Personal Identity
                   </CardTitle>
                 </CardHeader>
@@ -852,9 +852,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {(subtype === "other" || subtype === "login") && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     Custom Fields
                   </CardTitle>
                 </CardHeader>
@@ -924,9 +924,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype !== "note" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Notes</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Notes</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Textarea

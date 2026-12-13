@@ -2,10 +2,8 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Badge, Button, cn } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, cn, toast } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconCheck, IconChevronDown, IconChevronUp, IconTerminal2, IconBrandJavascript, IconBrandPython } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 type SnippetTab = "curl" | "fetch" | "python"
 
 export function ApiKeyGuideCard(): React.JSX.Element {
@@ -65,11 +63,11 @@ print(response.json())`,
                 {t("developerBadge")}
               </Badge>
             </div>
-            <p className="mt-0.5 text-xs text-(--color-dim-pastel)">{t("guideDescription", { header: "x-api" })}</p>
+            <p className="mt-0.5 text-xs text-(--color-grey-vibrant)">{t("guideDescription", { header: "x-api" })}</p>
           </div>
         </div>
 
-        <div className="pl-2 text-(--color-dim-pastel)">{isExpanded ? <IconChevronUp className="size-4.5" /> : <IconChevronDown className="size-4.5" />}</div>
+        <div className="pl-2 text-(--color-grey-vibrant)">{isExpanded ? <IconChevronUp className="size-4.5" /> : <IconChevronDown className="size-4.5" />}</div>
       </button>
 
       {/* Accordion Body */}
@@ -83,7 +81,7 @@ print(response.json())`,
                 onClick={() => setActiveTab("curl")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                  activeTab === "curl" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                  activeTab === "curl" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
                 )}
               >
                 <IconTerminal2 className="size-3.5" />
@@ -95,7 +93,7 @@ print(response.json())`,
                 onClick={() => setActiveTab("fetch")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                  activeTab === "fetch" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                  activeTab === "fetch" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
                 )}
               >
                 <IconBrandJavascript className="size-3.5" />
@@ -107,7 +105,7 @@ print(response.json())`,
                 onClick={() => setActiveTab("python")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                  activeTab === "python" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                  activeTab === "python" ? "bg-(--accent) font-semibold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
                 )}
               >
                 <IconBrandPython className="size-3.5" />
@@ -136,7 +134,7 @@ print(response.json())`,
             <pre className="leading-relaxed whitespace-pre-wrap select-all">{snippets[activeTab]}</pre>
           </div>
 
-          <p className="text-[11px] text-(--color-dim-pastel)">
+          <p className="text-[11px] text-(--color-grey-vibrant)">
             {t("headerNote", {
               headers: "x-api-key, apikey",
               param: "?api_key=...",

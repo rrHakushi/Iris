@@ -18,11 +18,6 @@ export type CollapsibleVariant = "ghost" | "default" | "outline" | "filled"
 export type CollapsibleSize = "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link Collapsible}.
- */
-export type CollapsibleBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link Collapsible}.
  */
 export type CollapsibleEffect = "none" | "frost" | "blur"
@@ -31,7 +26,7 @@ export type CollapsibleEffect = "none" | "frost" | "blur"
  * Class-variance-authority definition for {@link Collapsible}.
  */
 export const collapsibleVariants = cva(
-  "group/collapsible flex flex-col text-(--foreground) transition-colors duration-150",
+  "group/collapsible flex flex-col rounded-(--radius-md) text-(--foreground) transition-colors duration-150",
   {
     variants: {
       variant: {
@@ -44,13 +39,6 @@ export const collapsibleVariants = cva(
         s: "[--collapsible-padding:1rem] [--collapsible-gap:0.75rem]",
         m: "[--collapsible-padding:1.25rem] [--collapsible-gap:1rem]",
         l: "[--collapsible-padding:1.5rem] [--collapsible-gap:1.25rem]",
-      },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
       },
       effect: {
         none: "",
@@ -72,7 +60,6 @@ export const collapsibleVariants = cva(
     defaultVariants: {
       variant: "ghost",
       size: "m",
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -87,8 +74,6 @@ export type CollapsibleProps = React.ComponentPropsWithoutRef<"div"> &
     variant?: CollapsibleVariant
     /** Internal spacing preset. Defaults to `"m"`. */
     size?: CollapsibleSize
-    /** Border radius token. Defaults to `"l"`. */
-    borderRadius?: CollapsibleBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: CollapsibleEffect
     /** Controlled expanded state. */
@@ -108,7 +93,6 @@ export function Collapsible({
   className,
   variant = "ghost",
   size = "m",
-  borderRadius = "l",
   effect = "none",
   open: controlledOpen,
   defaultOpen = false,
@@ -152,7 +136,7 @@ export function Collapsible({
         data-state={open ? "open" : "closed"}
         data-disabled={disabled ? "true" : undefined}
         className={cn(
-          collapsibleVariants({ variant, size, borderRadius, effect }),
+          collapsibleVariants({ variant, size, effect }),
           className
         )}
         {...props}

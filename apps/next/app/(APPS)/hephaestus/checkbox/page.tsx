@@ -13,14 +13,12 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  CheckboxBorderRadius,
   CheckboxSize,
   CheckboxVariant,
 } from "@NamelessLiberty/hephaestus"
 
 const VARIANTS: CheckboxVariant[] = ["primary", "secondary", "dim"]
 const SIZES: CheckboxSize[] = ["s", "m", "l"]
-const RADII: CheckboxBorderRadius[] = ["none", "s", "m", "full"]
 
 function OptionRow<T extends string>({
   label,
@@ -35,7 +33,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -54,8 +52,6 @@ function OptionRow<T extends string>({
 function CheckboxPlayground() {
   const [variant, setVariant] = React.useState<CheckboxVariant>("primary")
   const [size, setSize] = React.useState<CheckboxSize>("m")
-  const [borderRadius, setBorderRadius] =
-    React.useState<CheckboxBorderRadius>("s")
   const [checked, setChecked] = React.useState(true)
   const [indeterminate, setIndeterminate] = React.useState(false)
   const [invalid, setInvalid] = React.useState(false)
@@ -72,7 +68,6 @@ function CheckboxPlayground() {
           <Checkbox
             variant={variant}
             size={size}
-            borderRadius={borderRadius}
             checked={checked}
             indeterminate={indeterminate}
             invalid={invalid}
@@ -98,14 +93,8 @@ function CheckboxPlayground() {
           onChange={setVariant}
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">
             States
           </p>
           <div className="flex flex-wrap gap-2">
@@ -144,7 +133,7 @@ export default function CheckboxPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Checkbox
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible checkbox control supporting checked, unchecked, and
           indeterminate states.
         </p>

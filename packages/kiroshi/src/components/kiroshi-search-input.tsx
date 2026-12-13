@@ -161,7 +161,6 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
       >
         <InputGroup
           size={isHero ? "l" : "m"}
-          borderRadius="xl"
           className={cn(
             "bg-(--background)/70 transition-all",
             isHero ? "h-12 sm:h-14" : "h-9"
@@ -215,7 +214,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
           {isHero && (
             <InputGroupAddon align="inline-end" className="pe-1.5">
-              <Button type="submit" variant="ghost" size="s" iconOnly borderRadius="l" aria-label="Search">
+              <Button type="submit" variant="ghost" size="s" iconOnly aria-label="Search">
                 <IconSearch className="size-4" />
               </Button>
             </InputGroupAddon>
@@ -228,7 +227,6 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
         <Card
           role="listbox"
           effect="frost"
-          borderRadius="xl"
           className={cn(
             "absolute top-full z-50 w-full gap-0.5 p-1 text-start shadow-xl",
             isHero ? "mt-2" : "mt-1.5"
@@ -248,10 +246,10 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                   "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
                   isItemFocused
                     ? "bg-(--accent) font-medium text-(--foreground)"
-                    : "text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-(--foreground)"
+                    : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-(--foreground)"
                 )}
               >
-                <IconSearch className="size-3.5 shrink-0 text-(--color-dim-pastel)" />
+                <IconSearch className="size-3.5 shrink-0 text-(--color-grey-vibrant)" />
                 <span className="truncate">{sug}</span>
               </button>
             )

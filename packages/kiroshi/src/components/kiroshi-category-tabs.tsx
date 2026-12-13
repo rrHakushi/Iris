@@ -40,12 +40,11 @@ export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({ activeCat
                 aria-selected={isActive}
                 variant={isActive ? "primary" : "outline"}
                 size="s"
-                borderRadius="xl"
                 startIcon={<Icon className="size-3.5 shrink-0" aria-hidden="true" />}
                 onClick={() => onSelectCategory(cat.id)}
                 className={cn(
                   "shrink-0 rounded-full text-xs",
-                  !isActive && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                  !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 {cat.label}

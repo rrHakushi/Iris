@@ -37,12 +37,12 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
   if (groupedByDate.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-(--border) p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-(--accent) text-(--color-dim-pastel)">
+        <div className="flex size-12 items-center justify-center rounded-2xl bg-(--accent) text-(--color-grey-vibrant)">
           <IconCalendarEvent className="size-6" />
         </div>
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-(--foreground)">No releases scheduled</h3>
-          <p className="text-xs text-(--color-dim-pastel)">No media releases found for the selected criteria and time range.</p>
+          <p className="text-xs text-(--color-grey-vibrant)">No media releases found for the selected criteria and time range.</p>
         </div>
       </div>
     )
@@ -65,7 +65,7 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
             <div className="flex items-center gap-2.5">
               <h3 className="text-sm font-bold text-(--foreground)">{dateString}</h3>
               {isCurrentDay && <Badge>Today</Badge>}
-              <span className="text-xs text-(--color-dim-pastel)">({groupItems.length})</span>
+              <span className="text-xs text-(--color-grey-vibrant)">({groupItems.length})</span>
             </div>
 
             {/* List of items */}

@@ -47,7 +47,6 @@ export function CarouselNext({
       variant={variant}
       size={size}
       iconOnly={iconOnly}
-      borderRadius="xl"
       disabled={disabled ?? !canScrollNext}
       onClick={handleClick}
       className={cn(

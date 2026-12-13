@@ -92,7 +92,7 @@ export function CalendarHeader({
   const totalCount = Object.values(counts).reduce((acc, c) => acc + c, 0)
 
   return (
-    <Card borderRadius="xl" className="gap-3 p-4 sm:p-5">
+    <Card className="gap-3 p-4 sm:p-5">
       {/* 1. TOP ROW: Centered Media Type Filter Pills (matching Browse/Discover header) */}
       <nav aria-label="Calendar Media Filters" className="relative flex items-center justify-center overflow-hidden">
         <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
@@ -107,13 +107,12 @@ export function CalendarHeader({
                   type="button"
                   variant={isSelected ? "primary" : "outline"}
                   size="s"
-                  borderRadius="xl"
                   startIcon={f.icon}
                   aria-pressed={isSelected}
                   onClick={() => onTypeChange(f.key)}
                   className={cn(
                     "shrink-0 rounded-full text-xs",
-                    !isSelected && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                    !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
                   <span>{f.label}</span>
@@ -121,7 +120,7 @@ export function CalendarHeader({
                     <span
                       className={cn(
                         "ms-0.5 rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold",
-                        isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-dim-pastel)"
+                        isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-grey-vibrant)"
                       )}
                     >
                       {count}
@@ -140,7 +139,7 @@ export function CalendarHeader({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Real-time search filter */}
         <div className="w-full lg:max-w-md lg:flex-1">
-          <InputGroup borderRadius="xl" className="h-9 bg-(--background)/70">
+          <InputGroup className="h-9 bg-(--background)/70">
             <InputGroupAddon align="inline-start">
               <IconSearch className="size-4" aria-hidden="true" />
             </InputGroupAddon>
@@ -204,14 +203,13 @@ export function CalendarHeader({
                 type="button"
                 variant={onlyInLists ? "primary" : "outline"}
                 size="s"
-                borderRadius="xl"
                 startIcon={<IconBookmark className={cn("size-3.5", onlyInLists && "fill-current")} />}
                 aria-pressed={onlyInLists}
                 aria-label="Only in my lists"
                 onClick={() => onOnlyInListsChange(!onlyInLists)}
                 className={cn(
                   "rounded-full text-xs",
-                  !onlyInLists && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                  !onlyInLists && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 <span className="hidden sm:inline">Only in lists</span>
@@ -223,7 +221,6 @@ export function CalendarHeader({
                     type="button"
                     variant="outline"
                     size="s"
-                    borderRadius="xl"
                     disabled
                     startIcon={<IconBookmark className="size-3.5" />}
                     className="rounded-full bg-(--background)/60 text-xs"

@@ -1,9 +1,8 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconDeviceFloppy, IconEdit } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { OAuthAppItem, EditOAuthAppPayload } from "./types"
 
 export interface EditOAuthAppDialogProps {
@@ -108,7 +107,7 @@ export function EditOAuthAppDialog({ open, onOpenChange, app, onSubmit, isLoadin
               <label className="text-xs font-medium text-foreground">
                 Redirect URIs <span className="text-primary">*</span>
               </label>
-              <span className="text-[11px] text-(--color-dim-pastel)">One URI per line</span>
+              <span className="text-[11px] text-(--color-grey-vibrant)">One URI per line</span>
             </div>
             <textarea
               rows={3}
@@ -116,7 +115,7 @@ export function EditOAuthAppDialog({ open, onOpenChange, app, onSubmit, isLoadin
               onChange={(e) => setRedirectUrisText(e.target.value)}
               disabled={isLoading}
               required
-              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-(--color-dim-pastel) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-(--color-grey-vibrant) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
@@ -125,7 +124,7 @@ export function EditOAuthAppDialog({ open, onOpenChange, app, onSubmit, isLoadin
               <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary focus:ring-primary/30" />
               <div className="text-xs">
                 <span className="font-medium text-foreground">Public Client (SPA, Mobile, CLI with PKCE)</span>
-                <p className="mt-0.5 leading-relaxed text-(--color-dim-pastel)">Public clients authenticate exclusively with PKCE code challenges and do not use client secrets.</p>
+                <p className="mt-0.5 leading-relaxed text-(--color-grey-vibrant)">Public clients authenticate exclusively with PKCE code challenges and do not use client secrets.</p>
               </div>
             </label>
           </div>

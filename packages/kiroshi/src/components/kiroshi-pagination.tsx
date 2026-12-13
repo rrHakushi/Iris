@@ -18,7 +18,6 @@ export const KiroshiPagination = memo(function KiroshiPagination({ currentPage, 
         type="button"
         variant="outline"
         size="s"
-        borderRadius="xl"
         disabled={currentPage <= 1 || isLoading}
         onClick={() => onPageChange(currentPage - 1)}
         startIcon={<IconChevronLeft className="size-3.5" />}
@@ -27,13 +26,12 @@ export const KiroshiPagination = memo(function KiroshiPagination({ currentPage, 
         Previous
       </Button>
 
-      <span className="font-mono text-xs text-(--color-dim-pastel)">Page {currentPage}</span>
+      <span className="font-mono text-xs text-(--color-grey-vibrant)">Page {currentPage}</span>
 
       <Button
         type="button"
         variant="outline"
         size="s"
-        borderRadius="xl"
         disabled={isLoading}
         onClick={() => onPageChange(currentPage + 1)}
         endIcon={<IconChevronRight className="size-3.5" />}

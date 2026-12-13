@@ -8,11 +8,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiPasswordGenerator } from "./akaromi-password-generator"
-import { toast } from "sonner"
-
 export interface PassGeneratorDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void

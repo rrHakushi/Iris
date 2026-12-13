@@ -202,11 +202,11 @@ function FilterAccordionRow({ id: _id, label, icon: Icon, activeCount = 0, isOpe
         onClick={onToggle}
         className={cn(
           "flex w-full cursor-pointer items-center justify-between px-5 py-2.5 text-start transition-colors select-none",
-          isOpen ? "bg-(--accent)/60 text-(--foreground)" : "text-(--color-dim-pastel) hover:bg-(--accent)/40 hover:text-(--foreground)"
+          isOpen ? "bg-(--accent)/60 text-(--foreground)" : "text-(--color-grey-vibrant) hover:bg-(--accent)/40 hover:text-(--foreground)"
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <Icon className="size-4 shrink-0 text-(--color-dim-pastel)" />
+          <Icon className="size-4 shrink-0 text-(--color-grey-vibrant)" />
           <span className="truncate text-xs font-semibold tracking-wide text-(--foreground)">{label}</span>
         </div>
 
@@ -216,7 +216,7 @@ function FilterAccordionRow({ id: _id, label, icon: Icon, activeCount = 0, isOpe
               {activeCount}
             </Badge>
           )}
-          <IconChevronDown className={cn("size-3.5 text-(--color-dim-pastel) transition-transform duration-200", isOpen && "rotate-180 text-(--foreground)")} />
+          <IconChevronDown className={cn("size-3.5 text-(--color-grey-vibrant) transition-transform duration-200", isOpen && "rotate-180 text-(--foreground)")} />
         </div>
       </button>
 
@@ -361,7 +361,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           {/* SECTION 1: LIBRARY                                               */}
           {/* ================================================================ */}
           <div className="border-b border-(--border) bg-(--background)/50 px-5 pt-4 pb-1.5">
-            <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">Library</span>
+            <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Library</span>
           </div>
 
         {/* 1. Status Dropdown */}
@@ -389,7 +389,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   )}
                 >
                   <span>{st.value.charAt(0) + st.value.slice(1).toLowerCase().replace(/_/g, " ")}</span>
-                  {st.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{st.count}</span>}
+                  {st.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{st.count}</span>}
                 </button>
               )
             })}
@@ -455,14 +455,14 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                       ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs"
                       : isExcluded
                         ? "border-destructive/60 bg-destructive/15 text-destructive shadow-xs"
-                        : "border-border/60 bg-muted/40 text-(--color-dim-pastel) hover:border-border hover:text-(--foreground)"
+                        : "border-border/60 bg-muted/40 text-(--color-grey-vibrant) hover:border-border hover:text-(--foreground)"
                   )}
                 >
                   {isIncluded && <IconCheck className="size-3 shrink-0" />}
                   {isExcluded && <IconX className="size-3 shrink-0" />}
                   <span>{conn.value}</span>
                   {conn.count > 0 && (
-                    <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isIncluded ? "bg-black/25 text-primary-foreground" : isExcluded ? "bg-destructive/20 text-destructive" : "bg-muted text-(--color-dim-pastel)")}>
+                    <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isIncluded ? "bg-black/25 text-primary-foreground" : isExcluded ? "bg-destructive/20 text-destructive" : "bg-muted text-(--color-grey-vibrant)")}>
                       {conn.count}
                     </span>
                   )}
@@ -483,7 +483,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{progressLabel}</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{progressLabel}</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
@@ -498,7 +498,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="number"
                   min={0}
@@ -517,7 +517,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
             {secondaryLabel && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{secondaryLabel}</span>
+                <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{secondaryLabel}</span>
                 <div className="flex items-center gap-2">
                   <Input
                     type="number"
@@ -532,7 +532,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     }
                     className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                   />
-                  <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                  <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                   <Input
                     type="number"
                     min={0}
@@ -575,7 +575,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
             />
-            <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+            <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
             <Input
               type="number"
               min={0}
@@ -617,7 +617,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
             />
-            <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+            <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
             <Input
               type="number"
               min={0}
@@ -658,7 +658,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               {
                 key: "HIGHER",
                 label: "Higher",
-                color: "border-(--color-priority-higher-vibrant)/60 text-(--color-priority-higher-vibrant) bg-(--color-priority-higher-vibrant)/20",
+                color: "border-(--color-dark-blue-vibrant)/60 text-(--color-dark-blue-vibrant) bg-(--color-dark-blue-vibrant)/20",
               },
               {
                 key: "ULTRA",
@@ -668,7 +668,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               {
                 key: "EXTREME",
                 label: "Extreme",
-                color: "border-(--color-priority-extreme-vibrant)/60 text-(--color-priority-extreme-vibrant) bg-(--color-priority-extreme-vibrant)/20",
+                color: "border-(--color-deep-purple-vibrant)/60 text-(--color-deep-purple-vibrant) bg-(--color-deep-purple-vibrant)/20",
               },
             ].map((p) => {
               const isSelected = localFilters.priorities.includes(p.key)
@@ -679,7 +679,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   onClick={() => toggleArrayFilter("priorities", p.key)}
                   className={cn(
                     "flex cursor-pointer items-center justify-center rounded-xl border py-1.5 text-xs font-bold transition-all select-none",
-                    isSelected ? cn("shadow-xs", p.color) : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                    isSelected ? cn("shadow-xs", p.color) : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
                   {p.label}
@@ -702,7 +702,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.privacy === "public" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.privacy === "public" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               Public Only
@@ -717,7 +717,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.privacy === "private" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.privacy === "private" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               Private Only
@@ -738,7 +738,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.notes === "withNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.notes === "withNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               Has Notes
@@ -753,7 +753,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.notes === "withoutNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.notes === "withoutNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               No Notes
@@ -772,7 +772,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">Started</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">Started</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="date"
@@ -785,7 +785,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs text-(--foreground)"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="date"
                   value={localFilters.startedBefore ?? ""}
@@ -801,7 +801,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">Completed</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">Completed</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="date"
@@ -814,7 +814,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs text-(--foreground)"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="date"
                   value={localFilters.completedBefore ?? ""}
@@ -835,7 +835,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         {/* SECTION 2: SERIES                                                */}
         {/* ================================================================ */}
         <div className="border-(--border) border-t border-b bg-(--background)/50 px-5 pt-5 pb-1.5">
-          <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">Series</span>
+          <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Series</span>
         </div>
 
         {/* 1. Format Dropdown */}
@@ -855,7 +855,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{fmt.value.replace(/_/g, " ")}</span>
-                    {fmt.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{fmt.count}</span>}
+                    {fmt.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{fmt.count}</span>}
                   </button>
                 )
               })}
@@ -880,7 +880,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{ms.value.charAt(0) + ms.value.slice(1).toLowerCase().replace(/_/g, " ")}</span>
-                    {ms.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{ms.count}</span>}
+                    {ms.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{ms.count}</span>}
                   </button>
                 )
               })}
@@ -894,10 +894,10 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             <div className="space-y-2.5">
               {facets.genres.length > 8 && (
                 <div className="relative">
-                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
                   <Input type="text" placeholder="Search genres..." value={genreSearch} onChange={(e) => setGenreSearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
                   {genreSearch && (
-                    <Button variant="ghost" size="xs" iconOnly onClick={() => setGenreSearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-dim-pastel) hover:text-white">
+                    <Button variant="ghost" size="xs" iconOnly onClick={() => setGenreSearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-grey-vibrant) hover:text-white">
                       <IconX className="size-3" />
                     </Button>
                   )}
@@ -917,7 +917,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                       )}
                     >
                       <span>{g.value}</span>
-                      {g.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{g.count}</span>}
+                      {g.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{g.count}</span>}
                     </button>
                   )
                 })}
@@ -932,10 +932,10 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             <div className="space-y-2.5">
               {facets.companies.length > 8 && (
                 <div className="relative">
-                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
                   <Input type="text" placeholder={`Search ${companyLabel.toLowerCase()}...`} value={companySearch} onChange={(e) => setCompanySearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
                   {companySearch && (
-                    <Button variant="ghost" size="xs" iconOnly onClick={() => setCompanySearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-dim-pastel) hover:text-white">
+                    <Button variant="ghost" size="xs" iconOnly onClick={() => setCompanySearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-grey-vibrant) hover:text-white">
                       <IconX className="size-3" />
                     </Button>
                   )}
@@ -955,7 +955,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                       )}
                     >
                       <span>{c.value}</span>
-                      {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{c.count}</span>}
+                      {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{c.count}</span>}
                     </button>
                   )
                 })}
@@ -981,7 +981,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{yr.value}</span>
-                    {yr.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{yr.count}</span>}
+                    {yr.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{yr.count}</span>}
                   </button>
                 )
               })}
@@ -1061,7 +1061,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
             />
-            <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+            <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
             <Input
               type="number"
               min={0}
@@ -1121,7 +1121,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{c.value}</span>
-                    {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{c.count}</span>}
+                    {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{c.count}</span>}
                   </button>
                 )
               })}
@@ -1141,7 +1141,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           <div className="space-y-3">
             {/* Primary Series Unit */}
             <div className="space-y-1.5">
-              {seriesSecondaryUnit && <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{seriesPrimaryUnit}</span>}
+              {seriesSecondaryUnit && <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{seriesPrimaryUnit}</span>}
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
@@ -1156,7 +1156,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="number"
                   min={0}
@@ -1176,7 +1176,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             {/* Secondary Series Unit (e.g. Volumes for Manga/Books, Seasons for TV/Anime) */}
             {seriesSecondaryUnit && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{seriesSecondaryUnit}</span>
+                <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{seriesSecondaryUnit}</span>
                 <div className="flex items-center gap-2">
                   <Input
                     type="number"
@@ -1191,7 +1191,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     }
                     className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                   />
-                  <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                  <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                   <Input
                     type="number"
                     min={0}
@@ -1224,7 +1224,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.adult === "sfw" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.adult === "sfw" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               SFW Only
@@ -1239,7 +1239,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.adult === "nsfw" ? "border-rose-500 bg-rose-500/20 text-rose-300 shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.adult === "nsfw" ? "border-rose-500 bg-rose-500/20 text-rose-300 shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               NSFW (18+)

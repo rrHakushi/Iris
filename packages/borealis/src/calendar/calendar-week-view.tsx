@@ -38,14 +38,13 @@ export function CalendarWeekView({ currentDate, items, titlePreference }: Calend
         return (
           <Card
             key={day.dateKey}
-            borderRadius="xl"
             className={cn("gap-2.5 p-3 shadow-2xs transition-colors", day.isToday && "border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/5")}
           >
             {/* Column Header */}
             <div className="flex items-center justify-between border-b border-(--border) pb-2">
               <div className="flex items-center gap-2">
                 <span className={cn("flex size-7 items-center justify-center rounded-full text-xs font-bold", day.isToday ? "bg-(--color-primary-vibrant) text-white shadow-2xs" : "bg-(--accent) text-(--foreground)")}>{day.date.getDate()}</span>
-                <span className="text-xs font-semibold text-(--color-dim-pastel)">{weekdayName}</span>
+                <span className="text-xs font-semibold text-(--color-grey-vibrant)">{weekdayName}</span>
               </div>
 
               {dayItems.length > 0 && (
@@ -60,7 +59,7 @@ export function CalendarWeekView({ currentDate, items, titlePreference }: Calend
               {dayItems.length > 0 ? (
                 dayItems.map((item) => <CalendarItemCard key={item.id} item={item} variant="detailed" titlePreference={titlePreference} />)
               ) : (
-                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-(--color-dim-pastel)/70 select-none">No releases</div>
+                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-(--color-grey-vibrant)/70 select-none">No releases</div>
               )}
             </div>
           </Card>

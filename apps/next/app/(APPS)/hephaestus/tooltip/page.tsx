@@ -11,7 +11,6 @@ import {
   TooltipTrigger,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  TooltipBorderRadius,
   TooltipEffect,
   TooltipSide,
   TooltipVariant,
@@ -19,7 +18,6 @@ import type {
 
 const SIDES: TooltipSide[] = ["top", "bottom", "left", "right"]
 const VARIANTS: TooltipVariant[] = ["inverted", "default"]
-const RADII: TooltipBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: TooltipEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
@@ -35,7 +33,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -54,8 +52,6 @@ function OptionRow<T extends string>({
 export default function TooltipPage() {
   const [side, setSide] = React.useState<TooltipSide>("top")
   const [variant, setVariant] = React.useState<TooltipVariant>("inverted")
-  const [borderRadius, setBorderRadius] =
-    React.useState<TooltipBorderRadius>("m")
   const [effect, setEffect] = React.useState<TooltipEffect>("none")
 
   return (
@@ -64,7 +60,7 @@ export default function TooltipPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Tooltip
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Hover and keyboard-focus tooltip bubble with{" "}
           <code>TooltipProvider</code>, <code>TooltipTrigger</code>, and{" "}
           <code>TooltipContent</code>.
@@ -85,7 +81,6 @@ export default function TooltipPage() {
               <TooltipContent
                 side={side}
                 variant={variant}
-                borderRadius={borderRadius}
                 effect={effect}
               >
                 Hephaestus Tooltip ({side})
@@ -101,12 +96,6 @@ export default function TooltipPage() {
             options={VARIANTS}
             value={variant}
             onChange={setVariant}
-          />
-          <OptionRow
-            label="Border Radius"
-            options={RADII}
-            value={borderRadius}
-            onChange={setBorderRadius}
           />
           <OptionRow
             label="Effect"

@@ -167,10 +167,10 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
         {/* Filter Input */}
         {friends.length > 0 && (
           <div className="relative w-full sm:w-64">
-            <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+            <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
             <Input type="text" aria-label="Search friends" placeholder="Search friends..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8.5 rounded-xl bg-(--background)/80 ps-8 text-xs" />
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-(--foreground)">
+              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-(--foreground)">
                 <IconX className="size-3.5" />
               </button>
             )}
@@ -187,9 +187,9 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
         </div>
       ) : filteredFriends.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-(--border)/60 bg-(--surface)/20 py-16 text-center">
-          <IconUserHeart className="size-10 text-(--color-dim-pastel)/40" />
+          <IconUserHeart className="size-10 text-(--color-grey-vibrant)/40" />
           <h4 className="font-heading text-sm font-bold text-(--foreground)">{searchQuery ? "No friends match your search" : isOwner ? "You haven't added any friends yet" : `@${username} has no public friends`}</h4>
-          <p className="max-w-sm text-xs text-(--color-dim-pastel)">
+          <p className="max-w-sm text-xs text-(--color-grey-vibrant)">
             {searchQuery
               ? "Try searching with a different username or display name."
               : isOwner
@@ -231,7 +231,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                     <div className="absolute end-2 top-2 z-10">
                       <Badge
                         variant="secondary"
-                        className="gap-1 rounded-lg border border-(--border)/60 bg-(--background)/85 px-1.5 py-0.5 text-[10px] font-semibold text-(--color-dim-pastel) shadow-2xs backdrop-blur-md"
+                        className="gap-1 rounded-lg border border-(--border)/60 bg-(--background)/85 px-1.5 py-0.5 text-[10px] font-semibold text-(--color-grey-vibrant) shadow-2xs backdrop-blur-md"
                         title="Private Friend (only visible to you)"
                       >
                         <IconEyeOff className="size-3 text-amber-400" />
@@ -286,7 +286,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-xs text-(--color-dim-pastel)">
+                    <div className="flex items-center gap-1.5 text-xs text-(--color-grey-vibrant)">
                       <span className="font-mono">@{f.user.username}</span>
                     </div>
 
@@ -299,7 +299,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                       </div>
                     )}
 
-                    {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-(--color-dim-pastel) italic">&ldquo;{profile.statusText}&rdquo;</p>}
+                    {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-(--color-grey-vibrant) italic">&ldquo;{profile.statusText}&rdquo;</p>}
                   </div>
 
                   {/* Badges Strip */}

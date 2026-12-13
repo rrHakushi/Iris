@@ -8,7 +8,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { IconSearch, IconDownload, IconAlertTriangle, IconArrowsSort, IconRefresh, IconFilter, IconServer } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@workspace/ui/lib/utils"
 
 export interface ServarrInteractiveSearchDialogProps {

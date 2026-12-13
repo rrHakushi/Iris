@@ -16,6 +16,7 @@ import {
   TabsList,
   TabsTrigger,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconRefresh, IconSparkles, IconTypography } from "@NamelessLiberty/hephaestus/icons"
 import {
@@ -25,8 +26,6 @@ import {
   type PassphraseGeneratorOptions,
   type PasswordGeneratorOptions,
 } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 type GeneratorMode = "password" | "passphrase"
 
 export default function GeneratorPage() {
@@ -92,7 +91,7 @@ export default function GeneratorPage() {
       </div>
 
       {/* Main Output Box */}
-      <Card size="l" borderRadius="xl">
+      <Card size="l">
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-1">
@@ -105,14 +104,13 @@ export default function GeneratorPage() {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="l" iconOnly borderRadius="l" onClick={regenerate} aria-label="Regenerate">
+              <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label="Regenerate">
                 <IconRefresh />
               </Button>
               <CopyButton
                 value={generatedValue}
                 variant="primary"
                 size="l"
-                borderRadius="l"
                 label="Copy"
                 copiedLabel="Copied"
                 onCopy={() => toast.success("Copied to clipboard")}
@@ -132,7 +130,7 @@ export default function GeneratorPage() {
       </Card>
 
       {/* Configuration Controls */}
-      <Card size="l" borderRadius="xl">
+      <Card size="l">
         <CardHeader>
           <CardTitle className="text-sm">Options</CardTitle>
         </CardHeader>
@@ -154,7 +152,7 @@ export default function GeneratorPage() {
                     setPwdOptions((prev) => (prev.length === nextLen ? prev : { ...prev, length: nextLen }))
                   }}
                 />
-                <div className="flex justify-between text-[10px] text-(--color-dim-pastel)">
+                <div className="flex justify-between text-[10px] text-(--color-grey-vibrant)">
                   <span>8</span>
                   <span>32</span>
                   <span>64</span>
@@ -174,7 +172,7 @@ export default function GeneratorPage() {
                     <Text size="xs" weight="semibold">
                       Uppercase Letters (A-Z)
                     </Text>
-                    <span className="font-mono text-[11px] text-(--color-dim-pastel)">ABCDEFGHIJK</span>
+                    <span className="font-mono text-[11px] text-(--color-grey-vibrant)">ABCDEFGHIJK</span>
                   </div>
                 </label>
 
@@ -187,7 +185,7 @@ export default function GeneratorPage() {
                     <Text size="xs" weight="semibold">
                       Lowercase Letters (a-z)
                     </Text>
-                    <span className="font-mono text-[11px] text-(--color-dim-pastel)">abcdefghijk</span>
+                    <span className="font-mono text-[11px] text-(--color-grey-vibrant)">abcdefghijk</span>
                   </div>
                 </label>
 
@@ -200,7 +198,7 @@ export default function GeneratorPage() {
                     <Text size="xs" weight="semibold">
                       Numbers (0-9)
                     </Text>
-                    <span className="font-mono text-[11px] text-(--color-dim-pastel)">0123456789</span>
+                    <span className="font-mono text-[11px] text-(--color-grey-vibrant)">0123456789</span>
                   </div>
                 </label>
 
@@ -213,7 +211,7 @@ export default function GeneratorPage() {
                     <Text size="xs" weight="semibold">
                       Special Symbols
                     </Text>
-                    <span className="font-mono text-[11px] text-(--color-dim-pastel)">!@#$%^&amp;*-_=+</span>
+                    <span className="font-mono text-[11px] text-(--color-grey-vibrant)">!@#$%^&amp;*-_=+</span>
                   </div>
                 </label>
               </div>
@@ -252,7 +250,7 @@ export default function GeneratorPage() {
                     setPhraseOptions((prev) => (prev.wordCount === nextCount ? prev : { ...prev, wordCount: nextCount }))
                   }}
                 />
-                <div className="flex justify-between text-[10px] text-(--color-dim-pastel)">
+                <div className="flex justify-between text-[10px] text-(--color-grey-vibrant)">
                   <span>3 words</span>
                   <span>6 words</span>
                   <span>12 words</span>

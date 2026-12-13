@@ -8,7 +8,7 @@ import type { VariantProps } from "class-variance-authority"
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useSelect } from "./select-context"
-import type { SelectBorderRadius, SelectEffect } from "./select-context"
+import type { SelectEffect } from "./select-context"
 
 const DEFAULT_OFFSET = 6
 const VIEWPORT_PADDING = 8
@@ -18,18 +18,11 @@ const VIEWPORT_PADDING = 8
  */
 export const selectContentVariants = cva(
   [
-    "fixed z-50 max-h-72 overflow-y-auto border border-(--border) bg-(--surface) p-1 text-(--foreground) shadow-(--shadow-md) outline-none scrollbar scrollbar-thin",
+    "fixed z-50 max-h-72 overflow-y-auto rounded-(--radius-md) border border-(--border) bg-(--surface) p-1 text-(--foreground) shadow-(--shadow-md) outline-none scrollbar scrollbar-thin",
     "alert-enter",
   ].join(" "),
   {
     variants: {
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -38,7 +31,6 @@ export const selectContentVariants = cva(
       },
     },
     defaultVariants: {
-      borderRadius: "m",
       effect: "none",
     },
   }
@@ -52,8 +44,6 @@ export interface SelectContentProps
     VariantProps<typeof selectContentVariants> {
   /** Pixel gap between trigger and listbox. Defaults to `6`. */
   offset?: number
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: SelectBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: SelectEffect
 }
@@ -64,7 +54,6 @@ export interface SelectContentProps
 export function SelectContent({
   className,
   offset = DEFAULT_OFFSET,
-  borderRadius = "m",
   effect = "none",
   style,
   children,
@@ -125,7 +114,7 @@ export function SelectContent({
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(selectContentVariants({ borderRadius, effect }), className)}
+      className={cn(selectContentVariants({ effect }), className)}
       {...props}
     >
       {children}

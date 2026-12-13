@@ -27,8 +27,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   Slider,
+  toast,
 } from "@NamelessLiberty/hephaestus"
-import { toast } from "sonner"
 import {
   IconGripVertical,
   IconPlus,
@@ -1397,10 +1397,10 @@ export function SidebarCanvasEditor({
 
         {/* Search bar */}
         <div className="relative w-full">
-          <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+          <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
           <Input value={inventorySearch} onChange={(e) => setInventorySearch(e.target.value)} placeholder={t("searchInventory")} className="h-8 rounded-xl ps-9 text-xs" />
           {inventorySearch && (
-            <button type="button" onClick={() => setInventorySearch("")} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-(--color-dim-pastel) hover:text-foreground">
+            <button type="button" onClick={() => setInventorySearch("")} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) hover:text-foreground">
               <IconX className="size-3" />
             </button>
           )}
@@ -1410,7 +1410,7 @@ export function SidebarCanvasEditor({
       {/* Inventory Items List / Grid */}
       <div className={cn("no-scrollbar grid gap-2 overflow-y-auto", isHorizontal ? "max-h-[380px] grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : "max-h-[500px] grid-cols-1 sm:grid-cols-2 xl:grid-cols-3")}>
         {filteredInventory.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center gap-1.5 py-10 text-center text-xs text-(--color-dim-pastel)">
+          <div className="col-span-full flex flex-col items-center justify-center gap-1.5 py-10 text-center text-xs text-(--color-grey-vibrant)">
             <IconSearch className="size-5 opacity-40" />
             <span>No unassigned items found</span>
           </div>
@@ -1434,10 +1434,10 @@ export function SidebarCanvasEditor({
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2 truncate">
-                  <IconGripVertical className="size-3 shrink-0 text-(--color-dim-pastel)/40 opacity-0 transition-opacity group-hover/inv:opacity-100" />
+                  <IconGripVertical className="size-3 shrink-0 text-(--color-grey-vibrant)/40 opacity-0 transition-opacity group-hover/inv:opacity-100" />
 
                   {item.icon ? (
-                    <span className="flex size-4 shrink-0 items-center justify-center text-(--color-dim-pastel)">{item.icon}</span>
+                    <span className="flex size-4 shrink-0 items-center justify-center text-(--color-grey-vibrant)">{item.icon}</span>
                   ) : item.type === "group" ? (
                     <IconFolders className="size-4 shrink-0 text-primary" />
                   ) : (
@@ -1446,7 +1446,7 @@ export function SidebarCanvasEditor({
 
                   <div className="flex min-w-0 flex-col truncate">
                     <span className="truncate text-xs font-semibold text-foreground">{item.label}</span>
-                    <span className="truncate text-[10px] text-(--color-dim-pastel)/80">{item.appName}</span>
+                    <span className="truncate text-[10px] text-(--color-grey-vibrant)/80">{item.appName}</span>
                   </div>
                 </div>
 
@@ -1588,10 +1588,10 @@ export function SidebarCanvasEditor({
                         })
                       }
                       onDragEnd={handleDragEnd}
-                      className="group/section flex w-full cursor-grab items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase transition-colors select-none hover:text-foreground active:cursor-grabbing"
+                      className="group/section flex w-full cursor-grab items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase transition-colors select-none hover:text-foreground active:cursor-grabbing"
                     >
                       <div className="flex items-center gap-1.5 truncate">
-                        <IconGripVertical className="size-3 shrink-0 text-(--color-dim-pastel)/60 opacity-0 transition-opacity group-hover/section:opacity-100" />
+                        <IconGripVertical className="size-3 shrink-0 text-(--color-grey-vibrant)/60 opacity-0 transition-opacity group-hover/section:opacity-100" />
                         <span className="truncate">{section.section}</span>
                         {isSecInside && (
                           <Badge variant="secondary" className="h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase">
@@ -1611,7 +1611,7 @@ export function SidebarCanvasEditor({
                             <button
                               type="button"
                               onClick={() => handleStartRenameSection(secKey, section.section || "")}
-                              className="cursor-pointer p-0.5 text-(--color-dim-pastel) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
+                              className="cursor-pointer p-0.5 text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
                               title="Rename Section"
                             >
                               <IconPencil className="size-3" />
@@ -1619,7 +1619,7 @@ export function SidebarCanvasEditor({
                             <button
                               type="button"
                               onClick={() => handleRemoveSection(secKey)}
-                              className="cursor-pointer p-0.5 text-(--color-dim-pastel) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-destructive"
+                              className="cursor-pointer p-0.5 text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-destructive"
                               title={t("removeFromSidebar")}
                             >
                               <IconTrash className="size-3" />
@@ -1629,14 +1629,14 @@ export function SidebarCanvasEditor({
                           <button
                             type="button"
                             onClick={() => handleRemoveSection(secKey)}
-                            className="cursor-pointer p-0.5 text-(--color-dim-pastel) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-destructive"
+                            className="cursor-pointer p-0.5 text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-destructive"
                             title={t("removeFromSidebar")}
                             aria-label={t("removeFromSidebar")}
                           >
                             <IconX className="size-3" />
                           </button>
                         )}
-                        <button type="button" onClick={() => toggleSection(secKey)} className="cursor-pointer p-0.5 text-(--color-dim-pastel) hover:text-foreground">
+                        <button type="button" onClick={() => toggleSection(secKey)} className="cursor-pointer p-0.5 text-(--color-grey-vibrant) hover:text-foreground">
                           <IconChevronDown className={cn("size-3.5 transition-transform duration-200", !isExpanded && "-rotate-90")} />
                         </button>
                       </div>
@@ -1651,7 +1651,7 @@ export function SidebarCanvasEditor({
                       )}
                     >
                       {section.items.length === 0 ? (
-                        <div className="flex items-center gap-1.5 text-xs text-(--color-dim-pastel)/60 italic">
+                        <div className="flex items-center gap-1.5 text-xs text-(--color-grey-vibrant)/60 italic">
                           <IconInbox className="size-3.5" />
                           <span>{t("dropToAdd")}</span>
                         </div>
@@ -1759,7 +1759,7 @@ export function SidebarCanvasEditor({
                               <div className="relative flex w-full items-center">
                                 <SidebarMenuButton className="w-full cursor-grab justify-between gap-2 pe-7 hover:bg-(--accent)/80 active:cursor-grabbing" onClick={hasChildren ? () => toggleFolderItem(itemKey) : undefined}>
                                   <span className="flex min-w-0 flex-1 items-center gap-2">
-                                    <IconGripVertical className="size-3 shrink-0 text-(--color-dim-pastel)/40 opacity-0 transition-opacity group-hover/item:opacity-100" />
+                                    <IconGripVertical className="size-3 shrink-0 text-(--color-grey-vibrant)/40 opacity-0 transition-opacity group-hover/item:opacity-100" />
                                     {item.icon ? (
                                       <span className="shrink-0">{item.icon}</span>
                                     ) : isCustomFolder ? (
@@ -1782,12 +1782,12 @@ export function SidebarCanvasEditor({
                                       {t("folderBadge")}
                                     </Badge>
                                   )}
-                                  {isCustomLink && <IconExternalLink className="size-3 text-(--color-dim-pastel) opacity-70" />}
+                                  {isCustomLink && <IconExternalLink className="size-3 text-(--color-grey-vibrant) opacity-70" />}
                                 </SidebarMenuButton>
 
                                 <div className="absolute end-1.5 flex items-center gap-0.5">
                                   {hasChildren && (
-                                    <button type="button" onClick={() => toggleFolderItem(itemKey)} className="cursor-pointer p-0.5 text-(--color-dim-pastel) hover:text-foreground">
+                                    <button type="button" onClick={() => toggleFolderItem(itemKey)} className="cursor-pointer p-0.5 text-(--color-grey-vibrant) hover:text-foreground">
                                       <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isFolderOpen && "rotate-180")} />
                                     </button>
                                   )}
@@ -1797,7 +1797,7 @@ export function SidebarCanvasEditor({
                                     <button
                                       type="button"
                                       onClick={() => handleStartRenameSection(secKey, section.section || "")}
-                                      className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/item:opacity-100 hover:text-foreground"
+                                      className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/item:opacity-100 hover:text-foreground"
                                       title={section.section ? "Rename Section" : "Name Section"}
                                       aria-label={section.section ? "Rename Section" : "Name Section"}
                                     >
@@ -1809,7 +1809,7 @@ export function SidebarCanvasEditor({
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveItemFromSidebar(itemKey, secKey)}
-                                    className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/item:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+                                    className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/item:opacity-100 hover:bg-destructive/10 hover:text-destructive"
                                     title={t("removeFromSidebar")}
                                     aria-label={t("removeFromSidebar")}
                                   >
@@ -1880,7 +1880,7 @@ export function SidebarCanvasEditor({
                                       >
                                         <div className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs text-foreground hover:bg-(--accent)">
                                           <span className="flex min-w-0 flex-1 items-center gap-2">
-                                            <IconGripVertical className="size-3 shrink-0 text-(--color-dim-pastel)/40 opacity-0 transition-opacity group-hover/subitem:opacity-100" />
+                                            <IconGripVertical className="size-3 shrink-0 text-(--color-grey-vibrant)/40 opacity-0 transition-opacity group-hover/subitem:opacity-100" />
                                             {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
                                             <span className="truncate">{child.label}</span>
                                           </span>
@@ -1893,7 +1893,7 @@ export function SidebarCanvasEditor({
                                               e.stopPropagation()
                                               handlePromoteToPrimary(itemKey, childKey)
                                             }}
-                                            className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-primary"
+                                            className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-primary"
                                             title="Make primary item"
                                             aria-label="Make primary item"
                                           >
@@ -1905,7 +1905,7 @@ export function SidebarCanvasEditor({
                                               e.stopPropagation()
                                               handleRemoveItemFromSidebar(childKey, secKey)
                                             }}
-                                            className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-destructive"
+                                            className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-destructive"
                                             title={t("removeFromSidebar")}
                                             aria-label={t("removeFromSidebar")}
                                           >
@@ -1946,7 +1946,7 @@ export function SidebarCanvasEditor({
                                       "my-0.5 flex cursor-default items-center justify-center gap-1 rounded-xl border border-dashed py-1 text-[11px] transition-all select-none",
                                       dropTarget?.key === `${itemKey}-sub-end`
                                         ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
-                                        : "border-border/40 text-(--color-dim-pastel)/50 hover:border-border hover:text-(--color-dim-pastel)"
+                                        : "border-border/40 text-(--color-grey-vibrant)/50 hover:border-border hover:text-(--color-grey-vibrant)"
                                     )}
                                   >
                                     <IconPlus className="size-3" />
@@ -2160,7 +2160,7 @@ export function SidebarCanvasEditor({
                     }}
                     className={cn(
                       "group/sec flex cursor-grab items-center rounded-xl border transition-all duration-200 active:cursor-grabbing",
-                      isSectionActive ? "border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-foreground",
+                      isSectionActive ? "border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground",
                       openDropdownSecKey === secKey && "bg-(--accent)/80 text-foreground",
                       isSecBeforeTarget && "border-s-2 border-s-primary",
                       isSecAfterTarget && "border-e-2 border-e-primary",
@@ -2169,7 +2169,7 @@ export function SidebarCanvasEditor({
                     )}
                   >
                     {/* Grip Handle for Section Dragging */}
-                    <div className="pointer-events-none flex items-center py-1.5 ps-2 pe-0.5 text-(--color-dim-pastel)/40 select-none hover:text-foreground" title="Drag to reorder section">
+                    <div className="pointer-events-none flex items-center py-1.5 ps-2 pe-0.5 text-(--color-grey-vibrant)/40 select-none hover:text-foreground" title="Drag to reorder section">
                       <IconGripVertical className="size-3" />
                     </div>
 
@@ -2210,7 +2210,7 @@ export function SidebarCanvasEditor({
                         >
                           <div className="flex items-center justify-between px-2 py-1">
                             <div className="flex min-w-0 items-center gap-1.5">
-                              <span className="truncate text-[10px] font-bold tracking-wider text-(--color-dim-pastel) uppercase select-none">{section.section}</span>
+                              <span className="truncate text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase select-none">{section.section}</span>
                               {isCustomSec && (
                                 <button
                                   type="button"
@@ -2218,7 +2218,7 @@ export function SidebarCanvasEditor({
                                     e.stopPropagation()
                                     handleStartRenameSection(secKey, section.section || "")
                                   }}
-                                  className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) transition-colors hover:bg-(--accent) hover:text-foreground"
+                                  className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground"
                                   title="Rename Section"
                                   aria-label="Rename Section"
                                 >
@@ -2252,7 +2252,7 @@ export function SidebarCanvasEditor({
                               }}
                               className={cn(
                                 "flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-6 text-center text-xs transition-all",
-                                dropTarget?.key === `${secKey}-empty` ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary" : "border-border/60 text-(--color-dim-pastel)/60 italic"
+                                dropTarget?.key === `${secKey}-empty` ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary" : "border-border/60 text-(--color-grey-vibrant)/60 italic"
                               )}
                             >
                               <IconInbox className="size-4 opacity-60" />
@@ -2360,8 +2360,8 @@ export function SidebarCanvasEditor({
                                     )}
                                   >
                                     <div className="flex min-w-0 items-center gap-2 truncate">
-                                      <IconGripVertical className="size-3 shrink-0 text-(--color-dim-pastel)/40 opacity-0 transition-opacity group-hover/ditem:opacity-100" />
-                                      {item.icon && <span className="size-3.5 shrink-0 text-(--color-dim-pastel)">{item.icon}</span>}
+                                      <IconGripVertical className="size-3 shrink-0 text-(--color-grey-vibrant)/40 opacity-0 transition-opacity group-hover/ditem:opacity-100" />
+                                      {item.icon && <span className="size-3.5 shrink-0 text-(--color-grey-vibrant)">{item.icon}</span>}
                                       <span className={cn("truncate font-medium", isItemActive && "font-bold text-primary")}>{item.label}</span>
                                     </div>
 
@@ -2382,7 +2382,7 @@ export function SidebarCanvasEditor({
                                           e.stopPropagation()
                                           handleRemoveItemFromSidebar(itemKey, secKey)
                                         }}
-                                        className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/ditem:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+                                        className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/ditem:opacity-100 hover:bg-destructive/10 hover:text-destructive"
                                         title={t("removeFromSidebar")}
                                         aria-label={t("removeFromSidebar")}
                                       >
@@ -2422,7 +2422,7 @@ export function SidebarCanvasEditor({
                                   "mt-1 flex cursor-default items-center justify-center gap-1 rounded-xl border border-dashed py-1.5 text-[11px] transition-all select-none",
                                   dropTarget?.key === `${secKey}-bottom`
                                     ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
-                                    : "border-border/40 text-(--color-dim-pastel)/50 hover:border-border hover:text-(--color-dim-pastel)"
+                                    : "border-border/40 text-(--color-grey-vibrant)/50 hover:border-border hover:text-(--color-grey-vibrant)"
                                 )}
                               >
                                 <IconPlus className="size-3" />
@@ -2442,7 +2442,7 @@ export function SidebarCanvasEditor({
                           e.stopPropagation()
                           handleStartRenameSection(secKey, section.section || "")
                         }}
-                        className="cursor-pointer rounded p-1 text-(--color-dim-pastel)/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-foreground"
+                        className="cursor-pointer rounded p-1 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-foreground"
                         title="Rename Section"
                         aria-label="Rename Section"
                       >
@@ -2457,7 +2457,7 @@ export function SidebarCanvasEditor({
                         e.stopPropagation()
                         handleRemoveSection(secKey)
                       }}
-                      className="cursor-pointer rounded p-1 pe-2 text-(--color-dim-pastel)/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-destructive"
+                      className="cursor-pointer rounded p-1 pe-2 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-destructive"
                       title={t("removeFromSidebar")}
                       aria-label={t("removeFromSidebar")}
                     >
@@ -2575,7 +2575,7 @@ export function SidebarCanvasEditor({
                       onDrop={handlePillDrop}
                       className={cn(
                         "group flex shrink-0 cursor-grab items-center rounded-xl border transition-all duration-200 active:cursor-grabbing",
-                        isActive ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-foreground",
+                        isActive ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground",
                         isBeforeTarget && "border-s-2 border-s-primary",
                         isAfterTarget && "border-e-2 border-e-primary",
                         isMergeTarget && "scale-[1.03] bg-primary/25 shadow-xs ring-2 ring-primary",
@@ -2600,7 +2600,7 @@ export function SidebarCanvasEditor({
                           variant="ghost"
                           className={cn(
                             "flex h-7 w-6 items-center justify-center rounded-none p-0 transition-colors",
-                            isActive ? "text-primary hover:bg-primary/20" : "text-(--color-dim-pastel) hover:bg-(--accent)/80 hover:text-foreground"
+                            isActive ? "text-primary hover:bg-primary/20" : "text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                           )}
                           aria-label={`${item.label} options`}
                         >
@@ -2669,7 +2669,7 @@ export function SidebarCanvasEditor({
                                 )}
                               >
                                 <span className="flex min-w-0 flex-1 items-center gap-2">
-                                  <IconGripVertical className="size-3 shrink-0 text-(--color-dim-pastel)/40 opacity-0 transition-opacity group-hover/citem:opacity-100" />
+                                  <IconGripVertical className="size-3 shrink-0 text-(--color-grey-vibrant)/40 opacity-0 transition-opacity group-hover/citem:opacity-100" />
                                   {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
                                   <span className="truncate">{child.label}</span>
                                 </span>
@@ -2680,7 +2680,7 @@ export function SidebarCanvasEditor({
                                       e.stopPropagation()
                                       handlePromoteToPrimary(itemKey, childKey)
                                     }}
-                                    className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/citem:opacity-100 hover:text-primary"
+                                    className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/citem:opacity-100 hover:text-primary"
                                     title="Make main item"
                                     aria-label="Make main item"
                                   >
@@ -2692,7 +2692,7 @@ export function SidebarCanvasEditor({
                                       e.stopPropagation()
                                       handleRemoveItemFromSidebar(childKey, secKey)
                                     }}
-                                    className="cursor-pointer rounded p-0.5 text-(--color-dim-pastel) opacity-0 transition-all group-hover/citem:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+                                    className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/citem:opacity-100 hover:bg-destructive/10 hover:text-destructive"
                                     title={t("removeFromSidebar")}
                                     aria-label={t("removeFromSidebar")}
                                   >
@@ -2735,7 +2735,7 @@ export function SidebarCanvasEditor({
                               "my-0.5 flex cursor-default items-center justify-center gap-1 rounded-xl border border-dashed py-1 text-[11px] transition-all select-none",
                               dropTarget?.key === `${itemKey}-popover-end`
                                 ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
-                                : "border-border/40 text-(--color-dim-pastel)/50 hover:border-border hover:text-(--color-dim-pastel)"
+                                : "border-border/40 text-(--color-grey-vibrant)/50 hover:border-border hover:text-(--color-grey-vibrant)"
                             )}
                           >
                             <IconPlus className="size-3" />
@@ -2751,7 +2751,7 @@ export function SidebarCanvasEditor({
                             e.stopPropagation()
                             handleStartRenameSection(secKey, section.section || "")
                           }}
-                          className="cursor-pointer rounded p-1 text-(--color-dim-pastel)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-foreground"
+                          className="cursor-pointer rounded p-1 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-foreground"
                           title={section.section ? "Rename Section" : "Name Section"}
                           aria-label={section.section ? "Rename Section" : "Name Section"}
                         >
@@ -2765,7 +2765,7 @@ export function SidebarCanvasEditor({
                           e.stopPropagation()
                           handleRemoveItemFromSidebar(itemKey, secKey)
                         }}
-                        className="cursor-pointer rounded p-1 pe-1.5 text-(--color-dim-pastel)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-destructive"
+                        className="cursor-pointer rounded p-1 pe-1.5 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-destructive"
                         title={t("removeFromSidebar")}
                         aria-label={t("removeFromSidebar")}
                       >
@@ -2793,7 +2793,7 @@ export function SidebarCanvasEditor({
                     onDrop={handlePillDrop}
                     className={cn(
                       "group flex shrink-0 cursor-grab items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none active:cursor-grabbing",
-                      isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-foreground",
+                      isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground",
                       isBeforeTarget && "border-s-2 border-s-primary",
                       isAfterTarget && "border-e-2 border-e-primary",
                       isMergeTarget && "scale-[1.03] bg-primary/25 shadow-xs ring-2 ring-primary",
@@ -2815,7 +2815,7 @@ export function SidebarCanvasEditor({
                           e.stopPropagation()
                           handleStartRenameSection(secKey, section.section || "")
                         }}
-                        className="ms-0.5 cursor-pointer rounded p-0.5 text-(--color-dim-pastel)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-foreground"
+                        className="ms-0.5 cursor-pointer rounded p-0.5 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-foreground"
                         title={section.section ? "Rename Section" : "Name Section"}
                         aria-label={section.section ? "Rename Section" : "Name Section"}
                       >
@@ -2828,7 +2828,7 @@ export function SidebarCanvasEditor({
                         e.stopPropagation()
                         handleRemoveItemFromSidebar(itemKey, secKey)
                       }}
-                      className="ms-0.5 cursor-pointer rounded p-0.5 text-(--color-dim-pastel)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-destructive"
+                      className="ms-0.5 cursor-pointer rounded p-0.5 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover:opacity-100 hover:text-destructive"
                       title={t("removeFromSidebar")}
                       aria-label={t("removeFromSidebar")}
                     >
@@ -2845,7 +2845,7 @@ export function SidebarCanvasEditor({
       {/* Slider when there are too many items in the editor */}
       {navScrollState.hasOverflow && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-(--surface)/60 px-3 py-2 text-xs shadow-2xs backdrop-blur-md">
-          <div className="flex shrink-0 items-center gap-1.5 text-(--color-dim-pastel) select-none">
+          <div className="flex shrink-0 items-center gap-1.5 text-(--color-grey-vibrant) select-none">
             <IconArrowsHorizontal className="size-3.5 text-primary" />
             <span className="text-[11px] font-medium">Scroll items</span>
           </div>
@@ -2855,7 +2855,7 @@ export function SidebarCanvasEditor({
               type="button"
               variant="ghost"
               iconOnly
-              className="size-6 text-(--color-dim-pastel) hover:text-foreground"
+              className="size-6 text-(--color-grey-vibrant) hover:text-foreground"
               onClick={() =>
                 editorNavRef.current?.scrollBy({
                   left: -160,
@@ -2887,7 +2887,7 @@ export function SidebarCanvasEditor({
               type="button"
               variant="ghost"
               iconOnly
-              className="size-6 text-(--color-dim-pastel) hover:text-foreground"
+              className="size-6 text-(--color-grey-vibrant) hover:text-foreground"
               onClick={() =>
                 editorNavRef.current?.scrollBy({
                   left: 160,
@@ -2900,7 +2900,7 @@ export function SidebarCanvasEditor({
             </Button>
           </div>
 
-          <div className="shrink-0 font-mono text-[10px] text-(--color-dim-pastel) tabular-nums select-none">{Math.round((navScrollState.scrollLeft / (navScrollState.maxScroll || 1)) * 100)}%</div>
+          <div className="shrink-0 font-mono text-[10px] text-(--color-grey-vibrant) tabular-nums select-none">{Math.round((navScrollState.scrollLeft / (navScrollState.maxScroll || 1)) * 100)}%</div>
         </div>
       )}
     </div>
@@ -2942,19 +2942,19 @@ export function SidebarCanvasEditor({
             </Button>
           </div>
 
-          <Button type="button" variant="outline" size="xs" onClick={onOpenCreateGroup} className="gap-1.5 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
+          <Button type="button" variant="outline" size="xs" onClick={onOpenCreateGroup} className="gap-1.5 text-[11px] text-(--color-grey-vibrant) hover:text-foreground">
             <IconFolders className="size-3.5" />
             <span>{t("createCustomGroup")}</span>
           </Button>
 
-          <Button type="button" variant="outline" size="xs" onClick={onOpenCreateLink} className="gap-1.5 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
+          <Button type="button" variant="outline" size="xs" onClick={onOpenCreateLink} className="gap-1.5 text-[11px] text-(--color-grey-vibrant) hover:text-foreground">
             <IconLink className="size-3.5" />
             <span>{t("addCustomLink")}</span>
           </Button>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="xs" onClick={onResetLayout} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
+          <Button type="button" variant="ghost" size="xs" onClick={onResetLayout} className="gap-1 text-[11px] text-(--color-grey-vibrant) hover:text-foreground">
             <IconRotate2 className="size-3" />
             <span>{t("resetSectionLayout")}</span>
           </Button>
@@ -3010,7 +3010,7 @@ export function SidebarCanvasEditor({
               <IconFolders className="size-5 text-primary" />
               <span>Create Named Section</span>
             </DialogTitle>
-            <p className="mt-1 text-xs text-(--color-dim-pastel)">
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">
               Group <strong className="text-foreground">{mergeModal?.targetItem.label}</strong> and <strong className="text-foreground">{mergeModal?.sourceItem.label}</strong> into a named section. You can rename this section anytime.
             </p>
           </DialogHeader>
@@ -3044,16 +3044,16 @@ export function SidebarCanvasEditor({
                   onClick={() => setMergeGroupType("section")}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-3 text-start transition-all select-none",
-                    mergeGroupType === "section" ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border/60 text-(--color-dim-pastel) hover:bg-(--accent)/40"
+                    mergeGroupType === "section" ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border/60 text-(--color-grey-vibrant) hover:bg-(--accent)/40"
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <div className={cn("rounded-lg p-1.5", mergeGroupType === "section" ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel)")}>
+                    <div className={cn("rounded-lg p-1.5", mergeGroupType === "section" ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                       <IconFolders className="size-4" />
                     </div>
                     <span className="text-xs font-bold text-foreground">Dropdown</span>
                   </div>
-                  <p className="text-[11px] leading-tight text-(--color-dim-pastel)">Top-level menu with title & dropdown (like Library)</p>
+                  <p className="text-[11px] leading-tight text-(--color-grey-vibrant)">Top-level menu with title & dropdown (like Library)</p>
                 </button>
 
                 {/* Option 2: Main Item with Arrow Menu (like Browse) */}
@@ -3062,16 +3062,16 @@ export function SidebarCanvasEditor({
                   onClick={() => setMergeGroupType("folder")}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-3 text-start transition-all select-none",
-                    mergeGroupType === "folder" ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border/60 text-(--color-dim-pastel) hover:bg-(--accent)/40"
+                    mergeGroupType === "folder" ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary" : "border-border/60 text-(--color-grey-vibrant) hover:bg-(--accent)/40"
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <div className={cn("rounded-lg p-1.5", mergeGroupType === "folder" ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel)")}>
+                    <div className={cn("rounded-lg p-1.5", mergeGroupType === "folder" ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                       <IconFolder className="size-4" />
                     </div>
                     <span className="text-xs font-bold text-foreground">Arrow Menu</span>
                   </div>
-                  <p className="text-[11px] leading-tight text-(--color-dim-pastel)">Direct pill with split arrow (like Browse)</p>
+                  <p className="text-[11px] leading-tight text-(--color-grey-vibrant)">Direct pill with split arrow (like Browse)</p>
                 </button>
               </div>
             </div>
@@ -3101,7 +3101,7 @@ export function SidebarCanvasEditor({
               <IconFolders className="size-5 text-primary" />
               <span>Merge Sections</span>
             </DialogTitle>
-            <p className="mt-1 text-xs text-(--color-dim-pastel)">
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">
               Merge all items from <strong className="text-foreground">{mergeSectionsModal?.sourceTitle}</strong> into <strong className="text-foreground">{mergeSectionsModal?.targetTitle}</strong>.
             </p>
           </DialogHeader>
@@ -3122,7 +3122,7 @@ export function SidebarCanvasEditor({
                   <button
                     type="button"
                     onClick={() => setMergedSectionName(mergeSectionsModal.targetTitle)}
-                    className="cursor-pointer rounded-lg border border-border/60 bg-(--accent)/40 px-2 py-0.5 text-[10px] text-(--color-dim-pastel) transition-colors hover:bg-(--accent) hover:text-foreground"
+                    className="cursor-pointer rounded-lg border border-border/60 bg-(--accent)/40 px-2 py-0.5 text-[10px] text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground"
                   >
                     Keep "{mergeSectionsModal.targetTitle}"
                   </button>
@@ -3131,7 +3131,7 @@ export function SidebarCanvasEditor({
                   <button
                     type="button"
                     onClick={() => setMergedSectionName(`${mergeSectionsModal.targetTitle} & ${mergeSectionsModal.sourceTitle}`)}
-                    className="cursor-pointer rounded-lg border border-border/60 bg-(--accent)/40 px-2 py-0.5 text-[10px] text-(--color-dim-pastel) transition-colors hover:bg-(--accent) hover:text-foreground"
+                    className="cursor-pointer rounded-lg border border-border/60 bg-(--accent)/40 px-2 py-0.5 text-[10px] text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground"
                   >
                     Combine: "{mergeSectionsModal.targetTitle} & {mergeSectionsModal.sourceTitle}"
                   </button>
@@ -3167,7 +3167,7 @@ export function SidebarCanvasEditor({
               <IconFolders className="size-5 text-primary" />
               <span>Add New Section</span>
             </DialogTitle>
-            <p className="mt-1 text-xs text-(--color-dim-pastel)">Create a new section in your sidebar to organize items and shortcuts.</p>
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">Create a new section in your sidebar to organize items and shortcuts.</p>
           </DialogHeader>
 
           <form
@@ -3214,7 +3214,7 @@ export function SidebarCanvasEditor({
               <IconPencil className="size-5 text-primary" />
               <span>Rename Section</span>
             </DialogTitle>
-            <p className="mt-1 text-xs text-(--color-dim-pastel)">Change the name of this navigation section, or leave it blank to display as standalone items.</p>
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">Change the name of this navigation section, or leave it blank to display as standalone items.</p>
           </DialogHeader>
 
           <form

@@ -3,10 +3,8 @@
 import React, { useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { Card, CardHeader, CardTitle, CardContent, ImageCropper } from "@NamelessLiberty/hephaestus"
+import { Card, CardHeader, CardTitle, CardContent, ImageCropper, toast } from "@NamelessLiberty/hephaestus"
 import { IconUpload, IconDownload, IconTrash, IconUser } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export interface AvatarFrameCardProps {
   avatarUrl?: string | null
   avatarFrame?: string | null
@@ -172,9 +170,9 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     type="button"
                     disabled={disabled}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-dim-pastel) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
+                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-grey-vibrant) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                   >
-                    <IconUpload className="size-4 text-(--color-dim-pastel)" />
+                    <IconUpload className="size-4 text-(--color-grey-vibrant)" />
                     <span className="text-[11px] font-medium">Upload Image</span>
                   </button>
                 )}
@@ -248,9 +246,9 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     type="button"
                     disabled={disabled}
                     onClick={() => frameInputRef.current?.click()}
-                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-dim-pastel) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
+                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-grey-vibrant) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                   >
-                    <IconUpload className="size-4 text-(--color-dim-pastel)" />
+                    <IconUpload className="size-4 text-(--color-grey-vibrant)" />
                     <span className="text-[11px] font-medium">Upload Frame</span>
                   </button>
                 )}

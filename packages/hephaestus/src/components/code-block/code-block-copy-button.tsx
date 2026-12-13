@@ -68,7 +68,7 @@ export function CodeBlockCopyButton({
         iconOnly={iconOnly}
         aria-label={copied ? "Copied" : "Copy code"}
         className={cn(
-          "text-(--color-dim-pastel) hover:text-(--foreground)",
+          "text-(--color-grey-vibrant) hover:text-(--foreground)",
           copied && "text-(--color-positive-vibrant) hover:text-(--color-positive-vibrant)",
           className
         )}

@@ -688,11 +688,11 @@ export function BorealisCardHoverEditForm({
             const label = p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()
             const activeClass =
               p === "EXTREME"
-                ? "border-(--color-priority-extreme-vibrant)/50 bg-(--color-priority-extreme-vibrant)/15 text-(--color-priority-extreme-vibrant)"
+                ? "border-(--color-deep-purple-vibrant)/50 bg-(--color-deep-purple-vibrant)/15 text-(--color-deep-purple-vibrant)"
                 : p === "ULTRA"
                   ? "border-(--color-priority-ultra-vibrant)/50 bg-(--color-priority-ultra-vibrant)/15 text-(--color-priority-ultra-vibrant)"
                   : p === "HIGHER"
-                    ? "border-(--color-priority-higher-vibrant)/50 bg-(--color-priority-higher-vibrant)/15 text-(--color-priority-higher-vibrant)"
+                    ? "border-(--color-dark-blue-vibrant)/50 bg-(--color-dark-blue-vibrant)/15 text-(--color-dark-blue-vibrant)"
                     : p === "HIGH"
                       ? "border-(--color-priority-high-vibrant)/50 bg-(--color-priority-high-vibrant)/15 text-(--color-priority-high-vibrant)"
                       : p === "MEDIUM"

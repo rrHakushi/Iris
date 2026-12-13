@@ -520,7 +520,7 @@ export function DisplayNameStyleCard({
                     className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                     title={t("customColorTitle")}
                   />
-                  <span className="font-mono text-[10px] text-(--color-dim-pastel)">{currentColor}</span>
+                  <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{currentColor}</span>
                 </div>
               </div>
 
@@ -561,7 +561,7 @@ export function DisplayNameStyleCard({
                         className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                         title={t("customColorTitle")}
                       />
-                      <span className="font-mono text-[10px] text-(--color-dim-pastel)">{currentColor2}</span>
+                      <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{currentColor2}</span>
                     </div>
                   </div>
                 </div>
@@ -606,7 +606,7 @@ export function DisplayNameStyleCard({
 
               {/* Gradient Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Presets ({GRADIENT_PRESETS.length})</span>
+                <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">Presets ({GRADIENT_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {GRADIENT_PRESETS.map((gp) => {
                     const gpColors = gp.colors || [gp.color1, gp.color2]
@@ -680,7 +680,7 @@ export function DisplayNameStyleCard({
 
               {/* Prism Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Presets ({PRISM_PRESETS.length})</span>
+                <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">Presets ({PRISM_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {PRISM_PRESETS.map((pp) => {
                     const isSelected = currentPrismColors.length === pp.colors.length && currentPrismColors.every((c, i) => c.toLowerCase() === pp.colors[i]?.toLowerCase())

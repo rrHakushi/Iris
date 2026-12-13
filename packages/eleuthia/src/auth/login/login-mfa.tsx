@@ -85,11 +85,11 @@ export function LoginMfa({
             <IconShieldCheck />
             <span>{t("stepTwoOfTwo")}</span>
           </Badge>
-          {identifier && <span className="truncate text-xs text-(--color-dim-pastel)">{t("signingInAs", { identifier })}</span>}
+          {identifier && <span className="truncate text-xs text-(--color-grey-vibrant)">{t("signingInAs", { identifier })}</span>}
         </div>
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-(--foreground) sm:text-3xl">{t("mfaVerification")}</h1>
-          <p className="text-xs leading-relaxed text-balance text-(--color-dim-pastel) sm:text-sm">{t("mfaInstructions")}</p>
+          <p className="text-xs leading-relaxed text-balance text-(--color-grey-vibrant) sm:text-sm">{t("mfaInstructions")}</p>
         </div>
       </div>
 
@@ -122,7 +122,7 @@ export function LoginMfa({
                   }}
                   className={cn(
                     "flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-(--radius-md) px-2.5 py-2 text-xs font-medium transition-all",
-                    isActive ? "bg-(--surface) text-(--foreground) shadow-(--shadow-sm)" : "text-(--color-dim-pastel) hover:text-(--foreground)"
+                    isActive ? "bg-(--surface) text-(--foreground) shadow-(--shadow-sm)" : "text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
                   <Icon className="size-3.5 shrink-0" />
@@ -136,7 +136,7 @@ export function LoginMfa({
         {/* TOTP Entry */}
         {activeType === "totp" && (
           <form onSubmit={(e) => onSubmit(e)} className="flex flex-col gap-4">
-            <p className="text-xs text-(--color-dim-pastel) sm:text-sm">{t("enterOtpFromApp")}</p>
+            <p className="text-xs text-(--color-grey-vibrant) sm:text-sm">{t("enterOtpFromApp")}</p>
             <div className="flex justify-center py-1">
               <InputCode maxLength={6} value={mfaCode} onChange={handleOtpChange} disabled={loading} autoFocus pattern={/[0-9]/}>
                 <InputCodeGroup>
@@ -162,7 +162,7 @@ export function LoginMfa({
         {/* Email OTP Entry */}
         {activeType === "email" && (
           <form onSubmit={(e) => onSubmit(e)} className="flex flex-col gap-4">
-            <p className="text-xs text-(--color-dim-pastel) sm:text-sm">{t("otpSentToPrimaryEmail")}</p>
+            <p className="text-xs text-(--color-grey-vibrant) sm:text-sm">{t("otpSentToPrimaryEmail")}</p>
             <div className="flex justify-center py-1">
               <InputCode maxLength={6} value={mfaCode} onChange={handleOtpChange} disabled={loading} autoFocus pattern={/[0-9]/}>
                 <InputCodeGroup>
@@ -179,7 +179,7 @@ export function LoginMfa({
               </InputCode>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-(--color-dim-pastel)">
+            <div className="flex items-center justify-between text-xs text-(--color-grey-vibrant)">
               {emailCooldown > 0 ? (
                 <span>{t("resendInSeconds", { seconds: emailCooldown })}</span>
               ) : (
@@ -204,7 +204,7 @@ export function LoginMfa({
               <div className="flex size-12 items-center justify-center rounded-(--radius-lg) border border-(--border) bg-(--surface) shadow-(--shadow-sm)">
                 <IconFingerprint className="size-6 text-(--foreground)" />
               </div>
-              <p className="text-xs leading-relaxed text-(--color-dim-pastel) sm:text-sm">{t("passkeyPromptHint")}</p>
+              <p className="text-xs leading-relaxed text-(--color-grey-vibrant) sm:text-sm">{t("passkeyPromptHint")}</p>
             </div>
             <Button type="button" disabled={loading} onClick={onRetryPasskey} fullWidth>
               {loading ? <Spinner size="s" /> : <IconFingerprint className="size-4" />}
@@ -216,7 +216,7 @@ export function LoginMfa({
         {/* Backup Recovery Code */}
         {activeType === "backup_code" && (
           <form onSubmit={(e) => onSubmit(e)} className="flex flex-col gap-4">
-            <p className="text-xs text-(--color-dim-pastel) sm:text-sm">{t("enterTenCharBackup")}</p>
+            <p className="text-xs text-(--color-grey-vibrant) sm:text-sm">{t("enterTenCharBackup")}</p>
             <Field>
               <Input
                 type="text"

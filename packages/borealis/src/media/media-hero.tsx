@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { IconAlertTriangle, IconLock, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@workspace/ui/lib/utils"
 import { Badge } from "@workspace/ui/components/badge"
 import { useSession } from "@/context/session-context"

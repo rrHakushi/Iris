@@ -24,8 +24,7 @@ import {
   IconUpload,
   IconX,
 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 import { IrisPage, type IrisNode, type IrisPageSchema } from "@/components/iris-page"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"

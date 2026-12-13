@@ -12,7 +12,7 @@ import { servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
 import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@workspace/ui/lib/utils"
 import Link from "next/link"
 

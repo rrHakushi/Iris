@@ -51,7 +51,7 @@ interface BrowseSearchResultsProps {
 
 function EmptySearchState({ title, description }: { title: string; description: string }) {
   return (
-    <Card variant="outline" size="l" borderRadius="xl" className="my-2 items-center justify-center border-dashed p-12 text-center">
+    <Card variant="outline" size="l" className="my-2 items-center justify-center border-dashed p-12 text-center">
       <div className="mb-2 flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
         <IconSearchOff className="size-7 stroke-[1.5]" aria-hidden="true" />
       </div>
@@ -79,10 +79,10 @@ export function BrowseSearchResults({
       <section aria-label="Search Results Loading" className={className}>
         <Grid mode="auto-fill" minColumnWidth="10rem" gap="m">
           {Array.from({ length: 14 }).map((_, i) => (
-            <Card key={i} variant="default" size="s" borderRadius="xl" className="gap-2 p-2">
-              <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} borderRadius="l" />
-              <Skeleton className="h-4 w-3/4" borderRadius="m" />
-              <Skeleton className="h-3 w-full" borderRadius="m" />
+            <Card key={i} variant="default" size="s" className="gap-2 p-2">
+              <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-full" />
             </Card>
           ))}
         </Grid>
@@ -224,7 +224,7 @@ export function BrowseSearchResults({
             <div className="flex items-center gap-2">
               <IconMusic className="size-4 text-primary" aria-hidden="true" />
               <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("tracks")}</h2>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full">
+              <Badge variant="outline" size="xs" effect="frost">
                 {trackResults.length}
               </Badge>
             </div>
@@ -239,7 +239,7 @@ export function BrowseSearchResults({
             <div className="flex items-center gap-2">
               <IconDisc className="size-4 text-primary" aria-hidden="true" />
               <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("albums")}</h2>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full">
+              <Badge variant="outline" size="xs" effect="frost">
                 {albumResults.length}
               </Badge>
             </div>

@@ -6,10 +6,8 @@ import { useUser } from "@/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 import { type MediaTitleLanguage, getMediaPreferences } from "@NamelessLiberty/shared"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Spinner, cn } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Spinner, cn, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconRotate2, IconLanguage } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.customization.media")
   const { user, refetchUser } = useUser()
@@ -175,7 +173,7 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
                   </div>
 
                   <div className="mt-3 w-full rounded-xl border border-border/40 bg-background/50 p-2">
-                    <span className="block text-[9px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{t("preview")}</span>
+                    <span className="block text-[9px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("preview")}</span>
                     <span className="block truncate text-xs font-semibold text-foreground">{opt.exampleAnime}</span>
                   </div>
                 </button>

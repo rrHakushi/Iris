@@ -7,7 +7,7 @@ import { IconFolderPlus, IconLock, IconWorld, IconCheck, IconLoader2, IconListDe
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import type { CanonicalMediaCategory } from "./types"
 import { toBackendMediaType } from "./types"

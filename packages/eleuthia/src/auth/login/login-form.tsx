@@ -459,7 +459,7 @@ export function LoginForm({
             <p className="truncate text-xs font-medium text-(--foreground)">
               Already signed in as <span className="font-semibold text-(--color-primary-vibrant)">{session.user.username || session.user.name || session.user.email}</span>
             </p>
-            <p className="text-[11px] text-(--color-dim-pastel)">Continue to your last visited app</p>
+            <p className="text-[11px] text-(--color-grey-vibrant)">Continue to your last visited app</p>
           </div>
           <Button type="button" size="s" onClick={handleContinueToLastApp} className="shrink-0">
             <span>Continue</span>

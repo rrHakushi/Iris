@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Button, ButtonGroup, Calendar, Separator } from "@NamelessLiberty/hephaestus"
 import type {
-  CalendarBorderRadius,
   CalendarCaptionLayout,
   CalendarDateRange,
   CalendarEffect,
@@ -12,7 +11,6 @@ import type {
 
 const MODES: CalendarMode[] = ["single", "range", "multiple"]
 const CAPTIONS: CalendarCaptionLayout[] = ["label", "dropdown"]
-const RADII: CalendarBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: CalendarEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
@@ -28,7 +26,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -58,7 +56,6 @@ function formatSelection(
 function CalendarPlayground() {
   const [mode, setMode] = React.useState<CalendarMode>("single")
   const [captionLayout, setCaptionLayout] = React.useState<CalendarCaptionLayout>("label")
-  const [borderRadius, setBorderRadius] = React.useState<CalendarBorderRadius>("l")
   const [effect, setEffect] = React.useState<CalendarEffect>("none")
   const [twoMonths, setTwoMonths] = React.useState(false)
   const [selected, setSelected] = React.useState<
@@ -69,7 +66,7 @@ function CalendarPlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Selected: {formatSelection(selected)}
         </span>
       </div>
@@ -78,7 +75,6 @@ function CalendarPlayground() {
         <Calendar
           mode={mode}
           captionLayout={captionLayout}
-          borderRadius={borderRadius}
           effect={effect}
           numberOfMonths={twoMonths ? 2 : 1}
           selected={selected}
@@ -102,14 +98,8 @@ function CalendarPlayground() {
           value={captionLayout}
           onChange={setCaptionLayout}
         />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Effect & Layout</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Effect & Layout</p>
           <div className="flex flex-wrap gap-2">
             <ButtonGroup size="xs" attached>
               {EFFECTS.map((ef) => (
@@ -141,7 +131,7 @@ export default function CalendarShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Calendar</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Zero-dependency date picker supporting single, range, and multi-date selection with dropdown or label navigation.
         </p>
       </header>

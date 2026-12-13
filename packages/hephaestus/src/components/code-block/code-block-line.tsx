@@ -21,7 +21,7 @@ export type CodeBlockLineVariant =
 export const codeBlockLineVariants = cva(
   [
     "relative -mx-4 block min-h-lh px-4 group-data-[size=s]/code-block:-mx-3 group-data-[size=s]/code-block:px-3",
-    "before:min-w-6 before:text-end before:text-(--color-dim-pastel) before:opacity-60",
+    "before:min-w-6 before:text-end before:text-(--color-grey-vibrant) before:opacity-60",
     "after:absolute after:start-1 after:top-0 after:select-none",
     "in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:gap-x-3",
     "in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none",

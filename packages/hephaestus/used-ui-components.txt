@@ -31,8 +31,7 @@ radio-group (registry imports: 1)
 resizable (registry imports: 3)
 toggle-group (registry imports: 1)
 
-3. UNUSED COMPONENTS (3)
+3. UNUSED COMPONENTS (2)
 ----------------------------------------
-sonner
 table
 trace

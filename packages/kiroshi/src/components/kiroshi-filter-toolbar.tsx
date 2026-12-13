@@ -50,9 +50,8 @@ function FilterDropdown({
       <DropdownTrigger
         variant="outline"
         size="s"
-        borderRadius="xl"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-        className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-dim-pastel) hover:text-(--foreground)"
+        className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-grey-vibrant) hover:text-(--foreground)"
       >
         <span>{label}</span>
       </DropdownTrigger>
@@ -102,7 +101,7 @@ export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
   const currentSafeLabel = SAFE_SEARCH_OPTIONS.find((s) => s.value === safeSearch)?.label || "SafeSearch"
 
   return (
-    <div className={cn("no-scrollbar flex flex-wrap items-center justify-between gap-2 overflow-x-auto text-xs text-(--color-dim-pastel)", className)}>
+    <div className={cn("no-scrollbar flex flex-wrap items-center justify-between gap-2 overflow-x-auto text-xs text-(--color-grey-vibrant)", className)}>
       <div className="flex shrink-0 items-center gap-1.5">
         <FilterDropdown
           label={currentLangLabel}
@@ -125,7 +124,7 @@ export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
       </div>
 
       {responseTimeMs > 0 && (
-        <div className="hidden shrink-0 items-center gap-2 font-mono text-[11px] text-(--color-dim-pastel) sm:flex">
+        <div className="hidden shrink-0 items-center gap-2 font-mono text-[11px] text-(--color-grey-vibrant) sm:flex">
           <span>▸ {(responseTimeMs / 1000).toFixed(1)}s</span>
           {numberOfResults > 0 && <span>({numberOfResults.toLocaleString()} results)</span>}
         </div>

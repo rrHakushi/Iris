@@ -7,7 +7,6 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 import { AvatarContext } from "./avatar-context"
 import type {
-  AvatarBorderRadius,
   AvatarImageStatus,
   AvatarSize,
 } from "./avatar-context"
@@ -16,7 +15,7 @@ import type {
  * Class-variance-authority definition for {@link Avatar}.
  */
 export const avatarVariants = cva(
-  "group/avatar relative inline-flex shrink-0 items-center justify-center bg-(--accent) select-none",
+  "group/avatar relative inline-flex shrink-0 items-center justify-center rounded-(--radius-md) bg-(--accent) select-none",
   {
     variants: {
       size: {
@@ -26,18 +25,9 @@ export const avatarVariants = cva(
         l: "size-12 text-base",
         xl: "size-16 text-lg",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-        full: "rounded-full",
-      },
     },
     defaultVariants: {
       size: "m",
-      borderRadius: "full",
     },
   }
 )
@@ -50,8 +40,6 @@ export interface AvatarProps
     VariantProps<typeof avatarVariants> {
   /** Avatar dimensions. Defaults to `"m"`. */
   size?: AvatarSize
-  /** Border radius token. Defaults to `"full"`. */
-  borderRadius?: AvatarBorderRadius
 }
 
 /**
@@ -61,15 +49,14 @@ export interface AvatarProps
 export function Avatar({
   className,
   size = "m",
-  borderRadius = "full",
   children,
   ...props
 }: AvatarProps) {
   const [imageStatus, setImageStatus] = React.useState<AvatarImageStatus>("idle")
 
   const contextValue = React.useMemo(
-    () => ({ size, borderRadius, imageStatus, setImageStatus }),
-    [size, borderRadius, imageStatus]
+    () => ({ size, imageStatus, setImageStatus }),
+    [size, imageStatus]
   )
 
   return (
@@ -77,8 +64,7 @@ export function Avatar({
       <div
         data-slot="avatar"
         data-size={size}
-        data-radius={borderRadius}
-        className={cn(avatarVariants({ size, borderRadius }), className)}
+        className={cn(avatarVariants({ size }), className)}
         {...props}
       >
         {children}

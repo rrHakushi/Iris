@@ -36,7 +36,7 @@ export function DialogDescription({
       ref={ref}
       id={descriptionId}
       data-slot="dialog-description"
-      className={cn("text-sm leading-relaxed text-(--color-dim-pastel) text-start", className)}
+      className={cn("text-sm leading-relaxed text-(--color-grey-vibrant) text-start", className)}
       {...props}
     >
       {children}

@@ -10,7 +10,6 @@ import { cn } from "../../lib/utils"
 import { useDropdown } from "./dropdown-context"
 import type {
   DropdownAlign,
-  DropdownBorderRadius,
   DropdownEffect,
   DropdownSide,
 } from "./dropdown-context"
@@ -24,18 +23,11 @@ const HALF_DIVISOR = 2
  */
 export const dropdownContentVariants = cva(
   [
-    "fixed z-50 min-w-44 border border-(--border) bg-(--surface) p-1 text-(--foreground) shadow-(--shadow-md) outline-none",
+    "fixed z-50 min-w-44 rounded-(--radius-md) border border-(--border) bg-(--surface) p-1 text-(--foreground) shadow-(--shadow-md) outline-none",
     "alert-enter",
   ].join(" "),
   {
     variants: {
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -44,7 +36,6 @@ export const dropdownContentVariants = cva(
       },
     },
     defaultVariants: {
-      borderRadius: "m",
       effect: "none",
     },
   }
@@ -94,8 +85,6 @@ export interface DropdownContentProps
   align?: DropdownAlign
   /** Pixel gap between trigger and menu. Defaults to `6`. */
   offset?: number
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: DropdownBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: DropdownEffect
   /** Optional portal target element. Defaults to `document.body`. */
@@ -112,7 +101,6 @@ export function DropdownContent({
   side = "bottom",
   align = "start",
   offset = DEFAULT_OFFSET,
-  borderRadius = "m",
   effect = "none",
   container,
   anchorEl,
@@ -169,7 +157,7 @@ export function DropdownContent({
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(dropdownContentVariants({ borderRadius, effect }), className)}
+      className={cn(dropdownContentVariants({ effect }), className)}
       {...props}
     >
       {children}

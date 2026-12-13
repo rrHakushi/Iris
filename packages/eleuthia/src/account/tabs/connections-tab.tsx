@@ -30,12 +30,12 @@ export function ConnectionsTab({ username, connections = [], isOwner }: Connecti
               <IconLink className="size-4 text-(--color-primary-vibrant)" />
               Connected Third-Party Services
             </CardTitle>
-            <CardDescription className="text-xs text-(--color-dim-pastel)">External platforms and accounts linked to @{username}&apos;s profile.</CardDescription>
+            <CardDescription className="text-xs text-(--color-grey-vibrant)">External platforms and accounts linked to @{username}&apos;s profile.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-3">
             {connections.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-dim-pastel)">No public integrations connected to this profile.</div>
+              <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-grey-vibrant)">No public integrations connected to this profile.</div>
             ) : (
               <div className="space-y-2.5">
                 {connections.map((conn) => (
@@ -49,7 +49,7 @@ export function ConnectionsTab({ username, connections = [], isOwner }: Connecti
                           <span className="text-xs font-bold text-(--foreground) capitalize">{conn.provider.toLowerCase()}</span>
                           <Badge className="h-4 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">Connected</Badge>
                         </div>
-                        <span className="text-[11px] text-(--color-dim-pastel)">{conn.displayName || "Linked account"}</span>
+                        <span className="text-[11px] text-(--color-grey-vibrant)">{conn.displayName || "Linked account"}</span>
                       </div>
                     </div>
 
@@ -58,7 +58,7 @@ export function ConnectionsTab({ username, connections = [], isOwner }: Connecti
                         href={conn.profileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex size-7 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
+                        className="flex size-7 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
                       >
                         <IconExternalLink className="size-3.5" />
                       </a>

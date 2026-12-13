@@ -34,7 +34,7 @@ import {
   IconUserHeart,
 } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, getProfileCustomization, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import { renderBadgeIcon } from "./settings-tabs/account/profile/badge-showcase-card"

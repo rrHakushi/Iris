@@ -8,8 +8,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Badge } from "@workspace/ui/components/badge"
 import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 interface ClientData {
   clientId: string
   name: string

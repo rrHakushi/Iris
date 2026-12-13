@@ -1,9 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, toast } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconCopy, IconCheck, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { OAuthAppItem } from "./types"
 
 export interface RevealOAuthSecretDialogProps {
@@ -53,7 +52,7 @@ export function RevealOAuthSecretDialog({ open, onOpenChange, rawSecret, app, is
 
           {/* Client ID Box */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5 text-xs text-(--color-dim-pastel)">
+            <div className="flex items-center justify-between px-0.5 text-xs text-(--color-grey-vibrant)">
               <span className="font-medium">Client ID ({app?.name})</span>
             </div>
             <div className="relative flex items-center">
@@ -69,7 +68,7 @@ export function RevealOAuthSecretDialog({ open, onOpenChange, rawSecret, app, is
           {/* Secret Box */}
           {rawSecret && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between px-0.5 text-xs text-(--color-dim-pastel)">
+              <div className="flex items-center justify-between px-0.5 text-xs text-(--color-grey-vibrant)">
                 <span className="font-medium">Client Secret</span>
               </div>
               <div className="relative flex items-center">

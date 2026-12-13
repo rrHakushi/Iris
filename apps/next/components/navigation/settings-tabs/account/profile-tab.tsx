@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
 import { type UserProfileCustomization, type DisplayNameStyle, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogHeader, DialogTitle, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogHeader, DialogTitle, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { DisplayNameStyleCard } from "./profile/display-name-style-card"
 import { MarkdownBioEditor } from "./profile/markdown-bio-editor"
 import { AvatarFrameCard } from "./profile/avatar-frame-card"
@@ -16,8 +16,6 @@ import { PinnedSpotlightCard } from "./profile/pinned-spotlight-card"
 import { BadgeShowcaseCard } from "./profile/badge-showcase-card"
 import { elysia } from "@/lib/elysia"
 import { IconCheck, IconRotate2, IconEye, IconWriting } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export interface ProfileTabProps {
   onOpenChange?: (open: boolean) => void
   setFooterContent?: (content: React.ReactNode) => void

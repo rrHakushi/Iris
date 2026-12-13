@@ -42,7 +42,7 @@ export function ShelfApprovalDialog() {
           <div className="flex items-center justify-between rounded-xl border border-border/70 bg-(--accent)/40 px-3 py-2.5 text-xs">
             <div className="min-w-0">
               <p className="truncate font-medium text-foreground">{request.itemNames.join(", ")}</p>
-              <p className="text-[11px] text-(--color-dim-pastel)">
+              <p className="text-[11px] text-(--color-grey-vibrant)">
                 {t("common.folderSummary", {
                   count: request.fileCount,
                   size: formatBytes(request.totalBytes),

@@ -1,9 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconCheck, IconEdit, IconRefresh, IconTrash, IconExternalLink, IconWorld, IconShieldLock, IconUsers } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { OAuthAppItem } from "./types"
 
 export interface OAuthAppItemCardProps {
@@ -61,7 +60,7 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
                 </Badge>
               )}
             </div>
-            {app.description && <p className="mt-0.5 line-clamp-1 text-xs text-(--color-dim-pastel)">{app.description}</p>}
+            {app.description && <p className="mt-0.5 line-clamp-1 text-xs text-(--color-grey-vibrant)">{app.description}</p>}
           </div>
         </div>
 
@@ -86,7 +85,7 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
       {/* Client ID snippet */}
       <div className="flex items-center justify-between rounded-xl border border-border/50 bg-(--accent)/20 px-3 py-1.5 text-xs">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-[11px] font-medium text-(--color-dim-pastel)">Client ID:</span>
+          <span className="shrink-0 text-[11px] font-medium text-(--color-grey-vibrant)">Client ID:</span>
           <span className="truncate font-mono text-[11px] text-foreground select-all">{app.clientId}</span>
         </div>
         <Button type="button" variant="ghost" iconOnly onClick={handleCopyClientId} aria-label="Copy Client ID">
@@ -96,13 +95,13 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
 
       {/* Redirect URIs */}
       <div className="space-y-1 text-xs">
-        <div className="flex items-center justify-between text-[11px] text-(--color-dim-pastel)">
+        <div className="flex items-center justify-between text-[11px] text-(--color-grey-vibrant)">
           <span>Redirect URIs ({app.redirectUris.length})</span>
           <span>Created on {formattedDate}</span>
         </div>
         <div className="flex flex-wrap gap-1">
           {app.redirectUris.map((uri, idx) => (
-            <span key={idx} className="inline-block max-w-xs truncate rounded-md border border-border/40 bg-(--accent)/30 px-2 py-0.5 font-mono text-[10px] text-(--color-dim-pastel)" title={uri}>
+            <span key={idx} className="inline-block max-w-xs truncate rounded-md border border-border/40 bg-(--accent)/30 px-2 py-0.5 font-mono text-[10px] text-(--color-grey-vibrant)" title={uri}>
               {uri}
             </span>
           ))}
@@ -112,7 +111,7 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
       {/* Footer info: active authorizations */}
       {app.authorizedUsersCount !== undefined && (
         <div className="flex items-center justify-end border-t border-border/40 pt-1 text-xs">
-          <div className="flex items-center gap-1 text-[11px] text-(--color-dim-pastel)">
+          <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
             <IconUsers className="size-3" />
             <span>{app.authorizedUsersCount} users</span>
           </div>

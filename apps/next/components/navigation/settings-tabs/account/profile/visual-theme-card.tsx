@@ -89,7 +89,7 @@ export function VisualThemeCard({ accentColor, onAccentColorChange, disabled = f
             </span>
           )}
         </div>
-        <p className="text-[11px] text-(--color-dim-pastel)">Choose any custom accent color to highlight your profile cards, tags, and badges.</p>
+        <p className="text-[11px] text-(--color-grey-vibrant)">Choose any custom accent color to highlight your profile cards, tags, and badges.</p>
       </CardContent>
     </Card>
   )

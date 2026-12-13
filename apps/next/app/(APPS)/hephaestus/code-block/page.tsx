@@ -15,7 +15,6 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  CodeBlockBorderRadius,
   CodeBlockEffect,
   CodeBlockSize,
   CodeBlockVariant,
@@ -82,7 +81,6 @@ bun lint packages/hephaestus/src/index.ts`,
 const LANGUAGES: DemoLanguage[] = ["tsx", "typescript", "json", "bash", "css"]
 const VARIANTS: CodeBlockVariant[] = ["default", "outline", "filled", "destructive"]
 const SIZES: CodeBlockSize[] = ["s", "m", "l"]
-const RADII: CodeBlockBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: CodeBlockEffect[] = ["none", "frost", "blur"]
 
 const HIGHLIGHT_LINE_ONE = 3
@@ -103,7 +101,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -123,8 +121,6 @@ function CodeBlockPlayground() {
   const [language, setLanguage] = React.useState<DemoLanguage>("tsx")
   const [variant, setVariant] = React.useState<CodeBlockVariant>("default")
   const [size, setSize] = React.useState<CodeBlockSize>("m")
-  const [borderRadius, setBorderRadius] =
-    React.useState<CodeBlockBorderRadius>("l")
   const [effect, setEffect] = React.useState<CodeBlockEffect>("none")
   const [lineNumbers, setLineNumbers] = React.useState(true)
   const [wrap, setWrap] = React.useState(false)
@@ -141,7 +137,6 @@ function CodeBlockPlayground() {
         <CodeBlock
           variant={variant}
           size={size}
-          borderRadius={borderRadius}
           effect={effect}
         >
           <CodeBlockHeader>
@@ -186,19 +181,13 @@ function CodeBlockPlayground() {
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
-        <OptionRow
           label="Effect"
           options={EFFECTS}
           value={effect}
           onChange={setEffect}
         />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">
             Options
           </p>
           <div className="flex flex-wrap gap-2">
@@ -239,7 +228,7 @@ export function Action() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Code Block
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Syntax-highlighted code container powered by Shiki with{" "}
           <code>CodeBlockHeader</code>, <code>CodeBlockTitle</code>,{" "}
           <code>CodeBlockActions</code>, <code>CodeBlockCopyButton</code>,{" "}

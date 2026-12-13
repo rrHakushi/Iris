@@ -77,7 +77,7 @@ function PaginationPlayground() {
           >
             Icon-only Prev/Next
           </Button>
-          <span className="font-mono text-xs text-(--color-dim-pastel)">
+          <span className="font-mono text-xs text-(--color-grey-vibrant)">
             Page {page} of {TOTAL_PAGES}
           </span>
         </div>
@@ -127,7 +127,7 @@ export default function PaginationShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Pagination</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible page navigation with previous/next controls (text or icon-only), sliding page windows, and ellipsis indicators.
         </p>
       </header>

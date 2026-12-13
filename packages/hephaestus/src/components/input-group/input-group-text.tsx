@@ -17,7 +17,7 @@ export function InputGroupText({ className, ...props }: InputGroupTextProps) {
     <span
       data-slot="input-group-text"
       className={cn(
-        "flex items-center gap-1.5 text-sm text-(--color-dim-pastel) [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-1.5 text-sm text-(--color-grey-vibrant) [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

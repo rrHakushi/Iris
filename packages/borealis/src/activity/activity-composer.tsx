@@ -8,7 +8,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { API_URL, elysia } from "@/lib/elysia"
 import { formatMediaTypeBadge, resolveCoverUrl, type ActivityItem } from "./types"
 

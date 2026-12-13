@@ -5,8 +5,7 @@ import { IconMicrophone, IconCopy, IconCheck, IconChevronDown, IconChevronUp } f
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 interface MusicLyricsProps {
   lyrics?: string | null
   syncedLyrics?: string | null

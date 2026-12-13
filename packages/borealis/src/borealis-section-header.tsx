@@ -50,7 +50,7 @@ export function BorealisSectionHeader({
         {Icon && <Icon className="size-4 shrink-0 text-primary" />}
         <span>{title}</span>
         {count !== undefined && (
-          <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+          <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
             {count}
           </Badge>
         )}

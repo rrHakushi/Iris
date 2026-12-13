@@ -54,12 +54,12 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               <div className="flex items-center gap-1.5">
                 <h4 className="text-xs font-bold text-foreground">{provider.name}</h4>
                 {provider.websiteUrl && (
-                  <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-dim-pastel)/60 transition-colors hover:text-(--color-dim-pastel)" title="Official website">
+                  <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title="Official website">
                     <IconExternalLink className="size-3" />
                   </a>
                 )}
               </div>
-              <p className="text-[10px] font-medium text-(--color-dim-pastel) capitalize">{provider.category.toLowerCase()}</p>
+              <p className="text-[10px] font-medium text-(--color-grey-vibrant) capitalize">{provider.category.toLowerCase()}</p>
             </div>
           </div>
 
@@ -92,7 +92,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
             )}
             <div className="min-w-0">
               <span className="block truncate text-xs font-bold text-foreground">{connection.displayName || connection.externalId || "Linked User"}</span>
-              {connection.externalId && connection.displayName && <span className="block truncate font-mono text-[10px] text-(--color-dim-pastel)">{connection.externalId}</span>}
+              {connection.externalId && connection.displayName && <span className="block truncate font-mono text-[10px] text-(--color-grey-vibrant)">{connection.externalId}</span>}
             </div>
           </div>
 
@@ -101,7 +101,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               href={connection.profileUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
               title="Open external profile"
             >
               <IconExternalLink className="size-3.5" />
@@ -134,8 +134,8 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
 
       {/* Action Footer: Last Synced Time & Settings Trigger */}
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/40 pt-3">
-        <div className="flex items-center gap-1 text-[11px] text-(--color-dim-pastel)">
-          <IconClock className="size-3 text-(--color-dim-pastel)/70" />
+        <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
+          <IconClock className="size-3 text-(--color-grey-vibrant)/70" />
           <span className="truncate">{formatRelativeTime(connection.lastSyncedAt)}</span>
         </div>
 

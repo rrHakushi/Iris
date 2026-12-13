@@ -24,6 +24,7 @@ import {
   InputGroupInput,
   Text,
   cn,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconArrowsSort,
@@ -45,7 +46,6 @@ import {
   IconUser,
   IconX,
 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { AkaromiSubtype, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
 
 interface AkaromiVaultViewProps {
@@ -137,7 +137,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
           <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-(--accent)">
             <Image src="/icons/akaromi.png" alt="Akaromi" width={24} height={24} className="object-contain" />
           </div>
-          <span className="animate-pulse text-xs text-(--color-dim-pastel)">Loading vault...</span>
+          <span className="animate-pulse text-xs text-(--color-grey-vibrant)">Loading vault...</span>
         </div>
       </div>
     )
@@ -151,7 +151,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
     <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--background) text-(--foreground)">
       <main className="mx-auto flex min-h-0 w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
         {/* Borealis-style Header Card: Category Nav + Search Bar + Actions */}
-        <Card variant="default" size="m" borderRadius="xl" className="shrink-0 gap-3 p-4 sm:p-5">
+        <Card variant="default" size="m" className="shrink-0 gap-3 p-4 sm:p-5">
           {/* Category Pills */}
           <nav aria-label="Vault categories" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
             <div className="mx-auto flex w-max items-center gap-1.5">
@@ -164,7 +164,6 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
                     type="button"
                     variant={isActive ? "primary" : "outline"}
                     size="s"
-                    borderRadius="xl"
                     startIcon={<Icon className="size-3.5 shrink-0" aria-hidden="true" />}
                     onClick={() => {
                       setActiveFilter(cat.id)
@@ -172,7 +171,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
                     }}
                     className={cn(
                       "shrink-0 rounded-full text-xs",
-                      !isActive && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                      !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                     )}
                   >
                     {cat.label}
@@ -185,7 +184,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
           {/* Search Input + Action Buttons */}
           {!hideToolbar && (
             <div className="flex flex-wrap items-center gap-2.5">
-            <InputGroup size="m" borderRadius="xl" className="min-w-[200px] flex-1">
+            <InputGroup size="m" className="min-w-[200px] flex-1">
               <InputGroupAddon align="inline-start">
                 <IconSearch className="size-4" aria-hidden="true" />
               </InputGroupAddon>
@@ -209,7 +208,6 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
                 <Button
                   variant="destructive"
                   size="s"
-                  borderRadius="xl"
                   onClick={async () => {
                     if (confirm("Are you sure you want to permanently delete all items in the trash?")) {
                       await emptyTrash()
@@ -223,7 +221,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               )}
 
               <Dropdown>
-                <DropdownTrigger variant="outline" size="s" borderRadius="xl" startIcon={<IconArrowsSort />} aria-label="Sort items">
+                <DropdownTrigger variant="outline" size="s" startIcon={<IconArrowsSort />} aria-label="Sort items">
                   Sort
                 </DropdownTrigger>
                 <DropdownContent align="end" className="w-64">
@@ -243,7 +241,6 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               <Button
                 variant="outline"
                 size="s"
-                borderRadius="xl"
                 onClick={handleSync}
                 disabled={isSyncing}
                 startIcon={<IconRefresh className={isSyncing ? "animate-spin" : undefined} />}
@@ -252,7 +249,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               </Button>
 
               <Dropdown>
-                <DropdownTrigger size="s" borderRadius="xl" startIcon={<IconPlus strokeWidth={2.5} />} aria-label="Add item">
+                <DropdownTrigger size="s" startIcon={<IconPlus strokeWidth={2.5} />} aria-label="Add item">
                   New
                 </DropdownTrigger>
                 <DropdownContent align="end" className="w-48">
@@ -293,7 +290,6 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
                 variant="ghost"
                 size="s"
                 iconOnly
-                borderRadius="xl"
                 onClick={() => {
                   lockVault()
                   toast.info("Vault locked")
@@ -309,7 +305,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
         </Card>
 
         {/* Main Dual-Pane Vault Card */}
-        <Card variant="default" size="m" borderRadius="xl" className="min-h-0 flex-1 gap-0 overflow-hidden p-0">
+        <Card variant="default" size="m" className="min-h-0 flex-1 gap-0 overflow-hidden p-0">
           <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
             <div className={cn("h-full w-full shrink-0 flex-col overflow-hidden border-e border-(--border) sm:w-80 md:w-96 lg:w-[400px]", selectedCipherId ? "hidden sm:flex" : "flex")}>
               <PassCipherList

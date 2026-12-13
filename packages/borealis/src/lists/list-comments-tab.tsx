@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
 import { useSession } from "@/context/session-context"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { IconCornerDownRight, IconTrash, IconPencil, IconAlertTriangle, IconEye, IconEyeOff, IconCrown, IconSend, IconCheck, IconLoader2, IconMessages, IconLock, IconClock } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
@@ -514,14 +514,14 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               rows={2}
-              className="min-h-[44px] w-full resize-none border-0 bg-transparent p-0.5 text-sm shadow-none placeholder:text-(--color-dim-pastel)/60 focus-visible:ring-0"
+              className="min-h-[44px] w-full resize-none border-0 bg-transparent p-0.5 text-sm shadow-none placeholder:text-(--color-grey-vibrant)/60 focus-visible:ring-0"
               maxLength={5000}
               disabled={isSubmittingComment}
             />
 
             <div className="border-(--border)/40 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
               {/* Spoiler Toggle */}
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-(--color-dim-pastel) transition-colors select-none hover:text-(--foreground)">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-(--color-grey-vibrant) transition-colors select-none hover:text-(--foreground)">
                 <Switch checked={isSpoiler} onCheckedChange={setIsSpoiler} disabled={isSubmittingComment} />
                 <div className="flex items-center gap-1">
                   {isSpoiler ? <IconEyeOff className="size-3.5 text-destructive" /> : <IconEye className="size-3.5" />}
@@ -552,8 +552,8 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
           </form>
         ) : (
           <div className="flex items-center justify-center gap-2 py-2 text-center">
-            <IconLock className="size-3.5 text-(--color-dim-pastel)" />
-            <p className="text-xs text-(--color-dim-pastel)">Sign in to join the discussion on {username}&apos;s list.</p>
+            <IconLock className="size-3.5 text-(--color-grey-vibrant)" />
+            <p className="text-xs text-(--color-grey-vibrant)">Sign in to join the discussion on {username}&apos;s list.</p>
           </div>
         )}
       </div>
@@ -580,7 +580,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
             <IconMessages className="size-4.5" />
           </div>
           <h3 className="font-heading text-sm font-semibold text-(--foreground)">No comments yet</h3>
-          <p className="max-w-xs text-xs text-(--color-dim-pastel)">
+          <p className="max-w-xs text-xs text-(--color-grey-vibrant)">
             Be the first to share your thoughts on {username}&apos;s {mediaType} list.
           </p>
         </div>
@@ -689,7 +689,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
 
                         <Tooltip delayDuration={300}>
                           <TooltipTrigger>
-                            <span className="cursor-default text-[11px] text-(--color-dim-pastel) hover:underline">
+                            <span className="cursor-default text-[11px] text-(--color-grey-vibrant) hover:underline">
                               {commentDate.relative}
                             </span>
                           </TooltipTrigger>
@@ -709,7 +709,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                                 setReplyingToId(comment.id)
                                 setReplyText("")
                               }}
-                              className="h-6 gap-1 rounded-xl px-2 text-xs font-medium text-(--color-dim-pastel) hover:text-(--foreground)"
+                              className="h-6 gap-1 rounded-xl px-2 text-xs font-medium text-(--color-grey-vibrant) hover:text-(--foreground)"
                             >
                               <IconCornerDownRight className="size-3" />
                               <span>Reply</span>
@@ -719,7 +719,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                           {/* Delete Comment Button */}
                           <Tooltip delayDuration={300}>
                             <TooltipTrigger>
-                              <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setDeleteCommentTarget(comment)} className="text-(--color-dim-pastel) hover:text-(--color-negative-vibrant)">
+                              <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setDeleteCommentTarget(comment)} className="text-(--color-grey-vibrant) hover:text-(--color-negative-vibrant)">
                                 <IconTrash className="size-3" />
                               </Button>
                             </TooltipTrigger>
@@ -740,13 +740,13 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                           <IconAlertTriangle className="size-3.5 shrink-0" />
                           <span>This comment contains spoilers</span>
                         </div>
-                        <span className="text-[11px] text-(--color-dim-pastel) underline underline-offset-2 group-hover:text-(--foreground)">Reveal</span>
+                        <span className="text-[11px] text-(--color-grey-vibrant) underline underline-offset-2 group-hover:text-(--foreground)">Reveal</span>
                       </button>
                     ) : (
                       <div className="space-y-1">
                         <p className="text-xs leading-relaxed break-words whitespace-pre-wrap text-(--foreground) sm:text-sm">{comment.content}</p>
                         {comment.isSpoiler && isRevealed && (
-                          <button type="button" onClick={() => toggleSpoiler(comment.id)} className="text-[11px] font-medium text-(--color-dim-pastel) hover:text-(--foreground) hover:underline">
+                          <button type="button" onClick={() => toggleSpoiler(comment.id)} className="text-[11px] font-medium text-(--color-grey-vibrant) hover:text-(--foreground) hover:underline">
                             Hide spoiler
                           </button>
                         )}
@@ -761,7 +761,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                           value={replyText}
                           onChange={(e) => setReplyText(e.target.value)}
                           rows={2}
-                          className="min-h-[40px] w-full resize-none border-0 bg-transparent p-1 text-xs shadow-none placeholder:text-(--color-dim-pastel)/60 focus-visible:ring-0 sm:text-sm"
+                          className="min-h-[40px] w-full resize-none border-0 bg-transparent p-1 text-xs shadow-none placeholder:text-(--color-grey-vibrant)/60 focus-visible:ring-0 sm:text-sm"
                           disabled={isSubmittingReply}
                           maxLength={5000}
                           autoFocus
@@ -842,7 +842,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
 
                               <Tooltip delayDuration={300}>
                                 <TooltipTrigger>
-                                  <span className="cursor-default text-[10px] text-(--color-dim-pastel) hover:underline">
+                                  <span className="cursor-default text-[10px] text-(--color-grey-vibrant) hover:underline">
                                     {formatCommentDate(reply.createdAt).relative}
                                   </span>
                                 </TooltipTrigger>
@@ -864,7 +864,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                                         setEditingReplyId(reply.id)
                                         setEditReplyText(reply.content)
                                       }}
-                                      className="text-(--color-dim-pastel) hover:text-(--foreground)"
+                                      className="text-(--color-grey-vibrant) hover:text-(--foreground)"
                                     >
                                       <IconPencil className="size-2.5" />
                                     </Button>
@@ -874,7 +874,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
 
                                 <Tooltip delayDuration={300}>
                                   <TooltipTrigger>
-                                    <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setDeleteReplyTarget(reply)} className="text-(--color-dim-pastel) hover:text-(--color-negative-vibrant)">
+                                    <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setDeleteReplyTarget(reply)} className="text-(--color-grey-vibrant) hover:text-(--color-negative-vibrant)">
                                       <IconTrash className="size-2.5" />
                                     </Button>
                                   </TooltipTrigger>
@@ -941,7 +941,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
       {/* Comments Pagination */}
       {!isLoading && totalComments > 0 && totalPages > 1 && (
         <div className="flex flex-col items-center justify-between gap-3 pt-1 sm:flex-row">
-          <p className="text-xs text-(--color-dim-pastel)">
+          <p className="text-xs text-(--color-grey-vibrant)">
             Showing{" "}
             <span className="font-medium text-(--foreground)">
               {(currentPage - 1) * COMMENTS_PER_PAGE + 1}–{Math.min((currentPage - 1) * COMMENTS_PER_PAGE + comments.length, totalComments)}
@@ -1004,13 +1004,13 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
           if (!open) setDeleteCommentTarget(null)
         }}
       >
-        <DialogContent size="m" borderRadius="xl" className="p-5 sm:p-6">
+        <DialogContent size="m" className="p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-(--color-negative-vibrant)">
               <IconTrash className="size-4" />
               Delete Comment
             </DialogTitle>
-            <DialogDescription className="text-xs text-(--color-dim-pastel)">
+            <DialogDescription className="text-xs text-(--color-grey-vibrant)">
               Are you sure you want to delete this comment? Deleting the comment will also permanently remove any owner replies attached to it, and a notification will be sent to the commentator informing them their comment was removed.
             </DialogDescription>
           </DialogHeader>
@@ -1039,13 +1039,13 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
           if (!open) setDeleteReplyTarget(null)
         }}
       >
-        <DialogContent size="m" borderRadius="xl" className="p-5 sm:p-6">
+        <DialogContent size="m" className="p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-(--color-negative-vibrant)">
               <IconTrash className="size-4" />
               Delete Reply
             </DialogTitle>
-            <DialogDescription className="text-xs text-(--color-dim-pastel)">Are you sure you want to delete your reply? You will be able to post a new reply to this comment afterward.</DialogDescription>
+            <DialogDescription className="text-xs text-(--color-grey-vibrant)">Are you sure you want to delete your reply? You will be able to post a new reply to this comment afterward.</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="outline" size="s" onClick={() => setDeleteReplyTarget(null)} disabled={isDeletingReply}>

@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"

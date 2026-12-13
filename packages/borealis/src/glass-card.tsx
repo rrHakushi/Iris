@@ -19,7 +19,6 @@ export function GlassCard({ variant = "normal", className, ...props }: GlassCard
       data-variant={variant}
       variant="default"
       size="m"
-      borderRadius="xl"
       effect="frost"
       className={cn(
         "gap-0 py-0",

@@ -1,11 +1,10 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconAlertCircle, IconExternalLink, IconKey, IconServer, IconUser } from "@NamelessLiberty/hephaestus/icons"
 import type { ProviderMetadata } from "./types"
 import { ProviderIcon } from "./icons"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 
 interface ConnectDialogProps {
@@ -132,29 +131,29 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
             {isServarr && (
               <div className="space-y-1.5">
                 <Label htmlFor="hostUrl" className="flex items-center gap-1.5 text-xs font-medium">
-                  <IconServer className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  <IconServer className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   Server Host URL
                 </Label>
                 <Input id="hostUrl" placeholder="http://localhost:7878" value={hostUrl} onChange={(e) => setHostUrl(e.target.value)} className="font-mono" required />
-                <p className="text-[11px] text-(--color-dim-pastel)">Include protocol (http/https) and port without trailing slash.</p>
+                <p className="text-[11px] text-(--color-grey-vibrant)">Include protocol (http/https) and port without trailing slash.</p>
               </div>
             )}
 
             {isRiot && (
               <div className="space-y-1.5">
                 <Label htmlFor="riotUsername" className="flex items-center gap-1.5 text-xs font-medium">
-                  <IconUser className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   Riot ID (GameName#TagLine)
                 </Label>
                 <Input id="riotUsername" placeholder="Faker#KR1" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
-                <p className="text-[11px] text-(--color-dim-pastel)">Enter your in-game name and tagline separated by a hashtag.</p>
+                <p className="text-[11px] text-(--color-grey-vibrant)">Enter your in-game name and tagline separated by a hashtag.</p>
               </div>
             )}
 
             {isLastFm && (
               <div className="space-y-1.5">
                 <Label htmlFor="lastFmUsername" className="flex items-center gap-1.5 text-xs font-medium">
-                  <IconUser className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   Last.fm Username
                 </Label>
                 <Input id="lastFmUsername" placeholder="Your Last.fm Username" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
@@ -165,14 +164,14 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
               <>
                 <div className="space-y-1.5">
                   <Label htmlFor="credUsername" className="flex items-center gap-1.5 text-xs font-medium">
-                    <IconUser className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                    <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                     Username
                   </Label>
                   <Input id="credUsername" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="credPassword" className="flex items-center gap-1.5 text-xs font-medium">
-                    <IconKey className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                    <IconKey className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                     Password
                   </Label>
                   <Input id="credPassword" type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -183,7 +182,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
             {(isServarr || isBangumi || isRiot || isLastFm || isHikka || isMangaBaka || isTrakt || isMangaUpdates) && (
               <div className="space-y-1.5">
                 <Label htmlFor="apiKey" className="flex items-center gap-1.5 text-xs font-medium">
-                  <IconKey className="h-3.5 w-3.5 text-(--color-dim-pastel)" />
+                  <IconKey className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   {isBangumi
                     ? "Personal Access Token"
                     : isHikka
@@ -228,7 +227,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
               </div>
             )}
 
-            <div className="flex items-center justify-end pt-2 text-[11px] text-(--color-dim-pastel)">
+            <div className="flex items-center justify-end pt-2 text-[11px] text-(--color-grey-vibrant)">
               <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary">
                 Website <IconExternalLink className="h-3 w-3" />
               </a>

@@ -23,6 +23,7 @@ import {
   Text,
   Textarea,
   cn,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconArrowLeft,
@@ -46,7 +47,6 @@ import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-gene
 import { BITWARDEN_MATCH_LABELS, extractDomain } from "@NamelessLiberty/akaromi/lib/pass-matching"
 import { generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaromi/lib/pass-ssh"
 import { PassGeneratorDialog } from "./pass-generator-dialog"
-import { toast } from "sonner"
 import type {
   BitwardenUriMatch,
   CustomField,
@@ -388,7 +388,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       href={loginData?.uris?.[0]?.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-0.5 inline-flex items-center gap-1 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                      className="mt-0.5 inline-flex items-center gap-1 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
                     >
                       <span className="truncate">{loginData?.uris?.[0]?.uri}</span>
                       <IconExternalLink className="size-3 shrink-0" />
@@ -445,9 +445,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
       <form onSubmit={handleSaveEdit} className="space-y-4 p-5 sm:p-6">
         {subtype === "login" && (isEditing || loginData) && (
           <>
-            <Card borderRadius="l">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Credentials</CardTitle>
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Credentials</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {isEditing ? (
@@ -722,9 +722,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             </Card>
 
             {isEditing ? (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     2-Step Verification (TOTP)
                   </CardTitle>
                 </CardHeader>
@@ -740,10 +740,10 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
               </Card>
             ) : (
               loginData?.totpSecret && (
-                <Card size="s" borderRadius="l">
+                <Card size="s">
                   <CardContent className="flex items-center justify-between gap-4">
                     <div className="min-w-0 space-y-2">
-                      <span className="block text-xs font-bold tracking-wider text-(--color-dim-pastel) uppercase">
+                      <span className="block text-xs font-bold tracking-wider text-(--color-grey-vibrant) uppercase">
                         TOTP Code
                       </span>
                       <div className="flex flex-wrap items-center gap-2.5">
@@ -760,7 +760,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                             type="button"
                             onClick={() => copySensitiveText(nextTotpCode, "Next 2FA Code")}
                             title="Click to copy next code"
-                            className="cursor-pointer rounded-lg border border-transparent px-2 py-1 text-xs text-(--color-dim-pastel) transition-colors hover:border-(--border) hover:bg-(--accent)/40 hover:text-(--foreground)"
+                            className="cursor-pointer rounded-lg border border-transparent px-2 py-1 text-xs text-(--color-grey-vibrant) transition-colors hover:border-(--border) hover:bg-(--accent)/40 hover:text-(--foreground)"
                           >
                             Next:{" "}
                             <span className="font-mono font-semibold tabular-nums">
@@ -784,9 +784,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             )}
 
             {loginData?.passkey && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Passkey</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Passkey</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-3 rounded-xl border border-(--border) bg-(--accent)/30 p-3">
@@ -807,14 +807,14 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             )}
 
             {isEditing ? (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Addresses</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Addresses</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {draftUris.map((u, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <IconLink className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                      <IconLink className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                       <Input
                         value={u.uri}
                         onChange={(e) => {
@@ -866,9 +866,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             ) : (
               loginData?.uris &&
               loginData.uris.length > 0 && (
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Addresses</CardTitle>
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Addresses</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-1.5">
                     {loginData.uris.map((u, i) => (
@@ -876,7 +876,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                         <a href={u.uri} target="_blank" rel="noopener noreferrer" className="truncate text-(--foreground) hover:underline">
                           {u.uri}
                         </a>
-                        <IconExternalLink className="size-3.5 shrink-0 text-(--color-dim-pastel)" />
+                        <IconExternalLink className="size-3.5 shrink-0 text-(--color-grey-vibrant)" />
                       </div>
                     ))}
                   </CardContent>
@@ -887,9 +887,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         )}
 
         {subtype === "note" && (isEditing || noteData) && (
-          <Card borderRadius="l">
+          <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Secure Note</CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Secure Note</CardTitle>
               {!isEditing && noteData && (
                 <Button type="button" variant="ghost" size="xs" onClick={() => copySensitiveText(noteData.notes, "Note")} startIcon={<IconCopy />}>
                   Copy
@@ -902,7 +902,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   type="button"
                   onFocus={() => setRevealNotes(true)}
                   onClick={() => setRevealNotes(true)}
-                  className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 text-start font-mono text-xs text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                  className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 text-start font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
                 >
                   ••••••••••••••••••••••••••••••••
                 </button>
@@ -930,9 +930,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         )}
 
         {subtype === "card" && (isEditing || cardData) && (
-          <Card borderRadius="l">
+          <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Payment Card</CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Payment Card</CardTitle>
               {cardBrand && (
                 <Badge variant="outline" size="s">
                   {cardBrand}
@@ -1057,9 +1057,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         )}
 
         {subtype === "ssh" && (isEditing || sshData) && (
-          <Card borderRadius="l">
+          <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">SSH Keypair</CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">SSH Keypair</CardTitle>
               {isEditing ? (
                 <Button type="button" variant="outline" size="xs" onClick={handleGenerateSsh} disabled={isGeneratingSsh} startIcon={<IconSparkles />}>
                   {isGeneratingSsh ? "Generating..." : "Regenerate"}
@@ -1158,7 +1158,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                             type="button"
                             onFocus={() => setRevealPrivateKey(true)}
                             onClick={() => setRevealPrivateKey(true)}
-                            className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-2.5 text-start font-mono text-xs text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                            className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-2.5 text-start font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
                           >
                             ••••••••••••••••••••••••••••••••••••••••
                           </button>
@@ -1173,9 +1173,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         )}
 
         {subtype === "identity" && (isEditing || identityData) && (
-          <Card borderRadius="l">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Personal Identity</CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Personal Identity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {isEditing ? (
@@ -1280,9 +1280,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         (!isEditing &&
           ((subtype === "login" && loginData?.customFields?.length) ||
             (subtype === "other" && otherData?.customFields?.length))) ? (
-          <Card borderRadius="l">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Custom Fields</CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Custom Fields</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {isEditing ? (
@@ -1365,9 +1365,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
 
         {/* Notes (for non-note types) */}
         {subtype !== "note" && (isEditing || (item.data as any)?.notes) && (
-          <Card borderRadius="l">
+          <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Notes</CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Notes</CardTitle>
               {!isEditing && (
                 <Button type="button" variant="ghost" size="xs" onClick={() => copySensitiveText((item.data as any).notes, "Note")} startIcon={<IconCopy />}>
                   Copy
@@ -1380,7 +1380,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   type="button"
                   onFocus={() => setRevealNotes(true)}
                   onClick={() => setRevealNotes(true)}
-                  className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-3 text-start font-mono text-xs text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                  className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-3 text-start font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
                 >
                   ••••••••••••••••••••••••••••••••
                 </button>
@@ -1407,16 +1407,16 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         )}
 
         {/* Metadata Card */}
-        <Card borderRadius="l">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Metadata</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Metadata</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5 text-xs">
-            <div className="flex items-center justify-between text-(--color-dim-pastel)">
+            <div className="flex items-center justify-between text-(--color-grey-vibrant)">
               <span>Last Modified</span>
               <span className="font-medium text-(--foreground)">{new Date(item.updatedAt).toLocaleString()}</span>
             </div>
-            <div className="flex items-center justify-between text-(--color-dim-pastel)">
+            <div className="flex items-center justify-between text-(--color-grey-vibrant)">
               <span>Created</span>
               <span className="font-medium text-(--foreground)">{new Date(item.createdAt).toLocaleString()}</span>
             </div>

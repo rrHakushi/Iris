@@ -3,8 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react"
 import { useSession } from "@/context/session-context"
 import { IconHeart } from "@NamelessLiberty/hephaestus/icons"
-import { Button, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
-import { toast } from "sonner"
+import { Button, Tooltip, TooltipContent, TooltipTrigger, cn, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { useUser } from "@/context/user-context"
 

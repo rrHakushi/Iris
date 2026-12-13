@@ -68,7 +68,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
           {profile.accentColor && (
             <div className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-full border border-white/40 shadow-xs" style={{ backgroundColor: profile.accentColor }} />
-              <span className="font-mono text-[10px] text-(--color-dim-pastel) uppercase">{profile.accentColor}</span>
+              <span className="font-mono text-[10px] text-(--color-grey-vibrant) uppercase">{profile.accentColor}</span>
             </div>
           )}
         </div>
@@ -156,10 +156,10 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                 >
                   {nameToShow}
                 </button>
-                {profile.pronouns && <span className="shrink-0 rounded-md bg-(--accent)/40 px-1.5 py-0.5 text-[10px] font-medium text-(--color-dim-pastel)">{profile.pronouns}</span>}
+                {profile.pronouns && <span className="shrink-0 rounded-md bg-(--accent)/40 px-1.5 py-0.5 text-[10px] font-medium text-(--color-grey-vibrant)">{profile.pronouns}</span>}
               </div>
 
-              <button type="button" onClick={handleOpenPreviewModal} className="cursor-pointer text-start text-xs font-medium text-(--color-dim-pastel)/80 hover:underline focus:outline-hidden">
+              <button type="button" onClick={handleOpenPreviewModal} className="cursor-pointer text-start text-xs font-medium text-(--color-grey-vibrant)/80 hover:underline focus:outline-hidden">
                 @{username}
               </button>
 
@@ -191,7 +191,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                             <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
                             <span className="text-xs font-bold">{badge.name}</span>
                           </div>
-                          <span className="text-[11px] text-(--color-dim-pastel)">{badge.description}</span>
+                          <span className="text-[11px] text-(--color-grey-vibrant)">{badge.description}</span>
                         </TooltipContent>
                       </Tooltip>
                     )
@@ -252,7 +252,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
 
                   <div className="min-w-0 flex-1">
                     {spotlight.title && <h6 className="truncate font-heading text-xs font-bold text-foreground">{spotlight.title}</h6>}
-                    {spotlight.subtitle && <p className="truncate text-[10px] text-(--color-dim-pastel)">{spotlight.subtitle}</p>}
+                    {spotlight.subtitle && <p className="truncate text-[10px] text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
                     {spotlight.customNote && <p className="mt-0.5 line-clamp-1 text-[10px] text-primary/80 italic">&ldquo;{spotlight.customNote}&rdquo;</p>}
                   </div>
                 </div>
@@ -261,7 +261,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
 
             {/* Bio Section */}
             <div className="mt-3 flex flex-1 flex-col border-t border-border/40 pt-2.5">
-              <div className="mb-1 text-[10px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{t("aboutMe")}</div>
+              <div className="mb-1 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("aboutMe")}</div>
               <div className="max-h-36 min-h-[80px] flex-1 overflow-y-auto rounded-xl border border-border/30 bg-(--accent)/20 p-2.5 text-xs leading-relaxed">
                 <MarkdownRenderer content={profile.bio} emptyText={t("noBio")} />
               </div>
@@ -272,7 +272,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
         {/* 2. Nameplate Preview View (Only shown in settings preview mode) */}
         {!isPopover && (
           <div className="space-y-2 border-t border-border/40 pt-2">
-            <div className="px-0.5 text-[10px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{t("nameplatePreview")}</div>
+            <div className="px-0.5 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("nameplatePreview")}</div>
             <IrisSidebarUserCard
               nameplateUrl={profile.nameplateUrl || profile.sidebarBannerUrl}
               avatarUrl={profile.avatarUrl}

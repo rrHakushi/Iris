@@ -22,7 +22,6 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import type {
   DropdownAlign,
-  DropdownBorderRadius,
   DropdownEffect,
 } from "@NamelessLiberty/hephaestus"
 import {
@@ -35,7 +34,6 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 
 const ALIGNS: DropdownAlign[] = ["start", "center", "end"]
-const RADII: DropdownBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: DropdownEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
@@ -51,7 +49,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -69,7 +67,6 @@ function OptionRow<T extends string>({
 
 function DropdownPlayground() {
   const [align, setAlign] = React.useState<DropdownAlign>("start")
-  const [borderRadius, setBorderRadius] = React.useState<DropdownBorderRadius>("m")
   const [effect, setEffect] = React.useState<DropdownEffect>("none")
   const [showStatusBar, setShowStatusBar] = React.useState(true)
   const [themeMode, setThemeMode] = React.useState("dark")
@@ -79,7 +76,7 @@ function DropdownPlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Last action: {lastAction}
         </span>
       </div>
@@ -89,7 +86,7 @@ function DropdownPlayground() {
           <DropdownTrigger variant="outline" endIcon={<IconChevronDown />}>
             Open Menu
           </DropdownTrigger>
-          <DropdownContent align={align} borderRadius={borderRadius} effect={effect}>
+          <DropdownContent align={align} effect={effect}>
             <DropdownLabel>Workspace</DropdownLabel>
             <DropdownGroup>
               <DropdownItem onSelect={() => setLastAction("Profile")}>
@@ -123,7 +120,7 @@ function DropdownPlayground() {
                 <IconShare />
                 Share
               </DropdownSubTrigger>
-              <DropdownSubContent borderRadius={borderRadius} effect={effect}>
+              <DropdownSubContent effect={effect}>
                 <DropdownItem onSelect={() => setLastAction("Copy link")}>
                   <IconCopy />
                   Copy Link
@@ -142,14 +139,8 @@ function DropdownPlayground() {
         </Dropdown>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <OptionRow label="Align" options={ALIGNS} value={align} onChange={setAlign} />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
         <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
       </div>
     </section>
@@ -161,7 +152,7 @@ export default function DropdownShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Dropdown</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Portal-positioned dropdown menu with groups, labels, shortcuts, checkbox/radio items, and nested submenus.
         </p>
       </header>

@@ -26,11 +26,6 @@ export type BadgeVariant =
 export type BadgeSize = "xs" | "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link Badge}.
- */
-export type BadgeBorderRadius = "none" | "s" | "m" | "l" | "xl" | "full"
-
-/**
  * Supported surface effects for {@link Badge}.
  */
 export type BadgeEffect = "none" | "frost" | "blur"
@@ -40,7 +35,7 @@ export type BadgeEffect = "none" | "frost" | "blur"
  */
 export const badgeVariants = cva(
   [
-    "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 border border-transparent",
+    "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-(--radius-md) border border-transparent",
     "bg-clip-padding font-medium whitespace-nowrap select-none transition-all duration-150",
     "focus-visible:outline-none focus-visible:shadow-(--focus-ring)",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -55,7 +50,7 @@ export const badgeVariants = cva(
           "[--badge-bg:transparent] border-(--border) bg-(--badge-bg) text-(--foreground)",
         dim: "[--badge-bg:var(--color-dim-vibrant)] bg-(--badge-bg) text-(--foreground)",
         ghost:
-          "[--badge-bg:transparent] bg-(--badge-bg) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground)",
+          "[--badge-bg:transparent] bg-(--badge-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground)",
         destructive:
           "[--badge-bg:color-mix(in_srgb,var(--color-negative-vibrant)_16%,transparent)] bg-(--badge-bg) text-(--color-negative-vibrant)",
         positive:
@@ -70,14 +65,6 @@ export const badgeVariants = cva(
         m: "h-6 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
         l: "h-7 px-3 text-sm [&_svg:not([class*='size-'])]:size-4",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-        full: "rounded-full",
-      },
       effect: {
         none: "",
         frost:
@@ -88,7 +75,6 @@ export const badgeVariants = cva(
     defaultVariants: {
       variant: "primary",
       size: "s",
-      borderRadius: "full",
       effect: "none",
     },
   }
@@ -104,8 +90,6 @@ export interface BadgeProps
   variant?: BadgeVariant
   /** Badge size. Defaults to `"s"`. */
   size?: BadgeSize
-  /** Border radius token. Defaults to `"full"`. */
-  borderRadius?: BadgeBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: BadgeEffect
   /** Optional leading icon. */
@@ -121,7 +105,6 @@ export function Badge({
   className,
   variant = "primary",
   size = "s",
-  borderRadius = "full",
   effect = "none",
   startIcon,
   endIcon,
@@ -132,7 +115,7 @@ export function Badge({
     <span
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant, size, borderRadius, effect }), className)}
+      className={cn(badgeVariants({ variant, size, effect }), className)}
       {...props}
     >
       {startIcon ? (

@@ -196,7 +196,7 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                     <IconLayoutList className="size-4 text-primary" />
                     <span className="text-xs font-bold text-foreground">{t("typeSection")}</span>
                   </div>
-                  <span className="text-[11px] text-(--color-dim-pastel)">{t("typeSectionDesc")}</span>
+                  <span className="text-[11px] text-(--color-grey-vibrant)">{t("typeSectionDesc")}</span>
                 </button>
 
                 <button
@@ -211,7 +211,7 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                     <IconFolders className="size-4 text-primary" />
                     <span className="text-xs font-bold text-foreground">{t("typeFolder")}</span>
                   </div>
-                  <span className="text-[11px] text-(--color-dim-pastel)">{t("typeFolderDesc")}</span>
+                  <span className="text-[11px] text-(--color-grey-vibrant)">{t("typeFolderDesc")}</span>
                 </button>
               </div>
             </div>
@@ -248,7 +248,7 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                     onClick={() => setSelectedIcon(opt.id)}
                     className={cn(
                       "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                      isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-dim-pastel) hover:bg-(--accent)/80 hover:text-foreground"
+                      isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                     )}
                     title={opt.label}
                     aria-label={opt.label}
@@ -293,9 +293,9 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                   <div className="flex items-center gap-2 truncate">
                     <IconLink className="size-3.5 shrink-0 text-primary" />
                     <span className="truncate font-semibold">{link.label}</span>
-                    <span className="truncate text-[11px] text-(--color-dim-pastel)">({link.href})</span>
+                    <span className="truncate text-[11px] text-(--color-grey-vibrant)">({link.href})</span>
                   </div>
-                  <button type="button" onClick={() => handleRemoveCustomLink(link.id)} className="cursor-pointer text-(--color-dim-pastel) hover:text-destructive">
+                  <button type="button" onClick={() => handleRemoveCustomLink(link.id)} className="cursor-pointer text-(--color-grey-vibrant) hover:text-destructive">
                     <IconTrash className="size-3.5" />
                   </button>
                 </div>
@@ -314,13 +314,13 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
           </div>
 
           <div className="relative">
-            <IconSearch className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--color-dim-pastel)" />
+            <IconSearch className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--color-grey-vibrant)" />
             <Input value={searchQuery} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)} placeholder={t("searchShortcutsPlaceholder")} className="bg-background ps-9 text-xs" />
           </div>
 
           <div className="flex max-h-56 flex-col gap-1.5 overflow-y-auto rounded-2xl border border-border/60 bg-(--surface)/30 p-2">
             {filteredShortcuts.length === 0 ? (
-              <div className="py-6 text-center text-xs text-(--color-dim-pastel)">{t("noShortcutsFound")}</div>
+              <div className="py-6 text-center text-xs text-(--color-grey-vibrant)">{t("noShortcutsFound")}</div>
             ) : (
               filteredShortcuts.map((s) => {
                 const isChecked = selectedKeys.includes(s.key)
@@ -335,12 +335,12 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                     )}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors", isChecked ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel)")}>
+                      <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors", isChecked ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                         {s.icon ? <span className="size-4 shrink-0">{s.icon}</span> : <IconFolder className="size-4" />}
                       </div>
                       <div className="flex flex-col truncate">
                         <span className="truncate text-xs font-semibold text-foreground">{s.label}</span>
-                        <div className="flex items-center gap-1.5 text-[10px] text-(--color-dim-pastel)">
+                        <div className="flex items-center gap-1.5 text-[10px] text-(--color-grey-vibrant)">
                           <span className="font-medium text-foreground/80">{s.appName}</span>
                           {s.sectionName && (
                             <>

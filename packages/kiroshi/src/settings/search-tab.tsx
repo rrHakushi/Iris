@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from "react"
 import { elysia } from "@/lib/elysia"
-import { Button, Switch } from "@NamelessLiberty/hephaestus"
+import { Button, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { IconHistory, IconTrash, IconBrowser, IconCopy, IconCheck, IconInfoCircle } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
 export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
@@ -129,7 +128,7 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
         <div className="space-y-3 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium tracking-wider text-(--color-dim-pastel) uppercase">Search URL Template</span>
+            <span className="text-xs font-medium tracking-wider text-(--color-grey-vibrant) uppercase">Search URL Template</span>
             <div className="flex items-center gap-2">
               <div className="flex-1 truncate rounded-lg border border-(--border)/30 bg-(--accent)/60 p-2.5 font-mono text-xs select-all">{searchEngineUrl}</div>
               <Button size="s" variant="outline" onClick={() => copyToClipboard(searchEngineUrl)} className="shrink-0 gap-1.5">
@@ -139,7 +138,7 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-lg bg-(--accent)/40 p-3 text-xs text-(--color-dim-pastel)">
+          <div className="flex items-start gap-2.5 rounded-lg bg-(--accent)/40 p-3 text-xs text-(--color-grey-vibrant)">
             <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-(--color-primary-vibrant)" />
             <div>
               <span>

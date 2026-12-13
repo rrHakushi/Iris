@@ -32,7 +32,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -63,7 +63,7 @@ function SliderPlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Value: [{activeValue.join(", ")}]
         </span>
       </div>
@@ -103,7 +103,7 @@ function SliderPlayground() {
           onChange={setOrientation}
         />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Options</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Options</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="xs"
@@ -131,7 +131,7 @@ export default function SliderShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Slider</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible single-value and multi-thumb range sliders with horizontal and vertical orientations.
         </p>
       </header>
@@ -144,7 +144,7 @@ export default function SliderShowcasePage() {
         <h3 className="font-heading text-base font-semibold text-start">Presets</h3>
         <div className="grid max-w-md gap-5">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-(--color-dim-pastel)">
+            <span className="text-xs font-medium text-(--color-grey-vibrant)">
               Audio Volume (step {STEP_FIVE})
             </span>
             <Slider
@@ -155,7 +155,7 @@ export default function SliderShowcasePage() {
             />
           </div>
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-(--color-dim-pastel)">
+            <span className="text-xs font-medium text-(--color-grey-vibrant)">
               Display Brightness (secondary)
             </span>
             <Slider
@@ -166,7 +166,7 @@ export default function SliderShowcasePage() {
             />
           </div>
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-(--color-dim-pastel)">
+            <span className="text-xs font-medium text-(--color-grey-vibrant)">
               Price Range (two thumbs)
             </span>
             <Slider aria-label="Price Range" defaultValue={DEFAULT_RANGE} variant="dim" />

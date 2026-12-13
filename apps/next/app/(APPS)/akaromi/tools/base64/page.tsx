@@ -17,11 +17,10 @@ import {
   TabsTrigger,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconArrowsExchange, IconCode, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 type Base64Mode = "encode" | "decode"
 type WrapLength = "none" | "64" | "76"
 
@@ -123,7 +122,7 @@ export default function Base64ToolPage() {
       }
     >
       {/* Options Card */}
-      <Card borderRadius="xl">
+      <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             {mode === "encode" && (
@@ -139,7 +138,7 @@ export default function Base64ToolPage() {
                 </label>
 
                 <div className="flex items-center gap-1.5">
-                  <Label size="s" className="text-(--color-dim-pastel)">
+                  <Label size="s" className="text-(--color-grey-vibrant)">
                     Wrap:
                   </Label>
                   {(["none", "64", "76"] as const).map((w) => (
@@ -171,7 +170,7 @@ export default function Base64ToolPage() {
       </Card>
 
       {error && (
-        <Alert priority="extreme">
+        <Alert priority="ultra">
           <AlertIcon>
             <IconAlertCircle />
           </AlertIcon>
@@ -183,9 +182,9 @@ export default function Base64ToolPage() {
 
       {/* Dual Panes */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
               {mode === "encode" ? "Plaintext Input" : "Base64 Input"}
             </CardTitle>
             {input && (
@@ -205,9 +204,9 @@ export default function Base64ToolPage() {
           </CardContent>
         </Card>
 
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
               {mode === "encode" ? "Base64 Output" : "Decoded Text"}
             </CardTitle>
           </CardHeader>

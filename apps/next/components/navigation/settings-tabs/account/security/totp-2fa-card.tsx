@@ -2,11 +2,9 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button, Input, Switch, Badge, Spinner, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Switch, Badge, Spinner, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, toast } from "@NamelessLiberty/hephaestus"
 import { IconShieldCheck, IconQrcode, IconCopy, IconCheck, IconDownload, IconAlertTriangle, IconKey, IconEye, IconEyeOff, IconDeviceMobile, IconLock } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
 export interface Totp2faCardProps {
   enabled: boolean
   onRefresh: () => Promise<unknown> | void
@@ -217,7 +215,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                     {t("active")}
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="text-(--color-dim-pastel)">
+                  <Badge variant="outline" className="text-(--color-grey-vibrant)">
                     {t("inactive")}
                   </Badge>
                 )}
@@ -240,7 +238,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
         </div>
 
         <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
-          <span className="text-xs text-(--color-dim-pastel)">{enabled ? t("totpActiveDesc") : t("totpInactiveDesc")}</span>
+          <span className="text-xs text-(--color-grey-vibrant)">{enabled ? t("totpActiveDesc") : t("totpInactiveDesc")}</span>
           <Button type="button" variant="outline" onClick={() => (enabled ? handleOpenDisable() : handleStartSetup())} className="shrink-0 self-start sm:self-auto">
             {enabled ? t("manageDisable") : t("configureApp")}
           </Button>
@@ -269,7 +267,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
               <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-(--accent)/40 p-3 font-mono text-xs text-foreground">
                 {backupCodes.map((code, idx) => (
                   <div key={idx} className="flex items-center justify-between rounded-lg border border-border/50 bg-background/80 px-2.5 py-1.5">
-                    <span className="text-[11px] text-(--color-dim-pastel) select-none">{idx + 1}.</span>
+                    <span className="text-[11px] text-(--color-grey-vibrant) select-none">{idx + 1}.</span>
                     <span className="font-semibold select-all">{code}</span>
                   </div>
                 ))}
@@ -305,7 +303,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
               {isSettingUp ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-10">
                   <Spinner className="size-6" />
-                  <span className="text-xs text-(--color-dim-pastel)">{t("generatingKey")}</span>
+                  <span className="text-xs text-(--color-grey-vibrant)">{t("generatingKey")}</span>
                 </div>
               ) : (
                 <>
@@ -319,8 +317,8 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                       {secretKey && (
                         <div className="flex max-w-full items-center gap-2">
                           <div className="flex items-center gap-1.5 rounded-xl border border-border bg-(--accent)/60 px-3 py-1.5 font-mono text-xs">
-                            <IconKey className="size-3.5 shrink-0 text-(--color-dim-pastel)" />
-                            <span className={showSecret ? "font-semibold select-all" : "tracking-widest text-(--color-dim-pastel) select-none"}>{showSecret ? secretKey : "••••••••••••••••"}</span>
+                            <IconKey className="size-3.5 shrink-0 text-(--color-grey-vibrant)" />
+                            <span className={showSecret ? "font-semibold select-all" : "tracking-widest text-(--color-grey-vibrant) select-none"}>{showSecret ? secretKey : "••••••••••••••••"}</span>
                           </div>
                           <Button type="button" variant="outline" iconOnly onClick={() => setShowSecret((prev) => !prev)} className="shrink-0" aria-label={showSecret ? t("hideSecretAria") : t("showSecretAria")}>
                             {showSecret ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -393,7 +391,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                   setDisableMethod("code")
                   setDisableError(null)
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${disableMethod === "code" ? "bg-background text-foreground shadow-xs" : "text-(--color-dim-pastel) hover:text-foreground"}`}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${disableMethod === "code" ? "bg-background text-foreground shadow-xs" : "text-(--color-grey-vibrant) hover:text-foreground"}`}
               >
                 <IconDeviceMobile className="size-3.5" />
                 <span>{t("authenticatorCode")}</span>
@@ -405,7 +403,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                   setDisableError(null)
                 }}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${
-                  disableMethod === "password" ? "bg-background text-foreground shadow-xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                  disableMethod === "password" ? "bg-background text-foreground shadow-xs" : "text-(--color-grey-vibrant) hover:text-foreground"
                 }`}
               >
                 <IconLock className="size-3.5" />
@@ -451,7 +449,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                     tabIndex={-1}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setShowDisablePassword((prev) => !prev)}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) hover:text-foreground"
+                    className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) hover:text-foreground"
                     aria-label={showDisablePassword ? t("hidePassword") : t("showPassword")}
                   >
                     {showDisablePassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}

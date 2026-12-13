@@ -23,6 +23,7 @@ import {
   CollapsibleTrigger,
   CopyButton,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconArrowRight,
@@ -38,8 +39,6 @@ import {
   IconStar,
   IconTerminal2,
 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export default function AkaromiHomePage() {
   const router = useRouter()
   const { isUnlocked, ciphers, lockVault, refreshData, copySensitiveText, setSelectedCipherId } = usePass()
@@ -112,7 +111,7 @@ export default function AkaromiHomePage() {
   if (!isMounted) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
-        <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+        <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
           <Image src="/icons/akaromi.png" alt="Akaromi" width={16} height={16} className="animate-pulse object-contain" />
           <span>Loading Akaromi...</span>
         </div>
@@ -141,7 +140,7 @@ export default function AkaromiHomePage() {
           <div className="flex items-center gap-2.5">
             <IconHome className="size-5 text-(--color-primary-vibrant)" />
             <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground) sm:text-2xl">Home</h1>
-            <Badge variant="positive" size="xs" borderRadius="full">
+            <Badge variant="positive" size="xs">
               Vault Unlocked
             </Badge>
           </div>
@@ -150,7 +149,6 @@ export default function AkaromiHomePage() {
             <Button
               variant="outline"
               size="s"
-              borderRadius="xl"
               onClick={handleSync}
               disabled={isSyncing}
               startIcon={<IconRefresh className={isSyncing ? "animate-spin" : undefined} />}
@@ -158,13 +156,12 @@ export default function AkaromiHomePage() {
               Sync
             </Button>
 
-            <Button variant="outline" size="s" borderRadius="xl" onClick={() => setGeneratorOpen(true)} startIcon={<IconSparkles />}>
+            <Button variant="outline" size="s" onClick={() => setGeneratorOpen(true)} startIcon={<IconSparkles />}>
               Generator
             </Button>
 
             <Button
               size="s"
-              borderRadius="xl"
               onClick={() => {
                 setModalInitialSubtype("login")
                 setModalOpen(true)
@@ -178,7 +175,6 @@ export default function AkaromiHomePage() {
               variant="ghost"
               size="s"
               iconOnly
-              borderRadius="xl"
               onClick={() => {
                 lockVault()
                 toast.info("Vault locked")
@@ -191,19 +187,19 @@ export default function AkaromiHomePage() {
         </div>
 
         {/* Vault Overview Section (Borealis Collapsible Card Style) */}
-        <Collapsible variant="default" size="s" borderRadius="xl" defaultOpen className="w-full gap-0">
+        <Collapsible variant="default" size="s" defaultOpen className="w-full gap-0">
           <div className="flex items-center justify-between gap-2 select-none">
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
               <IconShieldLock className="size-4 shrink-0 text-(--color-primary-vibrant)" />
               <span className="truncate">Vault</span>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+              <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {counts.total}
               </Badge>
             </CollapsibleTrigger>
 
             <Link
               href="/akaromi/vault"
-              className="flex items-center gap-1 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:text-(--foreground)"
+              className="flex items-center gap-1 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)"
             >
               <span>Open Vault</span>
               <IconArrowRight className="size-3" />
@@ -216,13 +212,13 @@ export default function AkaromiHomePage() {
                 const Icon = m.icon
                 return (
                   <Link key={m.href} href={m.href} className="group block">
-                    <Card variant="outline" borderRadius="l" className="h-full bg-(--background)/40 transition-colors group-hover:border-(--color-primary-vibrant)/40 group-hover:bg-(--accent)/30">
+                    <Card variant="outline" className="h-full bg-(--background)/40 transition-colors group-hover:border-(--color-primary-vibrant)/40 group-hover:bg-(--accent)/30">
                       <CardContent className="flex flex-col justify-between gap-3">
                         <div className="flex items-center justify-between">
                           <Text size="xs" color="muted" weight="medium">
                             {m.label}
                           </Text>
-                          <Icon className={`size-4 ${m.iconClass ?? "text-(--color-dim-pastel) group-hover:text-(--foreground)"}`} />
+                          <Icon className={`size-4 ${m.iconClass ?? "text-(--color-grey-vibrant) group-hover:text-(--foreground)"}`} />
                         </div>
                         <span className="font-mono text-2xl font-bold tabular-nums text-(--foreground)">{m.count}</span>
                       </CardContent>
@@ -235,19 +231,19 @@ export default function AkaromiHomePage() {
         </Collapsible>
 
         {/* Favorite Logins Section (Borealis Collapsible Card Style) */}
-        <Collapsible variant="default" size="s" borderRadius="xl" defaultOpen className="w-full gap-0">
+        <Collapsible variant="default" size="s" defaultOpen className="w-full gap-0">
           <div className="flex items-center justify-between gap-2 select-none">
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
               <IconStar className="size-4 shrink-0 text-(--color-warning-vibrant)" />
               <span className="truncate">Favorites</span>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+              <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {favoriteItems.length}
               </Badge>
             </CollapsibleTrigger>
 
             <Link
               href="/akaromi/vault/favorites"
-              className="flex items-center gap-1 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:text-(--foreground)"
+              className="flex items-center gap-1 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)"
             >
               <span>View all</span>
               <IconArrowRight className="size-3" />
@@ -320,19 +316,19 @@ export default function AkaromiHomePage() {
         </Collapsible>
 
         {/* Recently Modified Section (Borealis Collapsible Card Style) */}
-        <Collapsible variant="default" size="s" borderRadius="xl" defaultOpen className="w-full gap-0">
+        <Collapsible variant="default" size="s" defaultOpen className="w-full gap-0">
           <div className="flex items-center justify-between gap-2 select-none">
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
               <IconKey className="size-4 shrink-0 text-(--color-primary-vibrant)" />
               <span className="truncate">Recently Modified</span>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+              <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {recentItems.length}
               </Badge>
             </CollapsibleTrigger>
 
             <Link
               href="/akaromi/vault"
-              className="flex items-center gap-1 text-xs font-medium text-(--color-dim-pastel) transition-colors hover:text-(--foreground)"
+              className="flex items-center gap-1 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)"
             >
               <span>View all</span>
               <IconArrowRight className="size-3" />

@@ -1,11 +1,10 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Badge, Button, cn, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Label, Spinner, Switch } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, cn, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Label, Spinner, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { IconTrash, IconCheck, IconRefresh, IconAlertTriangle, IconClock, IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
 import type { ProviderMetadata, UserConnectionItem } from "./types"
 import { ProviderIcon } from "./icons"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 
 interface ConnectionSettingsDialogProps {
@@ -199,7 +198,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                         </Badge>
                       )}
                     </div>
-                    {connection.externalId && <p className="truncate font-mono text-[10px] text-(--color-dim-pastel)">ID: {connection.externalId}</p>}
+                    {connection.externalId && <p className="truncate font-mono text-[10px] text-(--color-grey-vibrant)">ID: {connection.externalId}</p>}
                   </div>
                 </div>
 
@@ -208,7 +207,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                     href={connection.profileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
                     title="View external profile"
                   >
                     <IconExternalLink className="size-3.5" />
@@ -218,8 +217,8 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
 
               {/* Profile Resync Action Row */}
               <div className="flex items-center justify-between border-t border-border/40 pt-2.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-(--color-dim-pastel)">
-                  <IconClock className="size-3.5 text-(--color-dim-pastel)/80" />
+                <div className="flex items-center gap-1.5 text-[11px] text-(--color-grey-vibrant)">
+                  <IconClock className="size-3.5 text-(--color-grey-vibrant)/80" />
                   <span>
                     Last synced: <strong className="font-medium text-foreground">{formatRelativeTime(connection.lastSyncedAt)}</strong>
                   </span>
@@ -238,7 +237,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5 pe-4">
                     <Label className="text-xs font-semibold">Library Sync</Label>
-                    <p className="text-[11px] text-(--color-dim-pastel)">Synchronize watchlists, ratings, and media status automatically.</p>
+                    <p className="text-[11px] text-(--color-grey-vibrant)">Synchronize watchlists, ratings, and media status automatically.</p>
                   </div>
                   <Switch checked={librarySync} onCheckedChange={setLibrarySync} />
                 </div>
@@ -247,7 +246,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
               <div className={cn("flex items-center justify-between", !isRadarrOrSonarr && "border-t border-border/40 pt-3")}>
                 <div className="space-y-0.5 pe-4">
                   <Label className="text-xs font-semibold">Private Connection</Label>
-                  <p className="text-[11px] text-(--color-dim-pastel)">Hide this linked account badge from your public profile.</p>
+                  <p className="text-[11px] text-(--color-grey-vibrant)">Hide this linked account badge from your public profile.</p>
                 </div>
                 <Switch checked={isPrivate} onCheckedChange={setIsPrivate} />
               </div>

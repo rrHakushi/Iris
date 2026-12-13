@@ -2,9 +2,8 @@
 
 import React, { useState, useRef } from "react"
 import { useSession } from "@/context/session-context"
-import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconFileCode, IconUpload, IconX, IconCheck, IconFileTypeXml, IconFileTypeCsv, IconFileZip } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { ImportItemSelectionDialog, type ImportItemPayload } from "./import-item-selection-dialog"
 
@@ -339,7 +338,7 @@ export function FileBackupImportCard(): React.JSX.Element {
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-sm font-semibold text-foreground">Import from Backup File</h4>
-              <p className="text-[11px] text-(--color-dim-pastel)">Supports IRIS JSON, MyAnimeList XML (.xml, .xml.gz), and Simkl backup files (.json, .csv).</p>
+              <p className="text-[11px] text-(--color-grey-vibrant)">Supports IRIS JSON, MyAnimeList XML (.xml, .xml.gz), and Simkl backup files (.json, .csv).</p>
             </div>
             <div className="flex items-center gap-1.5">
               <Badge variant="secondary">JSON</Badge>
@@ -377,11 +376,11 @@ export function FileBackupImportCard(): React.JSX.Element {
                 isDragging ? "border-primary bg-primary/5 text-primary" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
               }`}
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--accent) text-(--color-dim-pastel)">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--accent) text-(--color-grey-vibrant)">
                 <IconUpload className="h-5 w-5" />
               </div>
               <p className="mt-2 text-xs font-medium text-foreground">{isParsing ? "Reading and analyzing file..." : "Drag & drop backup file here"}</p>
-              <p className="mt-0.5 text-[11px] text-(--color-dim-pastel)">or click to browse from your computer (.json, .xml, .xml.gz, .csv)</p>
+              <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">or click to browse from your computer (.json, .xml, .xml.gz, .csv)</p>
             </div>
           ) : (
             <div className="flex items-center justify-between rounded-xl border border-border/60 bg-(--accent)/30 p-3">
@@ -399,7 +398,7 @@ export function FileBackupImportCard(): React.JSX.Element {
                 </div>
                 <div className="max-w-[280px] truncate text-start">
                   <p className="truncate text-xs font-medium text-foreground">{selectedFile.name}</p>
-                  <p className="text-[11px] text-(--color-dim-pastel)">{parsedSummary}</p>
+                  <p className="text-[11px] text-(--color-grey-vibrant)">{parsedSummary}</p>
                 </div>
               </div>
 

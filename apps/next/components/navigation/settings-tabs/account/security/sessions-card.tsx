@@ -1,11 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { Button, Badge, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Badge, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconDevices, IconDeviceDesktop, IconBrowser, IconPuzzle, IconTerminal2, IconTrash, IconRefresh, IconLogout } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
 interface SessionItem {
   id: string
   deviceName: string
@@ -115,7 +113,7 @@ export function SessionsCard(): React.JSX.Element {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground">Active Sessions</h3>
-            <p className="text-xs text-(--color-dim-pastel)">Devices and clients currently signed in to your account.</p>
+            <p className="text-xs text-(--color-grey-vibrant)">Devices and clients currently signed in to your account.</p>
           </div>
         </div>
 
@@ -143,7 +141,7 @@ export function SessionsCard(): React.JSX.Element {
           <Spinner className="size-5 text-primary" />
         </div>
       ) : sessions.length === 0 ? (
-        <p className="py-4 text-center text-xs text-(--color-dim-pastel)">No active sessions found.</p>
+        <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">No active sessions found.</p>
       ) : (
         <div className="space-y-2.5">
           {sessions.map((item) => {
@@ -160,11 +158,11 @@ export function SessionsCard(): React.JSX.Element {
                           Current
                         </Badge>
                       )}
-                      <Badge variant="outline" className="text-(--color-dim-pastel)">
+                      <Badge variant="outline" className="text-(--color-grey-vibrant)">
                         {item.authMethod}
                       </Badge>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-(--color-dim-pastel)">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-(--color-grey-vibrant)">
                       {displayIp && <span>IP: {displayIp}</span>}
                       <span>Last active: {formatTimestamp(item.lastActiveAt)}</span>
                       <span>Signed in: {formatTimestamp(item.createdAt)}</span>

@@ -6,7 +6,7 @@ import { createPortal } from "react-dom"
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useDropdownSub } from "./dropdown-context"
-import type { DropdownBorderRadius, DropdownEffect } from "./dropdown-context"
+import type { DropdownEffect } from "./dropdown-context"
 import { dropdownContentVariants } from "./dropdown-content"
 
 const SUBMENU_GAP = 4
@@ -16,8 +16,6 @@ const VIEWPORT_PADDING = 8
  * Props accepted by {@link DropdownSubContent}.
  */
 export interface DropdownSubContentProps extends React.ComponentPropsWithoutRef<"div"> {
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: DropdownBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: DropdownEffect
 }
@@ -27,7 +25,6 @@ export interface DropdownSubContentProps extends React.ComponentPropsWithoutRef<
  */
 export function DropdownSubContent({
   className,
-  borderRadius = "m",
   effect = "none",
   style,
   children,
@@ -71,7 +68,7 @@ export function DropdownSubContent({
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(dropdownContentVariants({ borderRadius, effect }), className)}
+      className={cn(dropdownContentVariants({ effect }), className)}
       {...props}
     >
       {children}

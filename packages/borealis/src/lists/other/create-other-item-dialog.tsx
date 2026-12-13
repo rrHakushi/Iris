@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import {
   Badge,
   Button,
@@ -801,7 +801,6 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange} closeOnBackdropClick={false}>
       <DialogContent
-        borderRadius="xl"
         aria-label={isEdit ? "Edit Other Item" : "Create Other Item"}
         className="h-full max-h-none w-full max-w-none gap-0 overflow-hidden rounded-none p-0 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:rounded-3xl"
       >
@@ -816,7 +815,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-(--foreground)">{isEdit ? "Edit Other Item" : "Create Other Item"}</h2>
-                  <p className="text-[11px] text-(--color-dim-pastel)">All-in-one customizable media</p>
+                  <p className="text-[11px] text-(--color-grey-vibrant)">All-in-one customizable media</p>
                 </div>
               </div>
               <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => onOpenChange(false)} aria-label="Close modal">
@@ -827,7 +826,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
             <nav className="flex-1 overflow-y-auto px-3 py-3">
               {SIDEBAR_GROUPS.map((group) => (
                 <div key={group.title} className="mb-4 last:mb-0">
-                  <div className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase">{group.title}</div>
+                  <div className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{group.title}</div>
                   <div className="flex flex-col gap-0.5">
                     {group.items.map((item) => {
                       const Icon = item.icon
@@ -842,7 +841,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                           }}
                           className={cn(
                             "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-xs font-medium transition-colors",
-                            isActive ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground)"
+                            isActive ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground)"
                           )}
                         >
                           <span className="flex items-center gap-2.5">
@@ -1041,7 +1040,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2.5 md:col-span-2">
                     <div>
                       <p className="text-xs font-medium">Adult / 18+ Content</p>
-                      <p className="text-[11px] text-(--color-dim-pastel)">Marks this item as NSFW / mature</p>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">Marks this item as NSFW / mature</p>
                     </div>
                     <Switch checked={isAdult} onCheckedChange={setIsAdult} />
                   </div>
@@ -1067,7 +1066,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
               {activeTab === "details" && (
                 <div className="flex flex-col gap-6">
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-dim-pastel) uppercase">Counts & Durations</h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Counts & Durations</h4>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       <InputField label="Episodes" value={episodeCount} onChange={setEpisodeCount} type="number" />
                       <InputField label="Ep. Duration (min)" value={episodeDuration} onChange={setEpisodeDuration} type="number" />
@@ -1082,7 +1081,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   </div>
 
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-dim-pastel) uppercase">Creators, Companies & Platforms</h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Creators, Companies & Platforms</h4>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <ChipInput label="Authors" values={authors} onChange={setAuthors} />
                       <ChipInput label="Developers" values={developers} onChange={setDevelopers} />
@@ -1100,7 +1099,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   </div>
 
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-dim-pastel) uppercase">Books, Financials & Music</h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Books, Financials & Music</h4>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <InputField label="ISBN-10" value={isbn10} onChange={setIsbn10} />
                       <InputField label="ISBN-13" value={isbn13} onChange={setIsbn13} />
@@ -1324,14 +1323,14 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="text-xs font-semibold">Custom Metadata Fields</h4>
-                      <p className="text-[11px] text-(--color-dim-pastel)">Shown in the Custom Information sidebar card on the detail page.</p>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">Shown in the Custom Information sidebar card on the detail page.</p>
                     </div>
                     <Button type="button" variant="outline" size="s" className="h-8 text-xs" onClick={() => setCustomFields((prev) => [...prev, { label: "", type: "text", value: "" }])}>
                       <IconPlus className="me-1 size-3.5" aria-hidden="true" />
                       Add Field
                     </Button>
                   </div>
-                  {customFields.length === 0 && <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-dim-pastel)">No custom fields added yet.</div>}
+                  {customFields.length === 0 && <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-grey-vibrant)">No custom fields added yet.</div>}
                   {customFields.map((cf, idx) => (
                     <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-(--border)/60 p-3 sm:grid-cols-12">
                       <Input className="h-8 text-xs sm:col-span-4" value={cf.label} onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder="Label (e.g. Difficulty)" />
@@ -1406,7 +1405,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                       <Label className="text-xs font-medium">Card Preview</Label>
                       <div className="overflow-hidden rounded-2xl border border-(--border)/60 bg-(--surface) shadow-sm">
                         <div className="relative aspect-[2/3] w-full bg-(--accent)">
-                          {coverImage ? <img src={coverImage} alt="Preview" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xs text-(--color-dim-pastel)">No Cover</div>}
+                          {coverImage ? <img src={coverImage} alt="Preview" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xs text-(--color-grey-vibrant)">No Cover</div>}
                           <div className="absolute start-2 top-2 flex gap-1">
                             <Badge variant="secondary" className="text-[10px] uppercase">
                               {formatPreset === "__custom__" ? customFormat || "other" : formatPreset}
@@ -1415,7 +1414,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                         </div>
                         <div className="p-2.5">
                           <p className="truncate text-xs font-semibold">{titlePrimary.trim() || "Untitled Item"}</p>
-                          <p className="text-[11px] text-(--color-dim-pastel)">
+                          <p className="text-[11px] text-(--color-grey-vibrant)">
                             {status} • {isPublished ? "Public" : "Private"}
                           </p>
                         </div>
@@ -1439,7 +1438,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     <div className="flex items-center justify-between">
                       <div>
                         <Label className="text-xs font-semibold">Progress Tracking Fields (min 1)</Label>
-                        <p className="text-[11px] text-(--color-dim-pastel)">Controls card progress units and HoverCard inputs.</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">Controls card progress units and HoverCard inputs.</p>
                       </div>
                       <Button
                         type="button"
@@ -1472,7 +1471,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                           <button
                             type="button"
                             onClick={() => setIncrementFieldKey(pf.key)}
-                            className={cn("rounded px-1.5 py-1 text-[10px] font-medium", incrementFieldKey === pf.key ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-dim-pastel)")}
+                            className={cn("rounded px-1.5 py-1 text-[10px] font-medium", incrementFieldKey === pf.key ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-grey-vibrant)")}
                             title="Primary card increment metric"
                           >
                             Primary
@@ -1491,7 +1490,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-4 py-3">
                     <div>
                       <p className="text-xs font-semibold">Publish to Discover Catalog</p>
-                      <p className="text-[11px] text-(--color-dim-pastel)">Public items appear in Discover and can be tracked by other users.</p>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">Public items appear in Discover and can be tracked by other users.</p>
                     </div>
                     <Switch checked={isPublished} onCheckedChange={setIsPublished} />
                   </div>
@@ -1501,7 +1500,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3">
                       <div>
                         <p className="text-xs font-semibold text-destructive">Delete Custom Item</p>
-                        <p className="text-[11px] text-(--color-dim-pastel)">Blocked if tracked, favorited, or custom-listed by other users.</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">Blocked if tracked, favorited, or custom-listed by other users.</p>
                       </div>
                       {confirmDelete ? (
                         <div className="flex items-center gap-2">
@@ -1528,7 +1527,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
 
         {/* Pinned Footer */}
         <footer className="flex shrink-0 items-center justify-between border-t border-(--border)/60 bg-(--accent)/20 px-5 py-3.5">
-          <span className="text-[11px] text-(--color-dim-pastel)">{isEdit ? `Editing #${editItem.id}` : "Will be created in your Other catalog"}</span>
+          <span className="text-[11px] text-(--color-grey-vibrant)">{isEdit ? `Editing #${editItem.id}` : "Will be created in your Other catalog"}</span>
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" size="s" onClick={() => onOpenChange(false)} disabled={submitting}>
               Cancel

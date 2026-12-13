@@ -47,7 +47,6 @@ export function CarouselPrevious({
       variant={variant}
       size={size}
       iconOnly={iconOnly}
-      borderRadius="xl"
       disabled={disabled ?? !canScrollPrev}
       onClick={handleClick}
       className={cn(

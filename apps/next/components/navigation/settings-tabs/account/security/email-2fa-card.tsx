@@ -32,7 +32,7 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
                   {t("enabled")}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-(--color-dim-pastel)">
+                <Badge variant="outline" className="text-(--color-grey-vibrant)">
                   {t("disabled")}
                 </Badge>
               )}
@@ -45,7 +45,7 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
       </div>
 
       <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+        <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
           <IconMailCheck className="size-4 shrink-0 text-primary" />
           <span>{t("codesDeliveredTo")}</span>
         </div>

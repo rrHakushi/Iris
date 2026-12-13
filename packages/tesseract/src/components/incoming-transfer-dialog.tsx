@@ -52,7 +52,7 @@ export function IncomingTransferDialog() {
               )}
               <div className="text-xs">
                 <p className="font-medium text-foreground">{currentOffer.fromAlias}</p>
-                {currentOffer.fromUser && <p className="text-[11px] text-(--color-dim-pastel)">@{currentOffer.fromUser.username}</p>}
+                {currentOffer.fromUser && <p className="text-[11px] text-(--color-grey-vibrant)">@{currentOffer.fromUser.username}</p>}
               </div>
             </div>
             <Badge variant="secondary">
@@ -69,11 +69,11 @@ export function IncomingTransferDialog() {
                   ) : item.kind === "text" ? (
                     <IconClipboardText className="size-4 shrink-0 text-lime-500" />
                   ) : (
-                    <IconFile className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                    <IconFile className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                   )}
                   <span className="truncate font-medium">{item.name}</span>
                 </div>
-                <span className="shrink-0 text-[11px] text-(--color-dim-pastel)">
+                <span className="shrink-0 text-[11px] text-(--color-grey-vibrant)">
                   {item.kind === "folder"
                     ? t("common.folderSummary", {
                         count: item.fileCount ?? 0,

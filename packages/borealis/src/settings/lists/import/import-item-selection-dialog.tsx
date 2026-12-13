@@ -189,12 +189,12 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                     type="button"
                     onClick={() => setActiveCategory(cat)}
                     className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium transition-colors ${
-                      isSelected ? "bg-primary text-primary-foreground shadow-sm" : "bg-(--accent)/50 text-(--color-dim-pastel) hover:bg-(--accent) hover:text-foreground"
+                      isSelected ? "bg-primary text-primary-foreground shadow-sm" : "bg-(--accent)/50 text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-foreground"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span>{label}</span>
-                    <span className={`py-0.2 rounded-md px-1.5 text-[10px] ${isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-background text-(--color-dim-pastel)"}`}>{categoryCounts[cat] || 0}</span>
+                    <span className={`py-0.2 rounded-md px-1.5 text-[10px] ${isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-background text-(--color-grey-vibrant)"}`}>{categoryCounts[cat] || 0}</span>
                   </button>
                 )
               })}
@@ -203,10 +203,10 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
             {/* Search + Bulk Selection Action Bar */}
             <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1">
-                <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+                <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
                 <Input placeholder="Search items by title..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="ps-8 pe-8" />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-foreground">
+                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                     <IconX className="h-3.5 w-3.5" />
                   </button>
                 )}
@@ -223,7 +223,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
             {filteredIndexedItems.length === 0 ? (
               <div className="flex h-48 flex-col items-center justify-center text-center">
                 <p className="text-xs font-medium text-foreground">No items match your filter.</p>
-                <p className="mt-0.5 text-[11px] text-(--color-dim-pastel)">Try adjusting your search query or category filter.</p>
+                <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">Try adjusting your search query or category filter.</p>
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -259,13 +259,13 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <Checkbox checked={isChecked} onCheckedChange={() => toggleItem(index)} aria-label={`Select ${item.title}`} />
 
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--accent) text-(--color-dim-pastel)">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--accent) text-(--color-grey-vibrant)">
                           <Icon className="h-3.5 w-3.5" />
                         </div>
 
                         <div className="min-w-0 flex-1 text-start">
                           <p className="truncate text-xs font-medium text-foreground">{item.title}</p>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-(--color-dim-pastel)">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-(--color-grey-vibrant)">
                             <span className="capitalize">{item.status.toLowerCase().replace(/_/g, " ")}</span>
                             {typeof item.progress === "number" && <span>• Prog: {item.progress}</span>}
                             {item.score !== null && item.score !== undefined && item.score > 0 && <span className="font-medium text-rose-500 dark:text-rose-400">★ {item.score}</span>}
@@ -288,7 +288,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Switch checked={skipExisting} onCheckedChange={setSkipExisting} id="skip-existing-toggle" />
-              <label htmlFor="skip-existing-toggle" className="cursor-pointer text-xs text-(--color-dim-pastel) select-none">
+              <label htmlFor="skip-existing-toggle" className="cursor-pointer text-xs text-(--color-grey-vibrant) select-none">
                 Skip existing items (don't overwrite progress/score)
               </label>
             </div>

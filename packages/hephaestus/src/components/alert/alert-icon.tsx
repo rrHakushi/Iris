@@ -3,9 +3,7 @@
 import * as React from "react"
 import {
   IconAlertCircle,
-  IconAlertOctagon,
   IconAlertTriangle,
-  IconBellRinging,
   IconFlame,
   IconInfoCircle,
 } from "../../icons"
@@ -18,9 +16,7 @@ const DEFAULT_PRIORITY_ICONS: Record<PriorityColor, React.ReactNode> = {
   low: <IconInfoCircle className="size-3.5" aria-hidden="true" />,
   medium: <IconAlertTriangle className="size-3.5" aria-hidden="true" />,
   high: <IconAlertCircle className="size-3.5" aria-hidden="true" />,
-  higher: <IconBellRinging className="size-3.5" aria-hidden="true" />,
   ultra: <IconFlame className="size-3.5" aria-hidden="true" />,
-  extreme: <IconAlertOctagon className="size-3.5" aria-hidden="true" />,
 }
 
 /**
@@ -67,7 +63,7 @@ export function AlertIcon({
       data-priority={priority}
       className={cn(
         "flex shrink-0 items-center justify-center text-current [&_svg]:shrink-0",
-        appearance === "soft" ? "size-7 rounded-(--radius-sm) bg-black/15" : "mt-0.5 size-4",
+        appearance === "soft" ? "size-7 rounded-(--radius-sm) bg-foreground/10" : "mt-0.5 size-4",
         className
       )}
       {...props}

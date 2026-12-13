@@ -18,11 +18,6 @@ export type DropdownSide = "bottom" | "top"
 export type DropdownEffect = "none" | "frost" | "blur"
 
 /**
- * Supported border radius tokens for {@link DropdownContent} and {@link DropdownSubContent}.
- */
-export type DropdownBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Context value shared by {@link Dropdown} with its trigger, content, and items.
  */
 export interface DropdownContextValue {

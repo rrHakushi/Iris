@@ -23,8 +23,7 @@
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
     "@NamelessLiberty/hephaestus": "workspace:*",
-    "@workspace/ui": "workspace:*",
-    "sonner": "^2.0.8"
+    "@workspace/ui": "workspace:*"
   },
   "peerDependencies": {
     "next": "^16.0.0",
@@ -36,8 +35,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@workspace/typescript-config": "workspace:*",
-    "next": "^16.5.0",
-    "next-intl": "^4.16.3",
+    "next": "^16.5.1",
+    "next-intl": "^4.17.2",
     "typescript": "^7.0.2"
   }
 }

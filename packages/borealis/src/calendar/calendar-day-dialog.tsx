@@ -31,7 +31,7 @@ export function CalendarDayDialog({ open, onOpenChange, date, items, titlePrefer
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="xl" borderRadius="xl" className="max-h-[85vh] p-5 sm:p-6">
+      <DialogContent size="xl" className="max-h-[85vh] p-5 sm:p-6">
         <DialogHeader className="border-b border-(--border) pb-3">
           <div className="flex items-center justify-between gap-2 pe-8">
             <DialogTitle className="text-base font-bold sm:text-lg">{formattedDate}</DialogTitle>

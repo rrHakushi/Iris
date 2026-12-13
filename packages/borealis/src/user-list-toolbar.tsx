@@ -151,13 +151,12 @@ function ScoreRangeDropdown({
       <DropdownTrigger
         variant="outline"
         size="s"
-        borderRadius="xl"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
         className={cn(
           "rounded-full text-xs font-medium",
           isActive
             ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-            : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+            : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
         )}
       >
         <span>{triggerLabel}</span>
@@ -224,13 +223,12 @@ function DateRangePopover({
       <PopoverTrigger
         variant="outline"
         size="s"
-        borderRadius="xl"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
         className={cn(
           "rounded-full text-xs font-medium",
           isActive
             ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-            : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+            : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
         )}
       >
         <span>{triggerText}</span>
@@ -281,13 +279,12 @@ function RangePopover({
       <PopoverTrigger
         variant="outline"
         size="s"
-        borderRadius="xl"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
         className={cn(
           "rounded-full text-xs font-medium",
           isActive
             ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-            : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+            : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
         )}
       >
         <span>{activeText}</span>
@@ -305,7 +302,7 @@ function RangePopover({
             onChange={(e) => onMinChange(e.target.value === "" ? null : Number(e.target.value))}
             className="text-xs"
           />
-          <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+          <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
           <Input
             type="number"
             size="s"
@@ -417,12 +414,12 @@ export function UserListToolbar({
   }
 
   return (
-    <Card borderRadius="xl" className={cn("gap-3 p-3 sm:p-4", className)}>
+    <Card className={cn("gap-3 p-3 sm:p-4", className)}>
       {/* 1. Top Row: Search, Series Filters, Sort */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Search input */}
         <div className="w-full lg:max-w-sm lg:flex-1">
-          <InputGroup borderRadius="xl" className="h-9 bg-(--background)/70">
+          <InputGroup className="h-9 bg-(--background)/70">
             <InputGroupAddon align="inline-start">
               {isSearching ? (
                 <IconLoader2 className="size-4 animate-spin text-(--color-primary-vibrant)" aria-hidden="true" />
@@ -543,13 +540,12 @@ export function UserListToolbar({
                 <DropdownTrigger
                   variant="outline"
                   size="s"
-                  borderRadius="xl"
                   endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                   className={cn(
                     "rounded-full text-xs font-medium",
                     filters.adult !== "all"
                       ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-                      : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                      : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
                   <span>{filters.adult === "all" ? "Content" : filters.adult.toUpperCase()}</span>
@@ -581,9 +577,8 @@ export function UserListToolbar({
               <DropdownTrigger
                 variant="outline"
                 size="s"
-                borderRadius="xl"
                 endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-                className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-dim-pastel) hover:text-(--foreground)"
+                className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-grey-vibrant) hover:text-(--foreground)"
               >
                 <span>{currentSortLabel}</span>
               </DropdownTrigger>
@@ -611,11 +606,10 @@ export function UserListToolbar({
               type="button"
               variant="outline"
               size="s"
-              borderRadius="xl"
               iconOnly
               onClick={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
               aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
-              className="rounded-full bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+              className="rounded-full bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
             >
               {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
             </Button>
@@ -656,13 +650,12 @@ export function UserListToolbar({
               <DropdownTrigger
                 variant="outline"
                 size="s"
-                borderRadius="xl"
                 endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                 className={cn(
                   "rounded-full text-xs font-medium",
                   filters.privacy !== "all"
                     ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-                    : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                    : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 <span>{filters.privacy === "all" ? "Privacy" : filters.privacy === "public" ? "Public" : "Private"}</span>
@@ -691,13 +684,12 @@ export function UserListToolbar({
               <DropdownTrigger
                 variant="outline"
                 size="s"
-                borderRadius="xl"
                 endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                 className={cn(
                   "rounded-full text-xs font-medium",
                   filters.notes !== "all"
                     ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-                    : "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                    : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 <span>{filters.notes === "all" ? "Notes" : filters.notes === "withNotes" ? "Has Notes" : "No Notes"}</span>
@@ -758,10 +750,9 @@ export function UserListToolbar({
                 type="button"
                 variant="ghost"
                 size="s"
-                borderRadius="xl"
                 startIcon={<IconRotate className="size-3.5" />}
                 onClick={() => onFiltersChange(DEFAULT_USER_LIST_FILTER_STATE)}
-                className="rounded-full text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                className="rounded-full text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
               >
                 Reset ({activeFilterCount})
               </Button>

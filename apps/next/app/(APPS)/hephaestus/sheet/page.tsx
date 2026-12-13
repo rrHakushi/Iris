@@ -35,7 +35,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -62,7 +62,7 @@ export default function SheetPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Sheet
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Edge-anchored slide-over drawer composed from <code>Sheet</code>,{" "}
           <code>SheetTrigger</code>, <code>SheetContent</code>,{" "}
           <code>SheetHeader</code>, <code>SheetTitle</code>,{" "}

@@ -11,12 +11,10 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  InputCodeBorderRadius,
   InputCodeSize,
 } from "@NamelessLiberty/hephaestus"
 
 const SIZES: InputCodeSize[] = ["s", "m", "l"]
-const RADII: InputCodeBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const THREE_CHARS = 3
 const FOUR_CHARS = 4
 const SIX_CHARS = 6
@@ -39,7 +37,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -86,7 +84,6 @@ function renderSegmentedSlots(length: number) {
 function InputCodePlayground() {
   const [length, setLength] = React.useState<number>(DEFAULT_LENGTH)
   const [size, setSize] = React.useState<InputCodeSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<InputCodeBorderRadius>("m")
   const [invalid, setInvalid] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
   const [value, setValue] = React.useState("")
@@ -96,7 +93,7 @@ function InputCodePlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Value: &quot;{value}&quot; {completed ? "(complete)" : ""}
         </span>
       </div>
@@ -107,7 +104,6 @@ function InputCodePlayground() {
           pattern={ALPHANUMERIC_PATTERN}
           uppercase
           size={size}
-          borderRadius={borderRadius}
           invalid={invalid}
           disabled={disabled}
           value={value}
@@ -123,7 +119,7 @@ function InputCodePlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Length</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Length</p>
           <ButtonGroup size="xs" attached>
             {LENGTHS.map((len) => (
               <Button
@@ -142,15 +138,9 @@ function InputCodePlayground() {
         </div>
 
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">States</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">States</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="xs"
@@ -188,7 +178,7 @@ export default function InputCodeShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Input Code</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Zero-dependency segmented code input supporting arbitrary lengths (4, 6, 8, 12+ digits or letters), uppercase normalization, separators, and autofill.
         </p>
       </header>

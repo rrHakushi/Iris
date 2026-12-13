@@ -16,19 +16,16 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  ButtonBorderRadius,
   DialogEffect,
   DialogSize,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertTriangle, IconCheck, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 
 const SIZES: DialogSize[] = ["xs", "s", "m", "l", "xl"]
-const RADII: ButtonBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: DialogEffect[] = ["none", "frost", "blur"]
 
 function DialogPlayground() {
   const [size, setSize] = React.useState<DialogSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<ButtonBorderRadius>("l")
   const [effect, setEffect] = React.useState<DialogEffect>("none")
   const [status, setStatus] = React.useState("Idle")
 
@@ -36,18 +33,17 @@ function DialogPlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">Last action: {status}</span>
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">Last action: {status}</span>
       </div>
 
       <div className="flex min-h-32 items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))] p-6">
         <Dialog>
           <DialogTrigger startIcon={<IconSparkles />}>Open Dialog</DialogTrigger>
-          <DialogContent size={size} borderRadius={borderRadius} effect={effect}>
+          <DialogContent size={size} effect={effect}>
             <DialogHeader>
               <DialogTitle>Configure Workspace</DialogTitle>
               <DialogDescription>
-                Size <code className="font-mono">{size}</code>, radius{" "}
-                <code className="font-mono">{borderRadius}</code>, and effect{" "}
+                Size <code className="font-mono">{size}</code> and effect{" "}
                 <code className="font-mono">{effect}</code>.
               </DialogDescription>
             </DialogHeader>
@@ -64,9 +60,9 @@ function DialogPlayground() {
         </Dialog>
       </div>
 
-      <div className="grid gap-4 text-start md:grid-cols-3">
+      <div className="grid gap-4 text-start md:grid-cols-2">
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Size</span>
+          <span className="text-xs font-medium text-(--color-grey-vibrant)">Size</span>
           <ButtonGroup size="xs" variant="outline">
             {SIZES.map((s) => (
               <Button key={s} active={size === s} onClick={() => setSize(s)}>
@@ -77,18 +73,7 @@ function DialogPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Border Radius</span>
-          <ButtonGroup size="xs" variant="outline">
-            {RADII.map((r) => (
-              <Button key={r} active={borderRadius === r} onClick={() => setBorderRadius(r)}>
-                {r}
-              </Button>
-            ))}
-          </ButtonGroup>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="text-xs font-medium text-(--color-dim-pastel)">Effect</span>
+          <span className="text-xs font-medium text-(--color-grey-vibrant)">Effect</span>
           <ButtonGroup size="xs" variant="outline">
             {EFFECTS.map((ef) => (
               <Button key={ef} active={effect === ef} onClick={() => setEffect(ef)}>
@@ -107,7 +92,7 @@ export default function DialogShowcasePage() {
     <div className="space-y-8">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-semibold">Dialog</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible modal dialog built with <code className="font-mono">DialogTrigger</code>,{" "}
           <code className="font-mono">DialogContent</code>, <code className="font-mono">DialogHeader</code>,{" "}
           <code className="font-mono">DialogTitle</code>, <code className="font-mono">DialogDescription</code>,{" "}

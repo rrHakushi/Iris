@@ -7,8 +7,7 @@ import { useEncryption } from "@/context/encryption-context"
 import { deriveVaultKey, encryptVaultData, decryptVaultData, encryptVaultObject, decryptVaultObject, setupPinUnlock, unlockWithPin as unlockWithPinCrypto } from "@/lib/pass-crypto"
 import { getPinUnlockRecord, savePinUnlockRecord, deletePinUnlockRecord } from "@/lib/encryption-vault"
 import type { DecryptedCipher, DecryptedCipherData, PassCipherType, PassRepromptType, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 export interface PassContextValue {
   isUnlocked: boolean
   isLoading: boolean

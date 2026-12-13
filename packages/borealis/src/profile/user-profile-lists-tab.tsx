@@ -437,7 +437,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
                           size="s"
                           onClick={() => setExpandedSections((prev) => ({ ...prev, [config.id]: !prev[config.id] }))}
                           endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
-                          className="h-7 shrink-0 px-2.5 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                          className="h-7 shrink-0 px-2.5 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
                         >
                           {isExpanded ? "Show less" : "Show more"}
                         </Button>
@@ -447,7 +447,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
                         variant="ghost"
                         size="s"
                         endIcon={<IconArrowRight className="size-3.5" />}
-                        className="h-7 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                        className="h-7 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
                       >
                         See Full List
                       </Button>

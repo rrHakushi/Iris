@@ -44,7 +44,7 @@ export function AkaromiToolShell({
     <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-(--background) text-(--foreground)">
       <main className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
         {/* Borealis-style Top Navigation Card */}
-        <Card variant="default" size="m" borderRadius="xl" className="gap-3 p-4 sm:p-5">
+        <Card variant="default" size="m" className="gap-3 p-4 sm:p-5">
           <nav aria-label="Security tools" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
             <div className="mx-auto flex w-max items-center gap-1.5">
               {AKAROMI_TOOLS.map((tool) => {
@@ -56,11 +56,10 @@ export function AkaromiToolShell({
                       type="button"
                       variant={isActive ? "primary" : "outline"}
                       size="s"
-                      borderRadius="xl"
                       startIcon={<ToolIcon className="size-3.5 shrink-0" aria-hidden="true" />}
                       className={cn(
                         "shrink-0 rounded-full text-xs",
-                        !isActive && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                        !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                       )}
                     >
                       {tool.label}

@@ -17,11 +17,10 @@ import {
   SelectValue,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconDownload, IconSparkles, IconTerminal2 } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell, generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 export default function SshToolPage() {
   const [algorithm, setAlgorithm] = useState<SshKeyAlgorithm>("ED25519")
   const [comment, setComment] = useState("user@iris")
@@ -62,12 +61,12 @@ export default function SshToolPage() {
       description="Generate Ed25519 or RSA OpenSSH keypairs locally in your browser."
       icon={IconTerminal2}
       headerActions={
-        <Button size="s" borderRadius="xl" onClick={handleGenerate} disabled={isGenerating} startIcon={<IconSparkles />}>
+        <Button size="s" onClick={handleGenerate} disabled={isGenerating} startIcon={<IconSparkles />}>
           {isGenerating ? "Generating..." : "Generate SSH Key"}
         </Button>
       }
     >
-      <Card borderRadius="xl">
+      <Card>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label size="s">Algorithm</Label>
@@ -91,7 +90,7 @@ export default function SshToolPage() {
       </Card>
 
       {fingerprint && (
-        <Card size="s" borderRadius="xl">
+        <Card size="s">
           <CardContent className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <Text size="xs" color="muted">
@@ -105,9 +104,9 @@ export default function SshToolPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Public Key (OpenSSH)</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Public Key (OpenSSH)</CardTitle>
             <div className="flex items-center gap-1">
               <CopyButton value={publicKey} size="xs" disabled={!publicKey} onCopy={() => toast.success("Public key copied")} />
               <Button
@@ -127,9 +126,9 @@ export default function SshToolPage() {
           </CardContent>
         </Card>
 
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Private Key (PEM)</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Private Key (PEM)</CardTitle>
             <div className="flex items-center gap-1">
               <CopyButton value={privateKey} size="xs" disabled={!privateKey} onCopy={() => toast.success("Private key copied")} />
               <Button
@@ -161,7 +160,7 @@ export default function SshToolPage() {
                 type="button"
                 onFocus={() => setRevealPrivate(true)}
                 onClick={() => setRevealPrivate(true)}
-                className="flex h-[200px] w-full cursor-pointer items-center justify-center rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 font-mono text-xs text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                className="flex h-[200px] w-full cursor-pointer items-center justify-center rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
               >
                 ••••••••••••••••••••••••••••••••••••••••
               </button>

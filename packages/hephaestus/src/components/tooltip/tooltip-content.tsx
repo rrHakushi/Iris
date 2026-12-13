@@ -10,7 +10,6 @@ import { cn } from "../../lib/utils"
 import { useTooltip } from "./tooltip-context"
 import type {
   TooltipAlign,
-  TooltipBorderRadius,
   TooltipEffect,
   TooltipSide,
   TooltipVariant,
@@ -25,7 +24,7 @@ const HALF_DIVISOR = 2
  */
 export const tooltipContentVariants = cva(
   [
-    "pointer-events-none fixed z-[10050] inline-flex w-fit max-w-xs items-center gap-1.5 px-3 py-1.5 text-xs font-medium shadow-(--shadow-md)",
+    "pointer-events-none fixed z-[10050] inline-flex w-fit max-w-xs items-center gap-1.5 rounded-(--radius-md) px-3 py-1.5 text-xs font-medium shadow-(--shadow-md)",
     "alert-enter",
   ].join(" "),
   {
@@ -34,13 +33,6 @@ export const tooltipContentVariants = cva(
         inverted: "bg-(--foreground) text-(--background)",
         default:
           "border border-(--border) bg-(--surface) text-(--foreground)",
-      },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
       },
       effect: {
         none: "",
@@ -51,7 +43,6 @@ export const tooltipContentVariants = cva(
     },
     defaultVariants: {
       variant: "inverted",
-      borderRadius: "m",
       effect: "none",
     },
   }
@@ -140,8 +131,6 @@ export type TooltipContentProps = React.ComponentPropsWithoutRef<"div"> &
     offset?: number
     /** Visual contrast variant. Defaults to `"inverted"`. */
     variant?: TooltipVariant
-    /** Border radius token. Defaults to `"m"`. */
-    borderRadius?: TooltipBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: TooltipEffect
     /** Renders a directional arrow pointing toward the trigger. Defaults to `true`. */
@@ -164,7 +153,6 @@ export function TooltipContent({
   align = "center",
   offset = DEFAULT_OFFSET,
   variant = "inverted",
-  borderRadius = "m",
   effect = "none",
   showArrow = true,
   style,
@@ -225,7 +213,7 @@ export function TooltipContent({
         ...style,
       }}
       className={cn(
-        tooltipContentVariants({ variant, borderRadius, effect }),
+        tooltipContentVariants({ variant, effect }),
         className
       )}
       {...props}

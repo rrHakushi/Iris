@@ -46,7 +46,6 @@ export function MultiSelectFilterPopover({
     <Select multiple value={selected} onValueChange={onChange}>
       <SelectTrigger
         size="s"
-        borderRadius="xl"
         showIcon={!hasSelection}
         aria-label={label}
         title={hasSelection ? selectedText : undefined}
@@ -68,7 +67,7 @@ export function MultiSelectFilterPopover({
         </span>
       </SelectTrigger>
 
-      <SelectContent effect="frost" borderRadius="l" className="min-w-48">
+      <SelectContent effect="frost" className="min-w-48">
         {options.length === 0 ? (
           <div className="p-3 text-center text-xs text-muted-foreground">No options</div>
         ) : (

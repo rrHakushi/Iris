@@ -1,10 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconPlus, IconSearch, IconAlertCircle, IconWorld, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 import type { OAuthAppItem, CreateOAuthAppPayload, EditOAuthAppPayload } from "./oauth-apps/types"
 import { OAuthAppItemCard } from "./oauth-apps/oauth-app-item-card"
@@ -221,7 +220,7 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
 
       {/* Search Bar */}
       <div className="relative">
-        <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-dim-pastel)" />
+        <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-grey-vibrant)" />
         <Input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by application name or client ID..." className="ps-9" />
       </div>
 
@@ -229,7 +228,7 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Spinner />
-          <p className="mt-3 text-xs text-(--color-dim-pastel)">Loading applications...</p>
+          <p className="mt-3 text-xs text-(--color-grey-vibrant)">Loading applications...</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
@@ -241,11 +240,11 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
         </div>
       ) : filteredApps.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-dim-pastel)">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconWorld className="size-6" />
           </div>
           <h3 className="font-heading text-sm font-semibold text-foreground">{searchQuery ? "No matching applications" : "No applications registered yet"}</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-dim-pastel)">{searchQuery ? "Try adjusting your search keywords." : "Register your first third-party client, mobile app, or remote IRIS instance connection."}</p>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">{searchQuery ? "Try adjusting your search keywords." : "Register your first third-party client, mobile app, or remote IRIS instance connection."}</p>
           {!searchQuery && (
             <Button type="button" onClick={() => setCreateDialogOpen(true)} className="mt-4">
               <IconPlus className="size-3.5" />

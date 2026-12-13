@@ -8,11 +8,6 @@ import * as React from "react"
 export type AvatarSize = "xs" | "s" | "m" | "l" | "xl"
 
 /**
- * Supported border radius tokens for {@link Avatar} and {@link AvatarGroupCount}.
- */
-export type AvatarBorderRadius = "none" | "s" | "m" | "l" | "xl" | "full"
-
-/**
  * Loading lifecycle state of {@link AvatarImage}.
  */
 export type AvatarImageStatus = "idle" | "loading" | "loaded" | "error"
@@ -23,8 +18,6 @@ export type AvatarImageStatus = "idle" | "loading" | "loaded" | "error"
 export interface AvatarContextValue {
   /** Avatar size token. */
   size: AvatarSize
-  /** Avatar border radius token. */
-  borderRadius: AvatarBorderRadius
   /** Current image load status. */
   imageStatus: AvatarImageStatus
   /** Updates the image load status. */

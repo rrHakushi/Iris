@@ -61,14 +61,13 @@ export function UserListBanner({ username = "User", profile, activeTab, onTabCha
         <Card
           effect="frost"
           size="s"
-          borderRadius="xl"
           className="w-fit max-w-full flex-col gap-3 p-2.5 sm:flex-row sm:items-center sm:justify-between sm:p-3"
         >
           {/* Avatar & Identification */}
           <div className="flex items-center gap-3 sm:gap-3.5">
             {/* Avatar with Frame */}
             <div className="relative size-14 shrink-0 sm:size-16">
-              <Avatar size="xl" borderRadius="full" className="size-full border-2 border-(--border) shadow-md">
+              <Avatar size="xl" className="size-full border-2 border-(--border) shadow-md">
                 {hasValidAvatar && <AvatarImage src={profile!.avatarUrl!} alt={nameToDisplay} />}
                 <AvatarFallback className="bg-(--color-primary-vibrant)/15 font-heading text-lg font-black text-(--color-primary-vibrant) uppercase sm:text-xl">
                   {initial}
@@ -97,7 +96,7 @@ export function UserListBanner({ username = "User", profile, activeTab, onTabCha
                   {nameToDisplay}
                 </h1>
 
-                {showUsername && <span className="font-mono text-xs text-(--color-dim-pastel)">@{username}</span>}
+                {showUsername && <span className="font-mono text-xs text-(--color-grey-vibrant)">@{username}</span>}
 
                 {profile?.pronouns && (
                   <Badge variant="outline" size="xs">
@@ -116,7 +115,7 @@ export function UserListBanner({ username = "User", profile, activeTab, onTabCha
         </Card>
 
         {activeTab && onTabChange && (
-          <Card effect="frost" size="s" borderRadius="xl" className="w-fit p-1.5">
+          <Card effect="frost" size="s" className="w-fit p-1.5">
             <Tabs value={activeTab} onValueChange={(v) => onTabChange(v as "list" | "comments" | "stats" | "activity" | "insights")}>
               <TabsList variant="pill" size="s" aria-label="View Switcher">
                 <TabsTrigger value="list">List</TabsTrigger>

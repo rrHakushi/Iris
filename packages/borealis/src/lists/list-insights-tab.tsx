@@ -244,7 +244,7 @@ export function ListInsightsTab({
   return (
     <div className="space-y-6">
       {/* 1. Entry Data Quality Insights */}
-      <Card borderRadius="xl" className="gap-4 p-4 sm:p-5">
+      <Card className="gap-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <IconSparkles className="size-4 text-(--color-primary-vibrant)" />
@@ -255,7 +255,7 @@ export function ListInsightsTab({
               {entryInsights.counts.all}
             </Badge>
           </div>
-          <span className="text-xs text-(--color-dim-pastel)">Hover any cover to edit tracking, dates, or score</span>
+          <span className="text-xs text-(--color-grey-vibrant)">Hover any cover to edit tracking, dates, or score</span>
         </div>
 
         {/* Category Filter Pills */}
@@ -269,12 +269,11 @@ export function ListInsightsTab({
                 type="button"
                 variant={isSelected ? "primary" : "outline"}
                 size="s"
-                borderRadius="xl"
                 startIcon={cat.icon}
                 onClick={() => setActiveInsight(cat.key)}
                 className={cn(
                   "rounded-full text-xs",
-                  !isSelected && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                  !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 <span>{cat.label}</span>
@@ -282,7 +281,7 @@ export function ListInsightsTab({
                   <span
                     className={cn(
                       "ms-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
-                      isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-dim-pastel)"
+                      isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-grey-vibrant)"
                     )}
                   >
                     {count}
@@ -298,7 +297,7 @@ export function ListInsightsTab({
         {isLoadingList ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} borderRadius="l" className="aspect-2/3 w-full" />
+              <Skeleton key={i} className="aspect-2/3 w-full" />
             ))}
           </div>
         ) : visibleEntries.length === 0 ? (
@@ -307,7 +306,7 @@ export function ListInsightsTab({
               <IconCheck className="size-5" />
             </div>
             <p className="text-sm font-semibold text-(--foreground)">Everything looks clean</p>
-            <p className="text-xs text-(--color-dim-pastel)">No entries match this insight check.</p>
+            <p className="text-xs text-(--color-grey-vibrant)">No entries match this insight check.</p>
           </div>
         ) : (
           <BorealisCardGroup grid className="w-full">
@@ -339,7 +338,7 @@ export function ListInsightsTab({
       </Card>
 
       {/* 2. Missing Same-Type Relations */}
-      <Card borderRadius="xl" className="gap-4 p-4 sm:p-5">
+      <Card className="gap-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <IconLink className="size-4 text-(--color-primary-vibrant)" />
@@ -374,12 +373,11 @@ export function ListInsightsTab({
               type="button"
               variant="outline"
               size="s"
-              borderRadius="xl"
               iconOnly
               onClick={fetchMissingRelations}
               disabled={isLoadingRelations}
               aria-label="Refresh missing relations"
-              className="rounded-full bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+              className="rounded-full bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
             >
               <IconRefresh className={cn("size-3.5", isLoadingRelations && "animate-spin")} />
             </Button>
@@ -391,7 +389,7 @@ export function ListInsightsTab({
         {isLoadingRelations ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} borderRadius="l" className="aspect-2/3 w-full" />
+              <Skeleton key={i} className="aspect-2/3 w-full" />
             ))}
           </div>
         ) : filteredMissingRelations.length === 0 ? (
@@ -400,7 +398,7 @@ export function ListInsightsTab({
               <IconCheck className="size-5" />
             </div>
             <p className="text-sm font-semibold text-(--foreground)">No missing relations</p>
-            <p className="text-xs text-(--color-dim-pastel)">
+            <p className="text-xs text-(--color-grey-vibrant)">
               {missingRelations.length === 0
                 ? "All connected entries of this media type are already in your list."
                 : "No missing relations match the selected filters."}
@@ -430,7 +428,7 @@ export function ListInsightsTab({
                       {formatRelationTypeLabel(rel.type)}
                     </Badge>
                     {sourceTitle && (
-                      <span className="truncate text-[10px] text-(--color-dim-pastel)" title={`From: ${sourceTitle}`}>
+                      <span className="truncate text-[10px] text-(--color-grey-vibrant)" title={`From: ${sourceTitle}`}>
                         {sourceTitle}
                       </span>
                     )}

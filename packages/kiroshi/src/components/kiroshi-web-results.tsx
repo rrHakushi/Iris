@@ -74,7 +74,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
             className="group relative flex w-full min-w-0 flex-col space-y-2 overflow-hidden rounded-2xl border border-(--border)/40 bg-(--surface)/40 p-3.5 text-start shadow-xs transition-all duration-200 hover:border-(--color-primary-vibrant)/40 hover:bg-(--surface)/70 sm:p-4"
           >
             {/* Domain & Favicon header row */}
-            <div className="flex items-center gap-2 text-[11px] leading-normal break-all text-(--color-dim-pastel)/80 sm:text-xs">
+            <div className="flex items-center gap-2 text-[11px] leading-normal break-all text-(--color-grey-vibrant)/80 sm:text-xs">
               {domain ? (
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
@@ -101,7 +101,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
                 </h2>
 
                 {/* Content Snippet */}
-                {res.content && <p className="line-clamp-4 text-xs leading-relaxed break-words text-(--color-dim-pastel) sm:text-sm">{highlightSnippet(res.content, query)}</p>}
+                {res.content && <p className="line-clamp-4 text-xs leading-relaxed break-words text-(--color-grey-vibrant) sm:text-sm">{highlightSnippet(res.content, query)}</p>}
               </div>
 
               {/* Optional Thumbnail */}
@@ -128,7 +128,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
             </div>
 
             {/* Bottom Row: Engine Badges & Archive/Cache link */}
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-[10px] text-(--color-dim-pastel)/70 sm:text-[11px]">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-[10px] text-(--color-grey-vibrant)/70 sm:text-[11px]">
               {res.engines && res.engines.length > 0 ? (
                 res.engines.map((eng) => (
                   <span key={eng} className="rounded-md bg-(--accent)/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-(--foreground)">

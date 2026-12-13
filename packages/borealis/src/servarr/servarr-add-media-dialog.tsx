@@ -9,7 +9,7 @@ import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { IconSearch, IconPlus, IconCheck, IconFolder, IconMovie, IconDeviceTv, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@workspace/ui/lib/utils"
 
 export interface ServarrAddMediaDialogProps {

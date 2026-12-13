@@ -106,7 +106,7 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
                     onClick={() => setSelectedIcon(opt.id)}
                     className={cn(
                       "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                      isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-dim-pastel) hover:bg-(--accent)/80 hover:text-foreground"
+                      isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                     )}
                     title={opt.label}
                     aria-label={opt.label}

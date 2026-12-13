@@ -1,10 +1,9 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import { IconSelector } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@NamelessLiberty/hephaestus"
+import { Avatar, AvatarFallback, AvatarFrame, AvatarImage } from "@NamelessLiberty/hephaestus"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type DisplayNameStyle } from "@NamelessLiberty/shared"
 
@@ -66,12 +65,8 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
             <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary uppercase">{initial}</AvatarFallback>
+            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt="Avatar Frame" /> : null}
           </Avatar>
-          {isValidFrameUrl(avatarFrame) && (
-            <div className="pointer-events-none absolute -inset-1.5 z-10 size-12 max-w-none select-none">
-              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" loading="eager" unoptimized className="object-contain" />
-            </div>
-          )}
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary px-1 text-[8px] font-bold text-primary-foreground">
               {NumberUtils.formatBadge(unreadCount, 2)}
@@ -100,12 +95,8 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
             <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary uppercase">{initial}</AvatarFallback>
+            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt="Avatar Frame" /> : null}
           </Avatar>
-          {isValidFrameUrl(avatarFrame) && (
-            <div className="pointer-events-none absolute -inset-1.5 z-10 size-12 max-w-none select-none">
-              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" loading="eager" unoptimized className="object-contain" />
-            </div>
-          )}
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary px-1 text-[8px] font-bold text-primary-foreground">
               {NumberUtils.formatBadge(unreadCount, 2)}

@@ -78,7 +78,7 @@ export default function CardGroupPage() {
     <div className="mx-auto max-w-5xl space-y-6 p-6">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-bold tracking-tight">Card Group</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Universal container switching seamlessly between smooth Carousel and responsive Grid modes,
           with header/floating controls, wheel/drag scroll, and an expandable grid toggle.
         </p>
@@ -126,7 +126,6 @@ export default function CardGroupPage() {
             key={item.id}
             variant="default"
             size="s"
-            borderRadius="l"
             effect="frost"
             className={layout === "carousel" && orientation === "horizontal" ? "w-52 shrink-0" : "h-full w-full"}
           >

@@ -30,7 +30,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
       {/* Custom Groups Section */}
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{t("customGroups")}</span>
+          <span className="text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("customGroups")}</span>
           {onCreateGroup && (
             <Button type="button" variant="outline" size="xs" onClick={onCreateGroup} className="gap-1 text-[11px] text-primary hover:bg-primary/10 hover:text-primary">
               <IconPlus data-icon="inline-start" className="size-3" />
@@ -44,7 +44,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
             <button
               type="button"
               onClick={onCreateGroup}
-              className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border/80 bg-(--surface)/40 p-3 text-xs font-medium text-(--color-dim-pastel) transition-colors select-none hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+              className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border/80 bg-(--surface)/40 p-3 text-xs font-medium text-(--color-grey-vibrant) transition-colors select-none hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
             >
               <IconPlus className="size-4" />
               <span>{t("createFirstGroupPrompt")}</span>
@@ -74,7 +74,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-primary [&>svg]:size-4">{renderDockGroupIcon(group.icon, "size-4")}</span>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold text-foreground">{group.label}</span>
-                      <span className="truncate text-[10px] text-(--color-dim-pastel)">{t("itemsCount", { count: group.itemKeys.length })}</span>
+                      <span className="truncate text-[10px] text-(--color-grey-vibrant)">{t("itemsCount", { count: group.itemKeys.length })}</span>
                     </div>
                   </button>
 
@@ -86,13 +86,13 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                     )}
 
                     {onEditGroup && (
-                      <Button variant="ghost" iconOnly onClick={() => onEditGroup(group)} className="size-6 text-(--color-dim-pastel) hover:text-foreground" aria-label={t("editGroup")}>
+                      <Button variant="ghost" iconOnly onClick={() => onEditGroup(group)} className="size-6 text-(--color-grey-vibrant) hover:text-foreground" aria-label={t("editGroup")}>
                         <IconPencil className="size-3" />
                       </Button>
                     )}
 
                     {onDeleteGroup && (
-                      <Button variant="ghost" iconOnly onClick={() => onDeleteGroup(group.id)} className="size-6 text-(--color-dim-pastel) hover:text-destructive" aria-label={t("deleteGroup")}>
+                      <Button variant="ghost" iconOnly onClick={() => onDeleteGroup(group.id)} className="size-6 text-(--color-grey-vibrant) hover:text-destructive" aria-label={t("deleteGroup")}>
                         <IconTrash className="size-3" />
                       </Button>
                     )}
@@ -110,7 +110,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
 
         return (
           <div key={secName} className="flex flex-col gap-2.5">
-            <div className="px-1 text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{secName}</div>
+            <div className="px-1 text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{secName}</div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {items.map((item) => {
@@ -154,7 +154,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                         )}
                       >
                         <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-(--color-dim-pastel) group-hover:text-foreground [&>svg]:size-4">{item.icon}</span>
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-(--color-grey-vibrant) group-hover:text-foreground [&>svg]:size-4">{item.icon}</span>
                           <span className="truncate font-semibold text-foreground">{item.label}</span>
                         </span>
 
@@ -197,7 +197,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                             return (
                               <DropdownItem key={childKey} onSelect={() => onSelectItem(childKey)} className="justify-between text-xs font-medium">
                                 <span className="flex min-w-0 items-center gap-2">
-                                  <span className="flex size-5 shrink-0 items-center justify-center rounded-lg border border-border/40 bg-(--accent)/40 text-(--color-dim-pastel) [&>svg]:size-3">{child.icon}</span>
+                                  <span className="flex size-5 shrink-0 items-center justify-center rounded-lg border border-border/40 bg-(--accent)/40 text-(--color-grey-vibrant) [&>svg]:size-3">{child.icon}</span>
                                   <span className="truncate">{child.label}</span>
                                 </span>
                                 {childAssignedPos && (
@@ -231,7 +231,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                       )}
                     >
                       <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-(--color-dim-pastel) group-hover:text-foreground [&>svg]:size-4">{item.icon}</span>
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-(--color-grey-vibrant) group-hover:text-foreground [&>svg]:size-4">{item.icon}</span>
                         <span className="truncate font-semibold text-foreground">{item.label}</span>
                       </span>
 

@@ -116,8 +116,8 @@ export function PasswordStrength({
       {...props}
     >
       <div className="flex items-center justify-between text-[11px]">
-        <span className="font-medium text-(--color-dim-pastel)">{title}</span>
-        <span className={cn("font-semibold", score > 0 ? toneClass : "text-(--color-dim-pastel)")}>
+        <span className="font-medium text-(--color-grey-vibrant)">{title}</span>
+        <span className={cn("font-semibold", score > 0 ? toneClass : "text-(--color-grey-vibrant)")}>
           {strengthLabel}
         </span>
       </div>
@@ -150,7 +150,7 @@ export function PasswordStrength({
               key={rule.key}
               className={cn(
                 "flex items-center gap-1.5 transition-colors",
-                rule.passed ? "font-medium text-(--foreground)" : "text-(--color-dim-pastel)"
+                rule.passed ? "font-medium text-(--foreground)" : "text-(--color-grey-vibrant)"
               )}
             >
               {rule.passed ? (

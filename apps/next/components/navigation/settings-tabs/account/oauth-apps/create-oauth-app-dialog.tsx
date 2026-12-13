@@ -1,9 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconDeviceFloppy, IconPlus, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { CreateOAuthAppPayload } from "./types"
 
 export interface CreateOAuthAppDialogProps {
@@ -105,7 +104,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
               <label className="text-xs font-medium text-foreground">
                 Redirect URIs <span className="text-primary">*</span>
               </label>
-              <span className="text-[11px] text-(--color-dim-pastel)">One URI per line</span>
+              <span className="text-[11px] text-(--color-grey-vibrant)">One URI per line</span>
             </div>
             <textarea
               rows={3}
@@ -114,7 +113,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
               placeholder={"https://myapp.com/oauth/callback\nhttp://localhost:3000/api/auth/callback/iris"}
               disabled={isLoading}
               required
-              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-(--color-dim-pastel) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-(--color-grey-vibrant) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
@@ -124,7 +123,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
               <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary focus:ring-primary/30" />
               <div className="text-xs">
                 <span className="font-medium text-foreground">Public Client (SPA, Mobile, CLI with PKCE)</span>
-                <p className="mt-0.5 leading-relaxed text-(--color-dim-pastel)">Check this if the client cannot securely store a client secret (such as single-page web apps or mobile apps). Authorization code flow with PKCE will be enforced.</p>
+                <p className="mt-0.5 leading-relaxed text-(--color-grey-vibrant)">Check this if the client cannot securely store a client secret (such as single-page web apps or mobile apps). Authorization code flow with PKCE will be enforced.</p>
               </div>
             </label>
           </div>

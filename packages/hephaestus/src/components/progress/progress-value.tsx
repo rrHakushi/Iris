@@ -24,7 +24,7 @@ export function ProgressValue({ className, children, ...props }: ProgressValuePr
     <span
       data-slot="progress-value"
       className={cn(
-        "ms-auto font-mono text-sm text-(--color-dim-pastel) tabular-nums",
+        "ms-auto font-mono text-sm text-(--color-grey-vibrant) tabular-nums",
         className
       )}
       {...props}

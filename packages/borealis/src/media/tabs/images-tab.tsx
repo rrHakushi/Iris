@@ -4,8 +4,7 @@ import React, { useMemo, useState } from "react"
 import { IconCheck, IconCopy, IconDownload } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 interface ImagesTabProps {
   coverImage: string | null
   bannerImage: string | null

@@ -35,7 +35,7 @@ export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
 }: KiroshiResultsHeaderProps): React.JSX.Element {
   return (
     <header className="w-full px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-      <Card borderRadius="xl" className="mx-auto w-full max-w-[84rem] gap-3 p-4 sm:p-5">
+      <Card className="mx-auto w-full max-w-[84rem] gap-3 p-4 sm:p-5">
         {/* Row 1: Centered Category Pills */}
         <KiroshiCategoryTabs activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
 

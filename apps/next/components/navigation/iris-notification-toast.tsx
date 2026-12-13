@@ -114,27 +114,16 @@ export function IrisNotificationToast({ toastId, item, onSubmitAction, onOpenMod
   }
 
   return (
-    <div className="relative isolate flex w-[360px] flex-col gap-2.5 rounded-2xl border border-border bg-card p-3.5 text-card-foreground shadow-2xl backdrop-blur-xl transition-all duration-150 sm:w-[400px]">
-      {/* 1. Header: Meta Badges + Close Button */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="rounded-lg bg-background/80 px-2 py-0.5 text-[10px] font-semibold">
-            {getAppLabel(item.app)}
-          </Badge>
-          <Badge variant="secondary" className="rounded-lg px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            {item.category}
-          </Badge>
-          {getPriorityBadge(item.priority)}
-        </div>
-
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-          aria-label={t("close")}
-        >
-          <IconX className="size-3.5" />
-        </button>
+    <div className="flex w-full flex-col gap-2">
+      {/* 1. Header: Meta Badges */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge variant="outline" className="rounded-lg bg-background/80 px-2 py-0.5 text-[10px] font-semibold">
+          {getAppLabel(item.app)}
+        </Badge>
+        <Badge variant="secondary" className="rounded-lg px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          {item.category}
+        </Badge>
+        {getPriorityBadge(item.priority)}
       </div>
 
       {/* 2. Decrypted Content or Locked Banner */}

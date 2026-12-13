@@ -2,7 +2,7 @@
 
 import React, { memo, useState } from "react"
 import { IconSparkles, IconCopy, IconCheck } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { Button, Card, cn } from "@NamelessLiberty/hephaestus"
 
 export interface KiroshiAnswersCardProps {
@@ -29,7 +29,6 @@ export const KiroshiAnswersCard = memo(function KiroshiAnswersCard({ answers, cl
       {answers.map((ans, idx) => (
         <Card
           key={idx}
-          borderRadius="xl"
           className="relative w-full min-w-0 gap-2 border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 p-4 text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/40 sm:p-5"
         >
           <div className="flex items-center justify-between gap-2">
@@ -45,7 +44,7 @@ export const KiroshiAnswersCard = memo(function KiroshiAnswersCard({ answers, cl
               onClick={() => handleCopy(ans, idx)}
               title="Copy answer"
               aria-label="Copy answer"
-              className="text-(--color-dim-pastel) hover:text-(--color-primary-vibrant)"
+              className="text-(--color-grey-vibrant) hover:text-(--color-primary-vibrant)"
             >
               {copiedIndex === idx ? <IconCheck className="size-3.5 text-(--color-positive-vibrant)" /> : <IconCopy className="size-3.5" />}
             </Button>

@@ -102,7 +102,6 @@ export function BrowseCategoryNav({ activeCategory, onSelectCategory, className 
               type="button"
               variant={isActive ? "primary" : "outline"}
               size="s"
-              borderRadius="xl"
               startIcon={<Icon className="size-3.5" aria-hidden="true" />}
               aria-current={isActive ? "page" : undefined}
               id={`tab-${cat.key}`}

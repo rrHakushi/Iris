@@ -9,18 +9,17 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 import { useButtonGroup } from "../button-group/button-group-context"
 import type {
-  ButtonBorderRadius,
   ButtonEffect,
   ButtonSize,
   ButtonVariant,
 } from "../button-group/button-group-context"
 
 /**
- * Class-variance-authority definition for {@link Button} variants, sizes, radii, and effects.
+ * Class-variance-authority definition for {@link Button} variants, sizes, and effects.
  */
 export const buttonVariants = cva(
   [
-    "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent",
+    "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-(--radius-md) border border-transparent",
     "bg-clip-padding font-medium whitespace-nowrap select-none transition-all duration-150",
     "focus-visible:outline-none focus-visible:shadow-(--focus-ring)",
     "active:translate-y-px",
@@ -56,13 +55,6 @@ export const buttonVariants = cva(
         l: "h-10 gap-2 px-4 text-sm has-[[data-icon=inline-start]]:ps-2.5 has-[[data-icon=inline-end]]:pe-2.5 [&_svg:not([class*='size-'])]:size-4",
         xl: "h-12 gap-2.5 px-5 text-base has-[[data-icon=inline-start]]:ps-3 has-[[data-icon=inline-end]]:pe-3 [&_svg:not([class*='size-'])]:size-5",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -89,7 +81,6 @@ export const buttonVariants = cva(
     defaultVariants: {
       variant: "primary",
       size: "m",
-      borderRadius: "m",
       effect: "none",
       iconOnly: false,
       fullWidth: false,
@@ -105,8 +96,6 @@ export interface ButtonBaseProps extends VariantProps<typeof buttonVariants> {
   variant?: ButtonVariant
   /** Control size. Defaults to `"m"` (or inherited {@link ButtonGroup} value). */
   size?: ButtonSize
-  /** Corner radius token. Defaults to `"m"` (or inherited {@link ButtonGroup} value). */
-  borderRadius?: ButtonBorderRadius
   /** Surface or animation effect. Defaults to `"none"` (or inherited {@link ButtonGroup} value). */
   effect?: ButtonEffect
   /** Forces square icon-only dimensions. Automatically enabled when `variant="icon"`. */
@@ -213,7 +202,7 @@ function renderButtonContent({
  *
  * @example
  * ```tsx
- * <Button variant="primary" size="m" borderRadius="m" effect="shimmer">
+ * <Button variant="primary" size="m" effect="shimmer">
  *   Save changes
  * </Button>
  * ```
@@ -225,7 +214,6 @@ export function Button(props: ButtonProps) {
     className,
     variant = group?.variant ?? "primary",
     size = group?.size ?? "m",
-    borderRadius = group?.borderRadius ?? "m",
     effect = group?.effect ?? "none",
     iconOnly,
     fullWidth = false,
@@ -242,7 +230,7 @@ export function Button(props: ButtonProps) {
   const resolvedIconOnly = iconOnly ?? variant === "icon"
   const isDisabled = Boolean(disabled || loading)
   const classes = cn(
-    buttonVariants({ variant, size, borderRadius, effect, iconOnly: resolvedIconOnly, fullWidth }),
+    buttonVariants({ variant, size, effect, iconOnly: resolvedIconOnly, fullWidth }),
     className
   )
   const content = renderButtonContent({
@@ -264,7 +252,6 @@ export function Button(props: ButtonProps) {
         data-slot="button"
         data-variant={variant}
         data-size={size}
-        data-radius={borderRadius}
         data-effect={effect}
         data-active={active || undefined}
         aria-pressed={active}
@@ -295,7 +282,6 @@ export function Button(props: ButtonProps) {
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      data-radius={borderRadius}
       data-effect={effect}
       data-active={active || undefined}
       aria-pressed={active}

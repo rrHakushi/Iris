@@ -36,7 +36,7 @@ export default function FieldPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Field
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Composable form field primitives: <code>FieldSet</code>,{" "}
           <code>FieldLegend</code>, <code>FieldGroup</code>,{" "}
           <code>Field</code>, <code>FieldContent</code>,{" "}

@@ -51,7 +51,7 @@ export const InputGroupTextarea = React.forwardRef<
         onBlur?.(e)
       }}
       className={cn(
-        "min-h-20 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-sm text-(--foreground) shadow-none outline-none placeholder:text-(--color-dim-pastel) disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-20 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-sm text-(--foreground) shadow-none outline-none placeholder:text-(--color-grey-vibrant) disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

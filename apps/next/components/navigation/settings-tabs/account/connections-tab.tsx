@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
-import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconSearch, IconPlus, IconPlugConnected, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import type { SettingsTabProps } from "../types"
 import type { ProviderMetadata, UserConnectionItem } from "./connections/types"
@@ -9,7 +9,6 @@ import { ConnectionCard } from "./connections/connection-card"
 import { ConnectDialog } from "./connections/connect-dialog"
 import { ConnectionSettingsDialog } from "./connections/connection-settings-dialog"
 import { AvailableConnectionsDialog } from "./connections/available-connections-dialog"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 
 export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: SettingsTabProps): React.JSX.Element {
@@ -91,7 +90,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
 
     setFooterContent(
       <div className="flex w-full items-center justify-between">
-        <span className="text-xs text-(--color-dim-pastel)">
+        <span className="text-xs text-(--color-grey-vibrant)">
           {connections.length} active connection
           {connections.length === 1 ? "" : "s"}
         </span>
@@ -159,13 +158,13 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h3 className="text-sm font-bold text-foreground">Active Connections</h3>
-          <p className="text-xs text-(--color-dim-pastel)">Third-party platforms and integrations linked to your account.</p>
+          <p className="text-xs text-(--color-grey-vibrant)">Third-party platforms and integrations linked to your account.</p>
         </div>
 
         <div className="flex items-center gap-2">
           {connections.length > 2 && (
             <div className="relative w-full sm:w-48">
-              <IconSearch className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+              <IconSearch className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
               <Input type="text" placeholder="Filter connections..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8" />
             </div>
           )}
@@ -180,7 +179,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
       {isLoading ? (
         <div className="flex flex-col items-center justify-center gap-3 py-16">
           <Spinner />
-          <p className="text-xs text-(--color-dim-pastel)">Loading your active connections...</p>
+          <p className="text-xs text-(--color-grey-vibrant)">Loading your active connections...</p>
         </div>
       ) : connections.length === 0 ? (
         /* Empty State */
@@ -190,7 +189,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
           </div>
           <div className="space-y-1">
             <h4 className="text-sm font-bold text-foreground">No Connected Services Yet</h4>
-            <p className="max-w-sm text-xs leading-relaxed text-(--color-dim-pastel)">Link AniList, Steam, Sonarr, or other external platforms to sync watchlists, track progress, and showcase badges.</p>
+            <p className="max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">Link AniList, Steam, Sonarr, or other external platforms to sync watchlists, track progress, and showcase badges.</p>
           </div>
           <Button onClick={() => setAvailableDialogOpen(true)} className="mt-2">
             <IconPlus className="size-3.5" />
@@ -200,7 +199,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
       ) : filteredConnections.length === 0 ? (
         /* Search Empty State */
         <div className="rounded-2xl border border-dashed border-border/60 bg-(--accent)/10 py-12 text-center">
-          <p className="text-xs text-(--color-dim-pastel)">No active connections match &ldquo;{searchQuery}&rdquo;.</p>
+          <p className="text-xs text-(--color-grey-vibrant)">No active connections match &ldquo;{searchQuery}&rdquo;.</p>
         </div>
       ) : (
         /* Active Connections 2-Column Grid */

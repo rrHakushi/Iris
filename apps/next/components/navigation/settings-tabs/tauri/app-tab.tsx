@@ -2,10 +2,8 @@
 
 import React, { useEffect, useState } from "react"
 import { IconAlertTriangle, IconMaximize, IconServer, IconZoomIn } from "@NamelessLiberty/hephaestus/icons"
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, toast } from "@NamelessLiberty/hephaestus"
 import { signOut } from "@/context/session-context"
-import { toast } from "sonner"
-
 interface AppSettingsPayload {
   serverUrl: string | null
   zoom: number
@@ -100,7 +98,7 @@ export function AppSettingsTab(): React.JSX.Element {
     <div className="flex flex-col gap-6">
       <div>
         <h3 className="text-base font-semibold text-foreground">App</h3>
-        <p className="text-xs text-(--color-dim-pastel)">Manage your NamelessLiberty Tauri application settings and server connection.</p>
+        <p className="text-xs text-(--color-grey-vibrant)">Manage your NamelessLiberty Tauri application settings and server connection.</p>
       </div>
 
       {/* Server Connection */}
@@ -111,7 +109,7 @@ export function AppSettingsTab(): React.JSX.Element {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs text-(--color-dim-pastel)">Connected server</p>
+            <p className="text-xs text-(--color-grey-vibrant)">Connected server</p>
             <p className="truncate font-mono text-xs text-foreground">{loading ? "Loading..." : serverUrl || (typeof window !== "undefined" ? window.location.origin : "Not configured")}</p>
           </div>
           <Button type="button" variant="destructive" onClick={() => setConfirmOpen(true)} className="shrink-0">
@@ -151,7 +149,7 @@ export function AppSettingsTab(): React.JSX.Element {
             <IconMaximize className="size-4 shrink-0 text-primary" />
             <div>
               <p className="text-sm font-medium text-foreground">Window Layout</p>
-              <p className="text-xs text-(--color-dim-pastel)">Reset saved window size and screen position to default (1280×800).</p>
+              <p className="text-xs text-(--color-grey-vibrant)">Reset saved window size and screen position to default (1280×800).</p>
             </div>
           </div>
           <Button type="button" variant="outline" onClick={() => void handleResetWindow()} className="shrink-0">
@@ -170,7 +168,7 @@ export function AppSettingsTab(): React.JSX.Element {
               </div>
               <div className="flex flex-col gap-1">
                 <DialogTitle className="text-base font-semibold">Change Server &amp; Log Out?</DialogTitle>
-                <DialogDescription className="text-xs text-(--color-dim-pastel)">
+                <DialogDescription className="text-xs text-(--color-grey-vibrant)">
                   Switching servers will log you out of your current account, clear all local app data and cached sessions, and return you to the server setup screen.
                 </DialogDescription>
               </div>

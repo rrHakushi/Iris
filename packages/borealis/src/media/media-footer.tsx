@@ -9,7 +9,7 @@ import { Button } from "@workspace/ui/components/button"
 import { useUser } from "@/context/user-context"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import type { NormalizedMediaData } from "./media-types"
 
 const CreateOtherItemDialog = dynamic(() => import("../lists/other/create-other-item-dialog").then((m) => m.CreateOtherItemDialog), { ssr: false })

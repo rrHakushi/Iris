@@ -23,11 +23,10 @@ import {
   TabsTrigger,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock, IconLockOpen, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 type OpenSslTab = "cipher" | "rand"
 type CipherMode = "encrypt" | "decrypt"
 type AesAlgo = "AES-GCM" | "AES-CBC"
@@ -180,7 +179,7 @@ export default function OpenSslToolPage() {
     >
       {tab === "cipher" ? (
         <>
-          <Card borderRadius="xl">
+          <Card>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <Label size="s">Operation</Label>
@@ -246,7 +245,7 @@ export default function OpenSslToolPage() {
           </Card>
 
           {error && (
-            <Alert priority="extreme">
+            <Alert priority="ultra">
               <AlertIcon>
                 <IconAlertCircle />
               </AlertIcon>
@@ -257,9 +256,9 @@ export default function OpenSslToolPage() {
           )}
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card borderRadius="xl">
+            <Card>
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                   {mode === "encrypt" ? "Plaintext" : "Encrypted Payload"}
                 </CardTitle>
                 <Button size="xs" onClick={handleRunCipher} disabled={isProcessing}>
@@ -277,9 +276,9 @@ export default function OpenSslToolPage() {
               </CardContent>
             </Card>
 
-            <Card borderRadius="xl">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                   {mode === "encrypt" ? "Encrypted Output" : "Decrypted Text"}
                 </CardTitle>
               </CardHeader>
@@ -302,7 +301,7 @@ export default function OpenSslToolPage() {
         </>
       ) : (
         <>
-          <Card borderRadius="xl">
+          <Card>
             <CardContent className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex flex-wrap items-end gap-4">
                 <div className="space-y-1.5">
@@ -380,9 +379,9 @@ export default function OpenSslToolPage() {
             </CardContent>
           </Card>
 
-          <Card borderRadius="xl">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                 Generated Keys
               </CardTitle>
             </CardHeader>

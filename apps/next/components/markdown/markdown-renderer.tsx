@@ -7,8 +7,7 @@ import remarkGfm from "remark-gfm"
 import remarkBreaks from "remark-breaks"
 import { IconCopy, IconCheck, IconExternalLink, IconEye, IconEyeOff } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@workspace/ui/lib/utils"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 export interface MarkdownRendererProps {
   /** The markdown text to render */
   content?: string | null

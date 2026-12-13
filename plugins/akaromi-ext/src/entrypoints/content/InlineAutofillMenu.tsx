@@ -247,7 +247,6 @@ function InlineDropdownApp() {
       >
         <DropdownContent
           effect="frost"
-          borderRadius="l"
           side="bottom"
           align="start"
           offset={6}
@@ -258,7 +257,7 @@ function InlineDropdownApp() {
           style={{ zIndex: 2147483645 }}
         >
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-5 text-(--color-dim-pastel)">
+            <div className="flex items-center justify-center gap-2 py-5 text-(--color-grey-vibrant)">
               <Spinner size="s" />
               <Text size="xs" variant="dim">
                 Loading credentials...
@@ -289,7 +288,7 @@ function InlineDropdownApp() {
           ) : (
             <div className="flex flex-col gap-1">
               <div className="relative px-0.5 pb-1">
-                <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+                <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -302,7 +301,7 @@ function InlineDropdownApp() {
               <DropdownSeparator className="my-0.5" />
 
               <div className="flex items-center justify-between px-1.5 py-0.5">
-                <DropdownLabel className="p-0 text-[10px] uppercase tracking-wider text-(--color-dim-pastel)">
+                <DropdownLabel className="p-0 text-[10px] uppercase tracking-wider text-(--color-grey-vibrant)">
                   {searchResults !== null ? "Search Results" : "Exact Domain Matches"}
                 </DropdownLabel>
                 <Badge size="s" variant="dim" className="h-4 px-1.5 text-[10px]">
@@ -337,7 +336,7 @@ function InlineDropdownApp() {
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-semibold text-(--foreground)">{item.title}</div>
-                              <div className="truncate text-[11px] text-(--color-dim-pastel)">
+                              <div className="truncate text-[11px] text-(--color-grey-vibrant)">
                                 {item.data?.username || item.data?.domainHint || "No username"}
                               </div>
                             </div>

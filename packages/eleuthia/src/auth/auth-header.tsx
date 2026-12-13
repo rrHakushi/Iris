@@ -40,7 +40,7 @@ export function AuthHeader({
         </h1>
         <p
           className={cn(
-            "text-xs leading-relaxed text-balance text-(--color-dim-pastel) sm:text-sm",
+            "text-xs leading-relaxed text-balance text-(--color-grey-vibrant) sm:text-sm",
             descriptionClassName
           )}
         >

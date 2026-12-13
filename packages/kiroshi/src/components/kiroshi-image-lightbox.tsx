@@ -10,9 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
   Separator,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconExternalLink, IconCopy, IconCheck, IconPhoto, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { trackKiroshiClick } from "@NamelessLiberty/kiroshi/lib/kiroshi-tracking"
 import type { SearchResult } from "./types"
 
@@ -46,12 +46,12 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent borderRadius="xl" className="w-[95vw] max-w-3xl gap-0 overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent className="w-[95vw] max-w-3xl gap-0 overflow-hidden p-0 sm:max-w-3xl">
         <div className="relative flex max-h-[65vh] w-full items-center justify-center overflow-hidden bg-black/50">
           {imageUrl && !imageError ? (
             <img src={imageUrl} alt={item.title} onError={() => setImageError(true)} className="max-h-[65vh] w-auto max-w-full object-contain transition-all" />
           ) : (
-            <div className="flex h-64 w-full flex-col items-center justify-center gap-2 text-(--color-dim-pastel)">
+            <div className="flex h-64 w-full flex-col items-center justify-center gap-2 text-(--color-grey-vibrant)">
               <IconPhoto className="size-12 opacity-40" />
               <span className="text-xs">Image unavailable</span>
             </div>
@@ -60,7 +60,7 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
 
         <div className="space-y-3 p-4 sm:p-5">
           <DialogHeader className="space-y-1 text-start">
-            <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+            <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
               <IconWorld className="size-3.5 shrink-0" />
               <span className="font-mono">{domain}</span>
               {item.resolution && (
@@ -70,7 +70,7 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
               )}
             </div>
             <DialogTitle className="text-base leading-snug font-semibold sm:text-lg">{item.title}</DialogTitle>
-            {item.content && <DialogDescription className="line-clamp-2 text-xs text-(--color-dim-pastel)">{item.content}</DialogDescription>}
+            {item.content && <DialogDescription className="line-clamp-2 text-xs text-(--color-grey-vibrant)">{item.content}</DialogDescription>}
           </DialogHeader>
 
           <Separator />

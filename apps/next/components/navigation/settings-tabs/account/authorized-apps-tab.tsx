@@ -1,10 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconApps, IconShieldCheck, IconRefresh, IconAlertCircle, IconExternalLink, IconTrash, IconCheck } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
 interface AuthorizationItem {
@@ -105,7 +104,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Spinner />
-          <p className="mt-3 text-xs text-(--color-dim-pastel)">Loading authorized applications...</p>
+          <p className="mt-3 text-xs text-(--color-grey-vibrant)">Loading authorized applications...</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
@@ -117,11 +116,11 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
         </div>
       ) : authorizations.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-dim-pastel)">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconApps className="size-6" />
           </div>
           <h3 className="font-heading text-sm font-semibold text-foreground">No authorized applications</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-dim-pastel)">You have not authorized any external applications or remote IRIS instances to access your account.</p>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">You have not authorized any external applications or remote IRIS instances to access your account.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -175,7 +174,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                         )}
                       </div>
                       {websiteUrl && (
-                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-(--color-dim-pastel) transition-colors hover:text-foreground">
+                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-(--color-grey-vibrant) transition-colors hover:text-foreground">
                           <span>{hostname}</span>
                           <IconExternalLink className="size-3" />
                         </a>
@@ -189,7 +188,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/40 pt-1 text-[11px] text-(--color-dim-pastel)">
+                <div className="flex items-center justify-between border-t border-border/40 pt-1 text-[11px] text-(--color-grey-vibrant)">
                   <span>
                     Authorized on {formattedDate}
                     {lastUsedFormatted && ` • Last active: ${lastUsedFormatted}`}

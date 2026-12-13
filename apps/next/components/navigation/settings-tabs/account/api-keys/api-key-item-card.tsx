@@ -2,9 +2,8 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconCopy, IconCheck, IconPencil, IconRotate2, IconTrash, IconAlertTriangle, IconClock, IconActivity } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { ApiKeyItem } from "./types"
 
 export interface ApiKeyItemCardProps {
@@ -117,7 +116,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
                   type="button"
                   onClick={handleCopyPrefix}
                   title={t("copyPrefixTitle")}
-                  className="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/60 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-(--color-dim-pastel) transition-colors hover:bg-background hover:text-foreground"
+                  className="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/60 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-(--color-grey-vibrant) transition-colors hover:bg-background hover:text-foreground"
                 >
                   <span>{apiKey.prefix}••••••••</span>
                   {copiedPrefix ? <IconCheck className="size-3 text-emerald-400" /> : <IconCopy className="size-3 opacity-60 group-hover:opacity-100" />}
@@ -153,13 +152,13 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
         </div>
 
         {/* Footer Meta: Created, Last used */}
-        <div className="grid grid-cols-1 gap-2 border-t border-border/40 pt-1 text-[11px] text-(--color-dim-pastel) sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 border-t border-border/40 pt-1 text-[11px] text-(--color-grey-vibrant) sm:grid-cols-2">
           <div className="flex items-center gap-1.5">
-            <IconClock className="size-3 shrink-0 text-(--color-dim-pastel)/70" />
+            <IconClock className="size-3 shrink-0 text-(--color-grey-vibrant)/70" />
             <span>{t("created", { date: formattedCreated })}</span>
           </div>
           <div className="flex items-center gap-1.5 sm:justify-end">
-            <IconActivity className="size-3 shrink-0 text-(--color-dim-pastel)/70" />
+            <IconActivity className="size-3 shrink-0 text-(--color-grey-vibrant)/70" />
             <span>{t("lastUsed", { date: formattedLastUsed })}</span>
           </div>
         </div>

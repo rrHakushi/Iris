@@ -14,6 +14,7 @@ import {
   PasswordStrength,
   Slider,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconRefresh, IconTypography } from "@NamelessLiberty/hephaestus/icons"
 import {
@@ -22,8 +23,6 @@ import {
   generatePassphrase,
   type PassphraseGeneratorOptions,
 } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 type CaseStyle = "title" | "lower" | "upper"
 
 export default function PassphraseToolPage() {
@@ -68,7 +67,7 @@ export default function PassphraseToolPage() {
       description="Generate memorable Diceware passphrases locally in your browser."
       icon={IconTypography}
     >
-      <Card size="l" borderRadius="xl">
+      <Card size="l">
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-1">
@@ -81,14 +80,13 @@ export default function PassphraseToolPage() {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="l" iconOnly borderRadius="l" onClick={regenerate} aria-label="Regenerate">
+              <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label="Regenerate">
                 <IconRefresh />
               </Button>
               <CopyButton
                 value={primaryPhrase}
                 variant="primary"
                 size="l"
-                borderRadius="l"
                 label="Copy"
                 copiedLabel="Copied"
                 onCopy={() => toast.success("Copied to clipboard")}
@@ -106,9 +104,9 @@ export default function PassphraseToolPage() {
       </Card>
 
       {passphrases.length > 1 && (
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
               Batch Results ({passphrases.length})
             </CardTitle>
           </CardHeader>
@@ -123,7 +121,7 @@ export default function PassphraseToolPage() {
         </Card>
       )}
 
-      <Card size="l" borderRadius="xl">
+      <Card size="l">
         <CardHeader>
           <CardTitle className="text-sm">Customization</CardTitle>
         </CardHeader>
@@ -143,7 +141,7 @@ export default function PassphraseToolPage() {
                 setOptions((prev) => (prev.wordCount === next ? prev : { ...prev, wordCount: next }))
               }}
             />
-            <div className="flex justify-between text-[10px] text-(--color-dim-pastel)">
+            <div className="flex justify-between text-[10px] text-(--color-grey-vibrant)">
               <span>3 words</span>
               <span>6 words</span>
               <span>12 words</span>

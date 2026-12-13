@@ -626,7 +626,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       {/* Infinite Scroll Sentinel & Loading Indicator */}
       <div ref={sentinelRef} className={cn("flex w-full items-center justify-center", isLoadingMore ? "h-12" : "h-px")}>
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+          <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
             <Spinner size="s" />
             <span>Loading more items…</span>
           </div>

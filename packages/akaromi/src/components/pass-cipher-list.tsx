@@ -195,7 +195,7 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
         {sorted.length === 0 ? (
           <div className="flex h-64 flex-col items-center justify-center p-6 text-center">
             <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-(--accent)/50">
-              <IconSearch className="size-6 text-(--color-dim-pastel)" />
+              <IconSearch className="size-6 text-(--color-grey-vibrant)" />
             </div>
             <Text size="s" weight="semibold">
               No items found

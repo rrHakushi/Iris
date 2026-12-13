@@ -10,7 +10,6 @@ import { cn } from "../../lib/utils"
 import { usePopover } from "./popover-context"
 import type {
   PopoverAlign,
-  PopoverBorderRadius,
   PopoverEffect,
   PopoverSide,
 } from "./popover-context"
@@ -24,18 +23,11 @@ const HALF_DIVISOR = 2
  */
 export const popoverContentVariants = cva(
   [
-    "fixed z-50 flex w-72 flex-col gap-3 border border-(--border) bg-(--surface) p-4 text-sm text-(--foreground) shadow-(--shadow-lg) outline-none",
+    "fixed z-50 flex w-72 flex-col gap-3 rounded-(--radius-md) border border-(--border) bg-(--surface) p-4 text-sm text-(--foreground) shadow-(--shadow-lg) outline-none",
     "alert-enter",
   ].join(" "),
   {
     variants: {
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -44,7 +36,6 @@ export const popoverContentVariants = cva(
       },
     },
     defaultVariants: {
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -137,8 +128,6 @@ export type PopoverContentProps = React.ComponentPropsWithoutRef<"div"> &
     align?: PopoverAlign
     /** Pixel gap between trigger and popover panel. Defaults to `8`. */
     offset?: number
-    /** Border radius token. Defaults to `"l"`. */
-    borderRadius?: PopoverBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: PopoverEffect
   }
@@ -151,7 +140,6 @@ export function PopoverContent({
   side = "bottom",
   align = "center",
   offset = DEFAULT_OFFSET,
-  borderRadius = "l",
   effect = "none",
   style,
   children,
@@ -222,7 +210,7 @@ export function PopoverContent({
         visibility: coords !== null ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(popoverContentVariants({ borderRadius, effect }), className)}
+      className={cn(popoverContentVariants({ effect }), className)}
       {...props}
     >
       {children}

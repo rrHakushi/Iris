@@ -3,8 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { IconAlertTriangle, IconBook, IconBooks, IconCheck, IconClock, IconDeviceGamepad2, IconDeviceTv, IconMovie, IconPlayerPlay, IconPlayerStop, IconRefresh, IconServer, IconSparkles, IconTerminal2, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
-import { Badge, Button, cn, Progress, ProgressLabel, ProgressValue, Spinner } from "@NamelessLiberty/hephaestus"
-import { toast } from "sonner"
+import { Badge, Button, cn, Progress, ProgressLabel, ProgressValue, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { useUser } from "@/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "../types"
@@ -123,7 +122,7 @@ function getStatusBadge(status: ProgressSnapshot["status"]) {
       )
     default:
       return (
-        <Badge variant="outline" className="gap-1 text-(--color-dim-pastel)">
+        <Badge variant="outline" className="gap-1 text-(--color-grey-vibrant)">
           <IconClock className="size-3" />
           <span>Idle</span>
         </Badge>
@@ -269,7 +268,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
       <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
         <IconAlertTriangle className="size-8 text-amber-500" />
         <p className="text-sm font-medium text-foreground">Administrator Access Required</p>
-        <p className="text-xs text-(--color-dim-pastel)">Only server administrators can view or trigger server maintenance tasks.</p>
+        <p className="text-xs text-(--color-grey-vibrant)">Only server administrators can view or trigger server maintenance tasks.</p>
       </div>
     )
   }
@@ -291,7 +290,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
               Admin
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-(--color-dim-pastel)">Trigger background server maintenance jobs and monitor live progress. Jobs run directly inside the Elysia server and continue even if you close this window.</p>
+          <p className="mt-1 text-xs text-(--color-grey-vibrant)">Trigger background server maintenance jobs and monitor live progress. Jobs run directly inside the Elysia server and continue even if you close this window.</p>
         </div>
         <Button variant="outline" className="shrink-0 gap-1.5 rounded-xl text-xs" onClick={() => void fetchStatus(false)} disabled={isLoading}>
           <IconRefresh className="size-3.5" />
@@ -307,7 +306,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
               <h4 className="text-sm font-semibold text-foreground">Full Media Metadata Update</h4>
               {progress && getStatusBadge(progress.status)}
             </div>
-            <p className="mt-1 text-xs text-(--color-dim-pastel)">
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">
               Sequentially refreshes every media record in order: <span className="font-medium text-foreground/85">Books → Games → TV Shows → Movies → Manga → Anime</span>.
             </p>
           </div>
@@ -342,7 +341,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                   "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
                   isActive && "cursor-not-allowed opacity-70",
                   !isActive && "cursor-pointer",
-                  isSelected ? "border-primary/40 bg-primary/15 text-primary" : "border-border/60 bg-(--accent)/30 text-(--color-dim-pastel) hover:bg-(--accent)/60"
+                  isSelected ? "border-primary/40 bg-primary/15 text-primary" : "border-border/60 bg-(--accent)/30 text-(--color-grey-vibrant) hover:bg-(--accent)/60"
                 )}
               >
                 <Icon className="size-3.5" />
@@ -354,7 +353,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
         {/* Overall Progress Bar */}
         {isLoading ? (
-          <div className="flex items-center gap-2 py-4 text-xs text-(--color-dim-pastel)">
+          <div className="flex items-center gap-2 py-4 text-xs text-(--color-grey-vibrant)">
             <Spinner className="size-4" />
             <span>Loading server sync status…</span>
           </div>
@@ -370,7 +369,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
               </Progress>
 
               {/* Summary Counters */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-(--color-dim-pastel) tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-(--color-grey-vibrant) tabular-nums">
                 <span>
                   Synced: <strong className="text-emerald-400">{progress.totals.synced.toLocaleString()}</strong>
                 </span>
@@ -395,7 +394,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                     [{progress.currentItem.mediaType} {progress.currentItem.index}/{progress.currentItem.stageTotal}]
                   </span>
                   <span className="truncate font-medium text-foreground">{progress.currentItem.title}</span>
-                  <span className="ms-auto shrink-0 font-mono text-[10px] text-(--color-dim-pastel)">#{progress.currentItem.id}</span>
+                  <span className="ms-auto shrink-0 font-mono text-[10px] text-(--color-grey-vibrant)">#{progress.currentItem.id}</span>
                 </div>
               )}
 
@@ -428,18 +427,18 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="font-mono text-[10px] text-(--color-dim-pastel)">{idx + 1}.</span>
+                      <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{idx + 1}.</span>
                       <Icon className="size-3.5 shrink-0 text-primary" />
                       <span className="truncate text-xs font-semibold text-foreground">{meta.label}</span>
                     </div>
-                    <span className="shrink-0 font-mono text-[10px] text-(--color-dim-pastel) uppercase">{stage.status}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-(--color-grey-vibrant) uppercase">{stage.status}</span>
                   </div>
 
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--accent)">
                     <div className={cn("h-full rounded-full transition-all duration-300", stage.status === "completed" ? "bg-emerald-500" : stage.status === "cancelled" ? "bg-amber-500" : "bg-primary")} style={{ width: `${pct}%` }} />
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-(--color-dim-pastel) tabular-nums">
+                  <div className="flex items-center justify-between text-[10px] text-(--color-grey-vibrant) tabular-nums">
                     <span>
                       {stage.processed.toLocaleString()} / {stage.total.toLocaleString()}
                     </span>
@@ -457,7 +456,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
         {/* Recent Server Logs */}
         {progress && progress.recentLogs.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">
               <IconTerminal2 className="size-3.5" />
               <span>Recent Activity</span>
             </div>

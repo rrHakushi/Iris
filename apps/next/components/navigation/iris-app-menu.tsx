@@ -63,7 +63,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
         className
       )}
     >
-      <Avatar size="s" borderRadius="full" className="size-7 bg-transparent">
+      <Avatar size="s" className="size-7 bg-transparent">
         <AvatarImage src={activeApp?.icon || ""} alt={activeApp?.name || "IRIS"} />
         <AvatarFallback className="text-[10px] font-bold">{activeApp?.name?.[0] || "I"}</AvatarFallback>
       </Avatar>
@@ -76,7 +76,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
         className
       )}
     >
-      <Avatar size="s" borderRadius="full" className="size-8 shrink-0 bg-transparent">
+      <Avatar size="s" className="size-8 shrink-0 bg-transparent">
         <AvatarImage src={activeApp?.icon || ""} alt={activeApp?.name || "IRIS"} />
         <AvatarFallback className="text-xs font-bold">{activeApp?.name?.[0] || "I"}</AvatarFallback>
       </Avatar>

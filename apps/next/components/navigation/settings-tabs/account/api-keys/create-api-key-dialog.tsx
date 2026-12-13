@@ -68,7 +68,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreate, isCreating }:
               <label htmlFor="apiKeyName" className="font-semibold text-foreground">
                 {t("keyNameLabel")}
               </label>
-              <span className="text-(--color-dim-pastel)">{name.length}/64</span>
+              <span className="text-(--color-grey-vibrant)">{name.length}/64</span>
             </div>
             <Input
               id="apiKeyName"

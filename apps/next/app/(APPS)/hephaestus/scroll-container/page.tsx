@@ -32,9 +32,9 @@ function ScrollContainerPlayground() {
             >
               <div>
                 <p className="text-sm font-medium">{item.title}</p>
-                <p className="text-xs text-(--color-dim-pastel)">{item.subtitle}</p>
+                <p className="text-xs text-(--color-grey-vibrant)">{item.subtitle}</p>
               </div>
-              <span className="font-mono text-xs text-(--color-dim-pastel)">#{item.id}</span>
+              <span className="font-mono text-xs text-(--color-grey-vibrant)">#{item.id}</span>
             </div>
           ))}
         </ScrollContainer>
@@ -42,7 +42,7 @@ function ScrollContainerPlayground() {
 
       <div className="flex flex-wrap items-center gap-4 text-start">
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Limit</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Limit</span>
           <ButtonGroup size="xs" variant="outline">
             {LIMITS.map((l) => (
               <Button key={l} active={limit === l} onClick={() => setLimit(l)}>
@@ -53,7 +53,7 @@ function ScrollContainerPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Scrollbar</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Scrollbar</span>
           <Button size="xs" variant={scrollbar ? "primary" : "outline"} onClick={() => setScrollbar((v) => !v)}>
             scrollbar: {String(scrollbar)}
           </Button>
@@ -68,7 +68,7 @@ export default function ScrollContainerShowcasePage() {
     <div className="space-y-8">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-semibold">Scroll Container</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Measures child heights to cap visible items via <code className="font-mono">limit</code>{" "}
           and toggles custom scrollbars.
         </p>
@@ -88,7 +88,7 @@ export default function ScrollContainerShowcasePage() {
                 className="w-48 shrink-0 rounded-(--radius-md) border border-(--border) bg-(--background) p-4"
               >
                 <p className="text-sm font-medium">{item.title}</p>
-                <p className="mt-1 text-xs text-(--color-dim-pastel)">{item.subtitle}</p>
+                <p className="mt-1 text-xs text-(--color-grey-vibrant)">{item.subtitle}</p>
               </div>
             ))}
           </ScrollContainer>

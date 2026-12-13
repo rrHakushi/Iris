@@ -1,11 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { Button, Badge, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Badge, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconLink, IconUnlink, IconShieldCheck } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
 interface OAuthAccountItem {
   provider: string
   name: string
@@ -73,7 +71,7 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
         </div>
         <div>
           <h3 className="text-sm font-semibold text-foreground">External OAuth Login</h3>
-          <p className="text-xs text-(--color-dim-pastel)">Link external identity providers to sign in to your account.</p>
+          <p className="text-xs text-(--color-grey-vibrant)">Link external identity providers to sign in to your account.</p>
         </div>
       </div>
 
@@ -93,13 +91,13 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                       Linked
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-(--color-dim-pastel)">
+                    <Badge variant="outline" className="text-(--color-grey-vibrant)">
                       Not linked
                     </Badge>
                   )}
                 </div>
                 {item.linked && (item.displayName || item.email) && (
-                  <p className="truncate text-[11px] text-(--color-dim-pastel)">
+                  <p className="truncate text-[11px] text-(--color-grey-vibrant)">
                     {item.displayName}
                     {item.displayName && item.email ? " • " : ""}
                     {item.email}

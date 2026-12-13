@@ -15,7 +15,6 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  CardBorderRadius,
   CardEffect,
   CardSize,
   CardVariant,
@@ -24,7 +23,6 @@ import { IconDots, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 
 const VARIANTS: CardVariant[] = ["default", "outline", "filled", "ghost"]
 const SIZES: CardSize[] = ["s", "m", "l"]
-const RADII: CardBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: CardEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
@@ -40,7 +38,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -59,7 +57,6 @@ function OptionRow<T extends string>({
 function CardPlayground() {
   const [variant, setVariant] = React.useState<CardVariant>("default")
   const [size, setSize] = React.useState<CardSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<CardBorderRadius>("l")
   const [effect, setEffect] = React.useState<CardEffect>("none")
 
   return (
@@ -72,7 +69,6 @@ function CardPlayground() {
         <Card
           variant={variant}
           size={size}
-          borderRadius={borderRadius}
           effect={effect}
           className="w-full max-w-md"
         >
@@ -113,12 +109,6 @@ function CardPlayground() {
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
-        <OptionRow
           label="Effect"
           options={EFFECTS}
           value={effect}
@@ -134,7 +124,7 @@ export default function CardPage() {
     <div className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-bold tracking-tight">Card</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Structured container with <code>CardHeader</code>,{" "}
           <code>CardTitle</code>, <code>CardDescription</code>,{" "}
           <code>CardAction</code>, <code>CardContent</code>, and{" "}

@@ -2,11 +2,9 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconDeviceTv, IconCheck, IconAlertTriangle, IconClipboard } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
 export function QuickConnectCard(): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.security")
   const [code, setCode] = useState("")
@@ -105,7 +103,7 @@ export function QuickConnectCard(): React.JSX.Element {
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Input type="text" value={code} onChange={(e) => handleCodeChange(e.target.value)} placeholder="XXXX-XXXX" maxLength={9} className="pe-10 font-mono tracking-widest uppercase" />
-              <button type="button" tabIndex={-1} onClick={handlePaste} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground" title={t("pasteClipboardTitle")}>
+              <button type="button" tabIndex={-1} onClick={handlePaste} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground" title={t("pasteClipboardTitle")}>
                 <IconClipboard className="size-4" />
               </button>
             </div>

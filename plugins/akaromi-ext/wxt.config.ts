@@ -78,7 +78,6 @@ export default defineConfig({
         "@akaromi-tools": resolve(__dirname, "../../apps/next/app/(APPS)/akaromi/tools"),
         "@workspace/ui/lib/utils": resolve(__dirname, "src/shims/cn.ts"),
         cn: resolve(__dirname, "src/shims/cn.ts"),
-        sonner: resolve(__dirname, "src/shims/sonner.ts"),
       },
     },
   }),

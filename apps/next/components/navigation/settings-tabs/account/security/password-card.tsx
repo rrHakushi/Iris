@@ -85,7 +85,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowCurrentPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showCurrentPassword ? t("hidePassword") : t("showPassword")}
             >
               {showCurrentPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -111,7 +111,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowNewPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showNewPassword ? t("hidePassword") : t("showPassword")}
             >
               {showNewPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -142,7 +142,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
             >
               {showConfirmPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}

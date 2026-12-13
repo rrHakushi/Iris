@@ -33,7 +33,7 @@ export const spinnerVariants = cva("inline-block shrink-0 animate-spin", {
       current: "text-current",
       primary: "text-(--color-primary-vibrant)",
       secondary: "text-(--color-secondary-vibrant)",
-      dim: "text-(--color-dim-pastel)",
+      dim: "text-(--color-grey-vibrant)",
     },
   },
   defaultVariants: {

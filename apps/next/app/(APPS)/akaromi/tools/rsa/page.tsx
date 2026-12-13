@@ -16,11 +16,10 @@ import {
   SelectValue,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconCertificate, IconDownload, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 type RsaKeySize = "2048" | "3072" | "4096"
 type RsaAlgorithm = "RSA-OAEP" | "RSASSA-PKCS1-v1_5" | "RSA-PSS"
 type RsaHash = "SHA-256" | "SHA-384" | "SHA-512"
@@ -109,12 +108,12 @@ export default function RsaToolPage() {
       description="Generate RSA-OAEP, RSA-PSS, or PKCS#1 v1.5 keypairs locally with WebCrypto in PEM or JWK format."
       icon={IconCertificate}
       headerActions={
-        <Button size="s" borderRadius="xl" onClick={handleGenerate} disabled={isGenerating} startIcon={<IconSparkles />}>
+        <Button size="s" onClick={handleGenerate} disabled={isGenerating} startIcon={<IconSparkles />}>
           {isGenerating ? "Generating..." : "Generate Keypair"}
         </Button>
       }
     >
-      <Card borderRadius="xl">
+      <Card>
         <CardHeader>
           <CardTitle className="text-sm">Key Configuration</CardTitle>
         </CardHeader>
@@ -177,7 +176,7 @@ export default function RsaToolPage() {
       </Card>
 
       {fingerprint && (
-        <Card size="s" borderRadius="xl">
+        <Card size="s">
           <CardContent className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <Text size="xs" color="muted">
@@ -191,9 +190,9 @@ export default function RsaToolPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Public Key</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Public Key</CardTitle>
             <div className="flex items-center gap-1">
               <CopyButton value={publicKeyOut} size="xs" disabled={!publicKeyOut} onCopy={() => toast.success("Public key copied")} />
               <Button
@@ -219,9 +218,9 @@ export default function RsaToolPage() {
           </CardContent>
         </Card>
 
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Private Key</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Private Key</CardTitle>
             <div className="flex items-center gap-1">
               <CopyButton value={privateKeyOut} size="xs" disabled={!privateKeyOut} onCopy={() => toast.success("Private key copied")} />
               <Button
@@ -253,7 +252,7 @@ export default function RsaToolPage() {
                 type="button"
                 onFocus={() => setRevealPrivate(true)}
                 onClick={() => setRevealPrivate(true)}
-                className="flex h-[240px] w-full cursor-pointer items-center justify-center rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 font-mono text-xs text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                className="flex h-[240px] w-full cursor-pointer items-center justify-center rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
               >
                 ••••••••••••••••••••••••••••••••••••••••
               </button>

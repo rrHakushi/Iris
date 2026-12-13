@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import type { TesseractDirectOfferPayload, TesseractPeer, TesseractServerEvent } from "@NamelessLiberty/shared"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"

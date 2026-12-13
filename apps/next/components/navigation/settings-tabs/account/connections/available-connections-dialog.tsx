@@ -40,14 +40,14 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
               </div>
               <div>
                 <DialogTitle className="text-base font-bold">Connect a Service</DialogTitle>
-                <DialogDescription className="text-xs text-(--color-dim-pastel)">Link external tracking, gaming, or media platforms to your account.</DialogDescription>
+                <DialogDescription className="text-xs text-(--color-grey-vibrant)">Link external tracking, gaming, or media platforms to your account.</DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
           {/* Search Bar */}
           <div className="relative mb-3">
-            <IconSearch className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+            <IconSearch className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
             <Input type="text" placeholder="Search available integrations..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9" />
           </div>
 
@@ -59,11 +59,11 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
                   <IconCheck className="size-5" />
                 </div>
                 <h4 className="text-xs font-semibold text-foreground">All Available Services Connected</h4>
-                <p className="max-w-xs text-[11px] text-(--color-dim-pastel)">You have connected all configured third-party services. Check your active list to manage them.</p>
+                <p className="max-w-xs text-[11px] text-(--color-grey-vibrant)">You have connected all configured third-party services. Check your active list to manage them.</p>
               </div>
             ) : filteredProviders.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border/60 bg-(--accent)/10 p-8 text-center">
-                <p className="text-xs text-(--color-dim-pastel)">No services found matching &ldquo;{searchQuery}&rdquo;.</p>
+                <p className="text-xs text-(--color-grey-vibrant)">No services found matching &ldquo;{searchQuery}&rdquo;.</p>
               </div>
             ) : (
               filteredProviders.map((provider) => (
@@ -82,12 +82,12 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
                           {provider.category.toLowerCase()}
                         </Badge>
                         {provider.websiteUrl && (
-                          <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-dim-pastel)/60 transition-colors hover:text-(--color-dim-pastel)" title="Visit website">
+                          <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title="Visit website">
                             <IconExternalLink className="size-3" />
                           </a>
                         )}
                       </div>
-                      <p className="line-clamp-1 text-[11px] text-(--color-dim-pastel)">{provider.description}</p>
+                      <p className="line-clamp-1 text-[11px] text-(--color-grey-vibrant)">{provider.description}</p>
                     </div>
                   </div>
 

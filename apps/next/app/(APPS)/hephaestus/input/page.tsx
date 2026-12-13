@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Button, ButtonGroup, Input, Separator } from "@NamelessLiberty/hephaestus"
 import type {
-  InputBorderRadius,
   InputEffect,
   InputSize,
   InputVariant,
@@ -11,13 +10,11 @@ import type {
 
 const VARIANTS: InputVariant[] = ["default", "outline", "filled", "ghost"]
 const SIZES: InputSize[] = ["xs", "s", "m", "l", "xl"]
-const RADII: InputBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: InputEffect[] = ["none", "frost", "blur"]
 
 function InputPlayground() {
   const [variant, setVariant] = React.useState<InputVariant>("default")
   const [size, setSize] = React.useState<InputSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<InputBorderRadius>("m")
   const [effect, setEffect] = React.useState<InputEffect>("none")
   const [invalid, setInvalid] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
@@ -31,7 +28,6 @@ function InputPlayground() {
           <Input
             variant={variant}
             size={size}
-            borderRadius={borderRadius}
             effect={effect}
             invalid={invalid}
             disabled={disabled}
@@ -42,7 +38,7 @@ function InputPlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Variant</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Variant</p>
           <ButtonGroup size="xs" attached>
             {VARIANTS.map((v) => (
               <Button
@@ -57,7 +53,7 @@ function InputPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Size</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Size</p>
           <ButtonGroup size="xs" attached>
             {SIZES.map((s) => (
               <Button
@@ -72,22 +68,7 @@ function InputPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Border Radius</p>
-          <ButtonGroup size="xs" attached>
-            {RADII.map((r) => (
-              <Button
-                key={r}
-                variant={borderRadius === r ? "primary" : "outline"}
-                onClick={() => setBorderRadius(r)}
-              >
-                {r}
-              </Button>
-            ))}
-          </ButtonGroup>
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Effect & States</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Effect & States</p>
           <div className="flex flex-wrap gap-2">
             <ButtonGroup size="xs" attached>
               {EFFECTS.map((ef) => (
@@ -141,7 +122,7 @@ export default function InputShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Input</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Native text input with variants, size scale, border radius tokens, surface effects, and built-in validation.
         </p>
       </header>

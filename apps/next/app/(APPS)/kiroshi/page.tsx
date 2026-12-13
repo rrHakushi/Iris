@@ -417,7 +417,7 @@ function KiroshiSearchContent(): React.JSX.Element {
               <>
                 {/* Did you mean spell corrections */}
                 {corrections.length > 0 && (
-                  <div className="flex items-center gap-2 p-1 text-xs text-(--color-dim-pastel)">
+                  <div className="flex items-center gap-2 p-1 text-xs text-(--color-grey-vibrant)">
                     <IconSparkles className="size-3.5 text-(--color-primary-vibrant)" />
                     <span>Did you mean:</span>
                     {corrections.map((corr) => (
@@ -434,11 +434,11 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {/* Empty State */}
                 {results.length === 0 ? (
                   <div className="space-y-3 py-20 text-center">
-                    <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-(--accent)/40 text-(--color-dim-pastel)/60">
+                    <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-(--accent)/40 text-(--color-grey-vibrant)/60">
                       <IconSearch className="size-6" />
                     </div>
                     <h3 className="text-base font-semibold">No results found for &ldquo;{qParam}&rdquo;</h3>
-                    <p className="mx-auto max-w-sm text-xs text-(--color-dim-pastel)">Try different keywords, adjust SafeSearch filters, or switch categories.</p>
+                    <p className="mx-auto max-w-sm text-xs text-(--color-grey-vibrant)">Try different keywords, adjust SafeSearch filters, or switch categories.</p>
                   </div>
                 ) : isImages ? (
                   /* Images Grid - pure masonry across full width */
@@ -458,7 +458,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {isLoadingMore && (
                   <div className="flex items-center justify-center gap-2 py-6">
                     <Spinner className="size-5 text-(--color-primary-vibrant)" />
-                    <span className="text-xs text-(--color-dim-pastel)">Loading more results...</span>
+                    <span className="text-xs text-(--color-grey-vibrant)">Loading more results...</span>
                   </div>
                 )}
 
@@ -473,7 +473,7 @@ function KiroshiSearchContent(): React.JSX.Element {
 
                 {/* End of results indicator */}
                 {!hasMore && results.length > 0 && (
-                  <div className="flex items-center justify-center py-8 text-xs text-(--color-dim-pastel)/60">
+                  <div className="flex items-center justify-center py-8 text-xs text-(--color-grey-vibrant)/60">
                     <span>End of search results</span>
                   </div>
                 )}

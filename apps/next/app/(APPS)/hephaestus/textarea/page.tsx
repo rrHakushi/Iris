@@ -11,7 +11,6 @@ import {
   Textarea,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  TextareaBorderRadius,
   TextareaEffect,
   TextareaResize,
   TextareaSize,
@@ -20,7 +19,6 @@ import type {
 
 const VARIANTS: TextareaVariant[] = ["default", "outline", "filled", "ghost"]
 const SIZES: TextareaSize[] = ["s", "m", "l"]
-const RADII: TextareaBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: TextareaEffect[] = ["none", "frost", "blur"]
 const RESIZES: TextareaResize[] = ["none", "vertical", "horizontal", "both"]
 
@@ -37,7 +35,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -56,8 +54,6 @@ function OptionRow<T extends string>({
 function TextareaPlayground() {
   const [variant, setVariant] = React.useState<TextareaVariant>("default")
   const [size, setSize] = React.useState<TextareaSize>("m")
-  const [borderRadius, setBorderRadius] =
-    React.useState<TextareaBorderRadius>("m")
   const [effect, setEffect] = React.useState<TextareaEffect>("none")
   const [resize, setResize] = React.useState<TextareaResize>("vertical")
   const [autoResize, setAutoResize] = React.useState(false)
@@ -74,7 +70,6 @@ function TextareaPlayground() {
         <Textarea
           variant={variant}
           size={size}
-          borderRadius={borderRadius}
           effect={effect}
           resize={resize}
           autoResize={autoResize}
@@ -93,12 +88,6 @@ function TextareaPlayground() {
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
-        <OptionRow
           label="Effect"
           options={EFFECTS}
           value={effect}
@@ -111,7 +100,7 @@ function TextareaPlayground() {
           onChange={setResize}
         />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">
             States
           </p>
           <div className="flex flex-wrap gap-2">
@@ -150,7 +139,7 @@ export default function TextareaPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Textarea
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Multi-line text input with keyboard-only outer focus rings, surface
           variants, glass effects, and optional CSS auto-resizing.
         </p>

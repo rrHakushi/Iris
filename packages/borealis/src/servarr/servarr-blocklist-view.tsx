@@ -9,7 +9,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { IconSearch, IconRefresh, IconShieldLock, IconTrash, IconCheck, IconAlertCircle } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@workspace/ui/lib/utils"
 import { useServarrRealtime } from "./use-servarr-realtime"
 

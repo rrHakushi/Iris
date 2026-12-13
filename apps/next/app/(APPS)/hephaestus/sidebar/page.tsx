@@ -51,7 +51,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -161,7 +161,7 @@ function SidebarPlayground() {
               <SidebarNav config={demoConfig} />
             </SidebarContent>
             <SidebarFooter>
-              <div className="flex items-center justify-between text-xs text-(--color-dim-pastel) group-data-[collapsible=icon]/sidebar:hidden">
+              <div className="flex items-center justify-between text-xs text-(--color-grey-vibrant) group-data-[collapsible=icon]/sidebar:hidden">
                 <span>v0.0.1</span>
                 <Badge size="xs" variant="outline">
                   Ready
@@ -178,7 +178,7 @@ function SidebarPlayground() {
                 Active View: <code>{activeId}</code>
               </span>
             </div>
-            <p className="mt-4 text-sm text-(--color-dim-pastel)">
+            <p className="mt-4 text-sm text-(--color-grey-vibrant)">
               Toggle the sidebar via the trigger button, edge rail, or{" "}
               <kbd className="rounded border border-(--border) px-1.5 py-0.5 text-xs">
                 Ctrl+B
@@ -200,7 +200,7 @@ export default function SidebarPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Sidebar
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Composable navigation shell powered by <code>SidebarProvider</code>{" "}
           (in <code>providers/</code>), supporting <code>left</code>,{" "}
           <code>right</code>, <code>top</code>, and <code>bottom</code>{" "}

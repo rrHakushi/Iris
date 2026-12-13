@@ -55,7 +55,7 @@ export function TransferActivityBar({
                         {task.mode === "direct" ? t("transfers.modeDirect") : t("transfers.modePull")}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-(--color-dim-pastel)">
+                    <p className="text-[11px] text-(--color-grey-vibrant)">
                       {task.direction === "send"
                         ? t("transfers.sendingTo", { peer: task.peerAlias })
                         : t("transfers.receivingFrom", {
@@ -67,7 +67,7 @@ export function TransferActivityBar({
 
                 <div className="flex items-center gap-2 text-xs">
                   {task.status === "active" && (
-                    <span className="text-[11px] text-(--color-dim-pastel) tabular-nums">
+                    <span className="text-[11px] text-(--color-grey-vibrant) tabular-nums">
                       {formatBytes(task.transferredBytes)} / {formatBytes(task.totalBytes)} · {formatSpeed(task.speedBytesPerSec)} · {formatEta(task.etaSeconds)}
                     </span>
                   )}

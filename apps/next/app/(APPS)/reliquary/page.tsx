@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { IconBook, IconCompass, IconFolder, IconLogin, IconPlus } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@workspace/ui/components/button"
 import { useSession } from "@/context/session-context"

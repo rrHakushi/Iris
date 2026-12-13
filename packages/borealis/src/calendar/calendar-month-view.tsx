@@ -32,9 +32,9 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
   }, [items])
 
   return (
-    <Card borderRadius="xl" className="flex-1 gap-0 p-0 shadow-2xs">
+    <Card className="flex-1 gap-0 p-0 shadow-2xs">
       {/* Weekday Header */}
-      <div className="grid grid-cols-7 border-b border-(--border) bg-(--surface) py-2.5 text-center text-xs font-semibold text-(--color-dim-pastel)">
+      <div className="grid grid-cols-7 border-b border-(--border) bg-(--surface) py-2.5 text-center text-xs font-semibold text-(--color-grey-vibrant)">
         {WEEKDAYS.map((day) => (
           <div key={day} className="truncate">
             {day}
@@ -66,13 +66,13 @@ export function CalendarMonthView({ currentDate, items, titlePreference, onSelec
                 <span
                   className={cn(
                     "flex size-6 items-center justify-center rounded-full text-xs font-semibold select-none",
-                    day.isToday ? "bg-(--color-primary-vibrant) text-white shadow-2xs" : day.isCurrentMonth ? "text-(--foreground) group-hover:text-(--color-primary-vibrant)" : "text-(--color-dim-pastel)"
+                    day.isToday ? "bg-(--color-primary-vibrant) text-white shadow-2xs" : day.isCurrentMonth ? "text-(--foreground) group-hover:text-(--color-primary-vibrant)" : "text-(--color-grey-vibrant)"
                   )}
                 >
                   {day.date.getDate()}
                 </span>
 
-                {dayItems.length > 0 && <span className="text-[10px] font-medium text-(--color-dim-pastel)">{dayItems.length}</span>}
+                {dayItems.length > 0 && <span className="text-[10px] font-medium text-(--color-grey-vibrant)">{dayItems.length}</span>}
               </div>
 
               {/* Day Releases List */}

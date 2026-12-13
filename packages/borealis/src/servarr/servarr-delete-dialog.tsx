@@ -7,8 +7,7 @@ import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { IconTrash, IconFolder } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
+import { toast } from "@NamelessLiberty/hephaestus"
 export interface ServarrDeleteMediaDialogProps {
   isOpen: boolean
   onClose: () => void

@@ -64,7 +64,7 @@ export function ChipInput({ label, values, onChange, placeholder = "Type and pre
           {values.map((v) => (
             <Badge key={v} variant="secondary" className="gap-1 pe-1 text-[11px] font-normal">
               <span>{v}</span>
-              <button type="button" onClick={() => onChange(values.filter((item) => item !== v))} className="rounded-full p-0.5 text-(--color-dim-pastel) hover:bg-(--background) hover:text-(--foreground)" aria-label={`Remove ${v}`}>
+              <button type="button" onClick={() => onChange(values.filter((item) => item !== v))} className="rounded-full p-0.5 text-(--color-grey-vibrant) hover:bg-(--background) hover:text-(--foreground)" aria-label={`Remove ${v}`}>
                 <IconX className="size-3" aria-hidden="true" />
               </button>
             </Badge>
@@ -156,10 +156,10 @@ export function EntitySearchPicker({
   return (
     <div className="relative flex flex-col gap-1.5">
       <div className="relative">
-        <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-(--color-dim-pastel)" />
+        <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-(--color-grey-vibrant)" />
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} className="h-8 ps-8 text-xs" />
       </div>
-      {loading && <span className="text-[11px] text-(--color-dim-pastel)">Searching...</span>}
+      {loading && <span className="text-[11px] text-(--color-grey-vibrant)">Searching...</span>}
       {results.length > 0 && (
         <div className="max-h-40 overflow-y-auto rounded-lg border border-(--border) bg-popover p-1 shadow-md">
           {results.map((r) => (
@@ -177,7 +177,7 @@ export function EntitySearchPicker({
                 {r.image ? <img src={r.image} alt="" className="size-6 shrink-0 rounded object-cover" /> : null}
                 <span className="truncate font-medium">{r.label}</span>
               </div>
-              {r.sublabel && <span className="shrink-0 text-[10px] text-(--color-dim-pastel)">{r.sublabel}</span>}
+              {r.sublabel && <span className="shrink-0 text-[10px] text-(--color-grey-vibrant)">{r.sublabel}</span>}
             </button>
           ))}
         </div>
@@ -213,7 +213,7 @@ export function OneWayCreditsPickers({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-(--border)/60 bg-(--accent)/40 p-3 text-xs text-(--color-dim-pastel)">
+      <div className="rounded-xl border border-(--border)/60 bg-(--accent)/40 p-3 text-xs text-(--color-grey-vibrant)">
         Links to existing database Characters, People, Studios, and Media are <span className="font-semibold text-(--foreground)">strictly one-way</span>: they appear only on this Other item and will never show up on those target pages.
       </div>
 
@@ -252,7 +252,7 @@ export function OneWayCreditsPickers({
               <button
                 type="button"
                 onClick={() => setStudios((prev) => prev.map((x, i) => (i === idx ? { ...x, isMain: !x.isMain } : x)))}
-                className={`rounded px-2 py-0.5 text-[11px] ${st.isMain ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-dim-pastel)"}`}
+                className={`rounded px-2 py-0.5 text-[11px] ${st.isMain ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-grey-vibrant)"}`}
               >
                 {st.isMain ? "Main" : "Secondary"}
               </button>

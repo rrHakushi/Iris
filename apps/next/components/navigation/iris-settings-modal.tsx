@@ -341,7 +341,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
           <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-3">
             {groupedNavItems.map((group) => (
               <div key={group.group} className="space-y-0.5">
-                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
+                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon
@@ -355,7 +355,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                         }}
                         className={cn(
                           "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-xs font-medium transition-all",
-                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-(--color-dim-pastel) hover:bg-primary/10 hover:text-primary"
+                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-(--color-grey-vibrant) hover:bg-primary/10 hover:text-primary"
                         )}
                       >
                         <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary" : "text-primary/75 group-hover:text-primary")} />
@@ -431,7 +431,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
             <div className="animate-in space-y-5 p-4 duration-200 fade-in slide-in-from-left-4">
               {groupedNavItems.map((group) => (
                 <div key={group.group} className="space-y-2">
-                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
+                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
                   <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-(--surface)/60 shadow-2xs">
                     {group.items.map((item) => {
                       const Icon = item.icon
@@ -448,7 +448,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                             <Icon className="size-4.5 shrink-0 text-primary/75 transition-colors group-hover:text-primary" />
                             <span className="truncate">{item.name}</span>
                           </div>
-                          <IconChevronRight className="size-4 shrink-0 text-(--color-dim-pastel)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
+                          <IconChevronRight className="size-4 shrink-0 text-(--color-grey-vibrant)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
                         </button>
                       )
                     })}

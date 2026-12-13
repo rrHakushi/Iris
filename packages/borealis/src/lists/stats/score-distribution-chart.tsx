@@ -15,7 +15,7 @@ export function ScoreDistributionChart({ scores, unratedCount, meanScore }: Scor
   const maxCount = Math.max(...scores.map((s) => s.count), 1)
 
   return (
-    <Card borderRadius="xl" className="gap-4 p-5 shadow-xs transition-all">
+    <Card className="gap-4 p-5 shadow-xs transition-all">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Score Distribution</h3>
 
@@ -36,8 +36,8 @@ export function ScoreDistributionChart({ scores, unratedCount, meanScore }: Scor
       <div className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={scores} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-            <XAxis dataKey="score" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-dim-pastel)" }} />
-            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-dim-pastel)" }} allowDecimals={false} />
+            <XAxis dataKey="score" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-grey-vibrant)" }} />
+            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-grey-vibrant)" }} allowDecimals={false} />
             <Tooltip
               cursor={{ fill: "var(--accent)", opacity: 0.2 }}
               content={({ active, payload }) => {
@@ -48,7 +48,7 @@ export function ScoreDistributionChart({ scores, unratedCount, meanScore }: Scor
                 return (
                   <div className="rounded-xl border border-(--border) bg-(--surface) px-3 py-2 text-xs shadow-md">
                     <div className="font-semibold text-(--foreground)">Score {score}</div>
-                    <div className="flex items-center gap-2 text-(--color-dim-pastel)">
+                    <div className="flex items-center gap-2 text-(--color-grey-vibrant)">
                       <span className="font-semibold text-(--foreground)">{count.toLocaleString()} titles</span>
                       <span>({pct}%)</span>
                     </div>

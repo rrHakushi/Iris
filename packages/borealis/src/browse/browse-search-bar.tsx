@@ -162,7 +162,7 @@ export function BrowseSearchBar({
         {t("searchTitles")}
       </label>
 
-      <InputGroup size="l" borderRadius="xl" className="h-11 bg-(--background)/70">
+      <InputGroup size="l" className="h-11 bg-(--background)/70">
         <InputGroupAddon align="inline-start">
           {isLoading ? (
             <IconLoader2 className="size-4.5 animate-spin text-primary" aria-hidden="true" />
@@ -246,7 +246,6 @@ export function BrowseSearchBar({
         <Card
           variant="default"
           size="s"
-          borderRadius="xl"
           effect="frost"
           className="absolute start-0 top-full z-30 mt-1.5 w-72 gap-1 p-1.5 shadow-2xl"
         >
@@ -261,7 +260,6 @@ export function BrowseSearchBar({
                 type="button"
                 variant={idx === activeSuggestionIndex ? "primary" : "ghost"}
                 size="s"
-                borderRadius="l"
                 onClick={() => handleSelectCategorySuggestion(cat.key)}
                 className="w-full justify-between px-2.5 text-xs"
               >

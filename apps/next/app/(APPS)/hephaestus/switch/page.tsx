@@ -20,7 +20,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -46,7 +46,7 @@ function SwitchPlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Checked: {String(checked)}
         </span>
       </div>
@@ -71,7 +71,7 @@ function SwitchPlayground() {
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">State</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">State</p>
           <Button
             size="xs"
             variant={disabled ? "destructive" : "outline"}
@@ -90,7 +90,7 @@ export default function SwitchShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Switch</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible two-state switch supporting controlled/uncontrolled modes, variants, sizes, and RTL layouts.
         </p>
       </header>

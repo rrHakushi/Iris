@@ -10,7 +10,7 @@ const tabsTriggerVariants = cva(
   [
     "relative inline-flex cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap",
     "transition-all duration-150 outline-none select-none",
-    "text-(--color-dim-pastel) hover:text-(--foreground)",
+    "text-(--color-grey-vibrant) hover:text-(--foreground)",
     "focus-visible:shadow-(--focus-ring)",
     "disabled:pointer-events-none disabled:opacity-50",
     "group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start",

@@ -13,11 +13,6 @@ export type PopoverSide = "top" | "bottom" | "left" | "right"
 export type PopoverAlign = "start" | "center" | "end"
 
 /**
- * Supported border radius tokens for {@link PopoverContent}.
- */
-export type PopoverBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link PopoverContent}.
  */
 export type PopoverEffect = "none" | "frost" | "blur"

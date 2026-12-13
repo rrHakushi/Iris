@@ -16,11 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconHash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
 type HashFormat = "hex" | "HEX" | "base64"
 const ALGORITHMS = ["SHA-256", "SHA-512", "SHA-384", "SHA-1"] as const
 
@@ -88,7 +87,7 @@ export default function HashToolPage() {
       description="Compute SHA-256, SHA-512, SHA-384, and SHA-1 digests or HMAC signatures locally via WebCrypto."
       icon={IconHash}
     >
-      <Card borderRadius="xl">
+      <Card>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5 sm:col-span-2">
             <Label size="s">HMAC Secret Key (Optional)</Label>
@@ -119,9 +118,9 @@ export default function HashToolPage() {
         </CardContent>
       </Card>
 
-      <Card borderRadius="xl">
+      <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Input Text or File</CardTitle>
+          <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Input Text or File</CardTitle>
           <div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" onChange={handleFileHash} className="hidden" />
             <Button variant="outline" size="xs" onClick={() => fileInputRef.current?.click()} startIcon={<IconUpload />}>
@@ -140,9 +139,9 @@ export default function HashToolPage() {
         </CardContent>
       </Card>
 
-      <Card borderRadius="xl">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+          <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
             {hmacSecret ? "HMAC Digests" : "Hash Digests"}
           </CardTitle>
         </CardHeader>
@@ -152,7 +151,7 @@ export default function HashToolPage() {
             return (
               <div key={alg} className="flex items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{alg}</span>
+                  <span className="block text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{alg}</span>
                   <span className="block break-all font-mono text-xs text-(--foreground) select-all">
                     {val || "—"}
                   </span>

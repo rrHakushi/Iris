@@ -20,6 +20,7 @@ import {
   SheetContent,
   Switch,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconArrowLeft,
@@ -38,7 +39,6 @@ import { PassCipherModal } from "@NamelessLiberty/akaromi/components/pass-cipher
 import { UnlockVault } from "@NamelessLiberty/akaromi/components/unlock-vault"
 import { IrisSidebarUserCard } from "@/components/navigation/iris-sidebar-user-card"
 import { LoginCard } from "@NamelessLiberty/eleuthia/auth/login-card"
-import { toast } from "sonner"
 import { clearRestoredMfaParams, setExtPathname, setRestoredMfaParams, usePathname } from "../../shims/next-navigation"
 import { ExtensionEncryptionProvider } from "../../shims/encryption-context"
 import { MFA_DRAFT_KEY } from "../../shims/session-context"

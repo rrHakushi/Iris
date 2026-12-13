@@ -32,9 +32,9 @@ import {
   SelectTrigger,
   SelectValue,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconDownload, IconKey, IconShieldLock, IconUpload } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
 const AUTO_LOCK_KEY = "iris:akaromi:autoLockTimeout"
@@ -269,7 +269,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   return (
     <div className="space-y-6">
       {/* Security & Vault Preferences */}
-      <Card borderRadius="l">
+      <Card>
         <CardHeader className="border-b border-(--border)/60">
           <div className="flex items-center gap-2">
             <IconShieldLock className="size-5 text-(--foreground)" />
@@ -431,7 +431,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
       {/* Import / Export Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Card borderRadius="l" className="justify-between">
+        <Card className="justify-between">
           <CardHeader>
             <div className="flex items-center gap-2">
               <IconUpload className="size-4 text-(--foreground)" />
@@ -456,7 +456,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
           </CardContent>
         </Card>
 
-        <Card borderRadius="l" className="justify-between">
+        <Card className="justify-between">
           <CardHeader>
             <div className="flex items-center gap-2">
               <IconDownload className="size-4 text-(--foreground)" />

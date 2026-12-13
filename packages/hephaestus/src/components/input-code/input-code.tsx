@@ -6,7 +6,6 @@ import { useKeyboardFocus } from "../../hooks/use-keyboard-focus"
 import { cn } from "../../lib/utils"
 import { InputCodeContext } from "./input-code-context"
 import type {
-  InputCodeBorderRadius,
   InputCodeSize,
   InputCodeSlotState,
 } from "./input-code-context"
@@ -37,8 +36,6 @@ export interface InputCodeProps
   uppercase?: boolean
   /** Size token propagated to child {@link InputCodeSlot}s. Defaults to `"m"`. */
   size?: InputCodeSize
-  /** Border radius token propagated to child {@link InputCodeSlot}s. Defaults to `"m"`. */
-  borderRadius?: InputCodeBorderRadius
   /** Marks the code input as invalid. */
   invalid?: boolean
   /** Additional classes applied to the outer wrapper container. */
@@ -131,7 +128,6 @@ export function InputCode({
   pattern,
   uppercase = false,
   size = "m",
-  borderRadius = "m",
   invalid = false,
   disabled = false,
   inputMode = "text",
@@ -163,12 +159,11 @@ export function InputCode({
     () => ({
       slots,
       size,
-      borderRadius,
       invalid,
       disabled,
       isKeyboardFocused: keyboardFocus,
     }),
-    [slots, size, borderRadius, invalid, disabled, keyboardFocus]
+    [slots, size, invalid, disabled, keyboardFocus]
   )
 
   return (

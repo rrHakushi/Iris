@@ -254,7 +254,7 @@ function VerticalSidebarExpandableItem({
               "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-e-(--radius-md)",
               active
                 ? "text-(--color-primary-vibrant) hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_10%,transparent)]"
-                : "text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground)"
+                : "text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground)"
             )}
           >
             <IconChevronDown

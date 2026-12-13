@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import Image from "next/image"
-import { Card, CardHeader, CardTitle, CardContent, Input, Textarea, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, cn } from "@NamelessLiberty/hephaestus"
+import { Card, CardHeader, CardTitle, CardContent, Input, Textarea, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, cn, toast } from "@NamelessLiberty/hephaestus"
 import {
   IconSparkles,
   IconSearch,
@@ -22,8 +22,6 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import type { PinnedSpotlight } from "@NamelessLiberty/shared"
-import { toast } from "sonner"
-
 export interface PinnedSpotlightCardProps {
   spotlight?: PinnedSpotlight | null
   onChange: (spotlight: PinnedSpotlight | null) => void
@@ -302,7 +300,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               <span>
                 Category: <strong className="text-foreground">{currentCategoryConfig.name}</strong>
               </span>
-              <IconChevronDown className="size-3.5 text-(--color-dim-pastel)" />
+              <IconChevronDown className="size-3.5 text-(--color-grey-vibrant)" />
             </button>
 
             {/* 2. Search Database Modal Button (for all non-custom types) */}
@@ -319,7 +317,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
 
             {/* 3. Clear Details Button (if filled) */}
             {(spotlight.title || spotlight.imageUrl || spotlight.link) && (
-              <Button type="button" variant="ghost" onClick={handleClearDetails} className="text-(--color-dim-pastel) hover:text-destructive">
+              <Button type="button" variant="ghost" onClick={handleClearDetails} className="text-(--color-grey-vibrant) hover:text-destructive">
                 <IconTrash className="size-3.5" />
                 <span>Clear Fields</span>
               </Button>
@@ -371,7 +369,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             {/* Live Preview of Spotlight Card */}
             {(spotlight.title || spotlight.customNote || spotlight.imageUrl) && (
               <div className="pt-2">
-                <label className="mb-2 block text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">Live Preview on Profile</label>
+                <label className="mb-2 block text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Live Preview on Profile</label>
                 <div className="overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-(--surface)/90 via-(--surface)/50 to-primary/5 p-4 shadow-xs">
                   <div className="flex items-start gap-4">
                     {spotlight.imageUrl ? (
@@ -392,7 +390,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                         </Badge>
                       </div>
                       <h4 className="truncate font-heading text-sm font-bold text-foreground">{spotlight.title || "Untitled Spotlight"}</h4>
-                      {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-dim-pastel)">{spotlight.subtitle}</p>}
+                      {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
                       {spotlight.customNote && <p className="mt-1 text-xs text-foreground/90 italic">&ldquo;{spotlight.customNote}&rdquo;</p>}
                     </div>
                   </div>
@@ -428,7 +426,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                     isSelected ? "border-primary bg-primary/15 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-(--surface)/60 hover:border-border hover:bg-(--accent)/50"
                   )}
                 >
-                  <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel)")}>
+                  <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                     <Icon className="size-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -436,7 +434,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                       <span className="text-xs font-bold text-foreground">{cat.name}</span>
                       {isSelected && <IconCheck className="size-3.5 text-primary" />}
                     </div>
-                    <p className="mt-0.5 text-[11px] leading-tight text-(--color-dim-pastel)">{cat.description}</p>
+                    <p className="mt-0.5 text-[11px] leading-tight text-(--color-grey-vibrant)">{cat.description}</p>
                   </div>
                 </button>
               )
@@ -472,7 +470,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                     }}
                     className={cn(
                       "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all",
-                      isSelected ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs" : "border border-border/50 bg-background/50 text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-foreground"
+                      isSelected ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs" : "border border-border/50 bg-background/50 text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground"
                     )}
                   >
                     <Icon className="size-3.5" />
@@ -491,7 +489,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                 onChange={(e) => setModalSearchQuery(e.target.value)}
                 className="ps-9 pe-9"
               />
-              <div className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-(--color-dim-pastel)">{isSearching ? <IconLoader2 className="size-4 animate-spin text-primary" /> : <IconSearch className="size-4" />}</div>
+              <div className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-(--color-grey-vibrant)">{isSearching ? <IconLoader2 className="size-4 animate-spin text-primary" /> : <IconSearch className="size-4" />}</div>
               {modalSearchQuery && (
                 <button
                   type="button"
@@ -499,7 +497,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                     setModalSearchQuery("")
                     setSearchResults([])
                   }}
-                  className="absolute inset-y-0 end-2.5 flex cursor-pointer items-center text-(--color-dim-pastel) hover:text-foreground"
+                  className="absolute inset-y-0 end-2.5 flex cursor-pointer items-center text-(--color-grey-vibrant) hover:text-foreground"
                 >
                   <IconX className="size-3.5" />
                 </button>
@@ -509,7 +507,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             {/* Results Grid / States */}
             <div className="max-h-[48vh] min-h-[220px] w-full overflow-y-auto pe-1">
               {isSearching && (
-                <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center text-xs text-(--color-dim-pastel)">
+                <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center text-xs text-(--color-grey-vibrant)">
                   <IconLoader2 className="size-6 animate-spin text-primary" />
                   <span>Searching database...</span>
                 </div>
@@ -546,7 +544,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                           {cover ? (
                             <Image src={cover} alt={title} fill sizes="48px" unoptimized className="object-cover transition-transform duration-200 group-hover:scale-105" />
                           ) : (
-                            <div className="flex size-full items-center justify-center text-[10px] text-(--color-dim-pastel)">No img</div>
+                            <div className="flex size-full items-center justify-center text-[10px] text-(--color-grey-vibrant)">No img</div>
                           )}
                         </div>
 
@@ -559,7 +557,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                               </Badge>
                             )}
                           </div>
-                          {subtitle && <p className="mt-0.5 truncate text-[11px] text-(--color-dim-pastel)">{subtitle}</p>}
+                          {subtitle && <p className="mt-0.5 truncate text-[11px] text-(--color-grey-vibrant)">{subtitle}</p>}
                         </div>
                       </button>
                     )
@@ -568,7 +566,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               )}
 
               {!isSearching && modalSearchQuery.trim().length >= 3 && searchResults.length === 0 && (
-                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-dim-pastel)">
+                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-grey-vibrant)">
                   <IconSearch className="mb-2 size-6 opacity-40" />
                   <span>
                     No matches found for &ldquo;{modalSearchQuery}&rdquo; in {modalSearchCategory}
@@ -577,7 +575,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               )}
 
               {!isSearching && modalSearchQuery.trim().length < 3 && (
-                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-dim-pastel)">
+                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-grey-vibrant)">
                   <IconSearch className="mb-2 size-6 text-primary/60" />
                   <span>Type at least 3 characters to search the {modalSearchCategory} database</span>
                 </div>

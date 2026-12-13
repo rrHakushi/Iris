@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from "react"
 import { useSession } from "@/context/session-context"
-import { toast } from "sonner"
+import { useAlertBus } from "@NamelessLiberty/hephaestus"
+import type { PriorityColor } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { useWebSocket } from "./websocket-context"
 import { useEncryption } from "./encryption-context"
@@ -88,6 +89,13 @@ const defaultFilters: NotificationFilterState = {
   search: "",
 }
 
+const NOTIFICATION_PRIORITY_MAP: Record<NotificationPriority, PriorityColor> = {
+  URGENT: "ultra",
+  HIGH: "high",
+  NORMAL: "medium",
+  LOW: "low",
+}
+
 const NotificationContext = createContext<NotificationContextValue | null>(null)
 
 let inFlightNotificationsUserId: string | null = null
@@ -98,6 +106,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const userId = session?.user?.id
   const { subscribe, isConnected } = useWebSocket()
   const { isActive, secretKey } = useEncryption()
+  const { addAlert, removeAlert } = useAlertBus()
 
   const [rawNotifications, setRawNotifications] = useState<NotificationItem[]>([])
   const [unreadCount, setUnreadCount] = useState<number>(0)
@@ -313,10 +322,21 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           return [decrypted, ...prev]
         })
 
-        // Trigger custom interactive popup with unique ID so Sonner never duplicates it
-        toast.custom((t) => <IrisNotificationToast toastId={t} item={decrypted} onSubmitAction={submitAction} onOpenModal={() => setIsModalOpen(true)} onDismiss={() => toast.dismiss(t)} />, {
-          id: `iris-notification-${decrypted.id}`,
+        const alertId = `iris-notification-${decrypted.id}`
+        addAlert({
+          id: alertId,
+          priority: NOTIFICATION_PRIORITY_MAP[decrypted.priority],
           duration: decrypted.priority === "URGENT" ? 15000 : 8000,
+          icon: false,
+          body: (
+            <IrisNotificationToast
+              toastId={alertId}
+              item={decrypted}
+              onSubmitAction={submitAction}
+              onOpenModal={() => setIsModalOpen(true)}
+              onDismiss={() => removeAlert(alertId)}
+            />
+          ),
         })
       })
     })
@@ -404,7 +424,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       unsubBulkDelete()
       unsubMarkAll()
     }
-  }, [status, userId, subscribe, tryDecryptNotification, fetchNotifications])
+  }, [status, userId, subscribe, tryDecryptNotification, fetchNotifications, addAlert, removeAlert])
 
   // Actions
   const markAsRead = useCallback(async (id: string): Promise<boolean> => {

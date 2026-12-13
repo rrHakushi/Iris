@@ -445,7 +445,6 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
         variant="primary"
         size="xs"
         iconOnly
-        borderRadius="m"
         disabled={isSaving}
         onClick={(e) => {
           e.preventDefault()
@@ -463,7 +462,6 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
         variant="outline"
         size="xs"
         iconOnly
-        borderRadius="m"
         disabled={isSaving}
         onClick={(e) => {
           e.preventDefault()
@@ -636,7 +634,6 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               variant="outline"
               size="xs"
               iconOnly
-              borderRadius="m"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
@@ -811,9 +808,9 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md",
-                          draftPriority === "EXTREME" && "border-(--color-priority-extreme-vibrant)/50 bg-(--color-priority-extreme-vibrant)/15 text-(--color-priority-extreme-vibrant)",
+                          draftPriority === "EXTREME" && "border-(--color-deep-purple-vibrant)/50 bg-(--color-deep-purple-vibrant)/15 text-(--color-deep-purple-vibrant)",
                           draftPriority === "ULTRA" && "border-(--color-priority-ultra-vibrant)/50 bg-(--color-priority-ultra-vibrant)/15 text-(--color-priority-ultra-vibrant)",
-                          draftPriority === "HIGHER" && "border-(--color-priority-higher-vibrant)/50 bg-(--color-priority-higher-vibrant)/15 text-(--color-priority-higher-vibrant)",
+                          draftPriority === "HIGHER" && "border-(--color-dark-blue-vibrant)/50 bg-(--color-dark-blue-vibrant)/15 text-(--color-dark-blue-vibrant)",
                           draftPriority === "HIGH" && "border-(--color-priority-high-vibrant)/50 bg-(--color-priority-high-vibrant)/15 text-(--color-priority-high-vibrant)",
                           draftPriority === "MEDIUM" && "border-(--color-priority-medium-vibrant)/50 bg-(--color-priority-medium-vibrant)/15 text-(--color-priority-medium-vibrant)"
                         )}

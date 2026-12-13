@@ -203,21 +203,21 @@ export function CalendarPageClient() {
           <div className="flex flex-1 flex-col gap-3">
             {isMobile ? (
               <div className="flex flex-col gap-3">
-                <Skeleton borderRadius="xl" className="h-64 w-full" />
-                <Skeleton borderRadius="xl" className="h-20 w-full" />
-                <Skeleton borderRadius="xl" className="h-20 w-full" />
-                <Skeleton borderRadius="xl" className="h-20 w-full" />
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 7 }).map((_, i) => (
-                    <Skeleton key={i} borderRadius="l" className="h-8 w-full" />
+                    <Skeleton key={i} className="h-8 w-full" />
                   ))}
                 </div>
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 35 }).map((_, i) => (
-                    <Skeleton key={i} borderRadius="xl" className="h-28 w-full" />
+                    <Skeleton key={i} className="h-28 w-full" />
                   ))}
                 </div>
               </>
