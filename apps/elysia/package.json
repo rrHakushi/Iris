@@ -12,7 +12,7 @@
     }
   },
   "scripts": {
-    "dev": "infisical run --env=dev -- bun --watch src/index.ts",
+    "dev": "bun -e \"const cmd = ['bun', '--watch', 'src/index.ts']; const args = process.env.IRIS_INFISICAL_MANAGED ? cmd : ['infisical', 'run', '--env=' + (process.env.INFISICAL_ENV || 'dev'), '--', ...cmd]; process.exit(Bun.spawnSync(args, { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\"",
     "typecheck": "tsc --noEmit",
     "docs:generate": "bun scripts/generate-docs.ts",
     "media:update-all": "bun -e \"process.exit(Bun.spawnSync(['infisical', 'run', '--env=' + (process.env.INFISICAL_ENV || 'dev'), '--', 'bun', 'scripts/update-all-media.ts', ...process.argv.slice(2)], { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\"",

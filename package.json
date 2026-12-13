@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bun -e \"const args = process.argv.slice(1); const noTauri = args.includes('--no-tauri'); const rest = args.filter(a => a !== '--no-tauri'); process.exit(Bun.spawnSync(['turbo', 'run', 'build', ...(noTauri ? ['--filter=!@NamelessLiberty/tauri'] : []), ...rest], { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\" --",
     "build:packages": "turbo run build --filter=\"./packages/*\"",
-    "dev": "bun -e \"const args = process.argv.slice(1); const noTauri = args.includes('--no-tauri'); const rest = args.filter(a => a !== '--no-tauri'); process.exit(Bun.spawnSync(['infisical', 'run', '--env=dev', '--', 'turbo', 'run', 'dev', ...(noTauri ? ['--filter=!@NamelessLiberty/tauri'] : []), ...rest], { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\" --",
+    "dev": "bun scripts/dev.ts",
     "db:contract:emit": "infisical run --env=dev -- turbo run contract:emit --filter=@NamelessLiberty/db",
     "db:update": "infisical run --env=dev -- turbo run db:update --filter=@NamelessLiberty/db",
     "db:verify": "infisical run --env=dev -- turbo run db:verify --filter=@NamelessLiberty/db",
