@@ -48,8 +48,12 @@ export function useDropdown(): DropdownContextValue {
 export interface DropdownSubContextValue {
   /** Whether the submenu is open. */
   open: boolean
-  /** Updates the submenu open state. */
+  /** Updates the submenu open state immediately. */
   setOpen: (open: boolean) => void
+  /** Cancels any pending close timer and opens the submenu. */
+  cancelClose?: () => void
+  /** Schedules closing the submenu after a short hover grace period. */
+  scheduleClose?: () => void
   /** Ref to the sub-trigger element for positioning. */
   subTriggerRef: React.RefObject<HTMLButtonElement | null>
 }

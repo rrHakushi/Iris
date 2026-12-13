@@ -25,7 +25,7 @@ export function DropdownSubContent({
   children,
   ...props
 }: DropdownSubContentProps) {
-  const { open, setOpen, subTriggerRef } = useDropdownSub()
+  const { open, setOpen, cancelClose, scheduleClose, subTriggerRef } = useDropdownSub()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null)
 
@@ -55,8 +55,8 @@ export function DropdownSubContent({
       role="menu"
       data-slot="dropdown-sub-content"
       data-theme={getNearestTheme(subTriggerRef.current)}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => (cancelClose ? cancelClose() : setOpen(true))}
+      onMouseLeave={() => (scheduleClose ? scheduleClose() : setOpen(false))}
       style={{
         top: coords?.top ?? 0,
         left: coords?.left ?? 0,

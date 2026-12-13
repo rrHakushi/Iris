@@ -1047,4 +1047,13 @@ export {
 export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group/toggle-group"
 export type { ToggleGroupProps, ToggleGroupItemProps } from "./components/toggle-group/toggle-group"
 
+export { COLOR_REGISTRY, COLOR_REGISTRY_MAP, resolveColorValue } from "./lib/color-registry"
+export type { ColorRegistryEntry } from "./lib/color-registry"
+
+export { ColorSelector } from "./components/color-selector/color-selector"
+export type { ColorSelectorProps } from "./components/color-selector/color-selector"
+
+export { IconSelector } from "./components/icon-selector/icon-selector"
+export type { IconSelectorProps, IconSelectorExtraItem } from "./components/icon-selector/icon-selector"
+
 export * from "./icons"
