@@ -686,6 +686,13 @@ export type {
   DockPosition,
 } from "./components/dock/dock-types"
 
+export { RadialMenu, radialMenuVariants } from "./components/radial-menu/radial-menu"
+export type {
+  RadialMenuEffect,
+  RadialMenuItem,
+  RadialMenuProps,
+} from "./components/radial-menu/radial-menu"
+
 export {
   Text,
   textVariants,

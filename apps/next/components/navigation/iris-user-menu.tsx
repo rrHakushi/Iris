@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import React, { useState, useEffect, useMemo, useCallback } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSession, signIn, signOut } from "@/context/session-context"
@@ -19,7 +19,6 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-  ScrollContainer,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -42,13 +41,11 @@ import {
   IconLogin,
   IconBookmark,
   IconCheck,
-  IconPencil,
   IconPlus,
   IconX,
   IconTrash,
   IconPin,
   IconPinFilled,
-  IconApps,
   IconFolder,
   IconEdit,
   IconDotsVertical,
@@ -177,8 +174,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   const { secretKey, isActive } = useEncryption()
   const vaultKey = useMemo(() => (isActive && secretKey ? deriveVaultKey(secretKey) : null), [isActive, secretKey])
 
-  const [isEditing, setIsEditing] = useState(false)
-  const [appOrder, setAppOrder] = useState<string[]>([])
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>(() => cachedBookmarks ?? [])
   const [serverGroups, setServerGroups] = useState<string[]>(() => cachedServerGroups ?? [])
   const [searchQuery, setSearchQuery] = useState("")
@@ -190,21 +185,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   // Mouse slide / drag-to-scroll & wheel helpers
   const appFilterDragScroll = useDragScroll()
   const groupFilterDragScroll = useDragScroll()
-
-  const initialAppOrderRef = useRef<string[]>([])
-  const initialBookmarksRef = useRef<UserBookmark[]>([])
-
-  // Load custom app order from localStorage
-  useEffect(() => {
-    try {
-      const savedApps = localStorage.getItem("iris_app_order")
-      if (savedApps) {
-        setAppOrder(JSON.parse(savedApps))
-      }
-    } catch {
-      // ignore
-    }
-  }, [])
 
   // Sync bookmarks & groups from backend database
   const fetchBookmarks = useCallback(
@@ -351,64 +331,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     router.refresh()
   }
 
-  // Sorted apps based on custom order
-  const sortedApps = useMemo((): IrisApp[] => {
-    if (appOrder.length === 0) return visibleApps
-    return [...visibleApps].sort((a, b) => {
-      const idxA = appOrder.indexOf(a.name)
-      const idxB = appOrder.indexOf(b.name)
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB
-      if (idxA !== -1) return -1
-      if (idxB !== -1) return 1
-      return 0
-    })
-  }, [visibleApps, appOrder])
-
-  // Drag and drop reordering for apps in edit mode
-  const [draggedAppIndex, setDraggedAppIndex] = useState<number | null>(null)
-  const [dragOverAppIndex, setDragOverAppIndex] = useState<number | null>(null)
-
-  const handleAppDragStart = (e: React.DragEvent, index: number) => {
-    if (!isEditing) return
-    e.dataTransfer.setData("text/plain", String(index))
-    e.dataTransfer.effectAllowed = "move"
-    setDraggedAppIndex(index)
-  }
-
-  const handleAppDragOver = (e: React.DragEvent, index: number) => {
-    if (!isEditing || draggedAppIndex === null) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = "move"
-    if (dragOverAppIndex !== index) {
-      setDragOverAppIndex(index)
-    }
-  }
-
-  const handleAppDrop = (e: React.DragEvent, targetIndex: number) => {
-    if (!isEditing) return
-    e.preventDefault()
-    e.stopPropagation()
-    if (draggedAppIndex === null || draggedAppIndex === targetIndex) {
-      setDraggedAppIndex(null)
-      setDragOverAppIndex(null)
-      return
-    }
-
-    const newApps = [...sortedApps]
-    const [moved] = newApps.splice(draggedAppIndex, 1)
-    if (moved) {
-      newApps.splice(targetIndex, 0, moved)
-      setAppOrder(newApps.map((a) => a.name))
-    }
-    setDraggedAppIndex(null)
-    setDragOverAppIndex(null)
-  }
-
-  const handleAppDragEnd = () => {
-    setDraggedAppIndex(null)
-    setDragOverAppIndex(null)
-  }
-
   // Sorted bookmarks: Pinned first, then order
   const sortedBookmarks = useMemo((): UserBookmark[] => {
     return [...bookmarks].sort((a, b) => {
@@ -481,54 +403,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   const otherFilteredBookmarks = useMemo(() => {
     return filteredBookmarks.filter((b) => !b.pinned)
   }, [filteredBookmarks])
-
-  const startEditing = () => {
-    initialAppOrderRef.current = [...appOrder]
-    initialBookmarksRef.current = [...bookmarks]
-    setIsEditing(true)
-  }
-
-  const cancelEditing = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setAppOrder(initialAppOrderRef.current)
-    setBookmarks(initialBookmarksRef.current)
-    setIsEditing(false)
-  }
-
-  const finishEditing = async (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    try {
-      localStorage.setItem("iris_app_order", JSON.stringify(appOrder))
-    } catch {
-      // ignore
-    }
-
-    if (isAuthenticated) {
-      try {
-        await elysia.eleuthia.bookmarks.put({
-          bookmarks: bookmarks.map((b, idx) => ({
-            id: b.id,
-            title: safeEncryptText(b.title, vaultKey),
-            url: safeEncryptText(b.url, vaultKey),
-            icon: b.icon,
-            color: b.color,
-            pinned: b.pinned,
-            appId: b.appId,
-            group: b.group,
-            order: idx,
-            createdAt: b.createdAt,
-          })),
-        })
-      } catch (err) {
-        console.error("Failed to persist bookmark order:", err)
-      }
-    }
-
-    setIsEditing(false)
-    toast.success(tApp("menuSaved"))
-  }
 
   const handleOpenAddDialog = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -680,11 +554,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         )}
       >
         <Link
-          href={isEditing ? "#" : bm.url}
-          onClick={(e) => {
-            if (isEditing) e.preventDefault()
-            else setMenuOpen(false)
-          }}
+          href={bm.url}
+          onClick={() => setMenuOpen(false)}
           className="flex min-w-0 flex-1 items-center gap-2 pe-7 select-none"
           title={bm.title}
         >
@@ -1003,111 +874,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     </div>
   )
 
-  // Applications Section
-  const renderApps = (_isMobileSheet = false) => (
-    <div className="flex h-auto shrink-0 flex-col gap-1.5 rounded-2xl border border-(--border) bg-(--surface)/80 px-3 pt-2.5 pb-2 shadow-xs">
-      {/* Apps Section Header */}
-      <div className="flex shrink-0 items-center justify-between px-1">
-        <div className="flex items-center gap-1.5">
-          <IconApps className="size-3.5 text-muted-foreground" />
-          <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">{isEditing ? tApp("reorganizeMenu") : tApp("applications")}</span>
-        </div>
-
-        {isEditing ? (
-          <div className="flex items-center gap-1">
-            <button type="button" onClick={cancelEditing} className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-              <IconX className="size-3" />
-              <span>{tApp("cancel")}</span>
-            </button>
-            <button type="button" onClick={finishEditing} className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10 hover:text-primary">
-              <IconCheck className="size-3.5" />
-              <span>{tApp("done")}</span>
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              startEditing()
-            }}
-            className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <IconPencil className="size-3" />
-            <span>{tApp("edit")}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Horizontal Scrollable Apps Row (max 4 visible at once via ScrollContainer) */}
-      <ScrollContainer
-        orientation="horizontal"
-        limit={4}
-        scrollbar={false}
-        dragScroll={!isEditing}
-        className="w-full"
-        contentClassName="gap-2 py-0.5 select-none"
-        onWheel={(e) => {
-          if (e.deltaY !== 0) {
-            e.currentTarget.scrollLeft += e.deltaY
-          }
-        }}
-      >
-        {sortedApps.map((app, index) => {
-          const isCurrent = activeApp?.name === app.name
-          const isDragging = draggedAppIndex === index
-          const isDragOver = dragOverAppIndex === index && draggedAppIndex !== null && draggedAppIndex !== index
-
-          return (
-            <div
-              key={app.name}
-              draggable={isEditing}
-              onDragStart={(e) => handleAppDragStart(e, index)}
-              onDragOver={(e) => handleAppDragOver(e, index)}
-              onDragLeave={() => {
-                if (dragOverAppIndex === index) setDragOverAppIndex(null)
-              }}
-              onDrop={(e) => handleAppDrop(e, index)}
-              onDragEnd={handleAppDragEnd}
-              className={cn(
-                "group flex w-[calc((100%-1.5rem)/4)] min-w-[108px] shrink-0 flex-col items-center gap-1.5 rounded-xl py-1 transition-all duration-150 select-none",
-                isEditing && "cursor-grab hover:scale-105 active:cursor-grabbing",
-                isDragging && "scale-90 opacity-30",
-                isDragOver && "ring-dashed scale-105 rounded-xl bg-primary/10 ring-2 ring-primary"
-              )}
-            >
-              <Link
-                draggable={false}
-                href={isEditing ? "#" : app.href}
-                onClick={(e) => {
-                  if (isEditing) e.preventDefault()
-                  else setMenuOpen(false)
-                }}
-                className={cn("relative flex size-12 items-center justify-center transition-transform duration-200 select-none", isEditing ? "pointer-events-none cursor-grab active:cursor-grabbing" : "cursor-pointer hover:scale-110")}
-              >
-                {renderIrisAppIcon(app, "size-11")}
-              </Link>
-
-              {/* App Name Under Icon */}
-              <span
-                suppressHydrationWarning
-                className={cn(
-                  "inline-block max-w-full truncate py-0.5 text-center text-xs leading-normal transition-colors",
-                  isCurrent ? (app.gradient ? "bg-clip-text font-bold text-transparent" : "font-bold text-primary") : "font-medium text-muted-foreground group-hover:text-foreground"
-                )}
-                style={isCurrent && app.gradient ? { backgroundImage: app.gradient } : undefined}
-                title={app.name}
-              >
-                {app.name}
-              </span>
-            </div>
-          )
-        })}
-      </ScrollContainer>
-    </div>
-  )
-
   // Bookmarks Section
   const renderBookmarks = (isMobileSheet = false) => (
     <div className={cn("flex flex-col gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 p-3 shadow-xs", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
@@ -1351,7 +1117,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           />
         </Button>
 
-        {/* Mobile Sheet: 1. Apps on top, 2. Bookmarks under it, 3. Toolbar, 4. User card */}
+        {/* Mobile Sheet: 1. Bookmarks, 2. Toolbar, 3. User card */}
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetContent
             side="bottom"
@@ -1370,16 +1136,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
             {/* Scrollable Content */}
             <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-2">
-              {/* 1. Apps on top */}
-              {renderApps(true)}
-
-              {/* 2. Bookmarks under it */}
+              {/* 1. Bookmarks */}
               {renderBookmarks(true)}
 
-              {/* 3. Toolbar */}
+              {/* 2. Toolbar */}
               {renderToolbar(false)}
 
-              {/* 4. User card + Lock */}
+              {/* 3. User card + Lock */}
               <div className="flex w-full items-center gap-2">
                 <div className="min-w-0 flex-1">{renderUserCard(false)}</div>
                 {renderLockAction(false)}
@@ -1446,9 +1209,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             </div>
             {renderToolbar(true)}
           </div>
-
-          {/* Applications Section */}
-          {renderApps(false)}
 
           {/* Bookmarks Section */}
           {renderBookmarks(false)}
