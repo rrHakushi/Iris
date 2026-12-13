@@ -53,8 +53,8 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreate, isCreating }:
     >
       <DialogContent>
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex items-center gap-2.5 text-primary-vibrant">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4.5" />
             </div>
             <DialogTitle>{t("createTitle")}</DialogTitle>
@@ -83,7 +83,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreate, isCreating }:
               disabled={isCreating}
               autoFocus
             />
-            {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+            {error && <p className="mt-1 text-xs text-negative-vibrant">{error}</p>}
           </div>
 
           <DialogFooter className="pt-2">

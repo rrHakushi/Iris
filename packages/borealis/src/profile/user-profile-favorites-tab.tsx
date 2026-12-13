@@ -345,22 +345,22 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
           {[1, 2, 3].map((sectionIdx) => (
             <div key={sectionIdx} className="flex animate-pulse flex-col gap-3 py-2">
               <div className="flex items-center gap-2 border-b border-border/40 pb-2.5">
-                <div className="size-5 rounded-md bg-muted/60" />
-                <div className="h-5 w-28 rounded bg-muted/60" />
+                <div className="size-5 rounded-md bg-accent/60" />
+                <div className="h-5 w-28 rounded bg-accent/60" />
               </div>
               <div className="flex gap-2.5 overflow-hidden">
                 {[1, 2, 3, 4, 5, 6].map((cardIdx) => (
-                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-muted/20" />
+                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-accent/20" />
                 ))}
               </div>
             </div>
           ))}
         </div>
       ) : totalFavoritesCount === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-card/20 py-16 text-center">
-          <IconHeart className="size-8 text-muted-foreground/40" />
+        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
+          <IconHeart className="size-8 text-grey-vibrant/40" />
           <h4 className="font-heading text-sm font-bold text-foreground">No favorites added yet</h4>
-          <p className="text-xs text-muted-foreground">@{username} hasn&apos;t added any items to their favorites yet.</p>
+          <p className="text-xs text-grey-vibrant">@{username} hasn&apos;t added any items to their favorites yet.</p>
         </div>
       ) : (
         /* Show all categories at once using same dropdowns as homepage */
@@ -545,7 +545,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
 
       {editingItem && (
         <MediaListModal
-          isOpen={Boolean(editingItem)}
+          open={Boolean(editingItem)}
           onOpenChange={(open: boolean) => {
             if (!open) setEditingItem(null)
           }}

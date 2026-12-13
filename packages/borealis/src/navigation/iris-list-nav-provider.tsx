@@ -7,7 +7,7 @@ import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
 import { SidebarInset, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface IrisListNavProviderProps {
   children: React.ReactNode

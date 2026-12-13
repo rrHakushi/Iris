@@ -170,7 +170,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
           )}
 
           <Button variant="outline" iconOnly onClick={() => fetchData(true)} disabled={isLoading || isRefreshing} aria-label="Refresh connections">
-            <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
+            <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin text-primary-vibrant" : ""}`} />
           </Button>
         </div>
       </div>
@@ -184,7 +184,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
       ) : connections.length === 0 ? (
         /* Empty State */
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/70 bg-(--accent)/10 p-10 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-xs">
+          <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary-vibrant/10 text-primary-vibrant shadow-xs">
             <IconPlugConnected className="size-6" />
           </div>
           <div className="space-y-1">

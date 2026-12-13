@@ -4,10 +4,10 @@ import * as React from "react"
 import { parseDate, type CalendarDate, getLocalTimeZone, today } from "@internationalized/date"
 import { Dialog, Heading } from "react-aria-components"
 import { IconCalendar, IconX } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { Calendar } from "@workspace/ui/components/calendar"
-import { Popover, PopoverTrigger } from "@workspace/ui/components/popover"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Calendar } from "@NamelessLiberty/hephaestus"
+import { Popover, PopoverTrigger } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface BorealisDatePickerProps {
   value?: string | null
@@ -181,7 +181,7 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
                   type="button"
                   disabled={isTodayDisabled}
                   onClick={() => handleSetToday(close)}
-                  className={cn("cursor-pointer text-[11px] font-medium text-primary transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
+                  className={cn("cursor-pointer text-[11px] font-medium text-primary-vibrant transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
                 >
                   Today
                 </button>

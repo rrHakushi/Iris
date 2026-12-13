@@ -74,7 +74,7 @@ export function QuickConnectCard(): React.JSX.Element {
     <form onSubmit={handleApprove} className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconDeviceTv className="size-4" />
           </div>
           <div className="min-w-0">
@@ -84,7 +84,7 @@ export function QuickConnectCard(): React.JSX.Element {
       </div>
 
       {error && (
-        <div className="flex animate-in items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive fade-in-50">
+        <div className="flex animate-in items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant fade-in-50">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>

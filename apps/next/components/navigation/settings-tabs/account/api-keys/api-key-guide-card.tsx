@@ -53,7 +53,7 @@ print(response.json())`,
       {/* Accordion Header */}
       <button type="button" onClick={() => setIsExpanded((prev) => !prev)} className="flex w-full cursor-pointer items-center justify-between p-4 text-start transition-colors hover:bg-(--accent)/25 sm:p-4.5">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconTerminal2 className="size-4" />
           </div>
           <div>

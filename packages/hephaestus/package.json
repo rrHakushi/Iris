@@ -28,6 +28,8 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "react-resizable-panels": "^4.27.3",
+    "recharts": "3.11.3",
     "shiki": "^4.6.1",
     "tailwind-merge": "^3.7.3"
   },

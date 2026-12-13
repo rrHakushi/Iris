@@ -119,7 +119,7 @@ export function BrowseVisitedGrid({
       return (
         <section aria-label={t("recentlyVisitedTracks")} className={className}>
           <div className="flex items-center gap-2 pb-3">
-            <IconMusic className="size-4 text-primary" aria-hidden="true" />
+            <IconMusic className="size-4 text-primary-vibrant" aria-hidden="true" />
             <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedTracks")}</h2>
           </div>
 
@@ -135,7 +135,7 @@ export function BrowseVisitedGrid({
       return (
         <section aria-label={t("recentlyVisitedAlbums")} className={className}>
           <div className="flex items-center gap-2 pb-3">
-            <IconDisc className="size-4 text-primary" aria-hidden="true" />
+            <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
             <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedAlbums")}</h2>
           </div>
 
@@ -151,7 +151,7 @@ export function BrowseVisitedGrid({
         {visitedTracks.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <IconMusic className="size-4 text-primary" aria-hidden="true" />
+              <IconMusic className="size-4 text-primary-vibrant" aria-hidden="true" />
               <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedTracks")}</h2>
             </div>
             <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
@@ -163,7 +163,7 @@ export function BrowseVisitedGrid({
         {visitedAlbums.length > 0 && (
           <div className="flex flex-col gap-3 pt-2">
             <div className="flex items-center gap-2">
-              <IconDisc className="size-4 text-primary" aria-hidden="true" />
+              <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
               <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedAlbums")}</h2>
             </div>
             <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">

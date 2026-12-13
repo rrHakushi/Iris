@@ -1250,7 +1250,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
 
                   {/* Delete List Trigger (Owner Only) */}
                   {isListOwner && (
-                    <Button variant="ghost" size="s" iconOnly onClick={handleDeleteList} aria-label="Delete custom list" className="size-8 rounded-full text-(--color-grey-vibrant) hover:bg-destructive/10 hover:text-destructive">
+                    <Button variant="ghost" size="s" iconOnly onClick={handleDeleteList} aria-label="Delete custom list" className="size-8 rounded-full text-(--color-grey-vibrant) hover:bg-negative-vibrant/10 hover:text-negative-vibrant">
                       <IconTrash className="size-4" />
                     </Button>
                   )}
@@ -1445,7 +1445,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                               <IconChevronDown className="size-4" />
                             </Button>
 
-                            <Button variant="ghost" size="xs" iconOnly onClick={() => handleRemoveEntry(item)} className="ms-1 size-7 rounded-lg text-destructive hover:bg-destructive/10">
+                            <Button variant="ghost" size="xs" iconOnly onClick={() => handleRemoveEntry(item)} className="ms-1 size-7 rounded-lg text-negative-vibrant hover:bg-negative-vibrant/10">
                               <IconTrash className="size-4" />
                             </Button>
                           </div>
@@ -1539,7 +1539,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                             </div>
 
                             {canDelete && (
-                              <Button variant="ghost" size="xs" iconOnly onClick={() => handleDeleteComment(comment.id)} className="size-7 rounded-lg text-(--color-grey-vibrant) hover:text-destructive">
+                              <Button variant="ghost" size="xs" iconOnly onClick={() => handleDeleteComment(comment.id)} className="size-7 rounded-lg text-(--color-grey-vibrant) hover:text-negative-vibrant">
                                 <IconTrash className="size-3.5" />
                               </Button>
                             )}
@@ -1808,7 +1808,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                         <option value="VIEWER">Viewer</option>
                       </select>
 
-                      <Button variant="ghost" size="xs" iconOnly onClick={() => handleRemoveCollaborator(collab.id, collab.user.username)} className="size-7 rounded-lg text-(--color-grey-vibrant) hover:text-destructive">
+                      <Button variant="ghost" size="xs" iconOnly onClick={() => handleRemoveCollaborator(collab.id, collab.user.username)} className="size-7 rounded-lg text-(--color-grey-vibrant) hover:text-negative-vibrant">
                         <IconTrash className="size-3.5" />
                       </Button>
                     </div>

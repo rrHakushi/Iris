@@ -3,11 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { useIrisApps } from "@/config/irisApps"
-import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconDeviceMobile, IconLayoutNavbar, IconLayoutBottombar, IconLayoutSidebar, IconLayoutSidebarRight, IconPlus } from "@NamelessLiberty/hephaestus/icons"
 import type { DockPositions, SidebarItem, SidebarPosition } from "@/types/sidebar-config"
 import { useIrisSidebar } from "./sidebar-provider"
@@ -165,7 +165,8 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange} className="max-h-[90vh] sm:max-w-xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>{t("description")}</DialogDescription>
@@ -174,7 +175,7 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pe-1">
         {/* Section 1: Sidebar Position Settings */}
         <div className="space-y-3">
-          <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t("sidebarOrientation")}</h4>
+          <h4 className="text-xs font-semibold tracking-wider text-grey-vibrant uppercase">{t("sidebarOrientation")}</h4>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {/* Left */}
             <button
@@ -182,7 +183,7 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
               onClick={() => setSelectedPosition("left")}
               className={cn(
                 "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-3 text-xs font-medium transition-all",
-                selectedPosition === "left" ? "border-primary bg-primary/10 font-semibold text-primary shadow-xs" : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                selectedPosition === "left" ? "border-primary bg-primary-vibrant/10 font-semibold text-primary-vibrant shadow-xs" : "border-border text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
               )}
             >
               <IconLayoutSidebar className="size-5" />
@@ -195,7 +196,7 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
               onClick={() => setSelectedPosition("right")}
               className={cn(
                 "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-3 text-xs font-medium transition-all",
-                selectedPosition === "right" ? "border-primary bg-primary/10 font-semibold text-primary shadow-xs" : "border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                selectedPosition === "right" ? "border-primary bg-primary-vibrant/10 font-semibold text-primary-vibrant shadow-xs" : "border-border text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
               )}
             >
               <IconLayoutSidebarRight className="size-5" />
@@ -204,7 +205,7 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
 
             {/* Top (Architectural placeholder) */}
             <button type="button" disabled className="flex cursor-not-allowed flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 p-3 text-xs font-medium opacity-50">
-              <IconLayoutNavbar className="size-5 text-muted-foreground" />
+              <IconLayoutNavbar className="size-5 text-grey-vibrant" />
               <span className="flex items-center gap-1">
                 {t("top")}
                 <Badge variant="outline" className="h-3.5 px-1 py-0 text-[9px]">
@@ -215,7 +216,7 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
 
             {/* Bottom (Architectural placeholder) */}
             <button type="button" disabled className="flex cursor-not-allowed flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 p-3 text-xs font-medium opacity-50">
-              <IconLayoutBottombar className="size-5 text-muted-foreground" />
+              <IconLayoutBottombar className="size-5 text-grey-vibrant" />
               <span className="flex items-center gap-1">
                 {t("bottom")}
                 <Badge variant="outline" className="h-3.5 px-1 py-0 text-[9px]">
@@ -229,21 +230,21 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
         {/* Section 2: Mobile Bottom Dock Customizer */}
         <div className="space-y-4 border-t border-border/60 pt-2">
           <div className="flex items-center justify-between">
-            <h4 className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              <IconDeviceMobile className="size-4 text-primary" />
+            <h4 className="flex items-center gap-2 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">
+              <IconDeviceMobile className="size-4 text-primary-vibrant" />
               <span>{t("mobileBottomDock")}</span>
             </h4>
-            <span className="text-[11px] text-muted-foreground">{t("slotSelected", { slot: focusedSlot || "—" })}</span>
+            <span className="text-[11px] text-grey-vibrant">{t("slotSelected", { slot: focusedSlot || "—" })}</span>
           </div>
 
           {/* Interactive Dock Mockup Preview */}
-          <div className="flex justify-center rounded-2xl border border-border/60 bg-muted/40 p-3">
+          <div className="flex justify-center rounded-2xl border border-border/60 bg-accent/40 p-3">
             <IrisBottomDock pathname="/" isPreview={true} tempPositions={tempPositions} focusedSlot={focusedSlot} onFocusSlot={setFocusedSlot} onClearSlot={handleClearSlot} findItemByKey={findItemByKey} emptySlotLabel={t("empty")} />
           </div>
 
           {/* Shortcut Picker Grid */}
           <div className="space-y-2">
-            <span className="text-xs font-medium text-muted-foreground">{t("clickItemToAssign", { slot: focusedSlot || "1" })}</span>
+            <span className="text-xs font-medium text-grey-vibrant">{t("clickItemToAssign", { slot: focusedSlot || "1" })}</span>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {availableItems.map((item) => {
                 const itemKey = item.href || item.dataKey || item.label
@@ -256,7 +257,7 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
                     onClick={() => handleSelectItem(itemKey)}
                     className={cn(
                       "flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-start text-xs font-medium transition-all",
-                      assignedSlot ? "border-primary/50 bg-primary/5 text-primary" : "border-border/80 hover:border-border hover:bg-muted/50"
+                      assignedSlot ? "border-primary/50 bg-primary-vibrant/5 text-primary-vibrant" : "border-border/80 hover:border-border hover:bg-accent/50"
                     )}
                   >
                     <span className="flex items-center gap-2 truncate">
@@ -264,11 +265,11 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
                       <span className="truncate">{item.label}</span>
                     </span>
                     {assignedSlot ? (
-                      <Badge variant="secondary" className="h-4 shrink-0 bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                      <Badge variant="secondary" className="h-4 shrink-0 bg-primary-vibrant px-1.5 text-[10px] font-bold text-primary-vibrant-foreground">
                         {t("slotBadge", { slot: assignedSlot })}
                       </Badge>
                     ) : (
-                      <IconPlus className="size-3.5 shrink-0 text-muted-foreground opacity-60" />
+                      <IconPlus className="size-3.5 shrink-0 text-grey-vibrant opacity-60" />
                     )}
                   </button>
                 )
@@ -279,14 +280,15 @@ export function IrisDockSettingsModal({ open, onOpenChange }: IrisDockSettingsMo
       </div>
 
       <DialogFooter className="flex items-center justify-end gap-2 border-t border-border/60 pt-3">
-        <Button variant="outline" size="sm" onPress={() => onOpenChange(false)}>
+        <Button variant="outline" size="s" onClick={() => onOpenChange(false)}>
           {t("cancel")}
         </Button>
-        <Button size="sm" onPress={handleSave}>
+        <Button size="s" onClick={handleSave}>
           <IconCheck className="size-4" />
           {t("saveChanges")}
         </Button>
       </DialogFooter>
+      </DialogContent>
     </Dialog>
   )
 }

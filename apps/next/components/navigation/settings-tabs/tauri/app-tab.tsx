@@ -104,7 +104,7 @@ export function AppSettingsTab(): React.JSX.Element {
       {/* Server Connection */}
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--surface)/50 p-4">
         <div className="flex items-center gap-2">
-          <IconServer className="size-4 text-primary" />
+          <IconServer className="size-4 text-primary-vibrant" />
           <span className="text-sm font-medium text-foreground">Server Connection</span>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -122,10 +122,10 @@ export function AppSettingsTab(): React.JSX.Element {
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--surface)/50 p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <IconZoomIn className="size-4 text-primary" />
+            <IconZoomIn className="size-4 text-primary-vibrant" />
             <span className="text-sm font-medium text-foreground">UI Zoom</span>
           </div>
-          <span className="font-mono text-xs font-semibold text-primary">{Math.round(zoom * 100)}%</span>
+          <span className="font-mono text-xs font-semibold text-primary-vibrant">{Math.round(zoom * 100)}%</span>
         </div>
 
         <input type="range" min={50} max={200} step={5} value={Math.round(zoom * 100)} onChange={(e) => void handleZoomChange(Number(e.target.value) / 100)} className="w-full cursor-pointer accent-primary" aria-label="UI Zoom percentage" />
@@ -146,7 +146,7 @@ export function AppSettingsTab(): React.JSX.Element {
       {!isMobilePlatform && (
         <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-(--surface)/50 p-4">
           <div className="flex items-center gap-2.5">
-            <IconMaximize className="size-4 shrink-0 text-primary" />
+            <IconMaximize className="size-4 shrink-0 text-primary-vibrant" />
             <div>
               <p className="text-sm font-medium text-foreground">Window Layout</p>
               <p className="text-xs text-(--color-grey-vibrant)">Reset saved window size and screen position to default (1280×800).</p>
@@ -163,7 +163,7 @@ export function AppSettingsTab(): React.JSX.Element {
         <DialogContent className="max-w-md">
           <div className="flex flex-col gap-4 p-1">
             <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-negative-vibrant/15 text-negative-vibrant">
                 <IconAlertTriangle className="size-5" />
               </div>
               <div className="flex flex-col gap-1">

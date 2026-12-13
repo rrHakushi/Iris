@@ -26,10 +26,10 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { IrisPage, type IrisNode, type IrisPageSchema } from "@/components/iris-page"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Textarea } from "@NamelessLiberty/hephaestus"
+import { Dropdown, DropdownContent, DropdownGroup, DropdownItem, DropdownLabel, DropdownTrigger } from "@NamelessLiberty/hephaestus"
 
 import type { BuilderMode, NodePath, ViewportMode } from "./types"
 import { BUILDER_TEMPLATES } from "./templates"
@@ -569,11 +569,11 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
       <header className="z-30 flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-background/85 px-3 py-1.5 backdrop-blur-md sm:px-4">
         {/* Left: Mode & Viewport Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl border border-border/60 bg-muted/40 p-0.5">
+          <div className="flex items-center rounded-xl border border-border/60 bg-accent/40 p-0.5">
             <button
               type="button"
               onClick={() => setMode("visual")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "visual" ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "visual" ? "bg-background font-semibold text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
             >
               <IconLayoutDashboard className="size-3.5" />
               <span>Builder</span>
@@ -582,7 +582,7 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
             <button
               type="button"
               onClick={() => setMode("preview")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "preview" ? "bg-background font-semibold text-primary shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "preview" ? "bg-background font-semibold text-primary-vibrant shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
             >
               <IconEye className="size-3.5" />
               <span>Preview</span>
@@ -591,7 +591,7 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
             <button
               type="button"
               onClick={() => setMode("code")}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "code" ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "code" ? "bg-background font-semibold text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
             >
               <IconCode className="size-3.5" />
               <span>JSON</span>
@@ -600,19 +600,19 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
 
           {/* Viewport Switcher applies to BOTH Visual Builder & Preview */}
           {(mode === "visual" || mode === "preview") && (
-            <div className="hidden items-center rounded-xl border border-border/60 bg-muted/40 p-0.5 sm:flex">
+            <div className="hidden items-center rounded-xl border border-border/60 bg-accent/40 p-0.5 sm:flex">
               <span title="Desktop viewport" className="inline-flex">
-                <Button size="icon-xs" variant={viewport === "desktop" ? "default" : "ghost"} onPress={() => setViewport("desktop")} aria-label="Desktop viewport">
+                <Button size="xs" variant={viewport === "desktop" ? "primary" : "ghost"} onClick={() => setViewport("desktop")} aria-label="Desktop viewport">
                   <IconDeviceDesktop className="size-3.5" />
                 </Button>
               </span>
               <span title="Tablet viewport" className="inline-flex">
-                <Button size="icon-xs" variant={viewport === "tablet" ? "default" : "ghost"} onPress={() => setViewport("tablet")} aria-label="Tablet viewport">
+                <Button size="xs" variant={viewport === "tablet" ? "primary" : "ghost"} onClick={() => setViewport("tablet")} aria-label="Tablet viewport">
                   <IconDeviceTablet className="size-3.5" />
                 </Button>
               </span>
               <span title="Mobile viewport" className="inline-flex">
-                <Button size="icon-xs" variant={viewport === "mobile" ? "default" : "ghost"} onPress={() => setViewport("mobile")} aria-label="Mobile viewport">
+                <Button size="xs" variant={viewport === "mobile" ? "primary" : "ghost"} onClick={() => setViewport("mobile")} aria-label="Mobile viewport">
                   <IconDeviceMobile className="size-3.5" />
                 </Button>
               </span>
@@ -621,12 +621,12 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
 
           {mode === "visual" && (
             <div className="flex items-center gap-1.5">
-              <Button size="xs" variant={wireframeMode ? "default" : "outline"} onPress={() => setWireframeMode(!wireframeMode)} className="gap-1 text-xs" aria-label="Toggle Wireframes">
+              <Button size="xs" variant={wireframeMode ? "primary" : "outline"} onClick={() => setWireframeMode(!wireframeMode)} className="gap-1 text-xs" aria-label="Toggle Wireframes">
                 <IconBoxPadding className="size-3.5" />
                 <span className="hidden md:inline">Wireframes</span>
               </Button>
 
-              <Button size="xs" variant={isRootFullWidth ? "default" : "outline"} onPress={handleToggleFullWidth} className="gap-1 text-xs" aria-label="Toggle Full Width">
+              <Button size="xs" variant={isRootFullWidth ? "primary" : "outline"} onClick={handleToggleFullWidth} className="gap-1 text-xs" aria-label="Toggle Full Width">
                 <IconArrowsMaximize className="size-3.5" />
                 <span className="hidden xl:inline">{isRootFullWidth ? "Full Width" : "Boxed Width"}</span>
               </Button>
@@ -634,15 +634,15 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
               <Button
                 size="xs"
                 variant="outline"
-                onPress={() => {
+                onClick={() => {
                   setPickerTarget({
                     path: selectedPath.length > 0 ? selectedPath : [],
                     position: "inside",
                   })
                 }}
-                className="gap-1 border-primary/30 text-xs text-primary hover:border-primary hover:bg-primary/10"
+                className="gap-1 border-primary/30 text-xs text-primary-vibrant hover:border-primary hover:bg-primary-vibrant/10"
               >
-                <IconPlus className="size-3.5 text-primary" />
+                <IconPlus className="size-3.5 text-primary-vibrant" />
                 <span className="hidden sm:inline">Add Component</span>
               </Button>
             </div>
@@ -652,13 +652,13 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
         {/* Right: History, Templates, Inspector, Import/Export & Save */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span title="Undo (Ctrl+Z)" className="inline-flex">
-            <Button size="icon-xs" variant="ghost" isDisabled={past.length === 0} onPress={handleUndo} aria-label="Undo">
+            <Button size="xs" variant="ghost" disabled={past.length === 0} onClick={handleUndo} aria-label="Undo">
               <IconArrowBackUp className="size-3.5" />
             </Button>
           </span>
 
           <span title="Redo (Ctrl+Shift+Z)" className="inline-flex">
-            <Button size="icon-xs" variant="ghost" isDisabled={future.length === 0} onPress={handleRedo} aria-label="Redo">
+            <Button size="xs" variant="ghost" disabled={future.length === 0} onClick={handleRedo} aria-label="Redo">
               <IconArrowForwardUp className="size-3.5" />
             </Button>
           </span>
@@ -666,30 +666,30 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
           <div className="mx-0.5 h-4 w-px bg-border/60" />
 
           {/* Templates Dropdown (React Aria Menu) */}
-          <DropdownMenuTrigger>
-            <Button size="xs" variant="outline" className="gap-1 text-xs">
+          <Dropdown>
+            <DropdownTrigger size="xs" variant="outline" className="gap-1 text-xs">
               <IconTemplate className="size-3.5" />
               <span className="hidden md:inline">Templates</span>
-            </Button>
-            <DropdownMenu className="w-64" placement="bottom end" onAction={(key) => handleLoadTemplate(String(key))}>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Document Templates</DropdownMenuLabel>
+            </DropdownTrigger>
+            <DropdownContent align="end" className="w-64">
+              <DropdownGroup>
+                <DropdownLabel>Document Templates</DropdownLabel>
                 {BUILDER_TEMPLATES.map((tpl) => (
-                  <DropdownMenuItem key={tpl.id} id={tpl.id} textValue={tpl.name} className="flex flex-col items-start gap-0.5 py-2">
+                  <DropdownItem key={tpl.id} onClick={() => handleLoadTemplate(tpl.id)} className="flex flex-col items-start gap-0.5 py-2">
                     <span className="text-xs font-semibold text-foreground">{tpl.name}</span>
-                    <span className="line-clamp-1 text-[11px] text-muted-foreground">{tpl.description}</span>
-                  </DropdownMenuItem>
+                    <span className="line-clamp-1 text-[11px] text-grey-vibrant">{tpl.description}</span>
+                  </DropdownItem>
                 ))}
-              </DropdownMenuGroup>
-            </DropdownMenu>
-          </DropdownMenuTrigger>
+              </DropdownGroup>
+            </DropdownContent>
+          </Dropdown>
 
           {/* Toggle Docked Right Inspector */}
           {mode === "visual" && (
             <Button
               size="xs"
               variant={isInspectorOpen ? "secondary" : "outline"}
-              onPress={() => {
+              onClick={() => {
                 if (typeof window !== "undefined" && window.innerWidth >= 1024) {
                   setIsInspectorOpen((prev) => !prev)
                 } else {
@@ -708,7 +708,7 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
             <Button
               size="xs"
               variant="outline"
-              onPress={() => {
+              onClick={() => {
                 setImportError(null)
                 setIsImportModalOpen(true)
               }}
@@ -719,12 +719,12 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
           </span>
 
           <span title="Copy JSON" className="inline-flex">
-            <Button size="xs" variant="outline" onPress={() => void handleCopyJson()} aria-label="Copy JSON to Clipboard">
+            <Button size="xs" variant="outline" onClick={() => void handleCopyJson()} aria-label="Copy JSON to Clipboard">
               <IconCopy className="size-3.5" />
             </Button>
           </span>
 
-          <Button size="xs" variant="outline" onPress={handleDownloadJson} aria-label="Download Schema JSON" className="gap-1">
+          <Button size="xs" variant="outline" onClick={handleDownloadJson} aria-label="Download Schema JSON" className="gap-1">
             <IconDownload className="size-3.5" />
             <span className="hidden xl:inline">Export</span>
           </Button>
@@ -736,7 +736,7 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
                   Unsaved
                 </Badge>
               )}
-              <Button size="xs" variant="default" isDisabled={isSaving} onPress={() => void handleSave()} className="gap-1 bg-primary font-semibold text-primary-foreground">
+              <Button size="xs" variant="primary" disabled={isSaving} onClick={() => void handleSave()} className="gap-1 bg-primary-vibrant font-semibold text-primary-vibrant-foreground">
                 {isSaving ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconDeviceFloppy className="size-3.5" />}
                 <span>{isSaving ? "Saving..." : "Save"}</span>
               </Button>
@@ -744,7 +744,7 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
           )}
 
           {onExit && (
-            <Button size="xs" variant="outline" onPress={handleRequestExit} className="gap-1 text-xs text-muted-foreground hover:text-foreground">
+            <Button size="xs" variant="outline" onClick={handleRequestExit} className="gap-1 text-xs text-grey-vibrant hover:text-foreground">
               <IconX className="size-3.5" />
               <span>Exit</span>
             </Button>
@@ -799,7 +799,7 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
 
             {/* Modal Inspector fallback for viewports below lg */}
             <NodePropertiesModal
-              isOpen={isMobilePropertiesOpen}
+              open={isMobilePropertiesOpen}
               schema={schema}
               selectedPath={selectedPath}
               onClose={() => setIsMobilePropertiesOpen(false)}
@@ -810,15 +810,15 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
               onDuplicateNode={handleDuplicateNode}
             />
 
-            <ComponentPickerModal isOpen={pickerTarget !== null} positionLabel={pickerPositionLabel} onClose={() => setPickerTarget(null)} onSelectComponent={handleSelectPickerComponent} />
+            <ComponentPickerModal open={pickerTarget !== null} positionLabel={pickerPositionLabel} onClose={() => setPickerTarget(null)} onSelectComponent={handleSelectPickerComponent} />
           </>
         )}
 
         {/* Mode B: Live Interactive Preview */}
         {mode === "preview" && (
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-muted/20 p-4 md:p-6 lg:p-8">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-accent/20 p-4 md:p-6 lg:p-8">
             <div className={`flex-1 transition-all duration-200 ${viewport === "mobile" ? "mx-auto w-full max-w-sm" : viewport === "tablet" ? "mx-auto w-full max-w-2xl" : "w-full"}`}>
-              <div className="flex min-h-full flex-col rounded-[min(var(--radius-4xl),24px)] border border-border/60 bg-card p-6 shadow-sm">
+              <div className="flex min-h-full flex-col rounded-[min(var(--radius-4xl),24px)] border border-border/60 bg-surface p-6 shadow-sm">
                 <IrisPage schema={schema} showEditButton={false} />
               </div>
             </div>
@@ -827,8 +827,8 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
 
         {/* Mode C: Raw JSON Code Editor */}
         {mode === "code" && (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/20 p-4 md:p-6">
-            <div className="flex min-h-0 w-full flex-1 flex-col space-y-3 rounded-[min(var(--radius-4xl),24px)] border border-border/80 bg-card p-4 shadow-sm">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-accent/20 p-4 md:p-6">
+            <div className="flex min-h-0 w-full flex-1 flex-col space-y-3 rounded-[min(var(--radius-4xl),24px)] border border-border/80 bg-surface p-4 shadow-sm">
               <div className="flex shrink-0 items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   {codeError ? (
@@ -847,8 +847,8 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
                 <Button
                   size="xs"
                   variant="outline"
-                  isDisabled={Boolean(codeError)}
-                  onPress={() => {
+                  disabled={Boolean(codeError)}
+                  onClick={() => {
                     try {
                       const parsed = JSON.parse(codeJsonText)
                       const pretty = JSON.stringify(parsed, null, 2)
@@ -864,13 +864,13 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
                 </Button>
               </div>
 
-              {codeError && <div className="shrink-0 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">{codeError}</div>}
+              {codeError && <div className="shrink-0 rounded-xl border border-destructive/30 bg-negative-vibrant/10 px-3 py-1.5 text-xs text-negative-vibrant">{codeError}</div>}
 
               <div className="min-h-0 w-full flex-1 overflow-hidden">
                 <Textarea
                   value={codeJsonText}
                   onChange={handleCodeJsonChange}
-                  className="field-sizing-fixed h-full w-full resize-none overflow-auto rounded-xl border border-input/60 bg-muted/20 p-4 font-mono text-xs leading-relaxed whitespace-pre focus-visible:ring-primary"
+                  className="field-sizing-fixed h-full w-full resize-none overflow-auto rounded-xl border border-input/60 bg-accent/20 p-4 font-mono text-xs leading-relaxed whitespace-pre focus-visible:ring-primary"
                   spellCheck={false}
                   aria-label="Raw JSON Schema Editor"
                 />
@@ -892,14 +892,14 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div>
                 <h3 className="text-sm font-semibold">Import Document JSON</h3>
-                <p className="text-xs text-muted-foreground">Paste any valid IrisPage schema JSON to load into the builder.</p>
+                <p className="text-xs text-grey-vibrant">Paste any valid IrisPage schema JSON to load into the builder.</p>
               </div>
-              <Button size="icon-xs" variant="ghost" onPress={() => setIsImportModalOpen(false)} aria-label="Close">
+              <Button size="xs" variant="ghost" onClick={() => setIsImportModalOpen(false)} aria-label="Close">
                 <IconX className="size-4" />
               </Button>
             </div>
 
-            {importError && <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">{importError}</div>}
+            {importError && <div className="rounded-xl border border-destructive/30 bg-negative-vibrant/10 px-3 py-2 text-xs text-negative-vibrant">{importError}</div>}
 
             <Textarea
               value={importJsonText}
@@ -914,10 +914,10 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
             />
 
             <div className="flex justify-end gap-2 border-t border-border/40 pt-2">
-              <Button size="sm" variant="ghost" onPress={() => setIsImportModalOpen(false)}>
+              <Button size="s" variant="ghost" onClick={() => setIsImportModalOpen(false)}>
                 Cancel
               </Button>
-              <Button size="sm" variant="default" onPress={handleApplyImport}>
+              <Button size="s" variant="primary" onClick={handleApplyImport}>
                 Import Schema
               </Button>
             </div>
@@ -940,19 +940,19 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-foreground">Unsaved Changes</h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">You have unsaved edits in this document. Save your changes before exiting or discard them.</p>
+                <p className="mt-1 text-xs leading-relaxed text-grey-vibrant">You have unsaved edits in this document. Save your changes before exiting or discard them.</p>
               </div>
             </div>
 
             <div className="flex flex-wrap justify-end gap-2 border-t border-border/40 pt-3">
-              <Button size="sm" variant="ghost" onPress={() => setIsExitConfirmOpen(false)}>
+              <Button size="s" variant="ghost" onClick={() => setIsExitConfirmOpen(false)}>
                 Keep Editing
               </Button>
               <Button
-                size="sm"
+                size="s"
                 variant="outline"
-                className="text-destructive hover:bg-destructive/10"
-                onPress={() => {
+                className="text-negative-vibrant hover:bg-negative-vibrant/10"
+                onClick={() => {
                   setIsExitConfirmOpen(false)
                   onExit()
                 }}
@@ -961,10 +961,10 @@ export function PageBuilder({ initialSchema, onExit, onSave, embedded = false }:
               </Button>
               {onSave && (
                 <Button
-                  size="sm"
-                  variant="default"
-                  isDisabled={isSaving}
-                  onPress={async () => {
+                  size="s"
+                  variant="primary"
+                  disabled={isSaving}
+                  onClick={async () => {
                     const saved = await handleSave()
                     if (saved) {
                       setIsExitConfirmOpen(false)

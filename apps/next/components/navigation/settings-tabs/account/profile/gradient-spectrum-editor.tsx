@@ -172,7 +172,7 @@ export function GradientSpectrumEditor({
       {/* Header with Title, Even Spacing, and Add Stop Button */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-          <IconColorSwatch className="size-3.5 text-primary" />
+          <IconColorSwatch className="size-3.5 text-primary-vibrant" />
           <span>{title}</span>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -339,7 +339,7 @@ export function GradientSpectrumEditor({
               disabled={disabled || colors.length <= minStops}
               onClick={handleRemoveActiveStop}
               aria-label={colors.length <= minStops ? t("minStopsReached") : t("removeStop")}
-              className="hover:bg-destructive/10 hover:text-destructive"
+              className="hover:bg-negative-vibrant/10 hover:text-negative-vibrant"
             >
               <IconTrash className="size-3.5" />
             </Button>

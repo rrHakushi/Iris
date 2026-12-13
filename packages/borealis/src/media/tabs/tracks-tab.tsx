@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react"
 import { IconDisc, IconSearch, IconClock } from "@NamelessLiberty/hephaestus/icons"
-import { Input } from "@workspace/ui/components/input"
+import { Input } from "@NamelessLiberty/hephaestus"
 import type { MusicTrackItem } from "../media-types"
 import { MusicTracklist } from "../music/music-tracklist"
 
@@ -43,12 +43,12 @@ export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrac
       {/* Header bar with count, total duration, and search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
             <IconDisc className="size-5" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
             <h2 className="text-base font-semibold text-foreground">Album Tracklist</h2>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs text-grey-vibrant">
               <span>{tracks.length} tracks</span>
               {totalDurationStr && (
                 <>
@@ -62,7 +62,7 @@ export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrac
 
         {tracks.length > 5 && (
           <div className="relative w-full sm:w-64">
-            <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" aria-hidden="true" />
             <Input type="text" placeholder="Search tracks..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-2xl ps-8 text-xs" />
           </div>
         )}

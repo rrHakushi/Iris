@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useRef, useEffect } from "react"
 import { IconChevronDown, IconChevronRight, IconCheck, IconDeviceTv } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import type { CanonicalMediaCategory } from "./types"
 
 export interface TvSeasonItem {
@@ -312,10 +312,10 @@ export function MediaListTvTab({
   if (isAnime) {
     if (animeTotalEpisodes <= 0 && progress <= 0) {
       return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-grey-vibrant">
           <IconDeviceTv className="size-8 opacity-40" />
           <p className="mt-2 text-xs font-medium text-foreground">No Episode Data Available</p>
-          <p className="text-[11px] text-muted-foreground">Use the episode progress input in the General tab to track episodes.</p>
+          <p className="text-[11px] text-grey-vibrant">Use the episode progress input in the General tab to track episodes.</p>
         </div>
       )
     }
@@ -327,7 +327,7 @@ export function MediaListTvTab({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">Episodes</h3>
-            <Badge variant={isAllWatched ? "default" : "secondary"} className="px-2 py-0.5 font-mono text-[10px]">
+            <Badge variant={isAllWatched ? "primary" : "secondary"} className="px-2 py-0.5 font-mono text-[10px]">
               {progress} / {typeof episodeCount === "number" && episodeCount > 0 ? episodeCount : episodes && episodes.length > 0 ? `${episodes.length}+` : "?"}
             </Badge>
           </div>
@@ -338,7 +338,7 @@ export function MediaListTvTab({
         </div>
 
         {/* Vertical Scrollable Episodes List */}
-        <div className="no-scrollbar max-h-[380px] space-y-1.5 overflow-y-auto rounded-2xl border border-border bg-muted/30 p-2.5 pe-1">
+        <div className="no-scrollbar max-h-[380px] space-y-1.5 overflow-y-auto rounded-2xl border border-border bg-accent/30 p-2.5 pe-1">
           {Array.from({ length: animeTotalEpisodes }, (_, idx) => {
             const epNum = idx + 1
             const isWatched = epNum <= progress
@@ -354,16 +354,16 @@ export function MediaListTvTab({
                 type="button"
                 onClick={() => handleAnimeToggleEpisode(epNum)}
                 className={`group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-2.5 text-start transition-colors ${
-                  isWatched ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:border-border/80 hover:bg-muted hover:text-foreground"
+                  isWatched ? "border-primary/40 bg-primary-vibrant/10 text-primary-vibrant" : "border-border bg-surface text-grey-vibrant hover:border-border/80 hover:bg-accent hover:text-foreground"
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">Ep {epNum}</span>
+                  <span className="w-12 shrink-0 font-mono text-xs font-bold text-grey-vibrant">Ep {epNum}</span>
                   {displayTitle ? <span className={`truncate text-xs font-medium ${isWatched ? "font-semibold text-foreground" : "text-foreground"}`}>{displayTitle}</span> : null}
                 </div>
                 <span
                   className={`flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                    isWatched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card group-hover:border-foreground/40"
+                    isWatched ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-border bg-surface group-hover:border-foreground/40"
                   }`}
                 >
                   {isWatched && <IconCheck className="size-2.5 stroke-[3]" />}
@@ -382,7 +382,7 @@ export function MediaListTvTab({
   if (effectiveSeasons.length === 0) {
     if (isLoading) {
       return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-grey-vibrant">
           <IconDeviceTv className="size-8 animate-pulse opacity-50" />
           <p className="mt-2 text-xs font-medium text-foreground">Loading seasons & episodes...</p>
         </div>
@@ -390,10 +390,10 @@ export function MediaListTvTab({
     }
 
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-grey-vibrant">
         <IconDeviceTv className="size-8 opacity-40" />
         <p className="mt-2 text-xs font-medium text-foreground">No Season Data Available</p>
-        <p className="text-[11px] text-muted-foreground">Use the general progress stepper on the first tab to track overall episodes.</p>
+        <p className="text-[11px] text-grey-vibrant">Use the general progress stepper on the first tab to track overall episodes.</p>
       </div>
     )
   }
@@ -412,24 +412,24 @@ export function MediaListTvTab({
           const isFullyWatched = count > 0 && watchedInSeason >= count
 
           return (
-            <div key={seasonNum} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div key={seasonNum} className="overflow-hidden rounded-2xl border border-border bg-surface">
               {/* Season Header Accordion Trigger */}
-              <div className="flex cursor-pointer items-center justify-between gap-2 p-3 transition-colors hover:bg-muted/50" onClick={() => toggleSeasonExpanded(seasonNum)}>
+              <div className="flex cursor-pointer items-center justify-between gap-2 p-3 transition-colors hover:bg-accent/50" onClick={() => toggleSeasonExpanded(seasonNum)}>
                 <div className="flex min-w-0 items-center gap-2">
-                  <button type="button" className="text-muted-foreground transition-transform" aria-label="Expand season">
+                  <button type="button" className="text-grey-vibrant transition-transform" aria-label="Expand season">
                     {isExpanded ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
                   </button>
                   <span className="truncate text-xs font-semibold text-foreground">
                     Season {seasonNum}
                     {season.title && season.title.trim().toLowerCase() !== `season ${seasonNum}`.toLowerCase() ? ` • ${season.title}` : ""}
                   </span>
-                  <Badge variant={count > 0 ? (isFullyWatched ? "default" : "secondary") : "outline"} className="px-1.5 py-0 font-mono text-[10px]">
+                  <Badge variant={count > 0 ? (isFullyWatched ? "primary" : "secondary") : "outline"} className="px-1.5 py-0 font-mono text-[10px]">
                     {count > 0 ? `${watchedInSeason} / ${count}` : "0 episodes"}
                   </Badge>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                  <Button variant="outline" size="xs" isDisabled={count <= 0} onClick={() => handleMarkTvSeasonAll(season, !isFullyWatched)} className="h-6.5 border-border text-[11px] font-medium disabled:opacity-40">
+                  <Button variant="outline" size="xs" disabled={count <= 0} onClick={() => handleMarkTvSeasonAll(season, !isFullyWatched)} className="h-6.5 border-border text-[11px] font-medium disabled:opacity-40">
                     {isFullyWatched ? "Reset" : "Mark Watched"}
                   </Button>
                 </div>
@@ -438,7 +438,7 @@ export function MediaListTvTab({
               {/* Episode Vertical Scrollable List or Empty State */}
               {isExpanded &&
                 (count > 0 ? (
-                  <div className="no-scrollbar max-h-[300px] space-y-1.5 overflow-y-auto border-t border-border bg-muted/20 p-2.5 pe-1">
+                  <div className="no-scrollbar max-h-[300px] space-y-1.5 overflow-y-auto border-t border-border bg-accent/20 p-2.5 pe-1">
                     {Array.from({ length: count }, (_, idx) => {
                       const epNum = idx + 1
                       const isWatched = isEpisodeWatched(seasonNum, epNum)
@@ -452,16 +452,16 @@ export function MediaListTvTab({
                           type="button"
                           onClick={() => handleToggleTvEpisode(seasonNum, epNum)}
                           className={`group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-2 text-xs font-medium transition-colors ${
-                            isWatched ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:border-border/80 hover:bg-muted hover:text-foreground"
+                            isWatched ? "border-primary/40 bg-primary-vibrant/10 text-primary-vibrant" : "border-border bg-surface text-grey-vibrant hover:border-border/80 hover:bg-accent hover:text-foreground"
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">Ep {epNum}</span>
+                            <span className="w-12 shrink-0 font-mono text-xs font-bold text-grey-vibrant">Ep {epNum}</span>
                             {displayTitle ? <span className={`truncate text-xs font-medium ${isWatched ? "font-semibold text-foreground" : "text-foreground"}`}>{displayTitle}</span> : null}
                           </div>
                           <span
                             className={`flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                              isWatched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card group-hover:border-foreground/40"
+                              isWatched ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-border bg-surface group-hover:border-foreground/40"
                             }`}
                           >
                             {isWatched && <IconCheck className="size-2.5 stroke-[3]" />}
@@ -471,8 +471,8 @@ export function MediaListTvTab({
                     })}
                   </div>
                 ) : (
-                  <div className="border-t border-border bg-muted/10 p-4 text-center">
-                    <p className="text-xs font-medium text-muted-foreground">No episodes released or available yet for Season {seasonNum}.</p>
+                  <div className="border-t border-border bg-accent/10 p-4 text-center">
+                    <p className="text-xs font-medium text-grey-vibrant">No episodes released or available yet for Season {seasonNum}.</p>
                   </div>
                 ))}
             </div>

@@ -13,8 +13,8 @@ export interface FavoriteButtonProps {
   targetId: number
   type: FavoriteType
   title?: string
-  variant?: "default" | "secondary" | "outline" | "ghost"
-  size?: "default" | "sm" | "xs" | "icon" | "icon-sm"
+  variant?: "primary" | "secondary" | "outline" | "ghost"
+  size?: "primary" | "sm" | "xs" | "icon" | "icon-sm"
   showLabel?: boolean
   className?: string
 }
@@ -212,11 +212,11 @@ export function FavoriteButton({ targetId, type, title, variant = "secondary", s
       onClick={handleToggleFavorite}
       className={cn(
         "transition-none",
-        isFavorited ? "text-primary hover:text-primary" : "text-(--foreground) hover:text-primary",
+        isFavorited ? "text-primary-vibrant hover:text-primary-vibrant" : "text-(--foreground) hover:text-primary-vibrant",
         className
       )}
     >
-      <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary")} aria-hidden="true" />
+      <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary-vibrant")} aria-hidden="true" />
       {showLabel && <span className="text-xs font-semibold">{isFavorited ? "Favorited" : "Favorite"}</span>}
     </Button>
   )

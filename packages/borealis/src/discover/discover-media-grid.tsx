@@ -70,7 +70,7 @@ export function DiscoverMediaGrid({
     return (
       <Grid mode="auto-fill" minColumnWidth="10rem" gap="m" className={className}>
         {Array.from({ length: 24 }).map((_, i) => (
-          <Card key={i} variant="default" size="s" className="gap-2 p-2">
+          <Card key={i} variant="primary" size="s" className="gap-2 p-2">
             <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-full" />
@@ -83,13 +83,13 @@ export function DiscoverMediaGrid({
   if (items.length === 0) {
     return (
       <Card variant="outline" size="l" className="items-center justify-center border-dashed py-16 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
+        <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
           <IconInbox className="size-7" />
         </div>
         <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">
           {searchQuery ? `No ${category} found matching "${searchQuery}"` : `No ${category} found`}
         </h3>
-        <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">
           {searchQuery
             ? "Try another keyword, or clear active filters to discover more media."
             : "No items match your selected filters. Try clearing some filters to broaden your discovery."}
@@ -132,7 +132,7 @@ export function DiscoverMediaGrid({
 
       <div ref={sentinelRef} className="flex h-14 w-full items-center justify-center">
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-grey-vibrant">
             <Spinner className="size-4" />
             <span>Loading more {category}…</span>
           </div>

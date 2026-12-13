@@ -189,11 +189,11 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                   onClick={() => setGroupType("section")}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-1 rounded-xl border p-2.5 text-start transition-all",
-                    groupType === "section" ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary/30" : "border-border/60 bg-background hover:bg-(--accent)/60"
+                    groupType === "section" ? "border-primary bg-primary-vibrant/10 shadow-xs ring-1 ring-primary/30" : "border-border/60 bg-background hover:bg-(--accent)/60"
                   )}
                 >
                   <div className="flex items-center gap-1.5">
-                    <IconLayoutList className="size-4 text-primary" />
+                    <IconLayoutList className="size-4 text-primary-vibrant" />
                     <span className="text-xs font-bold text-foreground">{t("typeSection")}</span>
                   </div>
                   <span className="text-[11px] text-(--color-grey-vibrant)">{t("typeSectionDesc")}</span>
@@ -204,11 +204,11 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                   onClick={() => setGroupType("folder")}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-1 rounded-xl border p-2.5 text-start transition-all",
-                    groupType === "folder" ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary/30" : "border-border/60 bg-background hover:bg-(--accent)/60"
+                    groupType === "folder" ? "border-primary bg-primary-vibrant/10 shadow-xs ring-1 ring-primary/30" : "border-border/60 bg-background hover:bg-(--accent)/60"
                   )}
                 >
                   <div className="flex items-center gap-1.5">
-                    <IconFolders className="size-4 text-primary" />
+                    <IconFolders className="size-4 text-primary-vibrant" />
                     <span className="text-xs font-bold text-foreground">{t("typeFolder")}</span>
                   </div>
                   <span className="text-[11px] text-(--color-grey-vibrant)">{t("typeFolderDesc")}</span>
@@ -248,7 +248,7 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                     onClick={() => setSelectedIcon(opt.id)}
                     className={cn(
                       "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                      isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
+                      isSelected ? "border-primary bg-primary-vibrant/20 text-primary-vibrant shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                     )}
                     title={opt.label}
                     aria-label={opt.label}
@@ -291,11 +291,11 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
               {customLinks.map((link) => (
                 <div key={link.id} className="flex items-center justify-between rounded-xl border border-border/50 bg-background px-2.5 py-1.5 text-xs">
                   <div className="flex items-center gap-2 truncate">
-                    <IconLink className="size-3.5 shrink-0 text-primary" />
+                    <IconLink className="size-3.5 shrink-0 text-primary-vibrant" />
                     <span className="truncate font-semibold">{link.label}</span>
                     <span className="truncate text-[11px] text-(--color-grey-vibrant)">({link.href})</span>
                   </div>
-                  <button type="button" onClick={() => handleRemoveCustomLink(link.id)} className="cursor-pointer text-(--color-grey-vibrant) hover:text-destructive">
+                  <button type="button" onClick={() => handleRemoveCustomLink(link.id)} className="cursor-pointer text-(--color-grey-vibrant) hover:text-negative-vibrant">
                     <IconTrash className="size-3.5" />
                   </button>
                 </div>
@@ -331,11 +331,11 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                     onClick={() => toggleKey(s.key)}
                     className={cn(
                       "flex w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-start transition-all duration-150 select-none",
-                      isChecked ? "border-primary/50 bg-primary/10 shadow-xs" : "border-transparent bg-background/60 hover:border-border hover:bg-(--accent)/40"
+                      isChecked ? "border-primary/50 bg-primary-vibrant/10 shadow-xs" : "border-transparent bg-background/60 hover:border-border hover:bg-(--accent)/40"
                     )}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors", isChecked ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
+                      <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors", isChecked ? "bg-primary-vibrant text-primary-vibrant-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                         {s.icon ? <span className="size-4 shrink-0">{s.icon}</span> : <IconFolder className="size-4" />}
                       </div>
                       <div className="flex flex-col truncate">
@@ -352,7 +352,7 @@ export function SidebarCustomGroupDialog({ open, onOpenChange, initialGroup, onS
                       </div>
                     </div>
 
-                    <div className={cn("flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors", isChecked ? "border-primary bg-primary text-primary-foreground" : "border-border/70 bg-background")}>
+                    <div className={cn("flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors", isChecked ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-border/70 bg-background")}>
                       {isChecked && <IconCheck className="size-3.5 stroke-[3]" />}
                     </div>
                   </button>

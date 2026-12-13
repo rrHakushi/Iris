@@ -4,9 +4,9 @@ import * as React from "react"
 import { IconAdjustments, IconArrowDown, IconArrowUp, IconArrowsMaximize, IconChevronRight, IconCornerLeftUp, IconCopy, IconPlus, IconRowInsertBottom, IconRowInsertTop, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 
 import { IrisErrorBoundary, VOID_HTML_TAGS, resolveComponent, resolveProps, type IrisChild, type IrisNode } from "@/components/iris-page"
-import { cn } from "@workspace/ui/lib/utils"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
 import type { NodePath, ViewportMode } from "./types"
 import { getNodeBreadcrumbs, getNodeByPath, getNodeEditableText, getNodeParentPath, getSiblingInfo, hasElementChildren, type SectionPresetType } from "./ast-utils"
 
@@ -242,7 +242,7 @@ export function Canvas({
 
     const SlotComponent = resolveComponent(slotNode.type)
     if (!SlotComponent) {
-      return <span className="text-xs text-destructive">&lt;{slotNode.type}&gt;</span>
+      return <span className="text-xs text-negative-vibrant">&lt;{slotNode.type}&gt;</span>
     }
 
     const resolvedSlotProps = resolveProps(slotNode.props, (nested: any) => renderSlotPreview(nested))
@@ -298,7 +298,7 @@ export function Canvas({
             onSelectPath(currentPath)
             onOpenProperties?.(currentPath)
           }}
-          className={cn("my-1 cursor-pointer rounded-xl border border-destructive/50 bg-destructive/10 p-2 text-xs text-destructive transition-all", selected && "ring-2 ring-primary ring-offset-2 ring-offset-background")}
+          className={cn("my-1 cursor-pointer rounded-xl border border-destructive/50 bg-negative-vibrant/10 p-2 text-xs text-negative-vibrant transition-all", selected && "ring-2 ring-primary ring-offset-2 ring-offset-background")}
         >
           Unknown component: <code>&lt;{nodeType}&gt;</code>
         </div>
@@ -349,14 +349,14 @@ export function Canvas({
               e.stopPropagation()
               onSelectPath(currentPath)
             }}
-            className="group/slot @container flex min-h-20 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-border/70 bg-muted/15 p-2 transition-colors hover:border-primary/60 hover:bg-primary/5"
+            className="group/slot @container flex min-h-20 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-border/70 bg-accent/15 p-2 transition-colors hover:border-primary/60 hover:bg-primary-vibrant/5"
           >
-            {wireframeMode && <div className="mb-1 hidden max-w-full truncate text-center font-mono text-[10px] tracking-wider text-muted-foreground/70 uppercase select-none @[125px]:block">Empty {nodeType}</div>}
+            {wireframeMode && <div className="mb-1 hidden max-w-full truncate text-center font-mono text-[10px] tracking-wider text-grey-vibrant/70 uppercase select-none @[125px]:block">Empty {nodeType}</div>}
             <span title="Add component inside" className="inline-flex max-w-full">
               <Button
                 size="xs"
                 variant="outline"
-                onPress={() => {
+                onClick={() => {
                   onSelectPath(currentPath)
                   if (onOpenPicker) {
                     onOpenPicker(currentPath, "inside")
@@ -365,9 +365,9 @@ export function Canvas({
                   }
                 }}
                 aria-label="Add component inside"
-                className="max-w-full gap-1 bg-background/90 px-2 text-xs shadow-xs hover:border-primary hover:text-primary"
+                className="max-w-full gap-1 bg-background/90 px-2 text-xs shadow-xs hover:border-primary hover:text-primary-vibrant"
               >
-                <IconPlus className="size-3.5 shrink-0 text-primary" />
+                <IconPlus className="size-3.5 shrink-0 text-primary-vibrant" />
                 <span className="hidden truncate @[115px]:inline">Add block</span>
               </Button>
             </span>
@@ -398,7 +398,7 @@ export function Canvas({
       }
     }
 
-    const wireframeClass = wireframeMode ? (isSection ? "outline-1 outline-dashed outline-border/80 bg-muted/5 rounded-2xl" : isContainer ? "outline-1 outline-dashed outline-border/60 rounded-lg" : "") : ""
+    const wireframeClass = wireframeMode ? (isSection ? "outline-1 outline-dashed outline-border/80 bg-accent/5 rounded-2xl" : isContainer ? "outline-1 outline-dashed outline-border/60 rounded-lg" : "") : ""
 
     const selectionClass = selected ? "ring-2 ring-primary ring-offset-2 ring-offset-background rounded-md" : "hover:ring-1 hover:ring-primary/40 hover:rounded-sm"
 
@@ -451,18 +451,18 @@ export function Canvas({
   }, [root])
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/20">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-accent/20">
       {/* Top Breadcrumbs & Quick Actions Bar */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/40 bg-background/80 px-4 py-2 text-xs text-muted-foreground backdrop-blur-xs">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/40 bg-background/80 px-4 py-2 text-xs text-grey-vibrant backdrop-blur-xs">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           <span className="me-1 shrink-0 font-semibold text-foreground">Tree:</span>
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={crumb.path.join("-") || "root"}>
-              {idx > 0 && <IconChevronRight className="size-3 shrink-0 text-muted-foreground/60" />}
+              {idx > 0 && <IconChevronRight className="size-3 shrink-0 text-grey-vibrant/60" />}
               <button
                 type="button"
                 onClick={() => onSelectPath(crumb.path)}
-                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors ${isSelected(crumb.path) ? "bg-primary/10 font-bold text-primary" : "hover:bg-muted hover:text-foreground"}`}
+                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors ${isSelected(crumb.path) ? "bg-primary-vibrant/10 font-bold text-primary-vibrant" : "hover:bg-accent hover:text-foreground"}`}
               >
                 {crumb.label}
               </button>
@@ -474,20 +474,20 @@ export function Canvas({
           {selectedPath.length > 0 && (
             <>
               <span title="Select parent node (Esc)" className="inline-flex">
-                <Button size="icon-xs" variant="ghost" onPress={() => onSelectPath(getNodeParentPath(selectedPath))} aria-label="Select Parent">
+                <Button size="xs" variant="ghost" onClick={() => onSelectPath(getNodeParentPath(selectedPath))} aria-label="Select Parent">
                   <IconCornerLeftUp className="size-3.5" />
                 </Button>
               </span>
-              <Button size="icon-xs" variant="ghost" isDisabled={!siblingInfo.canMoveUp} onPress={() => onMoveNode(selectedPath, "up")} aria-label="Move Up">
+              <Button size="xs" variant="ghost" disabled={!siblingInfo.canMoveUp} onClick={() => onMoveNode(selectedPath, "up")} aria-label="Move Up">
                 <IconArrowUp className="size-3" />
               </Button>
-              <Button size="icon-xs" variant="ghost" isDisabled={!siblingInfo.canMoveDown} onPress={() => onMoveNode(selectedPath, "down")} aria-label="Move Down">
+              <Button size="xs" variant="ghost" disabled={!siblingInfo.canMoveDown} onClick={() => onMoveNode(selectedPath, "down")} aria-label="Move Down">
                 <IconArrowDown className="size-3" />
               </Button>
-              <Button size="icon-xs" variant="ghost" onPress={() => onDuplicateNode(selectedPath)} aria-label="Duplicate">
+              <Button size="xs" variant="ghost" onClick={() => onDuplicateNode(selectedPath)} aria-label="Duplicate">
                 <IconCopy className="size-3" />
               </Button>
-              <Button size="icon-xs" variant="ghost" onPress={() => onDeleteNode(selectedPath)} aria-label="Delete Node" className="text-destructive hover:bg-destructive/10">
+              <Button size="xs" variant="ghost" onClick={() => onDeleteNode(selectedPath)} aria-label="Delete Node" className="text-negative-vibrant hover:bg-negative-vibrant/10">
                 <IconTrash className="size-3" />
               </Button>
               <div className="mx-1 h-3 w-px bg-border/60" />
@@ -495,14 +495,14 @@ export function Canvas({
           )}
 
           {onToggleRootWidth && isRootSelected && (
-            <Button size="xs" variant="outline" onPress={onToggleRootWidth} className="h-6 gap-1 px-2 text-[11px]" aria-label="Toggle between full width and boxed container">
-              <IconArrowsMaximize className="size-3 text-primary" />
+            <Button size="xs" variant="outline" onClick={onToggleRootWidth} className="h-6 gap-1 px-2 text-[11px]" aria-label="Toggle between full width and boxed container">
+              <IconArrowsMaximize className="size-3 text-primary-vibrant" />
               <span className="hidden sm:inline">Width</span>
             </Button>
           )}
 
           {onOpenProperties && (
-            <Button size="xs" variant="ghost" onPress={() => onOpenProperties(selectedPath)} className="shrink-0 gap-1 text-[11px] text-primary hover:bg-primary/10">
+            <Button size="xs" variant="ghost" onClick={() => onOpenProperties(selectedPath)} className="shrink-0 gap-1 text-[11px] text-primary-vibrant hover:bg-primary-vibrant/10">
               <IconAdjustments className="size-3.5" />
               <span className="hidden sm:inline">Inspector</span>
             </Button>
@@ -514,7 +514,7 @@ export function Canvas({
       <div ref={viewportAreaRef} className="relative min-h-0 flex-1 overflow-hidden">
         <div ref={scrollContainerRef} onClick={() => onSelectPath([])} className="h-full overflow-y-auto p-4 sm:p-6 md:p-8">
           <div className={`transition-all duration-200 ${viewportWidthClass}`}>
-            <div onClick={(e) => e.stopPropagation()} className="min-h-[420px] rounded-[min(var(--radius-4xl),24px)] border border-border/60 bg-card p-6 pt-10 shadow-sm">
+            <div onClick={(e) => e.stopPropagation()} className="min-h-[420px] rounded-[min(var(--radius-4xl),24px)] border border-border/60 bg-surface p-6 pt-10 shadow-sm">
               <IrisErrorBoundary fallbackNodeName={root?.type || "Canvas"} resetKey={schemaResetKey}>
                 {renderEditableNode(root, [])}
               </IrisErrorBoundary>
@@ -522,18 +522,18 @@ export function Canvas({
               {/* Bottom Add Section Button */}
               <div className="mt-8 flex items-center justify-center py-4">
                 <Button
-                  size="sm"
+                  size="s"
                   variant="outline"
-                  onPress={() => {
+                  onClick={() => {
                     if (onOpenPicker) {
                       onOpenPicker([], "inside")
                     } else if (onAddSection) {
                       onAddSection("3-col")
                     }
                   }}
-                  className="gap-2 rounded-2xl border-dashed border-border/80 px-5 py-2.5 text-xs font-semibold shadow-xs transition-all hover:border-primary hover:bg-primary/5 hover:text-primary"
+                  className="gap-2 rounded-2xl border-dashed border-border/80 px-5 py-2.5 text-xs font-semibold shadow-xs transition-all hover:border-primary hover:bg-primary-vibrant/5 hover:text-primary-vibrant"
                 >
-                  <IconPlus className="size-4 text-primary" />
+                  <IconPlus className="size-4 text-primary-vibrant" />
                   <span>Add section</span>
                 </Button>
               </div>
@@ -549,7 +549,7 @@ export function Canvas({
             style={{ top: toolbarPos.top, left: toolbarPos.left }}
             className="pointer-events-auto absolute z-40 flex max-w-[calc(100%-16px)] items-center gap-0.5 overflow-x-auto rounded-xl border border-border/90 bg-background/95 px-2 py-1 whitespace-nowrap shadow-xl backdrop-blur-md"
           >
-            <Badge variant="default" className="h-4 shrink-0 px-1.5 font-mono text-[10px] shadow-xs">
+            <Badge variant="primary" className="h-4 shrink-0 px-1.5 font-mono text-[10px] shadow-xs">
               {isRootSelected ? `Root <${selectedNode.type}>` : `<${selectedNode.type}>`}
             </Badge>
 
@@ -557,26 +557,26 @@ export function Canvas({
               <>
                 <div className="mx-0.5 h-3 w-px shrink-0 bg-border/60" />
                 {onOpenProperties && (
-                  <Button size="icon-xs" variant="ghost" onPress={() => onOpenProperties(selectedPath)} aria-label="Inspect Root" className="text-primary hover:bg-primary/10">
+                  <Button size="xs" variant="ghost" onClick={() => onOpenProperties(selectedPath)} aria-label="Inspect Root" className="text-primary-vibrant hover:bg-primary-vibrant/10">
                     <IconAdjustments className="size-3.5" />
                   </Button>
                 )}
                 <span title="Add inside root" className="inline-flex">
                   <Button
-                    size="icon-xs"
+                    size="xs"
                     variant="ghost"
-                    onPress={() => {
+                    onClick={() => {
                       if (onOpenPicker) onOpenPicker([], "inside")
                       else onInsertChild([])
                     }}
                     aria-label="Add Child Inside Root"
                   >
-                    <IconPlus className="size-3 text-primary" />
+                    <IconPlus className="size-3 text-primary-vibrant" />
                   </Button>
                 </span>
                 {onToggleRootWidth && (
-                  <Button size="xs" variant="ghost" onPress={onToggleRootWidth} className="h-5 gap-1 px-1.5 text-[10px] font-medium">
-                    <IconArrowsMaximize className="size-3 text-primary" />
+                  <Button size="xs" variant="ghost" onClick={onToggleRootWidth} className="h-5 gap-1 px-1.5 text-[10px] font-medium">
+                    <IconArrowsMaximize className="size-3 text-primary-vibrant" />
                     <span>Stretch Width</span>
                   </Button>
                 )}
@@ -586,14 +586,14 @@ export function Canvas({
                 <div className="mx-0.5 h-3 w-px shrink-0 bg-border/60" />
 
                 <span title="Select parent" className="inline-flex">
-                  <Button size="icon-xs" variant="ghost" onPress={() => onSelectPath(getNodeParentPath(selectedPath))} aria-label="Select Parent">
+                  <Button size="xs" variant="ghost" onClick={() => onSelectPath(getNodeParentPath(selectedPath))} aria-label="Select Parent">
                     <IconCornerLeftUp className="size-3.5" />
                   </Button>
                 </span>
 
                 {onOpenProperties && (
                   <span title="Inspect properties" className="inline-flex">
-                    <Button size="icon-xs" variant="ghost" onPress={() => onOpenProperties(selectedPath)} aria-label="Inspect Node" className="text-primary hover:bg-primary/10">
+                    <Button size="xs" variant="ghost" onClick={() => onOpenProperties(selectedPath)} aria-label="Inspect Node" className="text-primary-vibrant hover:bg-primary-vibrant/10">
                       <IconAdjustments className="size-3.5" />
                     </Button>
                   </span>
@@ -601,9 +601,9 @@ export function Canvas({
 
                 <span title="Insert above" className="inline-flex">
                   <Button
-                    size="icon-xs"
+                    size="xs"
                     variant="ghost"
-                    onPress={() => {
+                    onClick={() => {
                       if (onOpenPicker) onOpenPicker(selectedPath, "above")
                       else onInsertAdjacent?.(selectedPath, "above")
                     }}
@@ -615,9 +615,9 @@ export function Canvas({
 
                 <span title="Insert below" className="inline-flex">
                   <Button
-                    size="icon-xs"
+                    size="xs"
                     variant="ghost"
-                    onPress={() => {
+                    onClick={() => {
                       if (onOpenPicker) onOpenPicker(selectedPath, "below")
                       else onInsertAdjacent?.(selectedPath, "below")
                     }}
@@ -630,19 +630,19 @@ export function Canvas({
                 <div className="mx-0.5 h-3 w-px shrink-0 bg-border/60" />
 
                 <span title="Move up" className="inline-flex">
-                  <Button size="icon-xs" variant="ghost" isDisabled={!siblingInfo.canMoveUp} onPress={() => onMoveNode(selectedPath, "up")} aria-label="Move Up">
+                  <Button size="xs" variant="ghost" disabled={!siblingInfo.canMoveUp} onClick={() => onMoveNode(selectedPath, "up")} aria-label="Move Up">
                     <IconArrowUp className="size-3" />
                   </Button>
                 </span>
 
                 <span title="Move down" className="inline-flex">
-                  <Button size="icon-xs" variant="ghost" isDisabled={!siblingInfo.canMoveDown} onPress={() => onMoveNode(selectedPath, "down")} aria-label="Move Down">
+                  <Button size="xs" variant="ghost" disabled={!siblingInfo.canMoveDown} onClick={() => onMoveNode(selectedPath, "down")} aria-label="Move Down">
                     <IconArrowDown className="size-3" />
                   </Button>
                 </span>
 
                 <span title="Duplicate" className="inline-flex">
-                  <Button size="icon-xs" variant="ghost" onPress={() => onDuplicateNode(selectedPath)} aria-label="Duplicate">
+                  <Button size="xs" variant="ghost" onClick={() => onDuplicateNode(selectedPath)} aria-label="Duplicate">
                     <IconCopy className="size-3" />
                   </Button>
                 </span>
@@ -650,21 +650,21 @@ export function Canvas({
                 {!VOID_HTML_TAGS.has((selectedNode.type || "").toLowerCase()) && (
                   <span title="Add child inside" className="inline-flex">
                     <Button
-                      size="icon-xs"
+                      size="xs"
                       variant="ghost"
-                      onPress={() => {
+                      onClick={() => {
                         if (onOpenPicker) onOpenPicker(selectedPath, "inside")
                         else onInsertChild(selectedPath)
                       }}
                       aria-label="Add Child Inside"
                     >
-                      <IconPlus className="size-3 text-primary" />
+                      <IconPlus className="size-3 text-primary-vibrant" />
                     </Button>
                   </span>
                 )}
 
                 <span title="Delete" className="inline-flex">
-                  <Button size="icon-xs" variant="ghost" onPress={() => onDeleteNode(selectedPath)} aria-label="Delete Node" className="text-destructive hover:bg-destructive/10">
+                  <Button size="xs" variant="ghost" onClick={() => onDeleteNode(selectedPath)} aria-label="Delete Node" className="text-negative-vibrant hover:bg-negative-vibrant/10">
                     <IconTrash className="size-3" />
                   </Button>
                 </span>

@@ -608,7 +608,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       {/* Edit List Modal */}
       {editingItem && (
         <MediaListModal
-          isOpen={Boolean(editingItem)}
+          open={Boolean(editingItem)}
           onOpenChange={(open) => {
             if (!open) setEditingItem(null)
           }}

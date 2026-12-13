@@ -877,7 +877,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="flex flex-col gap-1.5 md:col-span-2">
                     <Label className="text-xs font-medium">
-                      Primary Title <span className="text-destructive">*</span>
+                      Primary Title <span className="text-negative-vibrant">*</span>
                     </Label>
                     <Input value={titlePrimary} onChange={(e) => setTitlePrimary(e.target.value)} placeholder="e.g. Solo Leveling, Custom Campaign, Webnovel..." required />
                   </div>
@@ -1192,7 +1192,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                           onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, episodeCount: e.target.value } : x)))}
                           placeholder="Episodes"
                         />
-                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-destructive" onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}>
+                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
@@ -1253,7 +1253,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                         />
                         <Input className="col-span-5 h-8 text-xs" value={ep.name} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Episode title" />
                         <Input type="number" className="col-span-2 h-8 text-xs" value={ep.runtime} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x)))} placeholder="Min" />
-                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-destructive" onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}>
+                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
@@ -1309,7 +1309,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                         <Input className="col-span-4 h-8 text-xs" value={tr.titlePrimary} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x)))} placeholder="Track title" />
                         <Input className="col-span-3 h-8 text-xs" value={tr.artistName} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x)))} placeholder="Artist" />
                         <Input type="number" className="col-span-2 h-8 text-xs" value={tr.duration} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x)))} placeholder="Sec" />
-                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-destructive" onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}>
+                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
@@ -1352,7 +1352,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                         onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x)))}
                         placeholder={cf.type === "badges" ? "Tag 1, Tag 2" : "Value..."}
                       />
-                      <Button type="button" variant="ghost" size="s" iconOnly className="size-8 text-destructive sm:col-span-1" onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}>
+                      <Button type="button" variant="ghost" size="s" iconOnly className="size-8 text-negative-vibrant sm:col-span-1" onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}>
                         <IconTrash className="size-4" aria-hidden="true" />
                       </Button>
                     </div>
@@ -1477,7 +1477,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                             Primary
                           </button>
                           {progressFields.length > 1 && (
-                            <Button type="button" variant="ghost" size="s" iconOnly className="size-7 text-destructive" onClick={() => setProgressFields((prev) => prev.filter((_, i) => i !== idx))}>
+                            <Button type="button" variant="ghost" size="s" iconOnly className="size-7 text-negative-vibrant" onClick={() => setProgressFields((prev) => prev.filter((_, i) => i !== idx))}>
                               <IconTrash className="size-3.5" aria-hidden="true" />
                             </Button>
                           )}
@@ -1497,9 +1497,9 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
 
                   {/* Delete Item (Edit Mode Only) */}
                   {isEdit && (
-                    <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-negative-vibrant/5 px-4 py-3">
                       <div>
-                        <p className="text-xs font-semibold text-destructive">Delete Custom Item</p>
+                        <p className="text-xs font-semibold text-negative-vibrant">Delete Custom Item</p>
                         <p className="text-[11px] text-(--color-grey-vibrant)">Blocked if tracked, favorited, or custom-listed by other users.</p>
                       </div>
                       {confirmDelete ? (

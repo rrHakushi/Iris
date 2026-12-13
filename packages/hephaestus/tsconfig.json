@@ -2,8 +2,8 @@
   "extends": "@workspace/typescript-config/react-library.json",
   "compilerOptions": {
     "paths": {
-      "@NamelessLiberty/nier": ["./src/index.ts"],
-      "@NamelessLiberty/nier/*": ["./src/*"]
+      "@NamelessLiberty/hephaestus": ["./src/index.ts"],
+      "@NamelessLiberty/hephaestus/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"],

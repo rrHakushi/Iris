@@ -145,7 +145,7 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <IconLanguage className="size-4.5 text-primary" aria-hidden="true" />
+            <IconLanguage className="size-4.5 text-primary-vibrant" aria-hidden="true" />
             <CardTitle>{t("titleDisplayLanguage")}</CardTitle>
           </div>
         </CardHeader>
@@ -162,12 +162,12 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
                   onClick={() => setSelectedTitle(opt.value)}
                   className={cn(
                     "group relative flex flex-col items-start justify-between rounded-2xl border p-3.5 text-start transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    isSelected ? "border-primary bg-primary/10 shadow-xs shadow-primary/15" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
+                    isSelected ? "border-primary bg-primary-vibrant/10 shadow-xs shadow-primary/15" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   <div className="flex w-full items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">{opt.label}</span>
-                    <div className={cn("flex size-4.5 items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border/80 bg-background")}>
+                    <div className={cn("flex size-4.5 items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-border/80 bg-background")}>
                       {isSelected && <IconCheck className="size-3" aria-hidden="true" />}
                     </div>
                   </div>

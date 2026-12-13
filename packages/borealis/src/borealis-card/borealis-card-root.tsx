@@ -215,7 +215,7 @@ export function BorealisCardRoot({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          "bcard group/bcard relative flex rounded-(--radius-xl) border border-(--border) bg-(--surface) text-primary shadow-(--shadow-sm) transition-all duration-200 hover:border-primary/50 hover:shadow-(--shadow-md)",
+          "bcard group/bcard relative flex rounded-(--radius-xl) border border-(--border) bg-(--surface) text-primary-vibrant shadow-(--shadow-sm) transition-all duration-200 hover:border-primary/50 hover:shadow-(--shadow-md)",
           entryPriority === "EXTREME" && "border-e-2 border-t-2 border-e-(--color-deep-purple-vibrant) border-t-(--color-deep-purple-vibrant)",
           entryPriority === "ULTRA" && "border-e-2 border-t-2 border-e-(--color-priority-ultra-vibrant) border-t-(--color-priority-ultra-vibrant)",
           entryPriority === "HIGHER" && "border-e-2 border-t-2 border-e-(--color-dark-blue-vibrant) border-t-(--color-dark-blue-vibrant)",

@@ -88,7 +88,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
             {connection.avatarUrl ? (
               <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-8 shrink-0 rounded-full border border-border/50 object-cover shadow-2xs" />
             ) : (
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-vibrant/15 text-xs font-bold text-primary-vibrant">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
             )}
             <div className="min-w-0">
               <span className="block truncate text-xs font-bold text-foreground">{connection.displayName || connection.externalId || "Linked User"}</span>

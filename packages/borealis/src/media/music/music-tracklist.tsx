@@ -3,9 +3,9 @@
 import React, { useState, useRef, useMemo } from "react"
 import Link from "next/link"
 import { IconDisc, IconMusic, IconPlayerPlay, IconPlayerPause } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 import type { MusicTrackItem } from "../media-types"
 
 interface MusicTracklistProps {
@@ -104,8 +104,8 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
   if (tracks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-10 text-center">
-        <IconDisc className="size-8 text-muted-foreground/40" aria-hidden="true" />
-        <p className="mt-2 text-sm text-muted-foreground">No tracks available for this album.</p>
+        <IconDisc className="size-8 text-grey-vibrant/40" aria-hidden="true" />
+        <p className="mt-2 text-sm text-grey-vibrant">No tracks available for this album.</p>
       </div>
     )
   }
@@ -115,14 +115,14 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
       {displayedDiscs.map(([discNumber, discTracks]) => (
         <div key={discNumber} className="flex flex-col gap-2.5">
           {discs.length > 1 && (
-            <div className="flex items-center gap-2 px-1 text-xs font-semibold text-muted-foreground">
-              <IconDisc className="size-3.5 text-primary" aria-hidden="true" />
+            <div className="flex items-center gap-2 px-1 text-xs font-semibold text-grey-vibrant">
+              <IconDisc className="size-3.5 text-primary-vibrant" aria-hidden="true" />
               <span>Disc {discNumber}</span>
-              <span className="text-muted-foreground/60">• {discTracks.length} tracks</span>
+              <span className="text-grey-vibrant/60">• {discTracks.length} tracks</span>
             </div>
           )}
 
-          <div className="divide-y divide-border/20 overflow-hidden rounded-2xl border border-border/40 bg-card/60 shadow-xs">
+          <div className="divide-y divide-border/20 overflow-hidden rounded-2xl border border-border/40 bg-surface/60 shadow-xs">
             {discTracks.map((track, idx) => {
               const trackNum = track.trackNumber ?? idx + 1
               const isPlaying = playingTrackId === track.id
@@ -140,7 +140,7 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                           onClick={(e) => handleTogglePlay(e, track)}
                           className={cn(
                             "flex size-7 items-center justify-center rounded-full transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                            isPlaying ? "scale-105 bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground group-hover:scale-105 hover:bg-primary/10 hover:text-primary"
+                            isPlaying ? "scale-105 bg-primary-vibrant text-primary-vibrant-foreground shadow-xs" : "text-grey-vibrant group-hover:scale-105 hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
                           )}
                           title={isPlaying ? "Pause Preview" : "Play 30s Preview"}
                           aria-label={isPlaying ? `Pause preview of ${track.titlePrimary}` : `Play preview of ${track.titlePrimary}`}
@@ -149,13 +149,13 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                             <IconPlayerPause className="size-3.5 fill-current" aria-hidden="true" />
                           ) : (
                             <>
-                              <span className="font-mono text-xs text-muted-foreground group-hover:hidden">{trackNum}</span>
+                              <span className="font-mono text-xs text-grey-vibrant group-hover:hidden">{trackNum}</span>
                               <IconPlayerPlay className="hidden size-3.5 fill-current ps-0.5 group-hover:block" aria-hidden="true" />
                             </>
                           )}
                         </button>
                       ) : (
-                        <span className="font-mono text-xs text-muted-foreground/80">{trackNum}</span>
+                        <span className="font-mono text-xs text-grey-vibrant/80">{trackNum}</span>
                       )}
                     </div>
 
@@ -168,7 +168,7 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                       ) : (
                         <Link
                           href={`/borealis/music/tracks/${track.id}`}
-                          className="truncate text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:underline focus-visible:outline-hidden"
+                          className="truncate text-sm font-medium text-foreground transition-colors hover:text-primary-vibrant focus-visible:underline focus-visible:outline-hidden"
                           title={track.titlePrimary}
                         >
                           {track.titlePrimary}
@@ -176,11 +176,11 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                       )}
                       {track.artistName &&
                         (track.artistPersonId || albumArtistPersonId ? (
-                          <Link href={`/borealis/people/${track.artistPersonId || albumArtistPersonId}`} className="truncate text-xs text-muted-foreground transition-colors hover:text-primary hover:underline">
+                          <Link href={`/borealis/people/${track.artistPersonId || albumArtistPersonId}`} className="truncate text-xs text-grey-vibrant transition-colors hover:text-primary-vibrant hover:underline">
                             {track.artistName}
                           </Link>
                         ) : (
-                          <span className="truncate text-xs text-muted-foreground">{track.artistName}</span>
+                          <span className="truncate text-xs text-grey-vibrant">{track.artistName}</span>
                         ))}
                     </div>
                   </div>
@@ -192,11 +192,11 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                         Preview
                       </Badge>
                     )}
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums">{formatDuration(track.duration)}</span>
+                    <span className="font-mono text-xs text-grey-vibrant tabular-nums">{formatDuration(track.duration)}</span>
                     {!disableTrackLinks && (
                       <Link
                         href={`/borealis/music/tracks/${track.id}`}
-                        className="rounded-lg p-1 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                        className="rounded-lg p-1 text-grey-vibrant/60 transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                         aria-label={`View track details for ${track.titlePrimary}`}
                       >
                         <IconMusic className="size-4" aria-hidden="true" />
@@ -212,7 +212,7 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
 
       {hasMoreTracks && onViewAll && (
         <div className="flex justify-center pt-1">
-          <Button variant="outline" size="sm" onClick={onViewAll} className="gap-1.5 rounded-2xl text-xs font-medium">
+          <Button variant="outline" size="s" onClick={onViewAll} className="gap-1.5 rounded-2xl text-xs font-medium">
             <span>View all {totalTracksCount} tracks</span>
           </Button>
         </div>

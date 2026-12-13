@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react"
 import Link from "next/link"
 import { IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 interface FormattedDescriptionProps {
   text?: string | null
@@ -59,7 +59,7 @@ function SpoilerSpan({ children }: { children: React.ReactNode }) {
         }
       }}
       title={revealed ? "Click to hide spoiler" : "Click to reveal spoiler"}
-      className={cn("py-0.2 inline-block cursor-pointer rounded px-1.5 text-xs font-medium transition-all", revealed ? "bg-muted/80 text-foreground" : "bg-muted text-transparent blur-[5px] select-none hover:blur-[2px]")}
+      className={cn("py-0.2 inline-block cursor-pointer rounded px-1.5 text-xs font-medium transition-all", revealed ? "bg-accent/80 text-foreground" : "bg-accent text-transparent blur-[5px] select-none hover:blur-[2px]")}
     >
       {children}
     </span>
@@ -100,13 +100,13 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
 
       if (isInternal) {
         result.push(
-          <Link key={key} href={href} className="font-medium text-primary outline-none hover:underline focus-visible:underline">
+          <Link key={key} href={href} className="font-medium text-primary-vibrant outline-none hover:underline focus-visible:underline">
             {linkText}
           </Link>
         )
       } else {
         result.push(
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline">
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary-vibrant hover:underline">
             <span>{linkText}</span>
             <IconExternalLink className="inline size-3 shrink-0 opacity-70" aria-hidden="true" />
           </a>
@@ -141,7 +141,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     if (part.startsWith("~~") && part.endsWith("~~") && part.length >= 4) {
       const inner = part.slice(2, -2)
       result.push(
-        <del key={key} className="text-muted-foreground line-through">
+        <del key={key} className="text-grey-vibrant line-through">
           {parseInlineTokens(inner, `${key}-del`)}
         </del>
       )
@@ -152,7 +152,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
       const inner = part.slice(1, -1)
       result.push(
-        <code key={key} className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+        <code key={key} className="rounded bg-accent px-1.5 py-0.5 font-mono text-xs text-foreground">
           {inner}
         </code>
       )
@@ -164,13 +164,13 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
       const { href, isInternal } = normalizeLinkHref(part)
       if (isInternal) {
         result.push(
-          <Link key={key} href={href} className="font-medium break-all text-primary outline-none hover:underline focus-visible:underline">
+          <Link key={key} href={href} className="font-medium break-all text-primary-vibrant outline-none hover:underline focus-visible:underline">
             {part}
           </Link>
         )
       } else {
         result.push(
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium break-all text-primary hover:underline">
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium break-all text-primary-vibrant hover:underline">
             <span>{part}</span>
             <IconExternalLink className="inline size-3 shrink-0 opacity-70" aria-hidden="true" />
           </a>
@@ -229,7 +229,7 @@ export function FormattedDescription({ text, collapsedCharLimit = 500, expandabl
   }, [sanitizedText, isExpanded, expandable, isLong, collapsedCharLimit])
 
   if (!sanitizedText) {
-    return <p className="text-sm text-muted-foreground italic">{fallbackText}</p>
+    return <p className="text-sm text-grey-vibrant italic">{fallbackText}</p>
   }
 
   return (
@@ -244,7 +244,7 @@ export function FormattedDescription({ text, collapsedCharLimit = 500, expandabl
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="cursor-pointer self-start rounded-sm pt-0.5 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="cursor-pointer self-start rounded-sm pt-0.5 text-xs font-semibold text-primary-vibrant outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {isExpanded ? "Show less" : "Read full biography"}
         </button>

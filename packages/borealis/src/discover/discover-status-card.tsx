@@ -261,7 +261,7 @@ export function DiscoverStatusCard({
   const yearsLabel = category === "characters" || category === "staff" ? "Birth Year" : "Year"
 
   return (
-    <Card variant="default" size="m" className={cn("gap-3 p-4 sm:p-5", className)}>
+    <Card variant="primary" size="m" className={cn("gap-3 p-4 sm:p-5", className)}>
       {/* 1. TOP ROW: Centered Media & Entity Type Selection Pills */}
       <nav aria-label="Discover Categories" className="relative flex items-center justify-center overflow-hidden">
         <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
@@ -279,7 +279,7 @@ export function DiscoverStatusCard({
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "shrink-0 rounded-full text-xs",
-                    !isActive && "bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
+                    !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
                   )}
                 >
                   {item.label}
@@ -299,7 +299,7 @@ export function DiscoverStatusCard({
           <InputGroup size="m" className="h-9 bg-(--background)/70">
             <InputGroupAddon align="inline-start">
               {isSearching ? (
-                <IconLoader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+                <IconLoader2 className="size-4 animate-spin text-primary-vibrant" aria-hidden="true" />
               ) : (
                 <IconSearch className="size-4" aria-hidden="true" />
               )}
@@ -316,7 +316,7 @@ export function DiscoverStatusCard({
                 <InputGroupButton
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="xs"
                   onClick={() => onSearchChange("")}
                   aria-label="Clear search"
                 >
@@ -359,7 +359,7 @@ export function DiscoverStatusCard({
               variant="outline"
               size="s"
               endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-              className="rounded-full bg-(--background)/60 text-xs font-medium text-muted-foreground hover:text-(--foreground)"
+              className="rounded-full bg-(--background)/60 text-xs font-medium text-grey-vibrant hover:text-(--foreground)"
             >
               <span>{currentSortLabel}</span>
             </DropdownTrigger>
@@ -370,10 +370,10 @@ export function DiscoverStatusCard({
                   <DropdownItem
                     key={opt.value}
                     onClick={() => onSortByChange(opt.value)}
-                    className={cn("justify-between text-xs", isSelected && "bg-primary/10 font-semibold text-primary")}
+                    className={cn("justify-between text-xs", isSelected && "bg-primary-vibrant/10 font-semibold text-primary-vibrant")}
                   >
                     <span>{opt.label}</span>
-                    {isSelected && <IconCheck className="size-3.5 text-primary" />}
+                    {isSelected && <IconCheck className="size-3.5 text-primary-vibrant" />}
                   </DropdownItem>
                 )
               })}
@@ -388,7 +388,7 @@ export function DiscoverStatusCard({
             iconOnly
             onClick={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
             aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
-            className="rounded-full bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
+            className="rounded-full bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
           >
             {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
           </Button>

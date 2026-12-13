@@ -2,7 +2,7 @@
 
 import React from "react"
 import { IconBan, IconBroadcast, IconCalendarTime, IconCircleCheck, IconCircleDot, IconPlayerPause, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { getMediaStatusText, normalizeMediaStatus, type MediaStatus } from "./media-status-text"
 import { getMediaStatusColor, getMediaStatusDotBg } from "./status"
 

@@ -19,7 +19,7 @@ export type IrisChild = IrisNode | string | number
  */
 export interface IrisNode {
   /**
-   * Component type matching any component in @workspace/ui, HTML tag, or Icon.
+   * Component type matching any component in @NamelessLiberty/hephaestus, HTML tag, or Icon.
    * e.g. "Card", "Button", "h1", "p", "Callout", "CodeBlock", "Table", "IconSparkles"
    */
   type: string

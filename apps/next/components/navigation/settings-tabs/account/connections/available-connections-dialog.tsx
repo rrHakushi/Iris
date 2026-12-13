@@ -35,7 +35,7 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
         <div className="flex max-h-[85vh] w-full flex-col">
           <DialogHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+              <div className="flex size-8 items-center justify-center rounded-xl border border-primary/30 bg-primary-vibrant/10 text-primary-vibrant">
                 <IconSparkles className="size-4" />
               </div>
               <div>

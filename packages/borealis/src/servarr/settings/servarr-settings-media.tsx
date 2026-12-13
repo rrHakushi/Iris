@@ -1,12 +1,12 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconFolderOpen, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { formatBytes, servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrFilesystemDialog } from "../servarr-filesystem-dialog"
@@ -75,7 +75,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-zinc-100">Media Management & Naming</h2>
-        <Button size="sm" disabled={saving} onPress={handleSave}>
+        <Button size="s" disabled={saving} onClick={handleSave}>
           {saving && <Spinner className="me-1.5 size-3.5" />}
           Save Changes
         </Button>
@@ -90,7 +90,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
             <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
               <Label className="text-sm">{app === "radarr" ? "Rename Movies" : "Rename Episodes"}</Label>
               <Switch
-                isSelected={Boolean(naming.renameMovies ?? naming.renameEpisodes)}
+                checked={Boolean(naming.renameMovies ?? naming.renameEpisodes)}
                 onChange={(v) =>
                   setNaming((p: any) => ({
                     ...p,
@@ -102,7 +102,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
 
             <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
               <Label className="text-sm">Replace Illegal Characters</Label>
-              <Switch isSelected={Boolean(naming.replaceIllegalCharacters)} onChange={(v) => setNaming((p: any) => ({ ...p, replaceIllegalCharacters: v }))} />
+              <Switch checked={Boolean(naming.replaceIllegalCharacters)} onChange={(v) => setNaming((p: any) => ({ ...p, replaceIllegalCharacters: v }))} />
             </div>
 
             {app === "radarr" ? (
@@ -178,7 +178,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
               ).map(([key, label]) => (
                 <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
                   <Label className="text-xs">{label}</Label>
-                  <Switch isSelected={Boolean(mediaMgmt[key])} onChange={(v) => setMediaMgmt((p: any) => ({ ...p, [key]: v }))} />
+                  <Switch checked={Boolean(mediaMgmt[key])} onChange={(v) => setMediaMgmt((p: any) => ({ ...p, [key]: v }))} />
                 </div>
               ))}
             </div>
@@ -197,7 +197,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                     }
                     className="border-zinc-800 bg-zinc-950"
                   />
-                  <Button size="icon" variant="outline" onPress={() => setFsMode("recycle")}>
+                  <Button size="s" variant="outline" onClick={() => setFsMode("recycle")}>
                     <IconFolderOpen className="size-4" />
                   </Button>
                 </div>
@@ -228,10 +228,10 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
         <CardContent className="space-y-3">
           <div className="flex gap-2">
             <Input value={newRootPath} onChange={(e) => setNewRootPath(e.target.value)} placeholder="/media/library" className="flex-1 border-zinc-800 bg-zinc-950" />
-            <Button size="icon" variant="outline" onPress={() => setFsMode("root")}>
+            <Button size="s" variant="outline" onClick={() => setFsMode("root")}>
               <IconFolderOpen className="size-4" />
             </Button>
-            <Button onPress={handleAddRootFolder} className="gap-1.5">
+            <Button onClick={handleAddRootFolder} className="gap-1.5">
               <IconPlus className="size-4" />
               Add Root Folder
             </Button>
@@ -248,9 +248,9 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                   </div>
                 </div>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `rules/rootfolder/${rf.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -265,7 +265,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
       </Card>
 
       <ServarrFilesystemDialog
-        isOpen={fsMode !== null}
+        open={fsMode !== null}
         onClose={() => setFsMode(null)}
         app={app}
         onSelect={(path) => {

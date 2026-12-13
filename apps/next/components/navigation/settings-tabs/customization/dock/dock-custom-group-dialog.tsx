@@ -153,7 +153,7 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
                       onClick={() => setSelectedIcon(opt.id)}
                       className={cn(
                         "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                        isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
+                        isSelected ? "border-primary bg-primary-vibrant/20 text-primary-vibrant shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                       )}
                       title={opt.label}
                       aria-label={opt.label}
@@ -170,7 +170,7 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
           <div className="space-y-2">
             <div className="flex items-center justify-between px-0.5">
               <label className="text-xs font-semibold text-foreground">{t("selectShortcuts")}</label>
-              <Badge variant="outline" className={cn("text-[11px] font-medium", selectedKeys.length > 0 ? "border-primary/30 bg-primary/10 text-primary" : "text-(--color-grey-vibrant)")}>
+              <Badge variant="outline" className={cn("text-[11px] font-medium", selectedKeys.length > 0 ? "border-primary/30 bg-primary-vibrant/10 text-primary-vibrant" : "text-(--color-grey-vibrant)")}>
                 {t("itemsCount", { count: selectedKeys.length })}
               </Badge>
             </div>
@@ -194,7 +194,7 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
                       onClick={() => toggleKey(shortcut.key)}
                       className={cn(
                         "flex cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors select-none",
-                        isSelected ? "bg-primary/15 font-semibold text-foreground" : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground"
+                        isSelected ? "bg-primary-vibrant/15 font-semibold text-foreground" : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground"
                       )}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">

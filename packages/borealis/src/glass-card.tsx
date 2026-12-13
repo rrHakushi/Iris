@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Card, type CardProps } from "@NamelessLiberty/hephaestus"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export type GlassCardVariant = "normal" | "tinted"
 
@@ -17,7 +17,7 @@ export function GlassCard({ variant = "normal", className, ...props }: GlassCard
     <Card
       data-slot="glass-card"
       data-variant={variant}
-      variant="default"
+      variant="primary"
       size="m"
       effect="frost"
       className={cn(

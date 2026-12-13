@@ -4,13 +4,13 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useSession } from "@/context/session-context"
-import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Input } from "@workspace/ui/components/input"
-import { Switch } from "@workspace/ui/components/switch"
-import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuGroup } from "@workspace/ui/components/dropdown-menu"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Tooltip, TooltipTrigger } from "@NamelessLiberty/hephaestus"
+import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger, DropdownSeparator, DropdownGroup } from "@NamelessLiberty/hephaestus"
 import {
   IconUsers,
   IconUserPlus,
@@ -33,7 +33,7 @@ import {
   IconAlertCircle,
   IconUserHeart,
 } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, getProfileCustomization, type UserProfileCustomization } from "@NamelessLiberty/shared"
@@ -374,25 +374,24 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
 
   return (
     <>
-      <Dialog
-        isOpen={open}
-        onOpenChange={onOpenChange}
-        className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[88vh] sm:max-h-[88vh] sm:w-[85vw] sm:max-w-5xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden"
-      >
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[88vh] sm:max-h-[88vh] sm:w-[85vw] sm:max-w-5xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden"
+        >
         {/* ========================================================================= */}
         {/* 1. HEADER                                                                 */}
         {/* ========================================================================= */}
-        <header className="flex shrink-0 flex-col gap-3 border-b border-border/60 bg-card/60 px-4 py-4 pe-12 backdrop-blur-xl sm:px-6 sm:pe-14">
+        <header className="flex shrink-0 flex-col gap-3 border-b border-border/60 bg-surface/60 px-4 py-4 pe-12 backdrop-blur-xl sm:px-6 sm:pe-14">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-2xs">
+              <div className="flex size-9 items-center justify-center rounded-2xl border border-primary/30 bg-primary-vibrant/10 text-primary-vibrant shadow-2xs">
                 <IconUsers className="size-5" />
               </div>
               <DialogTitle className="font-heading text-lg font-bold text-foreground">Friends</DialogTitle>
             </div>
 
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="h-6 rounded-xl border-border/70 bg-background/80 px-2.5 text-xs font-semibold text-muted-foreground">
+              <Badge variant="outline" className="h-6 rounded-xl border-border/70 bg-background/80 px-2.5 text-xs font-semibold text-grey-vibrant">
                 {friends.length} {friends.length === 1 ? "Friend" : "Friends"}
               </Badge>
             </div>
@@ -400,13 +399,13 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
 
           {/* Tab Navigation Pill Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="flex items-center gap-1 rounded-2xl border border-border/60 bg-muted/40 p-1 shadow-2xs">
+            <div className="flex items-center gap-1 rounded-2xl border border-border/60 bg-accent/40 p-1 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setActiveTab("friends")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                  activeTab === "friends" ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  activeTab === "friends" ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
                 )}
               >
                 <IconUsers className="size-3.5" />
@@ -421,13 +420,13 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                 onClick={() => setActiveTab("requests")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                  activeTab === "requests" ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  activeTab === "requests" ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
                 )}
               >
                 <IconUserPlus className="size-3.5" />
                 <span>Requests</span>
                 {(incomingRequests.length > 0 || outgoingRequests.length > 0) && (
-                  <Badge variant={incomingRequests.length > 0 ? "default" : "secondary"} className="h-4 px-1.5 py-0 text-[10px] font-bold">
+                  <Badge variant={incomingRequests.length > 0 ? "primary" : "secondary"} className="h-4 px-1.5 py-0 text-[10px] font-bold">
                     {incomingRequests.length + outgoingRequests.length}
                   </Badge>
                 )}
@@ -438,7 +437,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                 onClick={() => setActiveTab("add")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                  activeTab === "add" ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  activeTab === "add" ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
                 )}
               >
                 <IconSend className="size-3.5" />
@@ -450,7 +449,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                 onClick={() => setActiveTab("blocked")}
                 className={cn(
                   "flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                  activeTab === "blocked" ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  activeTab === "blocked" ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
                 )}
               >
                 <IconShieldLock className="size-3.5" />
@@ -466,10 +465,10 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
             {/* Friends Search Input */}
             {activeTab === "friends" && (
               <div className="relative w-full sm:w-64">
-                <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
                 <Input type="text" placeholder="Filter friends or nicknames..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-xl bg-background/80 ps-8 text-xs" />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-grey-vibrant hover:text-foreground">
                     <IconX className="size-3.5" />
                   </button>
                 )}
@@ -484,9 +483,9 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           {!isAuthenticated ? (
             <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-              <IconLock className="size-10 text-muted-foreground/50" />
+              <IconLock className="size-10 text-grey-vibrant/50" />
               <h3 className="font-heading text-base font-bold text-foreground">Authentication Required</h3>
-              <p className="max-w-sm text-xs text-muted-foreground">Please log in to your IRIS account to view, add, and manage friends.</p>
+              <p className="max-w-sm text-xs text-grey-vibrant">Please log in to your IRIS account to view, add, and manage friends.</p>
             </div>
           ) : (
             <>
@@ -498,16 +497,16 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                   {isLoading && friends.length === 0 ? (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {[1, 2, 3, 4, 5, 6].map((i) => (
-                        <div key={i} className="h-44 animate-pulse rounded-2xl border border-border/40 bg-card/40" />
+                        <div key={i} className="h-44 animate-pulse rounded-2xl border border-border/40 bg-surface/40" />
                       ))}
                     </div>
                   ) : filteredFriends.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-card/20 py-16 text-center">
-                      <IconUserHeart className="size-10 text-muted-foreground/40" />
+                    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
+                      <IconUserHeart className="size-10 text-grey-vibrant/40" />
                       <h4 className="font-heading text-sm font-bold text-foreground">{searchQuery ? "No friends match your search" : "No friends added yet"}</h4>
-                      <p className="max-w-sm text-xs text-muted-foreground">{searchQuery ? "Try searching with a different username or nickname." : "Connect with other community members by sending them a friend request!"}</p>
+                      <p className="max-w-sm text-xs text-grey-vibrant">{searchQuery ? "Try searching with a different username or nickname." : "Connect with other community members by sending them a friend request!"}</p>
                       {!searchQuery && (
-                        <Button size="sm" onPress={() => setActiveTab("add")} className="mt-2 cursor-pointer gap-1.5 rounded-xl text-xs font-bold">
+                        <Button size="s" onClick={() => setActiveTab("add")} className="mt-2 cursor-pointer gap-1.5 rounded-xl text-xs font-bold">
                           <IconUserPlus className="size-4" />
                           <span>Add Your First Friend</span>
                         </Button>
@@ -534,11 +533,11 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                           <div
                             key={f.id}
                             style={cardAccentStyles}
-                            className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/60 shadow-xs transition-all hover:border-primary/40 hover:bg-card hover:shadow-md"
+                            className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-surface/60 shadow-xs transition-all hover:border-primary/40 hover:bg-surface hover:shadow-md"
                           >
                             {/* Card Hero Banner */}
                             <div
-                              className="relative h-20 w-full overflow-hidden bg-muted/40"
+                              className="relative h-20 w-full overflow-hidden bg-accent/40"
                               style={{
                                 background: profile.bannerUrl ? undefined : accentColor ? `linear-gradient(135deg, ${accentColor}30 0%, var(--card) 100%)` : undefined,
                               }}
@@ -551,7 +550,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                 {f.isPrivate && (
                                   <Badge
                                     variant="secondary"
-                                    className="gap-1 rounded-lg border border-border/60 bg-background/85 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground shadow-2xs backdrop-blur-md"
+                                    className="gap-1 rounded-lg border border-border/60 bg-background/85 px-1.5 py-0.5 text-[10px] font-semibold text-grey-vibrant shadow-2xs backdrop-blur-md"
                                     title="Private Friend (only visible to you)"
                                   >
                                     <IconEyeOff className="size-3 text-amber-400" />
@@ -560,22 +559,22 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                 )}
 
                                 {/* Card Dropdown Actions Menu */}
-                                <DropdownMenuTrigger>
-                                  <Button
-                                    size="icon"
+                                <Dropdown>
+                                  <DropdownTrigger
+                                    size="s"
                                     variant="ghost"
-                                    className="size-7 cursor-pointer rounded-lg border border-border/40 bg-background/80 p-0 text-muted-foreground shadow-2xs backdrop-blur-md hover:bg-background hover:text-foreground"
+                                    className="size-7 cursor-pointer rounded-lg border border-border/40 bg-background/80 p-0 text-grey-vibrant shadow-2xs backdrop-blur-md hover:bg-background hover:text-foreground"
                                   >
                                     <IconDotsVertical className="size-3.5" />
-                                  </Button>
-                                  <DropdownMenu placement="bottom end" className="w-48 rounded-xl p-1">
-                                    <DropdownMenuItem href={`/eleuthia/users/${f.user.id}`} onClick={() => onOpenChange(false)}>
+                                  </DropdownTrigger>
+                                  <DropdownContent align="end" className="w-48 rounded-xl p-1">
+                                    <DropdownItem href={`/eleuthia/users/${f.user.id}`} onClick={() => onOpenChange(false)}>
                                       <IconArrowRight className="size-3.5" />
                                       <span>View Profile</span>
-                                    </DropdownMenuItem>
+                                    </DropdownItem>
 
-                                    <DropdownMenuItem
-                                      onAction={() =>
+                                    <DropdownItem
+                                      onClick={() =>
                                         setNicknameModal({
                                           open: true,
                                           friend: f,
@@ -586,9 +585,9 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                     >
                                       <IconPencil className="size-3.5" />
                                       <span>{f.nickname ? "Edit Nickname" : "Add Nickname"}</span>
-                                    </DropdownMenuItem>
+                                    </DropdownItem>
 
-                                    <DropdownMenuItem onAction={() => handleTogglePrivate(f)}>
+                                    <DropdownItem onClick={() => handleTogglePrivate(f)}>
                                       {f.isPrivate ? (
                                         <>
                                           <IconEye className="size-3.5 text-emerald-400" />
@@ -600,21 +599,21 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                           <span>Make Private</span>
                                         </>
                                       )}
-                                    </DropdownMenuItem>
+                                    </DropdownItem>
 
-                                    <DropdownMenuSeparator />
+                                    <DropdownSeparator />
 
-                                    <DropdownMenuItem variant="destructive" onAction={() => handleBlockUser(f.user.username)}>
+                                    <DropdownItem variant="destructive" onClick={() => handleBlockUser(f.user.username)}>
                                       <IconShieldLock className="size-3.5" />
                                       <span>Block User</span>
-                                    </DropdownMenuItem>
+                                    </DropdownItem>
 
-                                    <DropdownMenuItem variant="destructive" onAction={() => handleRemoveFriend(f)}>
+                                    <DropdownItem variant="destructive" onClick={() => handleRemoveFriend(f)}>
                                       <IconTrash className="size-3.5" />
                                       <span>Remove Friend</span>
-                                    </DropdownMenuItem>
-                                  </DropdownMenu>
-                                </DropdownMenuTrigger>
+                                    </DropdownItem>
+                                  </DropdownContent>
+                                </Dropdown>
                               </div>
                             </div>
 
@@ -622,11 +621,11 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                             <div className="relative -mt-7 flex flex-1 flex-col px-3.5 pb-3.5">
                               <div className="flex items-end justify-between gap-2">
                                 <div className="relative size-14 shrink-0">
-                                  <div className="relative size-full overflow-hidden rounded-full border-2 border-background bg-card shadow-md">
+                                  <div className="relative size-full overflow-hidden rounded-full border-2 border-background bg-surface shadow-md">
                                     {profile.avatarUrl ? (
                                       <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="56px" unoptimized className="size-full object-cover" />
                                     ) : (
-                                      <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-sm font-black text-primary uppercase select-none">{initial}</div>
+                                      <div className="flex size-full items-center justify-center bg-primary-vibrant/15 font-heading text-sm font-black text-primary-vibrant uppercase select-none">{initial}</div>
                                     )}
                                   </div>
                                   {profile.avatarFrame && (
@@ -644,7 +643,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                   )}
                                 </div>
 
-                                <Link href={`/eleuthia/users/${f.user.id}`} onClick={() => onOpenChange(false)} className="mb-1 flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                                <Link href={`/eleuthia/users/${f.user.id}`} onClick={() => onOpenChange(false)} className="mb-1 flex items-center gap-1 text-xs font-semibold text-primary-vibrant hover:underline">
                                   <span>Profile</span>
                                   <IconArrowRight className="size-3" />
                                 </Link>
@@ -663,20 +662,20 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                   )}
                                 </div>
 
-                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <div className="flex items-center gap-1.5 text-xs text-grey-vibrant">
                                   <span className="font-mono">@{f.user.username}</span>
                                 </div>
 
                                 {f.nickname && (
                                   <div className="flex items-center gap-1 pt-0.5">
-                                    <Badge variant="outline" className="h-4.5 gap-1 border-primary/30 bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">
+                                    <Badge variant="outline" className="h-4.5 gap-1 border-primary/30 bg-primary-vibrant/10 px-1.5 text-[10px] font-semibold text-primary-vibrant">
                                       <IconPencil className="size-2.5" />
                                       <span>{f.nickname}</span>
                                     </Badge>
                                   </div>
                                 )}
 
-                                {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-muted-foreground italic">&ldquo;{profile.statusText}&rdquo;</p>}
+                                {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-grey-vibrant italic">&ldquo;{profile.statusText}&rdquo;</p>}
                               </div>
 
                               {/* Badges Strip */}
@@ -691,7 +690,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                           type="button"
                                           tabIndex={0}
                                           aria-label={badge.name}
-                                          className="flex size-5.5 cursor-help items-center justify-center rounded-lg border bg-card/80 p-0.5"
+                                          className="flex size-5.5 cursor-help items-center justify-center rounded-lg border bg-surface/80 p-0.5"
                                           style={{
                                             borderColor: `${badge.color}50`,
                                             backgroundColor: `${badge.color}15`,
@@ -700,7 +699,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                                         >
                                           {renderBadgeIcon(badge.icon, "size-3")}
                                         </button>
-                                        <Tooltip className="rounded-lg border border-border/60 bg-popover px-2 py-1 text-[10px] shadow-md">{badge.name}</Tooltip>
+                                        <Tooltip className="rounded-lg border border-border/60 bg-surface px-2 py-1 text-[10px] shadow-md">{badge.name}</Tooltip>
                                       </TooltipTrigger>
                                     )
                                   })}
@@ -724,13 +723,13 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-border/50 pb-2">
                       <div className="flex items-center gap-2">
-                        <IconUserPlus className="size-4 text-primary" />
+                        <IconUserPlus className="size-4 text-primary-vibrant" />
                         <h4 className="font-heading text-sm font-bold text-foreground">Incoming Requests ({incomingRequests.length})</h4>
                       </div>
                     </div>
 
                     {incomingRequests.length === 0 ? (
-                      <p className="py-4 text-xs text-muted-foreground italic">No pending incoming friend requests.</p>
+                      <p className="py-4 text-xs text-grey-vibrant italic">No pending incoming friend requests.</p>
                     ) : (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {incomingRequests.map((req) => {
@@ -739,37 +738,37 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                           const isActing = actionLoadingIds[req.id]
 
                           return (
-                            <div key={req.id} className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card/60 p-3.5 shadow-2xs transition-colors hover:bg-card">
+                            <div key={req.id} className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface/60 p-3.5 shadow-2xs transition-colors hover:bg-surface">
                               <div className="flex items-center gap-3">
-                                <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-border bg-card">
+                                <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-border bg-surface">
                                   {profile.avatarUrl ? (
                                     <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="48px" unoptimized className="size-full object-cover" />
                                   ) : (
-                                    <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-xs font-bold text-primary uppercase">{nameToShow.charAt(0)}</div>
+                                    <div className="flex size-full items-center justify-center bg-primary-vibrant/15 font-heading text-xs font-bold text-primary-vibrant uppercase">{nameToShow.charAt(0)}</div>
                                   )}
                                 </div>
 
                                 <div className="min-w-0 flex-1 space-y-0.5">
                                   <h5 className="truncate font-heading text-xs font-bold text-foreground">{nameToShow}</h5>
-                                  <p className="font-mono text-[11px] text-muted-foreground">@{req.sender.username}</p>
-                                  {req.message && <p className="mt-1 rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-[11px] text-foreground/90 italic">&ldquo;{req.message}&rdquo;</p>}
+                                  <p className="font-mono text-[11px] text-grey-vibrant">@{req.sender.username}</p>
+                                  {req.message && <p className="mt-1 rounded-lg border border-primary/20 bg-primary-vibrant/5 px-2 py-1 text-[11px] text-foreground/90 italic">&ldquo;{req.message}&rdquo;</p>}
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-2 pt-1">
-                                <Button size="sm" isDisabled={isActing} onPress={() => handleRespondRequest(req.id, "ACCEPT")} className="h-7.5 flex-1 cursor-pointer rounded-xl text-xs font-semibold">
+                                <Button size="s" disabled={isActing} onClick={() => handleRespondRequest(req.id, "ACCEPT")} className="h-7.5 flex-1 cursor-pointer rounded-xl text-xs font-semibold">
                                   <IconCheck className="mr-1 size-3.5" />
                                   <span>Accept</span>
                                 </Button>
-                                <Button size="sm" variant="outline" isDisabled={isActing} onPress={() => handleRespondRequest(req.id, "DECLINE")} className="h-7.5 flex-1 cursor-pointer rounded-xl text-xs font-semibold">
+                                <Button size="s" variant="outline" disabled={isActing} onClick={() => handleRespondRequest(req.id, "DECLINE")} className="h-7.5 flex-1 cursor-pointer rounded-xl text-xs font-semibold">
                                   <IconX className="mr-1 size-3.5" />
                                   <span>Decline</span>
                                 </Button>
                                 <Button
-                                  size="sm"
+                                  size="s"
                                   variant="destructive"
-                                  isDisabled={isActing}
-                                  onPress={() => handleRespondRequest(req.id, "BLOCK")}
+                                  disabled={isActing}
+                                  onClick={() => handleRespondRequest(req.id, "BLOCK")}
                                   className="h-7.5 cursor-pointer rounded-xl px-2.5 text-xs font-semibold"
                                   aria-label="Block User"
                                 >
@@ -787,13 +786,13 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center justify-between border-b border-border/50 pb-2">
                       <div className="flex items-center gap-2">
-                        <IconClock className="size-4 text-muted-foreground" />
+                        <IconClock className="size-4 text-grey-vibrant" />
                         <h4 className="font-heading text-sm font-bold text-foreground">Outgoing Requests Sent ({outgoingRequests.length})</h4>
                       </div>
                     </div>
 
                     {outgoingRequests.length === 0 ? (
-                      <p className="py-4 text-xs text-muted-foreground italic">No outgoing friend requests pending.</p>
+                      <p className="py-4 text-xs text-grey-vibrant italic">No outgoing friend requests pending.</p>
                     ) : (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {outgoingRequests.map((req) => {
@@ -802,28 +801,28 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                           const isActing = actionLoadingIds[req.id]
 
                           return (
-                            <div key={req.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/40 p-3 shadow-2xs">
+                            <div key={req.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3 shadow-2xs">
                               <div className="flex min-w-0 items-center gap-3">
-                                <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-border bg-card">
+                                <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-border bg-surface">
                                   {profile.avatarUrl ? (
                                     <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="40px" unoptimized className="size-full object-cover" />
                                   ) : (
-                                    <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-xs font-bold text-primary uppercase">{nameToShow.charAt(0)}</div>
+                                    <div className="flex size-full items-center justify-center bg-primary-vibrant/15 font-heading text-xs font-bold text-primary-vibrant uppercase">{nameToShow.charAt(0)}</div>
                                   )}
                                 </div>
                                 <div className="min-w-0 space-y-0.5">
                                   <h5 className="truncate font-heading text-xs font-bold text-foreground">{nameToShow}</h5>
-                                  <p className="font-mono text-[11px] text-muted-foreground">@{req.receiver.username}</p>
-                                  {req.message && <p className="line-clamp-1 text-[10px] text-muted-foreground italic">&ldquo;{req.message}&rdquo;</p>}
+                                  <p className="font-mono text-[11px] text-grey-vibrant">@{req.receiver.username}</p>
+                                  {req.message && <p className="line-clamp-1 text-[10px] text-grey-vibrant italic">&ldquo;{req.message}&rdquo;</p>}
                                 </div>
                               </div>
 
                               <Button
-                                size="sm"
+                                size="s"
                                 variant="outline"
-                                isDisabled={isActing}
-                                onPress={() => handleCancelOutgoing(req.id)}
-                                className="h-7 cursor-pointer rounded-xl px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-destructive"
+                                disabled={isActing}
+                                onClick={() => handleCancelOutgoing(req.id)}
+                                className="h-7 cursor-pointer rounded-xl px-2.5 text-[11px] font-semibold text-grey-vibrant hover:text-negative-vibrant"
                               >
                                 <span>Cancel</span>
                               </Button>
@@ -843,17 +842,17 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                 <div className="mx-auto max-w-xl space-y-6 py-2">
                   <div className="space-y-1 text-center">
                     <h3 className="font-heading text-base font-bold text-foreground">Send a Friend Request</h3>
-                    <p className="text-xs text-muted-foreground">Enter the username of the member you would like to connect with.</p>
+                    <p className="text-xs text-grey-vibrant">Enter the username of the member you would like to connect with.</p>
                   </div>
 
                   <form onSubmit={handleSendFriendRequest} className="space-y-4">
                     <div className="space-y-1.5">
                       <label className="block text-xs font-semibold text-foreground">
-                        Username <span className="text-destructive">*</span>
+                        Username <span className="text-negative-vibrant">*</span>
                       </label>
                       <div className="flex gap-2">
                         <div className="relative flex-1">
-                          <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 font-mono text-xs text-muted-foreground">@</span>
+                          <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 font-mono text-xs text-grey-vibrant">@</span>
                           <Input
                             type="text"
                             placeholder="username"
@@ -869,7 +868,7 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                         </div>
                       </div>
                       {searchUserError && (
-                        <p className="flex items-center gap-1 text-[11px] text-destructive">
+                        <p className="flex items-center gap-1 text-[11px] text-negative-vibrant">
                           <IconAlertCircle className="size-3" />
                           <span>{searchUserError}</span>
                         </p>
@@ -878,20 +877,20 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
 
                     {/* Searched User Preview Card */}
                     {searchedUser && (
-                      <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3 shadow-2xs">
+                      <div className="rounded-2xl border border-primary/30 bg-primary-vibrant/5 p-3 shadow-2xs">
                         <div className="flex items-center gap-3">
-                          <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-primary/40 bg-card">
+                          <div className="relative size-12 shrink-0 overflow-hidden rounded-full border border-primary/40 bg-surface">
                             {searchedUser.customization?.avatarUrl ? (
                               <Image src={searchedUser.customization.avatarUrl} alt={searchedUser.username} fill sizes="48px" unoptimized className="size-full object-cover" />
                             ) : (
-                              <div className="flex size-full items-center justify-center bg-primary/20 font-heading text-xs font-bold text-primary uppercase">{searchedUser.username.charAt(0)}</div>
+                              <div className="flex size-full items-center justify-center bg-primary-vibrant/20 font-heading text-xs font-bold text-primary-vibrant uppercase">{searchedUser.username.charAt(0)}</div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <h4 className="truncate font-heading text-xs font-bold text-foreground">{searchedUser.customization?.displayName || searchedUser.username}</h4>
-                            <p className="font-mono text-[11px] text-muted-foreground">@{searchedUser.username}</p>
+                            <p className="font-mono text-[11px] text-grey-vibrant">@{searchedUser.username}</p>
                             {searchedUser.customization?.statusText && (
-                              <p className="line-clamp-1 text-[10px] text-muted-foreground italic">
+                              <p className="line-clamp-1 text-[10px] text-grey-vibrant italic">
                                 &ldquo;{searchedUser.customization.statusText}
                                 &rdquo;
                               </p>
@@ -905,12 +904,12 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <label className="font-semibold text-foreground">Optional Note / Message</label>
-                        <span className="font-mono text-[10px] text-muted-foreground">{addMessage.length}/50</span>
+                        <span className="font-mono text-[10px] text-grey-vibrant">{addMessage.length}/50</span>
                       </div>
                       <Input type="text" maxLength={50} placeholder="Say hello (max 50 chars)..." value={addMessage} onChange={(e) => setAddMessage(e.target.value.slice(0, 50))} className="h-9 rounded-xl text-xs" />
                     </div>
 
-                    <Button type="submit" isDisabled={isSendingRequest || !addUsername.trim()} className="h-9.5 w-full cursor-pointer rounded-xl text-xs font-bold shadow-xs">
+                    <Button type="submit" disabled={isSendingRequest || !addUsername.trim()} className="h-9.5 w-full cursor-pointer rounded-xl text-xs font-bold shadow-xs">
                       <IconSend className="mr-1.5 size-4" />
                       <span>{isSendingRequest ? "Sending..." : "Send Request"}</span>
                     </Button>
@@ -925,27 +924,27 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
                 <div className="space-y-4">
                   <div className="border-b border-border/50 pb-2">
                     <h4 className="font-heading text-sm font-bold text-foreground">Blocked Members ({blockedUsers.length})</h4>
-                    <p className="text-xs text-muted-foreground">Blocked members cannot send you friend requests or interact with your profile.</p>
+                    <p className="text-xs text-grey-vibrant">Blocked members cannot send you friend requests or interact with your profile.</p>
                   </div>
 
                   {blockedUsers.length === 0 ? (
                     <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                      <IconShieldLock className="size-8 text-muted-foreground/40" />
-                      <p className="text-xs text-muted-foreground">Your blocked list is empty.</p>
+                      <IconShieldLock className="size-8 text-grey-vibrant/40" />
+                      <p className="text-xs text-grey-vibrant">Your blocked list is empty.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {blockedUsers.map((b) => (
-                        <div key={b.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/40 p-3 shadow-2xs">
+                        <div key={b.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3 shadow-2xs">
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-xs font-bold text-muted-foreground">{b.blocked.username.charAt(0).toUpperCase()}</div>
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-bold text-grey-vibrant">{b.blocked.username.charAt(0).toUpperCase()}</div>
                             <div className="min-w-0">
                               <h5 className="truncate font-heading text-xs font-bold text-foreground">@{b.blocked.username}</h5>
-                              <span className="text-[10px] text-muted-foreground">Blocked on {new Date(b.createdAt).toLocaleDateString()}</span>
+                              <span className="text-[10px] text-grey-vibrant">Blocked on {new Date(b.createdAt).toLocaleDateString()}</span>
                             </div>
                           </div>
 
-                          <Button size="sm" variant="outline" isDisabled={actionLoadingIds[b.id]} onPress={() => handleUnblockUser(b.id, b.blocked.username)} className="h-7 cursor-pointer rounded-xl px-3 text-xs font-semibold">
+                          <Button size="s" variant="outline" disabled={actionLoadingIds[b.id]} onClick={() => handleUnblockUser(b.id, b.blocked.username)} className="h-7 cursor-pointer rounded-xl px-3 text-xs font-semibold">
                             <span>Unblock</span>
                           </Button>
                         </div>
@@ -961,24 +960,26 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
         {/* ========================================================================= */}
         {/* 3. FOOTER                                                                 */}
         {/* ========================================================================= */}
-        <footer className="flex shrink-0 items-center justify-between border-t border-border/60 bg-card/40 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <footer className="flex shrink-0 items-center justify-between border-t border-border/60 bg-surface/40 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2 text-xs text-grey-vibrant">
             <span className="font-mono text-[11px]">
               {friends.length} active connection
               {friends.length === 1 ? "" : "s"}
             </span>
           </div>
-          <Button variant="outline" size="sm" onPress={() => onOpenChange(false)} className="cursor-pointer rounded-xl text-xs">
+          <Button variant="outline" size="s" onClick={() => onOpenChange(false)} className="cursor-pointer rounded-xl text-xs">
             Close
           </Button>
         </footer>
+        </DialogContent>
       </Dialog>
 
       {/* ========================================================================= */}
       {/* 4. SET NICKNAME DIALOG                                                    */}
       {/* ========================================================================= */}
       {nicknameModal.open && nicknameModal.friend && (
-        <Dialog isOpen={nicknameModal.open} onOpenChange={(open) => setNicknameModal((prev) => ({ ...prev, open }))} className="max-w-md rounded-2xl p-6">
+        <Dialog open={nicknameModal.open} onOpenChange={(open) => setNicknameModal((prev) => ({ ...prev, open }))}>
+          <DialogContent className="max-w-md rounded-2xl p-6">
           <DialogHeader>
             <DialogTitle>Set Friend Nickname</DialogTitle>
             <DialogDescription>Assign a private custom nickname for @{nicknameModal.friend.user.username}. Only you will see this nickname.</DialogDescription>
@@ -990,8 +991,8 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
             <div className="flex items-center justify-end gap-2">
               <Button
                 variant="outline"
-                size="sm"
-                onPress={() =>
+                size="s"
+                onClick={() =>
                   setNicknameModal({
                     open: false,
                     friend: null,
@@ -1003,11 +1004,12 @@ export function IrisFriendsModal({ open, onOpenChange }: IrisFriendsModalProps):
               >
                 Cancel
               </Button>
-              <Button size="sm" isDisabled={nicknameModal.isSaving} onPress={handleSaveNickname} className="cursor-pointer rounded-xl text-xs font-bold">
+              <Button size="s" disabled={nicknameModal.isSaving} onClick={handleSaveNickname} className="cursor-pointer rounded-xl text-xs font-bold">
                 Save Nickname
               </Button>
             </div>
           </div>
+          </DialogContent>
         </Dialog>
       )}
     </>

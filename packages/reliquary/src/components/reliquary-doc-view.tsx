@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { IconLock, IconLockOpen } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
+import { Button } from "@NamelessLiberty/hephaestus"
 import { IrisPage } from "@/components/iris-page/iris-page"
 import type { IrisPageSchema } from "@/components/iris-page/types"
 import { useWebSocket } from "@/context/websocket-context"
@@ -228,7 +228,7 @@ export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canE
             <span className="font-medium">{tLock("lockedBy", { username: lockedUsername })}</span>
           </div>
           {canManage && (
-            <Button size="xs" variant="outline" isDisabled={unlocking} onPress={handleForceUnlock} className="shrink-0 gap-1.5">
+            <Button size="xs" variant="outline" disabled={unlocking} onClick={handleForceUnlock} className="shrink-0 gap-1.5">
               <IconLockOpen className="size-3.5" />
               <span>{tLock("forceUnlock")}</span>
             </Button>

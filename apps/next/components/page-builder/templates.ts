@@ -41,7 +41,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
               {
                 type: "p",
                 props: {
-                  className: "text-muted-foreground text-sm leading-relaxed",
+                  className: "text-grey-vibrant text-sm leading-relaxed",
                 },
                 text: "Learn how to compose beautiful documentation pages with modular components, typography, and clean layouts.",
               },
@@ -67,7 +67,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
               {
                 type: "p",
                 props: {
-                  className: "text-sm text-muted-foreground leading-relaxed",
+                  className: "text-sm text-grey-vibrant leading-relaxed",
                 },
                 text: "Install the core dependencies in your workspace using pnpm.",
               },
@@ -76,7 +76,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                 props: {
                   language: "bash",
                   filename: "terminal",
-                  code: "pnpm add @IRIS/web @workspace/ui @tabler/icons-react",
+                  code: "bun add @NamelessLiberty/hephaestus",
                 },
               },
             ],
@@ -93,7 +93,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
               {
                 type: "p",
                 props: {
-                  className: "text-sm text-muted-foreground leading-relaxed",
+                  className: "text-sm text-grey-vibrant leading-relaxed",
                 },
                 text: "You can assemble layouts visually in the Page Builder or write standard TSX code directly.",
               },
@@ -109,7 +109,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
           },
           {
             type: "Card",
-            props: { className: "border-primary/30 bg-primary/5" },
+            props: { className: "border-primary/30 bg-primary-vibrant/5" },
             children: [
               {
                 type: "CardHeader",
@@ -166,7 +166,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                   {
                     type: "code",
                     props: {
-                      className: "font-mono text-sm px-2 py-0.5 rounded bg-muted font-bold",
+                      className: "font-mono text-sm px-2 py-0.5 rounded bg-accent font-bold",
                     },
                     text: "/api/v1/users/me",
                   },
@@ -179,7 +179,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
               },
               {
                 type: "p",
-                props: { className: "text-sm text-muted-foreground" },
+                props: { className: "text-sm text-grey-vibrant" },
                 text: "Retrieves the authenticated user's profile details, active session, and assigned roles.",
               },
             ],
@@ -225,7 +225,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                           {
                             type: "TableCell",
                             props: {
-                              className: "font-mono text-xs text-muted-foreground",
+                              className: "font-mono text-xs text-grey-vibrant",
                             },
                             text: "string",
                           },
@@ -295,7 +295,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
               {
                 type: "p",
                 props: {
-                  className: "text-base text-muted-foreground max-w-xl mx-auto leading-relaxed",
+                  className: "text-base text-grey-vibrant max-w-xl mx-auto leading-relaxed",
                 },
                 text: "Modular UI components, markdown support, code blocks, and callouts designed for readability.",
               },
@@ -314,7 +314,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                       {
                         type: "div",
                         props: {
-                          className: "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
+                          className: "p-2.5 rounded-xl bg-primary-vibrant/10 text-primary-vibrant w-fit mb-2",
                         },
                         children: [
                           {
@@ -346,7 +346,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                       {
                         type: "div",
                         props: {
-                          className: "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
+                          className: "p-2.5 rounded-xl bg-primary-vibrant/10 text-primary-vibrant w-fit mb-2",
                         },
                         children: [
                           {
@@ -378,7 +378,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                       {
                         type: "div",
                         props: {
-                          className: "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
+                          className: "p-2.5 rounded-xl bg-primary-vibrant/10 text-primary-vibrant w-fit mb-2",
                         },
                         children: [
                           {

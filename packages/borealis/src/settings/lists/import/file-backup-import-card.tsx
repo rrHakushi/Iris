@@ -373,7 +373,7 @@ export function FileBackupImportCard(): React.JSX.Element {
               }}
               onClick={() => fileInputRef.current?.click()}
               className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                isDragging ? "border-primary bg-primary/5 text-primary" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
+                isDragging ? "border-primary bg-primary-vibrant/5 text-primary-vibrant" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
               }`}
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--accent) text-(--color-grey-vibrant)">
@@ -385,7 +385,7 @@ export function FileBackupImportCard(): React.JSX.Element {
           ) : (
             <div className="flex items-center justify-between rounded-xl border border-border/60 bg-(--accent)/30 p-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
                   {detectedFormat?.includes("XML") ? (
                     <IconFileTypeXml className="h-5 w-5" />
                   ) : detectedFormat?.includes("CSV") ? (

@@ -1,11 +1,11 @@
 "use client"
 
 import React, { useEffect, useState, useCallback } from "react"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { ScrollArea } from "@workspace/ui/components/scroll-area"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { ScrollContainer } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconArrowUp, IconCheck, IconFile, IconFolder, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 
@@ -73,7 +73,7 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
   }, [isOpen, initialPath, loadPath])
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} className="max-w-xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} className="max-w-xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-start">
           <IconFolder className="size-5 text-zinc-400" />
@@ -85,9 +85,9 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            size="icon"
+            size="s"
             disabled={loading || parentPath === null}
-            onPress={() => {
+            onClick={() => {
               const next = parentPath ?? ""
               setCurrentPath(next)
               void loadPath(next)
@@ -105,14 +105,14 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
             placeholder="/path/to/folder"
             className="flex-1 border-zinc-800 bg-zinc-900"
           />
-          <Button variant="outline" size="icon" disabled={loading} onPress={() => void loadPath(currentPath)} aria-label="Refresh path">
+          <Button variant="outline" size="s" disabled={loading} onClick={() => void loadPath(currentPath)} aria-label="Refresh path">
             <IconRefresh className="size-4" />
           </Button>
         </div>
 
         {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</div>}
 
-        <ScrollArea className="h-72 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2">
+        <ScrollContainer className="h-72 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2">
           {loading ? (
             <div className="flex h-60 items-center justify-center">
               <Spinner className="size-6" />
@@ -154,15 +154,15 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
               {directories.length === 0 && (!includeFiles || files.length === 0) && <p className="py-10 text-center text-xs text-zinc-500">Empty directory</p>}
             </div>
           )}
-        </ScrollArea>
+        </ScrollContainer>
       </div>
 
       <DialogFooter className="gap-2">
-        <Button variant="outline" onPress={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Cancel
         </Button>
         <Button
-          onPress={() => {
+          onClick={() => {
             if (currentPath) {
               onSelect(currentPath)
               onClose()

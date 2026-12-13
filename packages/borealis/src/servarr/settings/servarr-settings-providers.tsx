@@ -1,13 +1,13 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconEdit, IconFolderOpen, IconPlugConnected, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrProviderModal } from "../servarr-schema-form"
@@ -102,11 +102,11 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
           <CardTitle className="text-sm text-zinc-200">{TITLES[kind]}</CardTitle>
           <div className="flex items-center gap-2">
             {testResults && <Badge variant="secondary">{testResults}</Badge>}
-            <Button size="xs" variant="outline" onPress={handleTestAll} className="gap-1">
+            <Button size="xs" variant="outline" onClick={handleTestAll} className="gap-1">
               <IconPlugConnected className="size-3.5" />
               Test All
             </Button>
-            <Button size="xs" onPress={() => setModalItem(null)} className="gap-1">
+            <Button size="xs" onClick={() => setModalItem(null)} className="gap-1">
               <IconPlus className="size-3.5" />
               Add {TITLES[kind].slice(0, -1)}
             </Button>
@@ -123,14 +123,14 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Badge variant={item.enable || item.enabled || item.enableRss ? "default" : "secondary"}>{item.enable || item.enabled || item.enableRss ? "Active" : "Disabled"}</Badge>
-                <Button size="icon-xs" variant="ghost" onPress={() => setModalItem(item)}>
+                <Badge variant={item.enable || item.enabled || item.enableRss ? "primary" : "secondary"}>{item.enable || item.enabled || item.enableRss ? "Active" : "Disabled"}</Badge>
+                <Button size="xs" variant="ghost" onClick={() => setModalItem(item)}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `providers/${kind}/${item.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -148,7 +148,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
         <Card className="border-zinc-800 bg-zinc-900/50">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-sm text-zinc-200">{TITLES[kind]} Options</CardTitle>
-            <Button size="xs" onPress={handleSaveConfig}>
+            <Button size="xs" onClick={handleSaveConfig}>
               Save Options
             </Button>
           </CardHeader>
@@ -159,7 +159,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
                 typeof val === "boolean" ? (
                   <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
                     <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
-                    <Switch isSelected={val} onChange={(v) => setConfig((p: any) => ({ ...p, [key]: v }))} />
+                    <Switch checked={val} onChange={(v) => setConfig((p: any) => ({ ...p, [key]: v }))} />
                   </div>
                 ) : (
                   <div key={key} className="space-y-1">
@@ -193,12 +193,12 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
               <Input placeholder="Remote Path (/downloads)" value={newMap.remotePath} onChange={(e) => setNewMap((p) => ({ ...p, remotePath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
               <div className="flex gap-1">
                 <Input placeholder="Local Path" value={newMap.localPath} onChange={(e) => setNewMap((p) => ({ ...p, localPath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
-                <Button size="icon" variant="outline" onPress={() => setFsOpen(true)}>
+                <Button size="s" variant="outline" onClick={() => setFsOpen(true)}>
                   <IconFolderOpen className="size-4" />
                 </Button>
               </div>
               <Button
-                onPress={() =>
+                onClick={() =>
                   servarrRequest(app, "rules/remotepathmapping", {
                     method: "POST",
                     body: JSON.stringify(newMap),
@@ -218,9 +218,9 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
                   {m.host}: {m.remotePath} → {m.localPath}
                 </span>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `rules/remotepathmapping/${m.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -246,9 +246,9 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
                   {ex.movieTitle || ex.title} ({ex.movieYear || ex.tvdbId || ex.tmdbId})
                 </span>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `exclusions/${ex.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -263,7 +263,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
       )}
 
       <ServarrProviderModal
-        isOpen={modalItem !== undefined}
+        open={modalItem !== undefined}
         onClose={() => setModalItem(undefined)}
         app={app}
         resource={kind}
@@ -273,7 +273,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
         onSaved={load}
       />
 
-      <ServarrFilesystemDialog isOpen={fsOpen} onClose={() => setFsOpen(false)} app={app} onSelect={(path) => setNewMap((p) => ({ ...p, localPath: path }))} />
+      <ServarrFilesystemDialog open={fsOpen} onClose={() => setFsOpen(false)} app={app} onSelect={(path) => setNewMap((p) => ({ ...p, localPath: path }))} />
     </div>
   )
 }

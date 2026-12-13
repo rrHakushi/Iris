@@ -97,7 +97,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
         {/* Header row: Key Icon + Name + Badges + Actions */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <div className="mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <div className="mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4" />
             </div>
 
@@ -173,7 +173,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
       >
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-primary">
+            <div className="flex items-center gap-2 text-primary-vibrant">
               <IconPencil className="size-4.5" />
               <DialogTitle>{t("renameTitle")}</DialogTitle>
             </div>
@@ -196,7 +196,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
                 disabled={isRenaming}
                 autoFocus
               />
-              {renameError && <p className="mt-1 text-xs text-destructive">{renameError}</p>}
+              {renameError && <p className="mt-1 text-xs text-negative-vibrant">{renameError}</p>}
             </div>
 
             <DialogFooter className="pt-2">
@@ -269,16 +269,16 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
       >
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-destructive">
+            <div className="flex items-center gap-2 text-negative-vibrant">
               <IconTrash className="size-5" />
               <DialogTitle>{t("revokeTitle")}</DialogTitle>
             </div>
             <DialogDescription>{t("revokeConfirm", { name: apiKey.name })}</DialogDescription>
           </DialogHeader>
 
-          <div className="my-2 space-y-1 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          <div className="my-2 space-y-1 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
             <p className="font-semibold">{t("revokePermanentDesc")}</p>
-            <p className="leading-relaxed text-destructive/90">{t("revokeAccessDesc")}</p>
+            <p className="leading-relaxed text-negative-vibrant/90">{t("revokeAccessDesc")}</p>
           </div>
 
           <DialogFooter className="pt-2">

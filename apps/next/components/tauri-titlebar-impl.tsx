@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { IconActivity, IconArrowLeft, IconArrowRight, IconCopy, IconMinus, IconPlayerPause, IconPlayerPlay, IconSquare, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { GlassCard } from "@NamelessLiberty/borealis/components/glass-card"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 interface TauriWindowHandle {
   minimize: () => Promise<void>
@@ -407,7 +407,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
               <GlassCard variant="tinted" className="absolute end-1 top-10 z-50 w-80 p-3 text-xs">
                 <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-white/10 pb-2">
                   <div className="flex items-center gap-1.5 font-semibold text-zinc-100">
-                    <IconActivity className="size-3.5 text-primary" />
+                    <IconActivity className="size-3.5 text-primary-vibrant" />
                     <span>Tracking</span>
                   </div>
                   <button
@@ -470,11 +470,11 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                             <span className="font-mono">
                               {formatDuration(entry.accumulatedSeconds)} / 60m ({pct}%)
                             </span>
-                            {entry.pendingSyncHours > 0 && <span className="text-primary">+{entry.pendingSyncHours}h queued</span>}
+                            {entry.pendingSyncHours > 0 && <span className="text-primary-vibrant">+{entry.pendingSyncHours}h queued</span>}
                           </div>
 
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                            <div className={cn("h-full rounded-full transition-all duration-300", paused ? "bg-amber-500/80" : "bg-primary")} style={{ width: `${pct}%` }} />
+                            <div className={cn("h-full rounded-full transition-all duration-300", paused ? "bg-amber-500/80" : "bg-primary-vibrant")} style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                       )

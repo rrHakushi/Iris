@@ -355,10 +355,10 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                         }}
                         className={cn(
                           "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-xs font-medium transition-all",
-                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-(--color-grey-vibrant) hover:bg-primary/10 hover:text-primary"
+                          isSelected ? "border-primary/30 bg-primary-vibrant/15 font-semibold text-primary-vibrant shadow-2xs" : "border-transparent text-(--color-grey-vibrant) hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
                         )}
                       >
-                        <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary" : "text-primary/75 group-hover:text-primary")} />
+                        <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary-vibrant" : "text-primary-vibrant/75 group-hover:text-primary-vibrant")} />
                         <span className="truncate">{item.name}</span>
                       </button>
                     )
@@ -412,7 +412,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
               </Button>
               <div className="mx-1 h-4 w-px shrink-0 bg-border/60" />
               <div className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-foreground">
-                <activeMobileItem.icon className="size-4 shrink-0 text-primary" />
+                <activeMobileItem.icon className="size-4 shrink-0 text-primary-vibrant" />
                 <span className="truncate">{activeMobileItem.name}</span>
               </div>
             </div>
@@ -442,13 +442,13 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                           onClick={() => {
                             setMobileCategory(item.id)
                           }}
-                          className="group flex w-full cursor-pointer items-center justify-between px-4 py-3 text-start text-xs font-medium text-foreground transition-all hover:bg-primary/10 hover:text-primary active:bg-primary/15"
+                          className="group flex w-full cursor-pointer items-center justify-between px-4 py-3 text-start text-xs font-medium text-foreground transition-all hover:bg-primary-vibrant/10 hover:text-primary-vibrant active:bg-primary-vibrant/15"
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <Icon className="size-4.5 shrink-0 text-primary/75 transition-colors group-hover:text-primary" />
+                            <Icon className="size-4.5 shrink-0 text-primary-vibrant/75 transition-colors group-hover:text-primary-vibrant" />
                             <span className="truncate">{item.name}</span>
                           </div>
-                          <IconChevronRight className="size-4 shrink-0 text-(--color-grey-vibrant)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
+                          <IconChevronRight className="size-4 shrink-0 text-(--color-grey-vibrant)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary-vibrant" />
                         </button>
                       )
                     })}

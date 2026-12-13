@@ -44,7 +44,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
             {data.image && !imageError ? (
               <img src={data.image} alt={data.title} loading={priority ? "eager" : "lazy"} onError={() => setImageError(true)} className="size-full rounded-xl object-cover" />
             ) : (
-              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
+              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-grey-vibrant/60">
                 {getEntityFallbackIcon(data.type)}
                 <span className="text-center text-[10px] font-medium capitalize">{data.type}</span>
               </div>
@@ -55,7 +55,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
             {data.image && !imageError ? (
               <img src={data.image} alt={data.title} loading={priority ? "eager" : "lazy"} onError={() => setImageError(true)} className="size-full rounded-xl object-cover" />
             ) : (
-              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
+              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-grey-vibrant/60">
                 {getEntityFallbackIcon(data.type)}
                 <span className="text-center text-[10px] font-medium capitalize">{data.type}</span>
               </div>
@@ -69,24 +69,24 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
         {/* Title */}
         <div className="flex min-w-0 flex-col gap-0.5">
           {data.href && data.href !== "#" ? (
-            <Link href={data.href} title={data.title} className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary transition-colors group-hover/bcard:underline sm:text-base">
+            <Link href={data.href} title={data.title} className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary-vibrant transition-colors group-hover/bcard:underline sm:text-base">
               {data.title}
             </Link>
           ) : (
-            <span title={data.title} className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary sm:text-base">
+            <span title={data.title} className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary-vibrant sm:text-base">
               {data.title}
             </span>
           )}
 
           {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
-            <span title={data.titleNative ?? data.titleSecondary ?? ""} className="line-clamp-1 font-mono text-xs tracking-tight text-muted-foreground/80">
+            <span title={data.titleNative ?? data.titleSecondary ?? ""} className="line-clamp-1 font-mono text-xs tracking-tight text-grey-vibrant/80">
               {data.titleNative ?? data.titleSecondary}
             </span>
           )}
         </div>
 
         {/* Quick Meta Row: Badges, Air Date, Duration */}
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-grey-vibrant">
           {/* Badges (EP badge, Airing, Upcoming, Filler, Recap, Format, Queued, etc.) */}
           {data.badges && data.badges.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
@@ -108,16 +108,16 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
 
           {/* Air Date / Year with Calendar Icon */}
           {(details?.airDate || details?.year) && (
-            <span className="inline-flex items-center gap-1 text-muted-foreground select-none">
-              <IconCalendar className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-grey-vibrant select-none">
+              <IconCalendar className="size-3.5 shrink-0 text-grey-vibrant/80" aria-hidden="true" />
               <span>{details.airDate ?? details.year}</span>
             </span>
           )}
 
           {/* Duration with Clock Icon */}
           {details?.duration && (
-            <span className="inline-flex items-center gap-1 text-muted-foreground select-none">
-              <IconClock className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-grey-vibrant select-none">
+              <IconClock className="size-3.5 shrink-0 text-grey-vibrant/80" aria-hidden="true" />
               <span>{typeof details.duration === "number" ? `${details.duration}m` : details.duration}</span>
             </span>
           )}
@@ -125,7 +125,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
 
         {/* Optional Description / Synopsis */}
         {shouldShowDescription && descriptionText && (
-          <p title={descriptionText} className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground/80 select-none">
+          <p title={descriptionText} className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-grey-vibrant/80 select-none">
             {descriptionText}
           </p>
         )}

@@ -33,7 +33,7 @@ export const blockPresets: ComponentPresetItem[] = [
     getNode: () => ({
       type: "div",
       props: {
-        className: "flex items-center justify-between gap-4 p-4 rounded-2xl border bg-card",
+        className: "flex items-center justify-between gap-4 p-4 rounded-2xl border bg-surface",
       },
       children: [],
     }),

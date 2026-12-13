@@ -121,7 +121,7 @@ export function BrowseCategoryNav({ activeCategory, onSelectCategory, className 
               }}
               className={cn(
                 "shrink-0 rounded-full text-xs",
-                !isActive && "bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
+                !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
               )}
             >
               {getCategoryLabel(cat.key, t)}

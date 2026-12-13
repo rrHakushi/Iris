@@ -69,7 +69,7 @@ export function SocialLinksCard({ socialLinks, onChange, disabled = false }: Soc
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-bold">
-          <IconLink className="size-4 text-primary" />
+          <IconLink className="size-4 text-primary-vibrant" />
           Social & External Links
         </CardTitle>
       </CardHeader>
@@ -89,7 +89,7 @@ export function SocialLinksCard({ socialLinks, onChange, disabled = false }: Soc
                   type="button"
                   disabled={disabled}
                   onClick={() => handleRemoveLink(idx)}
-                  className="cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:text-destructive hover:opacity-100 disabled:pointer-events-none"
+                  className="cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:text-negative-vibrant hover:opacity-100 disabled:pointer-events-none"
                   title="Remove link"
                 >
                   <IconTrash className="size-3" />

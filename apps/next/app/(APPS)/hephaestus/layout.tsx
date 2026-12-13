@@ -10,7 +10,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import type { ThemeType } from "@NamelessLiberty/hephaestus"
 import { IconMoon, IconMoonStars, IconSun } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
 import { useHephaestusSidebarConfig } from "@/config/sidebars/hephaestus-sidebar-config"

@@ -1245,7 +1245,7 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
         {/* Create Custom Item Modal */}
         {mediaType === "other" && isOwner && (
           <CreateOtherItemDialog
-            isOpen={isCreateDialogOpen}
+            open={isCreateDialogOpen}
             onOpenChange={setIsCreateDialogOpen}
             onSuccess={() => {
               fetchItems(true)

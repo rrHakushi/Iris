@@ -81,17 +81,17 @@ function getDeviceKind(item: SessionItem, displayName: string): { kind: DeviceKi
 function getClientIcon(kind: DeviceKind) {
   switch (kind) {
     case "desktop":
-      return <IconDeviceDesktop className="size-4 text-primary" />
+      return <IconDeviceDesktop className="size-4 text-primary-vibrant" />
     case "mobile":
-      return <IconDeviceMobile className="size-4 text-primary" />
+      return <IconDeviceMobile className="size-4 text-primary-vibrant" />
     case "tv":
-      return <IconDeviceTv className="size-4 text-primary" />
+      return <IconDeviceTv className="size-4 text-primary-vibrant" />
     case "extension":
-      return <IconPuzzle className="size-4 text-primary" />
+      return <IconPuzzle className="size-4 text-primary-vibrant" />
     case "api":
-      return <IconTerminal2 className="size-4 text-primary" />
+      return <IconTerminal2 className="size-4 text-primary-vibrant" />
     default:
-      return <IconBrowser className="size-4 text-primary" />
+      return <IconBrowser className="size-4 text-primary-vibrant" />
   }
 }
 
@@ -173,7 +173,7 @@ export function SessionsCard(): React.JSX.Element {
     <div className="space-y-4 rounded-2xl border border-border/60 bg-(--accent)/20 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconDevices className="size-4.5" />
           </div>
           <div>
@@ -192,7 +192,7 @@ export function SessionsCard(): React.JSX.Element {
               variant="outline"
               disabled={isRevokingOthers}
               onClick={() => void handleRevokeOthers()}
-              className="text-destructive hover:border-destructive/40 hover:bg-destructive/10"
+              className="text-negative-vibrant hover:border-destructive/40 hover:bg-negative-vibrant/10"
             >
               {isRevokingOthers ? <Spinner className="size-3.5" /> : <IconLogout className="size-3.5" />}
               <span>Sign out other devices</span>
@@ -203,7 +203,7 @@ export function SessionsCard(): React.JSX.Element {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-6">
-          <Spinner className="size-5 text-primary" />
+          <Spinner className="size-5 text-primary-vibrant" />
         </div>
       ) : sessions.length === 0 ? (
         <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">No active sessions found.</p>
@@ -241,7 +241,7 @@ export function SessionsCard(): React.JSX.Element {
                 </div>
 
                 {!item.isCurrent && (
-                  <Button type="button" variant="ghost" disabled={revokingId === item.id} onClick={() => void handleRevokeOne(item.id)} className="text-destructive hover:bg-destructive/10">
+                  <Button type="button" variant="ghost" disabled={revokingId === item.id} onClick={() => void handleRevokeOne(item.id)} className="text-negative-vibrant hover:bg-negative-vibrant/10">
                     {revokingId === item.id ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
                     <span>Revoke</span>
                   </Button>

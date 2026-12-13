@@ -28,7 +28,7 @@ export function RadarrSettingsTab({}: SettingsTabProps): React.JSX.Element {
           const Icon = item.icon
           return (
             <Link key={item.href} href={item.href} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border/60 bg-(--accent)/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-(--accent)">
-              <Icon className="size-3.5 text-primary" />
+              <Icon className="size-3.5 text-primary-vibrant" />
               <span>{item.label}</span>
             </Link>
           )

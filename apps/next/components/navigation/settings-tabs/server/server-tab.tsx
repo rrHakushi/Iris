@@ -284,9 +284,9 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <IconServer className="size-4.5 text-primary" />
+            <IconServer className="size-4.5 text-primary-vibrant" />
             <h3 className="text-base font-semibold text-foreground">Server</h3>
-            <Badge variant="outline" className="h-5 border-primary/30 bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">
+            <Badge variant="outline" className="h-5 border-primary/30 bg-primary-vibrant/10 px-1.5 text-[10px] font-semibold text-primary-vibrant">
               Admin
             </Badge>
           </div>
@@ -341,7 +341,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                   "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
                   isActive && "cursor-not-allowed opacity-70",
                   !isActive && "cursor-pointer",
-                  isSelected ? "border-primary/40 bg-primary/15 text-primary" : "border-border/60 bg-(--accent)/30 text-(--color-grey-vibrant) hover:bg-(--accent)/60"
+                  isSelected ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant" : "border-border/60 bg-(--accent)/30 text-(--color-grey-vibrant) hover:bg-(--accent)/60"
                 )}
               >
                 <Icon className="size-3.5" />
@@ -388,9 +388,9 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
               {/* Active Item Banner */}
               {progress.currentItem && (
-                <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs">
-                  <Spinner className="size-3.5 shrink-0 text-primary" />
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-primary">
+                <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary-vibrant/5 px-3 py-2 text-xs">
+                  <Spinner className="size-3.5 shrink-0 text-primary-vibrant" />
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-primary-vibrant">
                     [{progress.currentItem.mediaType} {progress.currentItem.index}/{progress.currentItem.stageTotal}]
                   </span>
                   <span className="truncate font-medium text-foreground">{progress.currentItem.title}</span>
@@ -422,20 +422,20 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                   key={meta.key}
                   className={cn(
                     "flex flex-col gap-2 rounded-xl border p-3 transition-colors",
-                    stage.status === "running" ? "border-primary/40 bg-primary/5" : stage.status === "completed" ? "border-emerald-500/25 bg-emerald-500/5" : "border-border/50 bg-background/40"
+                    stage.status === "running" ? "border-primary/40 bg-primary-vibrant/5" : stage.status === "completed" ? "border-emerald-500/25 bg-emerald-500/5" : "border-border/50 bg-background/40"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{idx + 1}.</span>
-                      <Icon className="size-3.5 shrink-0 text-primary" />
+                      <Icon className="size-3.5 shrink-0 text-primary-vibrant" />
                       <span className="truncate text-xs font-semibold text-foreground">{meta.label}</span>
                     </div>
                     <span className="shrink-0 font-mono text-[10px] text-(--color-grey-vibrant) uppercase">{stage.status}</span>
                   </div>
 
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--accent)">
-                    <div className={cn("h-full rounded-full transition-all duration-300", stage.status === "completed" ? "bg-emerald-500" : stage.status === "cancelled" ? "bg-amber-500" : "bg-primary")} style={{ width: `${pct}%` }} />
+                    <div className={cn("h-full rounded-full transition-all duration-300", stage.status === "completed" ? "bg-emerald-500" : stage.status === "cancelled" ? "bg-amber-500" : "bg-primary-vibrant")} style={{ width: `${pct}%` }} />
                   </div>
 
                   <div className="flex items-center justify-between text-[10px] text-(--color-grey-vibrant) tabular-nums">

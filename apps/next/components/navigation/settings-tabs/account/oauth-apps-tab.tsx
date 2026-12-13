@@ -231,8 +231,8 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
           <p className="mt-3 text-xs text-(--color-grey-vibrant)">Loading applications...</p>
         </div>
       ) : error ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
-          <IconAlertCircle className="mb-2 size-8 text-destructive" />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-negative-vibrant/5 p-8 text-center">
+          <IconAlertCircle className="mb-2 size-8 text-negative-vibrant" />
           <p className="text-sm font-medium text-foreground">{error}</p>
           <Button type="button" variant="outline" onClick={() => fetchApps(true)} className="mt-4">
             Retry

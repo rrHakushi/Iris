@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import { IconBookmark, IconPlus, IconCheck, IconLoader2, IconEye, IconBook, IconPlayerPlay, IconHeadphones, IconPlayerPause, IconX, IconClock, IconActivity, IconHelpCircle } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
+import { Button } from "@NamelessLiberty/hephaestus"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import type { NormalizedMediaData } from "../media-types"
@@ -220,7 +220,7 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
         return {
           icon: IconClock,
           label: "Planning",
-          btnClass: "border-border bg-muted/60 text-muted-foreground hover:bg-muted/90",
+          btnClass: "border-border bg-accent/60 text-grey-vibrant hover:bg-accent/90",
         }
       case "IN_PROGRESS":
       case "WATCHING" as any:
@@ -235,26 +235,26 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
         return {
           icon: isManga ? IconBook : isGame ? IconPlayerPlay : isMusic ? IconHeadphones : isOther ? IconActivity : IconEye,
           label: isManga ? "Reading" : isGame ? "Playing" : isMusic ? "Listening" : isOther ? "Tracking" : "Watching",
-          btnClass: "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
+          btnClass: "border-primary/40 bg-primary-vibrant/10 text-primary-vibrant hover:bg-primary-vibrant/20",
         }
       }
       case "COMPLETED":
         return {
           icon: IconCheck,
           label: "Completed",
-          btnClass: "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
+          btnClass: "border-primary/40 bg-primary-vibrant/10 text-primary-vibrant hover:bg-primary-vibrant/20",
         }
       case "ON_HOLD":
         return {
           icon: IconPlayerPause,
           label: "On Hold",
-          btnClass: "border-border bg-muted/60 text-muted-foreground hover:bg-muted/90",
+          btnClass: "border-border bg-accent/60 text-grey-vibrant hover:bg-accent/90",
         }
       case "DROPPED":
         return {
           icon: IconX,
           label: "Dropped",
-          btnClass: "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20",
+          btnClass: "border-destructive/40 bg-negative-vibrant/10 text-negative-vibrant hover:bg-negative-vibrant/20",
         }
       case "MAYBE":
         return {
@@ -296,7 +296,7 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
       <div className={`flex shrink-0 items-center gap-2 ${className || ""}`}>
         {/* Main Action Button: If in list, shows transformed status button; if not, shows "Add to List" */}
         {inList && statusMeta ? (
-          <Button variant="outline" size="sm" onPress={() => setIsModalOpen(true)} className={`h-8 gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all ${statusMeta.btnClass}`}>
+          <Button variant="outline" size="s" onClick={() => setIsModalOpen(true)} className={`h-8 gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all ${statusMeta.btnClass}`}>
             <StatusIcon className="size-3.5" aria-hidden="true" />
             <span>
               {statusMeta.label} {formatProgressSummary()}
@@ -304,9 +304,9 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
           </Button>
         ) : (
           <Button
-            variant="default"
-            size="sm"
-            onPress={() => {
+            variant="primary"
+            size="s"
+            onClick={() => {
               if (!isAuthenticated) {
                 toast.info("Please sign in to add this item to your list")
                 return
@@ -322,7 +322,7 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
 
         {/* Quick Add Button: Only visible when NOT in list */}
         {!inList && (
-          <Button variant="secondary" size="sm" isDisabled={isQuickAdding} onPress={handleQuickAdd} className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium">
+          <Button variant="secondary" size="s" disabled={isQuickAdding} onClick={handleQuickAdd} className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium">
             {isQuickAdding ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconPlus className="size-3.5" aria-hidden="true" />}
             <span>Quick Add</span>
           </Button>
@@ -330,7 +330,7 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
       </div>
 
       {/* Add / Edit List Modal & Mobile Drawer */}
-      <MediaListModal isOpen={isModalOpen} onOpenChange={setIsModalOpen} media={media} initialEntry={entry} onEntryUpdated={(updated) => setEntry(updated)} />
+      <MediaListModal open={isModalOpen} onOpenChange={setIsModalOpen} media={media} initialEntry={entry} onEntryUpdated={(updated) => setEntry(updated)} />
     </>
   )
 }

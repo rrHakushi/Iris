@@ -191,7 +191,7 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
-              <IconAward className="size-4 text-primary" />
+              <IconAward className="size-4 text-primary-vibrant" />
               Profile Badges & Showcase
             </CardTitle>
             <div className="flex items-center gap-1.5">
@@ -235,7 +235,7 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                       type="button"
                       disabled={disabled}
                       onClick={(e) => handleRemoveShowcase(badge.id, e)}
-                      className="inline-flex cursor-pointer items-center justify-center text-(--color-grey-vibrant) opacity-60 hover:text-destructive hover:opacity-100 disabled:opacity-30"
+                      className="inline-flex cursor-pointer items-center justify-center text-(--color-grey-vibrant) opacity-60 hover:text-negative-vibrant hover:opacity-100 disabled:opacity-30"
                       aria-label={`Remove ${badge.name} from showcase`}
                     >
                       <IconX className="size-3" />
@@ -263,7 +263,7 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
             <DialogHeader>
               <div className="pe-8">
                 <DialogTitle className="flex items-center gap-2 text-base font-bold">
-                  <IconAward className="size-4.5 text-primary" />
+                  <IconAward className="size-4.5 text-primary-vibrant" />
                   <span>Profile Badges & Achievements</span>
                 </DialogTitle>
               </div>

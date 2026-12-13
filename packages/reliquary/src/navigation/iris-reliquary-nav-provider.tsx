@@ -11,7 +11,7 @@ import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
 import { SidebarInset, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { DynamicIcon } from "@/components/iris-page/registry"
 import { useReliquaryContext } from "../components/reliquary-context"
 import type { SidebarConfig, SidebarItem, SidebarItemChild } from "@/types/sidebar-config"
@@ -66,16 +66,16 @@ export function IrisReliquaryNavProvider({ children }: { children: React.ReactNo
       <>
         {activeDoc.canEdit && (
           <>
-            <button type="button" title={t("addPage")} aria-label={t("addPage")} onClick={openAddPage} className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground">
+            <button type="button" title={t("addPage")} aria-label={t("addPage")} onClick={openAddPage} className="cursor-pointer rounded p-0.5 text-grey-vibrant transition-colors hover:text-foreground">
               <IconPlus className="size-3.5" />
             </button>
-            <button type="button" title={t("bookStructure")} aria-label={t("bookStructure")} onClick={openStructure} className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground">
+            <button type="button" title={t("bookStructure")} aria-label={t("bookStructure")} onClick={openStructure} className="cursor-pointer rounded p-0.5 text-grey-vibrant transition-colors hover:text-foreground">
               <IconHierarchy2 className="size-3.5" />
             </button>
           </>
         )}
         {activeDoc.canManage && (
-          <button type="button" title={t("docSettings")} aria-label={t("docSettings")} onClick={openSettings} className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground">
+          <button type="button" title={t("docSettings")} aria-label={t("docSettings")} onClick={openSettings} className="cursor-pointer rounded p-0.5 text-grey-vibrant transition-colors hover:text-foreground">
             <IconSettings className="size-3.5" />
           </button>
         )}

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import {
   DockItem,
   RadialMenu,
@@ -20,7 +20,7 @@ import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import { getDockCustomization, type CustomDockGroup } from "@NamelessLiberty/shared"
 import { hasPermission } from "@NamelessLiberty/permissions"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { useDevice } from "@NamelessLiberty/hephaestus"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { renderDockGroupIcon } from "@/config/dock-group-icons"
 import { useIrisApps, renderIrisAppIcon, type IrisApp } from "@/config/irisApps"
@@ -73,7 +73,7 @@ export function IrisBottomDock({
   const t = useTranslations("navigation.dock")
   const { data: session } = useSession()
   const { user } = useUser()
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const hookSearchParams = useSearchParams()
   const searchParams = searchParamsProp ?? hookSearchParams
   const [launcherOpen, setLauncherOpen] = useState(false)
@@ -308,10 +308,10 @@ export function IrisBottomDock({
             className={cn(
               "relative flex min-h-12 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-all duration-200 outline-none select-none",
               isFocused
-                ? "z-10 border border-primary bg-primary/15 font-semibold text-foreground shadow-xs"
+                ? "z-10 border border-primary bg-primary-vibrant/15 font-semibold text-foreground shadow-xs"
                 : isAssigned
-                  ? "border border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                  : "border border-dashed border-border/80 text-muted-foreground/60 hover:border-border hover:bg-muted/30"
+                  ? "border border-transparent text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
+                  : "border border-dashed border-border/80 text-grey-vibrant/60 hover:border-border hover:bg-accent/30"
             )}
           >
             {isAssigned ? (
@@ -335,7 +335,7 @@ export function IrisBottomDock({
                 onClearSlot(pos)
               }}
               className={cn(
-                "text-destructive-foreground absolute -top-1 -right-1 z-20 flex size-4 cursor-pointer items-center justify-center rounded-full bg-destructive shadow-xs transition-all duration-150 hover:bg-destructive/90",
+                "text-negative-vibrant-foreground absolute -top-1 -right-1 z-20 flex size-4 cursor-pointer items-center justify-center rounded-full bg-negative-vibrant shadow-xs transition-all duration-150 hover:bg-negative-vibrant/90",
                 isFocused ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover/slot:scale-100 group-hover/slot:opacity-100"
               )}
               aria-label={t("clearPosition", { pos })}
@@ -361,7 +361,7 @@ export function IrisBottomDock({
           {activeApp ? (
             renderIrisAppIcon(activeApp, "size-10")
           ) : (
-            <div className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+            <div className="flex size-10 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs">
               <IconLayoutGrid className="size-5" />
             </div>
           )}
@@ -582,7 +582,7 @@ export function IrisBottomDock({
         {activeApp ? (
           renderIrisAppIcon(activeApp, "size-10")
         ) : (
-          <div className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+          <div className="flex size-10 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs">
             <IconLayoutGrid className="size-5" />
           </div>
         )}

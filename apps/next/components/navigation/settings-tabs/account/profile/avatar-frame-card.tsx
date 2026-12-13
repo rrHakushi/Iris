@@ -101,7 +101,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
       <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
-            <IconUser className="size-4 text-primary" />
+            <IconUser className="size-4 text-primary-vibrant" />
             <span>Profile Picture & Frame</span>
           </CardTitle>
         </CardHeader>
@@ -157,7 +157,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                             toast.info(t("assetRemoved", { title: t("profilePicture") }))
                           }}
                           aria-label="Remove Image"
-                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                         >
                           <IconTrash className="size-3.5" />
                         </button>
@@ -191,7 +191,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     {/* Avatar with Frame Preview */}
                     <div className="relative flex size-18 items-center justify-center">
                       <div className="relative flex size-12 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
-                        {avatarUrl ? <Image src={avatarUrl} alt="Avatar" fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary/80 uppercase select-none">{fallbackInitial}</span>}
+                        {avatarUrl ? <Image src={avatarUrl} alt="Avatar" fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary-vibrant/80 uppercase select-none">{fallbackInitial}</span>}
                       </div>
                       <div className="pointer-events-none absolute inset-0 z-10 size-18 select-none">
                         <Image src={avatarFrame!} alt="Avatar Frame" fill sizes="72px" unoptimized className="object-contain" />
@@ -233,7 +233,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                             toast.info(t("assetRemoved", { title: t("avatarFrame") }))
                           }}
                           aria-label="Remove Frame"
-                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                         >
                           <IconTrash className="size-3.5" />
                         </button>

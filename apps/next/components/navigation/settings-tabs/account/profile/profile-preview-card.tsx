@@ -83,7 +83,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
             {profile.bannerUrl ? (
               <Image src={profile.bannerUrl} alt="Profile Banner" fill sizes="(max-width: 768px) 100vw, 340px" unoptimized className="object-cover" />
             ) : (
-              <div className="flex size-full items-center justify-end bg-linear-to-br from-primary/20 via-background to-primary/5 pr-4 text-primary/10 select-none">
+              <div className="flex size-full items-center justify-end bg-linear-to-br from-primary/20 via-background to-primary/5 pr-4 text-primary-vibrant/10 select-none">
                 <span className="text-6xl font-black tracking-tighter opacity-20">IRIS</span>
               </div>
             )}
@@ -113,7 +113,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                 >
                   <Avatar className="size-full border-2 border-(--surface) bg-background shadow-md">
                     {profile.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={nameToShow} /> : null}
-                    <AvatarFallback className="bg-primary/15 text-base font-black text-primary uppercase">{initial}</AvatarFallback>
+                    <AvatarFallback className="bg-primary-vibrant/15 text-base font-black text-primary-vibrant uppercase">{initial}</AvatarFallback>
                   </Avatar>
                   {hasValidFrame && (
                     <div
@@ -230,10 +230,10 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
 
             {/* Spotlight Showcase Preview */}
             {spotlight && (spotlight.title || spotlight.customNote) && (
-              <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-2.5">
-                <div className="flex items-center justify-between gap-1 pb-1 text-[10px] font-bold text-primary uppercase">
+              <div className="mt-3 rounded-xl border border-primary/30 bg-primary-vibrant/5 p-2.5">
+                <div className="flex items-center justify-between gap-1 pb-1 text-[10px] font-bold text-primary-vibrant uppercase">
                   <span className="flex items-center gap-1">
-                    <IconSparkles className="size-3 text-primary" />
+                    <IconSparkles className="size-3 text-primary-vibrant" />
                     Spotlight
                   </span>
                   {spotlight.mediaType && (
@@ -253,7 +253,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                   <div className="min-w-0 flex-1">
                     {spotlight.title && <h6 className="truncate font-heading text-xs font-bold text-foreground">{spotlight.title}</h6>}
                     {spotlight.subtitle && <p className="truncate text-[10px] text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
-                    {spotlight.customNote && <p className="mt-0.5 line-clamp-1 text-[10px] text-primary/80 italic">&ldquo;{spotlight.customNote}&rdquo;</p>}
+                    {spotlight.customNote && <p className="mt-0.5 line-clamp-1 text-[10px] text-primary-vibrant/80 italic">&ldquo;{spotlight.customNote}&rdquo;</p>}
                   </div>
                 </div>
               </div>
@@ -291,7 +291,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
       </div>
 
       {/* User Preview Modal (Only rendered when not handled by external callback) */}
-      {!onOpenPreviewModal && <UserPreviewModal isOpen={internalPreviewModalOpen} onOpenChange={setInternalPreviewModalOpen} username={username} userId={userId} profile={profile} />}
+      {!onOpenPreviewModal && <UserPreviewModal open={internalPreviewModalOpen} onOpenChange={setInternalPreviewModalOpen} username={username} userId={userId} profile={profile} />}
     </div>
   )
 }
@@ -434,7 +434,7 @@ export function UserProfilePopover({ profile, username, userId, email, isOwner, 
         </Popover>
       )}
 
-      <UserPreviewModal isOpen={isPreviewModalOpen} onOpenChange={setIsPreviewModalOpen} username={username} userId={userId} profile={profile} />
+      <UserPreviewModal open={isPreviewModalOpen} onOpenChange={setIsPreviewModalOpen} username={username} userId={userId} profile={profile} />
     </>
   )
 }

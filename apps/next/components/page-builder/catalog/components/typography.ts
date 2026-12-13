@@ -45,7 +45,7 @@ export const typographyPresets: ComponentPresetItem[] = [
     description: "Standard body text block",
     getNode: () => ({
       type: "p",
-      props: { className: "text-sm text-muted-foreground leading-relaxed" },
+      props: { className: "text-sm text-grey-vibrant leading-relaxed" },
       children: "Start typing your content here or connect dynamic state expressions.",
     }),
   },
@@ -58,7 +58,7 @@ export const typographyPresets: ComponentPresetItem[] = [
     getNode: () => ({
       type: "blockquote",
       props: {
-        className: "border-s-2 border-primary/50 ps-4 italic text-sm text-muted-foreground my-3",
+        className: "border-s-2 border-primary/50 ps-4 italic text-sm text-grey-vibrant my-3",
       },
       children: "Important design principle or quotation goes here.",
     }),
@@ -72,7 +72,7 @@ export const typographyPresets: ComponentPresetItem[] = [
     getNode: () => ({
       type: "ul",
       props: {
-        className: "list-disc ps-5 space-y-1.5 text-sm text-muted-foreground",
+        className: "list-disc ps-5 space-y-1.5 text-sm text-grey-vibrant",
       },
       children: [
         { type: "li", children: "First item point" },
@@ -92,7 +92,7 @@ export const typographyPresets: ComponentPresetItem[] = [
         href: "https://example.com",
         target: "_blank",
         rel: "noopener noreferrer",
-        className: "text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80",
+        className: "text-sm font-medium text-primary-vibrant underline underline-offset-4 hover:opacity-80",
       },
       children: "Learn more",
     }),
@@ -106,7 +106,7 @@ export const typographyPresets: ComponentPresetItem[] = [
     getNode: () => ({
       type: "code",
       props: {
-        className: "rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground",
+        className: "rounded-md bg-accent px-1.5 py-0.5 font-mono text-xs text-foreground",
       },
       children: "iris-token",
     }),

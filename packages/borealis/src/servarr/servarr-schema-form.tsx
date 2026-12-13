@@ -1,16 +1,16 @@
 "use client"
 
 import React, { useState } from "react"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Button } from "@workspace/ui/components/button"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { Badge } from "@workspace/ui/components/badge"
-import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { ScrollArea } from "@workspace/ui/components/scroll-area"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Textarea } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { ScrollContainer } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconEye, IconEyeOff, IconFolderOpen, IconPlugConnected, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp, type ServarrField, type ServarrValidationError } from "./servarr-client"
 import { ServarrFilesystemDialog } from "./servarr-filesystem-dialog"
@@ -51,7 +51,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                 {field.helpTextWarning && <p className="text-xs text-amber-400">{field.helpTextWarning}</p>}
                 {err && <p className="text-xs text-red-400">{err}</p>}
               </div>
-              <Switch isSelected={Boolean(val)} onChange={(checked) => onChange(field.name, checked)} />
+              <Switch checked={Boolean(val)} onChange={(checked) => onChange(field.name, checked)} />
             </div>
           )
         }
@@ -68,7 +68,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                     size="xs"
                     variant="ghost"
                     disabled={actionBusy === field.selectOptionsProviderAction}
-                    onPress={async () => {
+                    onClick={async () => {
                       setActionBusy(field.selectOptionsProviderAction!)
                       try {
                         await onRunAction(field.selectOptionsProviderAction!)
@@ -82,8 +82,8 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                 )}
               </div>
               <Select
-                selectedKey={stringVal || null}
-                onSelectionChange={(next) => {
+                value={stringVal || null}
+                onValueChange={(next) => {
                   const nextStr = String(next ?? "")
                   const matched = options.find((o) => String(o.value) === nextStr)
                   onChange(field.name, matched ? matched.value : nextStr)
@@ -94,13 +94,11 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectList>
                     {options.map((opt) => (
                       <SelectItem key={String(opt.value)} id={String(opt.value)}>
                         {opt.name}
                       </SelectItem>
                     ))}
-                  </SelectList>
                 </SelectContent>
               </Select>
               {field.helpText && <p className="text-xs text-zinc-400">{field.helpText}</p>}
@@ -115,7 +113,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
               <Button
                 variant="outline"
                 disabled={actionBusy === (field.selectOptionsProviderAction || field.name)}
-                onPress={async () => {
+                onClick={async () => {
                   const act = field.selectOptionsProviderAction || field.name
                   setActionBusy(act)
                   try {
@@ -143,9 +141,9 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                 <Input type={show ? "text" : "password"} value={val ?? ""} placeholder={field.placeholder || ""} onChange={(e) => onChange(field.name, e.target.value)} className="flex-1 border-zinc-800 bg-zinc-900 text-zinc-100" />
                 <Button
                   type="button"
-                  size="icon"
+                  size="s"
                   variant="outline"
-                  onPress={() =>
+                  onClick={() =>
                     setRevealed((prev) => ({
                       ...prev,
                       [field.name]: !prev[field.name],
@@ -216,7 +214,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                 />
               )}
               {isPath && (
-                <Button size="icon" variant="outline" onPress={() => setFsField(field.name)} aria-label="Browse path">
+                <Button size="s" variant="outline" onClick={() => setFsField(field.name)} aria-label="Browse path">
                   <IconFolderOpen className="size-4" />
                 </Button>
               )}
@@ -229,7 +227,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
       })}
 
       <ServarrFilesystemDialog
-        isOpen={fsField !== null}
+        open={fsField !== null}
         onClose={() => setFsField(null)}
         app={app}
         initialPath={fsField ? String(fields.find((f) => f.name === fsField)?.value ?? "") : ""}
@@ -335,12 +333,12 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
       <DialogHeader>
         <DialogTitle className="text-start">{title}</DialogTitle>
       </DialogHeader>
 
-      <ScrollArea className="max-h-[65vh] pe-2">
+      <ScrollContainer className="max-h-[65vh] pe-2">
         {!draft ? (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {schemas.map((schema, idx) => (
@@ -374,14 +372,14 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
             {"enable" in draft && (
               <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
                 <Label className="text-sm text-zinc-100">Enable</Label>
-                <Switch isSelected={Boolean(draft.enable)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enable: v }))} />
+                <Switch checked={Boolean(draft.enable)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enable: v }))} />
               </div>
             )}
 
             {"enabled" in draft && (
               <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
                 <Label className="text-sm text-zinc-100">Enabled</Label>
-                <Switch isSelected={Boolean(draft.enabled)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enabled: v }))} />
+                <Switch checked={Boolean(draft.enabled)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enabled: v }))} />
               </div>
             )}
 
@@ -396,7 +394,7 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
                 ).map(([key, label]) => (
                   <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5">
                     <Label className="text-xs text-zinc-200">{label}</Label>
-                    <Switch isSelected={Boolean(draft[key])} onChange={(v) => setDraft((prev: any) => ({ ...prev, [key]: v }))} />
+                    <Switch checked={Boolean(draft[key])} onChange={(v) => setDraft((prev: any) => ({ ...prev, [key]: v }))} />
                   </div>
                 ))}
               </div>
@@ -422,7 +420,7 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
             {Array.isArray(draft.fields) && <ServarrSchemaFields app={app} fields={draft.fields} onChange={updateField} onRunAction={handleAction} validationErrors={validationErrors} />}
           </div>
         )}
-      </ScrollArea>
+      </ScrollContainer>
 
       {statusMsg && (
         <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${statusMsg.ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-red-500/40 bg-red-500/10 text-red-300"}`}>
@@ -432,16 +430,16 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
       )}
 
       <DialogFooter className="gap-2">
-        <Button variant="outline" onPress={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Cancel
         </Button>
         {draft && (
           <>
-            <Button variant="outline" disabled={testing || saving} onPress={handleTest} className="gap-1.5">
+            <Button variant="outline" disabled={testing || saving} onClick={handleTest} className="gap-1.5">
               {testing ? <Spinner className="size-3.5" /> : <IconPlugConnected className="size-4" />}
               Test
             </Button>
-            <Button disabled={saving || testing} onPress={handleSave}>
+            <Button disabled={saving || testing} onClick={handleSave}>
               {saving && <Spinner className="me-1.5 size-3.5" />}
               Save
             </Button>

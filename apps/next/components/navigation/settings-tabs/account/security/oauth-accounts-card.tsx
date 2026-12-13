@@ -66,7 +66,7 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
   return (
     <div className="space-y-4 rounded-2xl border border-border/60 bg-(--accent)/20 p-5">
       <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
           <IconShieldCheck className="size-4.5" />
         </div>
         <div>
@@ -77,7 +77,7 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-5">
-          <Spinner className="size-5 text-primary" />
+          <Spinner className="size-5 text-primary-vibrant" />
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -111,7 +111,7 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                   variant="outline"
                   disabled={unlinkingProvider === item.provider}
                   onClick={() => void handleUnlink(item.provider, item.name)}
-                  className="text-destructive hover:border-destructive/40 hover:bg-destructive/10"
+                  className="text-negative-vibrant hover:border-destructive/40 hover:bg-negative-vibrant/10"
                 >
                   {unlinkingProvider === item.provider ? <Spinner className="size-3.5" /> : <IconUnlink className="size-3.5" />}
                   <span>Unlink</span>

@@ -63,8 +63,8 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="xl" className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex items-center gap-2.5 text-primary-vibrant">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconWorld className="size-4.5" />
             </div>
             <DialogTitle>Register OAuth Application</DialogTitle>
@@ -75,7 +75,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
           {/* Name */}
           <div className="space-y-1">
             <label className="text-xs font-medium text-foreground">
-              Application Name <span className="text-primary">*</span>
+              Application Name <span className="text-primary-vibrant">*</span>
             </label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My NextJS App, Tachiyomi, Mobile Client" disabled={isLoading} required />
           </div>
@@ -102,7 +102,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <label className="text-xs font-medium text-foreground">
-                Redirect URIs <span className="text-primary">*</span>
+                Redirect URIs <span className="text-primary-vibrant">*</span>
               </label>
               <span className="text-[11px] text-(--color-grey-vibrant)">One URI per line</span>
             </div>
@@ -120,7 +120,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
           {/* Client Type Toggle */}
           <div className="rounded-xl border border-border/70 bg-(--accent)/20 p-3">
             <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary focus:ring-primary/30" />
+              <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary-vibrant focus:ring-primary/30" />
               <div className="text-xs">
                 <span className="font-medium text-foreground">Public Client (SPA, Mobile, CLI with PKCE)</span>
                 <p className="mt-0.5 leading-relaxed text-(--color-grey-vibrant)">Check this if the client cannot securely store a client secret (such as single-page web apps or mobile apps). Authorization code flow with PKCE will be enforced.</p>

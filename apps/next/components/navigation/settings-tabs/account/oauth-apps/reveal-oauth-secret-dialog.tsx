@@ -32,8 +32,8 @@ export function RevealOAuthSecretDialog({ open, onOpenChange, rawSecret, app, is
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="l">
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex items-center gap-2.5 text-primary-vibrant">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4.5" />
             </div>
             <DialogTitle>{isRegenerated ? "Client Secret Regenerated" : "OAuth Application Created"}</DialogTitle>

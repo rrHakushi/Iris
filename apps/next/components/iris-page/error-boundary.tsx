@@ -36,7 +36,7 @@ export class IrisErrorBoundary extends React.Component<ErrorBoundaryProps, Error
   render() {
     if (this.state.hasError) {
       return (
-        <div className="my-1 inline-block rounded-xl border border-destructive/40 bg-destructive/10 p-2 font-mono text-xs text-destructive">
+        <div className="my-1 inline-block rounded-xl border border-destructive/40 bg-negative-vibrant/10 p-2 font-mono text-xs text-negative-vibrant">
           <div className="flex items-center gap-1.5 font-semibold">
             <span>⚠️ Error rendering &lt;{this.props.fallbackNodeName || "Node"}&gt;</span>
           </div>

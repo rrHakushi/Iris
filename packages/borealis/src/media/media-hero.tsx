@@ -4,8 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { IconAlertTriangle, IconLock, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import { toast } from "@NamelessLiberty/hephaestus"
-import { cn } from "@workspace/ui/lib/utils"
-import { Badge } from "@workspace/ui/components/badge"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import { elysia } from "@/lib/elysia"
@@ -204,7 +204,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
   return (
     <div className="relative w-full">
       {/* Backdrop Banner */}
-      <div className="relative h-40 w-full overflow-hidden bg-muted sm:h-52 md:h-60">
+      <div className="relative h-40 w-full overflow-hidden bg-accent sm:h-52 md:h-60">
         {media.bannerImage && !bannerError ? (
           <img src={media.bannerImage} alt="" aria-hidden="true" onError={() => setBannerError(true)} className="h-full w-full object-cover object-center" />
         ) : media.coverImage && !posterError ? (
@@ -277,12 +277,12 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
 
               {/* Music: Artist and Album info */}
               {media.category === "music" && (artistDisplay || (albumDisplay && media.albumId && media.format === "TRACK")) && (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-grey-vibrant">
                   {artistDisplay && (
                     <span className="font-semibold text-foreground">
                       by{" "}
                       {media.artistPersonId ? (
-                        <Link href={`/borealis/people/${media.artistPersonId}`} className="text-foreground transition-colors hover:text-primary hover:underline">
+                        <Link href={`/borealis/people/${media.artistPersonId}`} className="text-foreground transition-colors hover:text-primary-vibrant hover:underline">
                           {artistDisplay}
                         </Link>
                       ) : (
@@ -295,7 +295,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
                       {artistDisplay && <span>•</span>}
                       <span>
                         From album{" "}
-                        <Link href={`/borealis/music/albums/${media.albumId}`} className="font-medium text-primary hover:underline">
+                        <Link href={`/borealis/music/albums/${media.albumId}`} className="font-medium text-primary-vibrant hover:underline">
                           {albumDisplay}
                         </Link>
                       </span>
@@ -306,7 +306,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
 
               {/* Tagline */}
               {media.tagline && (
-                <p className="text-xs text-muted-foreground italic select-text">
+                <p className="text-xs text-grey-vibrant italic select-text">
                   &ldquo;{media.tagline.replace(/^["“”]|["“”]$/g, "")}
                   &rdquo;
                 </p>

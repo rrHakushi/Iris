@@ -23,8 +23,7 @@
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
     "@simplewebauthn/browser": "^14.2.0",
-    "@NamelessLiberty/hephaestus": "workspace:*",
-    "@workspace/ui": "workspace:*"
+    "@NamelessLiberty/hephaestus": "workspace:*"
   },
   "peerDependencies": {
     "next": "^16.0.0",

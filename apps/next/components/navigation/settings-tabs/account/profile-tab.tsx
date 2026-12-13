@@ -225,7 +225,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-sm font-bold">
-                <IconWriting className="size-4 text-primary" />
+                <IconWriting className="size-4 text-primary-vibrant" />
                 {t("aboutMe")}
               </CardTitle>
             </CardHeader>
@@ -292,7 +292,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
         <DialogContent>
           <DialogHeader className="pb-2">
             <DialogTitle className="flex items-center gap-2 text-sm font-bold">
-              <IconEye className="size-4 text-primary" />
+              <IconEye className="size-4 text-primary-vibrant" />
               {t("preview")}
             </DialogTitle>
           </DialogHeader>

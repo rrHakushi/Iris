@@ -4,11 +4,11 @@ import React, { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { IconStar, IconPlayerPlay, IconCheck, IconClock, IconPlayerPause, IconX, IconFilter, IconUsers } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Skeleton } from "@NamelessLiberty/hephaestus"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getProfileCustomization } from "@NamelessLiberty/shared"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { elysia, API_URL } from "@/lib/elysia"
 
 export interface PeopleTabProps {
@@ -152,7 +152,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         )
       case "DROPPED":
         return (
-          <Badge variant="outline" className="gap-1 rounded-lg border-destructive/40 text-[10px] font-semibold text-destructive">
+          <Badge variant="outline" className="gap-1 rounded-lg border-destructive/40 text-[10px] font-semibold text-negative-vibrant">
             <IconX className="size-3" />
             <span>Dropped</span>
           </Badge>
@@ -218,7 +218,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
     <div className="flex flex-col gap-6">
       {/* Status Filter Buttons */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="me-1 flex items-center gap-1 text-xs text-muted-foreground">
+        <span className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
           <IconFilter className="size-3.5" aria-hidden="true" />
           <span>Status:</span>
         </span>
@@ -230,7 +230,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
               type="button"
               onClick={() => handleStatusFilter(opt.key)}
               className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-                isActive ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                isActive ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
               }`}
             >
               {opt.label}
@@ -243,7 +243,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
       {isLoading && people.length === 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex flex-col justify-between gap-3 rounded-2xl border border-border/40 bg-card/60 p-4">
+            <div key={i} className="flex flex-col justify-between gap-3 rounded-2xl border border-border/40 bg-surface/60 p-4">
               <div className="flex items-start gap-3">
                 <Skeleton className="size-11 rounded-full" />
                 <div className="flex-1 space-y-2">
@@ -260,9 +260,9 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         </div>
       ) : people.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-          <IconUsers className="mx-auto mb-2 size-8 text-muted-foreground/40" />
+          <IconUsers className="mx-auto mb-2 size-8 text-grey-vibrant/40" />
           <p className="text-sm font-medium text-foreground">No users found</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-grey-vibrant">
             {selectedStatus === "ALL" ? "No public list entries found for this media title yet." : `No users currently have this title marked as ${statusOptions.find((o) => o.key === selectedStatus)?.label}.`}
           </p>
         </div>
@@ -283,14 +283,14 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
               })
 
               return (
-                <div key={`${person.id}-${person.userId}`} className="group flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/70 p-4 shadow-xs transition-colors hover:border-primary/40 hover:bg-card">
+                <div key={`${person.id}-${person.userId}`} className="group flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-surface/70 p-4 shadow-xs transition-colors hover:border-primary/40 hover:bg-surface">
                   {/* Top: Avatar & User Info */}
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-border bg-card">
+                    <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-border bg-surface">
                       {profile.avatarUrl || person.user.avatarUrl ? (
                         <Image src={profile.avatarUrl || person.user.avatarUrl!} alt={nameToShow} fill sizes="44px" unoptimized className="size-full object-cover" />
                       ) : (
-                        <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-xs font-bold text-primary uppercase">{initial}</div>
+                        <div className="flex size-full items-center justify-center bg-primary-vibrant/15 font-heading text-xs font-bold text-primary-vibrant uppercase">{initial}</div>
                       )}
                       {(profile.avatarFrame || person.user.avatarFrame) && (
                         <div
@@ -314,7 +314,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                         </Link>
                       </div>
 
-                      <p className="font-mono text-[11px] text-muted-foreground">@{person.user.username}</p>
+                      <p className="font-mono text-[11px] text-grey-vibrant">@{person.user.username}</p>
                     </div>
                   </div>
 
@@ -332,7 +332,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                           <span>{person.score}</span>
                         </Badge>
                       )}
-                      <span className="text-[10px] text-muted-foreground">{dateStr}</span>
+                      <span className="text-[10px] text-grey-vibrant">{dateStr}</span>
                     </div>
                   </div>
                 </div>
@@ -343,7 +343,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
           {/* Load More Button */}
           {hasMore && (
             <div className="flex justify-center pt-2">
-              <Button variant="outline" size="sm" isDisabled={isLoading} onPress={() => setPage((p) => p + 1)}>
+              <Button variant="outline" size="s" disabled={isLoading} onClick={() => setPage((p) => p + 1)}>
                 {isLoading ? "Loading..." : "Load More"}
               </Button>
             </div>

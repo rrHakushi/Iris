@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@NamelessLiberty/hephaestus"
 import { IconSettings } from "@NamelessLiberty/hephaestus/icons"
 import type { ServarrApp } from "./servarr-client"
 import { ServarrSettingsMedia } from "./settings/servarr-settings-media"
@@ -33,7 +33,7 @@ export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsSh
         </div>
       )}
 
-      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
+      <Tabs value={tab} onValueChange={(k) => setTab(String(k))}>
         <TabsList className="flex h-auto flex-wrap justify-start gap-1">
           <TabsTrigger id="media">Media Management</TabsTrigger>
           <TabsTrigger id="profiles">Profiles & Quality</TabsTrigger>

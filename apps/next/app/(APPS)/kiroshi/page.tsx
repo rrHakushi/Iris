@@ -401,8 +401,8 @@ function KiroshiSearchContent(): React.JSX.Element {
               </div>
             ) : searchError ? (
               /* Error Notice */
-              <div className="space-y-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-5 text-start">
-                <div className="flex items-center gap-2 font-semibold text-destructive">
+              <div className="space-y-2 rounded-2xl border border-destructive/40 bg-negative-vibrant/10 p-5 text-start">
+                <div className="flex items-center gap-2 font-semibold text-negative-vibrant">
                   <IconInfoCircle className="size-5" />
                   <span>Search Notice</span>
                 </div>

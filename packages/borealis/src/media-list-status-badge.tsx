@@ -2,7 +2,7 @@
 
 import React from "react"
 import { IconBook2, IconBookmark, IconCircleCheck, IconDeviceGamepad2, IconHeadphones, IconHelpCircle, IconPlayerPause, IconPlayerPlay, IconTrash, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { getMediaListStatusText, normalizeListStatus, type ListStatus } from "./media-list-status-text"
 import { getMediaListStatusColor, getMediaListStatusDotBg } from "./status"
 

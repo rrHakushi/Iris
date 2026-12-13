@@ -23,8 +23,8 @@ import {
   IconUser,
 } from "@NamelessLiberty/hephaestus/icons"
 
-import { Input } from "@workspace/ui/components/input"
-import { Badge } from "@workspace/ui/components/badge"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { DynamicIcon, ALL_TABLER_ICON_NAMES, useTablerIconCatalogLoaded, type IrisNode } from "@/components/iris-page"
 import type { PaletteCategory, PaletteItem } from "./types"
 
@@ -52,7 +52,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
           children: [
             {
               type: "p",
-              props: { className: "text-sm text-muted-foreground" },
+              props: { className: "text-sm text-grey-vibrant" },
               children: "Put your card content here.",
             },
           ],
@@ -69,7 +69,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "div",
       props: {
-        className: "rounded-2xl border border-border/60 bg-card p-4 space-y-3",
+        className: "rounded-2xl border border-border/60 bg-surface p-4 space-y-3",
       },
       children: [],
     },
@@ -213,7 +213,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "Body text with clean typography",
     defaultNode: {
       type: "p",
-      props: { className: "text-sm text-muted-foreground leading-relaxed" },
+      props: { className: "text-sm text-grey-vibrant leading-relaxed" },
       children: "Enter documentation body text here.",
     },
   },
@@ -266,7 +266,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "Primary rose accent action button",
     defaultNode: {
       type: "Button",
-      props: { variant: "default", size: "default" },
+      props: { variant: "primary", size: "primary" },
       children: "Primary Button",
     },
   },
@@ -278,7 +278,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "Bordered secondary action button",
     defaultNode: {
       type: "Button",
-      props: { variant: "outline", size: "default" },
+      props: { variant: "outline", size: "primary" },
       children: "Secondary Button",
     },
   },
@@ -326,7 +326,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "div",
       props: {
-        className: "flex items-center justify-between p-3 rounded-2xl border bg-muted/20",
+        className: "flex items-center justify-between p-3 rounded-2xl border bg-accent/20",
       },
       children: [
         {
@@ -339,7 +339,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
             },
             {
               type: "p",
-              props: { className: "text-xs text-muted-foreground" },
+              props: { className: "text-xs text-grey-vibrant" },
               children: "Toggle state on or off",
             },
           ],
@@ -370,7 +370,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "Status notification banner",
     defaultNode: {
       type: "Alert",
-      props: { variant: "default" },
+      props: { variant: "primary" },
       children: [
         {
           type: "Icon",
@@ -417,7 +417,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "Vector icon from @tabler/icons-react",
     defaultNode: {
       type: "Icon",
-      props: { name: "IconSparkles", className: "size-5 text-primary" },
+      props: { name: "IconSparkles", className: "size-5 text-primary-vibrant" },
     },
   },
 
@@ -431,7 +431,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "ul",
       props: {
-        className: "list-disc list-inside space-y-1 text-sm text-muted-foreground",
+        className: "list-disc list-inside space-y-1 text-sm text-grey-vibrant",
       },
       children: [
         { type: "li", children: "First documentation point" },
@@ -499,7 +499,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "footer",
       props: {
-        className: "border-t border-border/40 pt-4 mt-8 text-xs text-muted-foreground",
+        className: "border-t border-border/40 pt-4 mt-8 text-xs text-grey-vibrant",
       },
       children: [],
     },
@@ -610,7 +610,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "HTML hyperlink anchor",
     defaultNode: {
       type: "a",
-      props: { href: "#", className: "text-sm text-primary hover:underline" },
+      props: { href: "#", className: "text-sm text-primary-vibrant hover:underline" },
       children: "Click here to navigate",
     },
   },
@@ -668,7 +668,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "ul",
       props: {
-        className: "list-disc list-inside space-y-1 text-sm text-muted-foreground",
+        className: "list-disc list-inside space-y-1 text-sm text-grey-vibrant",
       },
       children: [
         { type: "li", children: "First item in unordered list" },
@@ -693,7 +693,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
             {
               type: "tr",
               props: {
-                className: "border-b border-border text-muted-foreground font-semibold",
+                className: "border-b border-border text-grey-vibrant font-semibold",
               },
               children: [
                 {
@@ -749,7 +749,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "details",
       props: {
-        className: "rounded-xl border border-border/60 bg-muted/20 p-3 text-sm",
+        className: "rounded-xl border border-border/60 bg-accent/20 p-3 text-sm",
       },
       children: [
         {
@@ -759,7 +759,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
         },
         {
           type: "p",
-          props: { className: "pt-2 text-muted-foreground text-xs" },
+          props: { className: "pt-2 text-grey-vibrant text-xs" },
           children: "Hidden details revealed natively by HTML!",
         },
       ],
@@ -774,7 +774,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "blockquote",
       props: {
-        className: "border-s-2 border-primary ps-4 italic text-sm text-muted-foreground",
+        className: "border-s-2 border-primary ps-4 italic text-sm text-grey-vibrant",
       },
       children: "Creativity is intelligence having fun.",
     },
@@ -855,7 +855,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     description: "Message chat bubble with styling",
     defaultNode: {
       type: "Bubble",
-      props: { variant: "default", align: "start" },
+      props: { variant: "primary", align: "start" },
       children: [
         {
           type: "BubbleContent",
@@ -956,11 +956,11 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
   ]
 
   return (
-    <aside className="flex h-full w-72 flex-col border-e border-border/60 bg-card/60 backdrop-blur-md">
+    <aside className="flex h-full w-72 flex-col border-e border-border/60 bg-surface/60 backdrop-blur-md">
       {/* Header & Search */}
       <div className="space-y-2 border-b border-border/40 p-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">{activeCategory === "icons" ? "Tabler Icons" : "Components"}</span>
+          <span className="text-xs font-bold tracking-wider text-grey-vibrant uppercase">{activeCategory === "icons" ? "Tabler Icons" : "Components"}</span>
           <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
             {activeCategory === "icons" ? `${matchingIcons.length} Icons` : `${PALETTE_ITEMS.length} Primitives`}
           </Badge>
@@ -973,7 +973,7 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
             className="h-8 rounded-xl ps-8 text-xs"
             aria-label="Search components"
           />
-          <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-muted-foreground" />
+          <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-grey-vibrant" />
         </div>
       </div>
 
@@ -984,7 +984,7 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
             key={cat.id}
             type="button"
             onClick={() => setActiveCategory(cat.id)}
-            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${activeCategory === cat.id ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${activeCategory === cat.id ? "bg-primary-vibrant text-primary-vibrant-foreground" : "bg-accent/50 text-grey-vibrant hover:text-foreground"}`}
           >
             {cat.label}
           </button>
@@ -994,7 +994,7 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
       {/* Main Content Area: Icons Browser or Component List */}
       {activeCategory === "icons" ? (
         <div className="flex-1 space-y-2 overflow-y-auto p-2">
-          <div className="flex items-center justify-between px-1 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between px-1 text-[11px] text-grey-vibrant">
             <span>{matchingIcons.length} matches</span>
             <span>Click to add</span>
           </div>
@@ -1010,15 +1010,15 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
                   })
                 }
                 title={iconName}
-                className="group flex aspect-square flex-col items-center justify-center rounded-xl border border-border/40 bg-muted/20 p-2 text-center transition-all hover:border-primary/50 hover:bg-primary/10"
+                className="group flex aspect-square flex-col items-center justify-center rounded-xl border border-border/40 bg-accent/20 p-2 text-center transition-all hover:border-primary/50 hover:bg-primary-vibrant/10"
               >
-                <DynamicIcon name={iconName} className="size-5 text-foreground transition-colors group-hover:text-primary" />
-                <span className="mt-1 w-full truncate text-[9px] text-muted-foreground group-hover:text-primary">{iconName.replace(/^Icon/, "")}</span>
+                <DynamicIcon name={iconName} className="size-5 text-foreground transition-colors group-hover:text-primary-vibrant" />
+                <span className="mt-1 w-full truncate text-[9px] text-grey-vibrant group-hover:text-primary-vibrant">{iconName.replace(/^Icon/, "")}</span>
               </button>
             ))}
           </div>
-          {matchingIcons.length > 120 && <p className="py-2 text-center text-[10px] text-muted-foreground">Showing first 120 matches. Type in search to filter.</p>}
-          {matchingIcons.length === 0 && <div className="p-6 text-center text-xs text-muted-foreground">No Tabler icons match "{search}"</div>}
+          {matchingIcons.length > 120 && <p className="py-2 text-center text-[10px] text-grey-vibrant">Showing first 120 matches. Type in search to filter.</p>}
+          {matchingIcons.length === 0 && <div className="p-6 text-center text-xs text-grey-vibrant">No Tabler icons match "{search}"</div>}
         </div>
       ) : (
         <div className="flex-1 space-y-1.5 overflow-y-auto p-2">
@@ -1027,22 +1027,22 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
               key={item.id}
               type="button"
               onClick={() => onInsertNode(JSON.parse(JSON.stringify(item.defaultNode)))}
-              className="group flex w-full items-start gap-2.5 rounded-xl border border-transparent p-2.5 text-start transition-all hover:border-border/80 hover:bg-muted/40 hover:shadow-xs focus-visible:ring-2 focus-visible:ring-primary"
+              className="group flex w-full items-start gap-2.5 rounded-xl border border-transparent p-2.5 text-start transition-all hover:border-border/80 hover:bg-accent/40 hover:shadow-xs focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+              <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-grey-vibrant transition-colors group-hover:bg-primary-vibrant/10 group-hover:text-primary-vibrant">
                 <IconPlus className="size-3.5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
                   <span className="truncate text-xs font-semibold text-foreground">{item.label}</span>
-                  <span className="text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">+ Add</span>
+                  <span className="text-[10px] text-grey-vibrant opacity-0 transition-opacity group-hover:opacity-100">+ Add</span>
                 </div>
-                <p className="line-clamp-1 text-[11px] text-muted-foreground">{item.description}</p>
+                <p className="line-clamp-1 text-[11px] text-grey-vibrant">{item.description}</p>
               </div>
             </button>
           ))}
 
-          {filteredItems.length === 0 && <div className="p-6 text-center text-xs text-muted-foreground">No components match "{search}"</div>}
+          {filteredItems.length === 0 && <div className="p-6 text-center text-xs text-grey-vibrant">No components match "{search}"</div>}
         </div>
       )}
     </aside>

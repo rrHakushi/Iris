@@ -207,7 +207,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
             <IconActivity className="size-3" />
             {statusLabel}
           </span>
-          {pendingSyncHours > 0 && <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">+{pendingSyncHours}h queued</span>}
+          {pendingSyncHours > 0 && <span className="rounded-full border border-primary/40 bg-primary-vibrant/15 px-2 py-0.5 text-[10px] font-medium text-primary-vibrant">+{pendingSyncHours}h queued</span>}
         </div>
 
         <Button type="button" size="s" variant="outline" onClick={() => void handleTogglePause()} className="h-7 gap-1.5 px-2.5 text-xs">
@@ -228,20 +228,20 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
       {/* 1-Hour Progress */}
       <div className="rounded-lg border border-border bg-zinc-900/60 p-2.5">
         <div className="mb-1.5 flex items-center justify-between text-[11px]">
-          <span className="text-muted-foreground">Next +1h progress</span>
+          <span className="text-grey-vibrant">Next +1h progress</span>
           <span className="font-mono font-medium text-foreground">
             {formatDuration(accumulatedSeconds)} / 60m ({progressPct}%)
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-          <div className={cn("h-full rounded-full transition-all duration-300", isPaused ? "bg-amber-500/80" : "bg-primary")} style={{ width: `${progressPct}%` }} />
+          <div className={cn("h-full rounded-full transition-all duration-300", isPaused ? "bg-amber-500/80" : "bg-primary-vibrant")} style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
       {/* Linked Executables (Multiple) */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="font-medium text-muted-foreground">Linked Processes ({linkedExecutables.length})</span>
+          <span className="font-medium text-grey-vibrant">Linked Processes ({linkedExecutables.length})</span>
           {isHoverCardEditing && (
             <button
               type="button"
@@ -250,7 +250,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                 setShowProcessPicker(next)
                 if (next) void loadRunningProcesses()
               }}
-              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-primary-vibrant hover:underline"
             >
               <IconRefresh className={cn("size-3", loadingProcesses && "animate-spin")} />
               {showProcessPicker ? "Hide running" : "Detect running"}
@@ -264,7 +264,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
               <span key={exe} className="inline-flex items-center gap-1 rounded-md border border-border bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-foreground">
                 <span className="max-w-[160px] truncate">{exe}</span>
                 {isHoverCardEditing && (
-                  <button type="button" disabled={saving} onClick={() => void handleRemoveExe(exe)} aria-label={`Remove ${exe}`} className="cursor-pointer text-muted-foreground hover:text-destructive">
+                  <button type="button" disabled={saving} onClick={() => void handleRemoveExe(exe)} aria-label={`Remove ${exe}`} className="cursor-pointer text-grey-vibrant hover:text-negative-vibrant">
                     <IconX className="size-3" />
                   </button>
                 )}
@@ -272,7 +272,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-muted-foreground">{isHoverCardEditing ? "No processes linked yet. Add an executable or pick a running app below." : "No processes linked yet. Click edit to link an executable."}</p>
+          <p className="text-[11px] text-grey-vibrant">{isHoverCardEditing ? "No processes linked yet. Add an executable or pick a running app below." : "No processes linked yet. Click edit to link an executable."}</p>
         )}
 
         {/* Manual Executable Input & Running Process Picker (Edit mode only) */}
@@ -290,7 +290,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                 value={manualExe}
                 onChange={(e) => setManualExe(e.target.value)}
                 placeholder="e.g. eldenring.exe"
-                className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary focus:outline-none"
+                className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-grey-vibrant focus:ring-1 focus:ring-primary focus:outline-none"
               />
               <Button type="submit" size="s" variant="secondary" disabled={saving || !manualExe.trim()} className="h-7 gap-1 px-2 text-xs">
                 <IconPlus className="size-3.5" />
@@ -305,15 +305,15 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                   value={processFilter}
                   onChange={(e) => setProcessFilter(e.target.value)}
                   placeholder="Filter running processes..."
-                  className="h-7 w-full rounded-md border border-border bg-zinc-900 px-2 text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  className="h-7 w-full rounded-md border border-border bg-zinc-900 px-2 text-[11px] text-foreground placeholder:text-grey-vibrant focus:outline-none"
                 />
                 <div className="max-h-32 space-y-1 overflow-y-auto">
                   {loadingProcesses ? (
-                    <div className="py-2 text-center text-[11px] text-muted-foreground">Scanning processes...</div>
+                    <div className="py-2 text-center text-[11px] text-grey-vibrant">Scanning processes...</div>
                   ) : processError ? (
-                    <div className="py-2 text-center text-[11px] text-destructive">{processError}</div>
+                    <div className="py-2 text-center text-[11px] text-negative-vibrant">{processError}</div>
                   ) : filteredProcesses.length === 0 ? (
-                    <div className="py-2 text-center text-[11px] text-muted-foreground">No matching processes found.</div>
+                    <div className="py-2 text-center text-[11px] text-grey-vibrant">No matching processes found.</div>
                   ) : (
                     filteredProcesses.map((proc) => {
                       const alreadyLinked = linkedExecutables.some((e) => e.toLowerCase() === proc.name.toLowerCase())
@@ -325,11 +325,11 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                           onClick={() => void handleAddExe(proc.name)}
                           className={cn(
                             "flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-start text-[11px] transition-colors",
-                            alreadyLinked ? "cursor-default bg-primary/10 text-primary" : "cursor-pointer text-foreground hover:bg-zinc-800/80"
+                            alreadyLinked ? "cursor-default bg-primary-vibrant/10 text-primary-vibrant" : "cursor-pointer text-foreground hover:bg-zinc-800/80"
                           )}
                         >
                           <span className="truncate font-mono">{proc.name}</span>
-                          <span className="shrink-0 text-[10px] text-muted-foreground">{alreadyLinked ? "Linked" : "+ Link"}</span>
+                          <span className="shrink-0 text-[10px] text-grey-vibrant">{alreadyLinked ? "Linked" : "+ Link"}</span>
                         </button>
                       )
                     })

@@ -155,7 +155,7 @@ export function CalendarHeader({
                 <InputGroupButton
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="xs"
                   onClick={() => onSearchChange("")}
                   aria-label="Clear search"
                 >

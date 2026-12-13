@@ -74,8 +74,8 @@ import { elysia } from "@/lib/elysia"
 import { hasPermission } from "@NamelessLiberty/permissions"
 import { type UserBookmark } from "@NamelessLiberty/shared"
 import { useDragScroll } from "@NamelessLiberty/hephaestus/hooks/use-drag-scroll"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { cn } from "@workspace/ui/lib/utils"
+import { useDevice } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 function isBookmarkActive(currentPath: string, bookmarkUrl?: string): boolean {
   if (!bookmarkUrl) return false
   const normCurrent = currentPath.replace(/\/$/, "") || "/"
@@ -315,7 +315,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   const username = user?.username
   const userId = user?.id || session?.user?.id
 
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
 
   const resolvedPlacement = useMemo(() => {
     if (placement) return placement
@@ -550,7 +550,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         key={bm.id}
         className={cn(
           "group relative flex h-12 items-center gap-2 rounded-xl border border-(--border) bg-(--surface)/80 px-2.5 py-1.5 transition-all hover:bg-(--surface) hover:shadow-xs",
-          isBmActive && "border-primary/60 bg-primary/10 font-bold ring-1 ring-primary/30"
+          isBmActive && "border-primary/60 bg-primary-vibrant/10 font-bold ring-1 ring-primary/30"
         )}
       >
         <Link
@@ -573,7 +573,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         {/* Subtle indicator when pinned and not hovered */}
         {bm.pinned && (
           <div className="pointer-events-none absolute end-2 top-1/2 flex -translate-y-1/2 items-center group-hover:hidden">
-            <IconPinFilled className="size-3 text-primary/70" />
+            <IconPinFilled className="size-3 text-primary-vibrant/70" />
           </div>
         )}
 
@@ -584,7 +584,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               variant="ghost"
               size="xs"
               iconOnly
-              className="size-6 cursor-pointer rounded-lg p-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground"
+              className="size-6 cursor-pointer rounded-lg p-0 text-grey-vibrant opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground"
               aria-label={tApp("options") || "Options"}
             >
               <IconDotsVertical className="size-3.5" />
@@ -593,24 +593,24 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               <DropdownItem onClick={() => handleTogglePin(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
                 {bm.pinned ? (
                   <>
-                    <IconPinFilled className="size-3.5 text-primary" />
+                    <IconPinFilled className="size-3.5 text-primary-vibrant" />
                     <span>{tApp("unpin") || "Unpin"}</span>
                   </>
                 ) : (
                   <>
-                    <IconPin className="size-3.5 text-muted-foreground" />
+                    <IconPin className="size-3.5 text-grey-vibrant" />
                     <span>{tApp("pin") || "Pin"}</span>
                   </>
                 )}
               </DropdownItem>
               <DropdownItem onClick={() => handleOpenEditDialog(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
-                <IconEdit className="size-3.5 text-muted-foreground" />
+                <IconEdit className="size-3.5 text-grey-vibrant" />
                 <span>{tApp("edit") || "Edit"}</span>
               </DropdownItem>
               <DropdownSeparator />
               <DropdownItem
                 onClick={() => handleDeleteBookmark(bm.id)}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-negative-vibrant hover:bg-negative-vibrant/10 hover:text-negative-vibrant focus:bg-negative-vibrant/10 focus:text-negative-vibrant"
               >
                 <IconTrash className="size-3.5" />
                 <span>{tApp("delete") || "Delete"}</span>
@@ -712,7 +712,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             variant="ghost"
             size="xs"
             iconOnly
-            className={cn("relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+            className={cn("relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
             onClick={() => {
               setMenuOpen(false)
               setNotificationsOpen(true)
@@ -720,7 +720,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             aria-label={t("notifications")}
           >
             <IconBell className="size-4" />
-            {unreadCount > 0 && <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground shadow-xs">{NumberUtils.formatBadge(unreadCount, 2)}</span>}
+            {unreadCount > 0 && <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary-vibrant text-[8px] font-bold text-primary-vibrant-foreground shadow-xs">{NumberUtils.formatBadge(unreadCount, 2)}</span>}
           </Button>
         </TooltipTrigger>
         <TooltipContent>{t("notifications")}</TooltipContent>
@@ -733,7 +733,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             variant="ghost"
             size="xs"
             iconOnly
-            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
             onClick={() => {
               setMenuOpen(false)
               setFriendsOpen(true)
@@ -754,7 +754,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               variant="ghost"
               size="xs"
               iconOnly
-              className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+              className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
               aria-label="Theme"
             >
               {activeTheme === "light" ? (
@@ -779,7 +779,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               <DropdownItem
                 key={themeOption.id}
                 onClick={() => setTheme(themeOption.id)}
-                className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary")}
+                className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary-vibrant")}
               >
                 <span className="flex items-center gap-2">
                   {themeOption.icon}
@@ -800,7 +800,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               variant="ghost"
               size="xs"
               iconOnly
-              className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+              className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
               aria-label={t("language")}
             >
               <IconLanguage className="size-4" />
@@ -809,13 +809,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           <TooltipContent>{t("language")}</TooltipContent>
         </Tooltip>
         <DropdownContent side={isCompact ? "bottom" : "top"} align="end" offset={6} className="z-[80]! min-w-40 rounded-2xl p-1.5">
-          <DropdownLabel className="px-2 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{t("selectLanguage")}</DropdownLabel>
+          <DropdownLabel className="px-2 py-1 text-[10px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("selectLanguage")}</DropdownLabel>
           <DropdownSeparator />
           {locales.map((loc) => {
             const meta = localeNames[loc]
             const isCurrent = loc === currentLocale
             return (
-              <DropdownItem key={loc} onClick={() => handleSelectLanguage(loc)} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary")}>
+              <DropdownItem key={loc} onClick={() => handleSelectLanguage(loc)} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary-vibrant")}>
                 <span className="flex items-center gap-2">
                   <span>{meta.flag}</span>
                   <span>{meta.nativeName}</span>
@@ -834,7 +834,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             variant="ghost"
             size="xs"
             iconOnly
-            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary", isCompact ? "size-8" : "size-9")}
+            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
             onClick={() => {
               setMenuOpen(false)
               if (onOpenSettings) {
@@ -880,8 +880,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       {/* Bookmarks Section Header */}
       <div className="flex shrink-0 items-center justify-between gap-3 px-1">
         <div className="flex shrink-0 items-center gap-1.5">
-          <IconBookmark className="size-3.5 text-muted-foreground" />
-          <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">{tApp("bookmarks")}</span>
+          <IconBookmark className="size-3.5 text-grey-vibrant" />
+          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">{tApp("bookmarks")}</span>
         </div>
 
         {/* Search Input in Bookmarks Header */}
@@ -892,10 +892,10 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tApp("searchBookmarks")}
-              className="h-7 w-full rounded-lg border border-border/50 bg-background/60 px-2.5 pe-6 text-[11px] font-normal text-foreground transition-all placeholder:text-muted-foreground/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
+              className="h-7 w-full rounded-lg border border-border/50 bg-background/60 px-2.5 pe-6 text-[11px] font-normal text-foreground transition-all placeholder:text-grey-vibrant/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
             />
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-1.5 flex size-4 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground" title={tApp("cancel")}>
+              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-1.5 flex size-4 cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground" title={tApp("cancel")}>
                 <IconX className="size-3" />
               </button>
             )}
@@ -906,7 +906,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           <button
             type="button"
             onClick={handleOpenAddDialog}
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-muted-foreground transition-all hover:scale-105 hover:bg-background hover:text-foreground"
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:scale-105 hover:bg-background hover:text-foreground"
             aria-label={tApp("addBookmark")}
             title={tApp("addBookmark")}
           >
@@ -925,7 +925,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               onClick={() => setFilterAppId("all")}
               className={cn(
                 "flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
-                filterAppId === "all" ? "border border-border/80 bg-background font-semibold text-foreground shadow-2xs" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                filterAppId === "all" ? "border border-border/80 bg-background font-semibold text-foreground shadow-2xs" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
               )}
             >
               <span>{tApp("allApps")}</span>
@@ -938,7 +938,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 onClick={() => setFilterAppId(filterAppId === app.id ? "all" : app.id)}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
-                  filterAppId === app.id ? "border border-primary bg-primary/15 font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  filterAppId === app.id ? "border border-primary bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
                 )}
               >
                 <div className="size-3 shrink-0">{renderIrisAppIcon(app, "size-3")}</div>
@@ -957,7 +957,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               onClick={() => setFilterGroup("all")}
               className={cn(
                 "flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
-                filterGroup === "all" ? "border border-border/80 bg-background font-semibold text-foreground shadow-2xs" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                filterGroup === "all" ? "border border-border/80 bg-background font-semibold text-foreground shadow-2xs" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
               )}
             >
               <span>{tApp("allGroups")}</span>
@@ -968,7 +968,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               onClick={() => setFilterGroup(filterGroup === "ungrouped" ? "all" : "ungrouped")}
               className={cn(
                 "flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
-                filterGroup === "ungrouped" ? "border border-primary bg-primary/15 font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                filterGroup === "ungrouped" ? "border border-primary bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
               )}
             >
               <span>{tApp("ungrouped")}</span>
@@ -981,7 +981,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 onClick={() => setFilterGroup(filterGroup.toLowerCase() === grp.toLowerCase() ? "all" : grp)}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
-                  filterGroup.toLowerCase() === grp.toLowerCase() ? "border border-primary bg-primary/15 font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  filterGroup.toLowerCase() === grp.toLowerCase() ? "border border-primary bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
                 )}
               >
                 <IconFolder className="size-3" />
@@ -994,18 +994,18 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
       {/* Bookmarks Display: Unauthenticated or Empty States */}
       {!isAuthenticated ? (
-        <Button href="/auth/login" variant="ghost" className="h-auto w-full cursor-pointer justify-center gap-2 rounded-2xl border border-dashed border-border/70 py-3 text-xs font-medium text-muted-foreground hover:text-foreground">
+        <Button href="/auth/login" variant="ghost" className="h-auto w-full cursor-pointer justify-center gap-2 rounded-2xl border border-dashed border-border/70 py-3 text-xs font-medium text-grey-vibrant hover:text-foreground">
           <IconLogin className="size-4 shrink-0" />
           <span>{tApp("loginToUseBookmarks")}</span>
         </Button>
       ) : sortedBookmarks.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
-          <IconBookmark className="mb-1.5 size-7 text-muted-foreground/40" />
-          <p className="text-xs font-medium text-muted-foreground/70">{tApp("noSavedBookmarks")}</p>
+          <IconBookmark className="mb-1.5 size-7 text-grey-vibrant/40" />
+          <p className="text-xs font-medium text-grey-vibrant/70">{tApp("noSavedBookmarks")}</p>
           <button
             type="button"
             onClick={handleOpenAddDialog}
-            className="mt-2.5 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-muted/40 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all hover:bg-muted"
+            className="mt-2.5 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all hover:bg-accent"
           >
             <IconPlus className="size-3.5" />
             <span>{tApp("addBookmark")}</span>
@@ -1013,8 +1013,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         </div>
       ) : filteredBookmarks.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-5 text-center">
-          <IconBookmark className="mb-1.5 size-6 text-muted-foreground/40" />
-          <p className="text-xs font-medium text-muted-foreground/70">{tApp("noMatchingBookmarks")}</p>
+          <IconBookmark className="mb-1.5 size-6 text-grey-vibrant/40" />
+          <p className="text-xs font-medium text-grey-vibrant/70">{tApp("noMatchingBookmarks")}</p>
           <button
             type="button"
             onClick={() => {
@@ -1022,7 +1022,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               setFilterAppId("all")
               setFilterGroup("all")
             }}
-            className="mt-2 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground transition-all hover:bg-muted"
+            className="mt-2 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-3 py-1 text-xs font-medium text-foreground transition-all hover:bg-accent"
           >
             <IconX className="size-3.5" />
             <span>{tApp("clearFilters")}</span>
@@ -1037,8 +1037,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 {/* Pinned Bookmarks Section */}
                 <div>
                   <div className="mb-1 flex items-center gap-1 px-1">
-                    <IconPinFilled className="size-3 text-primary" />
-                    <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">{tApp("pinned") || "Pinned"}</span>
+                    <IconPinFilled className="size-3 text-primary-vibrant" />
+                    <span className="text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">{tApp("pinned") || "Pinned"}</span>
                   </div>
                   <div className={cn("grid auto-rows-max content-start gap-2", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{pinnedFilteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
                 </div>
@@ -1047,8 +1047,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 {otherFilteredBookmarks.length > 0 && (
                   <div>
                     <div className="mb-1 flex items-center gap-1 px-1">
-                      <IconBookmark className="size-3 text-muted-foreground" />
-                      <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">{tApp("allBookmarks") || "Bookmarks"}</span>
+                      <IconBookmark className="size-3 text-grey-vibrant" />
+                      <span className="text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">{tApp("allBookmarks") || "Bookmarks"}</span>
                     </div>
                     <div className={cn("grid auto-rows-max content-start gap-2", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{otherFilteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
                   </div>
@@ -1074,7 +1074,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
       {bookmarkDialogOpen && (
         <BookmarkDialog
-          isOpen={bookmarkDialogOpen}
+          open={bookmarkDialogOpen}
           onClose={() => setBookmarkDialogOpen(false)}
           bookmark={editingBookmark}
           existingGroups={existingGroups}
@@ -1127,7 +1127,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           >
             {/* Top Grab Handle */}
             <div className="flex shrink-0 justify-center pt-3 pb-2">
-              <div className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
+              <div className="h-1.5 w-10 rounded-full bg-accent-foreground/30" />
             </div>
 
             <SheetHeader className="sr-only">

@@ -251,10 +251,10 @@ function WatchingCategorySection({
     return (
       <div className="min-h-[40px] w-full">
         {data.isLoading && (
-          <Card variant="default" size="s" className="gap-3 p-4 sm:p-5">
+          <Card variant="primary" size="s" className="gap-3 p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
               <Skeleton className="size-6" />
-              <SectionIcon className="size-4 text-primary" />
+              <SectionIcon className="size-4 text-primary-vibrant" />
               <Skeleton className="h-5 w-28" />
             </div>
             {!isCollapsed && (
@@ -282,7 +282,7 @@ function WatchingCategorySection({
       {...dragProps}
     >
       <Collapsible
-        variant="default"
+        variant="primary"
         size="s"
         open={!isCollapsed}
         onOpenChange={() => onToggleCollapse(type)}
@@ -294,9 +294,9 @@ function WatchingCategorySection({
       >
         <div className="flex items-center justify-between gap-2 select-none">
           <div className="flex min-w-0 items-center gap-2">
-            {isEditMode && <IconGripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
-            <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-primary">
-              <SectionIcon className="size-4 shrink-0 text-primary" />
+            {isEditMode && <IconGripVertical className="size-4 shrink-0 text-grey-vibrant" aria-hidden="true" />}
+            <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-primary-vibrant">
+              <SectionIcon className="size-4 shrink-0 text-primary-vibrant" />
               <span className="truncate">{meta.label}</span>
               <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {data.items.length}
@@ -311,7 +311,7 @@ function WatchingCategorySection({
               size="xs"
               onClick={() => setIsExpanded((prev) => !prev)}
               endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
-              className="h-7 shrink-0 px-2.5 text-xs text-muted-foreground hover:text-(--foreground)"
+              className="h-7 shrink-0 px-2.5 text-xs text-grey-vibrant hover:text-(--foreground)"
             >
               {isExpanded ? "Show less" : "Show more"}
             </Button>
@@ -1188,12 +1188,12 @@ export function WatchingDashboard(): React.JSX.Element {
   if (authStatus === "unauthenticated" || (!session && authStatus !== "loading")) {
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
-        <Card variant="default" size="l" className="max-w-md items-center p-8 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
+        <Card variant="primary" size="l" className="max-w-md items-center p-8 text-center">
+          <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary-vibrant/10 text-primary-vibrant">
             <IconEye className="size-7" />
           </div>
           <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">Login to Manage Watched Media</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Sign in to track what you&apos;re watching, reading, or playing, update your episode progress, and organize your media lists.</p>
+          <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">Sign in to track what you&apos;re watching, reading, or playing, update your episode progress, and organize your media lists.</p>
           <Button
             type="button"
             variant="primary"
@@ -1217,8 +1217,8 @@ export function WatchingDashboard(): React.JSX.Element {
   if (isNoneLoaded && isAnyLoading) {
     return (
       <div className="flex min-h-[50vh] w-full flex-col items-center justify-center gap-3">
-        <Spinner className="size-6 text-primary" />
-        <span className="text-xs font-medium text-muted-foreground">Loading watching media…</span>
+        <Spinner className="size-6 text-primary-vibrant" />
+        <span className="text-xs font-medium text-grey-vibrant">Loading watching media…</span>
       </div>
     )
   }
@@ -1233,14 +1233,14 @@ export function WatchingDashboard(): React.JSX.Element {
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
         <Card variant="outline" size="l" className="max-w-md items-center border-dashed p-8 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
+          <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
             <IconPlayerPlay className="size-7" />
           </div>
           <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">Start Watching Media</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">You aren&apos;t tracking any active media right now. Browse our library and add titles to your watching, reading, or playing lists.</p>
+          <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">You aren&apos;t tracking any active media right now. Browse our library and add titles to your watching, reading, or playing lists.</p>
           <Link
             href="/borealis/browse"
-            className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+            className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-vibrant px-5 text-sm font-medium text-primary-vibrant-foreground shadow-xs transition-colors hover:bg-primary-vibrant/90"
           >
             <IconCompass className="size-4" />
             <span>Browse Media</span>
@@ -1279,7 +1279,7 @@ export function WatchingDashboard(): React.JSX.Element {
           onClick={handleToggleEditMode}
           className={cn(
             "size-9 rounded-full p-0 shadow-md transition-all",
-            !isEditMode && "border-(--border) bg-(--surface)/90 text-muted-foreground backdrop-blur-md hover:text-(--foreground)"
+            !isEditMode && "border-(--border) bg-(--surface)/90 text-grey-vibrant backdrop-blur-md hover:text-(--foreground)"
           )}
           aria-label={isEditMode ? "Done reordering sections" : "Edit section order"}
           title={isEditMode ? "Save order" : "Reorder sections"}
@@ -1317,7 +1317,7 @@ export function WatchingDashboard(): React.JSX.Element {
       {/* Entry Edit Modal */}
       {editingItem && (
         <MediaListModal
-          isOpen={Boolean(editingItem)}
+          open={Boolean(editingItem)}
           onOpenChange={(open) => {
             if (!open) setEditingItem(null)
           }}

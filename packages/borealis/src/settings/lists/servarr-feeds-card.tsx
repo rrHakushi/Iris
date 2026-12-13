@@ -254,7 +254,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
       {/* Header */}
       <div className="flex items-center justify-between pb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
             <IconServer className="h-4 w-4" />
           </div>
           <h3 className="text-sm font-semibold text-foreground">Servarr Automation</h3>
@@ -265,7 +265,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
           variant={showGuide ? "secondary" : "ghost"}
           iconOnly
           onClick={() => setShowGuide((prev) => !prev)}
-          className={cn("h-7 w-7 rounded-lg transition-colors", showGuide ? "bg-primary/10 text-primary hover:bg-primary/15" : "text-(--color-grey-vibrant) hover:text-foreground")}
+          className={cn("h-7 w-7 rounded-lg transition-colors", showGuide ? "bg-primary-vibrant/10 text-primary-vibrant hover:bg-primary-vibrant/15" : "text-(--color-grey-vibrant) hover:text-foreground")}
           aria-label="How to configure Sonarr & Radarr"
         >
           <IconHelpCircle className="h-4 w-4" />
@@ -274,11 +274,11 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
       {/* Info Instruction Banner (Toggled by ?) */}
       {showGuide && (
-        <div className="mb-4 flex animate-in items-start justify-between gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-foreground duration-200 fade-in slide-in-from-top-1">
+        <div className="mb-4 flex animate-in items-start justify-between gap-2.5 rounded-xl border border-primary/20 bg-primary-vibrant/5 p-3 text-xs text-foreground duration-200 fade-in slide-in-from-top-1">
           <div className="flex items-start gap-2.5">
-            <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary-vibrant" />
             <div className="space-y-0.5">
-              <span className="font-semibold text-primary">How to configure in Sonarr & Radarr:</span>
+              <span className="font-semibold text-primary-vibrant">How to configure in Sonarr & Radarr:</span>
               <p className="text-[11px] leading-relaxed text-(--color-grey-vibrant)">
                 In Sonarr / Radarr, navigate to <strong>Settings &gt; Import Lists &gt; (+) &gt; Sonarr</strong> (or <strong>Radarr</strong>). Paste the feed URL as the <strong>Base URL</strong> and enter your IRIS API Key (generate one
                 under <span className="underline decoration-dotted">Settings &gt; API Keys</span>) in the <strong>API Key</strong> field. Click <em>Test</em> to verify connection.

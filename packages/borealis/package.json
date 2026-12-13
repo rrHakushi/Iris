@@ -25,7 +25,6 @@
     "@NamelessLiberty/permissions": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
     "@NamelessLiberty/hephaestus": "workspace:*",
-    "@workspace/ui": "workspace:*",
     "react-aria-components": "^1.23.0",
     "recharts": "3.11.3"
   },

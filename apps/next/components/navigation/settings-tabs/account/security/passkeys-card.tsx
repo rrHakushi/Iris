@@ -126,7 +126,7 @@ export function PasskeysCard(): React.JSX.Element {
     <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconFingerprint className="size-4" />
           </div>
           <div className="flex min-w-0 items-center gap-2">
@@ -148,7 +148,7 @@ export function PasskeysCard(): React.JSX.Element {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -156,7 +156,7 @@ export function PasskeysCard(): React.JSX.Element {
 
       {/* Add Passkey Inline Form */}
       {showAddInput && (
-        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5 duration-150 fade-in-50">
+        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary-vibrant/5 p-3.5 duration-150 fade-in-50">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">{t("registerNewPasskey")}</span>
             <button
@@ -209,7 +209,7 @@ export function PasskeysCard(): React.JSX.Element {
               return (
                 <div key={pk.id} className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-(--accent)/30 sm:p-3.5">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
                       <IconKey className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
@@ -224,7 +224,7 @@ export function PasskeysCard(): React.JSX.Element {
                     iconOnly
                     disabled={isDeleting}
                     onClick={() => handleDeletePasskey(pk.id, pk.name)}
-                    className="shrink-0 text-(--color-grey-vibrant) hover:bg-destructive/10 hover:text-destructive"
+                    className="shrink-0 text-(--color-grey-vibrant) hover:bg-negative-vibrant/10 hover:text-negative-vibrant"
                     aria-label={t("deletePasskeyAria", { name: displayName })}
                   >
                     {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}

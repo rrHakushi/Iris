@@ -2,8 +2,8 @@
 
 import React, { useState } from "react"
 import { IconBrandYoutube, IconPlayerPlay, IconVideo } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
-import { Dialog, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Dialog, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
 import type { TrailerItem } from "../media-types"
 
 interface TrailersTabProps {
@@ -58,7 +58,7 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
   }
 
   if (trailerList.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No promotional videos or trailers available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">No promotional videos or trailers available for this title.</div>
   }
 
   return (
@@ -79,20 +79,20 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
               key={`${trailer.id ?? idx}-${idx}`}
               type="button"
               onClick={() => setSelectedTrailer(trailer)}
-              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/40 bg-card text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/40 bg-surface text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-muted">
+              <div className="relative aspect-video w-full overflow-hidden bg-accent">
                 {thumbnail ? (
                   <img src={thumbnail} alt={displayTitle} loading="lazy" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
+                  <div className="flex h-full w-full items-center justify-center text-grey-vibrant/40">
                     <IconVideo className="size-10" aria-hidden="true" />
                   </div>
                 )}
 
                 {/* Play Button Overlay */}
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-md">
                     <IconPlayerPlay className="size-6 fill-current" aria-hidden="true" />
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
 
               <div className="p-3">
                 <span className="line-clamp-1 text-xs font-medium text-foreground group-hover:underline">{displayTitle}</span>
-                <span className="text-[10px] text-muted-foreground uppercase">{site || "Video"}</span>
+                <span className="text-[10px] text-grey-vibrant uppercase">{site || "Video"}</span>
               </div>
             </button>
           )
@@ -116,7 +116,7 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
       {/* Video Player Modal */}
       {selectedTrailer && (
         <Dialog
-          isOpen={Boolean(selectedTrailer)}
+          open={Boolean(selectedTrailer)}
           onOpenChange={(isOpen) => {
             if (!isOpen) setSelectedTrailer(null)
           }}

@@ -23,7 +23,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { IconApps, IconCheck, IconPencil, IconSelector, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission } from "@NamelessLiberty/permissions"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface IrisAppMenuProps {
   className?: string
@@ -205,7 +205,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
           {activeApp?.name || "IRIS"}
         </Text>
         {activeApp?.descriptionShort && (
-          <span className="mt-0.5 truncate text-[11px] leading-none font-medium text-muted-foreground">
+          <span className="mt-0.5 truncate text-[11px] leading-none font-medium text-grey-vibrant">
             {activeApp.descriptionShort}
           </span>
         )}
@@ -213,7 +213,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
 
       <span
         aria-hidden="true"
-        className="ms-auto flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground group-data-[state=open]:bg-foreground/5 group-data-[state=open]:text-foreground"
+        className="ms-auto flex size-6 shrink-0 items-center justify-center rounded-lg text-grey-vibrant group-data-[state=open]:bg-foreground/5 group-data-[state=open]:text-foreground"
       >
         <IconSelector className="size-3.5" />
       </span>
@@ -240,7 +240,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
           <TooltipTrigger>{trigger}</TooltipTrigger>
           <TooltipContent side={popoverSide} className="flex flex-col gap-0.5">
             <span className="font-semibold">{activeApp?.name || "IRIS"}</span>
-            {activeApp?.descriptionShort && <span className="text-[11px] text-muted-foreground">{activeApp.descriptionShort}</span>}
+            {activeApp?.descriptionShort && <span className="text-[11px] text-grey-vibrant">{activeApp.descriptionShort}</span>}
           </TooltipContent>
         </Tooltip>
       ) : (
@@ -257,8 +257,8 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
         {/* Switcher header */}
         <div className="flex items-center justify-between gap-2 px-2 pt-1 pb-2">
           <div className="flex items-center gap-1.5">
-            <IconApps className="size-3.5 text-muted-foreground" />
-            <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+            <IconApps className="size-3.5 text-grey-vibrant" />
+            <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">
               {isEditing ? tApp("reorganizeMenu") : tApp("applications")}
             </span>
           </div>
@@ -268,7 +268,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
               <button
                 type="button"
                 onClick={cancelEditing}
-                className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
               >
                 <IconX className="size-3" />
                 <span>{tApp("cancel")}</span>
@@ -276,7 +276,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
               <button
                 type="button"
                 onClick={finishEditing}
-                className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10 hover:text-primary"
+                className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold text-primary-vibrant transition-colors hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
               >
                 <IconCheck className="size-3.5" />
                 <span>{tApp("done")}</span>
@@ -290,7 +290,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
                 e.stopPropagation()
                 startEditing()
               }}
-              className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
             >
               <IconPencil className="size-3" />
               <span>{tApp("edit")}</span>
@@ -320,7 +320,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
                   "rounded-xl transition-all duration-150 select-none",
                   isEditing && "cursor-grab hover:bg-(--surface)/60 active:cursor-grabbing",
                   isDragging && "scale-95 opacity-35",
-                  isDragOver && "bg-primary/10 ring-2 ring-primary ring-dashed"
+                  isDragOver && "bg-primary-vibrant/10 ring-2 ring-primary ring-dashed"
                 )}
               >
                 <Link
@@ -353,7 +353,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
                       {app.name}
                     </span>
                     {app.descriptionShort && (
-                      <span className="mt-0.5 truncate text-[11px] leading-tight text-muted-foreground">
+                      <span className="mt-0.5 truncate text-[11px] leading-tight text-grey-vibrant">
                         {app.descriptionShort}
                       </span>
                     )}

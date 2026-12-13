@@ -3,9 +3,9 @@
 import React, { useEffect, useState, useCallback, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useSession } from "@/context/session-context"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
@@ -144,8 +144,8 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   if (authStatus === "loading" || (isLoading && !errorMessage)) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center p-4">
-        <Spinner className="size-8 text-primary" />
-        <p className="mt-4 text-sm text-muted-foreground">Validating authorization request...</p>
+        <Spinner className="size-8 text-primary-vibrant" />
+        <p className="mt-4 text-sm text-grey-vibrant">Validating authorization request...</p>
       </div>
     )
   }
@@ -153,12 +153,12 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   if (errorMessage) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-card p-6 text-center shadow-lg">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-surface p-6 text-center shadow-lg">
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-negative-vibrant/10 text-negative-vibrant">
             <IconAlertCircle className="size-6" />
           </div>
           <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">Authorization Error</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{errorMessage}</p>
+          <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">{errorMessage}</p>
           <div className="mt-6 flex justify-center">
             <Button variant="outline" onClick={() => router.push("/")}>
               Return to IRIS
@@ -171,19 +171,19 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center bg-background px-4 py-8">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-xl transition-all">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface shadow-xl transition-all">
         {/* Header Branding */}
-        <div className="border-b border-border bg-muted/40 px-6 py-5 text-center">
-          <div className="mx-auto mb-3 flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="border-b border-border bg-accent/40 px-6 py-5 text-center">
+          <div className="mx-auto mb-3 flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
             {clientData?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={clientData.logoUrl} alt={clientData.name} className="size-full object-cover" />
             ) : (
-              <IconShieldCheck className="size-7 text-primary" />
+              <IconShieldCheck className="size-7 text-primary-vibrant" />
             )}
           </div>
           <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">{clientData?.name}</h1>
-          <div className="mt-1 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <div className="mt-1 flex items-center justify-center gap-1.5 text-xs text-grey-vibrant">
             {clientData?.websiteUrl ? (
               <a href={clientData.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-foreground">
                 <span>{new URL(clientData.websiteUrl).hostname}</span>
@@ -201,33 +201,33 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         </div>
 
         {/* User Account Info */}
-        <div className="flex items-center justify-between border-b border-border/70 bg-muted/20 px-6 py-3 text-xs">
-          <span className="text-muted-foreground">Authorizing as:</span>
+        <div className="flex items-center justify-between border-b border-border/70 bg-accent/20 px-6 py-3 text-xs">
+          <span className="text-grey-vibrant">Authorizing as:</span>
           <span className="font-medium text-foreground">@{authSession?.user?.username || "user"}</span>
         </div>
 
         {/* Full Account Access Notice */}
         <div className="px-6 py-5">
-          <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/10 p-3.5">
-            <IconShieldCheck className="mt-0.5 size-4.5 shrink-0 text-primary" />
+          <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-accent/10 p-3.5">
+            <IconShieldCheck className="mt-0.5 size-4.5 shrink-0 text-primary-vibrant" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-foreground">Full Account Access</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">This application will be able to verify your identity and access your IRIS account data without scope restrictions.</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-grey-vibrant">This application will be able to verify your identity and access your IRIS account data without scope restrictions.</p>
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-border/40 bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
+          <div className="mt-4 rounded-xl border border-border/40 bg-accent/20 p-3 text-[11px] leading-relaxed text-grey-vibrant">
             By clicking <strong className="text-foreground">Authorize</strong>, you allow this application to access your account. You can revoke access at any time in your IRIS Account Settings.
           </div>
         </div>
 
         {/* Actions Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/30 px-6 py-4">
-          <Button type="button" variant="outline" isDisabled={isSubmitting} onClick={handleCancel} className="h-9 px-4">
+        <div className="flex items-center justify-end gap-3 border-t border-border bg-accent/30 px-6 py-4">
+          <Button type="button" variant="outline" disabled={isSubmitting} onClick={handleCancel} className="h-9 px-4">
             <IconX className="me-1.5 size-4" />
             Cancel
           </Button>
-          <Button type="button" isDisabled={isSubmitting} onClick={handleAuthorize} className="h-9 bg-primary px-5 text-primary-foreground hover:bg-primary/90">
+          <Button type="button" disabled={isSubmitting} onClick={handleAuthorize} className="h-9 bg-primary-vibrant px-5 text-primary-vibrant-foreground hover:bg-primary-vibrant/90">
             {isSubmitting ? (
               <>
                 <Spinner className="me-2 size-4" />
@@ -251,7 +251,7 @@ export default function OAuthAuthorizePage(): React.JSX.Element {
     <Suspense
       fallback={
         <div className="flex min-h-svh items-center justify-center">
-          <Spinner className="size-8 text-primary" />
+          <Spinner className="size-8 text-primary-vibrant" />
         </div>
       }
     >

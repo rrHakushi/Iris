@@ -594,7 +594,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <IconDeviceMobile className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              <IconDeviceMobile className="size-4.5 shrink-0 text-primary-vibrant" aria-hidden="true" />
               <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("mobileBottomDock")}</CardTitle>
             </div>
 
@@ -620,7 +620,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-1">
-            <Badge variant="outline" className="border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary">
+            <Badge variant="outline" className="border-primary/30 bg-primary-vibrant/10 text-[11px] font-semibold text-primary-vibrant">
               {t("slotSelected", { slot: focusedSlot || "—" })}
             </Badge>
 
@@ -654,7 +654,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
       <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <IconSparkles className="size-4.5 text-primary" aria-hidden="true" />
+            <IconSparkles className="size-4.5 text-primary-vibrant" aria-hidden="true" />
             <CardTitle className="text-sm font-semibold">{t("dockShortcuts")}</CardTitle>
           </div>
         </CardHeader>

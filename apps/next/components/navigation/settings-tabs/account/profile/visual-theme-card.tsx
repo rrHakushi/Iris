@@ -41,7 +41,7 @@ export function VisualThemeCard({ accentColor, onAccentColorChange, disabled = f
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
-            <IconPalette className="size-4 text-primary" />
+            <IconPalette className="size-4 text-primary-vibrant" />
             Profile Accent Color
           </CardTitle>
           {accentColor && (
@@ -56,10 +56,10 @@ export function VisualThemeCard({ accentColor, onAccentColorChange, disabled = f
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-            <IconColorPicker className="size-3.5 text-primary" />
+            <IconColorPicker className="size-3.5 text-primary-vibrant" />
             Custom Accent Color
           </label>
-          {accentColor && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">Active: {accentColor.toUpperCase()}</span>}
+          {accentColor && <span className="rounded-full bg-primary-vibrant/10 px-2 py-0.5 text-[10px] font-medium text-primary-vibrant">Active: {accentColor.toUpperCase()}</span>}
         </div>
 
         <div className="flex items-center gap-2">

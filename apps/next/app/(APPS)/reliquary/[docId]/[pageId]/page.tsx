@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { IconBook, IconBookmark, IconCategory, IconCode, IconCompass, IconLoader2, IconPlus, IconSchool, IconSearch, IconSparkles, IconTag, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { RELIQUARY_CATEGORIES, type ReliquaryCategory } from "@NamelessLiberty/shared"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { cn } from "@workspace/ui/lib/utils"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { useSession } from "@/context/session-context"
 import { elysia } from "@/lib/elysia"
 import { CreateDocDialog } from "@NamelessLiberty/reliquary"
@@ -136,19 +136,19 @@ export default function ReliquaryBrowsePage() {
                   return (
                     <Button
                       key={key}
-                      variant={isActive ? "default" : "secondary"}
-                      size="sm"
+                      variant={isActive ? "primary" : "secondary"}
+                      size="s"
                       aria-current={isActive ? "page" : undefined}
-                      onPress={() => {
+                      onClick={() => {
                         setSelectedCategory(key)
                         setPage(1)
                       }}
                       className={cn(
                         "group relative flex h-auto shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-all select-none",
-                        isActive ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.98]"
+                        isActive ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-xs shadow-primary/20" : "bg-accent/60 text-grey-vibrant hover:bg-accent hover:text-foreground active:scale-[0.98]"
                       )}
                     >
-                      <Icon className={cn("size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110", isActive ? "text-primary-foreground" : "text-muted-foreground")} aria-hidden="true" />
+                      <Icon className={cn("size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110", isActive ? "text-primary-vibrant-foreground" : "text-grey-vibrant")} aria-hidden="true" />
                       <span>{label}</span>
                     </Button>
                   )
@@ -157,7 +157,7 @@ export default function ReliquaryBrowsePage() {
             </nav>
 
             {session?.user && (
-              <Button size="sm" onPress={() => setCreateOpen(true)} className="shrink-0 gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium">
+              <Button size="s" onClick={() => setCreateOpen(true)} className="shrink-0 gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium">
                 <IconPlus className="size-3.5" />
                 <span>{t("newDocument")}</span>
               </Button>
@@ -166,8 +166,8 @@ export default function ReliquaryBrowsePage() {
 
           {/* Full-width Rounded-2xl Title Search Bar */}
           <div className="relative flex w-full items-center">
-            <div className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center ps-3.5 text-muted-foreground">
-              {loading ? <IconLoader2 className="size-4.5 animate-spin text-primary" aria-hidden="true" /> : <IconSearch className="size-4.5" aria-hidden="true" />}
+            <div className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center ps-3.5 text-grey-vibrant">
+              {loading ? <IconLoader2 className="size-4.5 animate-spin text-primary-vibrant" aria-hidden="true" /> : <IconSearch className="size-4.5" aria-hidden="true" />}
             </div>
 
             <Input
@@ -178,7 +178,7 @@ export default function ReliquaryBrowsePage() {
               autoComplete="off"
               spellCheck={false}
               className={cn(
-                "h-11 w-full rounded-2xl border border-input/60 bg-muted/40 ps-10 text-sm text-foreground transition-all duration-200 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/20",
+                "h-11 w-full rounded-2xl border border-input/60 bg-accent/40 ps-10 text-sm text-foreground transition-all duration-200 placeholder:text-grey-vibrant focus-visible:border-primary focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/20",
                 searchInput ? "pe-10" : "pe-4"
               )}
             />
@@ -188,15 +188,15 @@ export default function ReliquaryBrowsePage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
-                  onPress={() => {
+                  size="xs"
+                  onClick={() => {
                     setSearchInput("")
                     setDebouncedQuery("")
                     setPage(1)
                     searchInputRef.current?.focus()
                   }}
                   aria-label="Clear search"
-                  className="size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="size-7 rounded-lg text-grey-vibrant hover:bg-accent hover:text-foreground"
                 >
                   <IconX className="size-4" aria-hidden="true" />
                 </Button>
@@ -207,7 +207,7 @@ export default function ReliquaryBrowsePage() {
           {/* Optional Tag Pills */}
           {availableTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <IconTag className="me-1 size-3.5 text-muted-foreground" />
+              <IconTag className="me-1 size-3.5 text-grey-vibrant" />
               <button
                 type="button"
                 onClick={() => {
@@ -216,7 +216,7 @@ export default function ReliquaryBrowsePage() {
                 }}
                 className="cursor-pointer"
               >
-                <Badge variant={selectedTag === null ? "default" : "outline"} className="rounded-full text-xs">
+                <Badge variant={selectedTag === null ? "primary" : "outline"} className="rounded-full text-xs">
                   {tBrowse("allTags")}
                 </Badge>
               </button>
@@ -230,7 +230,7 @@ export default function ReliquaryBrowsePage() {
                   }}
                   className="cursor-pointer"
                 >
-                  <Badge variant={selectedTag === tag ? "default" : "outline"} className="rounded-full text-xs">
+                  <Badge variant={selectedTag === tag ? "primary" : "outline"} className="rounded-full text-xs">
                     #{tag}
                   </Badge>
                 </button>
@@ -243,14 +243,14 @@ export default function ReliquaryBrowsePage() {
         {loading ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="h-36 animate-pulse rounded-xl bg-muted/50" />
+              <div key={i} className="h-36 animate-pulse rounded-xl bg-accent/50" />
             ))}
           </div>
         ) : docs.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/70 p-12 text-center">
-            <IconBook className="size-8 text-muted-foreground" />
+            <IconBook className="size-8 text-grey-vibrant" />
             <h2 className="text-base font-medium text-foreground">{tBrowse("emptyTitle")}</h2>
-            <p className="text-sm text-muted-foreground">{tBrowse("emptyHint")}</p>
+            <p className="text-sm text-grey-vibrant">{tBrowse("emptyHint")}</p>
           </div>
         ) : selectedCategory === "all" ? (
           <div className="flex flex-col gap-8">
@@ -281,13 +281,13 @@ export default function ReliquaryBrowsePage() {
         {/* Pagination */}
         {pagination.totalPages > 1 && (
           <div className="flex items-center justify-between border-t border-border/60 pt-4">
-            <Button size="sm" variant="outline" isDisabled={page <= 1} onPress={() => setPage((p) => Math.max(1, p - 1))}>
+            <Button size="s" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
               {tBrowse("previous")}
             </Button>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-grey-vibrant">
               {pagination.page} / {pagination.totalPages}
             </span>
-            <Button size="sm" variant="outline" isDisabled={page >= pagination.totalPages} onPress={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}>
+            <Button size="s" variant="outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}>
               {tBrowse("next")}
             </Button>
           </div>

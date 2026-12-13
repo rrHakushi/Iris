@@ -79,11 +79,11 @@ export function ImportMediaDialog({ open, onOpenChange, providerName, providerIc
                   key={option.id}
                   onClick={() => toggleType(option.id)}
                   className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 transition-colors ${
-                    isChecked ? "border-primary/40 bg-primary/5 text-foreground" : "border-border/60 bg-(--surface) hover:border-border hover:bg-(--accent)/30"
+                    isChecked ? "border-primary/40 bg-primary-vibrant/5 text-foreground" : "border-border/60 bg-(--surface) hover:border-border hover:bg-(--accent)/30"
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${isChecked ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${isChecked ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                       <Icon className="h-4 w-4" />
                     </div>
                     <span className="text-sm font-medium">{option.label}</span>

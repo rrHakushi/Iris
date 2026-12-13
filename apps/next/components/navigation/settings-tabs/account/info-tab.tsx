@@ -289,7 +289,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
-              <IconInfoCircle className="size-4 text-primary" />
+              <IconInfoCircle className="size-4 text-primary-vibrant" />
               Personal Details
             </CardTitle>
           </CardHeader>
@@ -389,7 +389,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                   <IconClock className="size-3.5 text-indigo-400" />
                   <span>Timezone</span>
                 </label>
-                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary hover:underline">
+                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary-vibrant hover:underline">
                   Auto-detect
                 </button>
               </div>

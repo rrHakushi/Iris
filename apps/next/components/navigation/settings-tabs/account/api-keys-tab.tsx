@@ -220,7 +220,7 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
           )}
 
           <Button variant="outline" iconOnly onClick={() => fetchApiKeys(true)} disabled={isLoading || isRefreshing} aria-label={t("refreshAria")}>
-            <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
+            <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin text-primary-vibrant" : ""}`} />
           </Button>
 
           <Button type="button" onClick={() => setCreateDialogOpen(true)}>
@@ -240,9 +240,9 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
           </div>
         ) : error ? (
           /* Error State */
-          <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center">
-            <IconAlertCircle className="size-6 text-destructive" />
-            <p className="text-xs font-medium text-destructive">{error}</p>
+          <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-destructive/30 bg-negative-vibrant/10 p-6 text-center">
+            <IconAlertCircle className="size-6 text-negative-vibrant" />
+            <p className="text-xs font-medium text-negative-vibrant">{error}</p>
             <Button type="button" variant="outline" onClick={() => fetchApiKeys()} className="mt-1">
               {t("retry")}
             </Button>
@@ -250,7 +250,7 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
         ) : apiKeys.length === 0 ? (
           /* Empty State */
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/80 bg-(--accent)/10 p-8 text-center sm:p-10">
-            <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+            <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconShieldLock className="size-6" />
             </div>
             <div className="max-w-sm space-y-1">

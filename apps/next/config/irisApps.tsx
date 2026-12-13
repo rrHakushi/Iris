@@ -1,7 +1,7 @@
 import React, { useMemo } from "react"
 import Image from "next/image"
 import { type IRISBitFieldResolvable } from "@NamelessLiberty/permissions"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface IrisApp {
   id: string

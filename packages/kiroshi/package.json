@@ -20,8 +20,7 @@
   "dependencies": {
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
-    "@NamelessLiberty/hephaestus": "workspace:*",
-    "@workspace/ui": "workspace:*"
+    "@NamelessLiberty/hephaestus": "workspace:*"
   },
   "peerDependencies": {
     "next": "^16.0.0",

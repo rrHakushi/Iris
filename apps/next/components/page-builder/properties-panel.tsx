@@ -20,7 +20,7 @@ export interface PropertiesPanelProps {
 
 export function PropertiesPanel({ schema, selectedPath, activeTab, onTabChange, onSelectPath, onUpdateNode, onUpdateMeta, onDeleteNode, onDuplicateNode, onClose }: PropertiesPanelProps) {
   return (
-    <aside className="flex h-full min-h-0 w-80 shrink-0 flex-col border-s border-border/60 bg-card/80 backdrop-blur-md xl:w-96">
+    <aside className="flex h-full min-h-0 w-80 shrink-0 flex-col border-s border-border/60 bg-surface/80 backdrop-blur-md xl:w-96">
       <NodeInspectorContent
         schema={schema}
         selectedPath={selectedPath}

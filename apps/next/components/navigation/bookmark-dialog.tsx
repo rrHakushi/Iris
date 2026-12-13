@@ -2,15 +2,15 @@
 
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Switch } from "@workspace/ui/components/switch"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
 import { IconPin, IconCheck, IconColorPicker, IconTrash, IconFolder, IconPlus, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { BOOKMARK_ICON_OPTIONS, BOOKMARK_COLOR_PRESETS, renderBookmarkIcon, type BookmarkIconOption } from "@/config/bookmark-icons"
 import { useIrisApps, renderIrisAppIcon, type IrisApp } from "@/config/irisApps"
 import { type UserBookmark } from "@NamelessLiberty/shared"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface BookmarkDialogProps {
   isOpen: boolean
@@ -167,19 +167,19 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
 
   return (
     <Dialog
-      isOpen={isOpen}
+      open={isOpen}
       onOpenChange={(open) => {
         if (!open && !isSubmitting && !isDeleting) onClose()
       }}
-      className="w-full max-w-lg overflow-hidden p-5 sm:p-6"
     >
+      <DialogContent className="w-full max-w-lg overflow-hidden p-5 sm:p-6">
       <DialogHeader>
         <DialogTitle className="font-heading text-lg font-semibold tracking-tight">{bookmark ? t("editBookmark") : t("newBookmark")}</DialogTitle>
       </DialogHeader>
 
       <form onSubmit={handleSubmit} className="flex max-w-full min-w-0 flex-col gap-3 overflow-hidden pt-1">
         {/* Live Preview & Pin Toggle */}
-        <div className="flex items-center justify-between rounded-2xl border border-border/50 bg-muted/30 p-2.5">
+        <div className="flex items-center justify-between rounded-2xl border border-border/50 bg-accent/30 p-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <div
               className="flex size-10 shrink-0 items-center justify-center transition-all"
@@ -193,10 +193,10 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
             </div>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-xs font-semibold text-foreground">{title || t("bookmarkTitlePlaceholder")}</span>
-              <span className="truncate text-[11px] text-muted-foreground">{url || t("bookmarkUrlPlaceholder")}</span>
+              <span className="truncate text-[11px] text-grey-vibrant">{url || t("bookmarkUrlPlaceholder")}</span>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 {selectedGroup && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-accent/80 px-1.5 py-0.5 text-[10px] font-medium text-grey-vibrant">
                     <IconFolder className="size-2.5" />
                     {selectedGroup}
                   </span>
@@ -212,8 +212,8 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="text-[11px] text-muted-foreground">{t("pinToTop")}</span>
-            <Switch isSelected={isPinned} onChange={setIsPinned} aria-label={t("pinToTop")} />
+            <span className="text-[11px] text-grey-vibrant">{t("pinToTop")}</span>
+            <Switch checked={isPinned} onCheckedChange={setIsPinned} aria-label={t("pinToTop")} />
           </div>
         </div>
 
@@ -221,16 +221,16 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-foreground">
-              {t("bookmarkTitle")} <span className="text-destructive">*</span>
+              {t("bookmarkTitle")} <span className="text-negative-vibrant">*</span>
             </label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("bookmarkTitlePlaceholder")} required className="h-8.5 rounded-xl bg-muted/40 text-xs" />
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("bookmarkTitlePlaceholder")} required className="h-8.5 rounded-xl bg-accent/40 text-xs" />
           </div>
 
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-foreground">
-              {t("bookmarkUrl")} <span className="text-destructive">*</span>
+              {t("bookmarkUrl")} <span className="text-negative-vibrant">*</span>
             </label>
-            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("bookmarkUrlPlaceholder")} required className="h-8.5 rounded-xl bg-muted/40 text-xs" />
+            <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("bookmarkUrlPlaceholder")} required className="h-8.5 rounded-xl bg-accent/40 text-xs" />
           </div>
         </div>
 
@@ -245,7 +245,7 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
                   setSelectedGroup("")
                   setIsCreatingNewGroup(false)
                 }}
-                className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground"
+                className="cursor-pointer text-[11px] text-grey-vibrant hover:text-foreground"
               >
                 {t("ungrouped")}
               </button>
@@ -259,7 +259,7 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
               onClick={() => handleGroupChipClick("")}
               className={cn(
                 "shrink-0 cursor-pointer rounded-xl px-2.5 py-1 text-xs font-medium transition-colors",
-                !selectedGroup && !isCreatingNewGroup ? "border border-primary bg-primary/15 text-primary" : "border border-border/60 bg-muted/30 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                !selectedGroup && !isCreatingNewGroup ? "border border-primary bg-primary-vibrant/15 text-primary-vibrant" : "border border-border/60 bg-accent/30 text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
               )}
             >
               {t("ungrouped")}
@@ -272,7 +272,7 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
                 onClick={() => handleGroupChipClick(grp)}
                 className={cn(
                   "flex shrink-0 cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-medium transition-colors",
-                  selectedGroup === grp && !isCreatingNewGroup ? "border border-primary bg-primary/15 text-primary" : "border border-border/60 bg-muted/30 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  selectedGroup === grp && !isCreatingNewGroup ? "border border-primary bg-primary-vibrant/15 text-primary-vibrant" : "border border-border/60 bg-accent/30 text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
                 )}
               >
                 <IconFolder className="size-3" />
@@ -285,7 +285,7 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
               onClick={() => handleGroupChipClick("__new__")}
               className={cn(
                 "flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-dashed px-2.5 py-1 text-xs font-medium transition-colors",
-                isCreatingNewGroup ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                isCreatingNewGroup ? "border-primary bg-primary-vibrant/15 text-primary-vibrant" : "border-border text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
               )}
             >
               <IconPlus className="size-3" />
@@ -296,14 +296,14 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
           {/* New Group Input Field (or manual edit) */}
           {(isCreatingNewGroup || (selectedGroup && !sanitizedGroups.includes(selectedGroup))) && (
             <div className="flex items-center gap-1.5 pt-0.5">
-              <Input value={selectedGroup} onChange={(e) => setSelectedGroup(e.target.value)} placeholder={t("groupPlaceholder")} autoFocus className="h-8 flex-1 rounded-xl bg-muted/40 text-xs" />
+              <Input value={selectedGroup} onChange={(e) => setSelectedGroup(e.target.value)} placeholder={t("groupPlaceholder")} autoFocus className="h-8 flex-1 rounded-xl bg-accent/40 text-xs" />
               <button
                 type="button"
                 onClick={() => {
                   setIsCreatingNewGroup(false)
                   setSelectedGroup("")
                 }}
-                className="cursor-pointer rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="cursor-pointer rounded-lg p-1.5 text-grey-vibrant hover:bg-accent hover:text-foreground"
                 title={t("cancel")}
               >
                 <IconX className="size-3.5" />
@@ -325,7 +325,7 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
                   onClick={() => setSelectedAppId(app.id)}
                   className={cn(
                     "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium transition-colors",
-                    isSelected ? "border border-primary bg-primary/15 text-primary" : "border border-border/60 bg-muted/30 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                    isSelected ? "border border-primary bg-primary-vibrant/15 text-primary-vibrant" : "border border-border/60 bg-accent/30 text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
                   )}
                 >
                   <div className="size-3.5 shrink-0">{renderIrisAppIcon(app, "size-3.5")}</div>
@@ -359,12 +359,12 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
             {/* Custom Color Input */}
             <label
               className={cn(
-                "relative flex size-6 cursor-pointer items-center justify-center rounded-full border border-border bg-muted/50 transition-all hover:scale-110",
+                "relative flex size-6 cursor-pointer items-center justify-center rounded-full border border-border bg-accent/50 transition-all hover:scale-110",
                 isCustomColor && "ring-2 ring-foreground ring-offset-2 ring-offset-background"
               )}
               title="Custom Color"
             >
-              <IconColorPicker className="size-3 text-muted-foreground" />
+              <IconColorPicker className="size-3 text-grey-vibrant" />
               <input type="color" value={customColorVal} onChange={handleCustomColorChange} className="absolute inset-0 cursor-pointer opacity-0" />
             </label>
           </div>
@@ -374,7 +374,7 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
         <div className="flex max-w-full min-w-0 flex-col gap-1.5">
           <label className="text-xs font-medium text-foreground">{t("bookmarkIcon")}</label>
           <div
-            className="max-h-24 w-full scrollbar-thin scrollbar-thumb-border overflow-y-auto rounded-2xl border border-border/50 bg-muted/20 p-2"
+            className="max-h-24 w-full scrollbar-thin scrollbar-thumb-border overflow-y-auto rounded-2xl border border-border/50 bg-accent/20 p-2"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(34px, 1fr))",
@@ -389,8 +389,8 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
                   type="button"
                   onClick={() => setSelectedIcon(opt.id)}
                   className={cn(
-                    "flex size-8.5 w-full cursor-pointer items-center justify-center rounded-xl transition-all hover:bg-muted/80",
-                    isSelected ? "border border-primary bg-primary/15 text-primary shadow-xs" : "text-muted-foreground hover:text-foreground"
+                    "flex size-8.5 w-full cursor-pointer items-center justify-center rounded-xl transition-all hover:bg-accent/80",
+                    isSelected ? "border border-primary bg-primary-vibrant/15 text-primary-vibrant shadow-xs" : "text-grey-vibrant hover:text-foreground"
                   )}
                   title={opt.label}
                 >
@@ -401,11 +401,11 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
           </div>
         </div>
 
-        {error && <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">{error}</div>}
+        {error && <div className="rounded-xl border border-destructive/30 bg-negative-vibrant/10 px-3 py-2 text-xs font-medium text-negative-vibrant">{error}</div>}
 
         <DialogFooter className="flex items-center justify-between gap-2 pt-1 sm:justify-between">
           {bookmark?.id && onDelete ? (
-            <Button type="button" variant="ghost" onClick={handleDelete} disabled={isSubmitting || isDeleting} className="cursor-pointer rounded-2xl text-destructive hover:bg-destructive/10 hover:text-destructive">
+            <Button type="button" variant="ghost" onClick={handleDelete} disabled={isSubmitting || isDeleting} className="cursor-pointer rounded-2xl text-negative-vibrant hover:bg-negative-vibrant/10 hover:text-negative-vibrant">
               <IconTrash className="size-4" />
               <span>{t("deleteBookmark")}</span>
             </Button>
@@ -417,12 +417,13 @@ export function BookmarkDialog({ isOpen, onClose, bookmark, existingGroups = [],
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting || isDeleting} className="cursor-pointer rounded-2xl">
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={isSubmitting || isDeleting} className="cursor-pointer rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button type="submit" disabled={isSubmitting || isDeleting} className="cursor-pointer rounded-2xl bg-primary-vibrant text-primary-vibrant-foreground hover:bg-primary-vibrant/90">
               {isSubmitting ? "..." : t("save")}
             </Button>
           </div>
         </DialogFooter>
       </form>
+      </DialogContent>
     </Dialog>
   )
 }

@@ -5,10 +5,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { RELIQUARY_CATEGORIES, RELIQUARY_VISIBILITIES, type ReliquaryCategory, type ReliquaryVisibility } from "@NamelessLiberty/shared"
-import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
-import { Input } from "@workspace/ui/components/input"
-import { Select, SelectItem, SelectList, SelectPopover, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { ReliquaryIconPicker } from "./icon-picker"
 import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
@@ -77,7 +74,8 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange} className="sm:max-w-lg">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
       </DialogHeader>
@@ -96,37 +94,33 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground">{t("category")}</label>
-            <Select selectedKey={category} onSelectionChange={(k) => setCategory(k as ReliquaryCategory)} className="w-full">
+            <Select value={category} onValueChange={(k) => setCategory(k as ReliquaryCategory)}>
               <SelectTrigger className="w-full">
-                <SelectValue>{() => tCat(category)}</SelectValue>
+                <SelectValue placeholder={tCat(category)} />
               </SelectTrigger>
-              <SelectPopover className="w-48 rounded-xl border border-border bg-popover p-1 shadow-lg">
-                <SelectList className="flex flex-col gap-0.5 p-0">
-                  {RELIQUARY_CATEGORIES.map((cat) => (
-                    <SelectItem key={cat} id={cat} textValue={tCat(cat)} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
-                      {tCat(cat)}
-                    </SelectItem>
-                  ))}
-                </SelectList>
-              </SelectPopover>
+              <SelectContent className="w-48">
+                {RELIQUARY_CATEGORIES.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {tCat(cat)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground">{t("visibility")}</label>
-            <Select selectedKey={visibility} onSelectionChange={(k) => setVisibility(k as ReliquaryVisibility)} className="w-full">
+            <Select value={visibility} onValueChange={(k) => setVisibility(k as ReliquaryVisibility)}>
               <SelectTrigger className="w-full">
-                <SelectValue>{() => tVis(visibility)}</SelectValue>
+                <SelectValue placeholder={tVis(visibility)} />
               </SelectTrigger>
-              <SelectPopover className="w-48 rounded-xl border border-border bg-popover p-1 shadow-lg">
-                <SelectList className="flex flex-col gap-0.5 p-0">
-                  {RELIQUARY_VISIBILITIES.map((vis) => (
-                    <SelectItem key={vis} id={vis} textValue={tVis(vis)} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
-                      {tVis(vis)}
-                    </SelectItem>
-                  ))}
-                </SelectList>
-              </SelectPopover>
+              <SelectContent className="w-48">
+                {RELIQUARY_VISIBILITIES.map((vis) => (
+                  <SelectItem key={vis} value={vis}>
+                    {tVis(vis)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
         </div>
@@ -142,14 +136,15 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onPress={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
-          <Button type="submit" isDisabled={submitting || !title.trim()}>
+          <Button type="submit" disabled={submitting || !title.trim()}>
             {t("create")}
           </Button>
         </DialogFooter>
       </form>
+      </DialogContent>
     </Dialog>
   )
 }

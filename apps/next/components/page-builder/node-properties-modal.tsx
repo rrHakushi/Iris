@@ -43,7 +43,7 @@ export function NodePropertiesModal({ isOpen, schema, selectedPath, onClose, onS
       }}
       className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-background/80 p-4 backdrop-blur-md duration-150 fade-in"
     >
-      <div role="dialog" aria-modal="true" className="relative flex max-h-[90vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-card shadow-2xl duration-150 zoom-in-95">
+      <div role="dialog" aria-modal="true" className="relative flex max-h-[90vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-surface shadow-2xl duration-150 zoom-in-95">
         <NodeInspectorContent
           schema={schema}
           selectedPath={selectedPath}

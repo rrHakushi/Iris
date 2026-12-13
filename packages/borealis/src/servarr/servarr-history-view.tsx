@@ -1,15 +1,15 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Badge } from "@workspace/ui/components/badge"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconSearch, IconRefresh, IconHistory, IconDownload, IconFileCheck, IconTrash, IconFilePencil, IconAlertCircle } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
 import { toast } from "@NamelessLiberty/hephaestus"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { servarrRequest } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
 
@@ -48,7 +48,7 @@ function getEventTypeBadge(eventType?: string | number) {
     )
   }
   return (
-    <Badge variant="outline" className="text-[10px] text-muted-foreground">
+    <Badge variant="outline" className="text-[10px] text-grey-vibrant">
       {typeStr || "Event"}
     </Badge>
   )
@@ -180,7 +180,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex max-w-lg flex-1 items-center gap-3">
           <div className="relative flex-1">
-            <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-grey-vibrant" />
             <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by release title or indexer..." className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
           </div>
 
@@ -200,7 +200,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
           </select>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => fetchHistory(true)} disabled={isLoading} className="gap-2 self-start sm:self-auto">
+        <Button variant="outline" size="s" onClick={() => fetchHistory(true)} disabled={isLoading} className="gap-2 self-start sm:self-auto">
           <IconRefresh className={cn("size-4", isLoading && "animate-spin")} />
           Refresh
         </Button>
@@ -208,12 +208,12 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
 
       {/* Main Table */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
-          <Spinner className="size-6 text-primary" />
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-grey-vibrant">
+          <Spinner className="size-6 text-primary-vibrant" />
           <span className="text-sm font-medium">Loading history events...</span>
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-card/20 py-20 text-center text-muted-foreground">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-surface/20 py-20 text-center text-grey-vibrant">
           <IconHistory className="size-10 opacity-40" />
           <div>
             <h3 className="font-heading text-base font-semibold text-foreground">No History Events</h3>
@@ -221,11 +221,11 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/40 bg-card text-card-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
+        <div className="overflow-hidden rounded-2xl border border-border/40 bg-surface text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-border/40 bg-muted/40 font-semibold text-muted-foreground">
+                <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
                   <th className="w-28 p-3.5">Event</th>
                   <th className="p-3.5">Media Title</th>
                   <th className="p-3.5">Release / File Name</th>
@@ -244,32 +244,32 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                   const indexer = item.data?.indexer || item.data?.downloadClient || null
 
                   return (
-                    <tr key={item.id} className="transition-colors hover:bg-muted/30">
+                    <tr key={item.id} className="transition-colors hover:bg-accent/30">
                       <td className="p-3.5">{getEventTypeBadge(item.eventType)}</td>
 
                       <td className="p-3.5 font-medium text-foreground">
                         <div>
                           <span className="font-heading font-semibold">{mediaTitle}</span>
-                          {epNumber && <span className="ml-2 font-mono font-bold text-primary">{epNumber}</span>}
+                          {epNumber && <span className="ml-2 font-mono font-bold text-primary-vibrant">{epNumber}</span>}
                         </div>
                       </td>
 
-                      <td className="max-w-md truncate p-3.5 font-mono text-muted-foreground">
+                      <td className="max-w-md truncate p-3.5 font-mono text-grey-vibrant">
                         <span className="block truncate" title={releaseName}>
                           {releaseName}
                         </span>
                       </td>
 
-                      <td className="p-3.5 text-muted-foreground">
+                      <td className="p-3.5 text-grey-vibrant">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge variant="secondary" className="py-0 font-mono text-[10px]">
                             {qualityName}
                           </Badge>
-                          {indexer && <span className="max-w-[120px] truncate text-[11px] text-muted-foreground">({indexer})</span>}
+                          {indexer && <span className="max-w-[120px] truncate text-[11px] text-grey-vibrant">({indexer})</span>}
                         </div>
                       </td>
 
-                      <td className="p-3.5 text-end whitespace-nowrap text-muted-foreground">
+                      <td className="p-3.5 text-end whitespace-nowrap text-grey-vibrant">
                         <span title={item.date ? new Date(item.date).toLocaleString() : ""}>{formatRelativeTime(item.date)}</span>
                       </td>
                       <td className="p-3.5 text-end">
@@ -279,10 +279,10 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                           String(item.eventType) === "1") && (
                           <Button
                             variant="ghost"
-                            size="sm"
-                            isDisabled={markingFailedId === item.id}
+                            size="s"
+                            disabled={markingFailedId === item.id}
                             onClick={() => handleMarkFailed(item.id)}
-                            className="h-7 rounded-xl px-2 text-xs text-destructive hover:bg-destructive/10"
+                            className="h-7 rounded-xl px-2 text-xs text-negative-vibrant hover:bg-negative-vibrant/10"
                             aria-label="Mark as Failed"
                           >
                             {markingFailedId === item.id ? <Spinner className="size-3" /> : <IconAlertCircle className="size-3.5" />}

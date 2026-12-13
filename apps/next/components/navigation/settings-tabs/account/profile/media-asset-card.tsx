@@ -99,7 +99,7 @@ export function MediaAssetCard({ title, description, assetType, currentUrl, avat
       <Card className="flex h-full flex-col justify-between overflow-hidden">
         <CardHeader className="min-h-[68px]">
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
-            <IconPhoto className="size-4 text-primary" />
+            <IconPhoto className="size-4 text-primary-vibrant" />
             {title}
           </CardTitle>
           <CardDescription>{description}</CardDescription>
@@ -117,7 +117,7 @@ export function MediaAssetCard({ title, description, assetType, currentUrl, avat
                   /* Frame Preview with User Avatar underneath */
                   <div className="relative flex size-16 items-center justify-center">
                     <div className="relative flex size-12 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
-                      {avatarUrl ? <Image src={avatarUrl} alt="Avatar" fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary/80 uppercase select-none">{fallbackInitial}</span>}
+                      {avatarUrl ? <Image src={avatarUrl} alt="Avatar" fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary-vibrant/80 uppercase select-none">{fallbackInitial}</span>}
                     </div>
                     {hasValidFrame ? (
                       <div className="pointer-events-none absolute inset-0 z-10 size-16 select-none">
@@ -129,7 +129,7 @@ export function MediaAssetCard({ title, description, assetType, currentUrl, avat
                   </div>
                 ) : (
                   <div className="relative flex size-16 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
-                    {currentUrl ? <Image src={currentUrl} alt={title} fill sizes="64px" unoptimized className="object-cover" /> : <span className="text-xl font-bold text-primary/80 uppercase">{fallbackInitial}</span>}
+                    {currentUrl ? <Image src={currentUrl} alt={title} fill sizes="64px" unoptimized className="object-cover" /> : <span className="text-xl font-bold text-primary-vibrant/80 uppercase">{fallbackInitial}</span>}
                   </div>
                 )}
               </div>

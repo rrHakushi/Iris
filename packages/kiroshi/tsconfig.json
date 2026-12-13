@@ -3,7 +3,6 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "paths": {
-      "@workspace/ui/*": ["../ui/src/*"],
       "@NamelessLiberty/kiroshi": ["./src/index.ts"],
       "@NamelessLiberty/kiroshi/*": ["./src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],

@@ -278,10 +278,10 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
               <div
                 onClick={() => handleFormatChange("iris-json")}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
-                  selectedFormat === "iris-json" ? "border-primary/50 bg-primary/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
+                  selectedFormat === "iris-json" ? "border-primary/50 bg-primary-vibrant/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
                 }`}
               >
-                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "iris-json" ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "iris-json" ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                   <IconFileCode className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1 text-start">
@@ -297,10 +297,10 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
               <div
                 onClick={() => handleFormatChange("mal-xml")}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
-                  selectedFormat === "mal-xml" ? "border-primary/50 bg-primary/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
+                  selectedFormat === "mal-xml" ? "border-primary/50 bg-primary-vibrant/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
                 }`}
               >
-                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "mal-xml" ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "mal-xml" ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                   <IconFileTypeXml className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1 text-start">
@@ -329,7 +329,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                 Select Media Categories ({selectedTypes.length}/{selectedFormat === "mal-xml" ? 2 : MEDIA_TYPES.length})
               </label>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={selectAll} className="text-[11px] font-medium text-primary hover:underline">
+                <button type="button" onClick={selectAll} className="text-[11px] font-medium text-primary-vibrant hover:underline">
                   Select All
                 </button>
                 <span className="text-(--color-grey-vibrant)/40">•</span>
@@ -353,12 +353,12 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                       !isSupported
                         ? "cursor-not-allowed border-border/30 bg-(--accent)/10 opacity-40"
                         : isChecked
-                          ? "cursor-pointer border-primary/40 bg-primary/5 text-foreground"
+                          ? "cursor-pointer border-primary/40 bg-primary-vibrant/5 text-foreground"
                           : "cursor-pointer border-border/60 bg-(--surface) hover:border-border hover:bg-(--accent)/20"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isChecked && isSupported ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
+                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isChecked && isSupported ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                         <Icon className="h-3.5 w-3.5" />
                       </div>
                       <span className="truncate text-xs font-medium">{type.label}</span>
@@ -395,7 +395,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
                 <IconLink className="h-5 w-5" />
               </div>
               <div>

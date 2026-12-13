@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react"
 import { IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 interface BorealisFormattedTextProps {
   text?: string | null

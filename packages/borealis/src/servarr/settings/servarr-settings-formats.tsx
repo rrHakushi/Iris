@@ -1,16 +1,16 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { ScrollArea } from "@workspace/ui/components/scroll-area"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Textarea } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hephaestus"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { ScrollContainer } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconEdit, IconFileImport, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrProviderModal, ServarrSchemaFields } from "../servarr-schema-form"
@@ -91,13 +91,13 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-sm text-zinc-200">Custom Formats</CardTitle>
           <div className="flex items-center gap-2">
-            <Button size="xs" variant="outline" onPress={() => setImportOpen(true)} className="gap-1">
+            <Button size="xs" variant="outline" onClick={() => setImportOpen(true)} className="gap-1">
               <IconFileImport className="size-3.5" />
               Import JSON
             </Button>
             <Button
               size="xs"
-              onPress={() =>
+              onClick={() =>
                 setEditingCf({
                   name: "New Custom Format",
                   includeCustomFormatWhenRenaming: false,
@@ -119,16 +119,16 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                 <div className="text-zinc-400">{cf.specifications?.length ?? 0} conditions</div>
               </div>
               <div className="flex items-center gap-1">
-                <Button size="icon-xs" variant="ghost" onPress={() => navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))} aria-label="Copy JSON">
+                <Button size="xs" variant="ghost" onClick={() => navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))} aria-label="Copy JSON">
                   <IconCopy className="size-3.5" />
                 </Button>
-                <Button size="icon-xs" variant="ghost" onPress={() => setEditingCf(structuredClone(cf))}>
+                <Button size="xs" variant="ghost" onClick={() => setEditingCf(structuredClone(cf))}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `rules/customformat/${cf.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -145,7 +145,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-sm text-zinc-200">Auto Tagging</CardTitle>
-          <Button size="xs" onPress={() => setAtModalItem(null)} className="gap-1">
+          <Button size="xs" onClick={() => setAtModalItem(null)} className="gap-1">
             <IconPlus className="size-3.5" />
             Add Auto Tag
           </Button>
@@ -160,13 +160,13 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button size="icon-xs" variant="ghost" onPress={() => setAtModalItem(at)}>
+                <Button size="xs" variant="ghost" onClick={() => setAtModalItem(at)}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `providers/autotagging/${at.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -180,12 +180,12 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         </CardContent>
       </Card>
 
-      <Dialog isOpen={Boolean(editingCf)} onOpenChange={(o) => !o && setEditingCf(null)} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+      <Dialog open={Boolean(editingCf)} onOpenChange={(o) => !o && setEditingCf(null)} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
           <DialogTitle className="text-start">{editingCf?.id ? `Edit ${editingCf.name}` : "New Custom Format"}</DialogTitle>
         </DialogHeader>
         {editingCf && (
-          <ScrollArea className="max-h-[65vh] pe-2">
+          <ScrollContainer className="max-h-[65vh] pe-2">
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <Label className="text-xs">Name</Label>
@@ -194,7 +194,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
               <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
                 <Label className="text-xs">Include Custom Format When Renaming</Label>
                 <Switch
-                  isSelected={Boolean(editingCf.includeCustomFormatWhenRenaming)}
+                  checked={Boolean(editingCf.includeCustomFormatWhenRenaming)}
                   onChange={(v) =>
                     setEditingCf((p: any) => ({
                       ...p,
@@ -213,7 +213,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                         key={spec.implementation}
                         size="xs"
                         variant="outline"
-                        onPress={() =>
+                        onClick={() =>
                           setEditingCf((p: any) => ({
                             ...p,
                             specifications: [
@@ -239,9 +239,9 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                     <div className="flex items-center justify-between">
                       <Badge>{spec.implementationName || spec.implementation}</Badge>
                       <Button
-                        size="icon-xs"
+                        size="xs"
                         variant="ghost"
-                        onPress={() =>
+                        onClick={() =>
                           setEditingCf((p: any) => ({
                             ...p,
                             specifications: p.specifications.filter((_: any, i: number) => i !== idx),
@@ -265,7 +265,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                     <div className="flex gap-4">
                       <div className="flex items-center gap-2">
                         <Switch
-                          isSelected={Boolean(spec.negate)}
+                          checked={Boolean(spec.negate)}
                           onChange={(v) =>
                             setEditingCf((p: any) => ({
                               ...p,
@@ -277,7 +277,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                       </div>
                       <div className="flex items-center gap-2">
                         <Switch
-                          isSelected={Boolean(spec.required)}
+                          checked={Boolean(spec.required)}
                           onChange={(v) =>
                             setEditingCf((p: any) => ({
                               ...p,
@@ -311,32 +311,32 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                 ))}
               </div>
             </div>
-          </ScrollArea>
+          </ScrollContainer>
         )}
         <DialogFooter className="gap-2">
-          <Button variant="outline" onPress={() => setEditingCf(null)}>
+          <Button variant="outline" onClick={() => setEditingCf(null)}>
             Cancel
           </Button>
-          <Button onPress={handleSaveCf}>Save Custom Format</Button>
+          <Button onClick={handleSaveCf}>Save Custom Format</Button>
         </DialogFooter>
       </Dialog>
 
-      <Dialog isOpen={importOpen} onOpenChange={setImportOpen} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+      <Dialog open={importOpen} onOpenChange={setImportOpen} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
           <DialogTitle className="text-start">Import Custom Format JSON (TRaSH Guides compatible)</DialogTitle>
         </DialogHeader>
         <Textarea rows={10} value={importJson} onChange={(e) => setImportJson(e.target.value)} placeholder='{"name": "WEB Tier 01", "specifications": [...]}' className="border-zinc-800 bg-zinc-900 font-mono text-xs" />
         {importErr && <p className="text-xs text-red-400">{importErr}</p>}
         <DialogFooter className="gap-2">
-          <Button variant="outline" onPress={() => setImportOpen(false)}>
+          <Button variant="outline" onClick={() => setImportOpen(false)}>
             Cancel
           </Button>
-          <Button onPress={handleImportJson}>Import</Button>
+          <Button onClick={handleImportJson}>Import</Button>
         </DialogFooter>
       </Dialog>
 
       <ServarrProviderModal
-        isOpen={atModalItem !== undefined}
+        open={atModalItem !== undefined}
         onClose={() => setAtModalItem(undefined)}
         app={app}
         resource="autotagging"

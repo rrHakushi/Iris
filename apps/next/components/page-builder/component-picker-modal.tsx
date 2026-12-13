@@ -3,9 +3,9 @@
 import * as React from "react"
 import { IconBook, IconSearch, IconSparkles, IconX } from "@NamelessLiberty/hephaestus/icons"
 
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { ALL_TABLER_ICON_NAMES, DynamicIcon, resolveComponent, resolveTablerIcon, useTablerIconCatalogLoaded, type IrisNode } from "@/components/iris-page"
 import { COMPONENT_PRESETS } from "./catalog"
 
@@ -101,11 +101,11 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
       }}
       className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-background/80 p-4 backdrop-blur-md duration-150 fade-in"
     >
-      <div role="dialog" aria-modal="true" className="relative flex max-h-[85vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-card shadow-2xl duration-150 zoom-in-95">
+      <div role="dialog" aria-modal="true" className="relative flex max-h-[85vh] w-full max-w-2xl animate-in flex-col overflow-hidden rounded-[min(var(--radius-4xl),28px)] border border-border/80 bg-surface shadow-2xl duration-150 zoom-in-95">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/60 bg-muted/20 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-border/60 bg-accent/20 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
               <IconBook className="size-4.5" />
             </div>
             <div>
@@ -117,19 +117,19 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                   </Badge>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">{description || "Select a section layout, container, or component to insert."}</p>
+              <p className="text-[11px] text-grey-vibrant">{description || "Select a section layout, container, or component to insert."}</p>
             </div>
           </div>
 
-          <Button size="icon-xs" variant="ghost" onPress={onClose} aria-label="Close picker">
+          <Button size="xs" variant="ghost" onClick={onClose} aria-label="Close picker">
             <IconX className="size-4" />
           </Button>
         </div>
 
         {/* Search Bar & Category Filters */}
-        <div className="space-y-3 border-b border-border/40 bg-muted/10 px-6 pt-4 pb-3">
+        <div className="space-y-3 border-b border-border/40 bg-accent/10 px-6 pt-4 pb-3">
           <div className="relative">
-            <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-grey-vibrant" />
             <Input
               ref={searchInputRef}
               value={searchQuery}
@@ -145,7 +145,7 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                   searchInputRef.current?.focus()
                 }}
                 aria-label="Clear search"
-                className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-grey-vibrant hover:text-foreground"
               >
                 <IconX className="size-3.5" />
               </button>
@@ -159,13 +159,13 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  selectedCategory === cat.id ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  selectedCategory === cat.id ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "text-grey-vibrant hover:bg-accent hover:text-foreground"
                 }`}
               >
                 {cat.label}
               </button>
             ))}
-            {trimmedQuery && selectedCategory !== "all" && selectedCategory !== "icons" && <span className="ms-auto text-[10px] text-muted-foreground">Searching all presets</span>}
+            {trimmedQuery && selectedCategory !== "all" && selectedCategory !== "icons" && <span className="ms-auto text-[10px] text-grey-vibrant">Searching all presets</span>}
           </div>
         </div>
 
@@ -173,7 +173,7 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
         <div className="flex-1 overflow-y-auto p-6">
           {selectedCategory === "icons" ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between text-[11px] text-grey-vibrant">
                 <span>{matchingIcons.length} matching icons</span>
                 <span>Click any icon to insert</span>
               </div>
@@ -190,15 +190,15 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                       onClose()
                     }}
                     title={iconName}
-                    className="group flex flex-col items-center justify-center rounded-xl border border-border/60 bg-background p-3 text-center transition-all hover:border-primary/60 hover:bg-primary/5"
+                    className="group flex flex-col items-center justify-center rounded-xl border border-border/60 bg-background p-3 text-center transition-all hover:border-primary/60 hover:bg-primary-vibrant/5"
                   >
-                    <DynamicIcon name={iconName} className="size-5 text-foreground transition-colors group-hover:text-primary" />
-                    <span className="mt-1.5 w-full truncate text-[10px] text-muted-foreground group-hover:text-foreground">{iconName.replace(/^Icon/, "")}</span>
+                    <DynamicIcon name={iconName} className="size-5 text-foreground transition-colors group-hover:text-primary-vibrant" />
+                    <span className="mt-1.5 w-full truncate text-[10px] text-grey-vibrant group-hover:text-foreground">{iconName.replace(/^Icon/, "")}</span>
                   </button>
                 ))}
               </div>
-              {matchingIcons.length > 120 && <p className="text-center text-[11px] text-muted-foreground">Showing first 120 of {matchingIcons.length} icons. Refine search to narrow down.</p>}
-              {matchingIcons.length === 0 && <div className="p-8 text-center text-xs text-muted-foreground">No Tabler icons matching &quot;{searchQuery}&quot;.</div>}
+              {matchingIcons.length > 120 && <p className="text-center text-[11px] text-grey-vibrant">Showing first 120 of {matchingIcons.length} icons. Refine search to narrow down.</p>}
+              {matchingIcons.length === 0 && <div className="p-8 text-center text-xs text-grey-vibrant">No Tabler icons matching &quot;{searchQuery}&quot;.</div>}
             </div>
           ) : (
             <div className="space-y-4">
@@ -213,19 +213,19 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                         onSelectComponent(item.getNode())
                         onClose()
                       }}
-                      className="group flex items-start gap-3 rounded-2xl border border-border/60 bg-background p-3.5 text-start transition-all duration-150 hover:border-primary/60 hover:bg-primary/5"
+                      className="group flex items-start gap-3 rounded-2xl border border-border/60 bg-background p-3.5 text-start transition-all duration-150 hover:border-primary/60 hover:bg-primary-vibrant/5"
                     >
-                      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted/60 transition-colors group-hover:bg-primary/10">
-                        <IconComp className="size-4 text-primary" />
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/60 transition-colors group-hover:bg-primary-vibrant/10">
+                        <IconComp className="size-4 text-primary-vibrant" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-foreground transition-colors group-hover:text-primary">{item.name}</span>
+                          <span className="text-xs font-bold text-foreground transition-colors group-hover:text-primary-vibrant">{item.name}</span>
                           <Badge variant="secondary" className="h-3.5 px-1 font-mono text-[9px] uppercase">
                             {item.category}
                           </Badge>
                         </div>
-                        <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">{item.description}</p>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-grey-vibrant">{item.description}</p>
                       </div>
                     </button>
                   )
@@ -239,13 +239,13 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                     onSelectComponent({ type: customResolvedType })
                     onClose()
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl border border-dashed border-primary/50 bg-primary/5 px-4 py-3 text-start transition-colors hover:bg-primary/10"
+                  className="flex w-full items-center justify-between rounded-2xl border border-dashed border-primary/50 bg-primary-vibrant/5 px-4 py-3 text-start transition-colors hover:bg-primary-vibrant/10"
                 >
                   <div>
                     <p className="text-xs font-semibold text-foreground">
-                      Insert raw <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px] text-primary">&lt;{customResolvedType}&gt;</code> component
+                      Insert raw <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px] text-primary-vibrant">&lt;{customResolvedType}&gt;</code> component
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">Resolved directly from the IRIS registry, HTML tags, or Tabler icons.</p>
+                    <p className="mt-0.5 text-[11px] text-grey-vibrant">Resolved directly from the IRIS registry, HTML tags, or Tabler icons.</p>
                   </div>
                   <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
                     Custom
@@ -253,15 +253,15 @@ export function ComponentPickerModal({ isOpen, title = "Choose Component", descr
                 </button>
               )}
 
-              {filteredItems.length === 0 && !customResolvedType && <div className="p-8 text-center text-xs text-muted-foreground">No components matching &quot;{searchQuery}&quot;. Try searching a category or switch to Icons.</div>}
+              {filteredItems.length === 0 && !customResolvedType && <div className="p-8 text-center text-xs text-grey-vibrant">No components matching &quot;{searchQuery}&quot;. Try searching a category or switch to Icons.</div>}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-border/60 bg-muted/20 px-6 py-3 text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-border/60 bg-accent/20 px-6 py-3 text-[11px] text-grey-vibrant">
           <span>Click any item to insert immediately.</span>
-          <Button size="xs" variant="ghost" onPress={onClose}>
+          <Button size="xs" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
         </div>

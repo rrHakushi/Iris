@@ -3,10 +3,8 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "paths": {
-      "@workspace/ui/*": ["../ui/src/*"],
       "@NamelessLiberty/iris": ["./src/index.ts"],
-      "@NamelessLiberty/iris/*": ["./src/*"],
-      "@/*": ["../../apps/next/*"]
+      "@NamelessLiberty/iris/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"],

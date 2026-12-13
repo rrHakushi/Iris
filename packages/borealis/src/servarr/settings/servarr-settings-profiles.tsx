@@ -1,15 +1,15 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { ScrollArea } from "@workspace/ui/components/scroll-area"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hephaestus"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { ScrollContainer } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconArrowDown, IconArrowUp, IconEdit, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 
@@ -94,7 +94,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-sm text-zinc-200">Quality Profiles</CardTitle>
-          <Button size="xs" onPress={() => setEditingQp(qpSchema ? { ...structuredClone(qpSchema), name: "New Profile" } : { name: "New Profile", upgradeAllowed: true, items: [] })} className="gap-1">
+          <Button size="xs" onClick={() => setEditingQp(qpSchema ? { ...structuredClone(qpSchema), name: "New Profile" } : { name: "New Profile", upgradeAllowed: true, items: [] })} className="gap-1">
             <IconPlus className="size-3.5" />
             Add Profile
           </Button>
@@ -109,13 +109,13 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button size="icon-xs" variant="ghost" onPress={() => setEditingQp(structuredClone(qp))}>
+                <Button size="xs" variant="ghost" onClick={() => setEditingQp(structuredClone(qp))}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `rules/qualityprofile/${qp.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -132,7 +132,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-sm text-zinc-200">{app === "sonarr" ? "Quality Definitions (v5 titles; size limits are per Quality Profile)" : "Quality Definitions (MB/min)"}</CardTitle>
-          <Button size="xs" disabled={saving} onPress={saveQualityDefinitions}>
+          <Button size="xs" disabled={saving} onClick={saveQualityDefinitions}>
             Save Definitions
           </Button>
         </CardHeader>
@@ -189,12 +189,12 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
               </div>
               <div className="flex items-center gap-1">
                 {idx > 0 && (
-                  <Button size="icon-xs" variant="ghost" onPress={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx - 1].id}`, { method: "PUT" }).then(load)}>
+                  <Button size="xs" variant="ghost" onClick={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx - 1].id}`, { method: "PUT" }).then(load)}>
                     <IconArrowUp className="size-3.5" />
                   </Button>
                 )}
                 {idx < delayProfiles.length - 1 && (
-                  <Button size="icon-xs" variant="ghost" onPress={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx + 1].id}`, { method: "PUT" }).then(load)}>
+                  <Button size="xs" variant="ghost" onClick={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx + 1].id}`, { method: "PUT" }).then(load)}>
                     <IconArrowDown className="size-3.5" />
                   </Button>
                 )}
@@ -209,7 +209,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
           <CardTitle className="text-sm text-zinc-200">Release Profiles</CardTitle>
           <Button
             size="xs"
-            onPress={() =>
+            onClick={() =>
               setEditingRp({
                 name: "",
                 enabled: true,
@@ -234,14 +234,14 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Badge variant={rp.enabled ? "default" : "secondary"}>{rp.enabled ? "Enabled" : "Disabled"}</Badge>
-                <Button size="icon-xs" variant="ghost" onPress={() => setEditingRp(structuredClone(rp))}>
+                <Badge variant={rp.enabled ? "primary" : "secondary"}>{rp.enabled ? "Enabled" : "Disabled"}</Badge>
+                <Button size="xs" variant="ghost" onClick={() => setEditingRp(structuredClone(rp))}>
                   <IconEdit className="size-3.5" />
                 </Button>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `rules/releaseprofile/${rp.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -255,12 +255,12 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardContent>
       </Card>
 
-      <Dialog isOpen={Boolean(editingQp)} onOpenChange={(o) => !o && setEditingQp(null)} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+      <Dialog open={Boolean(editingQp)} onOpenChange={(o) => !o && setEditingQp(null)} className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
           <DialogTitle className="text-start">{editingQp?.id ? `Edit ${editingQp.name}` : "New Quality Profile"}</DialogTitle>
         </DialogHeader>
         {editingQp && (
-          <ScrollArea className="max-h-[65vh] pe-2">
+          <ScrollContainer className="max-h-[65vh] pe-2">
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
@@ -269,7 +269,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 </div>
                 <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
                   <Label className="text-xs">Upgrades Allowed</Label>
-                  <Switch isSelected={Boolean(editingQp.upgradeAllowed)} onChange={(v) => setEditingQp((p: any) => ({ ...p, upgradeAllowed: v }))} />
+                  <Switch checked={Boolean(editingQp.upgradeAllowed)} onChange={(v) => setEditingQp((p: any) => ({ ...p, upgradeAllowed: v }))} />
                 </div>
               </div>
 
@@ -279,7 +279,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                   {(editingQp.items ?? []).map((item: any, idx: number) => (
                     <div key={idx} className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-2 text-xs">
                       <Switch
-                        isSelected={Boolean(item.allowed)}
+                        checked={Boolean(item.allowed)}
                         onChange={(v) =>
                           setEditingQp((p: any) => ({
                             ...p,
@@ -354,19 +354,19 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 </div>
               </div>
             </div>
-          </ScrollArea>
+          </ScrollContainer>
         )}
         <DialogFooter className="gap-2">
-          <Button variant="outline" onPress={() => setEditingQp(null)}>
+          <Button variant="outline" onClick={() => setEditingQp(null)}>
             Cancel
           </Button>
-          <Button disabled={saving} onPress={saveQualityProfile}>
+          <Button disabled={saving} onClick={saveQualityProfile}>
             Save Profile
           </Button>
         </DialogFooter>
       </Dialog>
 
-      <Dialog isOpen={Boolean(editingRp)} onOpenChange={(o) => !o && setEditingRp(null)} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+      <Dialog open={Boolean(editingRp)} onOpenChange={(o) => !o && setEditingRp(null)} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
           <DialogTitle className="text-start">Release Profile</DialogTitle>
         </DialogHeader>
@@ -410,15 +410,15 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
             </div>
             <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
               <Label className="text-xs">Enabled</Label>
-              <Switch isSelected={Boolean(editingRp.enabled)} onChange={(v) => setEditingRp((p: any) => ({ ...p, enabled: v }))} />
+              <Switch checked={Boolean(editingRp.enabled)} onChange={(v) => setEditingRp((p: any) => ({ ...p, enabled: v }))} />
             </div>
           </div>
         )}
         <DialogFooter className="gap-2">
-          <Button variant="outline" onPress={() => setEditingRp(null)}>
+          <Button variant="outline" onClick={() => setEditingRp(null)}>
             Cancel
           </Button>
-          <Button disabled={saving} onPress={saveReleaseProfile}>
+          <Button disabled={saving} onClick={saveReleaseProfile}>
             Save
           </Button>
         </DialogFooter>

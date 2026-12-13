@@ -365,7 +365,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           </div>
 
         {/* 1. Status Dropdown */}
-        <FilterAccordionRow id="status" label="Status" icon={IconBookmark} activeCount={localFilters.statuses.length} isOpen={Boolean(openDropdowns.status)} onToggle={() => toggleDropdown("status")}>
+        <FilterAccordionRow id="status" label="Status" icon={IconBookmark} activeCount={localFilters.statuses.length} open={Boolean(openDropdowns.status)} onToggle={() => toggleDropdown("status")}>
           <div className="flex flex-wrap gap-1.5">
             {(
               facets.statuses || [
@@ -402,7 +402,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Connections"
           icon={IconLink}
           activeCount={(localFilters.connections?.length || 0) + (localFilters.excludeConnections?.length || 0)}
-          isOpen={Boolean(openDropdowns.connections)}
+          open={Boolean(openDropdowns.connections)}
           onToggle={() => toggleDropdown("connections")}
         >
           <div className="flex flex-wrap gap-1.5">
@@ -454,15 +454,15 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     isIncluded
                       ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs"
                       : isExcluded
-                        ? "border-destructive/60 bg-destructive/15 text-destructive shadow-xs"
-                        : "border-border/60 bg-muted/40 text-(--color-grey-vibrant) hover:border-border hover:text-(--foreground)"
+                        ? "border-destructive/60 bg-negative-vibrant/15 text-negative-vibrant shadow-xs"
+                        : "border-border/60 bg-accent/40 text-(--color-grey-vibrant) hover:border-border hover:text-(--foreground)"
                   )}
                 >
                   {isIncluded && <IconCheck className="size-3 shrink-0" />}
                   {isExcluded && <IconX className="size-3 shrink-0" />}
                   <span>{conn.value}</span>
                   {conn.count > 0 && (
-                    <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isIncluded ? "bg-black/25 text-primary-foreground" : isExcluded ? "bg-destructive/20 text-destructive" : "bg-muted text-(--color-grey-vibrant)")}>
+                    <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isIncluded ? "bg-black/25 text-primary-vibrant-foreground" : isExcluded ? "bg-negative-vibrant/20 text-negative-vibrant" : "bg-accent text-(--color-grey-vibrant)")}>
                       {conn.count}
                     </span>
                   )}
@@ -478,7 +478,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Progress"
           icon={IconBook}
           activeCount={localFilters.progressMin !== null || localFilters.progressMax !== null || localFilters.secondaryProgressMin !== null || localFilters.secondaryProgressMax !== null ? 1 : 0}
-          isOpen={Boolean(openDropdowns.progress)}
+          open={Boolean(openDropdowns.progress)}
           onToggle={() => toggleDropdown("progress")}
         >
           <div className="space-y-3">
@@ -558,7 +558,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label={rewatchLabel}
           icon={IconRotateClockwise}
           activeCount={localFilters.rewatchMin !== null || localFilters.rewatchMax !== null ? 1 : 0}
-          isOpen={Boolean(openDropdowns.rewatch)}
+          open={Boolean(openDropdowns.rewatch)}
           onToggle={() => toggleDropdown("rewatch")}
         >
           <div className="flex items-center gap-2">
@@ -598,7 +598,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="My Rating"
           icon={IconStar}
           activeCount={localFilters.ratingMin !== null || localFilters.ratingMax !== null ? 1 : 0}
-          isOpen={Boolean(openDropdowns.rating)}
+          open={Boolean(openDropdowns.rating)}
           onToggle={() => toggleDropdown("rating")}
         >
           <div className="flex items-center gap-2">
@@ -637,7 +637,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 6. Priority Dropdown */}
-        <FilterAccordionRow id="priority" label="Priority" icon={IconFlag} activeCount={localFilters.priorities.length} isOpen={Boolean(openDropdowns.priority)} onToggle={() => toggleDropdown("priority")}>
+        <FilterAccordionRow id="priority" label="Priority" icon={IconFlag} activeCount={localFilters.priorities.length} open={Boolean(openDropdowns.priority)} onToggle={() => toggleDropdown("priority")}>
           <div className="grid grid-cols-4 gap-1.5">
             {[
               {
@@ -690,7 +690,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 7. Privacy Dropdown */}
-        <FilterAccordionRow id="privacy" label="Privacy" icon={IconLock} activeCount={localFilters.privacy !== "all" ? 1 : 0} isOpen={Boolean(openDropdowns.privacy)} onToggle={() => toggleDropdown("privacy")}>
+        <FilterAccordionRow id="privacy" label="Privacy" icon={IconLock} activeCount={localFilters.privacy !== "all" ? 1 : 0} open={Boolean(openDropdowns.privacy)} onToggle={() => toggleDropdown("privacy")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -726,7 +726,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 8. Notes Dropdown */}
-        <FilterAccordionRow id="notes" label="Notes" icon={IconFileText} activeCount={localFilters.notes !== "all" ? 1 : 0} isOpen={Boolean(openDropdowns.notes)} onToggle={() => toggleDropdown("notes")}>
+        <FilterAccordionRow id="notes" label="Notes" icon={IconFileText} activeCount={localFilters.notes !== "all" ? 1 : 0} open={Boolean(openDropdowns.notes)} onToggle={() => toggleDropdown("notes")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -767,7 +767,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Dates"
           icon={IconCalendar}
           activeCount={(localFilters.startedAfter || localFilters.startedBefore ? 1 : 0) + (localFilters.completedAfter || localFilters.completedBefore ? 1 : 0)}
-          isOpen={Boolean(openDropdowns.dates)}
+          open={Boolean(openDropdowns.dates)}
           onToggle={() => toggleDropdown("dates")}
         >
           <div className="space-y-3">
@@ -840,7 +840,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 1. Format Dropdown */}
         {facets.formats && facets.formats.length > 0 && (
-          <FilterAccordionRow id="format" label="Format" icon={IconDeviceTv} activeCount={localFilters.formats.length} isOpen={Boolean(openDropdowns.format)} onToggle={() => toggleDropdown("format")}>
+          <FilterAccordionRow id="format" label="Format" icon={IconDeviceTv} activeCount={localFilters.formats.length} open={Boolean(openDropdowns.format)} onToggle={() => toggleDropdown("format")}>
             <div className="flex flex-wrap gap-1.5">
               {facets.formats.map((fmt) => {
                 const isSelected = localFilters.formats.includes(fmt.value)
@@ -865,7 +865,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 2. Status (Release Status) Dropdown */}
         {facets.mediaStatuses && facets.mediaStatuses.length > 0 && (
-          <FilterAccordionRow id="mediaStatus" label="Status" icon={IconActivity} activeCount={localFilters.mediaStatuses.length} isOpen={Boolean(openDropdowns.mediaStatus)} onToggle={() => toggleDropdown("mediaStatus")}>
+          <FilterAccordionRow id="mediaStatus" label="Status" icon={IconActivity} activeCount={localFilters.mediaStatuses.length} open={Boolean(openDropdowns.mediaStatus)} onToggle={() => toggleDropdown("mediaStatus")}>
             <div className="flex flex-wrap gap-1.5">
               {facets.mediaStatuses.map((ms) => {
                 const isSelected = localFilters.mediaStatuses.includes(ms.value)
@@ -890,7 +890,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 3. Genres & Tags Dropdown */}
         {facets.genres && facets.genres.length > 0 && (
-          <FilterAccordionRow id="genres" label="Genres & Tags" icon={IconTag} activeCount={localFilters.genres.length} isOpen={Boolean(openDropdowns.genres)} onToggle={() => toggleDropdown("genres")}>
+          <FilterAccordionRow id="genres" label="Genres & Tags" icon={IconTag} activeCount={localFilters.genres.length} open={Boolean(openDropdowns.genres)} onToggle={() => toggleDropdown("genres")}>
             <div className="space-y-2.5">
               {facets.genres.length > 8 && (
                 <div className="relative">
@@ -928,7 +928,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 4. Publisher / Studio Dropdown */}
         {facets.companies && facets.companies.length > 0 && (
-          <FilterAccordionRow id="company" label={companyLabel} icon={IconBuilding} activeCount={localFilters.companies.length} isOpen={Boolean(openDropdowns.company)} onToggle={() => toggleDropdown("company")}>
+          <FilterAccordionRow id="company" label={companyLabel} icon={IconBuilding} activeCount={localFilters.companies.length} open={Boolean(openDropdowns.company)} onToggle={() => toggleDropdown("company")}>
             <div className="space-y-2.5">
               {facets.companies.length > 8 && (
                 <div className="relative">
@@ -966,7 +966,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 5. Published / Year Dropdown */}
         {facets.years && facets.years.length > 0 && (
-          <FilterAccordionRow id="year" label={yearLabel} icon={IconCalendarEvent} activeCount={localFilters.years.length} isOpen={Boolean(openDropdowns.year)} onToggle={() => toggleDropdown("year")}>
+          <FilterAccordionRow id="year" label={yearLabel} icon={IconCalendarEvent} activeCount={localFilters.years.length} open={Boolean(openDropdowns.year)} onToggle={() => toggleDropdown("year")}>
             <div className="flex max-h-44 [scrollbar-width:thin] flex-wrap gap-1.5 overflow-y-auto">
               {facets.years.map((yr) => {
                 const isSelected = localFilters.years.includes(yr.value)
@@ -990,7 +990,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         )}
 
         {/* 6. Staff Dropdown */}
-        <FilterAccordionRow id="staff" label="Staff" icon={IconUsers} activeCount={localFilters.staff?.length || 0} isOpen={Boolean(openDropdowns.staff)} onToggle={() => toggleDropdown("staff")}>
+        <FilterAccordionRow id="staff" label="Staff" icon={IconUsers} activeCount={localFilters.staff?.length || 0} open={Boolean(openDropdowns.staff)} onToggle={() => toggleDropdown("staff")}>
           <div className="space-y-2">
             <Input
               type="text"
@@ -1015,7 +1015,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             {localFilters.staff && localFilters.staff.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {localFilters.staff.map((name) => (
-                  <span key={name} className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
+                  <span key={name} className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary-vibrant/20 px-2 py-0.5 text-xs font-medium text-primary-vibrant">
                     <span>{name}</span>
                     <button
                       type="button"
@@ -1025,7 +1025,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                           staff: prev.staff?.filter((s) => s !== name),
                         }))
                       }
-                      className="text-primary hover:text-white"
+                      className="text-primary-vibrant hover:text-white"
                     >
                       <IconX className="size-3" />
                     </button>
@@ -1042,7 +1042,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Rating"
           icon={IconStar}
           activeCount={(localFilters.seriesScoreMin !== null && localFilters.seriesScoreMin !== undefined) || (localFilters.seriesScoreMax !== null && localFilters.seriesScoreMax !== undefined) ? 1 : 0}
-          isOpen={Boolean(openDropdowns.seriesRating)}
+          open={Boolean(openDropdowns.seriesRating)}
           onToggle={() => toggleDropdown("seriesRating")}
         >
           <div className="flex items-center gap-2">
@@ -1082,7 +1082,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 6. Season Dropdown (Anime / TV) */}
         {facets.seasons && facets.seasons.length > 0 && (
-          <FilterAccordionRow id="season" label="Season" icon={IconSun} activeCount={localFilters.seasons.length} isOpen={Boolean(openDropdowns.season)} onToggle={() => toggleDropdown("season")}>
+          <FilterAccordionRow id="season" label="Season" icon={IconSun} activeCount={localFilters.seasons.length} open={Boolean(openDropdowns.season)} onToggle={() => toggleDropdown("season")}>
             <div className="grid grid-cols-4 gap-1.5">
               {facets.seasons.map((s) => {
                 const isSelected = localFilters.seasons.includes(s.value)
@@ -1106,7 +1106,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 7. Country of Origin Dropdown */}
         {facets.countries && facets.countries.length > 0 && (
-          <FilterAccordionRow id="country" label="Origin / Country" icon={IconWorld} activeCount={localFilters.countries.length} isOpen={Boolean(openDropdowns.country)} onToggle={() => toggleDropdown("country")}>
+          <FilterAccordionRow id="country" label="Origin / Country" icon={IconWorld} activeCount={localFilters.countries.length} open={Boolean(openDropdowns.country)} onToggle={() => toggleDropdown("country")}>
             <div className="flex flex-wrap gap-1.5">
               {facets.countries.map((c) => {
                 const isSelected = localFilters.countries.includes(c.value)
@@ -1135,7 +1135,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label={seriesProgressLabel}
           icon={IconListNumbers}
           activeCount={(localFilters.seriesProgressMin !== null || localFilters.seriesProgressMax !== null ? 1 : 0) + (localFilters.seriesSecondaryProgressMin !== null || localFilters.seriesSecondaryProgressMax !== null ? 1 : 0)}
-          isOpen={Boolean(openDropdowns.seriesProgress)}
+          open={Boolean(openDropdowns.seriesProgress)}
           onToggle={() => toggleDropdown("seriesProgress")}
         >
           <div className="space-y-3">
@@ -1212,7 +1212,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 11. Content Rating Dropdown */}
-        <FilterAccordionRow id="adult" label="Content Rating" icon={IconFlame} activeCount={localFilters.adult !== "all" ? 1 : 0} isOpen={Boolean(openDropdowns.adult)} onToggle={() => toggleDropdown("adult")}>
+        <FilterAccordionRow id="adult" label="Content Rating" icon={IconFlame} activeCount={localFilters.adult !== "all" ? 1 : 0} open={Boolean(openDropdowns.adult)} onToggle={() => toggleDropdown("adult")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"

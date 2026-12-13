@@ -44,7 +44,7 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
               // eslint-disable-next-line @next/next/no-img-element
               <img src={app.logoUrl} alt={app.name} className="size-full object-cover" />
             ) : (
-              <IconWorld className="size-5 text-primary" />
+              <IconWorld className="size-5 text-primary-vibrant" />
             )}
           </div>
           <div className="min-w-0">

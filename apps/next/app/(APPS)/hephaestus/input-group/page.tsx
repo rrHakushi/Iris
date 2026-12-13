@@ -82,7 +82,7 @@ function InputGroupPlayground() {
             <InputGroupInput placeholder="namelessliberty.dev" />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
-                size="icon-xs"
+                size="xs"
                 aria-label="Copy URL"
                 onClick={() => setCopied((prev) => !prev)}
               >
@@ -158,7 +158,7 @@ export default function InputGroupShowcasePage() {
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
-                size="icon-xs"
+                size="xs"
                 aria-label="Toggle visibility"
                 onClick={() => setShowPassword((prev) => !prev)}
               >

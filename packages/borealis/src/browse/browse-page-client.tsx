@@ -229,7 +229,7 @@ export function BrowsePageClient() {
         </h1>
 
         {/* Search-first Hephaestus Header Card */}
-        <Card variant="default" size="m" className="gap-3 p-4 sm:p-5">
+        <Card variant="primary" size="m" className="gap-3 p-4 sm:p-5">
           <BrowseCategoryNav activeCategory={activeCategory} onSelectCategory={handleSelectCategory} className="w-full" />
 
           <BrowseSearchBar

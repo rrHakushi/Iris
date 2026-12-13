@@ -142,7 +142,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
       <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
-            <IconPhoto className="size-4 text-primary" />
+            <IconPhoto className="size-4 text-primary-vibrant" />
             <span>Banners & Nameplate</span>
           </CardTitle>
         </CardHeader>
@@ -199,7 +199,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                             disabled={disabled}
                             onClick={item.onRemove}
                             aria-label="Remove Image"
-                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
+                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                           >
                             <IconTrash className="size-3.5" />
                           </button>

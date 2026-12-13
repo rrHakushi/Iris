@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import remarkBreaks from "remark-breaks"
 import { IconCopy, IconCheck, IconExternalLink, IconEye, IconEyeOff } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { toast } from "@NamelessLiberty/hephaestus"
 export interface MarkdownRendererProps {
   /** The markdown text to render */
@@ -55,13 +55,13 @@ function PreBlock({ children, className, ...props }: React.HTMLAttributes<HTMLPr
   }, [rawCode])
 
   return (
-    <div className="group relative my-2.5 overflow-hidden rounded-xl border border-border/60 bg-muted/40 shadow-2xs">
-      <div className="flex items-center justify-between border-b border-border/40 bg-muted/60 px-3 py-1 font-mono text-[10px] text-muted-foreground select-none">
+    <div className="group relative my-2.5 overflow-hidden rounded-xl border border-border/60 bg-accent/40 shadow-2xs">
+      <div className="flex items-center justify-between border-b border-border/40 bg-accent/60 px-3 py-1 font-mono text-[10px] text-grey-vibrant select-none">
         <span>code</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-background/80 hover:text-foreground"
+          className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-grey-vibrant transition-colors hover:bg-background/80 hover:text-foreground"
           title="Copy code"
         >
           {copied ? (
@@ -100,9 +100,9 @@ function SpoilerSpan({ children }: { children: React.ReactNode }) {
         }
       }}
       title={revealed ? "Click to hide spoiler" : "Click to reveal spoiler"}
-      className={cn("py-0.2 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 text-xs transition-all duration-200 select-none", revealed ? "bg-muted/80 text-foreground" : "bg-muted text-transparent blur-[4px] hover:blur-[2px]")}
+      className={cn("py-0.2 inline-flex cursor-pointer items-center gap-1 rounded px-1.5 text-xs transition-all duration-200 select-none", revealed ? "bg-accent/80 text-foreground" : "bg-accent text-transparent blur-[4px] hover:blur-[2px]")}
     >
-      {revealed ? <IconEyeOff className="inline size-3 shrink-0 text-muted-foreground select-none" /> : <IconEye className="inline size-3 shrink-0 text-muted-foreground select-none" />}
+      {revealed ? <IconEyeOff className="inline size-3 shrink-0 text-grey-vibrant select-none" /> : <IconEye className="inline size-3 shrink-0 text-grey-vibrant select-none" />}
       <span>{children}</span>
     </span>
   )
@@ -131,7 +131,7 @@ function isSafeUrl(url?: unknown): url is string {
 export function MarkdownRenderer({ content, emptyText, className, preserveSpaces = true, size = "xs" }: MarkdownRendererProps): React.JSX.Element {
   // Empty content state
   if (!content || !content.trim()) {
-    return <div className={cn("text-muted-foreground/60 italic select-none", size === "xs" && "text-xs", size === "sm" && "text-sm", size === "base" && "text-base", className)}>{emptyText ?? "No content provided."}</div>
+    return <div className={cn("text-grey-vibrant/60 italic select-none", size === "xs" && "text-xs", size === "sm" && "text-sm", size === "base" && "text-base", className)}>{emptyText ?? "No content provided."}</div>
   }
 
   // Preprocess custom spoilers: ~!spoiler!~ or ||spoiler|| into HTML span if needed
@@ -163,7 +163,7 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
             </h2>
           ),
           h3: ({ children, ...props }) => (
-            <h3 className="mt-2 mb-1 font-heading text-xs font-bold tracking-wider text-primary uppercase first:mt-0" {...props}>
+            <h3 className="mt-2 mb-1 font-heading text-xs font-bold tracking-wider text-primary-vibrant uppercase first:mt-0" {...props}>
               {children}
             </h3>
           ),
@@ -173,12 +173,12 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
             </h4>
           ),
           h5: ({ children, ...props }) => (
-            <h5 className="mt-1 mb-0.5 text-xs font-semibold text-muted-foreground first:mt-0" {...props}>
+            <h5 className="mt-1 mb-0.5 text-xs font-semibold text-grey-vibrant first:mt-0" {...props}>
               {children}
             </h5>
           ),
           h6: ({ children, ...props }) => (
-            <h6 className="mt-1 mb-0.5 text-[11px] font-medium text-muted-foreground uppercase first:mt-0" {...props}>
+            <h6 className="mt-1 mb-0.5 text-[11px] font-medium text-grey-vibrant uppercase first:mt-0" {...props}>
               {children}
             </h6>
           ),
@@ -202,14 +202,14 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
             </em>
           ),
           del: ({ children, ...props }) => (
-            <del className="text-muted-foreground line-through" {...props}>
+            <del className="text-grey-vibrant line-through" {...props}>
               {children}
             </del>
           ),
 
           // Blockquote
           blockquote: ({ children, ...props }) => (
-            <blockquote className="my-2 rounded-e-lg border-s-2 border-primary/60 bg-primary/5 py-1 ps-3 pe-2 text-muted-foreground italic" {...props}>
+            <blockquote className="my-2 rounded-e-lg border-s-2 border-primary/60 bg-primary-vibrant/5 py-1 ps-3 pe-2 text-grey-vibrant italic" {...props}>
               {children}
             </blockquote>
           ),
@@ -222,7 +222,7 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
             // If it's inline code (no language class and no newlines)
             if (!hasLang && !text.includes("\n")) {
               return (
-                <code className="rounded border border-border/50 bg-muted/60 px-1.5 py-0.5 font-mono text-[11px] text-primary" {...props}>
+                <code className="rounded border border-border/50 bg-accent/60 px-1.5 py-0.5 font-mono text-[11px] text-primary-vibrant" {...props}>
                   {children}
                 </code>
               )
@@ -267,14 +267,14 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
 
             if (isInternal) {
               return (
-                <Link href={cleanHref} className="font-medium text-primary underline underline-offset-2 transition-colors hover:text-primary/80" {...props}>
+                <Link href={cleanHref} className="font-medium text-primary-vibrant underline underline-offset-2 transition-colors hover:text-primary-vibrant/80" {...props}>
                   {children}
                 </Link>
               )
             }
 
             return (
-              <a href={cleanHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary underline underline-offset-2 transition-colors hover:text-primary/80" {...props}>
+              <a href={cleanHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary-vibrant underline underline-offset-2 transition-colors hover:text-primary-vibrant/80" {...props}>
                 <span>{children}</span>
                 <IconExternalLink className="inline size-3 shrink-0 opacity-70" />
               </a>
@@ -290,7 +290,7 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
             </div>
           ),
           thead: ({ children, ...props }) => (
-            <thead className="border-b border-border/60 bg-muted/40 text-muted-foreground" {...props}>
+            <thead className="border-b border-border/60 bg-accent/40 text-grey-vibrant" {...props}>
               {children}
             </thead>
           ),
@@ -300,7 +300,7 @@ export function MarkdownRenderer({ content, emptyText, className, preserveSpaces
             </tbody>
           ),
           tr: ({ children, ...props }) => (
-            <tr className="transition-colors hover:bg-muted/20" {...props}>
+            <tr className="transition-colors hover:bg-accent/20" {...props}>
               {children}
             </tr>
           ),

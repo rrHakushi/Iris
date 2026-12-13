@@ -524,8 +524,8 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
               <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-(--color-grey-vibrant) transition-colors select-none hover:text-(--foreground)">
                 <Switch checked={isSpoiler} onCheckedChange={setIsSpoiler} disabled={isSubmittingComment} />
                 <div className="flex items-center gap-1">
-                  {isSpoiler ? <IconEyeOff className="size-3.5 text-destructive" /> : <IconEye className="size-3.5" />}
-                  <span className={cn(isSpoiler && "font-semibold text-destructive")}>Mark as spoiler</span>
+                  {isSpoiler ? <IconEyeOff className="size-3.5 text-negative-vibrant" /> : <IconEye className="size-3.5" />}
+                  <span className={cn(isSpoiler && "font-semibold text-negative-vibrant")}>Mark as spoiler</span>
                 </div>
               </label>
 
@@ -600,7 +600,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
             const authorProfile: UserProfileCustomization = {
               displayName: comment.author.displayName || "",
               displayNameStyle: comment.author.displayNameStyle || {
-                font: "default",
+                font: "primary",
                 effect: "solid",
                 color: "currentColor",
                 color2: "#8b5cf6",
@@ -624,7 +624,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
               ? {
                   displayName: reply.author.displayName || "",
                   displayNameStyle: reply.author.displayNameStyle || {
-                    font: "default",
+                    font: "primary",
                     effect: "solid",
                     color: "currentColor",
                     color2: "#8b5cf6",
@@ -734,9 +734,9 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                       <button
                         type="button"
                         onClick={() => toggleSpoiler(comment.id)}
-                        className="group flex w-full cursor-pointer items-center justify-between rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-start transition-all hover:bg-destructive/10"
+                        className="group flex w-full cursor-pointer items-center justify-between rounded-xl border border-destructive/20 bg-negative-vibrant/5 px-3 py-2 text-start transition-all hover:bg-negative-vibrant/10"
                       >
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-negative-vibrant">
                           <IconAlertTriangle className="size-3.5 shrink-0" />
                           <span>This comment contains spoilers</span>
                         </div>

@@ -535,8 +535,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               className={cn(
                 "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                 activeTab === "general"
-                  ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
-                  : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                  ? "border-primary/50 bg-primary-vibrant/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary-vibrant"
+                  : "border-transparent px-2 text-foreground/80 hover:bg-accent/70 hover:text-primary-vibrant dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary-vibrant"
               )}
             >
               <IconLayoutGrid className="size-4 shrink-0" />
@@ -551,8 +551,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "episodes"
-                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
-                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary-vibrant/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary-vibrant"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-accent/70 hover:text-primary-vibrant dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary-vibrant"
                 )}
               >
                 <IconDeviceTv className="size-4 shrink-0" />
@@ -568,8 +568,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "repeats"
-                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
-                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary-vibrant/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary-vibrant"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-accent/70 hover:text-primary-vibrant dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary-vibrant"
                 )}
               >
                 <IconRotate2 className="size-4 shrink-0" />
@@ -585,8 +585,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "connections"
-                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
-                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary-vibrant/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary-vibrant"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-accent/70 hover:text-primary-vibrant dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary-vibrant"
                 )}
               >
                 <IconLink className="size-4 shrink-0" />
@@ -601,8 +601,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               className={cn(
                 "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                 activeTab === "watchlists"
-                  ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
-                  : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                  ? "border-primary/50 bg-primary-vibrant/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary-vibrant"
+                  : "border-transparent px-2 text-foreground/80 hover:bg-accent/70 hover:text-primary-vibrant dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary-vibrant"
               )}
             >
               <IconFolder className="size-4 shrink-0" />
@@ -617,8 +617,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "tracking"
-                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
-                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary-vibrant/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary-vibrant"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-accent/70 hover:text-primary-vibrant dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary-vibrant"
                 )}
               >
                 <IconActivity className="size-4 shrink-0" />
@@ -686,7 +686,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               <div className="flex items-start justify-between gap-2">
                 <h4 className="line-clamp-2 font-mono text-sm font-extrabold text-foreground sm:text-base">
                   {data.href && data.href !== "#" ? (
-                    <Link href={data.href} className="text-foreground transition-colors hover:text-primary hover:underline">
+                    <Link href={data.href} className="text-foreground transition-colors hover:text-primary-vibrant hover:underline">
                       {data.title}
                     </Link>
                   ) : (
@@ -716,7 +716,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                         e.stopPropagation()
                         setIsHoverCardEditing?.(true)
                       }}
-                      className="border-frost bg-frost/80 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-muted hover:text-primary dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary"
+                      className="border-frost bg-frost/80 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary-vibrant dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary-vibrant"
                       aria-label="Edit list entry"
                       title="Edit list entry"
                     >
@@ -726,10 +726,10 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 </div>
               </div>
 
-              {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && <span className="font-mono text-xs font-medium text-muted-foreground">{data.titleNative ?? data.titleSecondary}</span>}
+              {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && <span className="font-mono text-xs font-medium text-grey-vibrant">{data.titleNative ?? data.titleSecondary}</span>}
 
               {Boolean((rawMedia as any)?.episodeTitle || (data.raw as any)?.episodeTitle) && (
-                <p className="mt-0.5 line-clamp-2 text-start text-xs text-muted-foreground italic">
+                <p className="mt-0.5 line-clamp-2 text-start text-xs text-grey-vibrant italic">
                   &ldquo;
                   {(rawMedia as any)?.episodeTitle || (data.raw as any)?.episodeTitle}
                   &rdquo;
@@ -738,7 +738,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
             </div>
 
             {/* Quick Meta Stats Row */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-grey-vibrant">
               {details?.format && <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase">{details.format}</span>}
 
               {details?.isQueued && (
@@ -748,7 +748,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               {/* Score next to format badge */}
               {details?.scoreFormatted && (
                 <div className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-(--surface)/80 px-1.5 py-0.5 font-mono text-[10px] font-black text-(--foreground) shadow-xs">
-                  <IconStar className="size-3 text-primary" />
+                  <IconStar className="size-3 text-primary-vibrant" />
                   <span>{details.scoreFormatted}</span>
                 </div>
               )}
@@ -761,16 +761,16 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
               {/* Air Date / Year or Release Period */}
               {(details?.airDate || details?.year) && (
-                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground transition-colors hover:text-primary">
-                  <IconCalendar className="size-3 text-primary" />
+                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground transition-colors hover:text-primary-vibrant">
+                  <IconCalendar className="size-3 text-primary-vibrant" />
                   <span>{details.airDate ?? details.year}</span>
                 </div>
               )}
 
               {/* Duration */}
               {details?.duration && (
-                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground transition-colors hover:text-primary">
-                  <IconClock className="size-3 text-primary" />
+                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground transition-colors hover:text-primary-vibrant">
+                  <IconClock className="size-3 text-primary-vibrant" />
                   <span>{typeof details.duration === "number" ? `${details.duration}m` : details.duration}</span>
                 </div>
               )}
@@ -782,7 +782,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
               {/* Age badge for characters/people */}
               {effectiveAge && (
-                <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground transition-colors hover:text-primary">
+                <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground transition-colors hover:text-primary-vibrant">
                   {effectiveAge.toLowerCase().includes("age") ? effectiveAge : `Age: ${effectiveAge}`}
                 </span>
               )}
@@ -793,8 +793,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               <div className="border-frost bg-frost/70 flex flex-col gap-2 rounded-xl border p-2.5 text-xs backdrop-blur-md">
                 <div className="flex items-center justify-between gap-2">
                   {draftStartedAt || draftCompletedAt ? (
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-foreground transition-colors hover:text-primary">
-                      <IconCalendar className="size-3.5 shrink-0 text-primary" />
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-foreground transition-colors hover:text-primary-vibrant">
+                      <IconCalendar className="size-3.5 shrink-0 text-primary-vibrant" />
                       <span>
                         {draftStartedAt || "—"} {draftCompletedAt ? `→ ${draftCompletedAt}` : ""}
                       </span>
@@ -821,8 +821,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                     )}
 
                     {draftIsPrivate && (
-                      <span className="border-frost bg-frost/80 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground backdrop-blur-md transition-colors hover:text-primary">
-                        <IconLock className="size-3 text-primary" />
+                      <span className="border-frost bg-frost/80 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground backdrop-blur-md transition-colors hover:text-primary-vibrant">
+                        <IconLock className="size-3 text-primary-vibrant" />
                         Private
                       </span>
                     )}
@@ -832,7 +832,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 {draftNotes && (
                   <div className="flex flex-col gap-0.5 border-t border-border/60 pt-1.5">
                     <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-foreground uppercase">
-                      <IconFileText className="size-3 text-primary" />
+                      <IconFileText className="size-3 text-primary-vibrant" />
                       Notes
                     </span>
                     <p className="line-clamp-3 font-sans text-xs whitespace-pre-wrap text-foreground/90 select-text">{draftNotes}</p>
@@ -850,12 +850,12 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 {details.actor.image ? (
                   <img src={details.actor.image} alt={details.actor.namePrimary} className="size-9 shrink-0 rounded-full object-cover ring-1 ring-(--border)" />
                 ) : (
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--accent) text-xs font-bold text-primary">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--accent) text-xs font-bold text-primary-vibrant">
                     <IconMicrophone className="size-4" />
                   </div>
                 )}
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">Voice Actor ({details.actor.language ?? "VA"})</span>
+                  <span className="text-[10px] font-bold tracking-wide text-grey-vibrant uppercase">Voice Actor ({details.actor.language ?? "VA"})</span>
                   <a
                     href={`/borealis/people/${details.actor.id}`}
                     target="_blank"
@@ -865,7 +865,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                   >
                     {details.actor.namePrimary}
                   </a>
-                  {details.actor.nameNative && <span className="truncate font-mono text-[10px] text-muted-foreground">{details.actor.nameNative}</span>}
+                  {details.actor.nameNative && <span className="truncate font-mono text-[10px] text-grey-vibrant">{details.actor.nameNative}</span>}
                 </div>
               </div>
             )}
@@ -878,7 +878,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
 
                 return (
                   <div className="flex flex-col gap-2 rounded-xl border border-(--border) bg-(--surface)/70 p-2.5 select-text">
-                    <span className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">{appearances.length === 1 ? "Appearance" : `Appearances (${appearances.length})`}</span>
+                    <span className="text-[10px] font-bold tracking-wide text-grey-vibrant uppercase">{appearances.length === 1 ? "Appearance" : `Appearances (${appearances.length})`}</span>
                     <div className="flex max-h-48 [scrollbar-width:thin] flex-col gap-2 overflow-y-auto pe-1">
                       {appearances.map((app) => {
                         const meta = [app.format, app.year].filter(Boolean).join(" • ")
@@ -892,13 +892,13 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                             {app.coverImage ? (
                               <img src={app.coverImage} alt={app.titlePrimary} className="h-10 w-7 shrink-0 rounded-md object-cover ring-1 ring-(--border)" />
                             ) : (
-                              <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded-md bg-(--accent) text-xs font-bold text-primary">
+                              <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded-md bg-(--accent) text-xs font-bold text-primary-vibrant">
                                 <IconDeviceTv className="size-3.5" />
                               </div>
                             )}
                             <div className="flex min-w-0 flex-1 flex-col">
                               <span className="truncate text-xs font-bold text-cyan-600 group-hover/app:underline dark:text-cyan-400">{app.titlePrimary}</span>
-                              {meta && <span className="truncate font-mono text-[10px] text-muted-foreground">{meta}</span>}
+                              {meta && <span className="truncate font-mono text-[10px] text-grey-vibrant">{meta}</span>}
                             </div>
                           </Link>
                         )
@@ -912,7 +912,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
             {details?.genres && details.genres.length > 0 && (
               <div className="flex flex-wrap gap-1.5 border-t border-border/60 pt-2.5">
                 {details.genres.map((genre, idx) => (
-                  <span key={idx} className="rounded-md border border-(--border) bg-(--surface)/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-(--foreground) shadow-2xs transition-colors hover:border-primary/40 hover:text-primary">
+                  <span key={idx} className="rounded-md border border-(--border) bg-(--surface)/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-(--foreground) shadow-2xs transition-colors hover:border-primary/40 hover:text-primary-vibrant">
                     {genre}
                   </span>
                 ))}

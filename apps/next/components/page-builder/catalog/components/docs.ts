@@ -92,7 +92,7 @@ export const docsPresets: ComponentPresetItem[] = [
           children: [
             {
               type: "p",
-              props: { className: "text-sm text-muted-foreground" },
+              props: { className: "text-sm text-grey-vibrant" },
               children: "Overview panel content.",
             },
           ],
@@ -103,7 +103,7 @@ export const docsPresets: ComponentPresetItem[] = [
           children: [
             {
               type: "p",
-              props: { className: "text-sm text-muted-foreground" },
+              props: { className: "text-sm text-grey-vibrant" },
               children: "Usage instructions and examples.",
             },
           ],
@@ -131,7 +131,7 @@ export const docsPresets: ComponentPresetItem[] = [
               children: [
                 {
                   type: "p",
-                  props: { className: "text-sm text-muted-foreground" },
+                  props: { className: "text-sm text-grey-vibrant" },
                   children: "Expandable explanation or troubleshooting steps.",
                 },
               ],
@@ -193,14 +193,14 @@ export const docsPresets: ComponentPresetItem[] = [
                 {
                   type: "TableCell",
                   props: {
-                    className: "font-mono text-xs text-muted-foreground",
+                    className: "font-mono text-xs text-grey-vibrant",
                   },
                   children: '"default" | "outline"',
                 },
                 {
                   type: "TableCell",
                   props: {
-                    className: "font-mono text-xs text-muted-foreground",
+                    className: "font-mono text-xs text-grey-vibrant",
                   },
                   children: '"default"',
                 },

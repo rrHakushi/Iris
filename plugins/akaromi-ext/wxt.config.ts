@@ -76,7 +76,6 @@ export default defineConfig({
         "@/components/navigation/sidebar-provider": resolve(__dirname, "src/shims/noop.ts"),
         "@/lib/navigation": resolve(__dirname, "src/shims/noop.ts"),
         "@akaromi-tools": resolve(__dirname, "../../apps/next/app/(APPS)/akaromi/tools"),
-        "@workspace/ui/lib/utils": resolve(__dirname, "src/shims/cn.ts"),
         cn: resolve(__dirname, "src/shims/cn.ts"),
       },
     },

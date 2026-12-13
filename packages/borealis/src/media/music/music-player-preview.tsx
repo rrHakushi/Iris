@@ -2,9 +2,9 @@
 
 import React, { useState, useRef, useEffect } from "react"
 import { IconPlayerPlay, IconPlayerPause, IconVolume, IconVolumeOff, IconHeadphones } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { cn } from "@workspace/ui/lib/utils"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 interface MusicPlayerPreviewProps {
   audioUrl: string
@@ -90,14 +90,14 @@ export function MusicPlayerPreview({ audioUrl, title, artist, className }: Music
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0
 
   return (
-    <div className={cn("relative flex flex-col gap-3 rounded-2xl border border-primary/20 bg-card/80 p-4 shadow-sm backdrop-blur-xs transition-all hover:border-primary/30", className)}>
+    <div className={cn("relative flex flex-col gap-3 rounded-2xl border border-primary/20 bg-surface/80 p-4 shadow-sm backdrop-blur-xs transition-all hover:border-primary/30", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Button
             type="button"
-            size="icon"
+            size="s"
             onClick={togglePlay}
-            className="size-10 rounded-full bg-primary text-primary-foreground shadow-xs transition-transform hover:scale-105 hover:bg-primary/90"
+            className="size-10 rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs transition-transform hover:scale-105 hover:bg-primary-vibrant/90"
             aria-label={isPlaying ? "Pause audio preview" : "Play audio preview"}
           >
             {isPlaying ? <IconPlayerPause className="size-5 fill-current" aria-hidden="true" /> : <IconPlayerPlay className="size-5 fill-current ps-0.5" aria-hidden="true" />}
@@ -110,12 +110,12 @@ export function MusicPlayerPreview({ audioUrl, title, artist, className }: Music
                 30s Preview
               </Badge>
             </div>
-            {artist && <span className="truncate text-xs text-muted-foreground">{artist}</span>}
+            {artist && <span className="truncate text-xs text-grey-vibrant">{artist}</span>}
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Button type="button" variant="ghost" size="icon" onClick={toggleMute} className="size-8 rounded-xl text-muted-foreground hover:text-foreground" aria-label={isMuted ? "Unmute audio" : "Mute audio"}>
+          <Button type="button" variant="ghost" size="s" onClick={toggleMute} className="size-8 rounded-xl text-grey-vibrant hover:text-foreground" aria-label={isMuted ? "Unmute audio" : "Mute audio"}>
             {isMuted ? <IconVolumeOff className="size-4" aria-hidden="true" /> : <IconVolume className="size-4" aria-hidden="true" />}
           </Button>
         </div>
@@ -131,11 +131,11 @@ export function MusicPlayerPreview({ audioUrl, title, artist, className }: Music
             step={0.1}
             value={currentTime}
             onChange={handleSeek}
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary focus-visible:outline-hidden"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-accent accent-primary focus-visible:outline-hidden"
             aria-label="Seek audio preview"
           />
         </div>
-        <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between font-mono text-[11px] text-grey-vibrant">
           <span>{formatTime(currentTime)}</span>
           <span>{formatTime(duration)}</span>
         </div>

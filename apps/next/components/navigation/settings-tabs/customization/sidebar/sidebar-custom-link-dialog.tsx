@@ -60,7 +60,7 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
       <DialogContent className="max-h-[90vh] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <IconLink className="size-5 text-primary" />
+            <IconLink className="size-5 text-primary-vibrant" />
             <span>{initialLink ? t("editCustomLink") : t("addCustomLink")}</span>
           </DialogTitle>
         </DialogHeader>
@@ -106,7 +106,7 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
                     onClick={() => setSelectedIcon(opt.id)}
                     className={cn(
                       "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                      isSelected ? "border-primary bg-primary/20 text-primary shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
+                      isSelected ? "border-primary bg-primary-vibrant/20 text-primary-vibrant shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                     )}
                     title={opt.label}
                     aria-label={opt.label}

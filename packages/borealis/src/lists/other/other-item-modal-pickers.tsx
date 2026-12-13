@@ -161,7 +161,7 @@ export function EntitySearchPicker({
       </div>
       {loading && <span className="text-[11px] text-(--color-grey-vibrant)">Searching...</span>}
       {results.length > 0 && (
-        <div className="max-h-40 overflow-y-auto rounded-lg border border-(--border) bg-popover p-1 shadow-md">
+        <div className="max-h-40 overflow-y-auto rounded-lg border border-(--border) bg-surface p-1 shadow-md">
           {results.map((r) => (
             <button
               key={r.id}
@@ -256,7 +256,7 @@ export function OneWayCreditsPickers({
               >
                 {st.isMain ? "Main" : "Secondary"}
               </button>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-destructive" onClick={() => setStudios((prev) => prev.filter((_, i) => i !== idx))}>
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-negative-vibrant" onClick={() => setStudios((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -308,7 +308,7 @@ export function OneWayCreditsPickers({
                   <SelectItem value="BACKGROUND">Background</SelectItem>
                 </SelectContent>
               </Select>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-destructive" onClick={() => setCharacters((prev) => prev.filter((_, i) => i !== idx))}>
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-negative-vibrant" onClick={() => setCharacters((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -363,7 +363,7 @@ export function OneWayCreditsPickers({
                 </SelectContent>
               </Select>
               <Input value={st.customRole ?? ""} onChange={(e) => setStaff((prev) => prev.map((x, i) => (i === idx ? { ...x, customRole: e.target.value } : x)))} placeholder="Custom role..." className="h-7 w-28 text-xs" />
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-destructive" onClick={() => setStaff((prev) => prev.filter((_, i) => i !== idx))}>
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-negative-vibrant" onClick={() => setStaff((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -450,7 +450,7 @@ export function OneWayCreditsPickers({
                   ))}
                 </SelectContent>
               </Select>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-destructive" onClick={() => setRelations((prev) => prev.filter((_, i) => i !== idx))}>
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-negative-vibrant" onClick={() => setRelations((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5" aria-hidden="true" />
               </Button>
             </div>

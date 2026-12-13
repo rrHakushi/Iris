@@ -3,11 +3,11 @@
 import * as React from "react"
 import { IconAdjustments, IconAlertTriangle, IconCheck, IconCode, IconCopy, IconFileDescription, IconLayersLinked, IconPalette, IconSearch, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
 
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { Badge } from "@workspace/ui/components/badge"
-import { Separator } from "@workspace/ui/components/separator"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Textarea } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Separator } from "@NamelessLiberty/hephaestus"
 import { ALL_TABLER_ICON_NAMES, COMPONENT_REGISTRY, DynamicIcon, HTML_TAGS, VOID_HTML_TAGS, resolveComponent, resolveTablerIcon, useTablerIconCatalogLoaded, type IrisNode, type IrisPageSchema } from "@/components/iris-page"
 import type { NodePath } from "./types"
 import { getNodeBreadcrumbs, getNodeByPath, getNodeEditableText, hasElementChildren, updateNodeTextSafely } from "./ast-utils"
@@ -43,7 +43,7 @@ const QUICK_TAILWIND_CLASSES = [
   { label: "3-Col Grid", value: "grid grid-cols-1 md:grid-cols-3 gap-4" },
   {
     label: "Card Surface",
-    value: "rounded-2xl border border-border/60 bg-card p-5",
+    value: "rounded-2xl border border-border/60 bg-surface p-5",
   },
   { label: "Space Y", value: "space-y-4" },
   { label: "Center Text", value: "text-center" },
@@ -123,23 +123,23 @@ function SearchableIconSelector({ value, onSelect, label }: { value: string; onS
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-xs font-semibold text-muted-foreground">{label}</label>
+        <label className="text-xs font-semibold text-grey-vibrant">{label}</label>
         {value && (
-          <button type="button" onClick={() => onSelect(undefined)} className="text-[10px] text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => onSelect(undefined)} className="text-[10px] text-grey-vibrant hover:text-foreground">
             Clear
           </button>
         )}
       </div>
 
       <div className="flex items-center gap-2">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/40">
-          {value ? <DynamicIcon name={value} className="size-4 text-primary" /> : <IconSearch className="size-3.5 text-muted-foreground" />}
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-accent/40">
+          {value ? <DynamicIcon name={value} className="size-4 text-primary-vibrant" /> : <IconSearch className="size-3.5 text-grey-vibrant" />}
         </div>
         <Input value={value} onChange={(e) => onSelect(e.target.value || undefined)} placeholder="e.g. IconSparkles" className="h-8 font-mono text-xs" />
       </div>
 
       <div className="relative">
-        <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-muted-foreground" />
+        <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-grey-vibrant" />
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter Tabler icons..." className="h-7 bg-background/70 ps-7 text-[11px]" />
       </div>
 
@@ -153,7 +153,7 @@ function SearchableIconSelector({ value, onSelect, label }: { value: string; onS
               onClick={() => onSelect(isSelected ? undefined : iconName)}
               title={iconName}
               className={`flex aspect-square items-center justify-center rounded-lg border transition-colors ${
-                isSelected ? "border-primary bg-primary/15 text-primary" : "border-border/50 bg-background/60 text-muted-foreground hover:border-border hover:text-foreground"
+                isSelected ? "border-primary bg-primary-vibrant/15 text-primary-vibrant" : "border-border/50 bg-background/60 text-grey-vibrant hover:border-border hover:text-foreground"
               }`}
             >
               <DynamicIcon name={iconName} className="size-4" />
@@ -248,7 +248,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
   if (!selectedNode) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-6 text-center text-muted-foreground">
+      <div className="flex h-full flex-col items-center justify-center p-6 text-center text-grey-vibrant">
         <IconAdjustments className="mb-2 size-7 stroke-[1.5] opacity-60" />
         <p className="text-xs font-semibold text-foreground">No Element Selected</p>
         <p className="mt-1 text-[11px]">Click any element on the canvas to inspect and configure it.</p>
@@ -277,11 +277,11 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
   const headerPadding = compact ? "px-3.5 py-2.5" : "px-6 py-4"
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-card">
+    <div className="flex h-full min-h-0 flex-col bg-surface">
       {/* Header */}
-      <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-muted/20 ${headerPadding}`}>
+      <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-accent/20 ${headerPadding}`}>
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
             <IconAdjustments className="size-4" />
           </div>
           <div className="min-w-0">
@@ -291,12 +291,12 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
                 {isRoot ? "Root" : `[${selectedPath.join(",")}]`}
               </Badge>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+            <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-grey-vibrant">
               {breadcrumbs.map((crumb, i) => (
                 <React.Fragment key={crumb.path.join("-") || "root"}>
                   {i > 0 && <span>/</span>}
                   {onSelectPath ? (
-                    <button type="button" onClick={() => onSelectPath(crumb.path)} className="rounded px-1 hover:bg-muted hover:text-foreground">
+                    <button type="button" onClick={() => onSelectPath(crumb.path)} className="rounded px-1 hover:bg-accent hover:text-foreground">
                       {crumb.label}
                     </button>
                   ) : (
@@ -310,17 +310,17 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
         <div className="flex shrink-0 items-center gap-1">
           {!isRoot && onDuplicateNode && (
-            <Button size="icon-xs" variant="ghost" onPress={() => onDuplicateNode(selectedPath)} aria-label="Duplicate node">
+            <Button size="xs" variant="ghost" onClick={() => onDuplicateNode(selectedPath)} aria-label="Duplicate node">
               <IconCopy className="size-3.5" />
             </Button>
           )}
           {!isRoot && (
-            <Button size="icon-xs" variant="ghost" className="text-destructive hover:bg-destructive/10" onPress={() => onDeleteNode(selectedPath)} aria-label="Delete node">
+            <Button size="xs" variant="ghost" className="text-negative-vibrant hover:bg-negative-vibrant/10" onClick={() => onDeleteNode(selectedPath)} aria-label="Delete node">
               <IconTrash className="size-3.5" />
             </Button>
           )}
           {onClose && (
-            <Button size="icon-xs" variant="ghost" onPress={onClose} aria-label="Close inspector">
+            <Button size="xs" variant="ghost" onClick={onClose} aria-label="Close inspector">
               <IconX className="size-3.5" />
             </Button>
           )}
@@ -328,7 +328,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
       </div>
 
       {/* Tabs */}
-      <div className={`flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 bg-muted/10 ${compact ? "px-2" : "px-6"}`}>
+      <div className={`flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 bg-accent/10 ${compact ? "px-2" : "px-6"}`}>
         {(
           [
             { id: "content", label: "Content", icon: IconLayersLinked },
@@ -352,7 +352,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-[11px] font-semibold transition-colors ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+              className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-[11px] font-semibold transition-colors ${active ? "border-primary text-primary-vibrant" : "border-transparent text-grey-vibrant hover:text-foreground"}`}
             >
               <Icon className="size-3.5" />
               <span>{tab.label}</span>
@@ -368,7 +368,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             {/* Component Type & Key */}
             <div className={compact ? "space-y-3" : "grid grid-cols-2 gap-4"}>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground">Component Type</label>
+                <label className="text-xs font-semibold text-grey-vibrant">Component Type</label>
                 <Input
                   list="iris-component-type-suggestions"
                   value={selectedNode.type}
@@ -396,7 +396,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground">Node Key (Optional)</label>
+                <label className="text-xs font-semibold text-grey-vibrant">Node Key (Optional)</label>
                 <Input
                   value={selectedNode.key !== undefined ? String(selectedNode.key) : ""}
                   onChange={(e) => {
@@ -414,23 +414,23 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
             {/* Void / Text / CodeBlock Editor */}
             {isVoidElement ? (
-              <div className="rounded-xl border border-border/60 bg-muted/30 p-3 text-[11px] text-muted-foreground">
+              <div className="rounded-xl border border-border/60 bg-accent/30 p-3 text-[11px] text-grey-vibrant">
                 <code>&lt;{lowerType}&gt;</code> is an HTML void element and cannot contain inner text or child elements. Configure its attributes below.
               </div>
             ) : nodeType === "CodeBlock" ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Filename</label>
+                    <label className="text-xs font-semibold text-grey-vibrant">Filename</label>
                     <Input value={String(props.filename || "")} onChange={(e) => setProp("filename", e.target.value)} placeholder="example.ts" className="h-8 font-mono text-xs" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Language</label>
+                    <label className="text-xs font-semibold text-grey-vibrant">Language</label>
                     <Input value={String(props.language || "")} onChange={(e) => setProp("language", e.target.value)} placeholder="typescript" className="h-8 font-mono text-xs" />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground">Code Snippet</label>
+                  <label className="text-xs font-semibold text-grey-vibrant">Code Snippet</label>
                   <Textarea
                     value={props.code !== undefined ? String(props.code) : currentText}
                     onChange={(e) => {
@@ -455,14 +455,14 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
                 </div>
               </div>
             ) : hasChildrenObjects ? (
-              <div className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3">
+              <div className="space-y-2 rounded-xl border border-border/60 bg-accent/20 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-foreground">Container Node</span>
                   <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
                     {Array.isArray(selectedNode.children) ? `${selectedNode.children.length} children` : "1 child"}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-muted-foreground">This node renders nested child components. Select a child on the canvas to edit its text.</p>
+                <p className="text-[11px] text-grey-vibrant">This node renders nested child components. Select a child on the canvas to edit its text.</p>
                 {selectedNode.text !== undefined && selectedNode.text !== "" && (
                   <div className="space-y-1.5 border-t border-border/50 pt-2">
                     <div className="flex items-center justify-between">
@@ -476,7 +476,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
                             return clone
                           })
                         }
-                        className="text-[11px] font-semibold text-primary hover:underline"
+                        className="text-[11px] font-semibold text-primary-vibrant hover:underline"
                       >
                         Clear text override
                       </button>
@@ -487,8 +487,8 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             ) : (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-muted-foreground">Text Content</label>
-                  <span className="text-[10px] text-muted-foreground">Rendered inside &lt;{nodeType || "Node"}&gt;</span>
+                  <label className="text-xs font-semibold text-grey-vibrant">Text Content</label>
+                  <span className="text-[10px] text-grey-vibrant">Rendered inside &lt;{nodeType || "Node"}&gt;</span>
                 </div>
                 <Textarea
                   value={currentText}
@@ -506,17 +506,17 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             {nodeType === "Callout" && (
               <div className="space-y-3 border-t border-border/50 pt-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground">Callout Variant</label>
+                  <label className="text-xs font-semibold text-grey-vibrant">Callout Variant</label>
                   <div className="flex flex-wrap gap-1">
                     {CALLOUT_VARIANTS.map((v) => (
-                      <Button key={v} size="xs" variant={(props.variant || "info") === v ? "default" : "outline"} onPress={() => setProp("variant", v)} className="text-[11px]">
+                      <Button key={v} size="xs" variant={(props.variant || "info") === v ? "primary" : "outline"} onClick={() => setProp("variant", v)} className="text-[11px]">
                         {v}
                       </Button>
                     ))}
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground">Callout Title</label>
+                  <label className="text-xs font-semibold text-grey-vibrant">Callout Title</label>
                   <Input value={String(props.title || "")} onChange={(e) => setProp("title", e.target.value)} placeholder="e.g. Pro Tip, Warning, Note" className="h-8 text-xs" />
                 </div>
               </div>
@@ -547,7 +547,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             {(lowerType === "a" || lowerType === "img" || lowerType === "video" || lowerType === "iframe") && (
               <div className="space-y-3 border-t border-border/50 pt-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground">{lowerType === "a" ? "Link URL (href)" : "Media URL (src)"}</label>
+                  <label className="text-xs font-semibold text-grey-vibrant">{lowerType === "a" ? "Link URL (href)" : "Media URL (src)"}</label>
                   <Input value={String(lowerType === "a" ? props.href || "" : props.src || "")} onChange={(e) => setProp(lowerType === "a" ? "href" : "src", e.target.value)} placeholder="https://..." className="h-8 font-mono text-xs" />
                 </div>
 
@@ -578,14 +578,14 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
                 {lowerType === "img" && (
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Alt Description (alt)</label>
+                    <label className="text-xs font-semibold text-grey-vibrant">Alt Description (alt)</label>
                     <Input value={String(props.alt || "")} onChange={(e) => setProp("alt", e.target.value)} placeholder="Describe the image..." className="h-8 text-xs" />
                   </div>
                 )}
 
                 {lowerType === "iframe" && (
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Frame Title (Accessible Label)</label>
+                    <label className="text-xs font-semibold text-grey-vibrant">Frame Title (Accessible Label)</label>
                     <Input value={String(props.title || "")} onChange={(e) => setProp("title", e.target.value)} placeholder="Embedded preview" className="h-8 text-xs" />
                   </div>
                 )}
@@ -601,7 +601,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
             {(nodeType === "Input" || nodeType === "Textarea" || lowerType === "input" || lowerType === "textarea") && (
               <div className="space-y-1.5 border-t border-border/50 pt-3">
-                <label className="text-xs font-semibold text-muted-foreground">Placeholder Text</label>
+                <label className="text-xs font-semibold text-grey-vibrant">Placeholder Text</label>
                 <Input value={String(props.placeholder || "")} onChange={(e) => setProp("placeholder", e.target.value)} placeholder="Enter placeholder..." className="h-8 text-xs" />
               </div>
             )}
@@ -609,7 +609,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             {nodeType === "Progress" && (
               <div className="space-y-1.5 border-t border-border/50 pt-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-muted-foreground">Progress Value</label>
+                  <label className="text-xs font-semibold text-grey-vibrant">Progress Value</label>
                   <span className="font-mono text-xs text-foreground">{Number(props.value ?? 0)}%</span>
                 </div>
                 <Input
@@ -628,14 +628,14 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
             {nodeType === "Tabs" && (
               <div className="space-y-1.5 border-t border-border/50 pt-3">
-                <label className="text-xs font-semibold text-muted-foreground">Default Selected Tab ID (`defaultSelectedKey`)</label>
+                <label className="text-xs font-semibold text-grey-vibrant">Default Selected Tab ID (`defaultSelectedKey`)</label>
                 <Input value={String(props.defaultSelectedKey || "")} onChange={(e) => setProp("defaultSelectedKey", e.target.value)} placeholder="e.g. overview" className="h-8 font-mono text-xs" />
               </div>
             )}
 
             {(nodeType === "TabsTrigger" || nodeType === "TabsContent" || nodeType === "AccordionItem") && (
               <div className="space-y-1.5 border-t border-border/50 pt-3">
-                <label className="text-xs font-semibold text-muted-foreground">Tab / Item ID (`id`)</label>
+                <label className="text-xs font-semibold text-grey-vibrant">Tab / Item ID (`id`)</label>
                 <Input value={String(props.id || "")} onChange={(e) => setProp("id", e.target.value)} placeholder="e.g. overview" className="h-8 font-mono text-xs" />
               </div>
             )}
@@ -648,10 +648,10 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
               <div className="space-y-4">
                 {supportsVariant && (
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Variant</label>
+                    <label className="text-xs font-semibold text-grey-vibrant">Variant</label>
                     <div className="flex flex-wrap gap-1">
                       {variantOptions.map((opt) => (
-                        <Button key={opt} size="xs" variant={props.variant === opt ? "default" : "outline"} onPress={() => setProp("variant", props.variant === opt ? undefined : opt)} className="text-[11px]">
+                        <Button key={opt} size="xs" variant={props.variant === opt ? "primary" : "outline"} onClick={() => setProp("variant", props.variant === opt ? undefined : opt)} className="text-[11px]">
                           {opt}
                         </Button>
                       ))}
@@ -661,10 +661,10 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
                 {supportsSize && (
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground">Size</label>
+                    <label className="text-xs font-semibold text-grey-vibrant">Size</label>
                     <div className="flex flex-wrap gap-1">
                       {sizeOptions.map((opt) => (
-                        <Button key={opt} size="xs" variant={props.size === opt ? "default" : "outline"} onPress={() => setProp("size", props.size === opt ? undefined : opt)} className="text-[11px] uppercase">
+                        <Button key={opt} size="xs" variant={props.size === opt ? "primary" : "outline"} onClick={() => setProp("size", props.size === opt ? undefined : opt)} className="text-[11px] uppercase">
                           {opt}
                         </Button>
                       ))}
@@ -679,9 +679,9 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             {/* Tailwind ClassName */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-muted-foreground">CSS Classes (Tailwind)</label>
+                <label className="text-xs font-semibold text-grey-vibrant">CSS Classes (Tailwind)</label>
                 {props.className && (
-                  <button type="button" onClick={() => setProp("className", undefined)} className="text-[10px] text-muted-foreground hover:text-foreground">
+                  <button type="button" onClick={() => setProp("className", undefined)} className="text-[10px] text-grey-vibrant hover:text-foreground">
                     Clear classes
                   </button>
                 )}
@@ -689,13 +689,13 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
               <Textarea
                 value={String(props.className || "")}
                 onChange={(e) => setProp("className", e.target.value)}
-                placeholder="e.g. p-6 rounded-2xl border bg-card space-y-4"
+                placeholder="e.g. p-6 rounded-2xl border bg-surface space-y-4"
                 className="field-sizing-fixed h-20 font-mono text-xs leading-relaxed"
                 spellCheck={false}
               />
 
               <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-medium text-muted-foreground uppercase">Quick Layout & Surface Utilities</span>
+                <span className="text-[10px] font-medium text-grey-vibrant uppercase">Quick Layout & Surface Utilities</span>
                 <div className="flex flex-wrap gap-1">
                   {QUICK_TAILWIND_CLASSES.map((preset) => {
                     const current = String(props.className || "")
@@ -706,7 +706,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
                         type="button"
                         onClick={() => setProp("className", toggleClassTokenGroup(current, preset.value))}
                         className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                          active ? "border-primary bg-primary/15 text-primary" : "border-border/60 bg-background/60 text-muted-foreground hover:border-border hover:text-foreground"
+                          active ? "border-primary bg-primary-vibrant/15 text-primary-vibrant" : "border-border/60 bg-background/60 text-grey-vibrant hover:border-border hover:text-foreground"
                         }`}
                       >
                         {preset.label}
@@ -727,7 +727,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
         {activeTab === "props" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-muted-foreground">Raw Node Props (JSON Object)</label>
+              <label className="text-xs font-semibold text-grey-vibrant">Raw Node Props (JSON Object)</label>
               <button
                 type="button"
                 onClick={() => {
@@ -739,13 +739,13 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
                     // Wait until valid JSON before formatting
                   }
                 }}
-                className="font-mono text-[10px] text-primary hover:underline"
+                className="font-mono text-[10px] text-primary-vibrant hover:underline"
               >
                 Format
               </button>
             </div>
 
-            {propsJsonError && <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">{propsJsonError}</div>}
+            {propsJsonError && <div className="rounded-xl border border-destructive/30 bg-negative-vibrant/10 px-3 py-1.5 text-xs text-negative-vibrant">{propsJsonError}</div>}
 
             <Textarea value={propsDraft} onChange={(e) => handleRawPropsChange(e.target.value)} className="field-sizing-fixed h-64 font-mono text-xs leading-relaxed" spellCheck={false} />
           </div>
@@ -754,7 +754,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
         {activeTab === "page" && onUpdateMeta && (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground">Document Title</label>
+              <label className="text-xs font-semibold text-grey-vibrant">Document Title</label>
               <Input
                 value={schema.title || ""}
                 onChange={(e) => {
@@ -770,7 +770,7 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground">Description</label>
+              <label className="text-xs font-semibold text-grey-vibrant">Description</label>
               <Textarea
                 value={schema.description || ""}
                 onChange={(e) => {
@@ -801,9 +801,9 @@ export function NodeInspectorContent({ schema, selectedPath, activeTab: controll
 
       {/* Footer */}
       {!compact && onClose && (
-        <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-muted/20 px-6 py-3.5">
-          <span className="text-xs text-muted-foreground">Changes apply immediately to the document tree.</span>
-          <Button size="sm" variant="default" onPress={onClose}>
+        <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-accent/20 px-6 py-3.5">
+          <span className="text-xs text-grey-vibrant">Changes apply immediately to the document tree.</span>
+          <Button size="s" variant="primary" onClick={onClose}>
             <IconCheck className="me-1 size-3.5" />
             Done
           </Button>

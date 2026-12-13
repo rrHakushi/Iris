@@ -37,8 +37,8 @@ export function BrowseRecentQueries({
 
   return (
     <section aria-label={t("recentSearches")} className="flex w-full items-center gap-2 pt-0.5">
-      <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <IconHistory className="size-3.5 text-primary" aria-hidden="true" />
+      <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-grey-vibrant">
+        <IconHistory className="size-3.5 text-primary-vibrant" aria-hidden="true" />
         <span>{t("recent")}:</span>
       </div>
 
@@ -65,7 +65,7 @@ export function BrowseRecentQueries({
               iconOnly
               onClick={() => onRemoveQuery(q)}
               aria-label={t("removeRecentQuery", { query: q })}
-              className="size-6 rounded-s-none rounded-e-full text-muted-foreground hover:text-(--color-negative-vibrant)"
+              className="size-6 rounded-s-none rounded-e-full text-grey-vibrant hover:text-(--color-negative-vibrant)"
             >
               <IconX className="size-3" aria-hidden="true" />
             </Button>
@@ -80,7 +80,7 @@ export function BrowseRecentQueries({
             size="xs"
             iconOnly
             aria-label={t("moreClearOptions")}
-            className="text-muted-foreground hover:text-(--color-negative-vibrant)"
+            className="text-grey-vibrant hover:text-(--color-negative-vibrant)"
           >
             <IconTrash className="size-3.5" aria-hidden="true" />
           </DropdownTrigger>

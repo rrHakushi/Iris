@@ -3,7 +3,7 @@
 import React, { useMemo } from "react"
 import Link from "next/link"
 import { IconPhotoOff } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
 import type { StaffMemberItem } from "../media-types"
 
@@ -170,7 +170,7 @@ export function StaffTab({ staff }: StaffTabProps) {
   }, [staff])
 
   if (staff.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No staff information available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">No staff information available for this title.</div>
   }
 
   return (

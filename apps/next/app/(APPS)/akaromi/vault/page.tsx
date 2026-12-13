@@ -9,7 +9,7 @@ export default function VaultPage() {
     <Suspense
       fallback={
         <div className="flex flex-1 items-center justify-center p-8">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-grey-vibrant">
             <Image src="/icons/akaromi.png" alt="Akaromi" width={16} height={16} className="animate-pulse object-contain" />
             <span>Loading Akaromi Vault...</span>
           </div>

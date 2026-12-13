@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "@/context/session-context"
 import { useTranslations } from "next-intl"
 import { hasPermission } from "@NamelessLiberty/permissions"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import {
   Badge,
   Button,
@@ -67,7 +67,7 @@ function renderHorizontalSubDropdowns(children: SidebarItemChild[], pathname: st
     if (nested) {
       return (
         <DropdownSub key={cIdx}>
-          <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", (isSubActive || isDescActive) && "bg-primary/10 font-bold text-primary")}>
+          <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", (isSubActive || isDescActive) && "bg-primary-vibrant/10 font-bold text-primary-vibrant")}>
             <span className="flex items-center gap-2">
               {child.icon && <span className="size-3.5 shrink-0">{child.icon}</span>}
               <span>{child.label}</span>
@@ -76,7 +76,7 @@ function renderHorizontalSubDropdowns(children: SidebarItemChild[], pathname: st
           <DropdownSubContent className="min-w-44 rounded-2xl p-1.5 shadow-xl">
             {child.href && (
               <DropdownItem
-                className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary/10 font-bold text-primary")}
+                className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary-vibrant/10 font-bold text-primary-vibrant")}
                 onClick={() => onNavigate(child)}
               >
                 <span className="flex items-center gap-2">
@@ -94,7 +94,7 @@ function renderHorizontalSubDropdowns(children: SidebarItemChild[], pathname: st
     return (
       <DropdownItem
         key={cIdx}
-        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary/10 font-bold text-primary")}
+        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isSubActive && "bg-primary-vibrant/10 font-bold text-primary-vibrant")}
         onClick={() => onNavigate(child)}
       >
         <span className="flex items-center gap-2">
@@ -143,7 +143,7 @@ function renderVerticalSubMenu(
                     size="s"
                     href={child.href}
                     isActive={isSubDirectActive}
-                    className={cn("min-w-0 flex-1 justify-between gap-2", isSubDirectActive ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary" : isNestedActive ? "font-medium text-foreground" : "")}
+                    className={cn("min-w-0 flex-1 justify-between gap-2", isSubDirectActive ? "bg-primary-vibrant/10 font-semibold text-primary-vibrant hover:bg-primary-vibrant/15 hover:text-primary-vibrant" : isNestedActive ? "font-medium text-foreground" : "")}
                     onClick={(e) => handleNavClick(e, child.href, child.onClick)}
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -168,7 +168,7 @@ function renderVerticalSubMenu(
                   type="button"
                   aria-label="Toggle submenu"
                   onClick={() => toggleItem(subKey)}
-                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-grey-vibrant hover:bg-sidebar-accent hover:text-foreground"
                 >
                   <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isSubOpen && "rotate-180")} />
                 </button>
@@ -184,7 +184,7 @@ function renderVerticalSubMenu(
               size="s"
               href={child.href || "#"}
               isActive={isSubDirectActive}
-              className={cn("w-full justify-between gap-2", isSubDirectActive && "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary")}
+              className={cn("w-full justify-between gap-2", isSubDirectActive && "bg-primary-vibrant/10 font-semibold text-primary-vibrant hover:bg-primary-vibrant/15 hover:text-primary-vibrant")}
               onClick={(e) => {
                 handleNavClick(e, child.href, child.onClick)
               }}
@@ -466,7 +466,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
             {...horizontalNavDragScroll.events}
             className={cn("no-scrollbar flex min-w-0 flex-1 scrollbar-none items-center justify-start overflow-x-auto px-2 py-1 select-none", horizontalNavDragScroll.isDragging ? "cursor-grabbing" : "cursor-grab")}
           >
-            <div className="mx-auto flex shrink-0 items-center gap-1 rounded-2xl border border-border/60 bg-muted/30 p-1 shadow-2xs backdrop-blur-md">
+            <div className="mx-auto flex shrink-0 items-center gap-1 rounded-2xl border border-border/60 bg-accent/30 p-1 shadow-2xs backdrop-blur-md">
               {customizedConfig.map((section: SidebarSection, sectionIdx: number) => {
                 const visibleItems = section.items.filter((item: SidebarItem) => (item.position ?? 0) >= 0)
                 if (visibleItems.length === 0) return null
@@ -487,7 +487,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
 
                   const menuContent = (
                     <DropdownContent side={isBottom ? "top" : "bottom"} align="start" offset={8} className="min-w-48 rounded-2xl p-1.5 shadow-xl">
-                      <DropdownLabel className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{section.section}</DropdownLabel>
+                      <DropdownLabel className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-grey-vibrant uppercase">{section.section}</DropdownLabel>
                       <DropdownSeparator />
 
                       {visibleItems.map((item, itemIdx) => {
@@ -507,7 +507,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                         if (hasChildren) {
                           return (
                             <DropdownSub key={itemIdx}>
-                              <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isChildActive && "bg-primary/10 font-bold text-primary")}>
+                              <DropdownSubTrigger className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isChildActive && "bg-primary-vibrant/10 font-bold text-primary-vibrant")}>
                                 <span className="flex items-center gap-2">
                                   {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
                                   <span>{item.label}</span>
@@ -532,7 +532,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                         return (
                           <DropdownItem
                             key={itemIdx}
-                            className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isActive && "bg-primary/10 font-bold text-primary")}
+                            className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isActive && "bg-primary-vibrant/10 font-bold text-primary-vibrant")}
                             onClick={() => {
                               if (item.href) router.push(item.href)
                               else item.onClick?.()
@@ -559,7 +559,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                         key={sectionIdx}
                         className={cn(
                           "group flex shrink-0 items-center rounded-xl border transition-all duration-200",
-                          isSectionActive ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          isSectionActive ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "border-transparent text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                         )}
                       >
                         <Link
@@ -567,19 +567,19 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                           draggable={false}
                           className={cn(
                             "flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors select-none",
-                            isRouteActive(pathname, sectionHref, searchParams) ? "font-bold text-primary" : "text-inherit hover:text-foreground"
+                            isRouteActive(pathname, sectionHref, searchParams) ? "font-bold text-primary-vibrant" : "text-inherit hover:text-foreground"
                           )}
                         >
                           <span>{section.section}</span>
                         </Link>
-                        <span className={cn("h-3.5 w-px shrink-0 transition-colors", isSectionActive ? "bg-primary/30" : "bg-border/60")} />
+                        <span className={cn("h-3.5 w-px shrink-0 transition-colors", isSectionActive ? "bg-primary-vibrant/30" : "bg-border/60")} />
                         <Dropdown>
                           <DropdownTrigger
                             variant="ghost"
                             size="s"
                             className={cn(
                               "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
-                              isSectionActive ? "text-primary hover:bg-primary/20" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                              isSectionActive ? "text-primary-vibrant hover:bg-primary-vibrant/20" : "text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
                             )}
                             aria-label={`${section.section} options`}
                           >
@@ -598,7 +598,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                         size="s"
                         className={cn(
                           "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
-                          isSectionActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          isSectionActive ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "border border-transparent text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                         )}
                       >
                         <span>{section.section}</span>
@@ -647,7 +647,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                           key={itemIdx}
                           className={cn(
                             "group flex shrink-0 items-center rounded-xl border transition-all duration-200",
-                            isActive ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                            isActive ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "border-transparent text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                           )}
                         >
                           <Link
@@ -656,7 +656,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                             onClick={item.onClick}
                             className={cn(
                               "flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors select-none",
-                              isDirectActive ? "font-bold text-primary" : "text-inherit hover:text-foreground"
+                              isDirectActive ? "font-bold text-primary-vibrant" : "text-inherit hover:text-foreground"
                             )}
                           >
                             {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
@@ -668,7 +668,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                             )}
                           </Link>
 
-                          <span className={cn("h-3.5 w-px shrink-0 transition-colors", isActive ? "bg-primary/30" : "bg-border/60")} />
+                          <span className={cn("h-3.5 w-px shrink-0 transition-colors", isActive ? "bg-primary-vibrant/30" : "bg-border/60")} />
 
                           <Dropdown>
                             <DropdownTrigger
@@ -676,7 +676,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                               size="s"
                               className={cn(
                                 "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none rounded-e-xl p-0 transition-colors",
-                                isActive ? "text-primary hover:bg-primary/20" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                                isActive ? "text-primary-vibrant hover:bg-primary-vibrant/20" : "text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
                               )}
                               aria-label={`${item.label} options`}
                             >
@@ -695,7 +695,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                           size="s"
                           className={cn(
                             "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200",
-                            isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                            isActive ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "border border-transparent text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                           )}
                         >
                           {item.icon && <span className="size-3.5 shrink-0">{item.icon}</span>}
@@ -721,7 +721,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                         draggable={false}
                         className={cn(
                           "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none",
-                          isDirectActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          isDirectActive ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "border border-transparent text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                         )}
                         onClick={item.onClick}
                       >
@@ -744,7 +744,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                       onClick={item.onClick}
                       className={cn(
                         "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none",
-                        isActive ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20" : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        isActive ? "border border-primary/40 bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-xs ring-1 ring-primary/20" : "border border-transparent text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                       )}
                     >
                       {item.icon && <span className="pointer-events-none size-3.5 shrink-0">{item.icon}</span>}
@@ -804,7 +804,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                       }
                     }}
                     onClick={() => toggleSection(secKey)}
-                    className="group/section flex w-full cursor-pointer items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors select-none group-data-[collapsible=icon]:hidden hover:text-foreground"
+                    className="group/section flex w-full cursor-pointer items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase transition-colors select-none group-data-[collapsible=icon]:hidden hover:text-foreground"
                   >
                     <div className="flex items-center gap-1.5 truncate">
                       <span className="truncate">{section.section}</span>
@@ -826,7 +826,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                           e.stopPropagation()
                           openSettingsModal("sidebar")
                         }}
-                        className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
+                        className="rounded p-0.5 text-grey-vibrant opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
                         title={tSettings("customizeSidebar")}
                         aria-label={tSettings("customizeSidebar")}
                       >
@@ -900,7 +900,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                                     "h-9 w-9",
                                     isDirectActive
                                       ? "text-(--color-primary-vibrant) hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_10%,transparent)] hover:text-(--color-primary-vibrant)"
-                                      : "text-muted-foreground hover:text-foreground"
+                                      : "text-grey-vibrant hover:text-foreground"
                                   )}
                                   onClick={(e: React.MouseEvent) => {
                                     e.preventDefault()
@@ -920,7 +920,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                               href={item.href || "#"}
                               isActive={isDirectActive}
                               tooltip={state === "collapsed" ? item.label : undefined}
-                              className={cn("w-full justify-between gap-2", isDirectActive && "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary")}
+                              className={cn("w-full justify-between gap-2", isDirectActive && "bg-primary-vibrant/10 font-semibold text-primary-vibrant hover:bg-primary-vibrant/15 hover:text-primary-vibrant")}
                               onClick={(e) => {
                                 handleNavClick(e, item.href, item.onClick)
                               }}

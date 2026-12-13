@@ -153,7 +153,7 @@ export function RemoteUrlImportCard(): React.JSX.Element {
       <div className="rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
               <IconWorldDownload className="h-5 w-5" />
             </div>
             <div>

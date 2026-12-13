@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "infisical run --env=dev -- next dev",
+    "dev": "bun -e \"const cmd = ['next', 'dev']; const args = process.env.IRIS_INFISICAL_MANAGED ? cmd : ['infisical', 'run', '--env=' + (process.env.INFISICAL_ENV || 'dev'), '--', ...cmd]; process.exit(Bun.spawnSync(args, { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\"",
     "build": "next build",
     "start": "next start",
     "lint": "bun lint",
@@ -34,7 +34,6 @@
     "@noble/hashes": "^2.5.0",
     "@shadcn/react": "^0.3.1",
     "@simplewebauthn/browser": "^14.2.0",
-    "@workspace/ui": "workspace:*",
     "next-themes": "^0.4.6",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -59,6 +58,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "tailwindcss": "^4.3.5",
     "@types/bun": "^1.4.5",
     "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.6",

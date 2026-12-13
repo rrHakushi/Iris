@@ -4,19 +4,44 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { ThemeProvider } from "next-themes"
 import { RouterProvider } from "react-aria-components"
-import { SessionProvider } from "@/context/session-context"
-import { DirectionProvider } from "@workspace/ui/components/direction"
+import { SessionProvider, useSession } from "@/context/session-context"
 import { IrisSidebarProvider } from "@/components/navigation/sidebar-provider"
-import { UserProvider } from "@/context/user-context"
+import { UserProvider, useUser } from "@/context/user-context"
 import { EncryptionProvider } from "@/context/encryption-context"
-import { WebSocketProvider } from "@/context/websocket-context"
+import { WebSocketProvider, useWebSocket } from "@/context/websocket-context"
 import { NotificationProvider } from "@/context/notification-context"
 import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
 import { LastAppTracker } from "@/components/navigation/last-app-tracker"
 
 import dynamic from "next/dynamic"
 
-const IrisDevTools = process.env.NODE_ENV === "development" ? dynamic(() => import("@/components/dev/iris-dev-tools").then((m) => m.IrisDevTools), { ssr: false }) : () => null
+const IrisDevTools = process.env.NODE_ENV === "development" ? dynamic(() => import("@NamelessLiberty/iris").then((m) => m.IrisDevTools), { ssr: false }) : () => null
+
+function IrisDevToolsBridge() {
+  const { data: session, status: authStatus, update: updateSession } = useSession()
+  const { user, refetchUser } = useUser()
+  const ws = useWebSocket()
+
+  if (process.env.NODE_ENV !== "development") return null
+
+  return (
+    <IrisDevTools
+      appState={{
+        session,
+        authStatus,
+        onRefreshSession: () => {
+          void updateSession()
+        },
+        user,
+        onRefreshUser: () => {
+          void refetchUser()
+        },
+        wsConnected: ws.isConnected,
+        onReconnectWs: () => ws.reconnect(),
+      }}
+    />
+  )
+}
 
 declare module "react-aria-components" {
   interface RouterConfig {
@@ -63,11 +88,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <WebSocketProvider>
               <AlertBusProvider>
                 <NotificationProvider>
-                  <DirectionProvider direction="ltr">
-                    <IrisSidebarProvider>{children}</IrisSidebarProvider>
-                    <AlertBus />
-                    {process.env.NODE_ENV === "development" && <IrisDevTools />}
-                  </DirectionProvider>
+                  <IrisSidebarProvider>{children}</IrisSidebarProvider>
+                  <AlertBus />
+                  {process.env.NODE_ENV === "development" && <IrisDevToolsBridge />}
                 </NotificationProvider>
               </AlertBusProvider>
             </WebSocketProvider>

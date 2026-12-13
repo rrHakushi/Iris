@@ -5,9 +5,9 @@ import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useUser } from "@/context/user-context"
 import { IRISFlags, hasPermission } from "@NamelessLiberty/permissions"
-import { Button } from "@workspace/ui/components/button"
+import { Button } from "@NamelessLiberty/hephaestus"
 import { IconPencil } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 import type { IrisChild, IrisNode, IrisPageSchema } from "./types"
 import { resolveComponent, VOID_HTML_TAGS } from "./registry"
@@ -16,7 +16,7 @@ import { IrisErrorBoundary } from "./error-boundary"
 
 const PageBuilder = dynamic(() => import("@/components/page-builder").then((mod) => mod.PageBuilder), {
   ssr: false,
-  loading: () => <div className="flex flex-1 animate-pulse items-center justify-center p-12 text-sm text-muted-foreground">Loading IrisPage Builder in current layout...</div>,
+  loading: () => <div className="flex flex-1 animate-pulse items-center justify-center p-12 text-sm text-grey-vibrant">Loading IrisPage Builder in current layout...</div>,
 })
 
 export interface IrisPageProps {
@@ -116,7 +116,7 @@ export function IrisPage({ schema: rawSchema, className, canEdit: propsCanEdit, 
     if (!Component) {
       console.warn(`[IrisPage] Unrecognized component type: <${node.type}>`)
       return (
-        <div key={key} className="my-1 rounded-md border border-dashed border-destructive/50 bg-destructive/5 p-2 text-xs text-destructive">
+        <div key={key} className="my-1 rounded-md border border-dashed border-destructive/50 bg-negative-vibrant/5 p-2 text-xs text-negative-vibrant">
           Unknown component: &lt;{node.type}&gt;
         </div>
       )
@@ -200,7 +200,7 @@ export function IrisPage({ schema: rawSchema, className, canEdit: propsCanEdit, 
         {/* Footer always at the bottom of the page */}
         {((showEditButton && canEditPage) || footerExtra) && (
           <footer className="mt-auto flex w-full shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border/40 px-4 pt-10 pb-8 md:px-8">
-            <div className="text-xs text-muted-foreground">
+            <div className="text-xs text-grey-vibrant">
               {activeSchema.title && <span className="font-semibold text-foreground/80">{activeSchema.title}</span>}
               {activeSchema.description && <span className="hidden opacity-70 sm:inline"> — {activeSchema.description}</span>}
             </div>
@@ -212,10 +212,10 @@ export function IrisPage({ schema: rawSchema, className, canEdit: propsCanEdit, 
                   <Button
                     size="xs"
                     variant="outline"
-                    isDisabled={editDisabled || isAcquiringEdit}
+                    disabled={editDisabled || isAcquiringEdit}
                     aria-label={editDisabled ? editDisabledReason : undefined}
-                    className="gap-1.5 text-xs text-muted-foreground shadow-xs hover:text-foreground"
-                    onPress={async () => {
+                    className="gap-1.5 text-xs text-grey-vibrant shadow-xs hover:text-foreground"
+                    onClick={async () => {
                       if (onEdit) {
                         onEdit()
                         return

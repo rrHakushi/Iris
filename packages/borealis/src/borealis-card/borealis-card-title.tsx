@@ -22,7 +22,7 @@ export function BorealisCardTitle({ className, showSubtitle: overrideShowSubtitl
   return (
     <div className={cn("flex min-w-0 flex-col gap-0.5 px-1 py-1.5", className)}>
       {data.href && data.href !== "#" ? (
-        <Link href={data.href} title={data.title} className={cn("block truncate font-mono text-xs font-bold text-foreground transition-colors hover:text-primary hover:underline sm:text-sm", titleClassName)}>
+        <Link href={data.href} title={data.title} className={cn("block truncate font-mono text-xs font-bold text-foreground transition-colors hover:text-primary-vibrant hover:underline sm:text-sm", titleClassName)}>
           {data.title}
         </Link>
       ) : (
@@ -32,13 +32,13 @@ export function BorealisCardTitle({ className, showSubtitle: overrideShowSubtitl
       )}
 
       {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
-        <span title={data.titleNative ?? data.titleSecondary ?? ""} className={cn("block truncate font-mono text-[10px] tracking-tight text-muted-foreground/80", subtitleClassName)}>
+        <span title={data.titleNative ?? data.titleSecondary ?? ""} className={cn("block truncate font-mono text-[10px] tracking-tight text-grey-vibrant/80", subtitleClassName)}>
           {data.titleNative ?? data.titleSecondary}
         </span>
       )}
 
       {shouldShowDescription && descriptionText && (
-        <p title={descriptionText} className={cn("mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground/80 select-none", descriptionClassName)}>
+        <p title={descriptionText} className={cn("mt-0.5 line-clamp-2 text-[11px] leading-snug text-grey-vibrant/80 select-none", descriptionClassName)}>
           {descriptionText}
         </p>
       )}

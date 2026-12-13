@@ -599,7 +599,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
           {
             type: "p",
             props: {
-              className: "text-base text-muted-foreground max-w-xl mx-auto",
+              className: "text-base text-grey-vibrant max-w-xl mx-auto",
             },
             children: "Build dynamic web interfaces directly from JSON with instant wireframe editing.",
           },

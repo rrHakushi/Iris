@@ -32,7 +32,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("customGroups")}</span>
           {onCreateGroup && (
-            <Button type="button" variant="outline" size="xs" onClick={onCreateGroup} className="gap-1 text-[11px] text-primary hover:bg-primary/10 hover:text-primary">
+            <Button type="button" variant="outline" size="xs" onClick={onCreateGroup} className="gap-1 text-[11px] text-primary-vibrant hover:bg-primary-vibrant/10 hover:text-primary-vibrant">
               <IconPlus data-icon="inline-start" className="size-3" />
               <span>{t("createGroup")}</span>
             </Button>
@@ -44,7 +44,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
             <button
               type="button"
               onClick={onCreateGroup}
-              className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border/80 bg-(--surface)/40 p-3 text-xs font-medium text-(--color-grey-vibrant) transition-colors select-none hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+              className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border/80 bg-(--surface)/40 p-3 text-xs font-medium text-(--color-grey-vibrant) transition-colors select-none hover:border-primary/50 hover:bg-primary-vibrant/5 hover:text-primary-vibrant"
             >
               <IconPlus className="size-4" />
               <span>{t("createFirstGroupPrompt")}</span>
@@ -62,7 +62,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                   key={group.id}
                   className={cn(
                     "group flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border p-2 text-xs font-medium transition-all select-none",
-                    isAssigned ? "border-primary/40 bg-primary/5 text-primary shadow-2xs" : "border-border/70 bg-(--surface)/60 text-foreground hover:border-border hover:bg-(--accent)/40"
+                    isAssigned ? "border-primary/40 bg-primary-vibrant/5 text-primary-vibrant shadow-2xs" : "border-border/70 bg-(--surface)/60 text-foreground hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   <button
@@ -71,7 +71,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                     onClick={() => onSelectItem(itemKey)}
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-start outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-primary [&>svg]:size-4">{renderDockGroupIcon(group.icon, "size-4")}</span>
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/40 text-primary-vibrant [&>svg]:size-4">{renderDockGroupIcon(group.icon, "size-4")}</span>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-semibold text-foreground">{group.label}</span>
                       <span className="truncate text-[10px] text-(--color-grey-vibrant)">{t("itemsCount", { count: group.itemKeys.length })}</span>
@@ -80,7 +80,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
 
                   <div className="flex shrink-0 items-center gap-1">
                     {isAssigned && (
-                      <Badge variant="secondary" className="h-4.5 shrink-0 border-primary/20 bg-primary/10 px-1.5 text-[10px] font-bold text-primary">
+                      <Badge variant="secondary" className="h-4.5 shrink-0 border-primary/20 bg-primary-vibrant/10 px-1.5 text-[10px] font-bold text-primary-vibrant">
                         {t("posLabel")} {assignedPos}
                       </Badge>
                     )}
@@ -92,7 +92,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                     )}
 
                     {onDeleteGroup && (
-                      <Button variant="ghost" iconOnly onClick={() => onDeleteGroup(group.id)} className="size-6 text-(--color-grey-vibrant) hover:text-destructive" aria-label={t("deleteGroup")}>
+                      <Button variant="ghost" iconOnly onClick={() => onDeleteGroup(group.id)} className="size-6 text-(--color-grey-vibrant) hover:text-negative-vibrant" aria-label={t("deleteGroup")}>
                         <IconTrash className="size-3" />
                       </Button>
                     )}
@@ -150,7 +150,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                         disabled={!focusedSlot}
                         className={cn(
                           "group flex h-auto min-h-12 w-full items-center justify-between gap-2.5 rounded-2xl border p-2.5 text-start text-xs font-medium transition-all select-none",
-                          isAnyAssigned ? "border-primary/40 bg-primary/5 font-semibold text-primary shadow-2xs" : "border-border/70 bg-(--surface)/60 text-foreground hover:border-border hover:bg-(--accent)/50"
+                          isAnyAssigned ? "border-primary/40 bg-primary-vibrant/5 font-semibold text-primary-vibrant shadow-2xs" : "border-border/70 bg-(--surface)/60 text-foreground hover:border-border hover:bg-(--accent)/50"
                         )}
                       >
                         <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -160,7 +160,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
 
                         <span className="ms-1 flex shrink-0 items-center gap-1.5">
                           {badgeText && (
-                            <Badge variant="secondary" className="h-4.5 border-primary/20 bg-primary/10 px-1.5 text-[10px] font-bold text-primary">
+                            <Badge variant="secondary" className="h-4.5 border-primary/20 bg-primary-vibrant/10 px-1.5 text-[10px] font-bold text-primary-vibrant">
                               {badgeText}
                             </Badge>
                           )}
@@ -179,7 +179,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                                 {item.label} ({t("main")})
                               </span>
                               {parentAssignedPos && (
-                                <Badge variant="secondary" className="h-4 border-primary/20 bg-primary/10 px-1.5 text-[9px] font-bold text-primary">
+                                <Badge variant="secondary" className="h-4 border-primary/20 bg-primary-vibrant/10 px-1.5 text-[9px] font-bold text-primary-vibrant">
                                   {t("posLabel")} {parentAssignedPos}
                                 </Badge>
                               )}
@@ -201,7 +201,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                                   <span className="truncate">{child.label}</span>
                                 </span>
                                 {childAssignedPos && (
-                                  <Badge variant="secondary" className="h-4 border-primary/20 bg-primary/10 px-1.5 text-[9px] font-bold text-primary">
+                                  <Badge variant="secondary" className="h-4 border-primary/20 bg-primary-vibrant/10 px-1.5 text-[9px] font-bold text-primary-vibrant">
                                     {t("posLabel")} {childAssignedPos}
                                   </Badge>
                                 )}
@@ -227,7 +227,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                       onClick={() => onSelectItem(itemKey)}
                       className={cn(
                         "group flex h-auto min-h-12 w-full items-center justify-between gap-2.5 rounded-2xl border p-2.5 text-start text-xs font-medium transition-all select-none",
-                        isAssigned ? "border-primary/40 bg-primary/5 font-semibold text-primary shadow-2xs" : "border-border/70 bg-(--surface)/60 text-foreground hover:border-border hover:bg-(--accent)/50"
+                        isAssigned ? "border-primary/40 bg-primary-vibrant/5 font-semibold text-primary-vibrant shadow-2xs" : "border-border/70 bg-(--surface)/60 text-foreground hover:border-border hover:bg-(--accent)/50"
                       )}
                     >
                       <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -236,7 +236,7 @@ export function DockShortcutsGrid({ groupedItems, tempPositions, focusedSlot, on
                       </span>
 
                       {isAssigned && (
-                        <Badge variant="secondary" className="h-4.5 shrink-0 border-primary/20 bg-primary/10 px-1.5 text-[10px] font-bold text-primary">
+                        <Badge variant="secondary" className="h-4.5 shrink-0 border-primary/20 bg-primary-vibrant/10 px-1.5 text-[10px] font-bold text-primary-vibrant">
                           {t("posLabel")} {assignedPos}
                         </Badge>
                       )}

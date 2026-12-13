@@ -122,7 +122,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
           <div className="space-y-4 py-4">
             {error && (
-              <div className="flex animate-in items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive fade-in-50">
+              <div className="flex animate-in items-center gap-2 rounded-lg border border-destructive/20 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant fade-in-50">
                 <IconAlertCircle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -228,7 +228,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
             )}
 
             <div className="flex items-center justify-end pt-2 text-[11px] text-(--color-grey-vibrant)">
-              <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary">
+              <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary-vibrant">
                 Website <IconExternalLink className="h-3 w-3" />
               </a>
             </div>
