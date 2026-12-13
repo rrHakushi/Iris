@@ -6,7 +6,6 @@ import { createPortal } from "react-dom"
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useDropdownSub } from "./dropdown-context"
-import type { DropdownEffect } from "./dropdown-context"
 import { dropdownContentVariants } from "./dropdown-content"
 
 const SUBMENU_GAP = 4
@@ -15,17 +14,13 @@ const VIEWPORT_PADDING = 8
 /**
  * Props accepted by {@link DropdownSubContent}.
  */
-export interface DropdownSubContentProps extends React.ComponentPropsWithoutRef<"div"> {
-  /** Surface effect. Defaults to `"none"`. */
-  effect?: DropdownEffect
-}
+export type DropdownSubContentProps = React.ComponentPropsWithoutRef<"div">
 
 /**
  * Portal-rendered submenu panel anchored beside {@link DropdownSubTrigger}.
  */
 export function DropdownSubContent({
   className,
-  effect = "none",
   style,
   children,
   ...props
@@ -68,7 +63,7 @@ export function DropdownSubContent({
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(dropdownContentVariants({ effect }), className)}
+      className={cn(dropdownContentVariants(), className)}
       {...props}
     >
       {children}

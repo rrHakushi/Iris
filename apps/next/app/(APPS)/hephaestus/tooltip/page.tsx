@@ -11,14 +11,12 @@ import {
   TooltipTrigger,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  TooltipEffect,
   TooltipSide,
   TooltipVariant,
 } from "@NamelessLiberty/hephaestus"
 
 const SIDES: TooltipSide[] = ["top", "bottom", "left", "right"]
 const VARIANTS: TooltipVariant[] = ["inverted", "default"]
-const EFFECTS: TooltipEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
   label,
@@ -52,7 +50,6 @@ function OptionRow<T extends string>({
 export default function TooltipPage() {
   const [side, setSide] = React.useState<TooltipSide>("top")
   const [variant, setVariant] = React.useState<TooltipVariant>("inverted")
-  const [effect, setEffect] = React.useState<TooltipEffect>("none")
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
@@ -81,7 +78,6 @@ export default function TooltipPage() {
               <TooltipContent
                 side={side}
                 variant={variant}
-                effect={effect}
               >
                 Hephaestus Tooltip ({side})
               </TooltipContent>
@@ -96,12 +92,6 @@ export default function TooltipPage() {
             options={VARIANTS}
             value={variant}
             onChange={setVariant}
-          />
-          <OptionRow
-            label="Effect"
-            options={EFFECTS}
-            value={effect}
-            onChange={setEffect}
           />
         </div>
       </section>

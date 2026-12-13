@@ -363,7 +363,7 @@ export function DiscoverStatusCard({
             >
               <span>{currentSortLabel}</span>
             </DropdownTrigger>
-            <DropdownContent side="bottom" align="end" effect="frost" className="w-48">
+            <DropdownContent side="bottom" align="end" className="w-48">
               {SORT_OPTIONS.map((opt) => {
                 const isSelected = opt.value === sortBy
                 return (

@@ -10,7 +10,6 @@ import { cn } from "../../lib/utils"
 import { useTooltip } from "./tooltip-context"
 import type {
   TooltipAlign,
-  TooltipEffect,
   TooltipSide,
   TooltipVariant,
 } from "./tooltip-context"
@@ -24,7 +23,7 @@ const HALF_DIVISOR = 2
  */
 export const tooltipContentVariants = cva(
   [
-    "pointer-events-none fixed z-[10050] inline-flex w-fit max-w-xs items-center gap-1.5 rounded-(--radius-md) px-3 py-1.5 text-xs font-medium shadow-(--shadow-md)",
+    "pointer-events-none fixed z-[10050] inline-flex w-fit max-w-xs items-center gap-1.5 rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg)! px-3 py-1.5 text-xs font-medium text-(--foreground)! shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
     "alert-enter",
   ].join(" "),
   {
@@ -34,16 +33,9 @@ export const tooltipContentVariants = cva(
         default:
           "border border-(--border) bg-(--surface) text-(--foreground)",
       },
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg)! text-(--foreground)! shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)]! text-(--foreground)! [backdrop-filter:blur(var(--blur-med))]",
-      },
     },
     defaultVariants: {
       variant: "inverted",
-      effect: "none",
     },
   }
 )
@@ -131,18 +123,9 @@ export type TooltipContentProps = React.ComponentPropsWithoutRef<"div"> &
     offset?: number
     /** Visual contrast variant. Defaults to `"inverted"`. */
     variant?: TooltipVariant
-    /** Surface glass/blur effect. Defaults to `"none"`. */
-    effect?: TooltipEffect
     /** Renders a directional arrow pointing toward the trigger. Defaults to `true`. */
     showArrow?: boolean
   }
-
-const ARROW_POSITION_BY_SIDE: Record<TooltipSide, string> = {
-  top: "-bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2",
-  bottom: "-top-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2",
-  left: "-end-1 top-1/2 -translate-y-1/2",
-  right: "-start-1 top-1/2 -translate-y-1/2",
-}
 
 /**
  * Portal-rendered floating tooltip bubble anchored to {@link TooltipTrigger}.
@@ -153,8 +136,7 @@ export function TooltipContent({
   align = "center",
   offset = DEFAULT_OFFSET,
   variant = "inverted",
-  effect = "none",
-  showArrow = true,
+  showArrow: _showArrow = true,
   style,
   children,
   ...props
@@ -213,24 +195,12 @@ export function TooltipContent({
         ...style,
       }}
       className={cn(
-        tooltipContentVariants({ variant, effect }),
+        tooltipContentVariants({ variant }),
         className
       )}
       {...props}
     >
       {children}
-      {showArrow && effect === "none" ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute size-2 rotate-45",
-            variant === "inverted"
-              ? "bg-(--foreground)"
-              : "bg-(--surface) border border-(--border)",
-            ARROW_POSITION_BY_SIDE[side]
-          )}
-        />
-      ) : null}
     </div>,
     document.body
   )

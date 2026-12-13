@@ -20,10 +20,7 @@ import {
   DropdownTrigger,
   Separator,
 } from "@NamelessLiberty/hephaestus"
-import type {
-  DropdownAlign,
-  DropdownEffect,
-} from "@NamelessLiberty/hephaestus"
+import type { DropdownAlign } from "@NamelessLiberty/hephaestus"
 import {
   IconChevronDown,
   IconCopy,
@@ -34,7 +31,6 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 
 const ALIGNS: DropdownAlign[] = ["start", "center", "end"]
-const EFFECTS: DropdownEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
   label,
@@ -67,7 +63,6 @@ function OptionRow<T extends string>({
 
 function DropdownPlayground() {
   const [align, setAlign] = React.useState<DropdownAlign>("start")
-  const [effect, setEffect] = React.useState<DropdownEffect>("none")
   const [showStatusBar, setShowStatusBar] = React.useState(true)
   const [themeMode, setThemeMode] = React.useState("dark")
   const [lastAction, setLastAction] = React.useState("None")
@@ -86,7 +81,7 @@ function DropdownPlayground() {
           <DropdownTrigger variant="outline" endIcon={<IconChevronDown />}>
             Open Menu
           </DropdownTrigger>
-          <DropdownContent align={align} effect={effect}>
+          <DropdownContent align={align}>
             <DropdownLabel>Workspace</DropdownLabel>
             <DropdownGroup>
               <DropdownItem onSelect={() => setLastAction("Profile")}>
@@ -120,7 +115,7 @@ function DropdownPlayground() {
                 <IconShare />
                 Share
               </DropdownSubTrigger>
-              <DropdownSubContent effect={effect}>
+              <DropdownSubContent>
                 <DropdownItem onSelect={() => setLastAction("Copy link")}>
                   <IconCopy />
                   Copy Link
@@ -141,7 +136,6 @@ function DropdownPlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <OptionRow label="Align" options={ALIGNS} value={align} onChange={setAlign} />
-        <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
       </div>
     </section>
   )

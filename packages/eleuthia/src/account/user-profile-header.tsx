@@ -345,7 +345,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                       >
                         {friendStatus.nickname ? `Friends (${friendStatus.nickname})` : "Friends"}
                       </DropdownTrigger>
-                      <DropdownContent side="bottom" align="end" effect="frost" className="w-44">
+                      <DropdownContent side="bottom" align="end" className="w-44">
                         <DropdownItem
                           onSelect={() => {
                             setNicknameInput(friendStatus.nickname || "")
@@ -508,7 +508,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                             {renderBadgeIcon(badge.icon, "size-4")}
                           </button>
                         </TooltipTrigger>
-                        <TooltipContent effect="frost" className="flex flex-col items-start gap-0.5 px-2.5 py-1.5 text-start">
+                        <TooltipContent className="flex flex-col items-start gap-0.5 px-2.5 py-1.5 text-start">
                           <div className="flex items-center gap-1.5">
                             <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
                             <span className="text-xs font-bold text-(--foreground)">{badge.name}</span>

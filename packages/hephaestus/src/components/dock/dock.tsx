@@ -86,7 +86,7 @@ function DockOverflowMenu({
         <IconDots className="size-5" aria-hidden="true" />
         <span className="text-[10px] leading-tight font-medium">More</span>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" effect="frost" className="w-56 p-2">
+      <PopoverContent side="top" align="end" className="w-56 p-2">
         <div className="flex flex-col gap-1">
           {items.map((item, idx) => {
             const active =

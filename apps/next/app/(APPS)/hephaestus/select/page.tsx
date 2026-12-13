@@ -14,13 +14,9 @@ import {
   SelectValue,
   Separator,
 } from "@NamelessLiberty/hephaestus"
-import type {
-  SelectEffect,
-  SelectSize,
-} from "@NamelessLiberty/hephaestus"
+import type { SelectSize } from "@NamelessLiberty/hephaestus"
 
 const SIZES: SelectSize[] = ["s", "m", "l"]
-const EFFECTS: SelectEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
   label,
@@ -53,7 +49,6 @@ function OptionRow<T extends string>({
 
 function SelectPlayground() {
   const [size, setSize] = React.useState<SelectSize>("m")
-  const [effect, setEffect] = React.useState<SelectEffect>("none")
   const [invalid, setInvalid] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
   const [value, setValue] = React.useState("tokyo")
@@ -75,10 +70,10 @@ function SelectPlayground() {
             invalid={invalid}
             disabled={disabled}
           >
-            <SelectTrigger size={size} effect={effect}>
+            <SelectTrigger size={size}>
               <SelectValue placeholder="Choose a region..." />
             </SelectTrigger>
-            <SelectContent effect={effect}>
+            <SelectContent>
               <SelectGroup>
                 <SelectLabel>Asia Pacific</SelectLabel>
                 <SelectItem value="tokyo">Tokyo (ap-northeast-1)</SelectItem>
@@ -97,7 +92,6 @@ function SelectPlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-(--color-grey-vibrant)">States</p>
           <div className="flex flex-wrap gap-2">

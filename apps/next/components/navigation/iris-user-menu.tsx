@@ -1192,7 +1192,6 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           side={popoverSide}
           align="end"
           offset={8}
-          effect="frost"
           style={{
             width: "min(540px, calc(100vw - 32px))",
             maxWidth: "calc(100vw - 32px)",

@@ -67,7 +67,7 @@ export function MultiSelectFilterPopover({
         </span>
       </SelectTrigger>
 
-      <SelectContent effect="frost" className="min-w-48">
+      <SelectContent className="min-w-48">
         {options.length === 0 ? (
           <div className="p-3 text-center text-xs text-grey-vibrant">No options</div>
         ) : (

@@ -29,7 +29,6 @@ import type {
   DialogEffect,
   DialogSize,
   PopoverAlign,
-  PopoverEffect,
   PopoverSide,
   PopoverTriggerProps,
 } from "@NamelessLiberty/hephaestus"
@@ -265,8 +264,6 @@ export interface UnlockVaultPopoverProps {
   align?: PopoverAlign
   /** Distance in pixels between trigger and popover content. */
   offset?: number
-  /** Popover surface effect. */
-  effect?: PopoverEffect
   /** Optional class name applied to {@link PopoverContent}. */
   contentClassName?: string
 }
@@ -287,7 +284,6 @@ export function UnlockVaultPopover({
   side,
   align,
   offset,
-  effect,
   contentClassName,
 }: UnlockVaultPopoverProps): React.JSX.Element {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
@@ -313,7 +309,6 @@ export function UnlockVaultPopover({
         side={side}
         align={align}
         offset={offset}
-        effect={effect}
         className={cn("w-80", contentClassName)}
       >
         {showHeader && (

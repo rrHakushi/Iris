@@ -127,7 +127,6 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                       <DropdownContent
                         side="bottom"
                         align="start"
-                        effect="frost"
                         className="z-[100]! max-h-[140px] w-auto min-w-[115px] [scrollbar-width:thin] overflow-y-auto overscroll-contain text-[10px] shadow-2xl"
                       >
                         {SCORE_OPTIONS.map((scoreVal) => {

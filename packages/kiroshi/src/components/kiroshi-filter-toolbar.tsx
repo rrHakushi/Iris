@@ -55,7 +55,7 @@ function FilterDropdown({
       >
         <span>{label}</span>
       </DropdownTrigger>
-      <DropdownContent side="bottom" align="start" effect="frost" className="w-48">
+      <DropdownContent side="bottom" align="start" className="w-48">
         {options.map((opt) => {
           const isSelected = value === opt.value
           return (

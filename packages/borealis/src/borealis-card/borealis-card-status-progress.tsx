@@ -128,7 +128,7 @@ export function BorealisCardStatusProgress() {
                 >
                   <StatusIcon className="size-3.5 stroke-2" aria-hidden="true" />
                 </DropdownTrigger>
-                <DropdownContent side="bottom" align="start" effect="frost" className={cn(dropdownContentClass, "min-w-[120px]")}>
+                <DropdownContent side="bottom" align="start" className={cn(dropdownContentClass, "min-w-[120px]")}>
                   {STATUS_DROPDOWN_OPTIONS.filter((opt) => !(isReleasingMedia && opt === "COMPLETED")).map((opt) => {
                     const OptIcon = getMediaListStatusIcon(opt, data.type)
                     const optColor = getMediaListStatusColor(opt)
@@ -199,7 +199,7 @@ export function BorealisCardStatusProgress() {
                     >
                       <span>S{currentSeasonNum}</span>
                     </DropdownTrigger>
-                    <DropdownContent side="bottom" align="start" effect="frost" className={dropdownContentClass}>
+                    <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                       {remainingInSeason > 0 ? (
                         <DropdownItem onClick={() => config.onIncrement?.(remainingInSeason)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-primary-vibrant">
                           <IconCheck className="me-1.5 size-3 shrink-0 text-primary-vibrant" />
@@ -242,7 +242,7 @@ export function BorealisCardStatusProgress() {
                         ) : null}
                       </span>
                     </DropdownTrigger>
-                    <DropdownContent side="bottom" align="start" effect="frost" className={dropdownContentClass}>
+                    <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                       <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
                         <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Ep
                       </DropdownItem>
@@ -297,7 +297,7 @@ export function BorealisCardStatusProgress() {
                         ) : null}
                       </span>
                     </DropdownTrigger>
-                    <DropdownContent side="bottom" align="start" effect="frost" className={dropdownContentClass}>
+                    <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                       <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
                         <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Ch
                       </DropdownItem>
@@ -341,7 +341,7 @@ export function BorealisCardStatusProgress() {
                           ) : null}
                         </span>
                       </DropdownTrigger>
-                      <DropdownContent side="bottom" align="start" effect="frost" className={dropdownContentClass}>
+                      <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                         <DropdownItem onClick={() => effectiveOnIncrementVolume(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
                           <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Vol
                         </DropdownItem>
@@ -410,7 +410,7 @@ export function BorealisCardStatusProgress() {
               >
                 <span>{progressDisplayLabel}</span>
               </DropdownTrigger>
-              <DropdownContent side="bottom" align="start" effect="frost" className={dropdownContentClass}>
+              <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                 {isGame ? (
                   <>
                     <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">

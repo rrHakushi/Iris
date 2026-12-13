@@ -135,7 +135,6 @@ export {
 export type {
   DropdownAlign,
   DropdownContextValue,
-  DropdownEffect,
   DropdownRadioContextValue,
   DropdownSide,
   DropdownSubContextValue,
@@ -260,7 +259,6 @@ export type { SelectContentProps } from "./components/select/select-content"
 export { SelectContext, useSelect } from "./components/select/select-context"
 export type {
   SelectContextValue,
-  SelectEffect,
   SelectSize,
 } from "./components/select/select-context"
 export { SelectGroup } from "./components/select/select-group"
@@ -534,7 +532,6 @@ export type {
   PopoverContextValue,
   PopoverSide,
   PopoverAlign,
-  PopoverEffect,
 } from "./components/popover/popover-context"
 export { PopoverTrigger } from "./components/popover/popover-trigger"
 export type { PopoverTriggerProps } from "./components/popover/popover-trigger"
@@ -612,7 +609,6 @@ export type {
   TooltipSide,
   TooltipAlign,
   TooltipVariant,
-  TooltipEffect,
 } from "./components/tooltip/tooltip-context"
 export { TooltipTrigger } from "./components/tooltip/tooltip-trigger"
 export type { TooltipTriggerProps } from "./components/tooltip/tooltip-trigger"

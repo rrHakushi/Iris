@@ -161,7 +161,7 @@ function ScoreRangeDropdown({
       >
         <span>{triggerLabel}</span>
       </DropdownTrigger>
-      <DropdownContent side="bottom" align="end" effect="frost" className="max-h-64 w-24 min-w-0 overflow-y-auto">
+      <DropdownContent side="bottom" align="end" className="max-h-64 w-24 min-w-0 overflow-y-auto">
         {SCORE_OPTIONS.map((score) => {
           const isEndpoint = selected.includes(score)
           const isInRange = selected.length === 2 && score > selected[0]! && score < selected[1]!
@@ -233,7 +233,7 @@ function DateRangePopover({
       >
         <span>{triggerText}</span>
       </PopoverTrigger>
-      <PopoverContent side="bottom" align="end" effect="frost" className="w-auto p-3">
+      <PopoverContent side="bottom" align="end" className="w-auto p-3">
         <Calendar
           mode="range"
           captionLayout="dropdown"
@@ -289,7 +289,7 @@ function RangePopover({
       >
         <span>{activeText}</span>
       </PopoverTrigger>
-      <PopoverContent side="bottom" align="end" effect="frost" className="w-60 p-3">
+      <PopoverContent side="bottom" align="end" className="w-60 p-3">
         <div className="flex items-center gap-2">
           <Input
             type="number"
@@ -550,7 +550,7 @@ export function UserListToolbar({
                 >
                   <span>{filters.adult === "all" ? "Content" : filters.adult.toUpperCase()}</span>
                 </DropdownTrigger>
-                <DropdownContent side="bottom" align="start" effect="frost" className="w-40">
+                <DropdownContent side="bottom" align="start" className="w-40">
                   {(
                     [
                       { value: "sfw", label: "SFW Only" },
@@ -582,7 +582,7 @@ export function UserListToolbar({
               >
                 <span>{currentSortLabel}</span>
               </DropdownTrigger>
-              <DropdownContent side="bottom" align="end" effect="frost" className="w-48">
+              <DropdownContent side="bottom" align="end" className="w-48">
                 {SORT_OPTIONS.map((opt) => {
                   const isSelected = opt.value === sortBy
                   return (
@@ -660,7 +660,7 @@ export function UserListToolbar({
               >
                 <span>{filters.privacy === "all" ? "Privacy" : filters.privacy === "public" ? "Public" : "Private"}</span>
               </DropdownTrigger>
-              <DropdownContent side="bottom" align="start" effect="frost" className="w-40">
+              <DropdownContent side="bottom" align="start" className="w-40">
                 {(
                   [
                     { value: "public", label: "Public Only" },
@@ -694,7 +694,7 @@ export function UserListToolbar({
               >
                 <span>{filters.notes === "all" ? "Notes" : filters.notes === "withNotes" ? "Has Notes" : "No Notes"}</span>
               </DropdownTrigger>
-              <DropdownContent side="bottom" align="start" effect="frost" className="w-40">
+              <DropdownContent side="bottom" align="start" className="w-40">
                 {(
                   [
                     { value: "withNotes", label: "With Notes" },

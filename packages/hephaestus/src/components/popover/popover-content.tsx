@@ -3,16 +3,11 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { cva } from "class-variance-authority"
-import type { VariantProps } from "class-variance-authority"
 
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { usePopover } from "./popover-context"
-import type {
-  PopoverAlign,
-  PopoverEffect,
-  PopoverSide,
-} from "./popover-context"
+import type { PopoverAlign, PopoverSide } from "./popover-context"
 
 const DEFAULT_OFFSET = 8
 const VIEWPORT_PADDING = 8
@@ -23,22 +18,9 @@ const HALF_DIVISOR = 2
  */
 export const popoverContentVariants = cva(
   [
-    "fixed z-50 flex w-72 flex-col gap-3 rounded-(--radius-md) border border-(--border) bg-(--surface) p-4 text-sm text-(--foreground) shadow-(--shadow-lg) outline-none",
+    "fixed z-50 flex w-72 flex-col gap-3 rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-4 text-sm text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none",
     "alert-enter",
-  ].join(" "),
-  {
-    variants: {
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
-    },
-    defaultVariants: {
-      effect: "none",
-    },
-  }
+  ].join(" ")
 )
 
 function computePopoverCoords(
@@ -120,17 +102,14 @@ function computePopoverCoords(
 /**
  * Props accepted by {@link PopoverContent}.
  */
-export type PopoverContentProps = React.ComponentPropsWithoutRef<"div"> &
-  VariantProps<typeof popoverContentVariants> & {
-    /** Preferred side relative to {@link PopoverTrigger}. Defaults to `"bottom"`. */
-    side?: PopoverSide
-    /** Alignment along the perpendicular axis. Defaults to `"center"`. */
-    align?: PopoverAlign
-    /** Pixel gap between trigger and popover panel. Defaults to `8`. */
-    offset?: number
-    /** Surface glass/blur effect. Defaults to `"none"`. */
-    effect?: PopoverEffect
-  }
+export type PopoverContentProps = React.ComponentPropsWithoutRef<"div"> & {
+  /** Preferred side relative to {@link PopoverTrigger}. Defaults to `"bottom"`. */
+  side?: PopoverSide
+  /** Alignment along the perpendicular axis. Defaults to `"center"`. */
+  align?: PopoverAlign
+  /** Pixel gap between trigger and popover panel. Defaults to `8`. */
+  offset?: number
+}
 
 /**
  * Portal-rendered floating panel positioned relative to {@link PopoverTrigger}.
@@ -140,7 +119,6 @@ export function PopoverContent({
   side = "bottom",
   align = "center",
   offset = DEFAULT_OFFSET,
-  effect = "none",
   style,
   children,
   ...props
@@ -210,7 +188,7 @@ export function PopoverContent({
         visibility: coords !== null ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(popoverContentVariants({ effect }), className)}
+      className={cn(popoverContentVariants(), className)}
       {...props}
     >
       {children}

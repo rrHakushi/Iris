@@ -325,7 +325,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                                 {renderBadgeIcon(badge.icon, "size-3")}
                               </button>
                             </TooltipTrigger>
-                            <TooltipContent effect="frost" className="px-2 py-1 text-[10px]">
+                            <TooltipContent className="px-2 py-1 text-[10px]">
                               {badge.name}
                             </TooltipContent>
                           </Tooltip>

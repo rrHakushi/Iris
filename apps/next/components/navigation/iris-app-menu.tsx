@@ -251,7 +251,6 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
         side={popoverSide}
         align="start"
         offset={10}
-        effect="frost"
         className="z-[70]! w-72 overflow-hidden rounded-2xl border border-(--border) p-2 shadow-xl"
       >
         {/* Switcher header */}

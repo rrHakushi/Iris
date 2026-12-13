@@ -13,11 +13,6 @@ export type PopoverSide = "top" | "bottom" | "left" | "right"
 export type PopoverAlign = "start" | "center" | "end"
 
 /**
- * Supported surface effects for {@link PopoverContent}.
- */
-export type PopoverEffect = "none" | "frost" | "blur"
-
-/**
  * Context value shared between {@link Popover} and its subcomponents.
  */
 export type PopoverContextValue = {

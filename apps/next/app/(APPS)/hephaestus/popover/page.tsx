@@ -17,13 +17,11 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import type {
   PopoverAlign,
-  PopoverEffect,
   PopoverSide,
 } from "@NamelessLiberty/hephaestus"
 
 const SIDES: PopoverSide[] = ["top", "bottom", "left", "right"]
 const ALIGNS: PopoverAlign[] = ["start", "center", "end"]
-const EFFECTS: PopoverEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
   label,
@@ -57,7 +55,6 @@ function OptionRow<T extends string>({
 function PopoverPlayground() {
   const [side, setSide] = React.useState<PopoverSide>("bottom")
   const [align, setAlign] = React.useState<PopoverAlign>("center")
-  const [effect, setEffect] = React.useState<PopoverEffect>("none")
 
   return (
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
@@ -71,7 +68,6 @@ function PopoverPlayground() {
           <PopoverContent
             side={side}
             align={align}
-            effect={effect}
           >
             <PopoverHeader>
               <PopoverTitle>Dimensions</PopoverTitle>
@@ -104,12 +100,6 @@ function PopoverPlayground() {
           options={ALIGNS}
           value={align}
           onChange={setAlign}
-        />
-        <OptionRow
-          label="Effect"
-          options={EFFECTS}
-          value={effect}
-          onChange={setEffect}
         />
       </div>
     </section>

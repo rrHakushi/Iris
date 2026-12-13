@@ -84,7 +84,7 @@ export function BrowseRecentQueries({
           >
             <IconTrash className="size-3.5" aria-hidden="true" />
           </DropdownTrigger>
-          <DropdownContent side="bottom" align="end" effect="frost" className="w-48">
+          <DropdownContent side="bottom" align="end" className="w-48">
             <DropdownItem
               variant="destructive"
               onClick={() => onClearCategory()}

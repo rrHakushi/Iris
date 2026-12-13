@@ -13,11 +13,6 @@ export type DropdownAlign = "start" | "center" | "end"
 export type DropdownSide = "bottom" | "top"
 
 /**
- * Supported surface effects for {@link DropdownContent} and {@link DropdownSubContent}.
- */
-export type DropdownEffect = "none" | "frost" | "blur"
-
-/**
  * Context value shared by {@link Dropdown} with its trigger, content, and items.
  */
 export interface DropdownContextValue {

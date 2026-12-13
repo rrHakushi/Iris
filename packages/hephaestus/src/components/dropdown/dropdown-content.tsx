@@ -3,16 +3,11 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { cva } from "class-variance-authority"
-import type { VariantProps } from "class-variance-authority"
 
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useDropdown } from "./dropdown-context"
-import type {
-  DropdownAlign,
-  DropdownEffect,
-  DropdownSide,
-} from "./dropdown-context"
+import type { DropdownAlign, DropdownSide } from "./dropdown-context"
 
 const DEFAULT_OFFSET = 6
 const VIEWPORT_PADDING = 8
@@ -23,22 +18,9 @@ const HALF_DIVISOR = 2
  */
 export const dropdownContentVariants = cva(
   [
-    "fixed z-50 min-w-44 rounded-(--radius-md) border border-(--border) bg-(--surface) p-1 text-(--foreground) shadow-(--shadow-md) outline-none",
+    "fixed z-50 min-w-44 rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-1 text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none",
     "alert-enter",
-  ].join(" "),
-  {
-    variants: {
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
-    },
-    defaultVariants: {
-      effect: "none",
-    },
-  }
+  ].join(" ")
 )
 
 function computeDropdownCoords(
@@ -76,17 +58,13 @@ function computeDropdownCoords(
 /**
  * Props accepted by {@link DropdownContent}.
  */
-export interface DropdownContentProps
-  extends React.ComponentPropsWithoutRef<"div">,
-    VariantProps<typeof dropdownContentVariants> {
+export interface DropdownContentProps extends React.ComponentPropsWithoutRef<"div"> {
   /** Preferred vertical side relative to the trigger. Defaults to `"bottom"`. */
   side?: DropdownSide
   /** Horizontal alignment relative to the trigger. Defaults to `"start"`. */
   align?: DropdownAlign
   /** Pixel gap between trigger and menu. Defaults to `6`. */
   offset?: number
-  /** Surface effect. Defaults to `"none"`. */
-  effect?: DropdownEffect
   /** Optional portal target element. Defaults to `document.body`. */
   container?: Element | DocumentFragment | null
   /** Optional external anchor element when no {@link DropdownTrigger} is rendered. */
@@ -101,7 +79,6 @@ export function DropdownContent({
   side = "bottom",
   align = "start",
   offset = DEFAULT_OFFSET,
-  effect = "none",
   container,
   anchorEl,
   style,
@@ -157,7 +134,7 @@ export function DropdownContent({
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(dropdownContentVariants({ effect }), className)}
+      className={cn(dropdownContentVariants(), className)}
       {...props}
     >
       {children}
