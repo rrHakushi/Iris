@@ -40,6 +40,8 @@ import {
   IconLink,
   IconDatabase,
   IconPuzzle,
+  ICON_REGISTRY_MAP,
+  LazyIcon,
   type HephaestusIcon as TablerIcon,
 } from "@NamelessLiberty/hephaestus/icons"
 
@@ -167,6 +169,10 @@ export function renderBookmarkIcon(iconId?: string | null, className = "size-5",
       const IconComponent = option.icon
       return <IconComponent className={className} style={style} />
     }
+  }
+
+  if (ICON_REGISTRY_MAP[iconId]) {
+    return <LazyIcon name={iconId} className={className} style={style} />
   }
 
   return <IconBookmark className={className} style={style} />
