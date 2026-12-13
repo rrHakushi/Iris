@@ -74,8 +74,57 @@ export abstract class SessionServ {
   }
 
   /**
+   * Generates a new access + refresh token pair for an existing session, updates DB, and updates Redis caches.
+   */
+  private static async issueRotatedTokens(
+    session: { id: string; userId: string; accessTokenHash: string },
+    oldRefreshHash: string,
+    request: Request
+  ): Promise<IssuedSessionPair> {
+    const newAccessToken = generateOpaqueToken(TOKEN_PREFIX.SESSION_ACCESS, OAUTH_BYTES.DEFAULT_TOKEN)
+    const newRefreshToken = generateOpaqueToken(TOKEN_PREFIX.SESSION_REFRESH, OAUTH_BYTES.DEFAULT_TOKEN)
+    const newAccessHash = sha256Hex(newAccessToken)
+    const newRefreshHash = sha256Hex(newRefreshToken)
+    const now = new Date()
+    const accessExpiresAtDate = new Date(now.getTime() + ELEUTHIA_SESSION.ACCESS_TOKEN_TTL_MS)
+    const graceUntilDate = new Date(now.getTime() + ELEUTHIA_SESSION.REFRESH_GRACE_MS)
+    const currentIp = extractClientIp(request)
+
+    await prisma.orm.public.Session.where({ id: session.id }).update({
+      accessTokenHash: newAccessHash,
+      accessExpiresAt: accessExpiresAtDate,
+      refreshTokenHash: newRefreshHash,
+      previousRefreshTokenHash: oldRefreshHash,
+      previousRefreshGraceUntil: graceUntilDate,
+      lastActiveAt: now,
+      ...(currentIp ? { lastIpAddress: currentIp } : {}),
+    })
+
+    const issued: IssuedSessionPair = {
+      sessionId: session.id,
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      accessExpiresAt: accessExpiresAtDate.getTime(),
+    }
+
+    const accessCacheRecord: CachedSessionAccessRecord = {
+      sessionId: session.id,
+      userId: session.userId,
+      accessExpiresAtMs: accessExpiresAtDate.getTime(),
+    }
+
+    await Promise.all([
+      invalidateCache([`${SESSION_ACCESS_CACHE_PREFIX}${session.accessTokenHash}`]),
+      setCachedData(`${SESSION_ACCESS_CACHE_PREFIX}${newAccessHash}`, accessCacheRecord, ELEUTHIA_SESSION.ACCESS_TOKEN_TTL_SECONDS),
+      setCachedData(`${SESSION_RT_GRACE_CACHE_PREFIX}${oldRefreshHash}`, issued satisfies GraceRefreshPayload, ELEUTHIA_SESSION.REFRESH_GRACE_SECONDS),
+    ])
+
+    return issued
+  }
+
+  /**
    * Rotates a session's access and refresh tokens.
-   * Uses a 15-second grace window for concurrent client retries; any reuse outside
+   * Uses a 60-second grace window for concurrent client retries; any reuse outside
    * the grace window is treated as token theft/replay and hard-deletes the session.
    */
   static async refreshSession(rawRefreshToken: string, request: Request): Promise<IssuedSessionPair> {
@@ -92,45 +141,7 @@ export abstract class SessionServ {
     }).first()
 
     if (session) {
-      const newAccessToken = generateOpaqueToken(TOKEN_PREFIX.SESSION_ACCESS, OAUTH_BYTES.DEFAULT_TOKEN)
-      const newRefreshToken = generateOpaqueToken(TOKEN_PREFIX.SESSION_REFRESH, OAUTH_BYTES.DEFAULT_TOKEN)
-      const newAccessHash = sha256Hex(newAccessToken)
-      const newRefreshHash = sha256Hex(newRefreshToken)
-      const now = new Date()
-      const accessExpiresAtDate = new Date(now.getTime() + ELEUTHIA_SESSION.ACCESS_TOKEN_TTL_MS)
-      const graceUntilDate = new Date(now.getTime() + ELEUTHIA_SESSION.REFRESH_GRACE_MS)
-      const currentIp = extractClientIp(request)
-
-      await prisma.orm.public.Session.where({ id: session.id }).update({
-        accessTokenHash: newAccessHash,
-        accessExpiresAt: accessExpiresAtDate,
-        refreshTokenHash: newRefreshHash,
-        previousRefreshTokenHash: oldRefreshHash,
-        previousRefreshGraceUntil: graceUntilDate,
-        lastActiveAt: now,
-        ...(currentIp ? { lastIpAddress: currentIp } : {}),
-      })
-
-      const issued: IssuedSessionPair = {
-        sessionId: session.id,
-        accessToken: newAccessToken,
-        refreshToken: newRefreshToken,
-        accessExpiresAt: accessExpiresAtDate.getTime(),
-      }
-
-      const accessCacheRecord: CachedSessionAccessRecord = {
-        sessionId: session.id,
-        userId: session.userId,
-        accessExpiresAtMs: accessExpiresAtDate.getTime(),
-      }
-
-      await Promise.all([
-        invalidateCache([`${SESSION_ACCESS_CACHE_PREFIX}${session.accessTokenHash}`]),
-        setCachedData(`${SESSION_ACCESS_CACHE_PREFIX}${newAccessHash}`, accessCacheRecord, ELEUTHIA_SESSION.ACCESS_TOKEN_TTL_SECONDS),
-        setCachedData(`${SESSION_RT_GRACE_CACHE_PREFIX}${oldRefreshHash}`, issued satisfies GraceRefreshPayload, ELEUTHIA_SESSION.REFRESH_GRACE_SECONDS),
-      ])
-
-      return issued
+      return await SessionServ.issueRotatedTokens(session, oldRefreshHash, request)
     }
 
     // 2. Grace / Replay path: check previousRefreshTokenHash
@@ -146,6 +157,9 @@ export abstract class SessionServ {
         if (cachedGrace) {
           return cachedGrace
         }
+        // Grace window is still active, but cache missed (e.g. Redis restart/eviction).
+        // Issue a fresh pair instead of revoking a legitimate concurrent retry.
+        return await SessionServ.issueRotatedTokens(previousMatch, oldRefreshHash, request)
       }
 
       // Replay detected outside grace window -> revoke entire session immediately

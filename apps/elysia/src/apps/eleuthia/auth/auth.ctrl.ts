@@ -79,7 +79,9 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
           sessionId: issued.sessionId,
         }
       } catch (err) {
-        clearSessionCookies(cookieBag)
+        if (err instanceof Unauthorized) {
+          clearSessionCookies(cookieBag)
+        }
         throw err
       }
     }

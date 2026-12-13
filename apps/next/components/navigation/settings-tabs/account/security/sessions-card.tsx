@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react"
 import { Button, Badge, Spinner, toast } from "@NamelessLiberty/hephaestus"
-import { IconDevices, IconDeviceDesktop, IconBrowser, IconPuzzle, IconTerminal2, IconTrash, IconRefresh, IconLogout } from "@NamelessLiberty/hephaestus/icons"
+import { IconDevices, IconDeviceDesktop, IconDeviceMobile, IconDeviceTv, IconBrowser, IconPuzzle, IconTerminal2, IconTrash, IconRefresh, IconLogout } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 interface SessionItem {
   id: string
@@ -17,10 +17,75 @@ interface SessionItem {
   isCurrent: boolean
 }
 
-function getClientIcon(clientType: string) {
-  switch (clientType) {
-    case "tauri":
+type DeviceKind = "desktop" | "mobile" | "tv" | "extension" | "api" | "web"
+
+function parseUserAgentSummary(ua: string): string | null {
+  let browser = "Browser"
+  if (ua.includes("Firefox/") && !ua.includes("Seamonkey/")) browser = "Firefox"
+  else if (ua.includes("Edg/") || ua.includes("Edge/")) browser = "Edge"
+  else if (ua.includes("OPR/") || ua.includes("Opera/")) browser = "Opera"
+  else if (ua.includes("Vivaldi/")) browser = "Vivaldi"
+  else if (ua.includes("Brave/")) browser = "Brave"
+  else if (ua.includes("Chrome/") && !ua.includes("Chromium/")) browser = "Chrome"
+  else if (ua.includes("Safari/") && !ua.includes("Chrome/") && !ua.includes("Chromium/")) browser = "Safari"
+  else if (ua.includes("Tauri")) browser = "IRIS Desktop"
+  else if (ua.includes("curl/")) browser = "curl"
+
+  let os: string | null = null
+  if (ua.includes("AppleTV")) os = "Apple TV"
+  else if (ua.includes("Tizen")) os = "Samsung TV"
+  else if (ua.includes("Web0S") || ua.includes("webOS")) os = "LG TV"
+  else if (ua.includes("Roku")) os = "Roku"
+  else if (ua.includes("Android TV") || ua.includes("BRAVIA") || ua.includes("SHIELD")) os = "Android TV"
+  else if (ua.includes("Windows NT")) os = "Windows"
+  else if (ua.includes("Android")) os = "Android"
+  else if (ua.includes("iPad")) os = "iPadOS"
+  else if (ua.includes("iPhone") || ua.includes("iPod")) os = "iOS"
+  else if (ua.includes("CrOS")) os = "ChromeOS"
+  else if (ua.includes("Mac OS X") || ua.includes("Macintosh")) os = "macOS"
+  else if (ua.includes("Linux")) os = "Linux"
+
+  if (!os && browser === "Browser") return null
+  return os ? `${browser} on ${os}` : browser
+}
+
+function getDisplayDeviceName(item: SessionItem): string {
+  const raw = item.deviceName?.trim()
+  if (raw && raw !== "Device" && raw !== "Unknown Device") {
+    return raw
+  }
+  if (item.userAgent) {
+    const parsed = parseUserAgentSummary(item.userAgent)
+    if (parsed) return parsed
+  }
+  return raw || "Unknown Device"
+}
+
+function getDeviceKind(item: SessionItem, displayName: string): { kind: DeviceKind; label: string } {
+  if (item.clientType === "extension") return { kind: "extension", label: "Extension" }
+  if (item.clientType === "api") return { kind: "api", label: "API" }
+
+  const haystack = `${displayName} ${item.userAgent ?? ""}`.toLowerCase()
+  if (haystack.includes("android tv") || haystack.includes("apple tv") || haystack.includes("samsung tv") || haystack.includes("lg tv") || haystack.includes("roku") || haystack.includes("tizen") || haystack.includes("webos") || haystack.includes("bravia")) {
+    return { kind: "tv", label: "TV" }
+  }
+  if (haystack.includes("android") || haystack.includes("iphone") || haystack.includes("ipad") || haystack.includes("ipod") || haystack.includes("ios") || haystack.includes("mobile")) {
+    return { kind: "mobile", label: "Mobile" }
+  }
+  if (item.clientType === "tauri" || haystack.includes("windows") || haystack.includes("macos") || haystack.includes("mac os") || haystack.includes("linux") || haystack.includes("chromeos")) {
+    return { kind: "desktop", label: "Desktop" }
+  }
+  return { kind: "web", label: "Browser" }
+}
+
+function getClientIcon(kind: DeviceKind) {
+  switch (kind) {
+    case "desktop":
       return <IconDeviceDesktop className="size-4 text-primary" />
+    case "mobile":
+      return <IconDeviceMobile className="size-4 text-primary" />
+    case "tv":
+      return <IconDeviceTv className="size-4 text-primary" />
     case "extension":
       return <IconPuzzle className="size-4 text-primary" />
     case "api":
@@ -146,18 +211,23 @@ export function SessionsCard(): React.JSX.Element {
         <div className="space-y-2.5">
           {sessions.map((item) => {
             const displayIp = item.lastIpAddress || item.ipAddress
+            const displayName = getDisplayDeviceName(item)
+            const device = getDeviceKind(item, displayName)
             return (
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/60 p-3.5">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-(--accent)/40">{getClientIcon(item.clientType)}</div>
+                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-(--accent)/40">{getClientIcon(device.kind)}</div>
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-xs font-semibold text-foreground">{item.deviceName}</span>
+                      <span className="truncate text-xs font-semibold text-foreground">{displayName}</span>
                       {item.isCurrent && (
                         <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                           Current
                         </Badge>
                       )}
+                      <Badge variant="outline" className="text-(--color-grey-vibrant)">
+                        {device.label}
+                      </Badge>
                       <Badge variant="outline" className="text-(--color-grey-vibrant)">
                         {item.authMethod}
                       </Badge>

@@ -38,7 +38,9 @@ async function refreshBrowserSession(): Promise<boolean> {
       })
 
       if (!res.ok) {
-        window.dispatchEvent(new Event("iris-session-expired"))
+        if (res.status === 401) {
+          window.dispatchEvent(new Event("iris-session-expired"))
+        }
         return false
       }
       return true
