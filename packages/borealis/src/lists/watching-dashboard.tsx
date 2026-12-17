@@ -1176,7 +1176,7 @@ export function WatchingDashboard(): React.JSX.Element {
       )
       await saveListEntry(mediaType, mediaId, payload)
       invalidateWatchingCache(userId)
-      handleEntryUpdated(item.entry.id, payload)
+      handleEntryUpdated(item.entry.id, { ...payload, private: payload.isPrivate })
       toast.success("List entry updated")
     },
     [handleEntryUpdated, userId]

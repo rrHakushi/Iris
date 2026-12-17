@@ -90,7 +90,6 @@ export function BorealisCardStatusProgress() {
   if (isEntity || config.showExtras === false) return null
 
   const isMovie = data.type === "movie" || data.type === "movies"
-  const isReleasingMedia = String((data.raw?.media ?? data.raw)?.status ?? "").toUpperCase() === "RELEASING"
   const hasListStatus = Boolean(data.listStatus)
   const shouldShowProgress = !isMovie && config.showProgress !== false && Boolean(data.progress)
 
@@ -129,7 +128,7 @@ export function BorealisCardStatusProgress() {
                   <StatusIcon className="size-3.5 stroke-2" aria-hidden="true" />
                 </DropdownTrigger>
                 <DropdownContent side="bottom" align="start" className={cn(dropdownContentClass, "min-w-[120px]")}>
-                  {STATUS_DROPDOWN_OPTIONS.filter((opt) => !(isReleasingMedia && opt === "COMPLETED")).map((opt) => {
+                  {STATUS_DROPDOWN_OPTIONS.map((opt) => {
                     const OptIcon = getMediaListStatusIcon(opt, data.type)
                     const optColor = getMediaListStatusColor(opt)
                     const optLabel = getMediaListStatusText(opt, data.type)
@@ -247,7 +246,7 @@ export function BorealisCardStatusProgress() {
                         <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Ep
                       </DropdownItem>
                       <BorealisProgressCustomInput max={remainingTotal > 0 ? remainingTotal : undefined} unit="eps" onApply={(amount) => config.onIncrement?.(amount)} />
-                      {!isReleasingMedia && remainingTotal > 1 && (
+                      {remainingTotal > 1 && (
                         <DropdownItem onClick={() => config.onIncrement?.(remainingTotal)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-emerald-400">
                           <IconCheck className="me-1.5 size-3 shrink-0 text-emerald-400" />
                           Finish Series

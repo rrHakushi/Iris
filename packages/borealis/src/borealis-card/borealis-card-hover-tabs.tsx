@@ -353,7 +353,7 @@ export function BorealisCardHoverEditForm({
   const currentStatusLabel = getMediaListStatusText(draftStatus, data.type)
 
   return (
-    <div className="flex shrink-0 flex-col gap-3 p-4 select-none">
+    <div className="panel-enter flex shrink-0 flex-col gap-3 p-4 select-none">
       {/* Row 1: Status | Score | Rewatches */}
       <div className={cn("grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] gap-2", statusDropdownOpen ? "relative z-50" : "relative z-20")}>
         {/* Status Dropdown */}
@@ -379,10 +379,7 @@ export function BorealisCardHoverEditForm({
                 style={{ zIndex: 99999 }}
                 className="absolute start-0 top-full z-[99999] mt-1 w-48 rounded-(--radius-lg) border border-(--frost-border) bg-(--frost-bg) p-1.5 text-(--foreground) shadow-2xl [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
               >
-                {STATUS_DROPDOWN_OPTIONS.filter((st) => {
-                  const mediaStatus = String((data.raw?.media ?? data.raw)?.status ?? "").toUpperCase()
-                  return !(mediaStatus === "RELEASING" && st === "COMPLETED")
-                }).map((st) => {
+                {STATUS_DROPDOWN_OPTIONS.map((st) => {
                   const IconComp = getMediaListStatusIcon(st)
                   const stColor = getMediaListStatusColor(st)
                   const label = getMediaListStatusText(st, data.type)
@@ -682,22 +679,18 @@ export function BorealisCardHoverEditForm({
           <IconFlag className="size-3 text-primary-vibrant" />
           <span>Priority</span>
         </label>
-        <div className="grid grid-cols-3 gap-1 rounded-(--radius-lg) border border-(--border) bg-(--surface)/55 p-1">
-          {(["LOW", "MEDIUM", "HIGH", "HIGHER", "ULTRA", "EXTREME"] as const).map((p) => {
+        <div className="grid grid-cols-4 gap-1 rounded-(--radius-lg) border border-(--border) bg-(--surface)/55 p-1">
+          {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
             const isSelected = (draftPriority || "LOW").toUpperCase() === p
             const label = p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()
             const activeClass =
-              p === "EXTREME"
-                ? "border-(--color-deep-purple-vibrant)/50 bg-(--color-deep-purple-vibrant)/15 text-(--color-deep-purple-vibrant)"
-                : p === "ULTRA"
-                  ? "border-(--color-priority-ultra-vibrant)/50 bg-(--color-priority-ultra-vibrant)/15 text-(--color-priority-ultra-vibrant)"
-                  : p === "HIGHER"
-                    ? "border-(--color-dark-blue-vibrant)/50 bg-(--color-dark-blue-vibrant)/15 text-(--color-dark-blue-vibrant)"
-                    : p === "HIGH"
-                      ? "border-(--color-priority-high-vibrant)/50 bg-(--color-priority-high-vibrant)/15 text-(--color-priority-high-vibrant)"
-                      : p === "MEDIUM"
-                        ? "border-(--color-priority-medium-vibrant)/50 bg-(--color-priority-medium-vibrant)/15 text-(--color-priority-medium-vibrant)"
-                        : "border-(--color-priority-low-vibrant)/50 bg-(--color-priority-low-vibrant)/15 text-(--color-priority-low-vibrant)"
+              p === "ULTRA"
+                ? "border-(--color-priority-ultra-vibrant)/50 bg-(--color-priority-ultra-vibrant)/15 text-(--color-priority-ultra-vibrant)"
+                : p === "HIGH"
+                  ? "border-(--color-priority-high-vibrant)/50 bg-(--color-priority-high-vibrant)/15 text-(--color-priority-high-vibrant)"
+                  : p === "MEDIUM"
+                    ? "border-(--color-priority-medium-vibrant)/50 bg-(--color-priority-medium-vibrant)/15 text-(--color-priority-medium-vibrant)"
+                    : "border-(--color-priority-low-vibrant)/50 bg-(--color-priority-low-vibrant)/15 text-(--color-priority-low-vibrant)"
             return (
               <button
                 key={p}

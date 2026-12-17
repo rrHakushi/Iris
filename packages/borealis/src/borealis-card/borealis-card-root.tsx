@@ -179,9 +179,6 @@ export function BorealisCardRoot({
     className,
   }
 
-  const rawEntry = data.raw?.entry ?? data.raw?.listEntry ?? data.raw
-  const entryPriority = (rawEntry?.priority ?? data.priority ?? "").toUpperCase()
-
   return (
     <BorealisCardContext.Provider
       value={{
@@ -216,11 +213,6 @@ export function BorealisCardRoot({
         onMouseLeave={handleMouseLeave}
         className={cn(
           "bcard group/bcard relative flex rounded-(--radius-xl) border border-(--border) bg-(--surface) text-primary-vibrant shadow-(--shadow-sm) transition-all duration-200 hover:border-primary/50 hover:shadow-(--shadow-md)",
-          entryPriority === "EXTREME" && "border-e-2 border-t-2 border-e-(--color-deep-purple-vibrant) border-t-(--color-deep-purple-vibrant)",
-          entryPriority === "ULTRA" && "border-e-2 border-t-2 border-e-(--color-priority-ultra-vibrant) border-t-(--color-priority-ultra-vibrant)",
-          entryPriority === "HIGHER" && "border-e-2 border-t-2 border-e-(--color-dark-blue-vibrant) border-t-(--color-dark-blue-vibrant)",
-          entryPriority === "HIGH" && "border-e-2 border-t-2 border-e-(--color-priority-high-vibrant) border-t-(--color-priority-high-vibrant)",
-          entryPriority === "MEDIUM" && "border-e-2 border-t-2 border-e-(--color-priority-medium-vibrant) border-t-(--color-priority-medium-vibrant)",
           expanded
             ? cn("w-full items-center gap-3 p-2 sm:gap-4", imagePosition === "right" || imagePosition === "end" ? "flex-row-reverse text-start" : "flex-row text-start")
             : cn("shrink-0 flex-col p-1.5", size === "sm" && "w-32 text-xs", size === "md" && "w-40 text-sm", size === "lg" && "w-48 text-base"),

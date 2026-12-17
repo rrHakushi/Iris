@@ -491,7 +491,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
                       const mediaType = cat.id as MediaListType
                       const normalizedItem: ListEntryData =
                         fav.entry && fav.media
-                          ? fav
+                          ? { entry: fav.entry, media: fav.media }
                           : {
                               entry: fav.entry || {
                                 id: 0,

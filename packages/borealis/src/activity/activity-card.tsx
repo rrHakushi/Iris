@@ -7,7 +7,7 @@ import { Dialog, DialogAction, DialogCancel, DialogContent, DialogDescription, D
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Input } from "@NamelessLiberty/hephaestus"
-import { Tooltip, TooltipTrigger } from "@NamelessLiberty/hephaestus"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { getDisplayNameEffectClasses, getDisplayNameStyleCss } from "@NamelessLiberty/shared"
 import { toast } from "@NamelessLiberty/hephaestus"
@@ -554,12 +554,14 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                 </Badge>
               )}
 
-              <TooltipTrigger delay={200}>
-                <button type="button" tabIndex={0} className="cursor-default rounded-sm text-[11px] text-grey-vibrant tabular-nums outline-none hover:text-foreground focus-visible:underline">
-                  <time dateTime={item.createdAt}>{formatRelativeTime(item.createdAt)}</time>
-                </button>
-                <Tooltip>{formatExactTimestamp(item.createdAt)}</Tooltip>
-              </TooltipTrigger>
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger>
+                  <button type="button" tabIndex={0} className="cursor-default rounded-sm text-[11px] text-grey-vibrant tabular-nums outline-none hover:text-foreground focus-visible:underline">
+                    <time dateTime={item.createdAt}>{formatRelativeTime(item.createdAt)}</time>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{formatExactTimestamp(item.createdAt)}</TooltipContent>
+              </Tooltip>
             </div>
           </div>
 
@@ -626,9 +628,8 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
 
             {item.canDelete && (
               <div className="ms-auto">
-                <DialogTrigger>
-                  <Button
-                    type="button"
+                <Dialog>
+                  <DialogTrigger
                     variant="ghost"
                     size="xs"
                     disabled={deleting}
@@ -636,7 +637,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                     className="text-grey-vibrant/70 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100 sm:opacity-0 sm:group-hover/activity:opacity-100"
                   >
                     {deleting ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconTrash className="size-3.5" />}
-                  </Button>
+                  </DialogTrigger>
                   <DialogContent size="s">
                     <DialogHeader>
                       <DialogTitle>Delete activity?</DialogTitle>
@@ -649,7 +650,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                       </DialogAction>
                     </DialogFooter>
                   </DialogContent>
-                </DialogTrigger>
+                </Dialog>
               </div>
             )}
           </div>

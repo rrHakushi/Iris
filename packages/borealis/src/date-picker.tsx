@@ -2,12 +2,8 @@
 
 import * as React from "react"
 import { parseDate, type CalendarDate, getLocalTimeZone, today } from "@internationalized/date"
-import { Dialog, Heading } from "react-aria-components"
 import { IconCalendar, IconX } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@NamelessLiberty/hephaestus"
-import { Calendar } from "@NamelessLiberty/hephaestus"
-import { Popover, PopoverTrigger } from "@NamelessLiberty/hephaestus"
-import { cn } from "@NamelessLiberty/hephaestus"
+import { Calendar, Popover, PopoverContent, PopoverTrigger, cn } from "@NamelessLiberty/hephaestus"
 
 export interface BorealisDatePickerProps {
   value?: string | null
@@ -66,6 +62,8 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
     }
   }, [maxValue])
 
+  const [open, setOpen] = React.useState(false)
+
   const handleSelect = (newDate: CalendarDate | null, close?: () => void) => {
     if (newDate) {
       if (minDate && newDate.compare(minDate) < 0) return
@@ -102,12 +100,48 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
     }
   }, [date])
 
-  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const selectedJsDate = React.useMemo<Date | undefined>(() => {
+    if (!date) return undefined
+    try {
+      return date.toDate(getLocalTimeZone())
+    } catch {
+      return undefined
+    }
+  }, [date])
+
+  const minJsDate = React.useMemo<Date | undefined>(() => {
+    if (!minDate) return undefined
+    try {
+      return minDate.toDate(getLocalTimeZone())
+    } catch {
+      return undefined
+    }
+  }, [minDate])
+
+  const maxJsDate = React.useMemo<Date | undefined>(() => {
+    if (!maxDate) return undefined
+    try {
+      return maxDate.toDate(getLocalTimeZone())
+    } catch {
+      return undefined
+    }
+  }, [maxDate])
+
+  const handleCalendarSelect = (val: Date | { from?: Date; to?: Date } | Date[] | undefined) => {
+    const picked = val instanceof Date ? val : undefined
+    if (!picked) {
+      onChange(null)
+      setOpen(false)
+      return
+    }
+    const ymd = `${picked.getFullYear()}-${String(picked.getMonth() + 1).padStart(2, "0")}-${String(picked.getDate()).padStart(2, "0")}`
+    onChange(ymd)
+    setOpen(false)
+  }
 
   return (
-    <PopoverTrigger>
-      <Button
-        ref={triggerRef}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         variant="ghost"
         disabled={disabled}
         aria-label={ariaLabel}
@@ -145,62 +179,46 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
             <IconX className="size-3" />
           </span>
         ) : null}
-      </Button>
+      </PopoverTrigger>
 
-      <Popover
-        aria-label={ariaLabel || "Select date"}
-        shouldFlip
-        containerPadding={12}
-        placement={align === "end" ? "bottom end" : "bottom start"}
-        className="border-frost bg-frost z-[10000] w-auto overflow-hidden rounded-xl border p-0 text-zinc-100 shadow-2xl backdrop-blur-2xl"
-        shouldCloseOnInteractOutside={(element) => {
-          if (!element) return true
-          const isTrigger = triggerRef.current?.contains(element)
-          const isPopover = Boolean(element.closest?.('[data-slot="popover-content"], .react-aria-Popover, [data-slot="calendar"]'))
-          if (isTrigger) return false
-          if (isPopover) return false
-          return true
-        }}
+      <PopoverContent
+        side="bottom"
+        align={align}
+        className="border-frost bg-frost z-[10000] w-auto gap-0 overflow-hidden rounded-xl border p-0 text-zinc-100 shadow-2xl backdrop-blur-2xl"
       >
-        <Dialog aria-label={ariaLabel || "Choose date"} className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto outline-none">
-          {({ close }: any) => (
-            <>
-              <Heading slot="title" className="sr-only">
-                {ariaLabel || "Choose date"}
-              </Heading>
-              <Calendar
-                aria-label={ariaLabel || "Choose date"}
-                value={date as any}
-                minValue={minDate || undefined}
-                maxValue={maxDate || undefined}
-                onChange={(val: any) => handleSelect(val as CalendarDate, close)}
-                className="bg-transparent p-3"
-              />
-              <div className="border-frost/60 bg-frost/40 flex items-center justify-between border-t px-3 py-2 text-xs">
-                <button
-                  type="button"
-                  disabled={isTodayDisabled}
-                  onClick={() => handleSetToday(close)}
-                  className={cn("cursor-pointer text-[11px] font-medium text-primary-vibrant transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
-                >
-                  Today
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange(null)
-                    if (close) close()
-                  }}
-                  className="cursor-pointer text-[11px] text-zinc-400 transition-colors hover:text-red-400"
-                >
-                  Clear
-                </button>
-              </div>
-            </>
-          )}
-        </Dialog>
-      </Popover>
-    </PopoverTrigger>
+        <div className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto outline-none">
+          <Calendar
+            mode="single"
+            selected={selectedJsDate}
+            defaultMonth={selectedJsDate}
+            minDate={minJsDate}
+            maxDate={maxJsDate}
+            onSelect={handleCalendarSelect}
+            className="border-0 bg-transparent p-3 shadow-none"
+          />
+          <div className="border-frost/60 bg-frost/40 flex items-center justify-between border-t px-3 py-2 text-xs">
+            <button
+              type="button"
+              disabled={isTodayDisabled}
+              onClick={() => handleSetToday(() => setOpen(false))}
+              className={cn("cursor-pointer text-[11px] font-medium text-primary-vibrant transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChange(null)
+                setOpen(false)
+              }}
+              className="cursor-pointer text-[11px] text-zinc-400 transition-colors hover:text-red-400"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }
 

@@ -656,19 +656,9 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 color: "border-(--color-priority-high-vibrant)/60 text-(--color-priority-high-vibrant) bg-(--color-priority-high-vibrant)/20",
               },
               {
-                key: "HIGHER",
-                label: "Higher",
-                color: "border-(--color-dark-blue-vibrant)/60 text-(--color-dark-blue-vibrant) bg-(--color-dark-blue-vibrant)/20",
-              },
-              {
                 key: "ULTRA",
                 label: "Ultra",
                 color: "border-(--color-priority-ultra-vibrant)/60 text-(--color-priority-ultra-vibrant) bg-(--color-priority-ultra-vibrant)/20",
-              },
-              {
-                key: "EXTREME",
-                label: "Extreme",
-                color: "border-(--color-deep-purple-vibrant)/60 text-(--color-deep-purple-vibrant) bg-(--color-deep-purple-vibrant)/20",
               },
             ].map((p) => {
               const isSelected = localFilters.priorities.includes(p.key)

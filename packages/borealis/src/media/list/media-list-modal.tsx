@@ -99,8 +99,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
 
   const category = toCanonicalCategory(media.category)
   const backendMediaType = toBackendMediaType(category)
-  const isReleasingMedia = String(media.status ?? "").toUpperCase() === "RELEASING"
-  const availableStatuses = useMemo(() => getAvailableStatuses(category).filter((s) => !(isReleasingMedia && s.value === "COMPLETED")), [category, isReleasingMedia])
+  const availableStatuses = useMemo(() => getAvailableStatuses(category), [category])
   const inProgressStatus = useMemo(() => getInProgressStatus(category), [category])
   const isOngoing = category === "anime" && (media.status === "RELEASING" || !media.episodeCount)
 
@@ -1686,8 +1685,8 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                 </div>
                 <span className="text-[11px] text-grey-vibrant">Default: Low</span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-accent/60 p-1 sm:grid-cols-6">
-                {(["LOW", "MEDIUM", "HIGH", "HIGHER", "ULTRA", "EXTREME"] as const).map((p) => {
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-accent/60 p-1">
+                {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
                   const isSelected = (priority || "LOW").toUpperCase() === p
                   return (
                     <button
@@ -1697,17 +1696,13 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       className={cn(
                         "cursor-pointer rounded-lg py-1.5 text-center text-xs font-semibold transition-all select-none",
                         isSelected
-                          ? p === "EXTREME"
-                            ? "border border-(--color-deep-purple-vibrant)/40 bg-(--color-deep-purple-vibrant)/20 text-(--color-deep-purple-vibrant) shadow-xs"
-                            : p === "ULTRA"
-                              ? "border border-(--color-priority-ultra-vibrant)/40 bg-(--color-priority-ultra-vibrant)/20 text-(--color-priority-ultra-vibrant) shadow-xs"
-                              : p === "HIGHER"
-                                ? "border border-(--color-dark-blue-vibrant)/40 bg-(--color-dark-blue-vibrant)/20 text-(--color-dark-blue-vibrant) shadow-xs"
-                                : p === "HIGH"
-                                  ? "border border-(--color-priority-high-vibrant)/40 bg-(--color-priority-high-vibrant)/20 text-(--color-priority-high-vibrant) shadow-xs"
-                                  : p === "MEDIUM"
-                                    ? "border border-(--color-priority-medium-vibrant)/40 bg-(--color-priority-medium-vibrant)/20 text-(--color-priority-medium-vibrant) shadow-xs"
-                                    : "border border-(--color-priority-low-vibrant)/40 bg-(--color-priority-low-vibrant)/20 text-(--color-priority-low-vibrant) shadow-xs"
+                          ? p === "ULTRA"
+                            ? "border border-(--color-priority-ultra-vibrant)/40 bg-(--color-priority-ultra-vibrant)/20 text-(--color-priority-ultra-vibrant) shadow-xs"
+                            : p === "HIGH"
+                              ? "border border-(--color-priority-high-vibrant)/40 bg-(--color-priority-high-vibrant)/20 text-(--color-priority-high-vibrant) shadow-xs"
+                              : p === "MEDIUM"
+                                ? "border border-(--color-priority-medium-vibrant)/40 bg-(--color-priority-medium-vibrant)/20 text-(--color-priority-medium-vibrant) shadow-xs"
+                                : "border border-(--color-priority-low-vibrant)/40 bg-(--color-priority-low-vibrant)/20 text-(--color-priority-low-vibrant) shadow-xs"
                           : "text-grey-vibrant hover:text-foreground"
                       )}
                     >

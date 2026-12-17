@@ -75,9 +75,7 @@ const PRIORITY_OPTIONS = [
   { value: "LOW", label: "Low" },
   { value: "MEDIUM", label: "Medium" },
   { value: "HIGH", label: "High" },
-  { value: "HIGHER", label: "Higher" },
   { value: "ULTRA", label: "Ultra" },
-  { value: "EXTREME", label: "Extreme" },
 ]
 
 const SEASON_OPTIONS = [
@@ -451,7 +449,7 @@ export function UserListToolbar({
         </div>
 
         {/* Right: Action, Series Filters, Frosted Sort Dropdown */}
-        <div className="no-scrollbar flex flex-wrap items-center gap-2 overflow-x-auto">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto *:shrink-0 lg:flex-wrap">
           {action}
 
           {activeTab === "list" && (
@@ -621,7 +619,7 @@ export function UserListToolbar({
       {activeTab === "list" && (
         <>
           <Separator />
-          <div className="no-scrollbar flex flex-wrap items-center justify-end gap-2 overflow-x-auto">
+          <div className="no-scrollbar flex flex-nowrap items-center justify-start gap-2 overflow-x-auto *:shrink-0 lg:flex-wrap lg:justify-end">
             <MultiSelectFilterPopover
               label="Status"
               options={statusOptions}
