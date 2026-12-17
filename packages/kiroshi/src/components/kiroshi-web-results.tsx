@@ -1,6 +1,7 @@
 "use client"
 
 import React, { memo } from "react"
+import { useTranslations } from "next-intl"
 import { IconExternalLink, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import type { SearchResult } from "./types"
 import { trackKiroshiClick } from "@NamelessLiberty/kiroshi/lib/kiroshi-tracking"
@@ -12,6 +13,7 @@ export interface KiroshiWebResultsProps {
 }
 
 export const KiroshiWebResults = memo(function KiroshiWebResults({ results, query, className }: KiroshiWebResultsProps): React.JSX.Element {
+  const t = useTranslations("kiroshi.webResults")
   const highlightSnippet = (snippet: string, searchQuery: string) => {
     if (!snippet || !searchQuery) return snippet
     const words = searchQuery
@@ -94,7 +96,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
               <div className="min-w-0 flex-1 space-y-1">
                 {/* Title */}
                 <h2 className="text-base leading-snug font-medium break-words sm:text-lg">
-                  <a href={res.url} target="_blank" rel="noopener noreferrer" onClick={() => handleTrackClick(res, thumbUrl)} className="inline-flex items-center gap-1.5 text-(--color-primary-vibrant)/90 transition-colors hover:text-(--color-primary-vibrant) hover:underline">
+                  <a href={res.url} onClick={() => handleTrackClick(res, thumbUrl)} className="inline-flex items-center gap-1.5 text-(--color-primary-vibrant)/90 transition-colors hover:text-(--color-primary-vibrant) hover:underline">
                     <span>{res.title}</span>
                     <IconExternalLink className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-70" />
                   </a>
@@ -108,8 +110,6 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
               {thumbUrl && (
                 <a
                   href={res.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   onClick={() => handleTrackClick(res, thumbUrl)}
                   className="shrink-0 overflow-hidden rounded-xl border border-(--border)/40 bg-(--accent)/30 transition-transform duration-200 hover:scale-105"
                 >
@@ -141,8 +141,8 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({ results, quer
 
               <span className="opacity-40">â€¢</span>
 
-              <a href={`https://web.archive.org/web/${res.url}`} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-(--foreground) hover:underline">
-                cached
+              <a href={`https://web.archive.org/web/${res.url}`} className="transition-colors hover:text-(--foreground) hover:underline">
+                {t("cached")}
               </a>
             </div>
           </article>

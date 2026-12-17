@@ -21,7 +21,9 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { IconDownload, IconSparkles, IconTerminal2 } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell, generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaromi"
+import { useTranslations } from "next-intl"
 export default function SshToolPage() {
+  const t = useTranslations("akaromi.tools.ssh")
   const [algorithm, setAlgorithm] = useState<SshKeyAlgorithm>("ED25519")
   const [comment, setComment] = useState("user@iris")
   const [publicKey, setPublicKey] = useState("")
@@ -57,7 +59,7 @@ export default function SshToolPage() {
 
   return (
     <AkaromiToolShell
-      title="SSH Keypair Generator"
+      title={t("title")}
       description="Generate Ed25519 or RSA OpenSSH keypairs locally in your browser."
       icon={IconTerminal2}
       headerActions={
@@ -69,7 +71,7 @@ export default function SshToolPage() {
       <Card>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label size="s">Algorithm</Label>
+            <Label size="s">{t("algorithm")}</Label>
             <Select value={algorithm} onValueChange={(v) => setAlgorithm(v as SshKeyAlgorithm)}>
               <SelectTrigger className="w-full">
                 <SelectValue>{algorithm === "ED25519" ? "ED25519 (Recommended)" : algorithm}</SelectValue>
@@ -83,8 +85,8 @@ export default function SshToolPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label size="s">Key Comment</Label>
-            <Input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="user@iris" />
+            <Label size="s">{t("keyComment")}</Label>
+            <Input value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("keyCommentPlaceholder")} />
           </div>
         </CardContent>
       </Card>
@@ -115,14 +117,14 @@ export default function SshToolPage() {
                 iconOnly
                 disabled={!publicKey}
                 onClick={() => downloadFile(publicKey, `id_${algorithm.toLowerCase()}.pub`)}
-                aria-label="Download Public Key"
+                aria-label={t("downloadPublicKey")}
               >
                 <IconDownload />
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <Textarea readOnly value={publicKey} placeholder="Click Generate SSH Key..." rows={10} className="font-mono text-xs select-all" />
+            <Textarea readOnly value={publicKey} placeholder={t("placeholder")} rows={10} className="font-mono text-xs select-all" />
           </CardContent>
         </Card>
 
@@ -137,7 +139,7 @@ export default function SshToolPage() {
                 iconOnly
                 disabled={!privateKey}
                 onClick={() => downloadFile(privateKey, `id_${algorithm.toLowerCase()}`)}
-                aria-label="Download Private Key"
+                aria-label={t("downloadPrivateKey")}
               >
                 <IconDownload />
               </Button>
@@ -145,7 +147,7 @@ export default function SshToolPage() {
           </CardHeader>
           <CardContent>
             {!privateKey ? (
-              <Textarea readOnly value="" placeholder="Click Generate SSH Key..." rows={10} className="font-mono text-xs" />
+              <Textarea readOnly value="" placeholder={t("placeholder")} rows={10} className="font-mono text-xs" />
             ) : revealPrivate ? (
               <Textarea
                 readOnly

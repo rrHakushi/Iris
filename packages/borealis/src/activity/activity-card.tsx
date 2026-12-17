@@ -29,6 +29,7 @@ import {
   type ActivityReplyItem,
   type ActivityUserPreview,
 } from "./types"
+import { useTranslations } from "next-intl"
 
 const DIFF_TONE_CLASSES: Record<ActivityDiffPill["tone"], string> = {
   success: "border-emerald-500/25 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
@@ -351,6 +352,7 @@ export interface ActivityCardProps {
 }
 
 export function ActivityCard({ item, onDeleted, onUpdated, className }: ActivityCardProps): React.JSX.Element {
+  const t = useTranslations("borealis.activity.card")
   const { data: session } = useSession()
   const viewerUserId = session?.user?.id ?? null
 
@@ -550,7 +552,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
               {item.isPrivate && (
                 <Badge variant="outline" className="h-5 gap-1 rounded-md border-border/70 px-1.5 text-[10px] font-medium text-grey-vibrant">
                   <IconLock className="size-2.5" />
-                  <span>Private</span>
+                  <span>{t("private")}</span>
                 </Badge>
               )}
 
@@ -586,11 +588,11 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-accent/40 px-3 py-2">
                   <span className="inline-flex items-center gap-1.5 text-xs text-grey-vibrant">
                     <IconEyeOff className="size-3.5" />
-                    <span>Spoiler content hidden</span>
+                    <span>{t("spoilerHidden")}</span>
                   </span>
                   <Button type="button" variant="secondary" size="xs" onClick={() => setSpoilerRevealed(true)}>
                     <IconEye className="size-3" />
-                    <span>Reveal</span>
+                    <span>{t("reveal")}</span>
                   </Button>
                 </div>
               ) : (
@@ -619,7 +621,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
               size="xs"
               onClick={handleToggleReplies}
               aria-expanded={repliesOpen}
-              aria-label="Toggle replies"
+              aria-label={t("toggleReplies")}
               className={cn("h-6 gap-1 rounded-md px-2 text-xs tabular-nums", repliesOpen ? "bg-accent text-foreground" : "text-grey-vibrant hover:text-foreground")}
             >
               <IconMessageCircle className="size-3.5" />
@@ -633,18 +635,18 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                     variant="ghost"
                     size="xs"
                     disabled={deleting}
-                    aria-label="Delete activity"
+                    aria-label={t("deleteActivity")}
                     className="text-grey-vibrant/70 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100 sm:opacity-0 sm:group-hover/activity:opacity-100"
                   >
                     {deleting ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconTrash className="size-3.5" />}
                   </DialogTrigger>
                   <DialogContent size="s">
                     <DialogHeader>
-                      <DialogTitle>Delete activity?</DialogTitle>
-                      <DialogDescription>This will permanently remove this activity entry and its replies.</DialogDescription>
+                      <DialogTitle>{t("deleteTitle")}</DialogTitle>
+                      <DialogDescription>{t("deleteDesc")}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                      <DialogCancel>Cancel</DialogCancel>
+                      <DialogCancel>{t("cancel")}</DialogCancel>
                       <DialogAction variant="destructive" onClick={() => void handleDeleteActivity()}>
                         Delete
                       </DialogAction>
@@ -663,10 +665,10 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
           {repliesLoading && replies.length === 0 ? (
             <div className="flex items-center justify-center gap-2 py-3 text-xs text-grey-vibrant">
               <IconLoader2 className="size-3.5 animate-spin" />
-              <span>Loading replies...</span>
+              <span>{t("loadingReplies")}</span>
             </div>
           ) : replies.length === 0 ? (
-            <p className="py-1.5 text-xs text-grey-vibrant">No replies yet. Be the first to chime in.</p>
+            <p className="py-1.5 text-xs text-grey-vibrant">{t("noReplies")}</p>
           ) : (
             <div className="space-y-2.5">
               {replies.map((reply) => (
@@ -686,7 +688,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                       size="xs"
                       disabled={deletingReplyId === reply.id}
                       onClick={() => void handleDeleteReply(reply.id)}
-                      aria-label="Delete reply"
+                      aria-label={t("deleteReply")}
                       className="shrink-0 text-grey-vibrant/60 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100 sm:opacity-0 sm:group-hover/reply:opacity-100"
                     >
                       {deletingReplyId === reply.id ? <IconLoader2 className="size-3 animate-spin" /> : <IconTrash className="size-3" />}
@@ -705,10 +707,10 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
 
           {viewerUserId ? (
             <form onSubmit={(e) => void handleSubmitReply(e)} className="mt-2.5 flex items-center gap-2">
-              <Input value={replyInput} onChange={(e) => setReplyInput(e.target.value)} placeholder="Write a reply..." maxLength={1000} className="h-8 flex-1 text-xs" />
+              <Input value={replyInput} onChange={(e) => setReplyInput(e.target.value)} placeholder={t("writeReply")} maxLength={1000} className="h-8 flex-1 text-xs" />
               <Button type="submit" size="xs" disabled={submittingReply || !replyInput.trim()} className="h-8 shrink-0 gap-1 px-2.5">
                 {submittingReply ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconSend className="size-3.5" />}
-                <span>Reply</span>
+                <span>{t("reply")}</span>
               </Button>
             </form>
           ) : null}

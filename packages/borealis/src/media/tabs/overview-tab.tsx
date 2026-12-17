@@ -44,6 +44,7 @@ import { MusicPlayerPreview } from "../music/music-player-preview"
 import { MusicLyrics } from "../music/music-lyrics"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
 import { cleanMediaDescription } from "../../borealis-card/shared"
+import { useTranslations } from "next-intl"
 
 interface OverviewTabProps {
   media: NormalizedMediaData
@@ -54,6 +55,7 @@ interface OverviewTabProps {
 }
 
 export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAllTracks, onViewAllLyrics }: OverviewTabProps) {
+  const tUi = useTranslations("borealis.mediaTabs")
   const { user } = useUser()
   const titlePref = getMediaPreferences(user?.customization).title || "primary"
 
@@ -436,7 +438,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
               {!nextAiring.isAiringNow && nextAiring.date && (
                 <div className="hidden shrink-0 flex-col items-end text-end sm:flex">
-                  <span className="text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">Countdown</span>
+                  <span className="text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">{tUi("countdown")}</span>
                   <span className="text-xs font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">{formatTimeUntil(nextAiring.date)}</span>
                 </div>
               )}
@@ -465,7 +467,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-grey-vibrant italic">No synopsis available.</p>
+                <p className="text-sm text-grey-vibrant italic">{tUi("noSynopsis")}</p>
               )}
             </GlassCard>
           </section>
@@ -477,7 +479,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                 <IconTrophy className="size-5" aria-hidden="true" />
               </div>
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[11px] font-semibold tracking-wider text-amber-600 text-foreground uppercase dark:text-amber-400">Awards & Accolades</span>
+                <span className="text-[11px] font-semibold tracking-wider text-amber-600 text-foreground uppercase dark:text-amber-400">{tUi("awardsAndAccolades")}</span>
                 <p className="text-xs leading-relaxed text-foreground/90">{Array.isArray(media.awards) ? media.awards.join(", ") : media.awards}</p>
               </div>
             </div>
@@ -496,7 +498,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                 <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   {media.requirements.minimum && (
                     <div className="flex flex-col gap-1.5 rounded-xl border border-border/30 bg-accent/20 p-3 text-xs">
-                      <span className="text-[11px] font-semibold tracking-wider text-foreground text-grey-vibrant uppercase">Minimum</span>
+                      <span className="text-[11px] font-semibold tracking-wider text-foreground text-grey-vibrant uppercase">{tUi("minimum")}</span>
                       <div className="text-[11px] leading-relaxed whitespace-pre-line text-grey-vibrant select-text">
                         {typeof media.requirements.minimum === "string"
                           ? media.requirements.minimum.replace(/<[^>]*>/g, "").trim()
@@ -511,7 +513,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                   )}
                   {media.requirements.recommended && (
                     <div className="flex flex-col gap-1.5 rounded-xl border border-border/30 bg-accent/20 p-3 text-xs">
-                      <span className="text-[11px] font-semibold tracking-wider text-foreground text-grey-vibrant uppercase">Recommended</span>
+                      <span className="text-[11px] font-semibold tracking-wider text-foreground text-grey-vibrant uppercase">{tUi("recommended")}</span>
                       <div className="text-[11px] leading-relaxed whitespace-pre-line text-grey-vibrant select-text">
                         {typeof media.requirements.recommended === "string"
                           ? media.requirements.recommended.replace(/<[^>]*>/g, "").trim()
@@ -576,7 +578,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary-vibrant">
-                  <span className="hidden sm:inline">View Album</span>
+                  <span className="hidden sm:inline">{tUi("viewAlbum")}</span>
                   <IconArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
               </Link>
@@ -596,7 +598,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                 </div>
                 {media.tracks.length > 8 && onViewAllTracks && (
                   <Button variant="ghost" size="s" onClick={onViewAllTracks} className="h-7 gap-1 text-xs text-primary-vibrant hover:text-primary-vibrant/80">
-                    <span>View all</span>
+                    <span>{tUi("viewAll")}</span>
                     <IconArrowRight className="size-3" aria-hidden="true" />
                   </Button>
                 )}
@@ -611,7 +613,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
           {/* 2. Featured Characters (1 row scrollable) */}
           {featuredCharacters.length > 0 && (
-            <BorealisCardGroup title="Characters" rowCount={1} dragFree expandable variant="none">
+            <BorealisCardGroup title={tUi("characters")} rowCount={1} dragFree expandable variant="none">
               {featuredCharacters.map((item) => (
                 <BorealisCard
                   key={item.characterId}
@@ -641,14 +643,14 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               <div className="mb-3 flex items-center gap-2">
                 <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
                 <h2 id="themes-heading" className="text-base font-semibold text-foreground">
-                  Theme Songs
+                  {tUi("themeSongs")}
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {opSongs.length > 0 && (
                   <GlassCard variant="normal" className="p-4">
-                    <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">Opening Themes</h3>
+                    <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("openingThemes")}</h3>
                     <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto pe-1.5">
                       {opSongs.map((op, idx) => (
                         <ThemeSongRow key={idx} item={op} index={idx} playingAudioUrl={playingThemeAudio} onTogglePlay={handleToggleThemeAudio} />
@@ -659,7 +661,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
                 {edSongs.length > 0 && (
                   <GlassCard variant="normal" className="p-4">
-                    <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">Ending Themes</h3>
+                    <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("endingThemes")}</h3>
                     <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto pe-1.5">
                       {edSongs.map((ed, idx) => (
                         <ThemeSongRow key={idx} item={ed} index={idx} playingAudioUrl={playingThemeAudio} onTogglePlay={handleToggleThemeAudio} />
@@ -673,7 +675,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
           {/* 4. Similar Titles (rendered via smooth BorealisCardGroup carousel) */}
           {similarListItems.length > 0 && (
-            <BorealisCardGroup title="Similar Titles" rowCount={1} dragFree expandable variant="none">
+            <BorealisCardGroup title={tUi("similarTitles")} rowCount={1} dragFree expandable variant="none">
               {similarListItems.map((item) => (
                 <BorealisCard
                   key={item.id}
@@ -708,7 +710,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
           {/* 1. STATS CARD: [avgScore, favorites, popularity] */}
           <GlassCard variant="normal" className="flex flex-col gap-3 p-4 text-xs">
             <div className="flex items-center justify-between border-b border-border/30 pb-2">
-              <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Stats</span>
+              <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("stats")}</span>
               <IconChartBar className="size-3.5 text-grey-vibrant" aria-hidden="true" />
             </div>
 
@@ -742,7 +744,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
           {media.customFields && media.customFields.length > 0 && (
             <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Custom Information</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("customInformation")}</span>
                 <IconInfoCircle className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
               <div className="flex flex-col divide-y divide-border/20">
@@ -779,21 +781,21 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
           {/* 2. INFORMATION CARD: Remaining general metadata */}
           <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
             <div className="flex items-center justify-between border-b border-border/30 pb-2">
-              <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Information</span>
+              <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("information")}</span>
               <IconInfoCircle className="size-3.5 text-grey-vibrant" aria-hidden="true" />
             </div>
 
             <div className="flex flex-col divide-y divide-border/20">
               {/* Format */}
               <div className="flex items-center justify-between gap-3 py-1.5">
-                <span className="shrink-0 text-grey-vibrant">Format</span>
+                <span className="shrink-0 text-grey-vibrant">{tUi("format")}</span>
                 <span className="text-end font-medium text-foreground uppercase">{media.format ?? "Unknown"}</span>
               </div>
 
               {/* Source Material */}
               {media.source && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Source</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("source")}</span>
                   <span className="text-end font-medium text-foreground capitalize">{media.source.replace(/_/g, " ").toLowerCase()}</span>
                 </div>
               )}
@@ -801,7 +803,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Status */}
               {media.status && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Status</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("status")}</span>
                   <Badge variant="secondary" className="text-[10px] font-semibold capitalize">
                     {media.status.toLowerCase().replace(/_/g, " ")}
                   </Badge>
@@ -811,7 +813,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Show Type (TV) */}
               {media.showType && media.showType.toLowerCase() !== media.format?.toLowerCase() && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Type</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("type")}</span>
                   <span className="text-end font-medium text-foreground capitalize">{media.showType}</span>
                 </div>
               )}
@@ -819,7 +821,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Original Language */}
               {media.originalLanguage && formatLanguage(media.originalLanguage) && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Language</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("language")}</span>
                   <span className="text-end font-medium text-foreground">{formatLanguage(media.originalLanguage)}</span>
                 </div>
               )}
@@ -827,7 +829,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Country of Origin */}
               {media.countryOfOrigin && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Country</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("country")}</span>
                   <span className="text-end font-medium text-foreground">{formatCountry(media.countryOfOrigin)}</span>
                 </div>
               )}
@@ -836,7 +838,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {(media.ageRating || media.ageRatingGuide) && (
                 <div className="flex flex-col gap-0.5 py-1.5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="shrink-0 text-grey-vibrant">Rating</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("rating")}</span>
                     <span className="text-end font-medium text-foreground">{media.ageRating ? media.ageRating.toUpperCase().replace(/_/g, "-") : "Not Rated"}</span>
                   </div>
                   {media.ageRatingGuide && <span className="text-end text-[10px] leading-tight text-grey-vibrant">{media.ageRatingGuide}</span>}
@@ -846,7 +848,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Budget (Movies) */}
               {media.budget && formatCurrency(media.budget) && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Budget</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("budget")}</span>
                   <span className="text-end font-medium text-foreground tabular-nums">{formatCurrency(media.budget)}</span>
                 </div>
               )}
@@ -854,7 +856,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Box Office / Revenue (Movies) */}
               {media.revenue && formatCurrency(media.revenue) && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Box Office</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("boxOffice")}</span>
                   <span className="text-end font-medium text-foreground tabular-nums">{formatCurrency(media.revenue)}</span>
                 </div>
               )}
@@ -862,7 +864,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Game: Platforms */}
               {media.platforms && media.platforms.length > 0 && (
                 <div className="flex flex-col gap-1 py-1.5">
-                  <span className="text-grey-vibrant">Platforms</span>
+                  <span className="text-grey-vibrant">{tUi("platforms")}</span>
                   <div className="flex flex-wrap justify-end gap-1">
                     {media.platforms.map((plat, idx) => (
                       <Badge key={idx} variant="outline" className="text-[10px]">
@@ -876,7 +878,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Game: Franchise */}
               {media.franchise && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Franchise</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("franchise")}</span>
                   <span className="text-end font-medium text-foreground">{media.franchise}</span>
                 </div>
               )}
@@ -884,7 +886,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Game: Game Modes */}
               {media.gameModes && media.gameModes.length > 0 && (
                 <div className="flex items-start justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Modes</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("modes")}</span>
                   <span className="text-end font-medium text-foreground">{media.gameModes.join(", ")}</span>
                 </div>
               )}
@@ -892,7 +894,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Game: Perspectives */}
               {media.playerPerspectives && media.playerPerspectives.length > 0 && (
                 <div className="flex items-start justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Perspectives</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("perspectives")}</span>
                   <span className="text-end font-medium text-foreground">{media.playerPerspectives.join(", ")}</span>
                 </div>
               )}
@@ -900,7 +902,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Game: Controller Support */}
               {media.controllerSupport && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Controller</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("controller")}</span>
                   <span className="text-end font-medium text-foreground">{media.controllerSupport}</span>
                 </div>
               )}
@@ -908,7 +910,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Game: Steam Deck */}
               {media.steamDeckStatus && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Steam Deck</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("steamDeck")}</span>
                   <Badge variant="secondary" className="text-[10px] font-semibold">
                     {media.steamDeckStatus}
                   </Badge>
@@ -918,7 +920,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Book: Authors */}
               {media.authors && media.authors.length > 0 && (
                 <div className="flex items-start justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Authors</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("authors")}</span>
                   <span className="text-end font-medium text-foreground">{media.authors.join(", ")}</span>
                 </div>
               )}
@@ -926,7 +928,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Book: Series */}
               {media.series && (
                 <div className="flex items-start justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Series</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("series")}</span>
                   <span className="text-end font-medium text-foreground">
                     {media.series}
                     {typeof media.seriesPosition === "number" ? ` #${media.seriesPosition}` : ""}
@@ -937,7 +939,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Book: Retail Price */}
               {typeof media.retailPrice === "number" && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Price</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("price")}</span>
                   <span className="text-end font-medium text-foreground tabular-nums">
                     {media.retailPriceCurrency ? `${media.retailPriceCurrency} ` : "$"}
                     {media.retailPrice.toFixed(2)}
@@ -948,7 +950,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Book: Subjects */}
               {media.subjects && media.subjects.length > 0 && (
                 <div className="flex flex-col gap-1 py-1.5">
-                  <span className="text-grey-vibrant">Subjects</span>
+                  <span className="text-grey-vibrant">{tUi("subjects")}</span>
                   <div className="flex flex-wrap justify-end gap-1">
                     {media.subjects.slice(0, 5).map((subj, idx) => (
                       <Badge key={idx} variant="outline" className="text-[10px]">
@@ -962,7 +964,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Music: Artist */}
               {artistDisplay && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Artist</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("artist")}</span>
                   {media.artistPersonId ? (
                     <Link href={`/borealis/people/${media.artistPersonId}`} className="text-end font-medium text-primary-vibrant transition-colors hover:underline">
                       {artistDisplay}
@@ -976,7 +978,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Music: Album (for Tracks) */}
               {albumDisplay && media.albumId && media.format === "TRACK" && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Album</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("album")}</span>
                   <Link href={`/borealis/music/albums/${media.albumId}`} className="text-end font-medium text-primary-vibrant hover:underline">
                     {albumDisplay}
                   </Link>
@@ -986,7 +988,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Music: Track & Disc Number (for Tracks) */}
               {typeof media.trackNumber === "number" && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Track</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("track")}</span>
                   <span className="text-end font-medium text-foreground tabular-nums">
                     #{media.trackNumber}
                     {typeof media.discNumber === "number" && media.discNumber > 1 ? ` (Disc ${media.discNumber})` : ""}
@@ -1005,7 +1007,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Music: Local Listeners */}
               {typeof media.listeners === "number" && media.category === "music" && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Listeners</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("listeners")}</span>
                   <span className="text-end font-medium text-foreground tabular-nums">{media.listeners.toLocaleString()}</span>
                 </div>
               )}
@@ -1013,7 +1015,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Music: Local Scrobbles */}
               {typeof media.playCount === "number" && media.category === "music" && (
                 <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Scrobbles</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("scrobbles")}</span>
                   <span className="text-end font-medium text-foreground tabular-nums">{media.playCount.toLocaleString()}</span>
                 </div>
               )}
@@ -1021,7 +1023,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Official Hashtag */}
               {media.hashtag && (
                 <div className="flex items-start justify-between gap-3 py-1.5">
-                  <span className="shrink-0 text-grey-vibrant">Hashtag</span>
+                  <span className="shrink-0 text-grey-vibrant">{tUi("hashtag")}</span>
                   <div className="flex flex-wrap justify-end gap-1 text-end">
                     {media.hashtag
                       .split(/\s+/)
@@ -1041,7 +1043,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Genres */}
               {media.genres && media.genres.length > 0 && (
                 <div className="flex flex-col gap-1.5 py-1.5">
-                  <span className="text-grey-vibrant">Genres</span>
+                  <span className="text-grey-vibrant">{tUi("genres")}</span>
                   <div className="flex flex-wrap gap-1">
                     {media.genres.map((genre) => (
                       <Badge key={genre.id} variant="secondary" className="text-[10px] font-medium">
@@ -1055,7 +1057,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               {/* Tags */}
               {media.tags && media.tags.length > 0 && (
                 <div className="flex flex-col gap-1.5 py-1.5">
-                  <span className="text-grey-vibrant">Tags</span>
+                  <span className="text-grey-vibrant">{tUi("tags")}</span>
                   <div className="flex flex-wrap gap-1">
                     {media.tags.map((tag) => (
                       <Badge key={tag.id} variant="outline" title={tag.description ?? undefined} className="text-[10px] font-normal text-grey-vibrant hover:text-foreground">
@@ -1072,7 +1074,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
           {(startDateFormatted || endDateFormatted || media.firstAiredYear || media.lastAiredYear || media.seasonYear || (isReleasing && nextAiring) || (media.broadcastDays && media.broadcastDays.length > 0) || media.broadcastTime) && (
             <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Dates</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("dates")}</span>
                 <IconCalendarEvent className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
 
@@ -1086,28 +1088,28 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
                 {endDateFormatted && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">End Date</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("endDate")}</span>
                     <span className="text-end font-medium text-foreground">{endDateFormatted}</span>
                   </div>
                 )}
 
                 {!startDateFormatted && media.firstAiredYear && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Start Date</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("startDate")}</span>
                     <span className="text-end font-medium text-foreground">{formatFullDate(media.firstAiredYear, media.firstAiredMonth, media.firstAiredDay)}</span>
                   </div>
                 )}
 
                 {!endDateFormatted && media.lastAiredYear && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">End Date</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("endDate")}</span>
                     <span className="text-end font-medium text-foreground">{formatFullDate(media.lastAiredYear, media.lastAiredMonth, media.lastAiredDay)}</span>
                   </div>
                 )}
 
                 {media.seasonYear && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Season</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("season")}</span>
                     <span className="text-end font-medium text-foreground capitalize">{media.seasonSeason ? `${media.seasonSeason.toLowerCase()} ${media.seasonYear}` : media.seasonYear}</span>
                   </div>
                 )}
@@ -1126,7 +1128,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
                 {((media.broadcastDays && media.broadcastDays.length > 0) || media.broadcastTime) && (
                   <div className="flex items-start justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Schedule</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("schedule")}</span>
                     <span className="text-end font-medium text-foreground">{[media.broadcastDays?.join(", "), media.broadcastTime ? `at ${media.broadcastTime}` : null].filter(Boolean).join(" ")}</span>
                   </div>
                 )}
@@ -1155,63 +1157,63 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
               <div className="flex flex-col divide-y divide-border/20">
                 {typeof media.seasonCount === "number" && media.seasonCount > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Seasons</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("seasons")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.seasonCount}</span>
                   </div>
                 )}
 
                 {typeof media.episodeCount === "number" && media.episodeCount > 0 && media.category !== "manga" && media.category !== "books" && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Episodes</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("episodes")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.episodeCount}</span>
                   </div>
                 )}
 
                 {typeof media.chapterCount === "number" && media.chapterCount > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Chapters</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("chapters")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.chapterCount}</span>
                   </div>
                 )}
 
                 {typeof media.volumeCount === "number" && media.volumeCount > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Volumes</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("volumes")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.volumeCount}</span>
                   </div>
                 )}
 
                 {typeof media.pageCount === "number" && media.pageCount > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Pages</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("pages")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.pageCount.toLocaleString()}</span>
                   </div>
                 )}
 
                 {typeof media.totalTracks === "number" && media.totalTracks > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Tracks</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("tracks")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.totalTracks}</span>
                   </div>
                 )}
 
                 {typeof media.episodeDuration === "number" && media.episodeDuration > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Duration</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("duration")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.episodeDuration} min</span>
                   </div>
                 )}
 
                 {typeof media.runtime === "number" && media.runtime > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Duration</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("duration")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">{media.runtime} min</span>
                   </div>
                 )}
 
                 {typeof media.duration === "number" && media.duration > 0 && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Duration</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("duration")}</span>
                     <span className="text-end font-semibold text-foreground tabular-nums">
                       {media.category === "music"
                         ? media.duration >= 3600
@@ -1229,7 +1231,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
           {(animationStudios.length > 0 || producerStudios.length > 0 || (media.networks && media.networks.length > 0) || (media.developers && media.developers.length > 0) || (media.publishers && media.publishers.length > 0)) && (
             <GlassCard variant="normal" className="flex flex-col gap-2.5 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Producers</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("producers")}</span>
                 <IconBuildingCommunity className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
 
@@ -1237,7 +1239,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                 {media.category === "movies" ? (
                   (animationStudios.length > 0 || producerStudios.length > 0) && (
                     <div className="flex flex-col gap-1.5 py-1.5">
-                      <span className="text-[11px] text-grey-vibrant">Production</span>
+                      <span className="text-[11px] text-grey-vibrant">{tUi("production")}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {[...animationStudios, ...producerStudios].map((st, idx) => (
                           <Link
@@ -1255,7 +1257,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                   <>
                     {animationStudios.length > 0 && (
                       <div className="flex flex-col gap-1.5 py-1.5">
-                        <span className="text-[11px] text-grey-vibrant">Studios</span>
+                        <span className="text-[11px] text-grey-vibrant">{tUi("studios")}</span>
                         <div className="flex flex-wrap gap-1.5">
                           {animationStudios.map((st, idx) => (
                             <Link
@@ -1272,7 +1274,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
                     {producerStudios.length > 0 && (
                       <div className="flex flex-col gap-1.5 py-1.5">
-                        <span className="text-[11px] text-grey-vibrant">Producers</span>
+                        <span className="text-[11px] text-grey-vibrant">{tUi("producers")}</span>
                         <div className="flex flex-wrap gap-1.5">
                           {producerStudios.map((st, idx) => (
                             <Link
@@ -1291,7 +1293,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
                 {media.networks && media.networks.length > 0 && (
                   <div className="flex flex-col gap-1.5 py-1.5">
-                    <span className="text-[11px] text-grey-vibrant">Networks</span>
+                    <span className="text-[11px] text-grey-vibrant">{tUi("networks")}</span>
                     <div className="flex flex-wrap gap-1">
                       {media.networks.map((net, idx) => (
                         <Badge key={idx} variant="secondary" className="text-[10px] font-medium">
@@ -1304,14 +1306,14 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
 
                 {media.developers && media.developers.length > 0 && (
                   <div className="flex items-start justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Developers</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("developers")}</span>
                     <span className="text-end font-medium text-foreground">{media.developers.join(", ")}</span>
                   </div>
                 )}
 
                 {media.publishers && media.publishers.length > 0 && (
                   <div className="flex items-start justify-between gap-3 py-1.5">
-                    <span className="shrink-0 text-grey-vibrant">Publishers</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("publishers")}</span>
                     <span className="text-end font-medium text-foreground">{media.publishers.join(", ")}</span>
                   </div>
                 )}
@@ -1323,19 +1325,19 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
           {(media.titleSecondary || media.titleNative || (media.synonyms && media.synonyms.length > 0)) && (
             <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Alternative Titles</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("alternativeTitles")}</span>
                 <IconLanguage className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
               <ul className="flex flex-col divide-y divide-border/15">
                 {media.titleSecondary && media.titleSecondary !== media.titlePrimary && (
                   <li className="flex items-baseline justify-between gap-3 py-1 text-[11px] leading-snug">
-                    <span className="shrink-0 text-grey-vibrant">Secondary</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("secondary")}</span>
                     <span className="text-end break-words text-foreground/85">{media.titleSecondary}</span>
                   </li>
                 )}
                 {media.titleNative && (
                   <li className="flex items-baseline justify-between gap-3 py-1 text-[11px] leading-snug">
-                    <span className="shrink-0 text-grey-vibrant">Native</span>
+                    <span className="shrink-0 text-grey-vibrant">{tUi("native")}</span>
                     <span className="font-japanese text-end break-words text-foreground/85">{media.titleNative}</span>
                   </li>
                 )}
@@ -1363,7 +1365,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
             media.infoLink) && (
             <GlassCard variant="normal" className="flex flex-col gap-2.5 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">External Links</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("externalLinks")}</span>
                 <IconWorld className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1425,13 +1427,13 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-accent/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                   >
-                    <span>Official Site</span>
+                    <span>{tUi("officialSite")}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 )}
                 {media.buyLink && (
                   <a href={media.buyLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-primary-vibrant/10 px-2.5 py-1 text-[11px] font-medium text-primary-vibrant transition-colors hover:bg-primary-vibrant/20">
-                    <span>Buy</span>
+                    <span>{tUi("buy")}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 )}
@@ -1442,7 +1444,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-accent/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                   >
-                    <span>Preview</span>
+                    <span>{tUi("preview")}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 )}
@@ -1453,7 +1455,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-accent/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                   >
-                    <span>Info</span>
+                    <span>{tUi("info")}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 )}
@@ -1496,7 +1498,7 @@ export function OverviewTab({ media, similarList, onViewAllCharacters, onViewAll
             media.deezerId) && (
             <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">IDs</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{tUi("ids")}</span>
                 <IconHash className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
               <div className="flex flex-col divide-y divide-border/20 text-xs">

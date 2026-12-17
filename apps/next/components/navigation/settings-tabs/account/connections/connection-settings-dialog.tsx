@@ -6,6 +6,7 @@ import { IconTrash, IconCheck, IconRefresh, IconAlertTriangle, IconClock, IconEx
 import type { ProviderMetadata, UserConnectionItem } from "./types"
 import { ProviderIcon } from "./icons"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 interface ConnectionSettingsDialogProps {
   connection: UserConnectionItem | null
@@ -36,6 +37,8 @@ function formatRelativeTime(dateStr?: string | null): string {
 }
 
 export function ConnectionSettingsDialog({ connection, provider, open, onOpenChange, onUpdated, onDisconnected }: ConnectionSettingsDialogProps): React.JSX.Element | null {
+  const tUi = useTranslations("navigation.settings.account.connectionSettings")
+  const t = useTranslations("navigation.settings.account.connectionSettings")
   const [librarySync, setLibrarySync] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false)
 
@@ -161,7 +164,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
               </div>
               <div>
                 <DialogTitle>{provider.name} Settings</DialogTitle>
-                <DialogDescription className="mt-0.5 text-xs">Manage credentials, sync preferences, and profile visibility.</DialogDescription>
+                <DialogDescription className="mt-0.5 text-xs">{t("manageDesc")}</DialogDescription>
               </div>
             </div>
           </DialogHeader>
@@ -182,19 +185,19 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                       {isConnected && (
                         <Badge variant="positive">
                           <IconCheck className="me-0.5 size-2.5" />
-                          Connected
+                          {tUi("connected")}
                         </Badge>
                       )}
                       {isExpired && (
                         <Badge variant="warning">
                           <IconAlertTriangle className="me-0.5 size-2.5" />
-                          Expired
+                          {tUi("expired")}
                         </Badge>
                       )}
                       {isError && (
                         <Badge variant="destructive">
                           <IconAlertTriangle className="me-0.5 size-2.5" />
-                          Error
+                          {tUi("error")}
                         </Badge>
                       )}
                     </div>
@@ -208,7 +211,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                     target="_blank"
                     rel="noreferrer"
                     className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
-                    title="View external profile"
+                    title={t("viewExternalProfile")}
                   >
                     <IconExternalLink className="size-3.5" />
                   </a>
@@ -220,7 +223,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                 <div className="flex items-center gap-1.5 text-[11px] text-(--color-grey-vibrant)">
                   <IconClock className="size-3.5 text-(--color-grey-vibrant)/80" />
                   <span>
-                    Last synced: <strong className="font-medium text-foreground">{formatRelativeTime(connection.lastSyncedAt)}</strong>
+                    {tUi("lastSynced")} <strong className="font-medium text-foreground">{formatRelativeTime(connection.lastSyncedAt)}</strong>
                   </span>
                 </div>
 
@@ -236,8 +239,8 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
               {!isRadarrOrSonarr && (
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5 pe-4">
-                    <Label className="text-xs font-semibold">Library Sync</Label>
-                    <p className="text-[11px] text-(--color-grey-vibrant)">Synchronize watchlists, ratings, and media status automatically.</p>
+                    <Label className="text-xs font-semibold">{t("librarySync")}</Label>
+                    <p className="text-[11px] text-(--color-grey-vibrant)">{t("librarySyncDesc")}</p>
                   </div>
                   <Switch checked={librarySync} onCheckedChange={setLibrarySync} />
                 </div>
@@ -245,8 +248,8 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
 
               <div className={cn("flex items-center justify-between", !isRadarrOrSonarr && "border-t border-border/40 pt-3")}>
                 <div className="space-y-0.5 pe-4">
-                  <Label className="text-xs font-semibold">Private Connection</Label>
-                  <p className="text-[11px] text-(--color-grey-vibrant)">Hide this linked account badge from your public profile.</p>
+                  <Label className="text-xs font-semibold">{t("privateConnection")}</Label>
+                  <p className="text-[11px] text-(--color-grey-vibrant)">{t("privateConnectionDesc")}</p>
                 </div>
                 <Switch checked={isPrivate} onCheckedChange={setIsPrivate} />
               </div>
@@ -261,7 +264,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
 
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Cancel
+                {tUi("cancel")}
               </Button>
               <Button onClick={handleSaveSettings} disabled={isSaving}>
                 {isSaving ? <Spinner /> : <IconCheck className="size-3.5" />}

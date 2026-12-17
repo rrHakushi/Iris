@@ -8,6 +8,7 @@ import { ScrollContainer } from "@NamelessLiberty/hephaestus"
 import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconArrowUp, IconCheck, IconFile, IconFolder, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
+import { useTranslations } from "next-intl"
 
 interface FilesystemEntry {
   type: "folder" | "file" | "drive"
@@ -27,6 +28,7 @@ export interface ServarrFilesystemDialogProps {
 }
 
 export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = "", includeFiles = false, title = "Browse Server Filesystem", onSelect }: ServarrFilesystemDialogProps) {
+  const t = useTranslations("borealis.servarr")
   const [currentPath, setCurrentPath] = useState(initialPath)
   const [parentPath, setParentPath] = useState<string | null>(null)
   const [directories, setDirectories] = useState<FilesystemEntry[]>([])
@@ -92,7 +94,7 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
               setCurrentPath(next)
               void loadPath(next)
             }}
-            aria-label="Parent folder"
+            aria-label={t("parentFolder")}
           >
             <IconArrowUp className="size-4" />
           </Button>
@@ -105,7 +107,7 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
             placeholder="/path/to/folder"
             className="flex-1 border-zinc-800 bg-zinc-900"
           />
-          <Button variant="outline" size="s" disabled={loading} onClick={() => void loadPath(currentPath)} aria-label="Refresh path">
+          <Button variant="outline" size="s" disabled={loading} onClick={() => void loadPath(currentPath)} aria-label={t("refreshPath")}>
             <IconRefresh className="size-4" />
           </Button>
         </div>
@@ -151,7 +153,7 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
                   </button>
                 ))}
 
-              {directories.length === 0 && (!includeFiles || files.length === 0) && <p className="py-10 text-center text-xs text-zinc-500">Empty directory</p>}
+              {directories.length === 0 && (!includeFiles || files.length === 0) && <p className="py-10 text-center text-xs text-zinc-500">{t("emptyDirectory")}</p>}
             </div>
           )}
         </ScrollContainer>

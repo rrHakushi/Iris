@@ -76,7 +76,7 @@ export function BrowseSearchResults({
 
   if (isLoading) {
     return (
-      <section aria-label="Search Results Loading" className={className}>
+      <section aria-label={t("searchResultsLoading")} className={className}>
         <Grid mode="auto-fill" minColumnWidth="10rem" gap="m">
           {Array.from({ length: 14 }).map((_, i) => (
             <Card key={i} variant="primary" size="s" className="gap-2 p-2">
@@ -195,7 +195,7 @@ export function BrowseSearchResults({
       }
 
       return (
-        <section aria-label="Track Search Results" className={className}>
+        <section aria-label={t("trackSearchResults")} className={className}>
           <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
             {trackResults.map((item) => renderItemCard(item))}
           </CardGroup>
@@ -209,7 +209,7 @@ export function BrowseSearchResults({
       }
 
       return (
-        <section aria-label="Album Search Results" className={className}>
+        <section aria-label={t("albumSearchResults")} className={className}>
           <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
             {albumResults.map((item) => renderItemCard(item))}
           </CardGroup>
@@ -218,7 +218,7 @@ export function BrowseSearchResults({
     }
 
     return (
-      <section aria-label="Music Search Results" className={cn("flex flex-col gap-6", className)}>
+      <section aria-label={t("musicSearchResults")} className={cn("flex flex-col gap-6", className)}>
         {trackResults.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
@@ -253,7 +253,7 @@ export function BrowseSearchResults({
   }
 
   return (
-    <section aria-label="Search Results" className={className}>
+    <section aria-label={t("searchResults")} className={className}>
       <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
         {results.map((item) => renderItemCard(item))}
       </CardGroup>

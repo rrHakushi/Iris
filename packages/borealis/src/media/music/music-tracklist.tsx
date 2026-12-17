@@ -7,6 +7,7 @@ import { Button } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import type { MusicTrackItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface MusicTracklistProps {
   tracks: MusicTrackItem[]
@@ -26,6 +27,7 @@ function formatDuration(seconds?: number | null): string {
 }
 
 export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, className, limit, onViewAll, disableTrackLinks = false }: MusicTracklistProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const [playingTrackId, setPlayingTrackId] = useState<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -105,7 +107,7 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-10 text-center">
         <IconDisc className="size-8 text-grey-vibrant/40" aria-hidden="true" />
-        <p className="mt-2 text-sm text-grey-vibrant">No tracks available for this album.</p>
+        <p className="mt-2 text-sm text-grey-vibrant">{t("noTracksAvailable")}</p>
       </div>
     )
   }

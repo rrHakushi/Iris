@@ -10,8 +10,10 @@ import { OAuthAppItemCard } from "./oauth-apps/oauth-app-item-card"
 import { CreateOAuthAppDialog } from "./oauth-apps/create-oauth-app-dialog"
 import { RevealOAuthSecretDialog } from "./oauth-apps/reveal-oauth-secret-dialog"
 import { EditOAuthAppDialog } from "./oauth-apps/edit-oauth-app-dialog"
+import { useTranslations } from "next-intl"
 
 export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
+  const t = useTranslations("navigation.settings.account.oauthApps")
   const [apps, setApps] = useState<OAuthAppItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -214,28 +216,28 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
       <div className="flex items-center justify-end">
         <Button type="button" onClick={() => setCreateDialogOpen(true)}>
           <IconPlus className="size-4" />
-          Register Application
+          {t("registerApp")}
         </Button>
       </div>
 
       {/* Search Bar */}
       <div className="relative">
         <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-grey-vibrant)" />
-        <Input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by application name or client ID..." className="ps-9" />
+        <Input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t("searchPlaceholder")} className="ps-9" />
       </div>
 
       {/* Content Area */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Spinner />
-          <p className="mt-3 text-xs text-(--color-grey-vibrant)">Loading applications...</p>
+          <p className="mt-3 text-xs text-(--color-grey-vibrant)">{t("loading")}</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-negative-vibrant/5 p-8 text-center">
           <IconAlertCircle className="mb-2 size-8 text-negative-vibrant" />
           <p className="text-sm font-medium text-foreground">{error}</p>
           <Button type="button" variant="outline" onClick={() => fetchApps(true)} className="mt-4">
-            Retry
+            {t("retry")}
           </Button>
         </div>
       ) : filteredApps.length === 0 ? (
@@ -243,12 +245,12 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
           <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconWorld className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">{searchQuery ? "No matching applications" : "No applications registered yet"}</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">{searchQuery ? "Try adjusting your search keywords." : "Register your first third-party client, mobile app, or remote IRIS instance connection."}</p>
+          <h3 className="font-heading text-sm font-semibold text-foreground">{searchQuery ? t("noMatchingApps") : t("noAppsYet")}</h3>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">{searchQuery ? t("tryAdjustSearch") : t("registerFirstApp")}</p>
           {!searchQuery && (
             <Button type="button" onClick={() => setCreateDialogOpen(true)} className="mt-4">
               <IconPlus className="size-3.5" />
-              Register Application
+              {t("registerApp")}
             </Button>
           )}
         </div>

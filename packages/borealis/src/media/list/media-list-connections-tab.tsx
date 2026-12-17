@@ -13,6 +13,7 @@ import { DatePicker } from "../../date-picker"
 import { ProviderIcon } from "../../connections/provider-icon"
 import type { NormalizedMediaData } from "../media-types"
 import { type CanonicalMediaCategory, formatDateToYmd } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface ConnectionItem {
   id: string | number
@@ -309,6 +310,7 @@ export function MediaListConnectionsTab({
   inheritedCompletedAt = "",
   progressUnitLabel = "Ep",
 }: MediaListConnectionsTabProps) {
+  const t = useTranslations("borealis.mediaList")
   const localConnections = connections || {}
 
   // Collapsed / Expanded state per provider card (default to closed)
@@ -877,8 +879,8 @@ export function MediaListConnectionsTab({
       {connectedProviders.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center text-grey-vibrant">
           <IconAlertCircle className="size-8 text-grey-vibrant opacity-40" />
-          <p className="mt-2 text-xs font-semibold text-foreground">No Active Connections</p>
-          <p className="mt-0.5 max-w-xs text-[11px] text-grey-vibrant">Connect an external tracking service below to sync status, progress, and dates.</p>
+          <p className="mt-2 text-xs font-semibold text-foreground">{t("noActiveConnections")}</p>
+          <p className="mt-0.5 max-w-xs text-[11px] text-grey-vibrant">{t("noActiveConnectionsDesc")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -946,7 +948,7 @@ export function MediaListConnectionsTab({
                           {item.overrideStatus && <IconCheck className="size-3 stroke-[3]" />}
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-xs leading-tight font-bold text-foreground">Override status</span>
+                          <span className="text-xs leading-tight font-bold text-foreground">{t("overrideStatus")}</span>
                           <span className="mt-0.5 text-[11px] leading-tight text-grey-vibrant italic">Inherited: {inheritedStatusLabel}</span>
                         </div>
                       </label>
@@ -1012,7 +1014,7 @@ export function MediaListConnectionsTab({
                         <div className="ms-7 flex items-center gap-2 pt-1">
                           <button
                             type="button"
-                            aria-label="Decrease progress"
+                            aria-label={t("decreaseProgress")}
                             onClick={() => {
                               const cur = item.progress ?? inheritedProgress ?? 0
                               handleUpdateItem(provider.key, {
@@ -1037,7 +1039,7 @@ export function MediaListConnectionsTab({
                           />
                           <button
                             type="button"
-                            aria-label="Increase progress"
+                            aria-label={t("increaseProgress")}
                             onClick={() => {
                               const cur = item.progress ?? inheritedProgress ?? 0
                               handleUpdateItem(provider.key, {
@@ -1074,7 +1076,7 @@ export function MediaListConnectionsTab({
                           {item.overrideDates && <IconCheck className="size-3 stroke-[3]" />}
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-xs leading-tight font-bold text-foreground">Override dates</span>
+                          <span className="text-xs leading-tight font-bold text-foreground">{t("overrideDates")}</span>
                           <span className="mt-0.5 text-[11px] leading-tight text-grey-vibrant italic">Inherited: {inheritedDatesSummary}</span>
                         </div>
                       </label>
@@ -1094,7 +1096,7 @@ export function MediaListConnectionsTab({
                                   startedAt: val,
                                 })
                               }
-                              placeholder="Pick start date"
+                              placeholder={t("pickStartDate")}
                               ariaLabel="Override start date"
                             />
                           </div>
@@ -1110,7 +1112,7 @@ export function MediaListConnectionsTab({
                                   completedAt: val,
                                 })
                               }
-                              placeholder="Pick finish date"
+                              placeholder={t("pickFinishDate")}
                               ariaLabel="Override finish date"
                               align="end"
                             />
@@ -1149,7 +1151,7 @@ export function MediaListConnectionsTab({
 
                         <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7.5 shrink-0 gap-1.5 border-border bg-surface px-2.5 text-xs text-foreground hover:bg-accent">
                           <IconSearch className="size-3.5 text-grey-vibrant" />
-                          <span>Override Series</span>
+                          <span>{t("overrideSeries")}</span>
                         </Button>
                       </div>
                     </div>
@@ -1164,7 +1166,7 @@ export function MediaListConnectionsTab({
       {/* Unconnected / Available Providers Section */}
       {unconnectedProviders.length > 0 && (
         <div className="space-y-2 border-t border-border/40 pt-2">
-          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">Available Providers</span>
+          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">{t("availableProviders")}</span>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {unconnectedProviders.map((provider) => (
               <div key={provider.key} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface p-2.5 transition-all hover:border-border/80">
@@ -1191,7 +1193,7 @@ export function MediaListConnectionsTab({
                   ) : (
                     <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7 gap-1.5 border-border px-2.5 text-[11px] font-medium text-foreground hover:bg-accent">
                       <IconSearch className="size-3 text-grey-vibrant" />
-                      <span>Search</span>
+                      <span>{t("search")}</span>
                     </Button>
                   )}
                 </div>
@@ -1275,7 +1277,7 @@ export function MediaListConnectionsTab({
                       </div>
                     )}
 
-                    {!isSearching && !searchError && searchResults.length === 0 && <div className="py-8 text-center text-xs text-grey-vibrant">No series found. Try entering a different title or keywords.</div>}
+                    {!isSearching && !searchError && searchResults.length === 0 && <div className="py-8 text-center text-xs text-grey-vibrant">{t("noSeriesFound")}</div>}
 
                     {!isSearching &&
                       searchResults.map((result, idx) => {

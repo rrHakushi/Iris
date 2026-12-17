@@ -13,12 +13,14 @@ import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { ServarrInteractiveSearchDialog } from "./servarr-interactive-search-dialog"
 import { useServarrRealtime } from "./use-servarr-realtime"
+import { useTranslations } from "next-intl"
 
 export interface ServarrWantedViewProps {
   provider: "SONARR" | "RADARR"
 }
 
 export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
+  const t = useTranslations("borealis.servarr")
   const [activeTab, setActiveTab] = useState<"missing" | "cutoff">("missing")
   const [isLoading, setIsLoading] = useState(true)
   const [records, setRecords] = useState<any[]>([])
@@ -243,7 +245,7 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
       <div className="flex items-center gap-3">
         <div className="relative max-w-md flex-1">
           <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-grey-vibrant" />
-          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by title..." className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
+          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterByTitlePlaceholder")} className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
         </div>
         <span className="text-xs font-medium text-grey-vibrant">{totalRecords} items awaiting release</span>
       </div>
@@ -252,13 +254,13 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20 text-grey-vibrant">
           <Spinner className="size-6 text-rose-500" />
-          <span className="text-sm font-medium">Scanning wanted records...</span>
+          <span className="text-sm font-medium">{t("scanningWanted")}</span>
         </div>
       ) : filteredRecords.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-surface/20 py-20 text-center text-grey-vibrant">
           <IconCheck className="size-10 text-emerald-500" />
           <div>
-            <h3 className="text-base font-bold text-foreground">No Wanted Items</h3>
+            <h3 className="text-base font-bold text-foreground">{t("noWantedItems")}</h3>
             <p className="mt-1 max-w-sm text-xs">{activeTab === "missing" ? "Your library currently has no monitored missing releases." : "All existing media files meet or exceed quality cutoff profiles."}</p>
           </div>
         </div>
@@ -271,11 +273,11 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
                   <th className="w-10 p-3.5 text-center">
                     <Checkbox checked={selectedIds.size === filteredRecords.length && filteredRecords.length > 0} onChange={handleToggleSelectAll} />
                   </th>
-                  <th className="p-3.5">Media Title</th>
-                  {provider === "SONARR" && <th className="p-3.5">Episode</th>}
-                  <th className="p-3.5">Air / Release Date</th>
-                  <th className="p-3.5">Status</th>
-                  <th className="p-3.5 text-right">Actions</th>
+                  <th className="p-3.5">{t("mediaTitle")}</th>
+                  {provider === "SONARR" && <th className="p-3.5">{t("episode")}</th>}
+                  <th className="p-3.5">{t("airReleaseDate")}</th>
+                  <th className="p-3.5">{t("status")}</th>
+                  <th className="p-3.5 text-right">{t("actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/30">
@@ -318,7 +320,7 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
                           <Button
                             variant="ghost"
                             size="s"
-                            aria-label="Interactive Search"
+                            aria-label={t("interactiveSearch")}
                             onClick={() =>
                               setInteractiveSearchTarget({
                                 mediaId: item.seriesId || item.movieId || item.id,
@@ -334,7 +336,7 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
                           <Button
                             variant="ghost"
                             size="s"
-                            aria-label="Automatic Search"
+                            aria-label={t("automaticSearch")}
                             onClick={async () => {
                               try {
                                 if (provider === "SONARR") {

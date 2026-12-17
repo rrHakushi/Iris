@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useTranslations } from "next-intl"
 import { MediaStatsTab, CombinedStatsView, type MediaListType } from "@NamelessLiberty/borealis"
 import { IconChartBar, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@NamelessLiberty/hephaestus"
@@ -15,19 +16,19 @@ export type StatsCategoryType = "all" | MediaListType
 
 const STATS_CATEGORIES: Array<{
   id: StatsCategoryType
-  name: string
   icon: React.ComponentType<{ className?: string }>
 }> = [
-  { id: "all", name: "All", icon: IconChartBar },
-  { id: "anime", name: "Anime", icon: IconDeviceTv },
-  { id: "manga", name: "Manga", icon: IconBook },
-  { id: "movie", name: "Movies", icon: IconMovie },
-  { id: "tv", name: "TV Series", icon: IconDeviceTv },
-  { id: "game", name: "Games", icon: IconDeviceGamepad },
-  { id: "book", name: "Books", icon: IconBook },
+  { id: "all", icon: IconChartBar },
+  { id: "anime", icon: IconDeviceTv },
+  { id: "manga", icon: IconBook },
+  { id: "movie", icon: IconMovie },
+  { id: "tv", icon: IconDeviceTv },
+  { id: "game", icon: IconDeviceGamepad },
+  { id: "book", icon: IconBook },
 ]
 
 export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.stats")
   const [selectedType, setSelectedType] = useState<StatsCategoryType>("all")
 
   return (
@@ -48,7 +49,7 @@ export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element
               )}
             >
               <Icon className="size-3.5" />
-              <span>{type.name}</span>
+              <span>{t(`categories.${type.id}`)}</span>
             </button>
           )
         })}

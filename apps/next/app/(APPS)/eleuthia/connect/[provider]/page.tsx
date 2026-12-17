@@ -7,8 +7,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconPlugConnected, IconAlertCircle, IconCheck, IconLogin, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 export default function EleuthiaProviderConnectPage(): React.JSX.Element {
+  const tUi = useTranslations("eleuthia.connect")
+  const t = useTranslations("eleuthia.connect")
   const params = useParams<{ provider: string }>()
   const searchParams = useSearchParams()
   const provider = (params?.provider || "discord").toLowerCase()
@@ -108,13 +111,13 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
             <div className="flex flex-col items-center gap-2 text-emerald-500">
               <IconCheck className="size-6" />
               <p className="text-sm font-medium text-foreground">Connected {providerLabel} to Eleuthia!</p>
-              <p className="text-xs text-grey-vibrant">{closeBlocked ? "Your browser blocked automatic tab closing — you can close this tab manually or continue to Connections." : "You can close this tab now."}</p>
+              <p className="text-xs text-grey-vibrant">{closeBlocked ? tUi("closeBlockedNotice") : tUi("canCloseTabNow")}</p>
             </div>
           )}
 
           {status === "unauthenticated" && (
             <div className="flex flex-col items-center gap-2">
-              <p className="text-sm font-medium text-foreground">Sign in required</p>
+              <p className="text-sm font-medium text-foreground">{t("signInRequired")}</p>
               <p className="text-xs text-grey-vibrant">Log in to your Eleuthia account first, then return here or click retry to finish linking {providerLabel}.</p>
             </div>
           )}
@@ -138,10 +141,10 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
                 className="w-full gap-1.5 sm:w-auto"
               >
                 <IconPlugConnected className="size-4" />
-                <span>Open Connections</span>
+                <span>{t("openConnections")}</span>
               </Button>
               <Button variant="outline" size="s" onClick={handleCloseTab} className="w-full gap-1.5 sm:w-auto">
-                <span>Close Tab</span>
+                <span>{t("closeTab")}</span>
               </Button>
             </>
           )}
@@ -150,11 +153,11 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
             <>
               <Button size="s" onClick={() => window.open("/eleuthia/auth/login", "_blank", "noopener,noreferrer")} className="w-full gap-1.5 sm:w-auto">
                 <IconLogin className="size-4" />
-                <span>Sign in to Eleuthia</span>
+                <span>{t("signInToEleuthia")}</span>
               </Button>
               <Button variant="outline" size="s" onClick={() => void initiateOAuth()} className="w-full gap-1.5 sm:w-auto">
                 <IconRefresh className="size-4" />
-                <span>Retry</span>
+                <span>{t("retry")}</span>
               </Button>
             </>
           )}
@@ -162,7 +165,7 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
           {status === "error" && (
             <Button variant="outline" size="s" onClick={() => void initiateOAuth()} className="gap-1.5">
               <IconRefresh className="size-4" />
-              <span>Try Again</span>
+              <span>{t("tryAgain")}</span>
             </Button>
           )}
         </CardFooter>

@@ -21,6 +21,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { RELIQUARY_TEMPLATES } from "../templates"
 import type { ReliquarySchema } from "../types"
+import { useTranslations } from "next-intl"
 
 export interface FloatingEditControlsProps {
   canEdit: boolean
@@ -63,6 +64,7 @@ export function FloatingEditControls({
   onOpenJson,
   onApplyTemplate,
 }: FloatingEditControlsProps) {
+  const t = useTranslations("reliquary.editor")
   if (!canEdit || !showEditButton) return null
 
   return (
@@ -90,8 +92,8 @@ export function FloatingEditControls({
             effect="frost"
             disabled={!canUndo || isSaving}
             onClick={onUndo}
-            aria-label="Undo"
-            title="Undo (Ctrl+Z)"
+            aria-label={t("undo")}
+            title={t("undoShortcut")}
             className="size-9 rounded-full p-0"
           >
             <IconArrowBackUp className="size-4" />
@@ -103,8 +105,8 @@ export function FloatingEditControls({
             effect="frost"
             disabled={!canRedo || isSaving}
             onClick={onRedo}
-            aria-label="Redo"
-            title="Redo (Ctrl+Shift+Z)"
+            aria-label={t("redo")}
+            title={t("redoShortcut")}
             className="size-9 rounded-full p-0"
           >
             <IconArrowForwardUp className="size-4" />
@@ -117,14 +119,14 @@ export function FloatingEditControls({
               size="s"
               effect="frost"
               disabled={isSaving}
-              aria-label="Templates"
-              title="Apply template"
+              aria-label={t("templates")}
+              title={t("applyTemplate")}
               className="size-9 rounded-full p-0"
             >
               <IconTemplate className="size-4" />
             </DropdownTrigger>
             <DropdownContent align="end">
-              <DropdownLabel>Templates</DropdownLabel>
+              <DropdownLabel>{t("templates")}</DropdownLabel>
               {RELIQUARY_TEMPLATES.map((tpl) => (
                 <DropdownItem
                   key={tpl.id}
@@ -143,8 +145,8 @@ export function FloatingEditControls({
             effect={builderWindowOpen ? "none" : "frost"}
             disabled={isSaving}
             onClick={onToggleBuilderWindow}
-            aria-label="Toggle Page Builder Window"
-            title="Page Builder Window"
+            aria-label={t("togglePageBuilder")}
+            title={t("pageBuilderWindow")}
             className="size-9 rounded-full p-0"
           >
             <IconLayoutGrid className="size-4" />
@@ -157,8 +159,8 @@ export function FloatingEditControls({
             effect="frost"
             disabled={isSaving}
             onClick={onOpenJson}
-            aria-label="Edit JSON"
-            title="Edit JSON"
+            aria-label={t("editJson")}
+            title={t("editJson")}
             className="size-9 rounded-full p-0"
           >
             <IconCode className="size-4" />
@@ -171,8 +173,8 @@ export function FloatingEditControls({
             effect="frost"
             disabled={isSaving}
             onClick={onCancelEdit}
-            aria-label="Cancel editing"
-            title="Cancel"
+            aria-label={t("cancelEditing")}
+            title={t("cancel")}
             className="size-9 rounded-full p-0"
           >
             <IconX className="size-4" />
@@ -184,8 +186,8 @@ export function FloatingEditControls({
             size="s"
             loading={isSaving}
             onClick={onSaveEdit}
-            aria-label="Save page"
-            title="Save"
+            aria-label={t("savePage")}
+            title={t("save")}
             className="size-9 rounded-full p-0"
           >
             <IconCheck className="size-4" />

@@ -11,6 +11,7 @@ import { IconSearch, IconPlus, IconCheck, IconFolder, IconMovie, IconDeviceTv, I
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface ServarrAddMediaDialogProps {
   isOpen: boolean
@@ -21,6 +22,7 @@ export interface ServarrAddMediaDialogProps {
 }
 
 export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery = "", onAdded }: ServarrAddMediaDialogProps) {
+  const t = useTranslations("borealis.servarr")
   const [searchTerm, setSearchTerm] = useState(initialQuery)
   const [isSearching, setIsSearching] = useState(false)
   const [results, setResults] = useState<any[]>([])
@@ -220,13 +222,13 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
             {isSearching ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 py-16 text-grey-vibrant">
                 <Spinner className="size-6 text-primary-vibrant" />
-                <span className="text-sm font-medium">Searching remote index...</span>
+                <span className="text-sm font-medium">{t("searchingRemote")}</span>
               </div>
             ) : results.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center gap-2 py-16 text-center text-grey-vibrant">
                 <IconSearch className="size-8 opacity-40" />
-                <p className="font-heading text-sm font-semibold">No results found</p>
-                <p className="max-w-xs text-xs text-grey-vibrant">Type a title in the search box above to find and add content.</p>
+                <p className="font-heading text-sm font-semibold">{t("noResultsFound")}</p>
+                <p className="max-w-xs text-xs text-grey-vibrant">{t("typeTitleHint")}</p>
               </div>
             ) : (
               results.map((item) => {
@@ -290,7 +292,7 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                 <div className="grid grid-cols-1 gap-3 border-t border-border/30 pt-2 sm:grid-cols-2">
                   {/* Root Folder */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-foreground">Root Folder</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("rootFolder")}</label>
                     <select
                       value={selectedRootFolder}
                       onChange={(e) => setSelectedRootFolder(e.target.value)}
@@ -306,7 +308,7 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
 
                   {/* Quality Profile */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-foreground">Quality Profile</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("qualityProfile")}</label>
                     <select
                       value={selectedProfileId}
                       onChange={(e) => setSelectedProfileId(Number(e.target.value))}
@@ -323,15 +325,15 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                   {/* Sonarr Series Type */}
                   {provider === "SONARR" && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-foreground">Series Type</label>
+                      <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("seriesType")}</label>
                       <select
                         value={seriesType}
                         onChange={(e) => setSeriesType(e.target.value as any)}
                         className="h-9 w-full rounded-xl border border-border/60 bg-background px-2.5 text-xs text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                       >
-                        <option value="standard">Standard</option>
-                        <option value="anime">Anime</option>
-                        <option value="daily">Daily</option>
+                        <option value="standard">{t("standard")}</option>
+                        <option value="anime">{t("anime")}</option>
+                        <option value="daily">{t("daily")}</option>
                       </select>
                     </div>
                   )}
@@ -339,15 +341,15 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                   {/* Radarr Minimum Availability */}
                   {provider === "RADARR" && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-foreground">Minimum Availability</label>
+                      <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("minAvailability")}</label>
                       <select
                         value={minimumAvailability}
                         onChange={(e) => setMinimumAvailability(e.target.value)}
                         className="h-9 w-full rounded-xl border border-border/60 bg-background px-2.5 text-xs text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                       >
-                        <option value="announced">Announced</option>
-                        <option value="inCinemas">In Cinemas</option>
-                        <option value="released">Released</option>
+                        <option value="announced">{t("announced")}</option>
+                        <option value="inCinemas">{t("inCinemas")}</option>
+                        <option value="released">{t("released")}</option>
                       </select>
                     </div>
                   )}
@@ -356,13 +358,13 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                   <div className="flex flex-col gap-2 pt-2 sm:col-span-2">
                     <div className="flex items-center gap-2">
                       <Checkbox checked={monitored} onChange={setMonitored} />
-                      <span className="text-xs font-medium text-foreground">Monitor for new releases</span>
+                      <span className="text-xs font-medium text-foreground">{t("monitorNewReleases")}</span>
                     </div>
 
                     {provider === "SONARR" && (
                       <div className="flex items-center gap-2">
                         <Checkbox checked={seasonFolder} onChange={setSeasonFolder} />
-                        <span className="text-xs font-medium text-foreground">Create season sub-folders</span>
+                        <span className="text-xs font-medium text-foreground">{t("createSeasonFolders")}</span>
                       </div>
                     )}
                   </div>
@@ -371,7 +373,7 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 py-16 text-center text-grey-vibrant">
                 <IconFolder className="size-8 opacity-40" />
-                <p className="font-heading text-sm font-medium">Select a result to configure</p>
+                <p className="font-heading text-sm font-medium">{t("selectResultToConfigure")}</p>
               </div>
             )}
           </div>

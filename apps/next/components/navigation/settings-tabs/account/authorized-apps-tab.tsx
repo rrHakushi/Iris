@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
+import { useTranslations } from "next-intl"
 import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconApps, IconShieldCheck, IconRefresh, IconAlertCircle, IconExternalLink, IconTrash, IconCheck } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
@@ -25,6 +26,8 @@ interface AuthorizationItem {
 }
 
 export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.authorizedApps")
+  const t = useTranslations("navigation.settings.account.authorizedApps")
   const [authorizations, setAuthorizations] = useState<AuthorizationItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -49,7 +52,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
 
       if (res.error) {
         const errorData = res.error.value as { message?: string } | undefined
-        throw new Error(errorData?.message || "Failed to load authorized applications")
+        throw new Error(errorData?.message || t("failedLoad"))
       }
 
       if (res.data?.authorizations) {
@@ -57,14 +60,14 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
       }
     } catch (err: any) {
       console.error("[AuthorizedAppsTab] Fetch error:", err)
-      const msg = err.message || "Failed to load authorized applications"
+      const msg = err.message || t("failedLoad")
       setError(msg)
       if (isManualRefresh) toast.error(msg)
     } finally {
       setIsLoading(false)
       setIsRefreshing(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (!hasFetchedRef.current) {
@@ -75,7 +78,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
 
   const handleRevoke = async (item: AuthorizationItem) => {
     const appName = item.appName || item.client?.name || item.clientId
-    if (!confirm(`Are you sure you want to revoke access for "${appName}"? This application will no longer be able to access your account.`)) {
+    if (!confirm(t("revokeConfirm", { appName }))) {
       return
     }
 
@@ -85,14 +88,14 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
 
       if (res.error) {
         const errData = res.error.value as { message?: string } | undefined
-        toast.error(errData?.message || "Failed to revoke authorization")
+        toast.error(errData?.message || t("failedRevoke"))
         return
       }
 
       setAuthorizations((prev) => prev.filter((a) => a.id !== item.id))
-      toast.success(`Revoked access for ${appName}`)
+      toast.success(t("revokedSuccess", { appName }))
     } catch (err: any) {
-      toast.error(err.message || "Failed to revoke authorization")
+      toast.error(err.message || t("failedRevoke"))
     } finally {
       setRevokingId(null)
     }
@@ -104,14 +107,14 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Spinner />
-          <p className="mt-3 text-xs text-(--color-grey-vibrant)">Loading authorized applications...</p>
+          <p className="mt-3 text-xs text-(--color-grey-vibrant)">{t("loading")}</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-negative-vibrant/5 p-8 text-center">
           <IconAlertCircle className="mb-2 size-8 text-negative-vibrant" />
           <p className="text-sm font-medium text-foreground">{error}</p>
           <Button type="button" variant="outline" onClick={() => fetchAuthorizations(true)} className="mt-4">
-            Retry
+            {t("retry")}
           </Button>
         </div>
       ) : authorizations.length === 0 ? (
@@ -119,8 +122,8 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
           <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconApps className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">No authorized applications</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">You have not authorized any external applications or remote IRIS instances to access your account.</p>
+          <h3 className="font-heading text-sm font-semibold text-foreground">{t("emptyTitle")}</h3>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">{t("emptyDesc")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -169,7 +172,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                         <h3 className="truncate font-heading text-sm font-semibold text-foreground">{appName}</h3>
                         {isTrusted && (
                           <Badge variant="secondary">
-                            Verified
+                            {tUi("verified")}
                           </Badge>
                         )}
                       </div>

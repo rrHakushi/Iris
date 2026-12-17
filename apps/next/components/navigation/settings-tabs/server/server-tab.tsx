@@ -7,6 +7,7 @@ import { Badge, Button, cn, Progress, ProgressLabel, ProgressValue, Spinner, toa
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "../types"
+import { useTranslations } from "next-intl"
 
 type StageKey = "books" | "games" | "tv" | "movies" | "manga" | "anime"
 
@@ -83,13 +84,13 @@ function formatElapsed(startIso: string | null, endIso: string | null): string |
   return `${s}s`
 }
 
-function getStatusBadge(status: ProgressSnapshot["status"]) {
+function getStatusBadge(status: ProgressSnapshot["status"], tUi: (key: string) => string) {
   switch (status) {
     case "running":
       return (
         <Badge className="gap-1.5 border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
           <Spinner className="size-3" />
-          <span>Running</span>
+          <span>{tUi("running")}</span>
         </Badge>
       )
     case "stopping":
@@ -103,34 +104,35 @@ function getStatusBadge(status: ProgressSnapshot["status"]) {
       return (
         <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
           <IconCheck className="size-3" />
-          <span>Completed</span>
+          <span>{tUi("completed")}</span>
         </Badge>
       )
     case "cancelled":
       return (
         <Badge className="gap-1 border-amber-500/30 bg-amber-500/15 text-amber-400">
           <IconX className="size-3" />
-          <span>Cancelled</span>
+          <span>{tUi("cancelled")}</span>
         </Badge>
       )
     case "failed":
       return (
         <Badge className="gap-1 border-red-500/30 bg-red-500/15 text-red-400">
           <IconAlertTriangle className="size-3" />
-          <span>Failed</span>
+          <span>{tUi("failed")}</span>
         </Badge>
       )
     default:
       return (
         <Badge variant="outline" className="gap-1 text-(--color-grey-vibrant)">
           <IconClock className="size-3" />
-          <span>Idle</span>
+          <span>{tUi("idle")}</span>
         </Badge>
       )
   }
 }
 
 export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.server")
   const { user } = useUser()
   const isAdmin = hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR)
 
@@ -267,8 +269,8 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
         <IconAlertTriangle className="size-8 text-amber-500" />
-        <p className="text-sm font-medium text-foreground">Administrator Access Required</p>
-        <p className="text-xs text-(--color-grey-vibrant)">Only server administrators can view or trigger server maintenance tasks.</p>
+        <p className="text-sm font-medium text-foreground">{tUi("adminRequiredTitle")}</p>
+        <p className="text-xs text-(--color-grey-vibrant)">{tUi("adminRequiredDesc")}</p>
       </div>
     )
   }
@@ -285,16 +287,16 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
         <div>
           <div className="flex items-center gap-2">
             <IconServer className="size-4.5 text-primary-vibrant" />
-            <h3 className="text-base font-semibold text-foreground">Server</h3>
+            <h3 className="text-base font-semibold text-foreground">{tUi("title")}</h3>
             <Badge variant="outline" className="h-5 border-primary/30 bg-primary-vibrant/10 px-1.5 text-[10px] font-semibold text-primary-vibrant">
               Admin
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-(--color-grey-vibrant)">Trigger background server maintenance jobs and monitor live progress. Jobs run directly inside the Elysia server and continue even if you close this window.</p>
+          <p className="mt-1 text-xs text-(--color-grey-vibrant)">{tUi("description")}</p>
         </div>
         <Button variant="outline" className="shrink-0 gap-1.5 rounded-xl text-xs" onClick={() => void fetchStatus(false)} disabled={isLoading}>
           <IconRefresh className="size-3.5" />
-          <span>Refresh</span>
+          <span>{tUi("refresh")}</span>
         </Button>
       </div>
 
@@ -303,8 +305,8 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="text-sm font-semibold text-foreground">Full Media Metadata Update</h4>
-              {progress && getStatusBadge(progress.status)}
+              <h4 className="text-sm font-semibold text-foreground">{tUi("fullMediaUpdate")}</h4>
+              {progress && getStatusBadge(progress.status, tUi)}
             </div>
             <p className="mt-1 text-xs text-(--color-grey-vibrant)">
               Sequentially refreshes every media record in order: <span className="font-medium text-foreground/85">Books → Games → TV Shows → Movies → Manga → Anime</span>.
@@ -361,7 +363,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
           progress &&
           progress.status !== "idle" && (
             <div className="flex flex-col gap-3 rounded-xl border border-border/50 bg-background/60 p-3.5">
-              <Progress value={progress.totals.percent} aria-label="Overall media update progress" className="gap-2">
+              <Progress value={progress.totals.percent} aria-label={tUi("overallProgress")} className="gap-2">
                 <ProgressLabel className="text-xs font-medium text-foreground">
                   Overall Progress ({progress.totals.processed.toLocaleString()} / {progress.totals.total.toLocaleString()})
                 </ProgressLabel>
@@ -458,7 +460,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">
               <IconTerminal2 className="size-3.5" />
-              <span>Recent Activity</span>
+              <span>{tUi("recentActivity")}</span>
             </div>
             <div className="max-h-44 overflow-y-auto rounded-xl border border-border/50 bg-zinc-950/80 p-3 font-mono text-[11px] leading-relaxed">
               {[...progress.recentLogs].reverse().map((entry, idx) => (

@@ -8,6 +8,7 @@ import { Button } from "@NamelessLiberty/hephaestus"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import type { RelationItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface RelationsTabProps {
   relations: RelationItem[]
@@ -45,6 +46,7 @@ function formatTitle(target: RelationItem["target"], pref: "primary" | "secondar
 }
 
 export function RelationsTab({ relations, titlePreference = "primary" }: RelationsTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>("ALL")
 
   // Available unique types for filter bar
@@ -118,7 +120,7 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
   }, [relations, selectedTypeFilter])
 
   if (!relations || relations.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">No relations available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noRelations")}</div>
   }
 
   return (
@@ -128,7 +130,7 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
             <IconFilter className="size-3.5" aria-hidden="true" />
-            <span>Filter:</span>
+            <span>{t("filterLabel")}</span>
           </span>
           <button
             type="button"

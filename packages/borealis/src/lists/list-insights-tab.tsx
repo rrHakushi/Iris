@@ -16,6 +16,7 @@ import { elysia } from "@/lib/elysia"
 import { BorealisCard, BorealisCardGroup, MultiSelectFilterPopover } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import type { ListEntryData, MediaListType } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface ListInsightsTabProps {
   mediaType: MediaListType
@@ -133,6 +134,7 @@ export function ListInsightsTab({
   mediaTitlePreference = "primary",
   onItemUpdated,
 }: ListInsightsTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.listInsights")
   const [activeInsight, setActiveInsight] = useState<InsightFilterKey>("all")
   const [missingRelations, setMissingRelations] = useState<MissingRelationItem[]>([])
   const [isLoadingRelations, setIsLoadingRelations] = useState(true)
@@ -255,7 +257,7 @@ export function ListInsightsTab({
               {entryInsights.counts.all}
             </Badge>
           </div>
-          <span className="text-xs text-(--color-grey-vibrant)">Hover any cover to edit tracking, dates, or score</span>
+          <span className="text-xs text-(--color-grey-vibrant)">{t("hoverHint")}</span>
         </div>
 
         {/* Category Filter Pills */}
@@ -305,8 +307,8 @@ export function ListInsightsTab({
             <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-positive-vibrant)">
               <IconCheck className="size-5" />
             </div>
-            <p className="text-sm font-semibold text-(--foreground)">Everything looks clean</p>
-            <p className="text-xs text-(--color-grey-vibrant)">No entries match this insight check.</p>
+            <p className="text-sm font-semibold text-(--foreground)">{t("cleanTitle")}</p>
+            <p className="text-xs text-(--color-grey-vibrant)">{t("cleanDesc")}</p>
           </div>
         ) : (
           <BorealisCardGroup grid className="w-full">
@@ -376,7 +378,7 @@ export function ListInsightsTab({
               iconOnly
               onClick={fetchMissingRelations}
               disabled={isLoadingRelations}
-              aria-label="Refresh missing relations"
+              aria-label={t("refreshMissingRelations")}
               className="rounded-full bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
             >
               <IconRefresh className={cn("size-3.5", isLoadingRelations && "animate-spin")} />
@@ -397,7 +399,7 @@ export function ListInsightsTab({
             <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-positive-vibrant)">
               <IconCheck className="size-5" />
             </div>
-            <p className="text-sm font-semibold text-(--foreground)">No missing relations</p>
+            <p className="text-sm font-semibold text-(--foreground)">{t("noMissingRelations")}</p>
             <p className="text-xs text-(--color-grey-vibrant)">
               {missingRelations.length === 0
                 ? "All connected entries of this media type are already in your list."

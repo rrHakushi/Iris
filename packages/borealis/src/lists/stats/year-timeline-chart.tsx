@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts"
 import { Button, ButtonGroup, Card } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface YearGraphData {
   year: number
@@ -20,6 +21,7 @@ interface YearTimelineChartProps {
 type TimelineMetric = "titles" | "hours" | "meanScore"
 
 export function YearTimelineChart({ releaseYears, activityYears, mediaType }: YearTimelineChartProps): React.JSX.Element {
+  const t = useTranslations("borealis.stats")
   const [activeMode, setActiveMode] = useState<"release" | "activity">("activity")
   const [activeMetric, setActiveMetric] = useState<TimelineMetric>("titles")
 
@@ -62,7 +64,7 @@ export function YearTimelineChart({ releaseYears, activityYears, mediaType }: Ye
 
       <div className="w-full">
         {activeData.length === 0 ? (
-          <div className="flex h-56 w-full items-center justify-center text-xs text-(--color-grey-vibrant)">No year data recorded yet</div>
+          <div className="flex h-56 w-full items-center justify-center text-xs text-(--color-grey-vibrant)">{t("noYearData")}</div>
         ) : (
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -85,15 +87,15 @@ export function YearTimelineChart({ releaseYears, activityYears, mediaType }: Ye
                       <div className="flex flex-col gap-1 rounded-xl border border-(--border) bg-(--surface) px-3 py-2 text-xs shadow-md">
                         <div className="font-semibold text-(--foreground)">{data.year}</div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-(--color-grey-vibrant)">Titles:</span>
+                          <span className="text-(--color-grey-vibrant)">{t("titlesLabel")}</span>
                           <span className="font-semibold text-(--foreground)">{data.titles.toLocaleString()}</span>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-(--color-grey-vibrant)">Hours:</span>
+                          <span className="text-(--color-grey-vibrant)">{t("hoursLabel")}</span>
                           <span className="font-semibold text-(--foreground)">{data.hours}h</span>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-(--color-grey-vibrant)">Mean Score:</span>
+                          <span className="text-(--color-grey-vibrant)">{t("meanScoreLabel")}</span>
                           <span className="font-semibold text-(--foreground)">{data.meanScore > 0 ? data.meanScore.toFixed(1) : "—"}</span>
                         </div>
                       </div>

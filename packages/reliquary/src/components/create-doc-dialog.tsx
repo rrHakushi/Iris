@@ -96,7 +96,7 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
             <label className="text-xs font-medium text-foreground">{t("category")}</label>
             <Select value={category} onValueChange={(k) => setCategory(k as ReliquaryCategory)}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder={tCat(category)} />
+                <SelectValue>{tCat(category)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {RELIQUARY_CATEGORIES.map((cat) => (
@@ -112,7 +112,7 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
             <label className="text-xs font-medium text-foreground">{t("visibility")}</label>
             <Select value={visibility} onValueChange={(k) => setVisibility(k as ReliquaryVisibility)}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder={tVis(visibility)} />
+                <SelectValue>{tVis(visibility)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {RELIQUARY_VISIBILITIES.map((vis) => (
@@ -132,7 +132,7 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("icon")}</label>
-          <ReliquaryIconPicker value={icon} onChange={setIcon} />
+          <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
         </div>
 
         <DialogFooter>

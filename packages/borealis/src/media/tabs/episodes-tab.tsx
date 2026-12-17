@@ -8,6 +8,7 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from "@Namel
 import { cn } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, BorealisCardGroup, type BorealisBadge } from "@NamelessLiberty/borealis"
 import type { AiringScheduleItem, EpisodeItem, SeasonItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface EpisodesTabProps {
   episodes: EpisodeItem[]
@@ -20,6 +21,7 @@ interface EpisodesTabProps {
 }
 
 export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiringEpisodeNumber, nextAiringAt, status, imagePosition = "left" }: EpisodesTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   // Format date helper with time if available
   const formatDateWithTime = (dateVal: string | Date | null | undefined) => {
     if (!dateVal) return null
@@ -258,7 +260,7 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
               <DropdownItem onClick={() => setSelectedSeason("all")} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
                 <div className="flex items-center gap-2">
                   {selectedSeason === "all" ? <IconCheck className="size-3.5 shrink-0 text-primary-vibrant" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
-                  <span className={cn("text-xs", selectedSeason === "all" ? "font-bold text-foreground" : "font-medium text-grey-vibrant")}>All Seasons</span>
+                  <span className={cn("text-xs", selectedSeason === "all" ? "font-bold text-foreground" : "font-medium text-grey-vibrant")}>{t("allSeasons")}</span>
                 </div>
                 <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{mergedEpisodes.length}</span>
               </DropdownItem>
@@ -284,7 +286,7 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
 
       {/* Episodes Grid Grouped by Season */}
       {totalDisplayEpisodes === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-grey-vibrant">No episode data available for this season.</div>
+        <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-grey-vibrant">{t("noEpisodesForSeason")}</div>
       ) : (
         <div className="flex flex-col gap-8">
           {seasonsToDisplay.map((season) => {

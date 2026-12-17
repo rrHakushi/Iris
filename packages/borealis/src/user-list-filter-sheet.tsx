@@ -42,6 +42,7 @@ import {
   SheetTrigger,
   cn,
 } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface UserListFilterState {
   // Library filters
@@ -226,6 +227,7 @@ function FilterAccordionRow({ id: _id, label, icon: Icon, activeCount = 0, isOpe
 }
 
 export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersChange, facets, mediaType, trigger }: UserListFilterSheetProps): React.JSX.Element {
+  const t = useTranslations("borealis.listFilter")
   // Local draft filters with 300ms debounce to parent
   const [localFilters, setLocalFilters] = useState<UserListFilterState>(filters)
 
@@ -334,8 +336,8 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         <div className="flex items-center justify-between border-b border-(--border) px-5 py-4">
           <div className="flex items-center gap-2">
             <IconFilter className="size-4.5 text-(--color-primary-vibrant)" />
-            <SheetTitle className="font-heading text-base font-bold text-(--foreground)">Filter List</SheetTitle>
-            <SheetDescription className="sr-only">Filter entries in this media list</SheetDescription>
+            <SheetTitle className="font-heading text-base font-bold text-(--foreground)">{t("title")}</SheetTitle>
+            <SheetDescription className="sr-only">{t("description")}</SheetDescription>
             {activeCount > 0 && (
               <Badge variant="primary" size="s" className="font-mono">
                 {activeCount}
@@ -349,7 +351,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 Reset
               </Button>
             )}
-            <Button type="button" variant="outline" size="s" iconOnly onClick={() => onOpenChange(false)} aria-label="Close">
+            <Button type="button" variant="outline" size="s" iconOnly onClick={() => onOpenChange(false)} aria-label={t("close")}>
               <IconX className="size-4" />
             </Button>
           </div>
@@ -361,7 +363,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           {/* SECTION 1: LIBRARY                                               */}
           {/* ================================================================ */}
           <div className="border-b border-(--border) bg-(--background)/50 px-5 pt-4 pb-1.5">
-            <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Library</span>
+            <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("library")}</span>
           </div>
 
         {/* 1. Status Dropdown */}
@@ -488,7 +490,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Min"
+                  placeholder={t("min")}
                   value={localFilters.progressMin ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -502,7 +504,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Max"
+                  placeholder={t("max")}
                   value={localFilters.progressMax ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -522,7 +524,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Min"
+                    placeholder={t("min")}
                     value={localFilters.secondaryProgressMin ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -536,7 +538,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Max"
+                    placeholder={t("max")}
                     value={localFilters.secondaryProgressMax ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -565,7 +567,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             <Input
               type="number"
               min={0}
-              placeholder="Min"
+              placeholder={t("min")}
               value={localFilters.rewatchMin ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -579,7 +581,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             <Input
               type="number"
               min={0}
-              placeholder="Max"
+              placeholder={t("max")}
               value={localFilters.rewatchMax ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -607,7 +609,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               min={0}
               max={10}
               step={0.5}
-              placeholder="Min"
+              placeholder={t("min")}
               value={localFilters.ratingMin ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -623,7 +625,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               min={0}
               max={10}
               step={0.5}
-              placeholder="Max"
+              placeholder={t("max")}
               value={localFilters.ratingMax ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -762,7 +764,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">Started</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{t("started")}</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="date"
@@ -791,7 +793,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">Completed</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{t("completed")}</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="date"
@@ -825,7 +827,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         {/* SECTION 2: SERIES                                                */}
         {/* ================================================================ */}
         <div className="border-(--border) border-t border-b bg-(--background)/50 px-5 pt-5 pb-1.5">
-          <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Series</span>
+          <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("series")}</span>
         </div>
 
         {/* 1. Format Dropdown */}
@@ -885,7 +887,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               {facets.genres.length > 8 && (
                 <div className="relative">
                   <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
-                  <Input type="text" placeholder="Search genres..." value={genreSearch} onChange={(e) => setGenreSearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
+                  <Input type="text" placeholder={t("searchGenres")} value={genreSearch} onChange={(e) => setGenreSearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
                   {genreSearch && (
                     <Button variant="ghost" size="xs" iconOnly onClick={() => setGenreSearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-grey-vibrant) hover:text-white">
                       <IconX className="size-3" />
@@ -984,7 +986,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           <div className="space-y-2">
             <Input
               type="text"
-              placeholder="Search or filter by staff..."
+              placeholder={t("searchStaff")}
               value={staffInput}
               onChange={(e) => setStaffInput(e.target.value)}
               onKeyDown={(e) => {
@@ -1041,7 +1043,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               min={0}
               max={10}
               step={0.5}
-              placeholder="Min"
+              placeholder={t("min")}
               value={localFilters.seriesScoreMin ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -1057,7 +1059,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               min={0}
               max={10}
               step={0.5}
-              placeholder="Max"
+              placeholder={t("max")}
               value={localFilters.seriesScoreMax ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -1136,7 +1138,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Min"
+                  placeholder={t("min")}
                   value={localFilters.seriesProgressMin ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -1150,7 +1152,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Max"
+                  placeholder={t("max")}
                   value={localFilters.seriesProgressMax ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -1171,7 +1173,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Min"
+                    placeholder={t("min")}
                     value={localFilters.seriesSecondaryProgressMin ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -1185,7 +1187,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Max"
+                    placeholder={t("max")}
                     value={localFilters.seriesSecondaryProgressMax ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({

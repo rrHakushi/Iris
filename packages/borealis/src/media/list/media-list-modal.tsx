@@ -46,6 +46,7 @@ import { MediaListWatchlistsTab } from "./media-list-watchlists-tab"
 import { MediaListTvTab, type TvSeasonItem, type WatchedEpisodeItem } from "./media-list-tv-tab"
 import { MediaListConnectionsTab, type ConnectionItem } from "./media-list-connections-tab"
 import { DatePicker } from "../../date-picker"
+import { useTranslations } from "next-intl"
 
 function getRepeatLabel(category: CanonicalMediaCategory): {
   singular: string
@@ -92,6 +93,7 @@ export interface MediaListModalProps {
 type TabType = "general" | "repeats" | "watchlists" | "episodes" | "connections"
 
 export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEntryUpdated }: MediaListModalProps) {
+  const t = useTranslations("borealis.mediaList")
   const { isMobile } = useDevice()
   const { data: session } = useSession()
   const { user } = useUser()
@@ -1065,7 +1067,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
           type="button"
           onClick={() => onOpenChange(false)}
           className="absolute top-3.5 right-3.5 z-30 flex size-8 cursor-pointer items-center justify-center rounded-full border border-border/40 bg-background/60 text-foreground backdrop-blur-md transition-colors hover:bg-background/90"
-          aria-label="Close"
+          aria-label={t("close")}
         >
           <IconX className="size-4" />
         </button>
@@ -1078,7 +1080,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
               {media.coverImage ? (
                 <img src={media.coverImage} alt={media.titlePrimary} className="size-full object-cover" />
               ) : (
-                <div className="flex size-full items-center justify-center bg-accent text-xs text-grey-vibrant">No Image</div>
+                <div className="flex size-full items-center justify-center bg-accent text-xs text-grey-vibrant">{t("noImage")}</div>
               )}
             </div>
 
@@ -1331,11 +1333,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                             setChaptersProgress(maxChapters && maxChapters > 0 ? Math.min(maxChapters, next) : next)
                           }}
                           className="cursor-pointer hover:text-foreground"
-                          aria-label="Increment chapters"
+                          aria-label={t("incChapters")}
                         >
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => setChaptersProgress(Math.max(0, chaptersProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label="Decrement chapters">
+                        <button type="button" onClick={() => setChaptersProgress(Math.max(0, chaptersProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label={t("decChapters")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1371,11 +1373,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                             setVolumesProgress(maxVolumes && maxVolumes > 0 ? Math.min(maxVolumes, next) : next)
                           }}
                           className="cursor-pointer hover:text-foreground"
-                          aria-label="Increment volumes"
+                          aria-label={t("incVolumes")}
                         >
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => setVolumesProgress(Math.max(0, volumesProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label="Decrement volumes">
+                        <button type="button" onClick={() => setVolumesProgress(Math.max(0, volumesProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label={t("decVolumes")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1403,10 +1405,10 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       />
                       <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">hrs</span>
                       <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
-                        <button type="button" onClick={() => setProgress(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label="Increment playtime">
+                        <button type="button" onClick={() => setProgress(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label={t("incPlaytime")}>
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => setProgress(Math.max(0, progress - 1))} className="cursor-pointer hover:text-foreground" aria-label="Decrement playtime">
+                        <button type="button" onClick={() => setProgress(Math.max(0, progress - 1))} className="cursor-pointer hover:text-foreground" aria-label={t("decPlaytime")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1443,10 +1445,10 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       />
                       {Boolean(typeof media.episodeCount === "number" && media.episodeCount > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">/ {media.episodeCount}</span>}
                       <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
-                        <button type="button" onClick={() => handleProgressDirectChange(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label="Increment episode">
+                        <button type="button" onClick={() => handleProgressDirectChange(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label={t("incEpisode")}>
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => handleProgressDirectChange(progress - 1)} className="cursor-pointer hover:text-foreground" aria-label="Decrement episode">
+                        <button type="button" onClick={() => handleProgressDirectChange(progress - 1)} className="cursor-pointer hover:text-foreground" aria-label={t("decEpisode")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1571,7 +1573,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                                 }))
                               }}
                               className="cursor-pointer hover:text-foreground"
-                              aria-label="Increment progress"
+                              aria-label={t("incProgress")}
                             >
                               <IconChevronUp className="size-2.5" />
                             </button>
@@ -1586,7 +1588,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                                 }))
                               }}
                               className="cursor-pointer hover:text-foreground"
-                              aria-label="Decrement progress"
+                              aria-label={t("decProgress")}
                             >
                               <IconChevronDown className="size-2.5" />
                             </button>
@@ -1617,7 +1619,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         setCompletedAt(newDate)
                       }
                     }}
-                    placeholder="Pick date"
+                    placeholder={t("pickDate")}
                     ariaLabel="Start date"
                   />
                 </div>
@@ -1641,7 +1643,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         setStartedAt(newDate)
                       }
                     }}
-                    placeholder="Pick date"
+                    placeholder={t("pickDate")}
                     ariaLabel="Finish date"
                     align="end"
                   />
@@ -1656,7 +1658,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                 NOTES
               </label>
               <textarea
-                placeholder="Your thoughts or private notes..."
+                placeholder={t("notesPlaceholder")}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
@@ -1671,9 +1673,9 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                   <IconLock className="size-3.5 text-grey-vibrant" />
                   Private Entry
                 </label>
-                <p className="text-[11px] text-grey-vibrant">Hide this entry and its progress from your public profile.</p>
+                <p className="text-[11px] text-grey-vibrant">{t("privateEntryDesc")}</p>
               </div>
-              <Switch id="media-list-private-toggle" isSelected={isPrivate} onChange={setIsPrivate} aria-label="Private entry" />
+              <Switch id="media-list-private-toggle" isSelected={isPrivate} onChange={setIsPrivate} aria-label={t("privateEntryAria")} />
             </div>
 
             {/* Card 3b: PRIORITY SELECTOR */}
@@ -1681,9 +1683,9 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                   <IconFlag className="size-3.5 text-grey-vibrant" />
-                  <span>Priority</span>
+                  <span>{t("priority")}</span>
                 </div>
-                <span className="text-[11px] text-grey-vibrant">Default: Low</span>
+                <span className="text-[11px] text-grey-vibrant">{t("defaultLow")}</span>
               </div>
               <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-accent/60 p-1">
                 {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
@@ -1719,12 +1721,12 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                 {isCompletedWithoutScore ? (
                   <>
                     <IconAlertCircle className="size-4 shrink-0 text-negative-vibrant" />
-                    <span>A score is required to mark as Completed.</span>
+                    <span>{t("scoreRequiredForCompleted")}</span>
                   </>
                 ) : isInvalidDates ? (
                   <>
                     <IconAlertCircle className="size-4 shrink-0 text-negative-vibrant" />
-                    <span>Finish date cannot be earlier than start date.</span>
+                    <span>{t("finishBeforeStartError")}</span>
                   </>
                 ) : null}
               </div>
@@ -1789,7 +1791,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         {/* Repeat Start Date */}
                         <div className="space-y-1">
-                          <span className="text-[10px] tracking-wider text-grey-vibrant uppercase">Start Date</span>
+                          <span className="text-[10px] tracking-wider text-grey-vibrant uppercase">{t("startDate")}</span>
                           <DatePicker
                             value={itemStartedAt}
                             onChange={(val) => {
@@ -1804,14 +1806,14 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                               }
                               setRewatchHistory(updated)
                             }}
-                            placeholder="Pick date"
+                            placeholder={t("pickDate")}
                             ariaLabel={`${repeatLabel.singular} ${idx + 1} start date`}
                           />
                         </div>
 
                         {/* Repeat Finish Date */}
                         <div className="space-y-1">
-                          <span className="text-[10px] tracking-wider text-grey-vibrant uppercase">Finish Date</span>
+                          <span className="text-[10px] tracking-wider text-grey-vibrant uppercase">{t("finishDate")}</span>
                           <DatePicker
                             value={itemCompletedAt}
                             minValue={itemStartedAt || undefined}
@@ -1827,7 +1829,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                               }
                               setRewatchHistory(updated)
                             }}
-                            placeholder="Pick date"
+                            placeholder={t("pickDate")}
                             ariaLabel={`${repeatLabel.singular} ${idx + 1} finish date`}
                             align="end"
                           />
@@ -1837,7 +1839,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       {isItemInvalidDate && (
                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-negative-vibrant">
                           <IconAlertCircle className="size-3.5 shrink-0 text-negative-vibrant" />
-                          <span>Finish date cannot be earlier than start date.</span>
+                          <span>{t("finishBeforeStartError")}</span>
                         </div>
                       )}
                     </div>
@@ -1852,7 +1854,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                 {isInvalidDates && (
                   <>
                     <IconAlertCircle className="size-4 shrink-0 text-negative-vibrant" />
-                    <span>Finish date cannot be earlier than start date.</span>
+                    <span>{t("finishBeforeStartError")}</span>
                   </>
                 )}
               </div>

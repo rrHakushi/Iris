@@ -8,6 +8,7 @@ import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconTrash, IconFolder } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 export interface ServarrDeleteMediaDialogProps {
   isOpen: boolean
   onClose: () => void
@@ -20,6 +21,7 @@ export interface ServarrDeleteMediaDialogProps {
 }
 
 export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, mediaTitle, path, fileCount, onDeleted }: ServarrDeleteMediaDialogProps) {
+  const t = useTranslations("borealis.servarr")
   const [addImportListExclusion, setAddImportListExclusion] = useState(false)
   const [deleteFiles, setDeleteFiles] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -99,7 +101,7 @@ export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, m
           {/* Add List Exclusion */}
           <label htmlFor="exclusion-checkbox" className="flex w-full cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-accent/20 p-3.5 transition-colors hover:bg-accent/30">
             <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">Add List Exclusion</div>
+              <div className="text-xs font-bold text-foreground">{t("addListExclusion")}</div>
               <div className="text-[11px] leading-normal text-grey-vibrant">
                 Prevent {isMovie ? "movie" : "series"} from being added to {providerName} by lists
               </div>
@@ -129,7 +131,7 @@ export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, m
           </Button>
           <Button variant="destructive" size="s" onClick={handleDelete} disabled={isDeleting} className="h-9 gap-1.5 rounded-xl bg-rose-600 px-5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">
             {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
-            <span>Delete</span>
+            <span>{t("delete")}</span>
           </Button>
         </div>
       </div>

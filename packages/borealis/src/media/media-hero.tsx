@@ -19,6 +19,7 @@ import type { MediaTabItem, MediaTabKey, NormalizedMediaData } from "./media-typ
 import { MediaTabNav } from "./media-tab-nav"
 import { toCanonicalCategory } from "./list/types"
 import { GlassCard } from "../glass-card"
+import { useTranslations } from "next-intl"
 
 interface MediaHeroProps {
   media: NormalizedMediaData
@@ -29,6 +30,7 @@ interface MediaHeroProps {
 }
 
 export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }: MediaHeroProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const [posterError, setPosterError] = useState(false)
   const [bannerError, setBannerError] = useState(false)
   const [listEntry, setListEntry] = useState<any | null>(null)
@@ -217,7 +219,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
         {isQueuedFetch && (
           <div className="border-frost bg-frost absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-bold text-amber-300 shadow-lg backdrop-blur-md select-none sm:end-6 sm:top-4">
             <IconAlertTriangle className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-            <span>Syncing background details...</span>
+            <span>{t("syncingDetails")}</span>
           </div>
         )}
       </div>
@@ -263,12 +265,12 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
                     {media.isPublished ? (
                       <>
                         <IconWorld className="size-3" aria-hidden="true" />
-                        <span>Public</span>
+                        <span>{t("public")}</span>
                       </>
                     ) : (
                       <>
                         <IconLock className="size-3" aria-hidden="true" />
-                        <span>Private</span>
+                        <span>{t("private")}</span>
                       </>
                     )}
                   </Badge>

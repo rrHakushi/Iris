@@ -457,12 +457,12 @@ export function LoginForm({
         <div className="flex items-center justify-between gap-3 rounded-(--radius-lg) border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10 p-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-medium text-(--foreground)">
-              Already signed in as <span className="font-semibold text-(--color-primary-vibrant)">{session.user.username || session.user.name || session.user.email}</span>
+              {t("alreadySignedInAs", { user: session.user.username || session.user.name || session.user.email || "" })}
             </p>
-            <p className="text-[11px] text-(--color-grey-vibrant)">Continue to your last visited app</p>
+            <p className="text-[11px] text-(--color-grey-vibrant)">{t("continueLastApp")}</p>
           </div>
           <Button type="button" size="s" onClick={handleContinueToLastApp} className="shrink-0">
-            <span>Continue</span>
+            <span>{t("continue")}</span>
             <IconArrowRight className="size-3.5" />
           </Button>
         </div>

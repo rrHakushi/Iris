@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { IconActivity, IconPlayerPause, IconPlayerPlay, IconPlus, IconRefresh, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Button, cn } from "@NamelessLiberty/hephaestus"
 import { getBackendMediaId } from "./borealis-card-hover-tabs"
+import { useTranslations } from "next-intl"
 
 interface TrackedEntry {
   mediaType: string
@@ -49,6 +50,7 @@ export interface BorealisCardHoverTrackingTabProps {
 }
 
 export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false }: BorealisCardHoverTrackingTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.card")
   const mediaId = getBackendMediaId(data)
   const mediaType = data?.type === "other" ? "other" : "game"
   const title = data?.title || data?.raw?.title || "Untitled"
@@ -289,7 +291,7 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                 type="text"
                 value={manualExe}
                 onChange={(e) => setManualExe(e.target.value)}
-                placeholder="e.g. eldenring.exe"
+                placeholder={t("processExamplePlaceholder")}
                 className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-grey-vibrant focus:ring-1 focus:ring-primary focus:outline-none"
               />
               <Button type="submit" size="s" variant="secondary" disabled={saving || !manualExe.trim()} className="h-7 gap-1 px-2 text-xs">
@@ -304,16 +306,16 @@ export function BorealisCardHoverTrackingTab({ data, isHoverCardEditing = false 
                   type="text"
                   value={processFilter}
                   onChange={(e) => setProcessFilter(e.target.value)}
-                  placeholder="Filter running processes..."
+                  placeholder={t("filterProcessesPlaceholder")}
                   className="h-7 w-full rounded-md border border-border bg-zinc-900 px-2 text-[11px] text-foreground placeholder:text-grey-vibrant focus:outline-none"
                 />
                 <div className="max-h-32 space-y-1 overflow-y-auto">
                   {loadingProcesses ? (
-                    <div className="py-2 text-center text-[11px] text-grey-vibrant">Scanning processes...</div>
+                    <div className="py-2 text-center text-[11px] text-grey-vibrant">{t("scanningProcesses")}</div>
                   ) : processError ? (
                     <div className="py-2 text-center text-[11px] text-negative-vibrant">{processError}</div>
                   ) : filteredProcesses.length === 0 ? (
-                    <div className="py-2 text-center text-[11px] text-grey-vibrant">No matching processes found.</div>
+                    <div className="py-2 text-center text-[11px] text-grey-vibrant">{t("noMatchingProcesses")}</div>
                   ) : (
                     filteredProcesses.map((proc) => {
                       const alreadyLinked = linkedExecutables.some((e) => e.toLowerCase() === proc.name.toLowerCase())

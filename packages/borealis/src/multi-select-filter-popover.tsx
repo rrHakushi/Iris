@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import {
   Select,
   SelectContent,
@@ -33,6 +34,7 @@ export function MultiSelectFilterPopover({
   onChange,
   className,
 }: MultiSelectFilterPopoverProps): React.JSX.Element {
+  const t = useTranslations("borealis.common")
   const hasSelection = selected.length > 0
 
   const selectedText = useMemo(() => {
@@ -69,7 +71,7 @@ export function MultiSelectFilterPopover({
 
       <SelectContent className="min-w-48">
         {options.length === 0 ? (
-          <div className="p-3 text-center text-xs text-grey-vibrant">No options</div>
+          <div className="p-3 text-center text-xs text-grey-vibrant">{t("noOptions")}</div>
         ) : (
           options.map((opt) => (
             <SelectItem

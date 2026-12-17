@@ -1,0 +1,162 @@
+{
+  "kiroshi": {
+    "home": {
+      "searchPlaceholder": "ウェブ、画像、コード、ニュースを検索..."
+    },
+    "searchInput": {
+      "placeholder": "ウェブを検索...",
+      "clearInput": "入力をクリア",
+      "search": "検索"
+    },
+    "resultsHeader": {
+      "homeTitle": "Kiroshi ホーム",
+      "searchPlaceholder": "ウェブを検索..."
+    },
+    "categoryTabs": {
+      "ariaLabel": "検索カテゴリ",
+      "general": "一般",
+      "images": "画像",
+      "videos": "動画",
+      "news": "ニュース",
+      "map": "地図",
+      "music": "音楽",
+      "it": "IT",
+      "science": "科学",
+      "files": "ファイル",
+      "social_media": "ソーシャル"
+    },
+    "filterToolbar": {
+      "timeRanges": {
+        "anytime": "期間指定なし",
+        "day": "過去24時間",
+        "week": "過去1週間",
+        "month": "過去1か月",
+        "year": "過去1年"
+      },
+      "languages": {
+        "fallback": "自動検出",
+        "auto": "自動検出 (en-US)",
+        "enUS": "英語 (US)",
+        "jaJP": "日本語",
+        "deDE": "ドイツ語 (Deutsch)",
+        "frFR": "フランス語 (Français)",
+        "all": "すべての言語"
+      },
+      "safeSearch": {
+        "fallback": "セーフサーチ",
+        "off": "セーフサーチ: オフ",
+        "moderate": "セーフサーチ: 標準",
+        "strict": "セーフサーチ: 厳格"
+      },
+      "resultsCount": "({count}件の結果)"
+    },
+    "answersCard": {
+      "quickAnswer": "クイックアンサー",
+      "copyAnswer": "回答をコピー",
+      "copiedToast": "クイックアンサーをクリップボードにコピーしました"
+    },
+    "infobox": {
+      "knowledgePanel": "ナレッジパネル",
+      "reference": "参照"
+    },
+    "pagination": {
+      "ariaLabel": "ページネーション",
+      "previous": "前へ",
+      "page": "ページ {page}",
+      "next": "次へ"
+    },
+    "webResults": {
+      "cached": "キャッシュ"
+    },
+    "imageLightbox": {
+      "copiedToast": "画像URLをクリップボードにコピーしました",
+      "imageUnavailable": "画像を表示できません",
+      "copyImageLink": "画像リンクをコピー",
+      "directImage": "直接画像を開く",
+      "visitWebsite": "サイトへ移動"
+    },
+    "history": {
+      "title": "検索・アクティビティ履歴",
+      "clearHistory": "履歴を消去",
+      "searchPlaceholder": "検索クエリや閲覧サイトを検索...",
+      "all": "すべて",
+      "searches": "検索",
+      "visitedSites": "閲覧サイト",
+      "allCategories": "すべてのカテゴリ",
+      "web": "ウェブ",
+      "images": "画像",
+      "videos": "動画",
+      "news": "ニュース",
+      "loading": "履歴を読み込み中...",
+      "emptyTitle": "検索・アクティビティ履歴はまだありません",
+      "emptyDescription": "ウェブ、画像、動画の検索履歴やクリックした結果がここに安全に整理されます。",
+      "startSearching": "検索を始める",
+      "noMatches": "現在のフィルターに一致する履歴はありません。",
+      "today": "今日",
+      "yesterday": "昨日",
+      "pastWeek": "過去7日間",
+      "older": "それ以前",
+      "visitedSiteFallback": "閲覧したサイト",
+      "fromSearch": "検索元:",
+      "deleteAria": "{name} を削除",
+      "siteFallback": "サイト",
+      "clearDialogTitle": "すべての履歴を消去しますか？",
+      "clearDialogDescription": "暗号化されたすべての検索クエリ履歴と閲覧サイト履歴が完全に削除されます。この操作は取り消せません。",
+      "cancel": "キャンセル",
+      "clearEverything": "すべて消去",
+      "loadErrorToast": "検索履歴を読み込めませんでした",
+      "removedToast": "履歴を削除しました",
+      "deleteErrorToast": "履歴の削除に失敗しました",
+      "clearedToast": "すべての履歴を消去しました",
+      "clearErrorToast": "履歴の消去に失敗しました"
+    },
+    "settings": {
+      "searchHistory": "検索履歴",
+      "recordHistory": "検索履歴を記録する",
+      "clearHistory": "履歴を消去",
+      "cancel": "キャンセル",
+      "confirmClear": "消去を確定",
+      "clearAllHistory": "すべての履歴を消去",
+      "browserSearchEngine": "ブラウザ検索エンジン",
+      "searchUrlTemplate": "検索URLテンプレート",
+      "copied": "コピー済み",
+      "copy": "コピー",
+      "authNoteLabel": "認証:",
+      "authNoteBefore": "ブラウザ上では、既存のIRISログインセッションが自動的に使用されます。外部のCLIスクリプトや拡張機能を使用する場合は、",
+      "authNoteOr": " または ",
+      "authNoteAfter": " ヘッダーを指定してください。",
+      "historyEnabledToast": "検索履歴を有効にしました",
+      "historyPausedToast": "検索履歴を一時停止しました",
+      "historyUpdateErrorToast": "履歴設定の更新に失敗しました",
+      "historyClearedToast": "検索履歴を完全に消去しました",
+      "historyClearErrorToast": "検索履歴の消去に失敗しました",
+      "copiedToast": "クリップボードにコピーしました"
+    },
+    "sidebar": {
+      "search": "検索",
+      "webSearch": "ウェブ検索",
+      "searchHistory": "検索履歴",
+      "history": "履歴",
+      "categories": "カテゴリ",
+      "general": "一般",
+      "images": "画像",
+      "videos": "動画",
+      "news": "ニュース",
+      "map": "地図",
+      "music": "音楽",
+      "it": "IT",
+      "science": "科学",
+      "files": "ファイル",
+      "social": "ソーシャル"
+    },
+    "search": {
+      "searchNotice": "検索に関するお知らせ",
+      "didYouMean": "もしかして:",
+      "noResultsHint": "別のキーワードを試すか、セーフサーチやカテゴリを変更してください。",
+      "loadingMore": "さらに結果を読み込み中...",
+      "endOfResults": "検索結果は以上です",
+      "tryAgain": "もう一度試す",
+      "loadMoreResults": "さらに結果を読み込む"
+    }
+  }
+}

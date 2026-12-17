@@ -30,6 +30,7 @@ import { BorealisCard, BorealisCardGroup, getMediaListStatusText, useDragReorder
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { toNormalizedMedia, toMediaListEntry } from "./media-list-grid"
 import type { MediaListType, ListEntryData } from "./types"
+import { useTranslations } from "next-intl"
 
 const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
 
@@ -368,6 +369,7 @@ interface CategoryState {
 }
 
 export function WatchingDashboard(): React.JSX.Element {
+  const tUi = useTranslations("borealis.watchingDashboard")
   const containerRef = useRef<HTMLDivElement>(null)
   const { data: session, status: authStatus } = useSession()
   const { user: currentUser, updateUser } = useUser()
@@ -1192,7 +1194,7 @@ export function WatchingDashboard(): React.JSX.Element {
           <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary-vibrant/10 text-primary-vibrant">
             <IconEye className="size-7" />
           </div>
-          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">Login to Manage Watched Media</h2>
+          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">{tUi("loginPrompt")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">Sign in to track what you&apos;re watching, reading, or playing, update your episode progress, and organize your media lists.</p>
           <Button
             type="button"
@@ -1236,14 +1238,14 @@ export function WatchingDashboard(): React.JSX.Element {
           <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
             <IconPlayerPlay className="size-7" />
           </div>
-          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">Start Watching Media</h2>
+          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">{tUi("startWatching")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">You aren&apos;t tracking any active media right now. Browse our library and add titles to your watching, reading, or playing lists.</p>
           <Link
             href="/borealis/browse"
             className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-vibrant px-5 text-sm font-medium text-primary-vibrant-foreground shadow-xs transition-colors hover:bg-primary-vibrant/90"
           >
             <IconCompass className="size-4" />
-            <span>Browse Media</span>
+            <span>{tUi("browseMedia")}</span>
           </Link>
         </Card>
       </div>
@@ -1266,7 +1268,7 @@ export function WatchingDashboard(): React.JSX.Element {
             startIcon={<IconRotateClockwise className="size-3.5" />}
             onClick={handleResetOrder}
             className="h-9 rounded-full border-(--border) bg-(--surface)/90 px-3 text-xs font-medium shadow-md backdrop-blur-md"
-            aria-label="Reset section order to default"
+            aria-label={tUi("resetOrder")}
           >
             Reset
           </Button>

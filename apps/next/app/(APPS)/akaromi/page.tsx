@@ -39,7 +39,9 @@ import {
   IconStar,
   IconTerminal2,
 } from "@NamelessLiberty/hephaestus/icons"
+import { useTranslations } from "next-intl"
 export default function AkaromiHomePage() {
+  const t = useTranslations("akaromi.pages.home")
   const router = useRouter()
   const { isUnlocked, ciphers, lockVault, refreshData, copySensitiveText, setSelectedCipherId } = usePass()
 
@@ -112,8 +114,8 @@ export default function AkaromiHomePage() {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
         <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
-          <Image src="/icons/akaromi.png" alt="Akaromi" width={16} height={16} className="animate-pulse object-contain" />
-          <span>Loading Akaromi...</span>
+          <Image src="/icons/akaromi.png" alt={t("akaromiAlt")} width={16} height={16} className="animate-pulse object-contain" />
+          <span>{t("loading")}</span>
         </div>
       </div>
     )
@@ -139,7 +141,7 @@ export default function AkaromiHomePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <IconHome className="size-5 text-(--color-primary-vibrant)" />
-            <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground) sm:text-2xl">Home</h1>
+            <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground) sm:text-2xl">{t("home")}</h1>
             <Badge variant="positive" size="xs">
               Vault Unlocked
             </Badge>
@@ -179,7 +181,7 @@ export default function AkaromiHomePage() {
                 lockVault()
                 toast.info("Vault locked")
               }}
-              aria-label="Lock vault"
+              aria-label={t("lockVault")}
             >
               <IconLock />
             </Button>
@@ -191,7 +193,7 @@ export default function AkaromiHomePage() {
           <div className="flex items-center justify-between gap-2 select-none">
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
               <IconShieldLock className="size-4 shrink-0 text-(--color-primary-vibrant)" />
-              <span className="truncate">Vault</span>
+              <span className="truncate">{t("vault")}</span>
               <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {counts.total}
               </Badge>
@@ -201,7 +203,7 @@ export default function AkaromiHomePage() {
               href="/akaromi/vault"
               className="flex items-center gap-1 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)"
             >
-              <span>Open Vault</span>
+              <span>{t("openVault")}</span>
               <IconArrowRight className="size-3" />
             </Link>
           </div>
@@ -235,7 +237,7 @@ export default function AkaromiHomePage() {
           <div className="flex items-center justify-between gap-2 select-none">
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
               <IconStar className="size-4 shrink-0 text-(--color-warning-vibrant)" />
-              <span className="truncate">Favorites</span>
+              <span className="truncate">{t("favorites")}</span>
               <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {favoriteItems.length}
               </Badge>
@@ -245,7 +247,7 @@ export default function AkaromiHomePage() {
               href="/akaromi/vault/favorites"
               className="flex items-center gap-1 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)"
             >
-              <span>View all</span>
+              <span>{t("viewAll")}</span>
               <IconArrowRight className="size-3" />
             </Link>
           </div>
@@ -291,7 +293,7 @@ export default function AkaromiHomePage() {
                           <CopyButton
                             value={username}
                             size="xs"
-                            aria-label="Copy Username"
+                            aria-label={t("copyUsername")}
                             onCopy={() => toast.success("Username copied to clipboard")}
                           />
                         )}
@@ -301,7 +303,7 @@ export default function AkaromiHomePage() {
                             size="xs"
                             iconOnly
                             onClick={() => copySensitiveText(login.password, "Password")}
-                            aria-label="Copy Password"
+                            aria-label={t("copyPassword")}
                           >
                             <IconKey />
                           </Button>
@@ -320,7 +322,7 @@ export default function AkaromiHomePage() {
           <div className="flex items-center justify-between gap-2 select-none">
             <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-(--color-primary-vibrant)">
               <IconKey className="size-4 shrink-0 text-(--color-primary-vibrant)" />
-              <span className="truncate">Recently Modified</span>
+              <span className="truncate">{t("recentlyModified")}</span>
               <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
                 {recentItems.length}
               </Badge>
@@ -330,7 +332,7 @@ export default function AkaromiHomePage() {
               href="/akaromi/vault"
               className="flex items-center gap-1 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)"
             >
-              <span>View all</span>
+              <span>{t("viewAll")}</span>
               <IconArrowRight className="size-3" />
             </Link>
           </div>
@@ -373,7 +375,7 @@ export default function AkaromiHomePage() {
                           <CopyButton
                             value={username}
                             size="xs"
-                            aria-label="Copy Username"
+                            aria-label={t("copyUsername")}
                             onCopy={() => toast.success("Username copied to clipboard")}
                           />
                         )}
@@ -383,7 +385,7 @@ export default function AkaromiHomePage() {
                             size="xs"
                             iconOnly
                             onClick={() => copySensitiveText(login.password, "Password")}
-                            aria-label="Copy Password"
+                            aria-label={t("copyPassword")}
                           >
                             <IconKey />
                           </Button>

@@ -257,19 +257,19 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
         <div className="flex items-center gap-2">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
-            Reset
+            {t("reset")}
           </Button>
 
           <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave}>
             {isSaving ? (
               <>
                 <Spinner />
-                <span>Saving...</span>
+                <span>{t("saving")}</span>
               </>
             ) : (
               <>
                 <IconCheck data-icon="inline-start" className="size-3.5" />
-                <span>Save Changes</span>
+                <span>{t("saveChanges")}</span>
               </>
             )}
           </Button>
@@ -290,7 +290,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
               <IconInfoCircle className="size-4 text-primary-vibrant" />
-              Personal Details
+              {t("personalDetails")}
             </CardTitle>
           </CardHeader>
 
@@ -300,10 +300,10 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconCake className="size-3.5 text-rose-400" />
-                  <span>Birthday</span>
+                  <span>{t("birthday")}</span>
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-grey-vibrant) select-none">
-                  <span>Show birth year</span>
+                  <span>{t("showBirthYear")}</span>
                   <Switch
                     checked={draftProfile.showBirthdayYear ?? true}
                     onCheckedChange={(checked) =>
@@ -335,13 +335,13 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="space-y-1.5">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconWorld className="size-3.5 text-emerald-400" />
-                  <span>Country</span>
+                  <span>{t("country")}</span>
                 </label>
                 <div className="relative">
                   <input
                     list="countries-list"
                     type="text"
-                    placeholder="Select or search country..."
+                    placeholder={t("countryPlaceholder")}
                     value={selectedCountry}
                     onChange={(e) => {
                       const val = e.target.value
@@ -365,11 +365,11 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="space-y-1.5">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconMapPin className="size-3.5 text-emerald-400" />
-                  <span>Region / City / State</span>
+                  <span>{t("region")}</span>
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g., Tokyo, California, London"
+                  placeholder={t("regionPlaceholder")}
                   value={regionInput}
                   onChange={(e) => {
                     const val = e.target.value
@@ -387,17 +387,17 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconClock className="size-3.5 text-indigo-400" />
-                  <span>Timezone</span>
+                  <span>{t("timezone")}</span>
                 </label>
                 <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary-vibrant hover:underline">
-                  Auto-detect
+                  {t("autoDetect")}
                 </button>
               </div>
               <div className="relative">
                 <input
                   list="timezones-list"
                   type="text"
-                  placeholder="Select or search timezone (e.g. Asia/Tokyo)..."
+                  placeholder={t("timezonePlaceholder")}
                   value={draftProfile.timezone || ""}
                   onChange={(e) => {
                     const rawVal = e.target.value
@@ -425,7 +425,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
             <div className="space-y-1.5">
               <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 <IconWorld className="size-3.5 text-sky-400" />
-                <span>Website / Portfolio</span>
+                <span>{t("website")}</span>
               </label>
               <Input
                 type="url"

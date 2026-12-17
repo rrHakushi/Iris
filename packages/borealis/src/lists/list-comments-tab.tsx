@@ -36,6 +36,7 @@ import {
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type UserProfileCustomization, type DisplayNameStyle } from "@NamelessLiberty/shared"
 import { UserProfilePopover } from "@/components/navigation/settings-tabs/account/profile/profile-preview-card"
 import type { MediaListType } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface CommentAuthor {
   id: string
@@ -136,6 +137,7 @@ function getPaginationPages(currentPage: number, totalPages: number): (number | 
 }
 
 export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCommentsTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.listComments")
   const { data: session, status } = useSession()
   const isAuthenticated = status === "authenticated" && Boolean(session?.user?.id)
 
@@ -525,7 +527,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                 <Switch checked={isSpoiler} onCheckedChange={setIsSpoiler} disabled={isSubmittingComment} />
                 <div className="flex items-center gap-1">
                   {isSpoiler ? <IconEyeOff className="size-3.5 text-negative-vibrant" /> : <IconEye className="size-3.5" />}
-                  <span className={cn(isSpoiler && "font-semibold text-negative-vibrant")}>Mark as spoiler</span>
+                  <span className={cn(isSpoiler && "font-semibold text-negative-vibrant")}>{t("markAsSpoiler")}</span>
                 </div>
               </label>
 
@@ -534,7 +536,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                 {isSubmittingComment ? (
                   <>
                     <IconLoader2 className="size-3.5 animate-spin" />
-                    <span>Posting...</span>
+                    <span>{t("posting")}</span>
                   </>
                 ) : rateLimitSeconds ? (
                   <>
@@ -544,7 +546,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                 ) : (
                   <>
                     <IconSend className="size-3.5" />
-                    <span>Post Comment</span>
+                    <span>{t("postComment")}</span>
                   </>
                 )}
               </Button>
@@ -579,7 +581,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
           <div className="flex size-9 items-center justify-center rounded-xl bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)">
             <IconMessages className="size-4.5" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-(--foreground)">No comments yet</h3>
+          <h3 className="font-heading text-sm font-semibold text-(--foreground)">{t("noComments")}</h3>
           <p className="max-w-xs text-xs text-(--color-grey-vibrant)">
             Be the first to share your thoughts on {username}&apos;s {mediaType} list.
           </p>
@@ -659,7 +661,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                     </Avatar>
                     {isValidFrameUrl(comment.author.avatarFrame) && (
                       <div className="pointer-events-none absolute -inset-1.5 z-10 size-11 select-none">
-                        <Image src={comment.author.avatarFrame} alt="Avatar Frame" fill sizes="44px" unoptimized className="object-contain" />
+                        <Image src={comment.author.avatarFrame} alt={t("avatarFrameAlt")} fill sizes="44px" unoptimized className="object-contain" />
                       </div>
                     )}
                   </UserProfilePopover>
@@ -712,7 +714,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                               className="h-6 gap-1 rounded-xl px-2 text-xs font-medium text-(--color-grey-vibrant) hover:text-(--foreground)"
                             >
                               <IconCornerDownRight className="size-3" />
-                              <span>Reply</span>
+                              <span>{t("reply")}</span>
                             </Button>
                           )}
 
@@ -723,7 +725,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                                 <IconTrash className="size-3" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent className="text-xs">Delete comment</TooltipContent>
+                            <TooltipContent className="text-xs">{t("deleteComment")}</TooltipContent>
                           </Tooltip>
                         </div>
                       )}
@@ -738,9 +740,9 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                       >
                         <div className="flex items-center gap-1.5 text-xs font-medium text-negative-vibrant">
                           <IconAlertTriangle className="size-3.5 shrink-0" />
-                          <span>This comment contains spoilers</span>
+                          <span>{t("containsSpoilers")}</span>
                         </div>
-                        <span className="text-[11px] text-(--color-grey-vibrant) underline underline-offset-2 group-hover:text-(--foreground)">Reveal</span>
+                        <span className="text-[11px] text-(--color-grey-vibrant) underline underline-offset-2 group-hover:text-(--foreground)">{t("reveal")}</span>
                       </button>
                     ) : (
                       <div className="space-y-1">
@@ -757,7 +759,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                     {isOwner && replyingToId === comment.id && (
                       <div className="mt-2.5 space-y-2 rounded-xl border border-(--color-primary-vibrant)/30 bg-(--accent)/20 p-2.5">
                         <Textarea
-                          placeholder="Write your official reply as the list owner..."
+                          placeholder={t("replyPlaceholder")}
                           value={replyText}
                           onChange={(e) => setReplyText(e.target.value)}
                           rows={2}
@@ -783,12 +785,12 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                             {isSubmittingReply ? (
                               <>
                                 <IconLoader2 className="size-3 animate-spin" />
-                                <span>Replying...</span>
+                                <span>{t("replying")}</span>
                               </>
                             ) : (
                               <>
                                 <IconCornerDownRight className="size-3" />
-                                <span>Reply</span>
+                                <span>{t("reply")}</span>
                               </>
                             )}
                           </Button>
@@ -814,7 +816,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                           </Avatar>
                           {isValidFrameUrl(reply.author.avatarFrame) && (
                             <div className="pointer-events-none absolute -inset-1 z-10 size-9 select-none">
-                              <Image src={reply.author.avatarFrame} alt="Avatar Frame" fill sizes="36px" unoptimized className="object-contain" />
+                              <Image src={reply.author.avatarFrame} alt={t("avatarFrameAlt")} fill sizes="36px" unoptimized className="object-contain" />
                             </div>
                           )}
                         </UserProfilePopover>
@@ -837,7 +839,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
 
                               <Badge variant="outline" className="h-3.5 gap-0.5 border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/10 px-1 text-[9px] font-bold text-(--color-primary-vibrant)">
                                 <IconCrown className="size-2.5" />
-                                <span>Owner</span>
+                                <span>{t("owner")}</span>
                               </Badge>
 
                               <Tooltip delayDuration={300}>
@@ -869,7 +871,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                                       <IconPencil className="size-2.5" />
                                     </Button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="text-xs">Edit reply</TooltipContent>
+                                  <TooltipContent className="text-xs">{t("editReply")}</TooltipContent>
                                 </Tooltip>
 
                                 <Tooltip delayDuration={300}>
@@ -878,7 +880,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                                       <IconTrash className="size-2.5" />
                                     </Button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="text-xs">Delete reply</TooltipContent>
+                                  <TooltipContent className="text-xs">{t("deleteReply")}</TooltipContent>
                                 </Tooltip>
                               </div>
                             )}
@@ -913,12 +915,12 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
                                   {isSavingEditReply ? (
                                     <>
                                       <IconLoader2 className="size-3 animate-spin" />
-                                      <span>Saving...</span>
+                                      <span>{t("saving")}</span>
                                     </>
                                   ) : (
                                     <>
                                       <IconCheck className="size-3" />
-                                      <span>Save</span>
+                                      <span>{t("save")}</span>
                                     </>
                                   )}
                                 </Button>
@@ -1008,7 +1010,7 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-(--color-negative-vibrant)">
               <IconTrash className="size-4" />
-              Delete Comment
+              {t("deleteCommentTitle")}
             </DialogTitle>
             <DialogDescription className="text-xs text-(--color-grey-vibrant)">
               Are you sure you want to delete this comment? Deleting the comment will also permanently remove any owner replies attached to it, and a notification will be sent to the commentator informing them their comment was removed.
@@ -1022,10 +1024,10 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
               {isDeletingComment ? (
                 <>
                   <IconLoader2 className="size-3.5 animate-spin" />
-                  <span>Deleting...</span>
+                  <span>{t("deleting")}</span>
                 </>
               ) : (
-                <span>Delete Comment</span>
+                <span>{t("deleteCommentTitle")}</span>
               )}
             </Button>
           </DialogFooter>
@@ -1043,9 +1045,9 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-(--color-negative-vibrant)">
               <IconTrash className="size-4" />
-              Delete Reply
+              {t("deleteReplyTitle")}
             </DialogTitle>
-            <DialogDescription className="text-xs text-(--color-grey-vibrant)">Are you sure you want to delete your reply? You will be able to post a new reply to this comment afterward.</DialogDescription>
+            <DialogDescription className="text-xs text-(--color-grey-vibrant)">{t("deleteReplyConfirm")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex justify-end gap-2 pt-3">
             <Button type="button" variant="outline" size="s" onClick={() => setDeleteReplyTarget(null)} disabled={isDeletingReply}>
@@ -1055,10 +1057,10 @@ export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCo
               {isDeletingReply ? (
                 <>
                   <IconLoader2 className="size-3.5 animate-spin" />
-                  <span>Deleting...</span>
+                  <span>{t("deleting")}</span>
                 </>
               ) : (
-                <span>Delete Reply</span>
+                <span>{t("deleteReplyTitle")}</span>
               )}
             </Button>
           </DialogFooter>

@@ -3,12 +3,14 @@
 import React, { useMemo } from "react"
 import { IconChartBar, IconClock, IconExternalLink, IconHeadphones, IconHeart, IconPlayerPlay, IconRepeat, IconStarFilled, IconTrendingUp, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import type { NormalizedMediaData } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface StatsTabProps {
   media: NormalizedMediaData
 }
 
 export function StatsTab({ media }: StatsTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   // Score Distribution data (always 10 bars for 1-10 point scale)
   const scoreData = useMemo(() => {
     const rawDist = (media.scoreDistribution && typeof media.scoreDistribution === "object" ? media.scoreDistribution : {}) as Record<string, number>
@@ -76,7 +78,7 @@ export function StatsTab({ media }: StatsTabProps) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Local IRIS Score */}
         <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-          <span className="text-xs text-grey-vibrant">Local Score</span>
+          <span className="text-xs text-grey-vibrant">{t("localScore")}</span>
           <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
             <IconStarFilled className="size-5 text-amber-500" aria-hidden="true" />
             <span>{typeof media.averageScore === "number" && media.averageScore > 0 ? `${media.averageScore.toFixed(1)} / 10` : "No ratings yet"}</span>
@@ -87,7 +89,7 @@ export function StatsTab({ media }: StatsTabProps) {
         {/* IMDb Rating (for movies/tv) */}
         {typeof media.imdbRating === "number" && media.imdbRating > 0 && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">IMDb Rating</span>
+            <span className="text-xs text-grey-vibrant">{t("imdbRating")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconStarFilled className="size-5 text-amber-500" aria-hidden="true" />
               <span>{media.imdbRating.toFixed(1)} / 10</span>
@@ -99,7 +101,7 @@ export function StatsTab({ media }: StatsTabProps) {
         {/* AniList Score (only for anime) */}
         {media.category === "anime" && typeof media.alAverageScore === "number" && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">AniList Score</span>
+            <span className="text-xs text-grey-vibrant">{t("anilistScore")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconStarFilled className="size-5 text-sky-500" aria-hidden="true" />
               <span>{`${media.alAverageScore}%`}</span>
@@ -121,7 +123,7 @@ export function StatsTab({ media }: StatsTabProps) {
         {/* IGDB Rating (for games) */}
         {media.category === "games" && typeof media.igdbRating === "number" && media.igdbRating > 0 && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">IGDB Rating</span>
+            <span className="text-xs text-grey-vibrant">{t("igdbRating")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconStarFilled className="size-5 text-emerald-500" aria-hidden="true" />
               <span>{media.igdbRating.toFixed(1)}%</span>
@@ -150,61 +152,61 @@ export function StatsTab({ media }: StatsTabProps) {
               <IconStarFilled className="size-5 text-rose-500" aria-hidden="true" />
               <span>{Math.round(media.rottenTomatoesScore)}%</span>
             </div>
-            <span className="text-[11px] text-grey-vibrant">Tomatometer</span>
+            <span className="text-[11px] text-grey-vibrant">{t("tomatometer")}</span>
           </div>
         )}
 
         {/* TVmaze Rating (TV) */}
         {typeof media.tvmazeRating === "number" && media.tvmazeRating > 0 && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">TVmaze Rating</span>
+            <span className="text-xs text-grey-vibrant">{t("tvmazeRating")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconStarFilled className="size-5 text-teal-500" aria-hidden="true" />
               <span>{media.tvmazeRating.toFixed(1)} / 10</span>
             </div>
-            <span className="text-[11px] text-grey-vibrant">Community score</span>
+            <span className="text-[11px] text-grey-vibrant">{t("communityScore")}</span>
           </div>
         )}
 
         {/* Average Playtime (Games) */}
         {typeof media.averagePlaytime === "number" && media.averagePlaytime > 0 && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">Average Playtime</span>
+            <span className="text-xs text-grey-vibrant">{t("averagePlaytime")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconClock className="size-5 text-blue-500" aria-hidden="true" />
               <span>{media.averagePlaytime.toFixed(1)} hrs</span>
             </div>
-            <span className="text-[11px] text-grey-vibrant">Estimated duration</span>
+            <span className="text-[11px] text-grey-vibrant">{t("estimatedDuration")}</span>
           </div>
         )}
 
         {/* Local Listeners (Music) */}
         {media.category === "music" && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">Local Listeners</span>
+            <span className="text-xs text-grey-vibrant">{t("localListeners")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconHeadphones className="size-5 text-primary-vibrant" aria-hidden="true" />
               <span>{typeof media.listeners === "number" ? media.listeners.toLocaleString() : "0"}</span>
             </div>
-            <span className="text-[11px] text-grey-vibrant">Unique IRIS users</span>
+            <span className="text-[11px] text-grey-vibrant">{t("uniqueIrisUsers")}</span>
           </div>
         )}
 
         {/* Local Scrobbles (Music) */}
         {media.category === "music" && (
           <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-            <span className="text-xs text-grey-vibrant">Local Scrobbles</span>
+            <span className="text-xs text-grey-vibrant">{t("localScrobbles")}</span>
             <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
               <IconPlayerPlay className="size-5 text-primary-vibrant" aria-hidden="true" />
               <span>{typeof media.playCount === "number" ? media.playCount.toLocaleString() : "0"}</span>
             </div>
-            <span className="text-[11px] text-grey-vibrant">Total plays tracked</span>
+            <span className="text-[11px] text-grey-vibrant">{t("totalPlaysTracked")}</span>
           </div>
         )}
 
         {/* Community Engagement */}
         <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
-          <span className="text-xs text-grey-vibrant">Favorites</span>
+          <span className="text-xs text-grey-vibrant">{t("favorites")}</span>
           <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
             <IconHeart className="size-5 text-rose-500" aria-hidden="true" />
             <span>{typeof media.favorites === "number" ? media.favorites.toLocaleString() : "0"}</span>
@@ -230,7 +232,7 @@ export function StatsTab({ media }: StatsTabProps) {
                 <h3 id="lastfm-heading" className="text-sm font-semibold text-foreground">
                   Last.fm Statistics
                 </h3>
-                <span className="text-[11px] text-grey-vibrant">Global streaming metrics and scrobble data</span>
+                <span className="text-[11px] text-grey-vibrant">{t("globalStreamingMetrics")}</span>
               </div>
             </div>
 
@@ -241,7 +243,7 @@ export function StatsTab({ media }: StatsTabProps) {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border/40 bg-accent/40 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
               >
-                <span>View on Last.fm</span>
+                <span>{t("viewOnLastfm")}</span>
                 <IconExternalLink className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </a>
             )}
@@ -249,19 +251,19 @@ export function StatsTab({ media }: StatsTabProps) {
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">Listeners</span>
+              <span className="text-[11px] font-medium text-grey-vibrant">{t("listeners")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">{media.lastFmListeners ? media.lastFmListeners.toLocaleString() : "0"}</span>
-              <span className="text-[10px] text-grey-vibrant">Total unique listeners</span>
+              <span className="text-[10px] text-grey-vibrant">{t("totalUniqueListeners")}</span>
             </div>
 
             <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">Scrobbles</span>
+              <span className="text-[11px] font-medium text-grey-vibrant">{t("scrobbles")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">{media.lastFmPlayCount ? media.lastFmPlayCount.toLocaleString() : "0"}</span>
-              <span className="text-[10px] text-grey-vibrant">Total scrobbles</span>
+              <span className="text-[10px] text-grey-vibrant">{t("totalScrobbles")}</span>
             </div>
 
             <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">Plays per Listener</span>
+              <span className="text-[11px] font-medium text-grey-vibrant">{t("playsPerListener")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">
                 {(() => {
                   const l = media.lastFmListeners ?? 0
@@ -272,11 +274,11 @@ export function StatsTab({ media }: StatsTabProps) {
                   return "—"
                 })()}
               </span>
-              <span className="text-[10px] text-grey-vibrant">Average replay rate</span>
+              <span className="text-[10px] text-grey-vibrant">{t("averageReplayRate")}</span>
             </div>
 
             <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">Replay Engagement</span>
+              <span className="text-[11px] font-medium text-grey-vibrant">{t("replayEngagement")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">
                 {(() => {
                   const l = media.lastFmListeners ?? 0
@@ -289,7 +291,7 @@ export function StatsTab({ media }: StatsTabProps) {
                   return "—"
                 })()}
               </span>
-              <span className="text-[10px] text-grey-vibrant">Listener retention</span>
+              <span className="text-[10px] text-grey-vibrant">{t("listenerRetention")}</span>
             </div>
           </div>
         </section>

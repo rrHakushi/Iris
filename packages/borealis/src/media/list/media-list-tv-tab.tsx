@@ -5,6 +5,7 @@ import { IconChevronDown, IconChevronRight, IconCheck, IconDeviceTv } from "@Nam
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import type { CanonicalMediaCategory } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface TvSeasonItem {
   id?: number
@@ -134,6 +135,7 @@ export function MediaListTvTab({
   onWatchedEpisodesChange,
   isLoading = false,
 }: MediaListTvTabProps) {
+  const t = useTranslations("borealis.mediaList")
   const effectiveSeasons: TvSeasonItem[] = useMemo(() => {
     if (seasons && seasons.length > 0) return seasons
     if (isLoading) return []
@@ -314,8 +316,8 @@ export function MediaListTvTab({
       return (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-grey-vibrant">
           <IconDeviceTv className="size-8 opacity-40" />
-          <p className="mt-2 text-xs font-medium text-foreground">No Episode Data Available</p>
-          <p className="text-[11px] text-grey-vibrant">Use the episode progress input in the General tab to track episodes.</p>
+          <p className="mt-2 text-xs font-medium text-foreground">{t("noEpisodeData")}</p>
+          <p className="text-[11px] text-grey-vibrant">{t("noEpisodeDataDesc")}</p>
         </div>
       )
     }
@@ -326,7 +328,7 @@ export function MediaListTvTab({
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-foreground">Episodes</h3>
+            <h3 className="text-sm font-semibold text-foreground">{t("episodes")}</h3>
             <Badge variant={isAllWatched ? "primary" : "secondary"} className="px-2 py-0.5 font-mono text-[10px]">
               {progress} / {typeof episodeCount === "number" && episodeCount > 0 ? episodeCount : episodes && episodes.length > 0 ? `${episodes.length}+` : "?"}
             </Badge>
@@ -384,7 +386,7 @@ export function MediaListTvTab({
       return (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-grey-vibrant">
           <IconDeviceTv className="size-8 animate-pulse opacity-50" />
-          <p className="mt-2 text-xs font-medium text-foreground">Loading seasons & episodes...</p>
+          <p className="mt-2 text-xs font-medium text-foreground">{t("loadingSeasons")}</p>
         </div>
       )
     }
@@ -392,8 +394,8 @@ export function MediaListTvTab({
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-8 text-center text-grey-vibrant">
         <IconDeviceTv className="size-8 opacity-40" />
-        <p className="mt-2 text-xs font-medium text-foreground">No Season Data Available</p>
-        <p className="text-[11px] text-grey-vibrant">Use the general progress stepper on the first tab to track overall episodes.</p>
+        <p className="mt-2 text-xs font-medium text-foreground">{t("noSeasonData")}</p>
+        <p className="text-[11px] text-grey-vibrant">{t("noSeasonDataDesc")}</p>
       </div>
     )
   }
@@ -416,7 +418,7 @@ export function MediaListTvTab({
               {/* Season Header Accordion Trigger */}
               <div className="flex cursor-pointer items-center justify-between gap-2 p-3 transition-colors hover:bg-accent/50" onClick={() => toggleSeasonExpanded(seasonNum)}>
                 <div className="flex min-w-0 items-center gap-2">
-                  <button type="button" className="text-grey-vibrant transition-transform" aria-label="Expand season">
+                  <button type="button" className="text-grey-vibrant transition-transform" aria-label={t("expandSeason")}>
                     {isExpanded ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
                   </button>
                   <span className="truncate text-xs font-semibold text-foreground">

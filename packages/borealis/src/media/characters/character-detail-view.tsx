@@ -12,6 +12,7 @@ import { BorealisCard, BorealisCardGroup, getGenderTextClass, type BorealisEntit
 import { GlassCard } from "../../glass-card"
 import { FormattedDescription } from "../formatted-description"
 import { FavoriteButton } from "../favorite-button"
+import { useTranslations } from "next-intl"
 
 interface CharacterDetailViewProps {
   character: CharacterDetails
@@ -108,6 +109,7 @@ function extractGenreNames(genres: any): string[] {
 }
 
 export function CharacterDetailView({ character }: CharacterDetailViewProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const { user } = useUser()
   const titlePref = getMediaPreferences(user?.customization).title || "primary"
   const [showSpoilers, setShowSpoilers] = useState(false)
@@ -465,7 +467,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
 
             {/* Voice Actors & Cast */}
             {uniqueActors.length > 0 && (
-              <BorealisCardGroup title="Voice Actors & Cast" rowCount={1} dragFree expandable variant="none">
+              <BorealisCardGroup title={t("voiceActorsAndCast")} rowCount={1} dragFree expandable variant="none">
                 {uniqueActors.map(renderActorCard)}
               </BorealisCardGroup>
             )}
@@ -483,7 +485,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
             {/* 1. Stats Card */}
             <GlassCard variant="normal" className="flex flex-col gap-3 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Stats</span>
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("stats")}</span>
                 <IconChartBar className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
 
@@ -493,7 +495,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
                     <IconHeartFilled className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">{typeof character.favorites === "number" ? character.favorites.toLocaleString() : "0"}</span>
                   </div>
-                  <span className="text-[10px] text-grey-vibrant">Favorites</span>
+                  <span className="text-[10px] text-grey-vibrant">{t("favorites")}</span>
                 </div>
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-accent/30 px-2 py-2.5 text-center">
@@ -501,7 +503,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
                     <IconMovie className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">{deduplicatedMedia.length}</span>
                   </div>
-                  <span className="text-[10px] text-grey-vibrant">Works</span>
+                  <span className="text-[10px] text-grey-vibrant">{t("works")}</span>
                 </div>
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-accent/30 px-2 py-2.5 text-center">
@@ -509,7 +511,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
                     <IconMicrophone className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">{uniqueActors.length}</span>
                   </div>
-                  <span className="text-[10px] text-grey-vibrant">Cast</span>
+                  <span className="text-[10px] text-grey-vibrant">{t("cast")}</span>
                 </div>
               </div>
             </GlassCard>
@@ -518,42 +520,42 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
             {(character.gender || character.age || formattedHeight || formattedBirthday || character.nameNative) && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Information</span>
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("information")}</span>
                   <IconInfoCircle className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
 
                 <div className="flex flex-col divide-y divide-border/20">
                   {character.nameNative && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-grey-vibrant">Native Name</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("nativeName")}</span>
                       <span className="font-japanese text-end font-medium text-foreground">{character.nameNative}</span>
                     </div>
                   )}
 
                   {character.gender && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-grey-vibrant">Gender</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("gender")}</span>
                       <span className={cn("text-end font-medium", getGenderTextClass(character.gender))}>{character.gender}</span>
                     </div>
                   )}
 
                   {character.age && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-grey-vibrant">Age</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("age")}</span>
                       <span className="text-end font-medium text-foreground">{character.age}</span>
                     </div>
                   )}
 
                   {formattedHeight && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-grey-vibrant">Height</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("height")}</span>
                       <span className="text-end font-medium text-foreground tabular-nums">{formattedHeight}</span>
                     </div>
                   )}
 
                   {formattedBirthday && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-grey-vibrant">Birthday</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("birthday")}</span>
                       <span className="inline-flex items-center gap-1 text-end font-medium text-foreground">
                         <IconCalendar className="size-3 text-grey-vibrant" aria-hidden="true" />
                         <span>{formattedBirthday}</span>
@@ -568,7 +570,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
             {((character.nameAlternative && character.nameAlternative.length > 0) || (character.nameAlternativeSpoiler && character.nameAlternativeSpoiler.length > 0)) && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">Alternative Names</span>
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("alternativeNames")}</span>
                   <IconLanguage className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
 
@@ -611,7 +613,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
             {externalSources.length > 0 && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">IDs</span>
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("ids")}</span>
                   <IconHash className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
                 <div className="flex flex-col divide-y divide-border/20 text-xs">
@@ -668,7 +670,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
               <IconWorld className="size-4 text-primary-vibrant" aria-hidden="true" />
-              <span>Data Sources</span>
+              <span>{t("dataSources")}</span>
             </div>
             {externalSources.length > 0 ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -680,14 +682,14 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
                 ))}
               </div>
             ) : (
-              <span className="text-grey-vibrant/70 italic">External sources not linked</span>
+              <span className="text-grey-vibrant/70 italic">{t("externalSourcesNotLinked")}</span>
             )}
           </div>
 
           {updatedFormatted && (
             <div className="flex items-center gap-1.5 text-grey-vibrant" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
+              <span suppressHydrationWarning>{t("lastUpdated", { date: updatedFormatted })}</span>
             </div>
           )}
         </div>

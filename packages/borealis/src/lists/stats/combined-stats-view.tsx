@@ -13,6 +13,7 @@ import { YearTimelineChart } from "./year-timeline-chart"
 import { GenreStudioBreakdown } from "./genre-studio-breakdown"
 import { ActivityHeatmap } from "./activity-heatmap"
 import { cn } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface CombinedStatsViewProps {
   username: string
@@ -58,6 +59,7 @@ export interface CombinedStatsViewProps {
 }
 
 export function CombinedStatsView({ username, userId }: CombinedStatsViewProps): React.JSX.Element {
+  const t = useTranslations("borealis.stats")
   const cacheKey = `combined:${username}`
   const cached = combinedStatsClientCache.get(cacheKey)
   const isFresh = Boolean(cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS)
@@ -156,7 +158,7 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
         <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-(--accent)/50 text-(--color-grey-vibrant)">
           <IconChartBarOff className="size-7" />
         </div>
-        <h3 className="font-heading text-base font-semibold text-(--foreground)">No Statistics Yet</h3>
+        <h3 className="font-heading text-base font-semibold text-(--foreground)">{t("noStatsYet")}</h3>
         <p className="mt-1 max-w-sm text-xs text-(--color-grey-vibrant)">
           {stats?.overview?.totalTitles === 0 ? "There are no media entries in this user's lists yet. Once titles are added, aggregated statistics across all media will appear here." : "Could not load statistics at this time."}
         </p>
@@ -246,7 +248,7 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
         return (
           <Card className="rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-5 backdrop-blur-md">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Cross-Media Breakdown</h3>
+              <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{t("crossMediaBreakdown")}</h3>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -283,11 +285,11 @@ export function CombinedStatsView({ username, userId }: CombinedStatsViewProps):
 
         {/* Status Distribution */}
         <Card className="flex flex-col rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-5 backdrop-blur-md">
-          <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Status Distribution</h3>
+          <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{t("statusDistribution")}</h3>
 
           <div className="flex-1 space-y-3 overflow-y-auto pe-1.5">
             {stats.statusDistribution.length === 0 ? (
-              <p className="text-xs text-(--color-grey-vibrant)">No entries found</p>
+              <p className="text-xs text-(--color-grey-vibrant)">{t("noEntriesFound")}</p>
             ) : (
               stats.statusDistribution.map((item: any) => (
                 <div key={item.name} className="space-y-1">

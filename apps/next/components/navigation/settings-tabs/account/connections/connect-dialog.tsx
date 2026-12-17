@@ -6,6 +6,7 @@ import { IconCheck, IconAlertCircle, IconExternalLink, IconKey, IconServer, Icon
 import type { ProviderMetadata } from "./types"
 import { ProviderIcon } from "./icons"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 interface ConnectDialogProps {
   provider: ProviderMetadata | null
@@ -15,6 +16,8 @@ interface ConnectDialogProps {
 }
 
 export function ConnectDialog({ provider, open, onOpenChange, onConnected }: ConnectDialogProps): React.JSX.Element | null {
+  const tUi = useTranslations("navigation.settings.account.connectDialog")
+  const t = useTranslations("navigation.settings.account.connectDialog")
   const [apiKey, setApiKey] = useState("")
   const [hostUrl, setHostUrl] = useState("")
   const [username, setUsername] = useState("")
@@ -132,10 +135,10 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
               <div className="space-y-1.5">
                 <Label htmlFor="hostUrl" className="flex items-center gap-1.5 text-xs font-medium">
                   <IconServer className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
-                  Server Host URL
+                  {tUi("serverHostUrl")}
                 </Label>
                 <Input id="hostUrl" placeholder="http://localhost:7878" value={hostUrl} onChange={(e) => setHostUrl(e.target.value)} className="font-mono" required />
-                <p className="text-[11px] text-(--color-grey-vibrant)">Include protocol (http/https) and port without trailing slash.</p>
+                <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("serverHostHint")}</p>
               </div>
             )}
 
@@ -146,7 +149,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
                   Riot ID (GameName#TagLine)
                 </Label>
                 <Input id="riotUsername" placeholder="Faker#KR1" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
-                <p className="text-[11px] text-(--color-grey-vibrant)">Enter your in-game name and tagline separated by a hashtag.</p>
+                <p className="text-[11px] text-(--color-grey-vibrant)">{t("gameNameHint")}</p>
               </div>
             )}
 
@@ -154,9 +157,9 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
               <div className="space-y-1.5">
                 <Label htmlFor="lastFmUsername" className="flex items-center gap-1.5 text-xs font-medium">
                   <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
-                  Last.fm Username
+                  {tUi("lastfmUsernameLabel")}
                 </Label>
-                <Input id="lastFmUsername" placeholder="Your Last.fm Username" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
+                <Input id="lastFmUsername" placeholder={t("lastfmUsername")} value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono" required autoFocus />
               </div>
             )}
 
@@ -165,16 +168,16 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
                 <div className="space-y-1.5">
                   <Label htmlFor="credUsername" className="flex items-center gap-1.5 text-xs font-medium">
                     <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
-                    Username
+                    {t("username")}
                   </Label>
-                  <Input id="credUsername" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                  <Input id="credUsername" placeholder={t("username")} value={username} onChange={(e) => setUsername(e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="credPassword" className="flex items-center gap-1.5 text-xs font-medium">
                     <IconKey className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
-                    Password
+                    {t("password")}
                   </Label>
-                  <Input id="credPassword" type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Input id="credPassword" type="password" placeholder={t("password")} value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
               </>
             )}
@@ -229,25 +232,25 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
             <div className="flex items-center justify-end pt-2 text-[11px] text-(--color-grey-vibrant)">
               <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary-vibrant">
-                Website <IconExternalLink className="h-3 w-3" />
+                {tUi("website")} <IconExternalLink className="h-3 w-3" />
               </a>
             </div>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-              Cancel
+              {tUi("cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner />
-                  Testing & Saving...
+                  {tUi("testingSaving")}
                 </>
               ) : (
                 <>
                   <IconCheck className="h-4 w-4" />
-                  Connect
+                  {tUi("connect")}
                 </>
               )}
             </Button>

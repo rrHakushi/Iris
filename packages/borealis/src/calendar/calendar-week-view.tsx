@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import { Badge, Card, cn } from "@NamelessLiberty/hephaestus"
 import { CalendarItemCard } from "./calendar-item-card"
 import type { CalendarItem } from "./calendar-types"
@@ -13,6 +14,7 @@ interface CalendarWeekViewProps {
 }
 
 export function CalendarWeekView({ currentDate, items, titlePreference }: CalendarWeekViewProps) {
+  const t = useTranslations("borealis.calendar")
   const days = useMemo(() => getWeekDays(currentDate), [currentDate])
 
   const itemsByDate = useMemo(() => {
@@ -59,7 +61,7 @@ export function CalendarWeekView({ currentDate, items, titlePreference }: Calend
               {dayItems.length > 0 ? (
                 dayItems.map((item) => <CalendarItemCard key={item.id} item={item} variant="detailed" titlePreference={titlePreference} />)
               ) : (
-                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-(--color-grey-vibrant)/70 select-none">No releases</div>
+                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-(--color-grey-vibrant)/70 select-none">{t("noReleases")}</div>
               )}
             </div>
           </Card>

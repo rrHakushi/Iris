@@ -14,6 +14,7 @@ import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
 import type { NormalizedMediaData } from "../media-types"
+import { useTranslations } from "next-intl"
 
 export interface RecommendationsMediaTabProps {
   media: NormalizedMediaData
@@ -35,6 +36,7 @@ interface FriendItem {
 }
 
 export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.mediaTabs")
   const { data: session, status: authStatus } = useSession()
   const isAuthenticated = authStatus === "authenticated" && Boolean(session?.user?.id)
 
@@ -127,7 +129,7 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <IconSparkles className="size-5 text-primary-vibrant" />
-            <h3 className="font-heading text-base font-bold text-foreground">Recommend to Friends</h3>
+            <h3 className="font-heading text-base font-bold text-foreground">{t("recommendToFriends")}</h3>
           </div>
           <p className="max-w-xl text-xs text-grey-vibrant">Share &ldquo;{media.titlePrimary}&rdquo; directly with your friends. We&apos;ll notify them with your personal score, progress, and thoughts!</p>
         </div>
@@ -144,13 +146,13 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
           className="cursor-pointer gap-2 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02] sm:shrink-0"
         >
           <IconSend className="size-4" />
-          <span>Recommend to a Friend</span>
+          <span>{t("recommendToAFriend")}</span>
         </Button>
       </div>
 
       {/* Community Recommendations Section */}
       {media.relations && media.relations.length > 0 ? (
-        <BorealisCardGroup title="Related & Recommended Titles" rowCount={1} dragFree variant="none">
+        <BorealisCardGroup title={t("relatedAndRecommended")} rowCount={1} dragFree variant="none">
           {media.relations.map((rel) => (
             <BorealisCard
               key={`${rel.id}-${rel.targetType}-${rel.targetId}`}
@@ -188,8 +190,8 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
           <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
             <IconSparkles className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">Community Recommendations</h3>
-          <p className="mt-1 max-w-sm text-xs text-grey-vibrant">Cross-media recommendations and user-voted pairings will appear here.</p>
+          <h3 className="font-heading text-sm font-semibold text-foreground">{t("communityRecommendations")}</h3>
+          <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("communityRecommendationsDesc")}</p>
         </div>
       )}
 
@@ -205,7 +207,7 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
                   <IconSend className="size-4.5" />
                 </div>
                 <div>
-                  <DialogTitle className="font-heading text-base font-bold text-foreground">Recommend to Friends</DialogTitle>
+                  <DialogTitle className="font-heading text-base font-bold text-foreground">{t("recommendToFriends")}</DialogTitle>
                   <DialogDescription className="line-clamp-1 text-xs text-grey-vibrant">{media.titlePrimary}</DialogDescription>
                 </div>
               </div>
@@ -218,7 +220,7 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconUsers className="size-3.5 text-primary-vibrant" />
-                  <span>Select Friends</span>
+                  <span>{t("selectFriends")}</span>
                   {selectedFriendIds.length > 0 && (
                     <Badge variant="primary" className="h-4 px-1.5 text-[10px] font-bold">
                       {selectedFriendIds.length} selected
@@ -243,14 +245,14 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
               {friends.length > 4 && (
                 <div className="relative">
                   <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 size-3 -translate-y-1/2 text-grey-vibrant" />
-                  <Input type="text" placeholder="Search friends..." value={searchFriendQuery} onChange={(e) => setSearchFriendQuery(e.target.value)} className="h-7.5 rounded-xl bg-background/80 ps-7 text-xs" />
+                  <Input type="text" placeholder={t("searchFriendsPlaceholder")} value={searchFriendQuery} onChange={(e) => setSearchFriendQuery(e.target.value)} className="h-7.5 rounded-xl bg-background/80 ps-7 text-xs" />
                 </div>
               )}
 
               {/* Friends Checkable List */}
               <div className="max-h-48 scrollbar-none space-y-1.5 overflow-y-auto rounded-2xl border border-border/60 bg-accent/20 p-2">
                 {isLoadingFriends ? (
-                  <div className="py-6 text-center text-xs text-grey-vibrant">Loading friends...</div>
+                  <div className="py-6 text-center text-xs text-grey-vibrant">{t("loadingFriends")}</div>
                 ) : friends.length === 0 ? (
                   <div className="py-6 text-center text-xs text-grey-vibrant">You haven&apos;t added any friends yet.</div>
                 ) : filteredFriends.length === 0 ? (
@@ -304,7 +306,7 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
               <textarea
                 maxLength={250}
                 rows={3}
-                placeholder="Why do you recommend this title? (e.g. Amazing soundtrack and emotional story arc!)"
+                placeholder={t("recommendReasonPlaceholder")}
                 value={recommendMessage}
                 onChange={(e) => setRecommendMessage(e.target.value.slice(0, 250))}
                 className="w-full resize-none rounded-2xl border border-border bg-background p-3 text-xs outline-hidden focus:border-primary/60 focus:ring-1 focus:ring-primary/40"

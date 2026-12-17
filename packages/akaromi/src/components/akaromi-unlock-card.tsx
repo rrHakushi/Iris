@@ -17,6 +17,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock, IconLockOpen } from "@NamelessLiberty/hephaestus/icons"
 import { usePass } from "@NamelessLiberty/akaromi/context/pass-context"
+import { useTranslations } from "next-intl"
 
 export interface AkaromiUnlockCardProps {
   description?: string
@@ -25,6 +26,7 @@ export interface AkaromiUnlockCardProps {
 export function AkaromiUnlockCard({
   description = "Unlock your encrypted vault to access your credentials, notes, and cards.",
 }: AkaromiUnlockCardProps): React.JSX.Element {
+  const t = useTranslations("akaromi.unlock")
   const { unlockVault, unlockWithPin, isPinUnlockAvailable } = usePass()
 
   const [unlockMode, setUnlockMode] = useState<"pin" | "password">(isPinUnlockAvailable ? "pin" : "password")
@@ -78,7 +80,7 @@ export function AkaromiUnlockCard({
           <div className="mb-1 flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--accent)/50">
             <IconLock className="size-7 text-(--color-grey-vibrant)" />
           </div>
-          <CardTitle className="text-xl">Akaromi Vault</CardTitle>
+          <CardTitle className="text-xl">{t("vaultTitle")}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
 
@@ -99,7 +101,7 @@ export function AkaromiUnlockCard({
               <PasswordInput
                 size="l"
                 inputMode="numeric"
-                placeholder="Enter PIN..."
+                placeholder={t("enterPin")}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 autoFocus
@@ -128,7 +130,7 @@ export function AkaromiUnlockCard({
             <form onSubmit={handleUnlockPassword} className="space-y-4">
               <PasswordInput
                 size="l"
-                placeholder="Account password..."
+                placeholder={t("accountPasswordPlaceholder")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoFocus

@@ -5,6 +5,7 @@ import { IconCheck, IconCopy, IconDownload } from "@NamelessLiberty/hephaestus/i
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
 import { toast } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 interface ImagesTabProps {
   coverImage: string | null
   bannerImage: string | null
@@ -174,6 +175,7 @@ export function extractMediaImages(
 }
 
 export function ImagesTab({ coverImage, bannerImage, images, characters, staff, seasons, episodes }: ImagesTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [activeCategory, setActiveCategory] = useState<ImageCategoryKey>("all")
 
@@ -231,7 +233,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
   const displayedImages = categorizedImages[activeCategory] || categorizedImages.all
 
   if (categorizedImages.all.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">No images available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noImages")}</div>
   }
 
   return (
@@ -280,6 +282,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
 }
 
 function ImagePreviewDialog({ imageUrl, onClose }: { imageUrl: string; onClose: () => void }) {
+  const t = useTranslations("borealis.mediaTabs")
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
 
@@ -326,11 +329,11 @@ function ImagePreviewDialog({ imageUrl, onClose }: { imageUrl: string; onClose: 
       className="w-max max-w-[95vw] gap-2.5 p-3 sm:max-w-[95vw]"
     >
       <DialogHeader className="border-b border-border/40 pb-2">
-        <DialogTitle className="text-sm font-semibold">Artwork Preview</DialogTitle>
+        <DialogTitle className="text-sm font-semibold">{t("artworkPreview")}</DialogTitle>
       </DialogHeader>
 
       <div className="relative flex min-h-0 min-w-0 items-center justify-center rounded-xl bg-black/40">
-        <img src={imageUrl} alt="Artwork preview" className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain" />
+        <img src={imageUrl} alt={t("artworkPreviewAlt")} className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain" />
       </div>
 
       <DialogFooter className="flex-row justify-end gap-2 border-t border-border/40 pt-2.5">

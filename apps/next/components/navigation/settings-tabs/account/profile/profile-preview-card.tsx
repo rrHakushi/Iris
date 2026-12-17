@@ -31,6 +31,7 @@ function isValidFrameUrl(url?: string | null): url is string {
 }
 
 export function ProfilePreviewCard({ profile, username, userId, email, className, variant = "preview", isOwner = false, onOpenPreviewModal }: ProfilePreviewCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.profile")
   const t = useTranslations("navigation.settings.account.profile")
   const nameToShow = profile.displayName || username || "Display Name"
   const initial = nameToShow.charAt(0).toUpperCase()
@@ -80,7 +81,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
           {/* Banner Header: Fixed aspect 16:5.5 matching cropper modal */}
           <div className="relative min-h-[90px] w-full overflow-hidden bg-linear-to-r from-primary/30 via-primary/10 to-(--accent)/50" style={{ aspectRatio: "16 / 5.5" }}>
             {profile.bannerUrl ? (
-              <Image src={profile.bannerUrl} alt="Profile Banner" fill sizes="(max-width: 768px) 100vw, 340px" unoptimized className="object-cover" />
+              <Image src={profile.bannerUrl} alt={t("profileBannerAlt")} fill sizes="(max-width: 768px) 100vw, 340px" unoptimized className="object-cover" />
             ) : (
               <div className="flex size-full items-center justify-end bg-linear-to-br from-primary/20 via-background to-primary/5 pr-4 text-primary-vibrant/10 select-none">
                 <span className="text-6xl font-black tracking-tighter opacity-20">IRIS</span>
@@ -90,7 +91,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
             {/* Custom Transparent Banner Overlay Asset */}
             {profile.bannerOverlayUrl && (
               <div className="pointer-events-none absolute inset-0 z-1 select-none">
-                <Image src={profile.bannerOverlayUrl} alt="Banner Overlay" fill sizes="(max-width: 768px) 100vw, 340px" unoptimized className="object-cover" />
+                <Image src={profile.bannerOverlayUrl} alt={t("bannerOverlayAlt")} fill sizes="(max-width: 768px) 100vw, 340px" unoptimized className="object-cover" />
               </div>
             )}
 
@@ -124,7 +125,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                         left: "-15%",
                       }}
                     >
-                      <Image src={profile.avatarFrame!} alt="Avatar Frame" fill sizes="84px" unoptimized loading="eager" priority className="size-full object-contain" />
+                      <Image src={profile.avatarFrame!} alt={t("avatarFrameAlt")} fill sizes="84px" unoptimized loading="eager" priority className="size-full object-contain" />
                     </div>
                   )}
                 </button>
@@ -203,7 +204,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-400">
                     <IconCrown className="size-2.5" />
-                    <span>List Owner</span>
+                    <span>{t("listOwner")}</span>
                   </Badge>
                 </div>
               )}
@@ -233,7 +234,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
                 <div className="flex items-center justify-between gap-1 pb-1 text-[10px] font-bold text-primary-vibrant uppercase">
                   <span className="flex items-center gap-1">
                     <IconSparkles className="size-3 text-primary-vibrant" />
-                    Spotlight
+                    {tUi("spotlight")}
                   </span>
                   {spotlight.mediaType && (
                     <Badge variant="secondary">

@@ -12,6 +12,7 @@ import { IconEdit, IconFolderOpen, IconPlugConnected, IconPlus, IconTrash } from
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrProviderModal } from "../servarr-schema-form"
 import { ServarrFilesystemDialog } from "../servarr-filesystem-dialog"
+import { useTranslations } from "next-intl"
 
 type ProviderKind = "indexer" | "downloadclient" | "importlist" | "metadata"
 
@@ -23,6 +24,7 @@ const TITLES: Record<ProviderKind, string> = {
 }
 
 export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind: ProviderKind }) {
+  const t = useTranslations("borealis.servarr")
   const [items, setItems] = useState<any[]>([])
   const [schemas, setSchemas] = useState<any[]>([])
   const [config, setConfig] = useState<any>(null)
@@ -185,14 +187,14 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
       {kind === "downloadclient" && (
         <Card className="border-zinc-800 bg-zinc-900/50">
           <CardHeader>
-            <CardTitle className="text-sm text-zinc-200">Remote Path Mappings</CardTitle>
+            <CardTitle className="text-sm text-zinc-200">{t("remotePathMappings")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
-              <Input placeholder="Host (e.g. qbittorrent)" value={newMap.host} onChange={(e) => setNewMap((p) => ({ ...p, host: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
-              <Input placeholder="Remote Path (/downloads)" value={newMap.remotePath} onChange={(e) => setNewMap((p) => ({ ...p, remotePath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
+              <Input placeholder={t("hostPlaceholder")} value={newMap.host} onChange={(e) => setNewMap((p) => ({ ...p, host: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
+              <Input placeholder={t("remotePathPlaceholder")} value={newMap.remotePath} onChange={(e) => setNewMap((p) => ({ ...p, remotePath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
               <div className="flex gap-1">
-                <Input placeholder="Local Path" value={newMap.localPath} onChange={(e) => setNewMap((p) => ({ ...p, localPath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
+                <Input placeholder={t("localPathPlaceholder")} value={newMap.localPath} onChange={(e) => setNewMap((p) => ({ ...p, localPath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
                 <Button size="s" variant="outline" onClick={() => setFsOpen(true)}>
                   <IconFolderOpen className="size-4" />
                 </Button>

@@ -5,6 +5,7 @@ import { IconDisc, IconSearch, IconClock } from "@NamelessLiberty/hephaestus/ico
 import { Input } from "@NamelessLiberty/hephaestus"
 import type { MusicTrackItem } from "../media-types"
 import { MusicTracklist } from "../music/music-tracklist"
+import { useTranslations } from "next-intl"
 
 interface TracksTabProps {
   tracks: MusicTrackItem[]
@@ -28,6 +29,7 @@ function formatTotalDuration(tracks: MusicTrackItem[]): string {
 }
 
 export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrackLinks = false }: TracksTabProps) {
+  const tUi = useTranslations("borealis.mediaTabs")
   const [searchQuery, setSearchQuery] = useState("")
 
   const filteredTracks = useMemo(() => {
@@ -47,7 +49,7 @@ export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrac
             <IconDisc className="size-5" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
-            <h2 className="text-base font-semibold text-foreground">Album Tracklist</h2>
+            <h2 className="text-base font-semibold text-foreground">{tUi("albumTracklist")}</h2>
             <div className="flex items-center gap-2 text-xs text-grey-vibrant">
               <span>{tracks.length} tracks</span>
               {totalDurationStr && (
@@ -63,7 +65,7 @@ export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrac
         {tracks.length > 5 && (
           <div className="relative w-full sm:w-64">
             <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" aria-hidden="true" />
-            <Input type="text" placeholder="Search tracks..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-2xl ps-8 text-xs" />
+            <Input type="text" placeholder={tUi("searchTracksPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-2xl ps-8 text-xs" />
           </div>
         )}
       </div>

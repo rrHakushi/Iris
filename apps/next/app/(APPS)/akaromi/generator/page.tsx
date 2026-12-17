@@ -26,9 +26,11 @@ import {
   type PassphraseGeneratorOptions,
   type PasswordGeneratorOptions,
 } from "@NamelessLiberty/akaromi"
+import { useTranslations } from "next-intl"
 type GeneratorMode = "password" | "passphrase"
 
 export default function GeneratorPage() {
+  const t = useTranslations("akaromi.pages.generator")
   const [mode, setMode] = useState<GeneratorMode>("password")
 
   const [pwdOptions, setPwdOptions] = useState<PasswordGeneratorOptions>({
@@ -73,7 +75,7 @@ export default function GeneratorPage() {
           <div className="flex size-8 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/60 text-(--foreground)">
             <IconSparkles className="size-4" />
           </div>
-          <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground)">Password Generator</h1>
+          <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground)">{t("title")}</h1>
         </div>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as GeneratorMode)}>
@@ -104,7 +106,7 @@ export default function GeneratorPage() {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label="Regenerate">
+              <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label={t("regenerate")}>
                 <IconRefresh />
               </Button>
               <CopyButton
@@ -132,7 +134,7 @@ export default function GeneratorPage() {
       {/* Configuration Controls */}
       <Card size="l">
         <CardHeader>
-          <CardTitle className="text-sm">Options</CardTitle>
+          <CardTitle className="text-sm">{t("options")}</CardTitle>
         </CardHeader>
         <CardContent>
           {mode === "password" && (
@@ -140,7 +142,7 @@ export default function GeneratorPage() {
               {/* Length Slider up to 256 */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <Label size="s">Password Length</Label>
+                  <Label size="s">{t("passwordLength")}</Label>
                   <span className="font-mono font-bold text-(--foreground)">{pwdOptions.length} characters</span>
                 </div>
                 <Slider
@@ -238,7 +240,7 @@ export default function GeneratorPage() {
               {/* Word Count Slider up to 32 */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <Label size="s">Number of Words</Label>
+                  <Label size="s">{t("numberOfWords")}</Label>
                   <span className="font-mono font-bold text-(--foreground)">{phraseOptions.wordCount} words</span>
                 </div>
                 <Slider
@@ -261,7 +263,7 @@ export default function GeneratorPage() {
 
               {/* Separator selector */}
               <div className="space-y-1.5">
-                <Label size="s">Word Separator</Label>
+                <Label size="s">{t("wordSeparator")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {["-", "_", " ", ".", "/"].map((sep) => (
                     <Button

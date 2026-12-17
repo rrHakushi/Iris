@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { IconChartBar, IconDeviceTv, IconDisc, IconFileText, IconGitBranch, IconLayoutGrid, IconPhoto, IconPlayerPlay, IconSparkles, IconUserCheck, IconUserHeart, IconUsers, IconUsersGroup, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@NamelessLiberty/hephaestus"
 import type { MediaTabItem, MediaTabKey } from "./media-types"
+import { useTranslations } from "next-intl"
 
 const TAB_ICONS: Record<MediaTabKey, TablerIcon> = {
   overview: IconLayoutGrid,
@@ -31,6 +32,7 @@ interface MediaTabNavProps {
 }
 
 export function MediaTabNav({ tabs, activeTab, onSelectTab, embedded = false, className }: MediaTabNavProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -52,7 +54,7 @@ export function MediaTabNav({ tabs, activeTab, onSelectTab, embedded = false, cl
   }
 
   const navContent = (
-    <nav suppressHydrationWarning className={cn("no-scrollbar flex items-center gap-1 overflow-x-auto py-1", className)} aria-label="Media Sections">
+    <nav suppressHydrationWarning className={cn("no-scrollbar flex items-center gap-1 overflow-x-auto py-1", className)} aria-label={t("mediaSections")}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.key
         const TabIcon = TAB_ICONS[tab.key]
@@ -69,7 +71,7 @@ export function MediaTabNav({ tabs, activeTab, onSelectTab, embedded = false, cl
             )}
           >
             {TabIcon && <TabIcon className="size-3.5 shrink-0" aria-hidden="true" />}
-            <span>{tab.label}</span>
+            <span>{t(`tabs.${tab.key}`)}</span>
           </button>
         )
       })}

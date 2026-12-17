@@ -257,26 +257,26 @@ export function GradientSpectrumEditor({
           </span>
 
           <div className="ms-1 flex items-center gap-0.5">
-            <span title="Previous Stop">
+            <span title={t("previousStop")}>
               <Button
                 type="button"
                 iconOnly
                 variant="ghost"
                 disabled={disabled || activeStopIndex === 0}
                 onClick={() => setActiveStopIndex((prev) => prev - 1)}
-                aria-label="Previous Stop"
+                aria-label={t("previousStop")}
               >
                 <IconChevronLeft className="size-3.5" />
               </Button>
             </span>
-            <span title="Next Stop">
+            <span title={t("nextStop")}>
               <Button
                 type="button"
                 iconOnly
                 variant="ghost"
                 disabled={disabled || activeStopIndex === colors.length - 1}
                 onClick={() => setActiveStopIndex((prev) => prev + 1)}
-                aria-label="Next Stop"
+                aria-label={t("nextStop")}
               >
                 <IconChevronRight className="size-3.5" />
               </Button>

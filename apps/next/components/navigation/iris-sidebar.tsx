@@ -119,7 +119,8 @@ function renderVerticalSubMenu(
   openItems: Record<string, boolean>,
   toggleItem: (key: string) => void,
   handleNavClick: (e: React.MouseEvent, href?: string, customOnClick?: (e: React.MouseEvent) => void) => void,
-  depth = 2
+  depth = 2,
+  toggleSubmenuLabel = "Toggle submenu"
 ): React.ReactNode {
   return (
     <ul className="ms-3.5 me-0 mt-1 flex flex-col gap-0.5 border-s border-(--border)/60 ps-2 pe-0">
@@ -166,14 +167,14 @@ function renderVerticalSubMenu(
                 )}
                 <button
                   type="button"
-                  aria-label="Toggle submenu"
+                  aria-label={toggleSubmenuLabel}
                   onClick={() => toggleItem(subKey)}
                   className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-grey-vibrant hover:bg-sidebar-accent hover:text-foreground"
                 >
                   <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isSubOpen && "rotate-180")} />
                 </button>
               </div>
-              {isSubOpen && renderVerticalSubMenu(nested, subKey, pathname, searchParams, openItems, toggleItem, handleNavClick, depth + 1)}
+              {isSubOpen && renderVerticalSubMenu(nested, subKey, pathname, searchParams, openItems, toggleItem, handleNavClick, depth + 1, toggleSubmenuLabel)}
             </SidebarMenuItem>
           )
         }
@@ -913,7 +914,7 @@ export function IrisSidebar({ initialConfig, onOpenSettings, className, variant 
                                 </Button>
                               </ButtonGroup>
 
-                              {isOpen && renderVerticalSubMenu(item.children!, itemKey, pathname, searchParams, openItems, toggleItem, handleNavClick, 2)}
+                              {isOpen && renderVerticalSubMenu(item.children!, itemKey, pathname, searchParams, openItems, toggleItem, handleNavClick, 2, t("toggleSubmenu"))}
                             </div>
                           ) : (
                             <SidebarMenuButton

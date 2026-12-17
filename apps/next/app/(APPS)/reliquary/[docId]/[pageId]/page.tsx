@@ -17,8 +17,10 @@ import {
   type ReliquarySchema,
 } from "@NamelessLiberty/reliquary"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 export default function ReliquarySubPage() {
+  const t = useTranslations("reliquary.errors")
   const params = useParams<{ docId: string; pageId: string }>()
   const docId = params?.docId
   const pageId = params?.pageId
@@ -88,7 +90,7 @@ export default function ReliquarySubPage() {
     return (
       <div className="p-6">
         <Alert priority="high">
-          <AlertHeader>Unable to load page</AlertHeader>
+          <AlertHeader>{t("unableToLoadPage")}</AlertHeader>
           <AlertBody>{error || "Page not found."}</AlertBody>
         </Alert>
       </div>

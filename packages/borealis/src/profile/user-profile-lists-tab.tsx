@@ -10,6 +10,7 @@ import { BorealisCard, BorealisCardGroup, BorealisSectionHeader } from "@Nameles
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { toNormalizedMedia, toMediaListEntry } from "../lists/media-list-grid"
 import type { ListEntryData, MediaListType } from "../lists/types"
+import { useTranslations } from "next-intl"
 
 const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
 
@@ -92,6 +93,7 @@ export function invalidateClientLists(username?: string) {
 }
 
 export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.profile")
   const [resolvedId, setResolvedId] = useState<string | undefined>(userId)
   const cacheKey = username
   const cached = listClientCache.get(cacheKey)
@@ -404,7 +406,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
           <IconPlayerPlay className="size-8 text-grey-vibrant/40" />
           <div className="space-y-1">
-            <h4 className="font-heading text-sm font-bold text-foreground">No in-progress media</h4>
+            <h4 className="font-heading text-sm font-bold text-foreground">{t("noInProgress")}</h4>
             <p className="text-xs text-grey-vibrant">@{username} doesn&apos;t have any media marked as in-progress right now.</p>
           </div>
         </div>

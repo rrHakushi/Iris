@@ -1412,7 +1412,7 @@ export function SidebarCanvasEditor({
         {filteredInventory.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center gap-1.5 py-10 text-center text-xs text-(--color-grey-vibrant)">
             <IconSearch className="size-5 opacity-40" />
-            <span>No unassigned items found</span>
+            <span>{t("noUnassignedItems")}</span>
           </div>
         ) : (
           filteredInventory.map((item) => {
@@ -1612,7 +1612,7 @@ export function SidebarCanvasEditor({
                               type="button"
                               onClick={() => handleStartRenameSection(secKey, section.section || "")}
                               className="cursor-pointer p-0.5 text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
-                              title="Rename Section"
+                              title={t("renameSection")}
                             >
                               <IconPencil className="size-3" />
                             </button>
@@ -1894,8 +1894,8 @@ export function SidebarCanvasEditor({
                                               handlePromoteToPrimary(itemKey, childKey)
                                             }}
                                             className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-primary-vibrant"
-                                            title="Make primary item"
-                                            aria-label="Make primary item"
+                                            title={t("makePrimaryItem")}
+                                            aria-label={t("makePrimaryItem")}
                                           >
                                             <IconArrowsExchange className="size-3" />
                                           </button>
@@ -2169,7 +2169,7 @@ export function SidebarCanvasEditor({
                     )}
                   >
                     {/* Grip Handle for Section Dragging */}
-                    <div className="pointer-events-none flex items-center py-1.5 ps-2 pe-0.5 text-(--color-grey-vibrant)/40 select-none hover:text-foreground" title="Drag to reorder section">
+                    <div className="pointer-events-none flex items-center py-1.5 ps-2 pe-0.5 text-(--color-grey-vibrant)/40 select-none hover:text-foreground" title={t("dragToReorderSection")}>
                       <IconGripVertical className="size-3" />
                     </div>
 
@@ -2219,8 +2219,8 @@ export function SidebarCanvasEditor({
                                     handleStartRenameSection(secKey, section.section || "")
                                   }}
                                   className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground"
-                                  title="Rename Section"
-                                  aria-label="Rename Section"
+                                  title={t("renameSection")}
+                                  aria-label={t("renameSection")}
                                 >
                                   <IconPencil className="size-3" />
                                 </button>
@@ -2443,8 +2443,8 @@ export function SidebarCanvasEditor({
                           handleStartRenameSection(secKey, section.section || "")
                         }}
                         className="cursor-pointer rounded p-1 text-(--color-grey-vibrant)/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-foreground"
-                        title="Rename Section"
-                        aria-label="Rename Section"
+                        title={t("renameSection")}
+                        aria-label={t("renameSection")}
                       >
                         <IconPencil className="size-3" />
                       </button>
@@ -2681,8 +2681,8 @@ export function SidebarCanvasEditor({
                                       handlePromoteToPrimary(itemKey, childKey)
                                     }}
                                     className="cursor-pointer rounded p-0.5 text-(--color-grey-vibrant) opacity-0 transition-all group-hover/citem:opacity-100 hover:text-primary-vibrant"
-                                    title="Make main item"
-                                    aria-label="Make main item"
+                                    title={t("makeMainItem")}
+                                    aria-label={t("makeMainItem")}
                                   >
                                     <IconArrowsExchange className="size-3.5" />
                                   </button>
@@ -2847,7 +2847,7 @@ export function SidebarCanvasEditor({
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-(--surface)/60 px-3 py-2 text-xs shadow-2xs backdrop-blur-md">
           <div className="flex shrink-0 items-center gap-1.5 text-(--color-grey-vibrant) select-none">
             <IconArrowsHorizontal className="size-3.5 text-primary-vibrant" />
-            <span className="text-[11px] font-medium">Scroll items</span>
+            <span className="text-[11px] font-medium">{t("scrollItems")}</span>
           </div>
 
           <div className="mx-auto flex max-w-md flex-1 items-center gap-2">
@@ -2862,14 +2862,14 @@ export function SidebarCanvasEditor({
                   behavior: "smooth",
                 })
               }
-              aria-label="Scroll left"
+              aria-label={t("scrollLeft")}
             >
               <IconChevronLeft className="size-3.5" />
             </Button>
 
             <div className="flex-1">
               <Slider
-                aria-label="Scroll navbar items"
+                aria-label={t("scrollNavbarItems")}
                 min={0}
                 max={navScrollState.maxScroll}
                 value={navScrollState.scrollLeft}
@@ -2894,7 +2894,7 @@ export function SidebarCanvasEditor({
                   behavior: "smooth",
                 })
               }
-              aria-label="Scroll right"
+              aria-label={t("scrollRight")}
             >
               <IconChevronRight className="size-3.5" />
             </Button>
@@ -2938,7 +2938,7 @@ export function SidebarCanvasEditor({
           >
             <Button type="button" size="xs" onClick={() => setAddSectionOpen(true)} className="gap-1.5 text-[11px] font-semibold">
               <IconPlus className="size-3.5" />
-              <span>Add Section</span>
+              <span>{t("addSection")}</span>
             </Button>
           </div>
 
@@ -3008,10 +3008,10 @@ export function SidebarCanvasEditor({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
               <IconFolders className="size-5 text-primary-vibrant" />
-              <span>Create Named Section</span>
+              <span>{t("createNamedSection")}</span>
             </DialogTitle>
             <p className="mt-1 text-xs text-(--color-grey-vibrant)">
-              Group <strong className="text-foreground">{mergeModal?.targetItem.label}</strong> and <strong className="text-foreground">{mergeModal?.sourceItem.label}</strong> into a named section. You can rename this section anytime.
+              {t("createNamedSectionDesc", { target: mergeModal?.targetItem.label ?? "", source: mergeModal?.sourceItem.label ?? "" })}
             </p>
           </DialogHeader>
 
@@ -3024,11 +3024,11 @@ export function SidebarCanvasEditor({
           >
             {/* Group Name Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Section Title</label>
+              <label className="text-xs font-semibold text-foreground">{t("sectionTitle")}</label>
               <Input
                 value={mergeGroupName}
                 onChange={(e) => setMergeGroupName(e.target.value)}
-                placeholder={mergeModal?.targetItem.label ? `${mergeModal.targetItem.label} & More` : "e.g. Media, Favorites, Tools..."}
+                placeholder={mergeModal?.targetItem.label ? t("sectionTitleAndMorePlaceholder", { label: mergeModal.targetItem.label }) : t("sectionTitlePlaceholder")}
                 className="h-9 text-xs"
                 autoFocus
               />
@@ -3036,7 +3036,7 @@ export function SidebarCanvasEditor({
 
             {/* Type Selection: Dropdown Section vs Arrow Menu */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-foreground">Display Style</label>
+              <label className="text-xs font-semibold text-foreground">{t("displayStyle")}</label>
               <div className="grid grid-cols-2 gap-2.5">
                 {/* Option 1: Dropdown Section (like Library) */}
                 <button
@@ -3051,9 +3051,9 @@ export function SidebarCanvasEditor({
                     <div className={cn("rounded-lg p-1.5", mergeGroupType === "section" ? "bg-primary-vibrant text-primary-vibrant-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                       <IconFolders className="size-4" />
                     </div>
-                    <span className="text-xs font-bold text-foreground">Dropdown</span>
+                    <span className="text-xs font-bold text-foreground">{t("dropdownStyle")}</span>
                   </div>
-                  <p className="text-[11px] leading-tight text-(--color-grey-vibrant)">Top-level menu with title & dropdown (like Library)</p>
+                  <p className="text-[11px] leading-tight text-(--color-grey-vibrant)">{t("dropdownStyleDesc")}</p>
                 </button>
 
                 {/* Option 2: Main Item with Arrow Menu (like Browse) */}
@@ -3069,19 +3069,19 @@ export function SidebarCanvasEditor({
                     <div className={cn("rounded-lg p-1.5", mergeGroupType === "folder" ? "bg-primary-vibrant text-primary-vibrant-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                       <IconFolder className="size-4" />
                     </div>
-                    <span className="text-xs font-bold text-foreground">Arrow Menu</span>
+                    <span className="text-xs font-bold text-foreground">{t("arrowMenuStyle")}</span>
                   </div>
-                  <p className="text-[11px] leading-tight text-(--color-grey-vibrant)">Direct pill with split arrow (like Browse)</p>
+                  <p className="text-[11px] leading-tight text-(--color-grey-vibrant)">{t("arrowMenuStyleDesc")}</p>
                 </button>
               </div>
             </div>
 
             <DialogFooter className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" onClick={() => setMergeModal(null)}>
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" className="font-semibold">
-                {mergeGroupType === "folder" ? "Create Arrow Menu" : "Create Section"}
+                {mergeGroupType === "folder" ? t("createArrowMenu") : t("createSection")}
               </Button>
             </DialogFooter>
           </form>
@@ -3099,10 +3099,10 @@ export function SidebarCanvasEditor({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
               <IconFolders className="size-5 text-primary-vibrant" />
-              <span>Merge Sections</span>
+              <span>{t("mergeSections")}</span>
             </DialogTitle>
             <p className="mt-1 text-xs text-(--color-grey-vibrant)">
-              Merge all items from <strong className="text-foreground">{mergeSectionsModal?.sourceTitle}</strong> into <strong className="text-foreground">{mergeSectionsModal?.targetTitle}</strong>.
+              {t("mergeSectionsDesc", { source: mergeSectionsModal?.sourceTitle ?? "", target: mergeSectionsModal?.targetTitle ?? "" })}
             </p>
           </DialogHeader>
 
@@ -3114,8 +3114,8 @@ export function SidebarCanvasEditor({
             className="flex flex-col gap-4 py-2"
           >
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Merged Section Title</label>
-              <Input value={mergedSectionName} onChange={(e) => setMergedSectionName(e.target.value)} placeholder="e.g. Media, Favorites, Tools..." className="h-9 text-xs" autoFocus />
+              <label className="text-xs font-semibold text-foreground">{t("mergedSectionTitle")}</label>
+              <Input value={mergedSectionName} onChange={(e) => setMergedSectionName(e.target.value)} placeholder={t("sectionTitlePlaceholder")} className="h-9 text-xs" autoFocus />
               {/* Quick title suggestions */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 {mergeSectionsModal?.targetTitle && (
@@ -3124,7 +3124,7 @@ export function SidebarCanvasEditor({
                     onClick={() => setMergedSectionName(mergeSectionsModal.targetTitle)}
                     className="cursor-pointer rounded-lg border border-border/60 bg-(--accent)/40 px-2 py-0.5 text-[10px] text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground"
                   >
-                    Keep "{mergeSectionsModal.targetTitle}"
+                    {t("keepTitle", { title: mergeSectionsModal.targetTitle })}
                   </button>
                 )}
                 {mergeSectionsModal?.sourceTitle && mergeSectionsModal?.targetTitle && mergeSectionsModal.sourceTitle !== mergeSectionsModal.targetTitle && (
@@ -3133,7 +3133,7 @@ export function SidebarCanvasEditor({
                     onClick={() => setMergedSectionName(`${mergeSectionsModal.targetTitle} & ${mergeSectionsModal.sourceTitle}`)}
                     className="cursor-pointer rounded-lg border border-border/60 bg-(--accent)/40 px-2 py-0.5 text-[10px] text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground"
                   >
-                    Combine: "{mergeSectionsModal.targetTitle} & {mergeSectionsModal.sourceTitle}"
+                    {t("combineTitles", { target: mergeSectionsModal.targetTitle, source: mergeSectionsModal.sourceTitle })}
                   </button>
                 )}
               </div>
@@ -3141,10 +3141,10 @@ export function SidebarCanvasEditor({
 
             <DialogFooter className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" onClick={() => setMergeSectionsModal(null)}>
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" className="font-semibold">
-                Merge Sections
+                {t("mergeSections")}
               </Button>
             </DialogFooter>
           </form>
@@ -3165,9 +3165,9 @@ export function SidebarCanvasEditor({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
               <IconFolders className="size-5 text-primary-vibrant" />
-              <span>Add New Section</span>
+              <span>{t("addNewSection")}</span>
             </DialogTitle>
-            <p className="mt-1 text-xs text-(--color-grey-vibrant)">Create a new section in your sidebar to organize items and shortcuts.</p>
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">{t("addNewSectionDesc")}</p>
           </DialogHeader>
 
           <form
@@ -3178,8 +3178,8 @@ export function SidebarCanvasEditor({
             className="flex flex-col gap-4 py-2"
           >
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Section Title</label>
-              <Input value={newSectionName} onChange={(e) => setNewSectionName(e.target.value)} placeholder="e.g. Media, Favorites, Tools..." className="h-9 text-xs" autoFocus />
+              <label className="text-xs font-semibold text-foreground">{t("sectionTitle")}</label>
+              <Input value={newSectionName} onChange={(e) => setNewSectionName(e.target.value)} placeholder={t("sectionTitlePlaceholder")} className="h-9 text-xs" autoFocus />
             </div>
 
             <DialogFooter className="flex items-center justify-end gap-2 pt-2">
@@ -3191,10 +3191,10 @@ export function SidebarCanvasEditor({
                   setNewSectionName("")
                 }}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" disabled={!newSectionName.trim()} className="font-semibold">
-                Add Section
+                {t("addSection")}
               </Button>
             </DialogFooter>
           </form>
@@ -3212,9 +3212,9 @@ export function SidebarCanvasEditor({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
               <IconPencil className="size-5 text-primary-vibrant" />
-              <span>Rename Section</span>
+              <span>{t("renameSection")}</span>
             </DialogTitle>
-            <p className="mt-1 text-xs text-(--color-grey-vibrant)">Change the name of this navigation section, or leave it blank to display as standalone items.</p>
+            <p className="mt-1 text-xs text-(--color-grey-vibrant)">{t("renameSectionDesc")}</p>
           </DialogHeader>
 
           <form
@@ -3225,16 +3225,16 @@ export function SidebarCanvasEditor({
             className="flex flex-col gap-4 py-2"
           >
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Section Title</label>
-              <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} placeholder="e.g. Media, Favorites, Tools (or empty for standalone)" className="h-9 text-xs" autoFocus />
+              <label className="text-xs font-semibold text-foreground">{t("sectionTitle")}</label>
+              <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} placeholder={t("renameSectionPlaceholder")} className="h-9 text-xs" autoFocus />
             </div>
 
             <DialogFooter className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" onClick={() => setRenameModal(null)}>
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" className="font-semibold">
-                Save
+                {t("save")}
               </Button>
             </DialogFooter>
           </form>

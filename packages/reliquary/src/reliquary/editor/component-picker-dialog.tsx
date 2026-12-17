@@ -17,6 +17,7 @@ import {
   type ComponentRegistryEntry,
 } from "@NamelessLiberty/hephaestus"
 import { LazyIcon } from "@NamelessLiberty/hephaestus/icons"
+import { useTranslations } from "next-intl"
 
 export interface ComponentPickerDialogProps {
   open: boolean
@@ -35,6 +36,8 @@ export function ComponentPickerDialog({
   description = "Choose any component from the Hephaestus registry.",
   filter,
 }: ComponentPickerDialogProps) {
+  const tUi = useTranslations("reliquary.editor")
+  const t = useTranslations("reliquary.editor")
   const [query, setQuery] = React.useState("")
   const [category, setCategory] = React.useState<"all" | ComponentCategory>("all")
 
@@ -71,7 +74,7 @@ export function ComponentPickerDialog({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search components..."
+          placeholder={t("searchComponents")}
           autoFocus
         />
 
@@ -82,7 +85,7 @@ export function ComponentPickerDialog({
             variant={category === "all" ? "primary" : "outline"}
             onClick={() => setCategory("all")}
           >
-            All
+            {tUi("all")}
           </Button>
           {COMPONENT_CATEGORIES.map((cat) => (
             <Button
@@ -100,7 +103,7 @@ export function ComponentPickerDialog({
         <ScrollContainer className="max-h-[45vh] pe-1">
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-sm text-(--color-grey-vibrant)">
-              No matching Hephaestus components.
+              {tUi("noMatchingComponents")}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

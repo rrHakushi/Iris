@@ -101,7 +101,7 @@ export function AddPageDialog({ open, onOpenChange, doc, onDocUpdated }: AddPage
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("icon")}</label>
-          <ReliquaryIconPicker value={icon} onChange={setIcon} />
+          <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
         </div>
 
         <DialogFooter>

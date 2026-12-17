@@ -1,6 +1,7 @@
 "use client"
 
 import React, { memo } from "react"
+import { useTranslations } from "next-intl"
 import {
   Button,
   Dropdown,
@@ -96,9 +97,41 @@ export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
   onChangeFilter,
   className,
 }: KiroshiFilterToolbarProps): React.JSX.Element {
-  const currentLangLabel = LANGUAGES.find((l) => l.value === language)?.label || "Auto-detect"
-  const currentTimeLabel = TIME_RANGES.find((t) => t.value === timeRange)?.label || "Anytime"
-  const currentSafeLabel = SAFE_SEARCH_OPTIONS.find((s) => s.value === safeSearch)?.label || "SafeSearch"
+  const t = useTranslations("kiroshi.filterToolbar")
+
+  const timeRangeOptions = TIME_RANGES.map((item) => ({
+    ...item,
+    label: t(`timeRanges.${item.id}`),
+  }))
+
+  const langKeyMap: Record<string, string> = {
+    auto: "auto",
+    "en-US": "enUS",
+    "ja-JP": "jaJP",
+    "de-DE": "deDE",
+    "fr-FR": "frFR",
+    all: "all",
+  }
+
+  const languageOptions = LANGUAGES.map((item) => ({
+    ...item,
+    label: t(`languages.${langKeyMap[item.id] ?? "auto"}`),
+  }))
+
+  const safeSearchKeyMap: Record<string, string> = {
+    "0": "off",
+    "1": "moderate",
+    "2": "strict",
+  }
+
+  const safeSearchOptions = SAFE_SEARCH_OPTIONS.map((item) => ({
+    ...item,
+    label: t(`safeSearch.${safeSearchKeyMap[item.id] ?? "off"}`),
+  }))
+
+  const currentLangLabel = languageOptions.find((l) => l.value === language)?.label || t("languages.fallback")
+  const currentTimeLabel = timeRangeOptions.find((tr) => tr.value === timeRange)?.label || t("timeRanges.anytime")
+  const currentSafeLabel = safeSearchOptions.find((s) => s.value === safeSearch)?.label || t("safeSearch.fallback")
 
   return (
     <div className={cn("no-scrollbar flex flex-wrap items-center justify-between gap-2 overflow-x-auto text-xs text-(--color-grey-vibrant)", className)}>
@@ -106,19 +139,19 @@ export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
         <FilterDropdown
           label={currentLangLabel}
           value={language}
-          options={LANGUAGES}
+          options={languageOptions}
           onSelect={(val) => onChangeFilter("language", val)}
         />
         <FilterDropdown
           label={currentTimeLabel}
           value={timeRange}
-          options={TIME_RANGES}
+          options={timeRangeOptions}
           onSelect={(val) => onChangeFilter("timeRange", val)}
         />
         <FilterDropdown
           label={currentSafeLabel}
           value={safeSearch}
-          options={SAFE_SEARCH_OPTIONS}
+          options={safeSearchOptions}
           onSelect={(val) => onChangeFilter("safeSearch", val)}
         />
       </div>
@@ -126,7 +159,7 @@ export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
       {responseTimeMs > 0 && (
         <div className="hidden shrink-0 items-center gap-2 font-mono text-[11px] text-(--color-grey-vibrant) sm:flex">
           <span>▸ {(responseTimeMs / 1000).toFixed(1)}s</span>
-          {numberOfResults > 0 && <span>({numberOfResults.toLocaleString()} results)</span>}
+          {numberOfResults > 0 && <span>{t("resultsCount", { count: numberOfResults.toLocaleString() })}</span>}
         </div>
       )}
     </div>

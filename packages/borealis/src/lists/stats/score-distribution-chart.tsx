@@ -3,6 +3,7 @@
 import React from "react"
 import { BarChart, Bar, XAxis, YAxis, Cell, ResponsiveContainer, Tooltip } from "recharts"
 import { Badge, Card } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface ScoreDistributionProps {
   scores: Array<{ score: number; count: number }>
@@ -11,13 +12,14 @@ export interface ScoreDistributionProps {
 }
 
 export function ScoreDistributionChart({ scores, unratedCount, meanScore }: ScoreDistributionProps): React.JSX.Element {
+  const t = useTranslations("borealis.stats")
   const totalScored = scores.reduce((sum, s) => sum + s.count, 0)
   const maxCount = Math.max(...scores.map((s) => s.count), 1)
 
   return (
     <Card className="gap-4 p-5 shadow-xs transition-all">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Score Distribution</h3>
+        <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{t("scoreDistribution")}</h3>
 
         <div className="flex items-center gap-1.5">
           {meanScore > 0 && (

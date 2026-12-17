@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconCheck, IconEdit, IconRefresh, IconTrash, IconExternalLink, IconWorld, IconShieldLock, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import type { OAuthAppItem } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface OAuthAppItemCardProps {
   app: OAuthAppItem
@@ -15,6 +16,7 @@ export interface OAuthAppItemCardProps {
 }
 
 export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, isRegenerating = false, isDeleting = false }: OAuthAppItemCardProps): React.JSX.Element {
+  const t = useTranslations("navigation.settings.account.oauthApps")
   const [copiedClientId, setCopiedClientId] = useState(false)
 
   const handleCopyClientId = async () => {
@@ -52,11 +54,11 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
               <h3 className="truncate font-heading text-sm font-semibold text-foreground">{app.name}</h3>
               {app.isPublic ? (
                 <Badge variant="warning">
-                  Public (PKCE)
+                  {t("publicPkce")}
                 </Badge>
               ) : (
                 <Badge variant="outline">
-                  Confidential
+                  {t("confidential")}
                 </Badge>
               )}
             </div>
@@ -66,17 +68,17 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
 
         {/* Action Buttons */}
         <div className="flex shrink-0 items-center gap-1">
-          <Button type="button" variant="ghost" iconOnly onClick={() => onEdit(app)} aria-label="Edit Application">
+          <Button type="button" variant="ghost" iconOnly onClick={() => onEdit(app)} aria-label={t("editApplication")}>
             <IconEdit className="size-4" />
           </Button>
 
           {!app.isPublic && (
-            <Button type="button" variant="ghost" iconOnly disabled={isRegenerating} onClick={() => onRegenerateSecret(app)} aria-label="Regenerate Client Secret">
+            <Button type="button" variant="ghost" iconOnly disabled={isRegenerating} onClick={() => onRegenerateSecret(app)} aria-label={t("regenerateSecret")}>
               {isRegenerating ? <Spinner /> : <IconRefresh className="size-4" />}
             </Button>
           )}
 
-          <Button type="button" variant="ghost" iconOnly disabled={isDeleting} onClick={() => onDelete(app)} aria-label="Delete Application">
+          <Button type="button" variant="ghost" iconOnly disabled={isDeleting} onClick={() => onDelete(app)} aria-label={t("deleteApplication")}>
             {isDeleting ? <Spinner /> : <IconTrash className="size-4" />}
           </Button>
         </div>
@@ -85,10 +87,10 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
       {/* Client ID snippet */}
       <div className="flex items-center justify-between rounded-xl border border-border/50 bg-(--accent)/20 px-3 py-1.5 text-xs">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-[11px] font-medium text-(--color-grey-vibrant)">Client ID:</span>
+          <span className="shrink-0 text-[11px] font-medium text-(--color-grey-vibrant)">{t("clientId")}</span>
           <span className="truncate font-mono text-[11px] text-foreground select-all">{app.clientId}</span>
         </div>
-        <Button type="button" variant="ghost" iconOnly onClick={handleCopyClientId} aria-label="Copy Client ID">
+        <Button type="button" variant="ghost" iconOnly onClick={handleCopyClientId} aria-label={t("copyClientId")}>
           {copiedClientId ? <IconCheck className="size-3.5 text-emerald-500" /> : <IconCopy className="size-3.5" />}
         </Button>
       </div>

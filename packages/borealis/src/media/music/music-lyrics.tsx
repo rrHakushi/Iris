@@ -6,6 +6,7 @@ import { Button } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { toast } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 interface MusicLyricsProps {
   lyrics?: string | null
   syncedLyrics?: string | null
@@ -16,6 +17,7 @@ interface MusicLyricsProps {
 }
 
 export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpanded = false, className }: MusicLyricsProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const [copied, setCopied] = useState(false)
   const [showSynced, setShowSynced] = useState(false)
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
@@ -142,7 +144,7 @@ export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpand
       {isExpanded && isLong && !defaultExpanded && (
         <div className="flex justify-center pt-1">
           <Button variant="ghost" size="s" onClick={() => setIsExpanded(false)} className="h-7 gap-1.5 rounded-xl text-xs font-medium text-grey-vibrant hover:text-foreground">
-            <span>Show less</span>
+            <span>{t("showLess")}</span>
             <IconChevronUp className="size-3.5" aria-hidden="true" />
           </Button>
         </div>

@@ -12,6 +12,7 @@ import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { servarrRequest } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
+import { useTranslations } from "next-intl"
 
 export interface ServarrHistoryViewProps {
   provider: "SONARR" | "RADARR"
@@ -22,28 +23,28 @@ function getEventTypeBadge(eventType?: string | number) {
   if (typeStr.includes("grab") || typeStr === "1") {
     return (
       <Badge variant="outline" className="gap-1 border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-500">
-        <IconDownload className="size-3" /> Grabbed
+        <IconDownload className="size-3" /> {t("grabbed")}
       </Badge>
     )
   }
   if (typeStr.includes("import") || typeStr === "3") {
     return (
       <Badge variant="outline" className="gap-1 border-blue-500/20 bg-blue-500/10 text-[10px] text-blue-500">
-        <IconFileCheck className="size-3" /> Imported
+        <IconFileCheck className="size-3" /> {t("imported")}
       </Badge>
     )
   }
   if (typeStr.includes("delete") || typeStr === "4") {
     return (
       <Badge variant="outline" className="gap-1 border-rose-500/20 bg-rose-500/10 text-[10px] text-rose-500">
-        <IconTrash className="size-3" /> Deleted
+        <IconTrash className="size-3" /> {t("deleted")}
       </Badge>
     )
   }
   if (typeStr.includes("rename") || typeStr === "5") {
     return (
       <Badge variant="outline" className="gap-1 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-500">
-        <IconFilePencil className="size-3" /> Renamed
+        <IconFilePencil className="size-3" /> {t("renamed")}
       </Badge>
     )
   }
@@ -67,6 +68,7 @@ function formatRelativeTime(dateStr?: string): string {
 }
 
 export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
+  const t = useTranslations("borealis.servarr")
   const [isLoading, setIsLoading] = useState(true)
   const [records, setRecords] = useState<any[]>([])
   const [totalRecords, setTotalRecords] = useState(0)
@@ -181,7 +183,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
         <div className="flex max-w-lg flex-1 items-center gap-3">
           <div className="relative flex-1">
             <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-grey-vibrant" />
-            <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Filter by release title or indexer..." className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
+            <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterHistoryPlaceholder")} className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
           </div>
 
           <select
@@ -192,11 +194,11 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
             }}
             className="h-9 rounded-xl border border-border/60 bg-background px-3 text-xs text-foreground focus:ring-1 focus:ring-rose-500 focus:outline-none"
           >
-            <option value="all">All Events</option>
-            <option value="1">Grabbed</option>
-            <option value="3">Imported</option>
-            <option value="4">Deleted</option>
-            <option value="5">Renamed</option>
+            <option value="all">{t("allEvents")}</option>
+            <option value="1">{t("grabbed")}</option>
+            <option value="3">{t("imported")}</option>
+            <option value="4">{t("deleted")}</option>
+            <option value="5">{t("renamed")}</option>
           </select>
         </div>
 
@@ -210,14 +212,14 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20 text-grey-vibrant">
           <Spinner className="size-6 text-primary-vibrant" />
-          <span className="text-sm font-medium">Loading history events...</span>
+          <span className="text-sm font-medium">{t("loadingHistory")}</span>
         </div>
       ) : filteredRecords.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-surface/20 py-20 text-center text-grey-vibrant">
           <IconHistory className="size-10 opacity-40" />
           <div>
-            <h3 className="font-heading text-base font-semibold text-foreground">No History Events</h3>
-            <p className="mt-1 max-w-sm text-xs">No recent grabs, imports, or file modifications found for the selected filter.</p>
+            <h3 className="font-heading text-base font-semibold text-foreground">{t("noHistoryEvents")}</h3>
+            <p className="mt-1 max-w-sm text-xs">{t("noHistoryEventsDesc")}</p>
           </div>
         </div>
       ) : (
@@ -226,12 +228,12 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
-                  <th className="w-28 p-3.5">Event</th>
-                  <th className="p-3.5">Media Title</th>
-                  <th className="p-3.5">Release / File Name</th>
-                  <th className="p-3.5">Quality / Indexer</th>
-                  <th className="p-3.5 text-end">Date</th>
-                  <th className="p-3.5 text-end">Actions</th>
+                  <th className="w-28 p-3.5">{t("event")}</th>
+                  <th className="p-3.5">{t("mediaTitle")}</th>
+                  <th className="p-3.5">{t("releaseFileName")}</th>
+                  <th className="p-3.5">{t("qualityIndexer")}</th>
+                  <th className="p-3.5 text-end">{t("date")}</th>
+                  <th className="p-3.5 text-end">{t("actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/30">
@@ -283,10 +285,10 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                             disabled={markingFailedId === item.id}
                             onClick={() => handleMarkFailed(item.id)}
                             className="h-7 rounded-xl px-2 text-xs text-negative-vibrant hover:bg-negative-vibrant/10"
-                            aria-label="Mark as Failed"
+                            aria-label={t("markAsFailed")}
                           >
                             {markingFailedId === item.id ? <Spinner className="size-3" /> : <IconAlertCircle className="size-3.5" />}
-                            <span className="ms-1 hidden sm:inline">Fail</span>
+                            <span className="ms-1 hidden sm:inline">{t("fail")}</span>
                           </Button>
                         )}
                       </td>

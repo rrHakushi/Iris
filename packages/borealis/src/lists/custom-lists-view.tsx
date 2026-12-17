@@ -64,6 +64,7 @@ import { ScoreDistributionChart } from "./stats/score-distribution-chart"
 import { YearTimelineChart } from "./stats/year-timeline-chart"
 import { GenreStudioBreakdown } from "./stats/genre-studio-breakdown"
 import { FormatCountryDistribution } from "./stats/format-country-distribution"
+import { useTranslations } from "next-intl"
 
 export interface CustomListsViewProps {
   username: string
@@ -194,6 +195,7 @@ export function CustomListCoverBanner({ covers, fallbackImage, count, name }: { 
 }
 
 export function CustomListsView({ username, userId, initialProfile }: CustomListsViewProps): React.JSX.Element {
+  const tUi = useTranslations("borealis.customLists")
   const { data: session } = useSession()
   const isPageOwner = Boolean((userId && session?.user?.id === userId) || session?.user?.username === username)
 
@@ -1019,20 +1021,20 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
             {/* Header & Controls */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h1 className="font-heading text-2xl font-bold tracking-tight text-(--foreground)">Custom Lists</h1>
-                <p className="mt-1 text-xs text-(--color-grey-vibrant)">Curated collections, marathons, and shared playlists.</p>
+                <h1 className="font-heading text-2xl font-bold tracking-tight text-(--foreground)">{tUi("title")}</h1>
+                <p className="mt-1 text-xs text-(--color-grey-vibrant)">{tUi("subtitle")}</p>
               </div>
 
               <div className="flex items-center gap-2">
                 <div className="relative w-full sm:w-64">
                   <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-grey-vibrant)" />
-                  <Input type="text" placeholder="Search custom lists..." value={overviewSearchQuery} onChange={(e) => setOverviewSearchQuery(e.target.value)} className="h-9 rounded-2xl ps-9 text-xs" />
+                  <Input type="text" placeholder={tUi("searchPlaceholder")} value={overviewSearchQuery} onChange={(e) => setOverviewSearchQuery(e.target.value)} className="h-9 rounded-2xl ps-9 text-xs" />
                 </div>
 
                 {isPageOwner && (
                   <Button onClick={() => setCreateDialogOpen(true)} size="s" className="h-9 gap-1.5 rounded-2xl bg-(--color-primary-vibrant) px-3.5 text-xs font-semibold text-white hover:bg-(--color-primary-vibrant)/90">
                     <IconPlus className="size-4" />
-                    <span>New List</span>
+                    <span>{tUi("newList")}</span>
                   </Button>
                 )}
               </div>
@@ -1042,14 +1044,14 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
             {loading ? (
               <div className="flex h-64 flex-col items-center justify-center gap-2 text-(--color-grey-vibrant)">
                 <IconLoader2 className="size-6 animate-spin text-(--color-primary-vibrant)" />
-                <span className="text-sm">Loading custom lists...</span>
+                <span className="text-sm">{tUi("loading")}</span>
               </div>
             ) : filteredListsOverview.length === 0 ? (
               <div className="border-(--border) bg-frost/50 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-xl backdrop-blur-xl">
                 <div className="border-(--border) flex size-14 items-center justify-center rounded-2xl border bg-(--accent)/50 text-(--color-grey-vibrant)">
                   <IconListDetails className="size-7 opacity-40" />
                 </div>
-                <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">No custom lists found</h3>
+                <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">{tUi("empty")}</h3>
                 <p className="mt-1 max-w-sm text-xs text-(--color-grey-vibrant)">
                   {overviewSearchQuery
                     ? `No custom lists match "${overviewSearchQuery}".`
@@ -1060,7 +1062,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                 {isPageOwner && !overviewSearchQuery && (
                   <Button onClick={() => setCreateDialogOpen(true)} size="s" className="mt-4 gap-1.5 rounded-2xl bg-(--color-primary-vibrant) text-white hover:bg-(--color-primary-vibrant)/90">
                     <IconPlus className="size-4" />
-                    <span>Create Custom List</span>
+                    <span>{tUi("createCustomList")}</span>
                   </Button>
                 )}
               </div>
@@ -1085,7 +1087,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                             {list.isPrivate && (
                               <Badge variant="secondary" className="gap-1 text-[10px] backdrop-blur-md">
                                 <IconLock className="size-2.5" />
-                                <span>Private</span>
+                                <span>{tUi("private")}</span>
                               </Badge>
                             )}
                             {isShared && (
@@ -1100,7 +1102,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                         {/* Title & Description */}
                         <h3 className="line-clamp-1 font-heading text-sm font-bold text-(--foreground) transition-colors group-hover:text-(--color-primary-vibrant)">{list.name}</h3>
 
-                        {list.description ? <p className="mt-1 line-clamp-2 text-xs text-(--color-grey-vibrant)">{list.description}</p> : <p className="mt-1 text-xs text-(--color-grey-vibrant)/50 italic">No description provided</p>}
+                        {list.description ? <p className="mt-1 line-clamp-2 text-xs text-(--color-grey-vibrant)">{list.description}</p> : <p className="mt-1 text-xs text-(--color-grey-vibrant)/50 italic">{tUi("noDescription")}</p>}
                       </div>
 
                       {/* Footer Info */}
@@ -1109,7 +1111,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                           {list.entriesCount} {list.entriesCount === 1 ? "item" : "items"}
                         </span>
                         <div className="flex items-center gap-1 text-(--color-primary-vibrant) transition-transform group-hover:translate-x-0.5">
-                          <span className="text-[11px] font-semibold">View</span>
+                          <span className="text-[11px] font-semibold">{tUi("view")}</span>
                           <IconChevronRight className="size-3.5" />
                         </div>
                       </div>
@@ -1128,7 +1130,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
             <div className="flex items-center">
               <Button variant="outline" size="s" onClick={handleBackToOverview} className="border-(--border) bg-frost gap-1.5 rounded-full text-xs font-semibold text-(--foreground) hover:bg-(--accent)/50">
                 <IconArrowLeft className="size-3.5" />
-                <span>All Custom Lists</span>
+                <span>{tUi("allCustomLists")}</span>
               </Button>
             </div>
 
@@ -1176,7 +1178,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       className="border-(--border) h-8 shrink-0 gap-1 rounded-full border-dashed bg-(--surface)/40 px-3 text-xs font-medium text-(--color-grey-vibrant) hover:border-(--border) hover:bg-(--accent)/60 hover:text-(--foreground)"
                     >
                       <IconPlus className="size-3.5 text-(--color-primary-vibrant)" />
-                      <span>New List</span>
+                      <span>{tUi("newList")}</span>
                     </Button>
                   )}
                 </div>
@@ -1194,7 +1196,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       )}
                     >
                       <IconListDetails className="size-3.5" />
-                      <span>List</span>
+                      <span>{tUi("tabList")}</span>
                     </button>
 
                     <button
@@ -1206,7 +1208,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       )}
                     >
                       <IconMessageCircle className="size-3.5" />
-                      <span>Comments</span>
+                      <span>{tUi("tabComments")}</span>
                     </button>
 
                     <button
@@ -1218,7 +1220,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       )}
                     >
                       <IconChartBar className="size-3.5" />
-                      <span>Stats</span>
+                      <span>{tUi("tabStats")}</span>
                     </button>
 
                     <button
@@ -1230,7 +1232,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       )}
                     >
                       <IconClockHour4 className="size-3.5" />
-                      <span>Activity</span>
+                      <span>{tUi("tabActivity")}</span>
                     </button>
                   </div>
 
@@ -1256,13 +1258,13 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                   {isListOwner && (
                     <Button variant="outline" size="s" onClick={handleOpenCollaborators} className="border-(--border) h-8 gap-1.5 rounded-full border bg-(--surface)/60 text-xs font-medium text-(--foreground) hover:bg-(--accent)/60">
                       <IconUsers className="size-3.5 text-(--color-primary-vibrant)" />
-                      <span className="hidden sm:inline">Collaborators</span>
+                      <span className="hidden sm:inline">{tUi("collaborators")}</span>
                     </Button>
                   )}
 
                   {/* Delete List Trigger (Owner Only) */}
                   {isListOwner && (
-                    <Button variant="ghost" size="s" iconOnly onClick={handleDeleteList} aria-label="Delete custom list" className="size-8 rounded-full text-(--color-grey-vibrant) hover:bg-negative-vibrant/10 hover:text-negative-vibrant">
+                    <Button variant="ghost" size="s" iconOnly onClick={handleDeleteList} aria-label={tUi("deleteCustomList")} className="size-8 rounded-full text-(--color-grey-vibrant) hover:bg-negative-vibrant/10 hover:text-negative-vibrant">
                       <IconTrash className="size-4" />
                     </Button>
                   )}
@@ -1296,9 +1298,9 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       {mediaTypeOptions.length > 0 && <MultiSelectFilterPopover label="Media Types" allLabel="All Media Types" options={mediaTypeOptions} selected={selectedMediaTypes} onChange={setSelectedMediaTypes} />}
 
                       <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="border-(--border) h-8 rounded-2xl border bg-(--surface)/80 px-2.5 text-xs text-(--foreground) backdrop-blur-md focus:outline-none">
-                        <option value="order">Custom Order</option>
+                        <option value="order">{tUi("customOrder")}</option>
                         <option value="title">Title (A-Z)</option>
-                        <option value="addedAt">Date Added</option>
+                        <option value="addedAt">{tUi("dateAdded")}</option>
                       </select>
                     </div>
                   </div>
@@ -1318,15 +1320,15 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       <div className="flex items-center gap-2">
                         <IconEdit className="size-5 text-(--color-primary-vibrant)" />
                         <div>
-                          <h4 className="text-xs font-bold text-(--foreground)">Edit List Details & Order</h4>
-                          <p className="text-[11px] text-(--color-grey-vibrant)">Update title, description, privacy, or reorder entries.</p>
+                          <h4 className="text-xs font-bold text-(--foreground)">{tUi("editTitle")}</h4>
+                          <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("editDesc")}</p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <Button size="s" onClick={handleSaveEditChanges} disabled={isSaving} className="h-8 gap-1.5 rounded-full bg-(--color-primary-vibrant) font-semibold text-white hover:bg-(--color-primary-vibrant)/90">
                           {isSaving ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconCheck className="size-3.5" />}
-                          <span>Save Changes</span>
+                          <span>{tUi("saveChanges")}</span>
                         </Button>
                         <Button
                           variant="outline"
@@ -1345,7 +1347,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                     {/* Metadata Edit Fields */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-(--color-grey-vibrant)">List Name</label>
+                        <label className="text-[11px] font-semibold text-(--color-grey-vibrant)">{tUi("listName")}</label>
                         <Input
                           type="text"
                           value={editName}
@@ -1359,8 +1361,8 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
 
                       <div className="flex items-center justify-between rounded-xl border border-(--border)/50 bg-(--accent)/20 px-3 py-2">
                         <div className="space-y-0.5">
-                          <span className="text-xs font-semibold text-(--foreground)">Private Playlist</span>
-                          <p className="text-[10px] text-(--color-grey-vibrant)">Only you & collaborators can view</p>
+                          <span className="text-xs font-semibold text-(--foreground)">{tUi("privatePlaylist")}</span>
+                          <p className="text-[10px] text-(--color-grey-vibrant)">{tUi("privatePlaylistDesc")}</p>
                         </div>
                         <input
                           type="checkbox"
@@ -1374,7 +1376,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                       </div>
 
                       <div className="space-y-1 sm:col-span-2">
-                        <label className="text-[11px] font-semibold text-(--color-grey-vibrant)">Description</label>
+                        <label className="text-[11px] font-semibold text-(--color-grey-vibrant)">{tUi("description")}</label>
                         <textarea
                           rows={2}
                           value={editDescription}
@@ -1383,7 +1385,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                             setHasUnsavedChanges(true)
                           }}
                           className="w-full rounded-xl border border-input bg-transparent p-2.5 text-xs focus:outline-none"
-                          placeholder="Collection description..."
+                          placeholder={tUi("collectionDescPlaceholder")}
                         />
                       </div>
                     </div>
@@ -1393,7 +1395,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                 {entriesLoading ? (
                   <div className="flex h-64 flex-col items-center justify-center gap-2 text-(--color-grey-vibrant)">
                     <IconLoader2 className="size-6 animate-spin text-(--color-primary-vibrant)" />
-                    <span className="text-sm">Loading entries...</span>
+                    <span className="text-sm">{tUi("loadingEntries")}</span>
                   </div>
                 ) : filteredEntries.length === 0 ? (
                   <div className="border-(--border) bg-frost/50 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-xl backdrop-blur-xl">
@@ -1499,7 +1501,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                   <label className="text-xs font-semibold text-(--foreground)">Leave a comment on "{selectedList.name}"</label>
                   <textarea
                     rows={3}
-                    placeholder="Share your thoughts about this collection..."
+                    placeholder={tUi("commentPlaceholder")}
                     value={newCommentText}
                     onChange={(e) => setNewCommentText(e.target.value)}
                     required
@@ -1509,7 +1511,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                   <div className="mt-3 flex items-center justify-between">
                     <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-grey-vibrant)">
                       <input type="checkbox" checked={newCommentSpoiler} onChange={(e) => setNewCommentSpoiler(e.target.checked)} className="rounded accent-primary" />
-                      <span>Mark as spoiler</span>
+                      <span>{tUi("markAsSpoiler")}</span>
                     </label>
 
                     <Button type="submit" size="s" disabled={!newCommentText.trim() || submittingComment} className="rounded-full bg-(--color-primary-vibrant) font-semibold text-white hover:bg-(--color-primary-vibrant)/90">
@@ -1525,7 +1527,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                 ) : comments.length === 0 ? (
                   <div className="border-(--border) bg-frost/40 rounded-2xl border p-8 text-center text-(--color-grey-vibrant)">
                     <IconMessageCircle className="mx-auto size-8 opacity-40" />
-                    <p className="mt-2 text-xs">No comments yet. Start the conversation!</p>
+                    <p className="mt-2 text-xs">{tUi("noComments")}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -1574,8 +1576,8 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                 {!customListStats ? (
                   <div className="border-(--border) bg-frost/40 rounded-2xl border p-12 text-center text-(--color-grey-vibrant)">
                     <IconChartBar className="mx-auto size-10 opacity-30" />
-                    <p className="mt-3 text-sm font-semibold">No Statistics Yet</p>
-                    <p className="mt-1 text-xs">Add media items to this list to see rich analytics.</p>
+                    <p className="mt-3 text-sm font-semibold">{tUi("noStats")}</p>
+                    <p className="mt-1 text-xs">{tUi("noStatsDesc")}</p>
                   </div>
                 ) : (
                   <>
@@ -1583,18 +1585,18 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                       <Card className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Total Titles</span>
+                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("totalTitles")}</span>
                           <IconStack2 className="size-4 shrink-0 text-(--color-primary-vibrant)" />
                         </div>
                         <div className="mt-3">
                           <span className="font-heading text-2xl font-bold tracking-tight text-(--foreground) sm:text-3xl">{customListStats.overview.totalTitles}</span>
-                          <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">In this playlist</p>
+                          <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">{tUi("inThisPlaylist")}</p>
                         </div>
                       </Card>
 
                       <Card className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Time Spent</span>
+                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("timeSpent")}</span>
                           <IconClock className="size-4 shrink-0 text-(--color-primary-vibrant)" />
                         </div>
                         <div className="mt-3">
@@ -1605,7 +1607,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
 
                       <Card className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Mean Score</span>
+                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("meanScore")}</span>
                           <IconStar className="size-4 shrink-0 text-(--color-primary-vibrant)" />
                         </div>
                         <div className="mt-3">
@@ -1616,20 +1618,20 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
 
                       <Card className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Std Deviation</span>
+                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("stdDeviation")}</span>
                           <IconChartDots className="size-4 shrink-0 text-(--color-primary-vibrant)" />
                         </div>
                         <div className="mt-3">
                           <span className="font-heading text-2xl font-bold tracking-tight text-(--foreground) sm:text-3xl">
                             {customListStats.overview.standardDeviation > 0 ? `±${customListStats.overview.standardDeviation.toFixed(2)}` : "—"}
                           </span>
-                          <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">Score variance</p>
+                          <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">{tUi("scoreVariance")}</p>
                         </div>
                       </Card>
 
                       <Card className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Rated Coverage</span>
+                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("ratedCoverage")}</span>
                           <IconCheck className="size-4 shrink-0 text-(--color-primary-vibrant)" />
                         </div>
                         <div className="mt-3">
@@ -1642,12 +1644,12 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
 
                       <Card className="flex flex-col justify-between rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Media Types</span>
+                          <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("mediaTypes")}</span>
                           <IconCalendarEvent className="size-4 shrink-0 text-(--color-primary-vibrant)" />
                         </div>
                         <div className="mt-3">
                           <span className="font-heading text-2xl font-bold tracking-tight text-(--foreground) sm:text-3xl">{customListStats.mediaBreakdown.length}</span>
-                          <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">Mixed formats</p>
+                          <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">{tUi("mixedFormats")}</p>
                         </div>
                       </Card>
                     </div>
@@ -1655,7 +1657,7 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                     {/* 2. Media Types Breakdown Grid */}
                     {customListStats.mediaBreakdown.length > 0 && (
                       <Card className="rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-5 backdrop-blur-md">
-                        <h4 className="mb-4 text-xs font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Media Breakdown</h4>
+                        <h4 className="mb-4 text-xs font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("mediaBreakdown")}</h4>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                           {customListStats.mediaBreakdown.map((mb) => {
                             const IconComp = MEDIA_ICONS[mb.mediaType.toUpperCase()] || IconListDetails
@@ -1712,19 +1714,19 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
         <DialogContent size="m" className="p-5 sm:p-6">
           <form onSubmit={handleCreateList} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Create Custom List</DialogTitle>
+            <DialogTitle>{tUi("createCustomList")}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-(--foreground)">List Name</label>
-            <Input type="text" placeholder="e.g. Masterpieces, Weekend Marathon, Cyberpunk Vibes" value={newListName} onChange={(e) => setNewListName(e.target.value)} maxLength={100} required className="rounded-xl" />
+            <label className="text-xs font-semibold text-(--foreground)">{tUi("listName")}</label>
+            <Input type="text" placeholder={tUi("listNamePlaceholder")} value={newListName} onChange={(e) => setNewListName(e.target.value)} maxLength={100} required className="rounded-xl" />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-(--foreground)">Description (Optional)</label>
             <textarea
               rows={3}
-              placeholder="A brief note about this collection..."
+              placeholder={tUi("briefNotePlaceholder")}
               value={newListDescription}
               onChange={(e) => setNewListDescription(e.target.value)}
               className="w-full rounded-xl border border-input bg-transparent px-3 py-2 text-xs shadow-xs placeholder:text-(--color-grey-vibrant) focus:outline-none"
@@ -1735,9 +1737,9 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-(--foreground)">
                 <IconLock className="size-3.5 text-(--color-grey-vibrant)" />
-                <span>Private List</span>
+                <span>{tUi("privateList")}</span>
               </div>
-              <p className="text-[11px] text-(--color-grey-vibrant)">Only you and invited collaborators will be able to see this list.</p>
+              <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("privateListDesc")}</p>
             </div>
             <input type="checkbox" checked={newListIsPrivate} onChange={(e) => setNewListIsPrivate(e.target.checked)} className="size-4 cursor-pointer rounded accent-primary" />
           </div>
@@ -1763,15 +1765,15 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <IconUsers className="size-5 text-(--color-primary-vibrant)" />
-              <span>List Collaborators</span>
+              <span>{tUi("listCollaborators")}</span>
             </DialogTitle>
           </DialogHeader>
 
           {/* Add Collaborator Form */}
           <form onSubmit={handleAddCollaborator} className="border-(--border) space-y-3 rounded-xl border bg-(--surface)/60 p-3.5">
-            <h4 className="text-xs font-semibold text-(--foreground)">Invite Collaborator</h4>
+            <h4 className="text-xs font-semibold text-(--foreground)">{tUi("inviteCollaborator")}</h4>
             <div className="flex gap-2">
-              <Input type="text" placeholder="Search by username..." value={collabSearchUsername} onChange={(e) => setCollabSearchUsername(e.target.value)} required className="h-8.5 flex-1 rounded-xl text-xs" />
+              <Input type="text" placeholder={tUi("searchUsernamePlaceholder")} value={collabSearchUsername} onChange={(e) => setCollabSearchUsername(e.target.value)} required className="h-8.5 flex-1 rounded-xl text-xs" />
 
               <select value={collabRole} onChange={(e) => setCollabRole(e.target.value as any)} className="border-(--border) h-8.5 rounded-xl border bg-(--surface) px-2.5 text-xs text-(--foreground)">
                 <option value="EDITOR">Editor (Can edit)</option>
@@ -1780,21 +1782,21 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
 
               <Button type="submit" size="s" disabled={!collabSearchUsername.trim() || invitingCollab} className="h-8.5 rounded-xl bg-(--color-primary-vibrant) font-semibold text-white hover:bg-(--color-primary-vibrant)/90">
                 {invitingCollab ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconUserPlus className="size-3.5" />}
-                <span>Invite</span>
+                <span>{tUi("invite")}</span>
               </Button>
             </div>
-            <p className="text-[11px] text-(--color-grey-vibrant)">Editors can add, remove, and reorder items in this list. Viewers can see private lists.</p>
+            <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("collaboratorRolesHint")}</p>
           </form>
 
           {/* Existing Collaborators List with Role Selector */}
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-(--foreground)">Current Collaborators</h4>
+            <h4 className="text-xs font-semibold text-(--foreground)">{tUi("currentCollaborators")}</h4>
             {collaboratorsLoading ? (
               <div className="flex h-24 items-center justify-center text-(--color-grey-vibrant)">
                 <IconLoader2 className="size-5 animate-spin text-(--color-primary-vibrant)" />
               </div>
             ) : collaborators.length === 0 ? (
-              <p className="border-(--border) rounded-xl border bg-(--surface)/30 p-4 text-center text-xs text-(--color-grey-vibrant)">No collaborators invited yet.</p>
+              <p className="border-(--border) rounded-xl border bg-(--surface)/30 p-4 text-center text-xs text-(--color-grey-vibrant)">{tUi("noCollaborators")}</p>
             ) : (
               <div className="space-y-2">
                 {collaborators.map((collab) => (
@@ -1816,8 +1818,8 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
                     <div className="flex items-center gap-2">
                       {/* Owner can change role directly */}
                       <select value={collab.role} onChange={(e) => handleUpdateCollaboratorRole(collab.id, e.target.value as any)} className="border-(--border) h-7 rounded-lg border bg-(--surface) px-2 text-[11px] font-semibold text-(--foreground)">
-                        <option value="EDITOR">Editor</option>
-                        <option value="VIEWER">Viewer</option>
+                        <option value="EDITOR">{tUi("roleEditor")}</option>
+                        <option value="VIEWER">{tUi("roleViewer")}</option>
                       </select>
 
                       <Button variant="ghost" size="xs" iconOnly onClick={() => handleRemoveCollaborator(collab.id, collab.user.username)} className="size-7 rounded-lg text-(--color-grey-vibrant) hover:text-negative-vibrant">

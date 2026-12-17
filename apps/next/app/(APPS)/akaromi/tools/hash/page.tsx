@@ -20,6 +20,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { IconHash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
+import { useTranslations } from "next-intl"
 type HashFormat = "hex" | "HEX" | "base64"
 const ALGORITHMS = ["SHA-256", "SHA-512", "SHA-384", "SHA-1"] as const
 
@@ -37,6 +38,7 @@ function formatDigest(buffer: ArrayBuffer, fmt: HashFormat): string {
 }
 
 export default function HashToolPage() {
+  const t = useTranslations("akaromi.tools.hash")
   const [input, setInput] = useState("")
   const [hmacSecret, setHmacSecret] = useState("")
   const [format, setFormat] = useState<HashFormat>("hex")
@@ -83,7 +85,7 @@ export default function HashToolPage() {
 
   return (
     <AkaromiToolShell
-      title="Hash & HMAC Generator"
+      title={t("title")}
       description="Compute SHA-256, SHA-512, SHA-384, and SHA-1 digests or HMAC signatures locally via WebCrypto."
       icon={IconHash}
     >
@@ -95,13 +97,13 @@ export default function HashToolPage() {
               revealOnFocus
               value={hmacSecret}
               onChange={(e) => setHmacSecret(e.target.value)}
-              placeholder="Leave empty for standard digest, or enter HMAC secret..."
+              placeholder={t("hmacPlaceholder")}
               className="font-mono"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label size="s">Output Format</Label>
+            <Label size="s">{t("outputFormat")}</Label>
             <Select value={format} onValueChange={(v) => setFormat(v as HashFormat)}>
               <SelectTrigger className="w-full">
                 <SelectValue>
@@ -111,7 +113,7 @@ export default function HashToolPage() {
               <SelectContent>
                 <SelectItem value="hex">Hex (lowercase)</SelectItem>
                 <SelectItem value="HEX">Hex (UPPERCASE)</SelectItem>
-                <SelectItem value="base64">Base64</SelectItem>
+                <SelectItem value="base64">{t("base64")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -120,7 +122,7 @@ export default function HashToolPage() {
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Input Text or File</CardTitle>
+          <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("inputLabel")}</CardTitle>
           <div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" onChange={handleFileHash} className="hidden" />
             <Button variant="outline" size="xs" onClick={() => fileInputRef.current?.click()} startIcon={<IconUpload />}>
@@ -132,7 +134,7 @@ export default function HashToolPage() {
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Type or paste text to hash locally..."
+            placeholder={t("inputPlaceholder")}
             rows={4}
             className="font-mono"
           />

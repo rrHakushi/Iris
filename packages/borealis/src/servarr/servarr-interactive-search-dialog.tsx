@@ -10,6 +10,7 @@ import { IconSearch, IconDownload, IconAlertTriangle, IconArrowsSort, IconRefres
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface ServarrInteractiveSearchDialogProps {
   isOpen: boolean
@@ -46,6 +47,7 @@ function formatAge(ageHours?: number, publishDate?: string): string {
 }
 
 export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, mediaId, mediaTitle, seasonNumber, seasonTitle, episodeId, episodeTitle }: ServarrInteractiveSearchDialogProps) {
+  const t = useTranslations("borealis.servarr")
   const [isLoading, setIsLoading] = useState(false)
   const [releases, setReleases] = useState<any[]>([])
   const [searchTerm, setSearchTerm] = useState("")
@@ -268,7 +270,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
             <div>
               <DialogTitle className="flex items-center gap-2 font-heading text-base font-semibold">
                 <IconSearch className="size-4 text-primary-vibrant" />
-                <span>Interactive Release Search</span>
+                <span>{t("interactiveSearchTitle")}</span>
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-grey-vibrant">
                 <span className="font-semibold text-foreground/80">{mediaTitle}</span>
@@ -278,7 +280,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
             </div>
             <Button variant="outline" size="s" onClick={() => fetchReleases()} disabled={isLoading} className="h-8 gap-1.5 rounded-xl text-xs">
               {isLoading ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5" />}
-              <span>Refresh</span>
+              <span>{t("refresh")}</span>
             </Button>
           </div>
         </DialogHeader>
@@ -290,7 +292,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
             <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
             <Input
               type="text"
-              placeholder="Search query string..."
+              placeholder={t("searchQueryPlaceholder")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && fetchReleases()}
@@ -323,7 +325,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
           {/* Search Button */}
           <Button size="s" onClick={() => fetchReleases()} disabled={isLoading} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
             {isLoading ? <Spinner className="size-3.5" /> : <IconSearch className="size-3.5" />}
-            <span>Search Indexers</span>
+            <span>{t("searchIndexers")}</span>
           </Button>
         </div>
 
@@ -332,12 +334,12 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
           {/* Quick client-side filter */}
           <div className="relative w-56">
             <IconFilter className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
-            <Input type="text" placeholder="Filter loaded releases..." value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} className="h-7 w-full rounded-xl ps-8 text-xs" />
+            <Input type="text" placeholder={t("filterReleasesPlaceholder")} value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} className="h-7 w-full rounded-xl ps-8 text-xs" />
           </div>
 
           {/* Sort controls */}
           <div className="flex items-center gap-2 text-xs text-grey-vibrant">
-            <span className="text-[11px]">Sort:</span>
+            <span className="text-[11px]">{t("sortLabel")}</span>
             <select value={sortKey} onChange={(e) => setSortKey(e.target.value as any)} className="h-7 rounded-lg border border-border/60 bg-accent/30 px-2 py-0.5 text-xs font-medium text-foreground outline-hidden">
               <option value="seeders" className="bg-surface text-foreground">
                 Seeders / Peers
@@ -372,8 +374,8 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
           ) : filteredReleases.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <IconSearch className="mb-2 size-8 text-grey-vibrant/40" />
-              <p className="font-heading text-sm font-semibold text-foreground">No releases found</p>
-              <p className="mt-1 max-w-sm text-xs text-grey-vibrant">No indexed releases matched your query. Try modifying the search query string above and searching again.</p>
+              <p className="font-heading text-sm font-semibold text-foreground">{t("noReleasesFound")}</p>
+              <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("noReleasesFoundDesc")}</p>
             </div>
           ) : (
             <div className="w-full divide-y divide-border/30">
@@ -429,7 +431,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
                       {/* Download / Grab Action */}
                       <Button variant={isRejected ? "outline" : "primary"} size="s" disabled={isGrabbing} onClick={() => handleGrabRelease(rel)} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
                         {isGrabbing ? <Spinner className="size-3.5" /> : <IconDownload className="size-3.5" />}
-                        <span>Grab</span>
+                        <span>{t("grab")}</span>
                       </Button>
                     </div>
                   </div>

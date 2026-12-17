@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo, useCallback } from "react"
+import { useTranslations } from "next-intl"
 import {
   Badge,
   Button,
@@ -25,6 +26,7 @@ type TypeFilter = "all" | "query" | "site"
 type CategoryFilter = "all" | "general" | "images" | "videos" | "news"
 
 export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHistoryViewProps): React.JSX.Element {
+  const t = useTranslations("kiroshi.history")
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [filterText, setFilterText] = useState("")
@@ -45,11 +47,11 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
       }
     } catch (err) {
       console.warn("Failed to load search history:", err)
-      toast.error("Could not load search history")
+      toast.error(t("loadErrorToast"))
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     loadHistory()
@@ -63,9 +65,9 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
         query: { id },
       })
       setHistory((prev) => prev.filter((item) => item.id !== id))
-      toast.success("History entry removed")
+      toast.success(t("removedToast"))
     } catch {
-      toast.error("Failed to delete history item")
+      toast.error(t("deleteErrorToast"))
     } finally {
       setDeletingId(null)
     }
@@ -78,12 +80,12 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
       if (res.data?.success) {
         setHistory([])
         setClearDialogOpen(false)
-        toast.success("All history cleared")
+        toast.success(t("clearedToast"))
       } else {
-        toast.error("Failed to clear history")
+        toast.error(t("clearErrorToast"))
       }
     } catch {
-      toast.error("Failed to clear history")
+      toast.error(t("clearErrorToast"))
     } finally {
       setIsClearing(false)
     }
@@ -154,12 +156,12 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
     }
 
     return [
-      { title: "Today", items: groups.today },
-      { title: "Yesterday", items: groups.yesterday },
-      { title: "Past 7 Days", items: groups.pastWeek },
-      { title: "Older", items: groups.older },
+      { title: t("today"), items: groups.today },
+      { title: t("yesterday"), items: groups.yesterday },
+      { title: t("pastWeek"), items: groups.pastWeek },
+      { title: t("older"), items: groups.older },
     ].filter((g) => g.items.length > 0)
-  }, [filteredHistory])
+  }, [filteredHistory, t])
 
   const formatTime = (isoString: string) => {
     try {
@@ -201,14 +203,14 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
             <IconHistory className="size-5 text-(--color-primary-vibrant) sm:size-6" />
-            <span>Search & Activity History</span>
+            <span>{t("title")}</span>
           </h1>
         </div>
 
         {history.length > 0 && (
           <Button variant="outline" size="s" onClick={() => setClearDialogOpen(true)} className="gap-1.5 self-start text-xs text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-auto">
             <IconTrash className="size-3.5" />
-            <span>Clear History</span>
+            <span>{t("clearHistory")}</span>
           </Button>
         )}
       </div>
@@ -220,7 +222,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
             {/* Search Input */}
             <div className="relative flex-1">
               <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-grey-vibrant)" />
-              <Input type="text" value={filterText} onChange={(e) => setFilterText(e.target.value)} placeholder="Search queries and visited sites..." className="h-9 rounded-xl border-(--border)/60 bg-(--accent)/30 ps-9 pe-4 text-xs" />
+              <Input type="text" value={filterText} onChange={(e) => setFilterText(e.target.value)} placeholder={t("searchPlaceholder")} className="h-9 rounded-xl border-(--border)/60 bg-(--accent)/30 ps-9 pe-4 text-xs" />
             </div>
 
             {/* Type Filter Tabs */}
@@ -230,7 +232,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                 onClick={() => setTypeFilter("all")}
                 className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${typeFilter === "all" ? "bg-(--background) text-(--foreground) shadow-2xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)"}`}
               >
-                All
+                {t("all")}
               </button>
               <button
                 type="button"
@@ -238,7 +240,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${typeFilter === "query" ? "bg-(--background) text-(--foreground) shadow-2xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)"}`}
               >
                 <IconSearch className="size-3" />
-                <span>Searches</span>
+                <span>{t("searches")}</span>
               </button>
               <button
                 type="button"
@@ -246,7 +248,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${typeFilter === "site" ? "bg-(--background) text-(--foreground) shadow-2xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)"}`}
               >
                 <IconExternalLink className="size-3" />
-                <span>Visited Sites</span>
+                <span>{t("visitedSites")}</span>
               </button>
             </div>
           </div>
@@ -260,7 +262,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                 categoryFilter === "all" ? "border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10 font-medium text-(--color-primary-vibrant)" : "border border-transparent bg-(--accent)/30 text-(--color-grey-vibrant) hover:text-(--foreground)"
               }`}
             >
-              All Categories
+              {t("allCategories")}
             </button>
             <button
               type="button"
@@ -270,7 +272,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
               }`}
             >
               <IconWorld className="size-3" />
-              <span>Web</span>
+              <span>{t("web")}</span>
             </button>
             <button
               type="button"
@@ -280,7 +282,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
               }`}
             >
               <IconPhoto className="size-3" />
-              <span>Images</span>
+              <span>{t("images")}</span>
             </button>
             <button
               type="button"
@@ -290,7 +292,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
               }`}
             >
               <IconPlayerPlay className="size-3" />
-              <span>Videos</span>
+              <span>{t("videos")}</span>
             </button>
             <button
               type="button"
@@ -300,7 +302,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
               }`}
             >
               <IconNews className="size-3" />
-              <span>News</span>
+              <span>{t("news")}</span>
             </button>
           </div>
         </div>
@@ -310,21 +312,21 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
       {isLoading ? (
         <div className="flex flex-col items-center justify-center space-y-3 py-20">
           <Spinner className="size-6 text-(--color-primary-vibrant)" />
-          <span className="text-xs text-(--color-grey-vibrant)">Loading history...</span>
+          <span className="text-xs text-(--color-grey-vibrant)">{t("loading")}</span>
         </div>
       ) : history.length === 0 ? (
         <div className="flex flex-col items-start justify-center space-y-3 py-16">
           <div className="flex size-12 items-center justify-center rounded-2xl bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconHistory className="size-6" />
           </div>
-          <h2 className="text-base font-semibold">No search or activity history yet</h2>
-          <p className="max-w-md text-xs text-(--color-grey-vibrant)">Searches and clicked results across web, images, and videos will be securely organized here.</p>
+          <h2 className="text-base font-semibold">{t("emptyTitle")}</h2>
+          <p className="max-w-md text-xs text-(--color-grey-vibrant)">{t("emptyDescription")}</p>
           <Button size="s" onClick={onBackToSearch} className="mt-2 text-xs">
-            Start Searching
+            {t("startSearching")}
           </Button>
         </div>
       ) : filteredHistory.length === 0 ? (
-        <div className="py-12 text-center text-xs text-(--color-grey-vibrant)">No history records match the current filters.</div>
+        <div className="py-12 text-center text-xs text-(--color-grey-vibrant)">{t("noMatches")}</div>
       ) : (
         <div className="space-y-6">
           {groupedHistory.map((group) => (
@@ -361,14 +363,14 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                               )}
                             </div>
 
-                            <a href={item.url || "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 truncate text-sm font-medium text-(--foreground) transition-colors hover:text-(--color-primary-vibrant) hover:underline">
-                              <span className="truncate">{item.title || item.url || "Visited Site"}</span>
+                            <a href={item.url || "#"} className="inline-flex items-center gap-1.5 truncate text-sm font-medium text-(--foreground) transition-colors hover:text-(--color-primary-vibrant) hover:underline">
+                              <span className="truncate">{item.title || item.url || t("visitedSiteFallback")}</span>
                               <IconExternalLink className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-70" />
                             </a>
 
                             {item.query && item.query !== item.title && (
                               <button type="button" onClick={() => onSelectQuery(item.query, item.category)} className="truncate text-start text-[11px] text-(--color-grey-vibrant) transition-colors hover:text-(--foreground)">
-                                From search: <span className="font-medium italic">&ldquo;{item.query}&rdquo;</span>
+                                {t("fromSearch")} <span className="font-medium italic">&ldquo;{item.query}&rdquo;</span>
                               </button>
                             )}
                           </div>
@@ -382,7 +384,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                             disabled={isDeleting}
                             onClick={(e) => handleDeleteItem(e, item.id)}
                             className="size-7 rounded-lg text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
-                            aria-label={`Delete ${item.title || "site"}`}
+                            aria-label={t("deleteAria", { name: item.title || t("siteFallback") })}
                           >
                             {isDeleting ? <Spinner className="size-3" /> : <IconTrash className="size-3.5" />}
                           </Button>
@@ -412,7 +414,7 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
                           disabled={isDeleting}
                           onClick={(e) => handleDeleteItem(e, item.id)}
                           className="size-7 rounded-lg text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
-                          aria-label={`Delete ${item.query}`}
+                          aria-label={t("deleteAria", { name: item.query })}
                         >
                           {isDeleting ? <Spinner className="size-3" /> : <IconTrash className="size-3.5" />}
                         </Button>
@@ -430,17 +432,17 @@ export function KiroshiHistoryView({ onSelectQuery, onBackToSearch }: KiroshiHis
       <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
         <DialogContent size="m" className="space-y-4 p-5">
           <DialogHeader className="space-y-1.5 text-start">
-            <DialogTitle className="text-base font-semibold">Clear entire history?</DialogTitle>
-            <p className="text-xs leading-normal text-(--color-grey-vibrant)">This action will permanently delete all your encrypted search query logs and visited site activity. This cannot be undone.</p>
+            <DialogTitle className="text-base font-semibold">{t("clearDialogTitle")}</DialogTitle>
+            <p className="text-xs leading-normal text-(--color-grey-vibrant)">{t("clearDialogDescription")}</p>
           </DialogHeader>
 
           <div className="flex items-center justify-end gap-2 border-t border-(--border) pt-2">
             <Button type="button" variant="outline" size="s" disabled={isClearing} onClick={() => setClearDialogOpen(false)} className="text-xs">
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="button" variant="destructive" size="s" disabled={isClearing} onClick={handleClearAll} className="gap-1.5 text-xs font-semibold">
               {isClearing ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
-              <span>Clear Everything</span>
+              <span>{t("clearEverything")}</span>
             </Button>
           </div>
         </DialogContent>

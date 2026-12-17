@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback, memo } from "react"
+import { useTranslations } from "next-intl"
 import {
   Button,
   Card,
@@ -25,11 +26,13 @@ export interface KiroshiSearchInputProps {
 export const KiroshiSearchInput = memo(function KiroshiSearchInput({
   initialValue = "",
   variant = "compact",
-  placeholder = "Search the web...",
+  placeholder,
   autoFocus = false,
   onSubmit,
   className,
 }: KiroshiSearchInputProps): React.JSX.Element {
+  const t = useTranslations("kiroshi.searchInput")
+  const resolvedPlaceholder = placeholder ?? t("placeholder")
   const [query, setQuery] = useState(initialValue)
   const [suggestions, setSuggestions] = useState<string[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -187,7 +190,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                 setShowSuggestions(true)
               }
             }}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             autoFocus={autoFocus}
             className={cn(isHero ? "text-sm sm:text-base" : "text-xs sm:text-sm")}
           />
@@ -205,7 +208,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                   hasUserTypedRef.current = false
                   inputRef.current?.focus()
                 }}
-                aria-label="Clear input"
+                aria-label={t("clearInput")}
               >
                 <IconX className={cn(isHero ? "size-4" : "size-3.5")} aria-hidden="true" />
               </InputGroupButton>
@@ -214,7 +217,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
           {isHero && (
             <InputGroupAddon align="inline-end" className="pe-1.5">
-              <Button type="submit" variant="ghost" size="s" iconOnly aria-label="Search">
+              <Button type="submit" variant="ghost" size="s" iconOnly aria-label={t("search")}>
                 <IconSearch className="size-4" />
               </Button>
             </InputGroupAddon>

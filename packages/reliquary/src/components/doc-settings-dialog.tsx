@@ -212,7 +212,7 @@ export function DocSettingsDialog({ open, onOpenChange, doc, onDocUpdated }: Doc
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Select value={category} onValueChange={(k) => setCategory(k as ReliquaryCategory)}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder={tCat(category)} />
+                  <SelectValue>{tCat(category)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent className="w-48">
                   {RELIQUARY_CATEGORIES.map((cat) => (
@@ -225,7 +225,7 @@ export function DocSettingsDialog({ open, onOpenChange, doc, onDocUpdated }: Doc
 
               <Select value={visibility} onValueChange={(k) => setVisibility(k as ReliquaryVisibility)}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder={tVis(visibility)} />
+                  <SelectValue>{tVis(visibility)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent className="w-48">
                   {RELIQUARY_VISIBILITIES.map((vis) => (
@@ -244,7 +244,7 @@ export function DocSettingsDialog({ open, onOpenChange, doc, onDocUpdated }: Doc
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">{tMeta("icon")}</label>
-              <ReliquaryIconPicker value={icon} onChange={setIcon} />
+              <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={tMeta("searchIcons")} />
             </div>
 
             <DialogFooter>

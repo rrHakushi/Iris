@@ -10,8 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hepha
 import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
+import { useTranslations } from "next-intl"
 
 export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
+  const tUi = useTranslations("borealis.servarr")
   const [tags, setTags] = useState<any[]>([])
   const [newTag, setNewTag] = useState("")
   const [loading, setLoading] = useState(true)
@@ -48,11 +50,11 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
   return (
     <Card className="border-zinc-800 bg-zinc-900/50 text-start">
       <CardHeader>
-        <CardTitle className="text-sm text-zinc-200">Tags & Usage</CardTitle>
+        <CardTitle className="text-sm text-zinc-200">{tUi("tagsAndUsage")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex gap-2">
-          <Input value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder="New tag label" className="max-w-xs border-zinc-800 bg-zinc-950" />
+          <Input value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder={tUi("newTagPlaceholder")} className="max-w-xs border-zinc-800 bg-zinc-950" />
           <Button onClick={handleAdd} className="gap-1.5">
             <IconPlus className="size-4" />
             Add Tag
@@ -91,6 +93,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
 }
 
 export function ServarrSettingsConfigForm({ app, section, title }: { app: ServarrApp; section: "general" | "ui"; title: string }) {
+  const tUi = useTranslations("borealis.servarr")
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -152,7 +155,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
             <div key={key} className="space-y-1">
               <div className="flex items-center justify-between">
                 <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
-                {isApiKey && <Badge variant="outline">Secret</Badge>}
+                {isApiKey && <Badge variant="outline">{tUi("secret")}</Badge>}
               </div>
               <div className="flex gap-1.5">
                 <Input

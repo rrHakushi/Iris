@@ -6,6 +6,7 @@ import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconFileCode, IconUpload, IconX, IconCheck, IconFileTypeXml, IconFileTypeCsv, IconFileZip } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { ImportItemSelectionDialog, type ImportItemPayload } from "./import-item-selection-dialog"
+import { useTranslations } from "next-intl"
 
 // Helper to decompress gzip in browser if .gz
 async function decompressGzip(file: File): Promise<string> {
@@ -21,6 +22,7 @@ async function decompressGzip(file: File): Promise<string> {
 }
 
 export function FileBackupImportCard(): React.JSX.Element {
+  const t = useTranslations("borealis.settings.import")
   const { data: session } = useSession()
   const username = session?.user?.username
 
@@ -337,7 +339,7 @@ export function FileBackupImportCard(): React.JSX.Element {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-semibold text-foreground">Import from Backup File</h4>
+              <h4 className="text-sm font-semibold text-foreground">{t("title")}</h4>
               <p className="text-[11px] text-(--color-grey-vibrant)">Supports IRIS JSON, MyAnimeList XML (.xml, .xml.gz), and Simkl backup files (.json, .csv).</p>
             </div>
             <div className="flex items-center gap-1.5">
@@ -405,11 +407,11 @@ export function FileBackupImportCard(): React.JSX.Element {
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={handleClear} disabled={isImporting}>
                   <IconX className="h-3.5 w-3.5" />
-                  <span>Clear</span>
+                  <span>{t("clear")}</span>
                 </Button>
                 <Button onClick={() => setSelectionDialogOpen(true)} disabled={isImporting}>
                   <IconCheck className="h-3.5 w-3.5" />
-                  <span>Review & Import</span>
+                  <span>{t("reviewAndImport")}</span>
                 </Button>
               </div>
             </div>

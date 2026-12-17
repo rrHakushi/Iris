@@ -40,6 +40,7 @@ import {
   IconX,
 } from "@NamelessLiberty/hephaestus/icons"
 import { ChipInput, OneWayCreditsPickers, type LinkedCharacterRow, type LinkedRelationRow, type LinkedStaffRow, type LinkedStudioRow } from "./other-item-modal-pickers"
+import { useTranslations } from "next-intl"
 
 export interface OtherCatalogItem {
   id: number
@@ -150,6 +151,7 @@ const toNumOrNull = (val: string): number | null => {
 }
 
 export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editItem, onDeleted }: CreateOtherItemDialogProps): React.JSX.Element {
+  const tUi = useTranslations("borealis.otherItem")
   const isEdit = Boolean(editItem?.id)
 
   const [activeTab, setActiveTab] = useState<ModalTabKey>("core")
@@ -815,10 +817,10 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-(--foreground)">{isEdit ? "Edit Other Item" : "Create Other Item"}</h2>
-                  <p className="text-[11px] text-(--color-grey-vibrant)">All-in-one customizable media</p>
+                  <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("subtitle")}</p>
                 </div>
               </div>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => onOpenChange(false)} aria-label="Close modal">
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => onOpenChange(false)} aria-label={tUi("closeModal")}>
                 <IconX className="size-4" aria-hidden="true" />
               </Button>
             </div>
@@ -862,12 +864,12 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
           <section className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", mobileShowDetail ? "flex" : "hidden sm:flex")}>
             <header className="flex items-center justify-between border-b border-(--border)/50 px-5 py-3.5">
               <div className="flex items-center gap-2">
-                <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => setMobileShowDetail(false)} aria-label="Back to sections">
+                <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => setMobileShowDetail(false)} aria-label={tUi("backToSections")}>
                   <IconArrowLeft className="size-4" aria-hidden="true" />
                 </Button>
                 <h3 className="text-sm font-semibold text-(--foreground)">{activeNavMeta?.label}</h3>
               </div>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-7" onClick={() => onOpenChange(false)} aria-label="Close modal">
+              <Button type="button" variant="ghost" size="s" iconOnly className="size-7" onClick={() => onOpenChange(false)} aria-label={tUi("closeModal")}>
                 <IconX className="size-4" aria-hidden="true" />
               </Button>
             </header>
@@ -879,19 +881,19 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     <Label className="text-xs font-medium">
                       Primary Title <span className="text-negative-vibrant">*</span>
                     </Label>
-                    <Input value={titlePrimary} onChange={(e) => setTitlePrimary(e.target.value)} placeholder="e.g. Solo Leveling, Custom Campaign, Webnovel..." required />
+                    <Input value={titlePrimary} onChange={(e) => setTitlePrimary(e.target.value)} placeholder={tUi("titlePlaceholder")} required />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Secondary / English Title</Label>
-                    <Input value={titleSecondary} onChange={(e) => setTitleSecondary(e.target.value)} placeholder="Alternative or localized title" />
+                    <Label className="text-xs font-medium">{tUi("secondaryTitle")}</Label>
+                    <Input value={titleSecondary} onChange={(e) => setTitleSecondary(e.target.value)} placeholder={tUi("secondaryTitlePlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Native Title</Label>
-                    <Input value={titleNative} onChange={(e) => setTitleNative(e.target.value)} placeholder="Original script title" />
+                    <Label className="text-xs font-medium">{tUi("nativeTitle")}</Label>
+                    <Input value={titleNative} onChange={(e) => setTitleNative(e.target.value)} placeholder={tUi("nativeTitlePlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Format</Label>
-                    <Select value={formatPreset} onValueChange={(k) => setFormatPreset(String(k))} aria-label="Format">
+                    <Label className="text-xs font-medium">{tUi("format")}</Label>
+                    <Select value={formatPreset} onValueChange={(k) => setFormatPreset(String(k))} aria-label={tUi("format")}>
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
@@ -907,13 +909,13 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   </div>
                   {formatPreset === "__custom__" && (
                     <div className="flex flex-col gap-1.5">
-                      <Label className="text-xs font-medium">Custom Format Name</Label>
-                      <Input value={customFormat} onChange={(e) => setCustomFormat(e.target.value)} placeholder="e.g. audio_drama" />
+                      <Label className="text-xs font-medium">{tUi("customFormatName")}</Label>
+                      <Input value={customFormat} onChange={(e) => setCustomFormat(e.target.value)} placeholder={tUi("customFormatPlaceholder")} />
                     </div>
                   )}
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Release Status</Label>
-                    <Select value={status} onValueChange={(k) => setStatus(String(k))} aria-label="Release Status">
+                    <Label className="text-xs font-medium">{tUi("releaseStatus")}</Label>
+                    <Select value={status} onValueChange={(k) => setStatus(String(k))} aria-label={tUi("releaseStatus")}>
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
@@ -927,23 +929,23 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     </Select>
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Source</Label>
-                    <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. ORIGINAL, NOVEL, GAME, WEB" />
+                    <Label className="text-xs font-medium">{tUi("source")}</Label>
+                    <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder={tUi("sourcePlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Tagline</Label>
-                    <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Short hook or subtitle" />
+                    <Label className="text-xs font-medium">{tUi("tagline")}</Label>
+                    <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder={tUi("taglinePlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Hashtag</Label>
+                    <Label className="text-xs font-medium">{tUi("hashtag")}</Label>
                     <Input value={hashtag} onChange={(e) => setHashtag(e.target.value)} placeholder="#customtag" />
                   </div>
                   <div className="md:col-span-2">
-                    <ChipInput label="Synonyms" values={synonyms} onChange={setSynonyms} placeholder="Add alternate titles..." />
+                    <ChipInput label="Synonyms" values={synonyms} onChange={setSynonyms} placeholder={tUi("synonymsPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5 md:col-span-2">
-                    <Label className="text-xs font-medium">Description / Synopsis</Label>
-                    <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Describe this item..." />
+                    <Label className="text-xs font-medium">{tUi("description")}</Label>
+                    <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder={tUi("descriptionPlaceholder")} />
                   </div>
                 </div>
               )}
@@ -951,32 +953,32 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
               {activeTab === "dates" && (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Start Year</Label>
-                    <Input type="number" value={startYear} onChange={(e) => setStartYear(e.target.value)} placeholder="YYYY" />
+                    <Label className="text-xs font-medium">{tUi("startYear")}</Label>
+                    <Input type="number" value={startYear} onChange={(e) => setStartYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Start Month</Label>
+                    <Label className="text-xs font-medium">{tUi("startMonth")}</Label>
                     <Input type="number" min={1} max={12} value={startMonth} onChange={(e) => setStartMonth(e.target.value)} placeholder="1-12" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Start Day</Label>
+                    <Label className="text-xs font-medium">{tUi("startDay")}</Label>
                     <Input type="number" min={1} max={31} value={startDay} onChange={(e) => setStartDay(e.target.value)} placeholder="1-31" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">End Year</Label>
-                    <Input type="number" value={endYear} onChange={(e) => setEndYear(e.target.value)} placeholder="YYYY" />
+                    <Label className="text-xs font-medium">{tUi("endYear")}</Label>
+                    <Input type="number" value={endYear} onChange={(e) => setEndYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">End Month</Label>
+                    <Label className="text-xs font-medium">{tUi("endMonth")}</Label>
                     <Input type="number" min={1} max={12} value={endMonth} onChange={(e) => setEndMonth(e.target.value)} placeholder="1-12" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">End Day</Label>
+                    <Label className="text-xs font-medium">{tUi("endDay")}</Label>
                     <Input type="number" min={1} max={31} value={endDay} onChange={(e) => setEndDay(e.target.value)} placeholder="1-31" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Release Season</Label>
-                    <Select value={seasonSeason} onValueChange={(k) => setSeasonSeason(String(k))} aria-label="Release Season">
+                    <Label className="text-xs font-medium">{tUi("releaseSeason")}</Label>
+                    <Select value={seasonSeason} onValueChange={(k) => setSeasonSeason(String(k))} aria-label={tUi("releaseSeason")}>
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
@@ -990,15 +992,15 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     </Select>
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Season Year</Label>
-                    <Input type="number" value={seasonYear} onChange={(e) => setSeasonYear(e.target.value)} placeholder="YYYY" />
+                    <Label className="text-xs font-medium">{tUi("seasonYear")}</Label>
+                    <Input type="number" value={seasonYear} onChange={(e) => setSeasonYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Show / Series Type</Label>
-                    <Input value={showType} onChange={(e) => setShowType(e.target.value)} placeholder="Scripted, Anthology, Documentary..." />
+                    <Label className="text-xs font-medium">{tUi("showType")}</Label>
+                    <Input value={showType} onChange={(e) => setShowType(e.target.value)} placeholder={tUi("showTypePlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Broadcast Time</Label>
+                    <Label className="text-xs font-medium">{tUi("broadcastTime")}</Label>
                     <Input value={broadcastTime} onChange={(e) => setBroadcastTime(e.target.value)} placeholder="21:00 JST" />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -1006,14 +1008,14 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     <Input type="number" min={1} value={nextAiringEp} onChange={(e) => setNextAiringEp(e.target.value)} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Next Airing Date & Time</Label>
+                    <Label className="text-xs font-medium">{tUi("nextAiring")}</Label>
                     <Input type="datetime-local" value={nextAiringAt} onChange={(e) => setNextAiringAt(e.target.value)} />
                   </div>
                   <div className="md:col-span-3">
-                    <ChipInput label="Broadcast Days" values={broadcastDays} onChange={setBroadcastDays} placeholder="Monday, Friday..." />
+                    <ChipInput label="Broadcast Days" values={broadcastDays} onChange={setBroadcastDays} placeholder={tUi("daysPlaceholder")} />
                   </div>
                   <div className="md:col-span-3">
-                    <ChipInput label="Networks / Channels" values={networks} onChange={setNetworks} placeholder="YouTube, NHK, HBO..." />
+                    <ChipInput label="Networks / Channels" values={networks} onChange={setNetworks} placeholder={tUi("networksPlaceholder")} />
                   </div>
                 </div>
               )}
@@ -1021,44 +1023,44 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
               {activeTab === "classification" && (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="md:col-span-2">
-                    <ChipInput label="Genres (pick existing or type new)" values={genres} onChange={setGenres} suggestions={taxonomyGenres} placeholder="Action, Productivity, Self-Improvement..." />
+                    <ChipInput label="Genres (pick existing or type new)" values={genres} onChange={setGenres} suggestions={taxonomyGenres} placeholder={tUi("genresPlaceholder")} />
                   </div>
                   <div className="md:col-span-2">
-                    <ChipInput label="Tags (pick existing or type new)" values={tags} onChange={setTags} suggestions={taxonomyTags} placeholder="Solo, Co-op, Weekly..." />
+                    <ChipInput label="Tags (pick existing or type new)" values={tags} onChange={setTags} suggestions={taxonomyTags} placeholder={tUi("tagsPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs font-medium">Country of Origin (ISO)</Label>
-                    <Input value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} placeholder="US, JP, KR..." />
+                    <Input value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} placeholder={tUi("countriesPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Original Language</Label>
-                    <Input value={originalLanguage} onChange={(e) => setOriginalLanguage(e.target.value)} placeholder="en, ja, ko..." />
+                    <Label className="text-xs font-medium">{tUi("originalLanguage")}</Label>
+                    <Input value={originalLanguage} onChange={(e) => setOriginalLanguage(e.target.value)} placeholder={tUi("langCodesPlaceholder")} />
                   </div>
                   <div className="md:col-span-2">
-                    <ChipInput label="Available Languages" values={languages} onChange={setLanguages} placeholder="English, Japanese..." />
+                    <ChipInput label="Available Languages" values={languages} onChange={setLanguages} placeholder={tUi("langsPlaceholder")} />
                   </div>
                   <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2.5 md:col-span-2">
                     <div>
                       <p className="text-xs font-medium">Adult / 18+ Content</p>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">Marks this item as NSFW / mature</p>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("nsfwDesc")}</p>
                     </div>
                     <Switch checked={isAdult} onCheckedChange={setIsAdult} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Age Rating</Label>
-                    <Input value={ageRating} onChange={(e) => setAgeRating(e.target.value)} placeholder="PG-13, R, TV-MA..." />
+                    <Label className="text-xs font-medium">{tUi("ageRating")}</Label>
+                    <Input value={ageRating} onChange={(e) => setAgeRating(e.target.value)} placeholder={tUi("ageRatingPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Age Rating Guide</Label>
-                    <Input value={ageRatingGuide} onChange={(e) => setAgeRatingGuide(e.target.value)} placeholder="Violence, Mild Language..." />
+                    <Label className="text-xs font-medium">{tUi("ageRatingGuide")}</Label>
+                    <Input value={ageRatingGuide} onChange={(e) => setAgeRatingGuide(e.target.value)} placeholder={tUi("ageRatingGuidePlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">ESRB Rating</Label>
-                    <Input value={esrbRating} onChange={(e) => setEsrbRating(e.target.value)} placeholder="E, T, M..." />
+                    <Label className="text-xs font-medium">{tUi("esrbRating")}</Label>
+                    <Input value={esrbRating} onChange={(e) => setEsrbRating(e.target.value)} placeholder={tUi("esrbPlaceholder")} />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">PEGI Rating</Label>
-                    <Input value={pegiRating} onChange={(e) => setPegiRating(e.target.value)} placeholder="PEGI 12, PEGI 18..." />
+                    <Label className="text-xs font-medium">{tUi("pegiRating")}</Label>
+                    <Input value={pegiRating} onChange={(e) => setPegiRating(e.target.value)} placeholder={tUi("pegiPlaceholder")} />
                   </div>
                 </div>
               )}
@@ -1066,7 +1068,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
               {activeTab === "details" && (
                 <div className="flex flex-col gap-6">
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Counts & Durations</h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("countsDurations")}</h4>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       <InputField label="Episodes" value={episodeCount} onChange={setEpisodeCount} type="number" />
                       <InputField label="Ep. Duration (min)" value={episodeDuration} onChange={setEpisodeDuration} type="number" />
@@ -1081,7 +1083,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   </div>
 
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Creators, Companies & Platforms</h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("creatorsCompanies")}</h4>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <ChipInput label="Authors" values={authors} onChange={setAuthors} />
                       <ChipInput label="Developers" values={developers} onChange={setDevelopers} />
@@ -1099,15 +1101,15 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   </div>
 
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">Books, Financials & Music</h4>
+                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("booksFinancialsMusic")}</h4>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <InputField label="ISBN-10" value={isbn10} onChange={setIsbn10} />
                       <InputField label="ISBN-13" value={isbn13} onChange={setIsbn13} />
                       <InputField label="Retail Price" value={retailPrice} onChange={setRetailPrice} type="number" />
-                      <InputField label="Currency" value={retailPriceCurrency} onChange={setRetailPriceCurrency} placeholder="USD" />
+                      <InputField label="Currency" value={retailPriceCurrency} onChange={setRetailPriceCurrency} placeholder={tUi("currencyPlaceholder")} />
                       <InputField label="Budget" value={budget} onChange={setBudget} type="number" />
                       <InputField label="Revenue" value={revenue} onChange={setRevenue} type="number" />
-                      <InputField label="Album Type" value={albumType} onChange={setAlbumType} placeholder="LP, EP, Single" />
+                      <InputField label="Album Type" value={albumType} onChange={setAlbumType} placeholder={tUi("releaseTypePlaceholder")} />
                       <InputField label="Record Label" value={label} onChange={setLabel} />
                       <InputField label="Primary Artist" value={artist} onChange={setArtist} />
                       <InputField label="BPM" value={bpm} onChange={setBpm} type="number" />
@@ -1118,7 +1120,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                       <ChipInput label="Artists" values={artists} onChange={setArtists} />
                       <InputField label="Audio Preview URL" value={audioPreviewUrl} onChange={setAudioPreviewUrl} />
                       <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2">
-                        <span className="text-xs font-medium">Explicit Lyrics</span>
+                        <span className="text-xs font-medium">{tUi("explicitLyrics")}</span>
                         <Switch checked={explicitLyrics} onCheckedChange={setExplicitLyrics} />
                       </div>
                       <div className="flex flex-col gap-1.5">
@@ -1143,7 +1145,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   {/* Seasons */}
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold">Seasons</Label>
+                      <Label className="text-xs font-semibold">{tUi("seasons")}</Label>
                       <Button
                         type="button"
                         variant="outline"
@@ -1184,13 +1186,13 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                           }
                           placeholder="#"
                         />
-                        <Input className="col-span-6 h-8 text-xs" value={s.name} onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Season name" />
+                        <Input className="col-span-6 h-8 text-xs" value={s.name} onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder={tUi("seasonNamePlaceholder")} />
                         <Input
                           type="number"
                           className="col-span-3 h-8 text-xs"
                           value={s.episodeCount}
                           onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, episodeCount: e.target.value } : x)))}
-                          placeholder="Episodes"
+                          placeholder={tUi("episodes")}
                         />
                         <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
@@ -1202,7 +1204,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   {/* Episodes */}
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold">Episodes</Label>
+                      <Label className="text-xs font-semibold">{tUi("episodes")}</Label>
                       <Button
                         type="button"
                         variant="outline"
@@ -1249,10 +1251,10 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                               )
                             )
                           }
-                          placeholder="Ep#"
+                          placeholder={tUi("epNumPlaceholder")}
                         />
-                        <Input className="col-span-5 h-8 text-xs" value={ep.name} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Episode title" />
-                        <Input type="number" className="col-span-2 h-8 text-xs" value={ep.runtime} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x)))} placeholder="Min" />
+                        <Input className="col-span-5 h-8 text-xs" value={ep.name} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder={tUi("epTitlePlaceholder")} />
+                        <Input type="number" className="col-span-2 h-8 text-xs" value={ep.runtime} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x)))} placeholder={tUi("minPlaceholder")} />
                         <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
@@ -1263,7 +1265,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   {/* Tracks */}
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold">Audio Tracks</Label>
+                      <Label className="text-xs font-semibold">{tUi("audioTracks")}</Label>
                       <Button
                         type="button"
                         variant="outline"
@@ -1306,9 +1308,9 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                           }
                           placeholder="#"
                         />
-                        <Input className="col-span-4 h-8 text-xs" value={tr.titlePrimary} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x)))} placeholder="Track title" />
-                        <Input className="col-span-3 h-8 text-xs" value={tr.artistName} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x)))} placeholder="Artist" />
-                        <Input type="number" className="col-span-2 h-8 text-xs" value={tr.duration} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x)))} placeholder="Sec" />
+                        <Input className="col-span-4 h-8 text-xs" value={tr.titlePrimary} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x)))} placeholder={tUi("trackTitlePlaceholder")} />
+                        <Input className="col-span-3 h-8 text-xs" value={tr.artistName} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x)))} placeholder={tUi("artistPlaceholder")} />
+                        <Input type="number" className="col-span-2 h-8 text-xs" value={tr.duration} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x)))} placeholder={tUi("secPlaceholder")} />
                         <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}>
                           <IconTrash className="size-3.5" aria-hidden="true" />
                         </Button>
@@ -1322,26 +1324,26 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-semibold">Custom Metadata Fields</h4>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">Shown in the Custom Information sidebar card on the detail page.</p>
+                      <h4 className="text-xs font-semibold">{tUi("customFieldsTitle")}</h4>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("customFieldsDesc")}</p>
                     </div>
                     <Button type="button" variant="outline" size="s" className="h-8 text-xs" onClick={() => setCustomFields((prev) => [...prev, { label: "", type: "text", value: "" }])}>
                       <IconPlus className="me-1 size-3.5" aria-hidden="true" />
                       Add Field
                     </Button>
                   </div>
-                  {customFields.length === 0 && <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-grey-vibrant)">No custom fields added yet.</div>}
+                  {customFields.length === 0 && <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-grey-vibrant)">{tUi("noCustomFields")}</div>}
                   {customFields.map((cf, idx) => (
                     <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-(--border)/60 p-3 sm:grid-cols-12">
-                      <Input className="h-8 text-xs sm:col-span-4" value={cf.label} onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder="Label (e.g. Difficulty)" />
+                      <Input className="h-8 text-xs sm:col-span-4" value={cf.label} onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder={tUi("fieldLabelPlaceholder")} />
                       <div className="sm:col-span-3">
                         <Select value={cf.type} onValueChange={(k) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, type: String(k) as any } : x)))}>
-                          <SelectTrigger aria-label="Field type" className="h-8 w-full text-xs">
+                          <SelectTrigger aria-label={tUi("fieldTypeAria")} className="h-8 w-full text-xs">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="text">Text</SelectItem>
-                            <SelectItem value="link">Link URL</SelectItem>
+                            <SelectItem value="text">{tUi("fieldTypeText")}</SelectItem>
+                            <SelectItem value="link">{tUi("fieldTypeLink")}</SelectItem>
                             <SelectItem value="badges">Badges (comma-sep)</SelectItem>
                           </SelectContent>
                         </Select>
@@ -1366,7 +1368,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                     <div className="flex flex-col gap-3 lg:col-span-8">
                       <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-medium">Cover Image URL</Label>
+                        <Label className="text-xs font-medium">{tUi("coverImageUrl")}</Label>
                         <div className="flex gap-2">
                           <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
                           <input ref={coverFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "cover")} />
@@ -1377,7 +1379,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                         </div>
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-medium">Banner Image URL</Label>
+                        <Label className="text-xs font-medium">{tUi("bannerImageUrl")}</Label>
                         <div className="flex gap-2">
                           <Input value={bannerImage} onChange={(e) => setBannerImage(e.target.value)} placeholder="https://..." />
                           <input ref={bannerFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "banner")} />
@@ -1389,23 +1391,23 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between">
-                          <Label className="text-xs font-medium">Gallery Images</Label>
+                          <Label className="text-xs font-medium">{tUi("galleryImages")}</Label>
                           <input ref={galleryFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "gallery")} />
                           <Button type="button" variant="outline" size="s" className="h-7 text-xs" disabled={uploadingType !== null} onClick={() => galleryFileRef.current?.click()}>
                             <IconUpload className="me-1 size-3.5" aria-hidden="true" />
                             Upload Gallery
                           </Button>
                         </div>
-                        <ChipInput label="" values={galleryImages} onChange={setGalleryImages} placeholder="Paste image URL and press Enter..." />
+                        <ChipInput label="" values={galleryImages} onChange={setGalleryImages} placeholder={tUi("galleryPlaceholder")} />
                       </div>
                     </div>
 
                     {/* Live Compact Card Preview */}
                     <div className="flex flex-col gap-1.5 lg:col-span-4">
-                      <Label className="text-xs font-medium">Card Preview</Label>
+                      <Label className="text-xs font-medium">{tUi("cardPreview")}</Label>
                       <div className="overflow-hidden rounded-2xl border border-(--border)/60 bg-(--surface) shadow-sm">
                         <div className="relative aspect-[2/3] w-full bg-(--accent)">
-                          {coverImage ? <img src={coverImage} alt="Preview" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xs text-(--color-grey-vibrant)">No Cover</div>}
+                          {coverImage ? <img src={coverImage} alt={tUi("previewAlt")} className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xs text-(--color-grey-vibrant)">{tUi("noCover")}</div>}
                           <div className="absolute start-2 top-2 flex gap-1">
                             <Badge variant="secondary" className="text-[10px] uppercase">
                               {formatPreset === "__custom__" ? customFormat || "other" : formatPreset}
@@ -1438,7 +1440,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     <div className="flex items-center justify-between">
                       <div>
                         <Label className="text-xs font-semibold">Progress Tracking Fields (min 1)</Label>
-                        <p className="text-[11px] text-(--color-grey-vibrant)">Controls card progress units and HoverCard inputs.</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("progressMetricsDesc")}</p>
                       </div>
                       <Button
                         type="button"
@@ -1463,16 +1465,16 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                     </div>
                     {progressFields.map((pf, idx) => (
                       <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-xl border border-(--border)/60 p-2.5">
-                        <Input className="col-span-3 h-8 text-xs" value={pf.key} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, key: e.target.value } : x)))} placeholder="Key" />
-                        <Input className="col-span-3 h-8 text-xs" value={pf.label} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder="Label" />
-                        <Input className="col-span-2 h-8 text-xs" value={pf.unit} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x)))} placeholder="Unit" />
-                        <Input type="number" className="col-span-2 h-8 text-xs" value={pf.max} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, max: e.target.value } : x)))} placeholder="Max" />
+                        <Input className="col-span-3 h-8 text-xs" value={pf.key} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, key: e.target.value } : x)))} placeholder={tUi("keyPlaceholder")} />
+                        <Input className="col-span-3 h-8 text-xs" value={pf.label} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder={tUi("labelPlaceholder")} />
+                        <Input className="col-span-2 h-8 text-xs" value={pf.unit} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x)))} placeholder={tUi("unitPlaceholder")} />
+                        <Input type="number" className="col-span-2 h-8 text-xs" value={pf.max} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, max: e.target.value } : x)))} placeholder={tUi("maxPlaceholder")} />
                         <div className="col-span-2 flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => setIncrementFieldKey(pf.key)}
                             className={cn("rounded px-1.5 py-1 text-[10px] font-medium", incrementFieldKey === pf.key ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-grey-vibrant)")}
-                            title="Primary card increment metric"
+                            title={tUi("primaryMetricTitle")}
                           >
                             Primary
                           </button>
@@ -1489,8 +1491,8 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   {/* Public Visibility */}
                   <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-4 py-3">
                     <div>
-                      <p className="text-xs font-semibold">Publish to Discover Catalog</p>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">Public items appear in Discover and can be tracked by other users.</p>
+                      <p className="text-xs font-semibold">{tUi("publishCatalog")}</p>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("publishCatalogDesc")}</p>
                     </div>
                     <Switch checked={isPublished} onCheckedChange={setIsPublished} />
                   </div>
@@ -1499,8 +1501,8 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
                   {isEdit && (
                     <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-negative-vibrant/5 px-4 py-3">
                       <div>
-                        <p className="text-xs font-semibold text-negative-vibrant">Delete Custom Item</p>
-                        <p className="text-[11px] text-(--color-grey-vibrant)">Blocked if tracked, favorited, or custom-listed by other users.</p>
+                        <p className="text-xs font-semibold text-negative-vibrant">{tUi("deleteItem")}</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("deleteItemDesc")}</p>
                       </div>
                       {confirmDelete ? (
                         <div className="flex items-center gap-2">

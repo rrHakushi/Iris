@@ -9,6 +9,7 @@ import { IconFile, IconTrash, IconRefresh, IconFolder, IconAlertTriangle } from 
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface ServarrFileManagerDialogProps {
   isOpen: boolean
@@ -42,6 +43,7 @@ function formatDate(dateStr?: string | null): string {
 }
 
 export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, mediaTitle, onFileDeleted }: ServarrFileManagerDialogProps) {
+  const t = useTranslations("borealis.servarr")
   const [isLoading, setIsLoading] = useState(false)
   const [files, setFiles] = useState<any[]>([])
   const [episodes, setEpisodes] = useState<any[]>([])
@@ -147,7 +149,7 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
             <div>
               <DialogTitle className="flex items-center gap-2 text-base font-bold">
                 <IconFolder className="size-4 text-primary-vibrant" />
-                <span>Media File Manager</span>
+                <span>{t("fileManagerTitle")}</span>
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-grey-vibrant">
                 {mediaTitle} ({provider})
@@ -155,7 +157,7 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
             </div>
             <Button variant="outline" size="s" onClick={fetchFiles} disabled={isLoading} className="h-8 gap-1.5 rounded-xl text-xs">
               {isLoading ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5" />}
-              <span>Refresh</span>
+              <span>{t("refresh")}</span>
             </Button>
           </div>
         </DialogHeader>
@@ -170,8 +172,8 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
           ) : files.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <IconFile className="mb-2 size-8 text-grey-vibrant/40" />
-              <p className="text-sm font-semibold text-foreground">No media files found</p>
-              <p className="mt-1 max-w-sm text-xs text-grey-vibrant">No downloaded video files currently exist on disk for this item.</p>
+              <p className="text-sm font-semibold text-foreground">{t("noMediaFiles")}</p>
+              <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("noMediaFilesDesc")}</p>
             </div>
           ) : (
             <div className="w-full space-y-2.5">
@@ -231,14 +233,14 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
                         {isConfirming ? (
                           <div className="flex items-center gap-1.5">
                             <Button variant="destructive" size="s" disabled={isDeleting} onClick={() => handleDeleteFile(file.id)} className="h-7 rounded-lg px-2 text-xs">
-                              {isDeleting ? <Spinner className="size-3" /> : <span>Confirm Delete</span>}
+                              {isDeleting ? <Spinner className="size-3" /> : <span>{t("confirmDelete")}</span>}
                             </Button>
                             <Button variant="outline" size="s" onClick={() => setConfirmDeleteId(null)} className="h-7 rounded-lg px-2 text-xs">
                               Cancel
                             </Button>
                           </div>
                         ) : (
-                          <Button variant="ghost" size="s" onClick={() => setConfirmDeleteId(file.id)} className="h-8 rounded-xl text-xs text-rose-500 hover:bg-rose-500/10 hover:text-rose-600" aria-label="Delete file from disk">
+                          <Button variant="ghost" size="s" onClick={() => setConfirmDeleteId(file.id)} className="h-8 rounded-xl text-xs text-rose-500 hover:bg-rose-500/10 hover:text-rose-600" aria-label={t("deleteFileFromDisk")}>
                             <IconTrash className="size-4" />
                           </Button>
                         )}

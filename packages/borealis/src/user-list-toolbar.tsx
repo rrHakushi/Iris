@@ -38,6 +38,7 @@ import {
   DEFAULT_USER_LIST_FILTER_STATE,
   countActiveFilters,
 } from "./user-list-filter-sheet"
+import { useTranslations } from "next-intl"
 
 export type ListViewTab = "list" | "comments" | "stats" | "activity" | "insights"
 export type SortByOption = "updatedAt" | "score" | "title" | "progress" | "addedAt" | "createdAt" | "priority"
@@ -269,6 +270,7 @@ function RangePopover({
   onMinChange: (v: number | null) => void
   onMaxChange: (v: number | null) => void
 }) {
+  const t = useTranslations("borealis.listFilter")
   const isActive = minValue !== null || maxValue !== null
   const activeText = isActive ? `${label}: ${minValue ?? "0"}–${maxValue ?? "∞"}` : label
 
@@ -295,7 +297,7 @@ function RangePopover({
             min={min}
             max={max}
             step={step}
-            placeholder="Min"
+            placeholder={t("min")}
             value={minValue ?? ""}
             onChange={(e) => onMinChange(e.target.value === "" ? null : Number(e.target.value))}
             className="text-xs"
@@ -307,7 +309,7 @@ function RangePopover({
             min={min}
             max={max}
             step={step}
-            placeholder="Max"
+            placeholder={t("max")}
             value={maxValue ?? ""}
             onChange={(e) => onMaxChange(e.target.value === "" ? null : Number(e.target.value))}
             className="text-xs"
@@ -334,6 +336,7 @@ export function UserListToolbar({
   action,
   className,
 }: UserListToolbarProps): React.JSX.Element {
+  const t = useTranslations("borealis.listFilter")
   const activeFilterCount = countActiveFilters(filters)
   const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Last Updated"
 
@@ -439,7 +442,7 @@ export function UserListToolbar({
                   variant="ghost"
                   size="xs"
                   onClick={() => onSearchChange("")}
-                  aria-label="Clear search"
+                  aria-label={t("clearSearch")}
                 >
                   <IconX className="size-3.5" aria-hidden="true" />
                 </InputGroupButton>

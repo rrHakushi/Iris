@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Alert, AlertBody, AlertHeader, Button } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface ReliquaryErrorBoundaryProps {
   children: React.ReactNode
@@ -12,6 +13,33 @@ export interface ReliquaryErrorBoundaryProps {
 interface ReliquaryErrorBoundaryState {
   hasError: boolean
   error: Error | null
+}
+
+function ReliquaryErrorFallback({
+  fallbackNodeName,
+  errorMessage,
+  onRetry,
+}: {
+  fallbackNodeName?: string
+  errorMessage?: string
+  onRetry: () => void
+}) {
+  const t = useTranslations("reliquary.editor")
+  return (
+    <Alert priority="high">
+      <AlertHeader>
+        Render error in {fallbackNodeName || "component"}
+      </AlertHeader>
+      <AlertBody className="flex flex-col gap-3">
+        <span>{errorMessage || "An unexpected error occurred."}</span>
+        <div>
+          <Button size="xs" variant="outline" onClick={onRetry}>
+            {t("retry")}
+          </Button>
+        </div>
+      </AlertBody>
+    </Alert>
+  )
 }
 
 export class ReliquaryErrorBoundary extends React.Component<
@@ -40,23 +68,11 @@ export class ReliquaryErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <Alert priority="high">
-          <AlertHeader>
-            Render error in {this.props.fallbackNodeName || "component"}
-          </AlertHeader>
-          <AlertBody className="flex flex-col gap-3">
-            <span>{this.state.error?.message || "An unexpected error occurred."}</span>
-            <div>
-              <Button
-                size="xs"
-                variant="outline"
-                onClick={() => this.setState({ hasError: false, error: null })}
-              >
-                Retry
-              </Button>
-            </div>
-          </AlertBody>
-        </Alert>
+        <ReliquaryErrorFallback
+          fallbackNodeName={this.props.fallbackNodeName}
+          errorMessage={this.state.error?.message}
+          onRetry={() => this.setState({ hasError: false, error: null })}
+        />
       )
     }
 

@@ -5,6 +5,7 @@ import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { Button, Checkbox, Spinner, Switch, cn, toast } from "@NamelessLiberty/hephaestus"
 import { IconDeviceTv, IconMovie, IconCopy, IconCheck, IconRotate2, IconDeviceFloppy, IconInfoCircle, IconServer, IconChevronDown, IconAdjustments, IconHelpCircle, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { API_URL } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 interface OptionItem {
   id: string
@@ -114,6 +115,7 @@ const DEFAULT_RADARR_ANIME: RadarrAnimeState = {
 }
 
 export function ServarrFeedsCard(): React.JSX.Element {
+  const t = useTranslations("borealis.settings.servarrFeeds")
   const { user, updateUser } = useUser()
 
   // App group toggles
@@ -257,7 +259,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
             <IconServer className="h-4 w-4" />
           </div>
-          <h3 className="text-sm font-semibold text-foreground">Servarr Automation</h3>
+          <h3 className="text-sm font-semibold text-foreground">{t("title")}</h3>
         </div>
 
         <Button
@@ -266,7 +268,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
           iconOnly
           onClick={() => setShowGuide((prev) => !prev)}
           className={cn("h-7 w-7 rounded-lg transition-colors", showGuide ? "bg-primary-vibrant/10 text-primary-vibrant hover:bg-primary-vibrant/15" : "text-(--color-grey-vibrant) hover:text-foreground")}
-          aria-label="How to configure Sonarr & Radarr"
+          aria-label={t("howToConfigureAria")}
         >
           <IconHelpCircle className="h-4 w-4" />
         </Button>
@@ -278,15 +280,15 @@ export function ServarrFeedsCard(): React.JSX.Element {
           <div className="flex items-start gap-2.5">
             <IconInfoCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary-vibrant" />
             <div className="space-y-0.5">
-              <span className="font-semibold text-primary-vibrant">How to configure in Sonarr & Radarr:</span>
+              <span className="font-semibold text-primary-vibrant">{t("howToConfigureTitle")}</span>
               <p className="text-[11px] leading-relaxed text-(--color-grey-vibrant)">
-                In Sonarr / Radarr, navigate to <strong>Settings &gt; Import Lists &gt; (+) &gt; Sonarr</strong> (or <strong>Radarr</strong>). Paste the feed URL as the <strong>Base URL</strong> and enter your IRIS API Key (generate one
-                under <span className="underline decoration-dotted">Settings &gt; API Keys</span>) in the <strong>API Key</strong> field. Click <em>Test</em> to verify connection.
+                In Sonarr / Radarr, navigate to <strong>Settings &gt; Import Lists &gt; (+) &gt; Sonarr</strong> (or <strong>{t("radarr")}</strong>). Paste the feed URL as the <strong>{t("baseUrl")}</strong> and enter your IRIS API Key (generate one
+                under <span className="underline decoration-dotted">Settings &gt; API Keys</span>) in the <strong>{t("apiKey")}</strong> field. Click <em>{t("test")}</em> to verify connection.
               </p>
             </div>
           </div>
 
-          <Button type="button" variant="ghost" iconOnly onClick={() => setShowGuide(false)} className="h-5 w-5 shrink-0 text-(--color-grey-vibrant) hover:text-foreground" aria-label="Close guide">
+          <Button type="button" variant="ghost" iconOnly onClick={() => setShowGuide(false)} className="h-5 w-5 shrink-0 text-(--color-grey-vibrant) hover:text-foreground" aria-label={t("closeGuide")}>
             <IconX className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -305,14 +307,14 @@ export function ServarrFeedsCard(): React.JSX.Element {
                 <IconDeviceTv className="h-4 w-4" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-foreground">Sonarr</h4>
-                <p className="text-[11px] text-(--color-grey-vibrant)">Anime and TV show import feeds for Sonarr</p>
+                <h4 className="text-sm font-semibold text-foreground">{t("sonarr")}</h4>
+                <p className="text-[11px] text-(--color-grey-vibrant)">{t("sonarrDesc")}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-center">
               <span className="text-xs font-medium text-(--color-grey-vibrant)">{sonarrGroupEnabled ? "Enabled" : "Disabled"}</span>
-              <Switch checked={sonarrGroupEnabled} onCheckedChange={setSonarrGroupEnabled} aria-label="Toggle all Sonarr feeds" />
+              <Switch checked={sonarrGroupEnabled} onCheckedChange={setSonarrGroupEnabled} aria-label={t("toggleAllSonarr")} />
             </div>
           </div>
 
@@ -322,7 +324,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
             <div className={cn("rounded-xl border bg-background/50 p-3 transition-colors duration-200 sm:p-3.5", expandedFeeds["sonarr-anime"] ? "border-primary" : "border-border/50 hover:border-border/80")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-foreground">Anime Feed</span>
+                  <span className="text-xs font-semibold text-foreground">{t("animeFeed")}</span>
                   <p className="font-mono text-[11px] text-(--color-grey-vibrant)">{API_URL}/servarr/sonarr/anime</p>
                 </div>
 
@@ -330,7 +332,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Route Enable/Disable Switch */}
                   <div className="flex items-center gap-1.5 rounded-lg border border-border/40 bg-background/40 px-2 py-0.5">
                     <span className="text-[10px] font-medium text-(--color-grey-vibrant)">{!sonarrGroupEnabled ? "Group Off" : sonarrAnime.enabled ? "Active" : "Disabled"}</span>
-                    <Switch checked={sonarrGroupEnabled && sonarrAnime.enabled} onCheckedChange={(val) => setSonarrAnime((prev) => ({ ...prev, enabled: val }))} disabled={!sonarrGroupEnabled} aria-label="Toggle Sonarr Anime route" />
+                    <Switch checked={sonarrGroupEnabled && sonarrAnime.enabled} onCheckedChange={(val) => setSonarrAnime((prev) => ({ ...prev, enabled: val }))} disabled={!sonarrGroupEnabled} aria-label={t("toggleSonarrAnime")} />
                   </div>
 
                   {/* Configure Toggle Button */}
@@ -352,12 +354,12 @@ export function ServarrFeedsCard(): React.JSX.Element {
                     {copiedId === "sonarr-anime" ? (
                       <>
                         <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                        <span className="text-emerald-500">Copied</span>
+                        <span className="text-emerald-500">{t("copied")}</span>
                       </>
                     ) : (
                       <>
                         <IconCopy className="h-3.5 w-3.5" />
-                        <span>Copy URL</span>
+                        <span>{t("copyUrl")}</span>
                       </>
                     )}
                   </Button>
@@ -370,8 +372,8 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Monitored Switch */}
                   <div className="flex items-center justify-between rounded-xl border border-border/50 bg-background/50 p-2.5">
                     <div className="space-y-0.5">
-                      <span className="text-xs font-medium text-foreground">Set Imported Series as Monitored</span>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">When enabled, Sonarr automatically monitors imported anime series and searches for missing episodes.</p>
+                      <span className="text-xs font-medium text-foreground">{t("setMonitored")}</span>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{t("sonarrAnimeMonitoredDesc")}</p>
                     </div>
                     <Switch
                       checked={sonarrAnime.monitored}
@@ -381,7 +383,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                           monitored: checked,
                         }))
                       }
-                      aria-label="Set Sonarr Anime as Monitored"
+                      aria-label={t("setSonarrAnimeMonitored")}
                     />
                   </div>
 
@@ -389,7 +391,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {/* List Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">List Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("listStatuses")}</span>
                       <div className="space-y-1">
                         {LIST_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -413,7 +415,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
                     {/* Airing Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Airing Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("airingStatuses")}</span>
                       <div className="space-y-1">
                         {ANIME_RELEASE_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -437,7 +439,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
                     {/* Formats */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Formats</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("formats")}</span>
                       <div className="space-y-1">
                         {ANIME_FORMAT_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -467,7 +469,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
             <div className={cn("rounded-xl border bg-background/50 p-3 transition-colors duration-200 sm:p-3.5", expandedFeeds["sonarr-tv"] ? "border-primary" : "border-border/50 hover:border-border/80")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-foreground">TV Shows Feed</span>
+                  <span className="text-xs font-semibold text-foreground">{t("tvShowsFeed")}</span>
                   <p className="font-mono text-[11px] text-(--color-grey-vibrant)">{API_URL}/servarr/sonarr/tv</p>
                 </div>
 
@@ -475,7 +477,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Route Enable/Disable Switch */}
                   <div className="flex items-center gap-1.5 rounded-lg border border-border/40 bg-background/40 px-2 py-0.5">
                     <span className="text-[10px] font-medium text-(--color-grey-vibrant)">{!sonarrGroupEnabled ? "Group Off" : sonarrTv.enabled ? "Active" : "Disabled"}</span>
-                    <Switch checked={sonarrGroupEnabled && sonarrTv.enabled} onCheckedChange={(val) => setSonarrTv((prev) => ({ ...prev, enabled: val }))} disabled={!sonarrGroupEnabled} aria-label="Toggle Sonarr TV route" />
+                    <Switch checked={sonarrGroupEnabled && sonarrTv.enabled} onCheckedChange={(val) => setSonarrTv((prev) => ({ ...prev, enabled: val }))} disabled={!sonarrGroupEnabled} aria-label={t("toggleSonarrTv")} />
                   </div>
 
                   {/* Configure Toggle Button */}
@@ -497,12 +499,12 @@ export function ServarrFeedsCard(): React.JSX.Element {
                     {copiedId === "sonarr-tv" ? (
                       <>
                         <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                        <span className="text-emerald-500">Copied</span>
+                        <span className="text-emerald-500">{t("copied")}</span>
                       </>
                     ) : (
                       <>
                         <IconCopy className="h-3.5 w-3.5" />
-                        <span>Copy URL</span>
+                        <span>{t("copyUrl")}</span>
                       </>
                     )}
                   </Button>
@@ -515,17 +517,17 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Monitored Switch */}
                   <div className="flex items-center justify-between rounded-xl border border-border/50 bg-background/50 p-2.5">
                     <div className="space-y-0.5">
-                      <span className="text-xs font-medium text-foreground">Set Imported Series as Monitored</span>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">When enabled, Sonarr automatically monitors imported standard TV shows and searches for missing episodes.</p>
+                      <span className="text-xs font-medium text-foreground">{t("setMonitored")}</span>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{t("sonarrTvMonitoredDesc")}</p>
                     </div>
-                    <Switch checked={sonarrTv.monitored} onCheckedChange={(checked) => setSonarrTv((prev) => ({ ...prev, monitored: checked }))} aria-label="Set Sonarr TV as Monitored" />
+                    <Switch checked={sonarrTv.monitored} onCheckedChange={(checked) => setSonarrTv((prev) => ({ ...prev, monitored: checked }))} aria-label={t("setSonarrTvMonitored")} />
                   </div>
 
                   {/* Filter Checkbox Groups */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {/* List Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">List Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("listStatuses")}</span>
                       <div className="space-y-1">
                         {LIST_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -549,7 +551,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
                     {/* Release Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Series Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("seriesStatuses")}</span>
                       <div className="space-y-1">
                         {TV_RELEASE_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -588,14 +590,14 @@ export function ServarrFeedsCard(): React.JSX.Element {
                 <IconMovie className="h-4 w-4" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-foreground">Radarr</h4>
-                <p className="text-[11px] text-(--color-grey-vibrant)">Movie and Anime movie import feeds for Radarr</p>
+                <h4 className="text-sm font-semibold text-foreground">{t("radarr")}</h4>
+                <p className="text-[11px] text-(--color-grey-vibrant)">{t("radarrDesc")}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-center">
               <span className="text-xs font-medium text-(--color-grey-vibrant)">{radarrGroupEnabled ? "Enabled" : "Disabled"}</span>
-              <Switch checked={radarrGroupEnabled} onCheckedChange={setRadarrGroupEnabled} aria-label="Toggle all Radarr feeds" />
+              <Switch checked={radarrGroupEnabled} onCheckedChange={setRadarrGroupEnabled} aria-label={t("toggleAllRadarr")} />
             </div>
           </div>
 
@@ -605,7 +607,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
             <div className={cn("rounded-xl border bg-background/50 p-3 transition-colors duration-200 sm:p-3.5", expandedFeeds["radarr-movies"] ? "border-primary" : "border-border/50 hover:border-border/80")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-foreground">Movies Feed</span>
+                  <span className="text-xs font-semibold text-foreground">{t("moviesFeed")}</span>
                   <p className="font-mono text-[11px] text-(--color-grey-vibrant)">{API_URL}/servarr/radarr/movies</p>
                 </div>
 
@@ -613,7 +615,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Route Enable/Disable Switch */}
                   <div className="flex items-center gap-1.5 rounded-lg border border-border/40 bg-background/40 px-2 py-0.5">
                     <span className="text-[10px] font-medium text-(--color-grey-vibrant)">{!radarrGroupEnabled ? "Group Off" : radarrMovie.enabled ? "Active" : "Disabled"}</span>
-                    <Switch checked={radarrGroupEnabled && radarrMovie.enabled} onCheckedChange={(val) => setRadarrMovie((prev) => ({ ...prev, enabled: val }))} disabled={!radarrGroupEnabled} aria-label="Toggle Radarr Movies route" />
+                    <Switch checked={radarrGroupEnabled && radarrMovie.enabled} onCheckedChange={(val) => setRadarrMovie((prev) => ({ ...prev, enabled: val }))} disabled={!radarrGroupEnabled} aria-label={t("toggleRadarrMovies")} />
                   </div>
 
                   {/* Configure Toggle Button */}
@@ -635,12 +637,12 @@ export function ServarrFeedsCard(): React.JSX.Element {
                     {copiedId === "radarr-movies" ? (
                       <>
                         <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                        <span className="text-emerald-500">Copied</span>
+                        <span className="text-emerald-500">{t("copied")}</span>
                       </>
                     ) : (
                       <>
                         <IconCopy className="h-3.5 w-3.5" />
-                        <span>Copy URL</span>
+                        <span>{t("copyUrl")}</span>
                       </>
                     )}
                   </Button>
@@ -653,8 +655,8 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Monitored Switch */}
                   <div className="flex items-center justify-between rounded-xl border border-border/50 bg-background/50 p-2.5">
                     <div className="space-y-0.5">
-                      <span className="text-xs font-medium text-foreground">Set Imported Movies as Monitored</span>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">When enabled, Radarr automatically monitors imported movies and searches for releases matching your quality profiles.</p>
+                      <span className="text-xs font-medium text-foreground">{t("setMoviesMonitored")}</span>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{t("radarrMoviesMonitoredDesc")}</p>
                     </div>
                     <Switch
                       checked={radarrMovie.monitored}
@@ -664,7 +666,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                           monitored: checked,
                         }))
                       }
-                      aria-label="Set Radarr Movies as Monitored"
+                      aria-label={t("setRadarrMoviesMonitored")}
                     />
                   </div>
 
@@ -672,7 +674,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {/* List Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">List Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("listStatuses")}</span>
                       <div className="space-y-1">
                         {MOVIE_LIST_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -696,7 +698,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
                     {/* Release Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Movie Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("movieStatuses")}</span>
                       <div className="space-y-1">
                         {MOVIE_RELEASE_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -726,7 +728,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
             <div className={cn("rounded-xl border bg-background/50 p-3 transition-colors duration-200 sm:p-3.5", expandedFeeds["radarr-anime"] ? "border-primary" : "border-border/50 hover:border-border/80")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-foreground">Anime Movies Feed</span>
+                  <span className="text-xs font-semibold text-foreground">{t("animeMoviesFeed")}</span>
                   <p className="font-mono text-[11px] text-(--color-grey-vibrant)">{API_URL}/servarr/radarr/movies/anime</p>
                 </div>
 
@@ -734,7 +736,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Route Enable/Disable Switch */}
                   <div className="flex items-center gap-1.5 rounded-lg border border-border/40 bg-background/40 px-2 py-0.5">
                     <span className="text-[10px] font-medium text-(--color-grey-vibrant)">{!radarrGroupEnabled ? "Group Off" : radarrAnime.enabled ? "Active" : "Disabled"}</span>
-                    <Switch checked={radarrGroupEnabled && radarrAnime.enabled} onCheckedChange={(val) => setRadarrAnime((prev) => ({ ...prev, enabled: val }))} disabled={!radarrGroupEnabled} aria-label="Toggle Radarr Anime Movies route" />
+                    <Switch checked={radarrGroupEnabled && radarrAnime.enabled} onCheckedChange={(val) => setRadarrAnime((prev) => ({ ...prev, enabled: val }))} disabled={!radarrGroupEnabled} aria-label={t("toggleRadarrAnimeMovies")} />
                   </div>
 
                   {/* Configure Toggle Button */}
@@ -756,12 +758,12 @@ export function ServarrFeedsCard(): React.JSX.Element {
                     {copiedId === "radarr-anime" ? (
                       <>
                         <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                        <span className="text-emerald-500">Copied</span>
+                        <span className="text-emerald-500">{t("copied")}</span>
                       </>
                     ) : (
                       <>
                         <IconCopy className="h-3.5 w-3.5" />
-                        <span>Copy URL</span>
+                        <span>{t("copyUrl")}</span>
                       </>
                     )}
                   </Button>
@@ -774,8 +776,8 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   {/* Monitored Switch */}
                   <div className="flex items-center justify-between rounded-xl border border-border/50 bg-background/50 p-2.5">
                     <div className="space-y-0.5">
-                      <span className="text-xs font-medium text-foreground">Set Imported Movies as Monitored</span>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">When enabled, Radarr automatically monitors imported anime movies and searches for releases.</p>
+                      <span className="text-xs font-medium text-foreground">{t("setMoviesMonitored")}</span>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{t("radarrAnimeMoviesMonitoredDesc")}</p>
                     </div>
                     <Switch
                       checked={radarrAnime.monitored}
@@ -785,7 +787,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                           monitored: checked,
                         }))
                       }
-                      aria-label="Set Radarr Anime Movies as Monitored"
+                      aria-label={t("setRadarrAnimeMoviesMonitored")}
                     />
                   </div>
 
@@ -793,7 +795,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {/* List Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">List Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("listStatuses")}</span>
                       <div className="space-y-1">
                         {MOVIE_LIST_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -817,7 +819,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
                     {/* Release Statuses */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Airing Statuses</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("airingStatuses")}</span>
                       <div className="space-y-1">
                         {ANIME_RELEASE_STATUS_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -841,7 +843,7 @@ export function ServarrFeedsCard(): React.JSX.Element {
 
                     {/* Formats */}
                     <div className="space-y-1.5 rounded-xl border border-border/40 bg-background/40 p-2.5">
-                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Formats</span>
+                      <span className="text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("formats")}</span>
                       <div className="space-y-1">
                         {ANIME_MOVIE_FORMAT_OPTIONS.map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2">
@@ -874,18 +876,18 @@ export function ServarrFeedsCard(): React.JSX.Element {
       <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-4">
         <Button type="button" variant="outline" onClick={handleResetDefaults} disabled={isSaving}>
           <IconRotate2 className="h-3.5 w-3.5" />
-          <span>Reset Defaults</span>
+          <span>{t("resetDefaults")}</span>
         </Button>
         <Button type="button" onClick={handleSaveSettings} disabled={isSaving}>
           {isSaving ? (
             <>
               <Spinner />
-              <span>Saving...</span>
+              <span>{t("saving")}</span>
             </>
           ) : (
             <>
               <IconDeviceFloppy className="h-3.5 w-3.5" />
-              <span>Save Settings</span>
+              <span>{t("saveSettings")}</span>
             </>
           )}
         </Button>

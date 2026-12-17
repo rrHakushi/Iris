@@ -12,8 +12,11 @@ import { ScrollContainer } from "@NamelessLiberty/hephaestus"
 import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconArrowDown, IconArrowUp, IconEdit, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
+import { useTranslations } from "next-intl"
 
 export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
+  const tUi = useTranslations("borealis.servarr")
+  const t = useTranslations("borealis.servarr")
   const [qualityProfiles, setQualityProfiles] = useState<any[]>([])
   const [qpSchema, setQpSchema] = useState<any>(null)
   const [delayProfiles, setDelayProfiles] = useState<any[]>([])
@@ -93,7 +96,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-sm text-zinc-200">Quality Profiles</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">{t("qualityProfiles")}</CardTitle>
           <Button size="xs" onClick={() => setEditingQp(qpSchema ? { ...structuredClone(qpSchema), name: "New Profile" } : { name: "New Profile", upgradeAllowed: true, items: [] })} className="gap-1">
             <IconPlus className="size-3.5" />
             Add Profile
@@ -144,21 +147,21 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 <>
                   <Input
                     type="number"
-                    placeholder="Min"
+                    placeholder={t("minPlaceholder")}
                     value={qd.minSize ?? 0}
                     onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, minSize: Number(e.target.value) } : x)))}
                     className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                   <Input
                     type="number"
-                    placeholder="Max"
+                    placeholder={t("maxPlaceholder")}
                     value={qd.maxSize ?? 0}
                     onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, maxSize: Number(e.target.value) } : x)))}
                     className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                   <Input
                     type="number"
-                    placeholder="Preferred"
+                    placeholder={t("preferredPlaceholder")}
                     value={qd.preferredSize ?? 0}
                     onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, preferredSize: Number(e.target.value) } : x)))}
                     className="h-7 border-zinc-800 bg-zinc-900 text-xs"
@@ -174,7 +177,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader>
-          <CardTitle className="text-sm text-zinc-200">Delay Profiles</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">{t("delayProfiles")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {delayProfiles.map((dp, idx) => (
@@ -206,7 +209,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-sm text-zinc-200">Release Profiles</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">{t("releaseProfiles")}</CardTitle>
           <Button
             size="xs"
             onClick={() =>
@@ -264,11 +267,11 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Name</Label>
+                  <Label className="text-xs">{t("name")}</Label>
                   <Input value={editingQp.name ?? ""} onChange={(e) => setEditingQp((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
                 </div>
                 <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
-                  <Label className="text-xs">Upgrades Allowed</Label>
+                  <Label className="text-xs">{t("upgradesAllowed")}</Label>
                   <Switch checked={Boolean(editingQp.upgradeAllowed)} onChange={(v) => setEditingQp((p: any) => ({ ...p, upgradeAllowed: v }))} />
                 </div>
               </div>
@@ -292,7 +295,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                         <div className="flex items-center gap-1.5">
                           <Input
                             type="number"
-                            placeholder="Min"
+                            placeholder={t("minPlaceholder")}
                             value={item.minSize ?? ""}
                             onChange={(e) =>
                               setEditingQp((p: any) => ({
@@ -311,7 +314,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                           />
                           <Input
                             type="number"
-                            placeholder="Max"
+                            placeholder={t("maxPlaceholder")}
                             value={item.maxSize ?? ""}
                             onChange={(e) =>
                               setEditingQp((p: any) => ({
@@ -330,7 +333,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                           />
                           <Input
                             type="number"
-                            placeholder="Pref"
+                            placeholder={tUi("prefPlaceholder")}
                             value={item.preferredSize ?? ""}
                             onChange={(e) =>
                               setEditingQp((p: any) => ({
@@ -368,12 +371,12 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
       <Dialog open={Boolean(editingRp)} onOpenChange={(o) => !o && setEditingRp(null)} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="text-start">Release Profile</DialogTitle>
+          <DialogTitle className="text-start">{tUi("releaseProfile")}</DialogTitle>
         </DialogHeader>
         {editingRp && (
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Name</Label>
+              <Label className="text-xs">{t("name")}</Label>
               <Input value={editingRp.name ?? ""} onChange={(e) => setEditingRp((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
             </div>
             <div className="space-y-1.5">
@@ -409,7 +412,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
               />
             </div>
             <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
-              <Label className="text-xs">Enabled</Label>
+              <Label className="text-xs">{tUi("enabled")}</Label>
               <Switch checked={Boolean(editingRp.enabled)} onChange={(v) => setEditingRp((p: any) => ({ ...p, enabled: v }))} />
             </div>
           </div>

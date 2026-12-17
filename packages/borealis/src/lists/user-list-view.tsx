@@ -31,6 +31,7 @@ import { IconPlus } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { invalidateClientStats } from "./stats/media-stats-tab"
 import type { MediaListType, StatusKey, ListEntryData } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface UserListViewProps {
   username: string
@@ -196,6 +197,7 @@ function sortListItems(items: ListEntryData[], sortBy: SortByOption, sortOrder: 
 }
 
 export function UserListView({ username, userId, mediaType, initialProfile }: UserListViewProps): React.JSX.Element {
+  const t = useTranslations("borealis.userList")
   const { data: session } = useSession()
   const { user: currentUser } = useUser()
 
@@ -1167,12 +1169,12 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
             value={!isOwner && activeTab === "insights" ? "list" : activeTab}
             onValueChange={(v) => handleTabChange(v as ListViewTab)}
           >
-            <TabsList variant="pill" size="s" aria-label="View Switcher">
-              <TabsTrigger value="list">List</TabsTrigger>
-              <TabsTrigger value="comments">Comments</TabsTrigger>
-              <TabsTrigger value="stats">Stats</TabsTrigger>
-              <TabsTrigger value="activity">Activity</TabsTrigger>
-              {isOwner && <TabsTrigger value="insights">Insights</TabsTrigger>}
+            <TabsList variant="pill" size="s" aria-label={t("viewSwitcher")}>
+              <TabsTrigger value="list">{t("tabList")}</TabsTrigger>
+              <TabsTrigger value="comments">{t("tabComments")}</TabsTrigger>
+              <TabsTrigger value="stats">{t("tabStats")}</TabsTrigger>
+              <TabsTrigger value="activity">{t("tabActivity")}</TabsTrigger>
+              {isOwner && <TabsTrigger value="insights">{t("tabInsights")}</TabsTrigger>}
             </TabsList>
           </Tabs>
         }

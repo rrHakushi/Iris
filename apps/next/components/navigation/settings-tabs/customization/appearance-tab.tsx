@@ -5,8 +5,11 @@ import { Card, CardContent, Switch } from "@NamelessLiberty/hephaestus"
 import { IconZoomIn } from "@NamelessLiberty/hephaestus/icons"
 import { getLockZoomEnabled, setLockZoomEnabled } from "@/lib/viewport-zoom-lock"
 import type { SettingsTabProps } from "../types"
+import { useTranslations } from "next-intl"
 
 export function AppearanceSettingsTab({}: SettingsTabProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.customization.appearance")
+  const t = useTranslations("navigation.settings.customization.appearance")
   const [lockZoom, setLockZoom] = useState(false)
 
   useEffect(() => {
@@ -27,13 +30,13 @@ export function AppearanceSettingsTab({}: SettingsTabProps): React.JSX.Element {
               <IconZoomIn className="size-4.5" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-foreground">Lock zoom</p>
+              <p className="text-sm font-semibold text-foreground">{t("lockZoom")}</p>
               <p className="text-xs text-muted-foreground">
-                Prevent mobile browsers (such as iOS WebKit) from automatically zooming in when an input field is focused.
+                {tUi("lockZoomDesc")}
               </p>
             </div>
           </div>
-          <Switch checked={lockZoom} onCheckedChange={handleToggleLockZoom} aria-label="Lock zoom" />
+          <Switch checked={lockZoom} onCheckedChange={handleToggleLockZoom} aria-label={t("lockZoom")} />
         </CardContent>
       </Card>
     </div>

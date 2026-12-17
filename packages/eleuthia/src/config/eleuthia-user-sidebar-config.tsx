@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import type { SidebarConfig } from "@/types/sidebar-config"
 import { IconLayoutDashboard, IconPlayerPlay, IconList, IconHeart, IconChartBar, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 
@@ -83,11 +84,12 @@ export function getEleuthiaUserSidebarConfig({ username, userId, activeTab = "ov
 }
 
 export function useEleuthiaUserSidebarConfig(options: EleuthiaUserSidebarOptions): SidebarConfig {
+  const tOwn = useTranslations("navigation.userProfileTabs")
   const onSelectTabRef = React.useRef(options.onSelectTab)
   onSelectTabRef.current = options.onSelectTab
 
-  const tRef = React.useRef(options.t)
-  tRef.current = options.t
+  const tRef = React.useRef(options.t ?? ((key: string) => tOwn(key as any)))
+  tRef.current = options.t ?? ((key: string) => tOwn(key as any))
 
   const stableOnSelectTab = React.useCallback((tabId: string) => {
     onSelectTabRef.current?.(tabId)

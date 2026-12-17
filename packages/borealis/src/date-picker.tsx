@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { parseDate, type CalendarDate, getLocalTimeZone, today } from "@internationalized/date"
 import { IconCalendar, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Calendar, Popover, PopoverContent, PopoverTrigger, cn } from "@NamelessLiberty/hephaestus"
@@ -31,7 +32,10 @@ function formatDateToYmd(val: any): string {
   return ""
 }
 
-export function BorealisDatePicker({ value, onChange, placeholder = "Pick date", className = "", disabled = false, ariaLabel = "Date picker", align = "start", minValue, maxValue }: BorealisDatePickerProps) {
+export function BorealisDatePicker({ value, onChange, placeholder, className = "", disabled = false, ariaLabel, align = "start", minValue, maxValue }: BorealisDatePickerProps) {
+  const t = useTranslations("borealis.common")
+  const resolvedPlaceholder = placeholder ?? t("pickDate")
+  const resolvedAriaLabel = ariaLabel ?? t("datePicker")
   const date = React.useMemo<CalendarDate | null>(() => {
     if (!value) return null
     try {
@@ -144,7 +148,7 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
       <PopoverTrigger
         variant="ghost"
         disabled={disabled}
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
         className={cn(
           "border-frost bg-frost/80 relative flex h-8 w-full cursor-pointer items-center justify-between rounded-lg border px-2 py-1 text-xs font-normal text-white backdrop-blur-md transition-colors hover:border-zinc-500 hover:bg-zinc-900/80 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none",
           disabled && "cursor-not-allowed opacity-50",
@@ -153,7 +157,7 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
       >
         <div className="flex min-w-0 items-center gap-1.5 truncate">
           <IconCalendar className="size-3.5 shrink-0 text-zinc-400" />
-          <span className={cn("truncate font-mono text-[11px]", formattedDisplay ? "font-medium text-white" : "text-zinc-500")}>{formattedDisplay || placeholder}</span>
+          <span className={cn("truncate font-mono text-[11px]", formattedDisplay ? "font-medium text-white" : "text-zinc-500")}>{formattedDisplay || resolvedPlaceholder}</span>
         </div>
 
         {value ? (
@@ -174,7 +178,7 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
               }
             }}
             className="cursor-pointer p-0.5 text-zinc-400 transition-colors hover:text-white"
-            aria-label="Clear date"
+            aria-label={t("clearDate")}
           >
             <IconX className="size-3" />
           </span>
@@ -203,7 +207,7 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
               onClick={() => handleSetToday(() => setOpen(false))}
               className={cn("cursor-pointer text-[11px] font-medium text-primary-vibrant transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
             >
-              Today
+              {t("today")}
             </button>
             <button
               type="button"
@@ -213,7 +217,7 @@ export function BorealisDatePicker({ value, onChange, placeholder = "Pick date",
               }}
               className="cursor-pointer text-[11px] text-zinc-400 transition-colors hover:text-red-400"
             >
-              Clear
+              {t("clear")}
             </button>
           </div>
         </div>

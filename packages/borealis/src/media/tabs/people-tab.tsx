@@ -10,6 +10,7 @@ import { Skeleton } from "@NamelessLiberty/hephaestus"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getProfileCustomization } from "@NamelessLiberty/shared"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { elysia, API_URL } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 export interface PeopleTabProps {
   mediaCategory: string
@@ -39,6 +40,7 @@ interface PersonMediaEntry {
 const inFlightPeopleRequests = new Map<string, Promise<any>>()
 
 export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.mediaTabs")
   const [people, setPeople] = useState<PersonMediaEntry[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL")
@@ -119,7 +121,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         return (
           <Badge className="gap-1 rounded-lg border-emerald-500/30 bg-emerald-500/15 text-[10px] font-bold text-emerald-400">
             <IconCheck className="size-3" />
-            <span>Completed</span>
+            <span>{t("completed")}</span>
           </Badge>
         )
       case "IN_PROGRESS":
@@ -139,7 +141,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         return (
           <Badge variant="secondary" className="gap-1 rounded-lg text-[10px] font-semibold">
             <IconClock className="size-3" />
-            <span>Planning</span>
+            <span>{t("planning")}</span>
           </Badge>
         )
       case "PAUSED":
@@ -147,14 +149,14 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         return (
           <Badge className="gap-1 rounded-lg border-amber-500/30 bg-amber-500/15 text-[10px] font-bold text-amber-400">
             <IconPlayerPause className="size-3" />
-            <span>On Hold</span>
+            <span>{t("onHold")}</span>
           </Badge>
         )
       case "DROPPED":
         return (
           <Badge variant="outline" className="gap-1 rounded-lg border-destructive/40 text-[10px] font-semibold text-negative-vibrant">
             <IconX className="size-3" />
-            <span>Dropped</span>
+            <span>{t("dropped")}</span>
           </Badge>
         )
       default:
@@ -220,7 +222,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
           <IconFilter className="size-3.5" aria-hidden="true" />
-          <span>Status:</span>
+          <span>{t("statusLabel")}</span>
         </span>
         {statusOptions.map((opt) => {
           const isActive = selectedStatus === opt.key
@@ -261,7 +263,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
       ) : people.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
           <IconUsers className="mx-auto mb-2 size-8 text-grey-vibrant/40" />
-          <p className="text-sm font-medium text-foreground">No users found</p>
+          <p className="text-sm font-medium text-foreground">{t("noUsersFound")}</p>
           <p className="mt-1 text-xs text-grey-vibrant">
             {selectedStatus === "ALL" ? "No public list entries found for this media title yet." : `No users currently have this title marked as ${statusOptions.find((o) => o.key === selectedStatus)?.label}.`}
           </p>
@@ -302,7 +304,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                             left: "-15%",
                           }}
                         >
-                          <Image src={profile.avatarFrame || person.user.avatarFrame!} alt="Frame" fill sizes="58px" unoptimized className="size-full object-contain" />
+                          <Image src={profile.avatarFrame || person.user.avatarFrame!} alt={t("frameAlt")} fill sizes="58px" unoptimized className="size-full object-contain" />
                         </div>
                       )}
                     </div>

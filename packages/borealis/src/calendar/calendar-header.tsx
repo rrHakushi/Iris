@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -55,17 +56,16 @@ interface CalendarHeaderProps {
 
 const MEDIA_FILTERS: {
   key: CalendarMediaTypeFilter
-  label: string
   icon: React.ReactNode
 }[] = [
-  { key: "all", label: "All", icon: <IconSparkles className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "anime", label: "Anime", icon: <IconTheater className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "manga", label: "Manga", icon: <IconBook className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "tv", label: "TV", icon: <IconDeviceTv className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "movie", label: "Movies", icon: <IconMovie className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "game", label: "Games", icon: <IconDeviceGamepad className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "book", label: "Books", icon: <IconBook2 className="size-3.5 shrink-0" aria-hidden="true" /> },
-  { key: "music", label: "Music", icon: <IconMusic className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "all", icon: <IconSparkles className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "anime", icon: <IconTheater className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "manga", icon: <IconBook className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "tv", icon: <IconDeviceTv className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "movie", icon: <IconMovie className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "game", icon: <IconDeviceGamepad className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "book", icon: <IconBook2 className="size-3.5 shrink-0" aria-hidden="true" /> },
+  { key: "music", icon: <IconMusic className="size-3.5 shrink-0" aria-hidden="true" /> },
 ]
 
 export function CalendarHeader({
@@ -84,6 +84,7 @@ export function CalendarHeader({
   counts,
   isAuthenticated,
 }: CalendarHeaderProps) {
+  const t = useTranslations("borealis.calendar")
   const monthTitle = currentDate.toLocaleDateString(undefined, {
     month: "long",
     year: "numeric",
@@ -94,7 +95,7 @@ export function CalendarHeader({
   return (
     <Card className="gap-3 p-4 sm:p-5">
       {/* 1. TOP ROW: Centered Media Type Filter Pills (matching Browse/Discover header) */}
-      <nav aria-label="Calendar Media Filters" className="relative flex items-center justify-center overflow-hidden">
+      <nav aria-label={t("filtersLabel")} className="relative flex items-center justify-center overflow-hidden">
         <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
           <div className="mx-auto flex w-max items-center gap-1.5">
             {MEDIA_FILTERS.map((f) => {
@@ -115,7 +116,7 @@ export function CalendarHeader({
                     !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
-                  <span>{f.label}</span>
+                  <span>{t(`filters.${f.key}`)}</span>
                   {count > 0 && (
                     <span
                       className={cn(
@@ -147,7 +148,7 @@ export function CalendarHeader({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Filter releases by title..."
+              placeholder={t("filterPlaceholder")}
               className="text-xs sm:text-sm"
             />
             {searchQuery && (
@@ -157,7 +158,7 @@ export function CalendarHeader({
                   variant="ghost"
                   size="xs"
                   onClick={() => onSearchChange("")}
-                  aria-label="Clear search"
+                  aria-label={t("clearSearch")}
                 >
                   <IconX className="size-3.5" aria-hidden="true" />
                 </InputGroupButton>
@@ -175,13 +176,13 @@ export function CalendarHeader({
             </h2>
 
             <ButtonGroup size="s" attached>
-              <Button type="button" variant="outline" iconOnly onClick={onPrev} aria-label="Previous period">
+              <Button type="button" variant="outline" iconOnly onClick={onPrev} aria-label={t("prevPeriod")}>
                 <IconChevronLeft className="size-3.5" />
               </Button>
               <Button type="button" variant="outline" onClick={onToday} startIcon={<IconCalendar className="size-3.5" />}>
-                Today
+                {t("today")}
               </Button>
-              <Button type="button" variant="outline" iconOnly onClick={onNext} aria-label="Next period">
+              <Button type="button" variant="outline" iconOnly onClick={onNext} aria-label={t("nextPeriod")}>
                 <IconChevronRight className="size-3.5" />
               </Button>
             </ButtonGroup>
@@ -191,9 +192,9 @@ export function CalendarHeader({
             {/* View Mode Tabs */}
             <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as CalendarViewMode)}>
               <TabsList size="s">
-                <TabsTrigger value="month">Month</TabsTrigger>
-                <TabsTrigger value="week">Week</TabsTrigger>
-                <TabsTrigger value="agenda">Agenda</TabsTrigger>
+                <TabsTrigger value="month">{t("views.month")}</TabsTrigger>
+                <TabsTrigger value="week">{t("views.week")}</TabsTrigger>
+                <TabsTrigger value="agenda">{t("views.agenda")}</TabsTrigger>
               </TabsList>
             </Tabs>
 
@@ -205,14 +206,14 @@ export function CalendarHeader({
                 size="s"
                 startIcon={<IconBookmark className={cn("size-3.5", onlyInLists && "fill-current")} />}
                 aria-pressed={onlyInLists}
-                aria-label="Only in my lists"
+                aria-label={t("onlyInMyLists")}
                 onClick={() => onOnlyInListsChange(!onlyInLists)}
                 className={cn(
                   "rounded-full text-xs",
                   !onlyInLists && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
-                <span className="hidden sm:inline">Only in lists</span>
+                <span className="hidden sm:inline">{t("onlyInLists")}</span>
               </Button>
             ) : (
               <Tooltip>
@@ -225,10 +226,10 @@ export function CalendarHeader({
                     startIcon={<IconBookmark className="size-3.5" />}
                     className="rounded-full bg-(--background)/60 text-xs"
                   >
-                    <span className="hidden sm:inline">Only in lists</span>
+                    <span className="hidden sm:inline">{t("onlyInLists")}</span>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Sign in to filter releases by your tracked lists</TooltipContent>
+                <TooltipContent>{t("signInToFilter")}</TooltipContent>
               </Tooltip>
             )}
           </div>

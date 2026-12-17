@@ -9,6 +9,7 @@ import { ServarrSettingsProfiles } from "./settings/servarr-settings-profiles"
 import { ServarrSettingsFormats } from "./settings/servarr-settings-formats"
 import { ServarrSettingsProviders } from "./settings/servarr-settings-providers"
 import { ServarrSettingsConfigForm, ServarrSettingsTags } from "./settings/servarr-settings-general"
+import { useTranslations } from "next-intl"
 
 export interface ServarrSettingsShellProps {
   app: ServarrApp
@@ -19,6 +20,7 @@ export interface ServarrSettingsShellProps {
  * Complete 1:1 Settings Console (excluding Connect/Notifications and Advanced Mode toggle).
  */
 export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsShellProps) {
+  const t = useTranslations("borealis.servarr")
   const [tab, setTab] = useState("media")
 
   return (
@@ -28,22 +30,22 @@ export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsSh
           <IconSettings className="size-6 text-zinc-300" />
           <div>
             <h1 className="text-xl font-bold text-zinc-100">{app === "radarr" ? "Radarr Settings" : "Sonarr v5 Settings"}</h1>
-            <p className="text-xs text-zinc-400">Media management, profiles, custom formats, indexers, download clients, import lists & instance settings</p>
+            <p className="text-xs text-zinc-400">{t("settingsSubtitle")}</p>
           </div>
         </div>
       )}
 
       <Tabs value={tab} onValueChange={(k) => setTab(String(k))}>
         <TabsList className="flex h-auto flex-wrap justify-start gap-1">
-          <TabsTrigger id="media">Media Management</TabsTrigger>
-          <TabsTrigger id="profiles">Profiles & Quality</TabsTrigger>
-          <TabsTrigger id="formats">Custom Formats & Auto Tag</TabsTrigger>
-          <TabsTrigger id="indexers">Indexers</TabsTrigger>
-          <TabsTrigger id="clients">Download Clients</TabsTrigger>
-          <TabsTrigger id="lists">Import Lists</TabsTrigger>
-          <TabsTrigger id="metadata">Metadata</TabsTrigger>
-          <TabsTrigger id="tags">Tags</TabsTrigger>
-          <TabsTrigger id="general">General</TabsTrigger>
+          <TabsTrigger id="media">{t("tabMediaManagement")}</TabsTrigger>
+          <TabsTrigger id="profiles">{t("tabProfilesQuality")}</TabsTrigger>
+          <TabsTrigger id="formats">{t("tabCustomFormats")}</TabsTrigger>
+          <TabsTrigger id="indexers">{t("tabIndexers")}</TabsTrigger>
+          <TabsTrigger id="clients">{t("tabDownloadClients")}</TabsTrigger>
+          <TabsTrigger id="lists">{t("tabImportLists")}</TabsTrigger>
+          <TabsTrigger id="metadata">{t("tabMetadata")}</TabsTrigger>
+          <TabsTrigger id="tags">{t("tabTags")}</TabsTrigger>
+          <TabsTrigger id="general">{t("tabGeneral")}</TabsTrigger>
           <TabsTrigger id="ui">UI</TabsTrigger>
         </TabsList>
 
@@ -72,10 +74,10 @@ export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsSh
           <ServarrSettingsTags app={app} />
         </TabsContent>
         <TabsContent id="general" className="mt-4">
-          <ServarrSettingsConfigForm app={app} section="general" title="General Host & Security Settings" />
+          <ServarrSettingsConfigForm app={app} section="general" title={t("generalHostSettings")} />
         </TabsContent>
         <TabsContent id="ui" className="mt-4">
-          <ServarrSettingsConfigForm app={app} section="ui" title="UI Preferences" />
+          <ServarrSettingsConfigForm app={app} section="ui" title={t("uiPreferences")} />
         </TabsContent>
       </Tabs>
     </div>

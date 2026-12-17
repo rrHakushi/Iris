@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { IconAlertTriangle, IconFileCode, IconRoute, IconSearch } from "@NamelessLiberty/hephaestus/icons"
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface IrisDocManifestEntry {
   slug: string
@@ -30,6 +31,7 @@ const METHOD_BADGE_CLASS: Record<string, string> = {
 }
 
 export function DocsDirectory({ entries }: DocsDirectoryProps) {
+  const t = useTranslations("reliquary.docsDirectory")
   const [query, setQuery] = React.useState("")
   const [roleFilter, setRoleFilter] = React.useState<string>("ALL")
 
@@ -60,7 +62,7 @@ export function DocsDirectory({ entries }: DocsDirectoryProps) {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by pathname, route, module, or summary..."
+            placeholder={t("filterPlaceholder")}
             className="ps-9"
           />
         </div>

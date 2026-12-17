@@ -11,8 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { IconActivity, IconAlertTriangle, IconArchive, IconClock, IconCloudDownload, IconDatabase, IconDownload, IconFileText, IconPlayerPlay, IconPower, IconRefresh, IconRestore, IconTrash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
+import { useTranslations } from "next-intl"
 
 export function ServarrSystemView({ app }: { app: ServarrApp }) {
+  const t = useTranslations("borealis.servarr")
   const [tab, setTab] = useState("status")
   const [overview, setOverview] = useState<any>(null)
   const [backups, setBackups] = useState<any[]>([])
@@ -107,7 +109,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
           <IconActivity className="size-6 text-zinc-300" />
           <div>
             <h1 className="text-xl font-bold text-zinc-100">{app === "radarr" ? "Radarr System" : "Sonarr v5 System"}</h1>
-            <p className="text-xs text-zinc-400">Status, health checks, disk usage, tasks, backups, updates & logs</p>
+            <p className="text-xs text-zinc-400">{t("systemSubtitle")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -129,12 +131,12 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
       <Tabs value={tab} onValueChange={(k) => setTab(String(k))}>
         <TabsList className="flex flex-wrap">
-          <TabsTrigger id="status">Status</TabsTrigger>
-          <TabsTrigger id="tasks">Tasks & Commands</TabsTrigger>
-          <TabsTrigger id="backups">Backups</TabsTrigger>
-          <TabsTrigger id="updates">Updates</TabsTrigger>
-          <TabsTrigger id="events">Events</TabsTrigger>
-          <TabsTrigger id="logs">Log Files</TabsTrigger>
+          <TabsTrigger id="status">{t("tabStatus")}</TabsTrigger>
+          <TabsTrigger id="tasks">{t("tabTasks")}</TabsTrigger>
+          <TabsTrigger id="backups">{t("tabBackups")}</TabsTrigger>
+          <TabsTrigger id="updates">{t("tabUpdates")}</TabsTrigger>
+          <TabsTrigger id="events">{t("tabEvents")}</TabsTrigger>
+          <TabsTrigger id="logs">{t("tabLogs")}</TabsTrigger>
         </TabsList>
 
         <TabsContent id="status" className="mt-4 space-y-4">
@@ -191,7 +193,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
             <Card className="border-zinc-800 bg-zinc-900/50">
               <CardHeader>
-                <CardTitle className="text-sm text-zinc-200">About</CardTitle>
+                <CardTitle className="text-sm text-zinc-200">{t("about")}</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-2 text-start text-xs">
                 {[
@@ -216,7 +218,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
           {app === "sonarr" && stats && (
             <Card className="border-zinc-800 bg-zinc-900/50">
               <CardHeader>
-                <CardTitle className="text-sm text-zinc-200">Sonarr v5 Library Statistics</CardTitle>
+                <CardTitle className="text-sm text-zinc-200">{t("libraryStats")}</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-3 text-start sm:grid-cols-4">
                 {[
@@ -267,7 +269,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
           <Card className="border-zinc-800 bg-zinc-900/50">
             <CardHeader>
-              <CardTitle className="text-sm text-zinc-200">Command History & Active Jobs</CardTitle>
+              <CardTitle className="text-sm text-zinc-200">{t("commandHistory")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-start">
               {commands.slice(0, 20).map((cmd) => (
@@ -361,7 +363,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                   v{u.version} ({u.branch})
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                  {u.installed && <Badge variant="secondary">Installed</Badge>}
+                  {u.installed && <Badge variant="secondary">{t("installed")}</Badge>}
                   {u.installable && !u.installed && (
                     <Button size="xs" onClick={() => runCommand("ApplicationUpdate")} className="gap-1">
                       <IconCloudDownload className="size-3.5" />
@@ -393,10 +395,10 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="all">All Levels</SelectItem>
-                  <SelectItem id="info">Info</SelectItem>
-                  <SelectItem id="warn">Warn</SelectItem>
-                  <SelectItem id="error">Error</SelectItem>
+                  <SelectItem id="all">{t("allLevels")}</SelectItem>
+                  <SelectItem id="info">{t("levelInfo")}</SelectItem>
+                  <SelectItem id="warn">{t("levelWarn")}</SelectItem>
+                  <SelectItem id="error">{t("levelError")}</SelectItem>
               </SelectContent>
             </Select>
             <Button size="s" variant="outline" onClick={loadLogs}>

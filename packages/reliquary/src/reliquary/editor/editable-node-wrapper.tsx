@@ -23,6 +23,7 @@ import {
 import { getTextChildren, setTextChildren } from "../ast-utils"
 import type { NodePath, ReliquaryNode } from "../types"
 import { NodePopoverInspector } from "./node-popover-inspector"
+import { useTranslations } from "next-intl"
 
 export interface EditableNodeWrapperProps {
   node: ReliquaryNode
@@ -78,6 +79,7 @@ export function EditableNodeWrapper({
   onDelete,
   children,
 }: EditableNodeWrapperProps) {
+  const t = useTranslations("reliquary.editor")
   const entry = getComponentEntry(node.type)
   const isRoot = path.length === 0
   const acceptsChildren = entry?.acceptsChildren ?? true
@@ -252,8 +254,8 @@ export function EditableNodeWrapper({
                 type="button"
                 size="xs"
                 variant="ghost"
-                title="Edit text inline (or double-click)"
-                aria-label="Edit text inline"
+                title={t("editTextInlineHint")}
+                aria-label={t("editTextInline")}
                 onClick={startInlineEdit}
                 className="size-6 p-0"
               >
@@ -266,8 +268,8 @@ export function EditableNodeWrapper({
                 type="button"
                 size="xs"
                 variant="ghost"
-                title="Add child inside"
-                aria-label="Add child inside"
+                title={t("addChildInside")}
+                aria-label={t("addChildInside")}
                 onClick={() => onRequestAdd(path, "inside")}
                 className="size-6 p-0"
               >
@@ -281,8 +283,8 @@ export function EditableNodeWrapper({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  title="Add above"
-                  aria-label="Add above"
+                  title={t("addAbove")}
+                  aria-label={t("addAbove")}
                   onClick={() => onRequestAdd(path, "before")}
                   className="px-1.5 text-[11px]"
                 >
@@ -292,8 +294,8 @@ export function EditableNodeWrapper({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  title="Add below"
-                  aria-label="Add below"
+                  title={t("addBelow")}
+                  aria-label={t("addBelow")}
                   onClick={() => onRequestAdd(path, "after")}
                   className="px-1.5 text-[11px]"
                 >
@@ -303,8 +305,8 @@ export function EditableNodeWrapper({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  title="Move up"
-                  aria-label="Move up"
+                  title={t("moveUp")}
+                  aria-label={t("moveUp")}
                   onClick={() => onMove(path, "up")}
                   className="size-6 p-0"
                 >
@@ -314,8 +316,8 @@ export function EditableNodeWrapper({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  title="Move down"
-                  aria-label="Move down"
+                  title={t("moveDown")}
+                  aria-label={t("moveDown")}
                   onClick={() => onMove(path, "down")}
                   className="size-6 p-0"
                 >
@@ -325,8 +327,8 @@ export function EditableNodeWrapper({
                   type="button"
                   size="xs"
                   variant="ghost"
-                  title="Duplicate"
-                  aria-label="Duplicate"
+                  title={t("duplicate")}
+                  aria-label={t("duplicate")}
                   onClick={() => onDuplicate(path)}
                   className="size-6 p-0"
                 >
@@ -345,8 +347,8 @@ export function EditableNodeWrapper({
                 type="button"
                 size="xs"
                 variant="ghost"
-                title="Delete"
-                aria-label="Delete"
+                title={t("delete")}
+                aria-label={t("delete")}
                 onClick={() => onDelete(path)}
                 className="size-6 p-0 text-(--color-negative-vibrant)"
               >

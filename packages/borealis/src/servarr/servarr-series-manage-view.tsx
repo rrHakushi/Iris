@@ -20,6 +20,7 @@ import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { ServarrInteractiveSearchDialog } from "./servarr-interactive-search-dialog"
 import { ServarrFileManagerDialog } from "./servarr-file-manager-dialog"
+import { useTranslations } from "next-intl"
 
 export interface ServarrSeriesManageViewProps {
   provider: "SONARR" | "RADARR"
@@ -39,6 +40,7 @@ function formatDate(dateStr?: string | null): string {
 }
 
 export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewProps) {
+  const tUi = useTranslations("borealis.servarr")
   const { data: session, status: authStatus } = useSession()
   const pageTitle = provider === "RADARR" ? "Radarr" : "Sonarr"
   const itemNoun = provider === "RADARR" ? "movie" : "series"
@@ -307,7 +309,7 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">{provider === "RADARR" ? <IconMovie className="size-5" /> : <IconDeviceTv className="size-5" />}</div>
           <div>
             <h2 className="text-sm font-bold text-foreground">Manage {provider === "RADARR" ? "Movies" : "Series"}</h2>
-            <p className="text-xs text-grey-vibrant">Mass editor, disk file management, and interactive release search.</p>
+            <p className="text-xs text-grey-vibrant">{tUi("massEditorDesc")}</p>
           </div>
         </div>
 
@@ -342,7 +344,7 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
 
           <Button variant="outline" size="s" onClick={() => loadMedia(true, true)} className="h-8 gap-1.5 rounded-xl text-xs">
             <IconRefresh className="size-3.5" />
-            <span>Refresh</span>
+            <span>{tUi("refresh")}</span>
           </Button>
         </div>
       </div>
@@ -367,12 +369,12 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
                 <th className="w-8 p-3.5 text-center">
                   <Checkbox checked={selectedIds.size > 0 && selectedIds.size === processedItems.length} onChange={toggleSelectAll} />
                 </th>
-                <th className="p-3.5 text-start">Title</th>
-                <th className="p-3.5 text-start">Year</th>
-                <th className="p-3.5 text-start">Status</th>
-                <th className="p-3.5 text-start">Quality Profile</th>
-                <th className="p-3.5 text-start">Added</th>
-                <th className="p-3.5 text-end">Actions</th>
+                <th className="p-3.5 text-start">{tUi("title")}</th>
+                <th className="p-3.5 text-start">{tUi("year")}</th>
+                <th className="p-3.5 text-start">{tUi("status")}</th>
+                <th className="p-3.5 text-start">{tUi("qualityProfile")}</th>
+                <th className="p-3.5 text-start">{tUi("added")}</th>
+                <th className="p-3.5 text-end">{tUi("actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -430,10 +432,10 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
                             })
                           }
                           className="h-7 rounded-xl px-2 text-xs text-primary-vibrant hover:bg-primary-vibrant/10"
-                          aria-label="Interactive Search (Manual Release Picker)"
+                          aria-label={tUi("interactiveSearchManual")}
                         >
                           <IconSearch className="size-3.5" />
-                          <span className="ms-1 hidden sm:inline">Search</span>
+                          <span className="ms-1 hidden sm:inline">{tUi("search")}</span>
                         </Button>
 
                         {/* Manage Files on Disk */}
@@ -447,10 +449,10 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
                             })
                           }
                           className="h-7 rounded-xl px-2 text-xs text-amber-500 hover:bg-amber-500/10"
-                          aria-label="Manage Disk Files"
+                          aria-label={tUi("manageDiskFiles")}
                         >
                           <IconFolder className="size-3.5" />
-                          <span className="ms-1 hidden sm:inline">Files</span>
+                          <span className="ms-1 hidden sm:inline">{tUi("files")}</span>
                         </Button>
                       </div>
                     </td>
@@ -472,17 +474,17 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
 
             <Button variant="outline" size="s" disabled={isBulkOperating} onClick={() => handleBulkMonitored(true)} className="h-8 gap-1.5 rounded-xl text-xs">
               <IconEye className="size-3.5 text-primary-vibrant" />
-              <span>Monitor</span>
+              <span>{tUi("monitor")}</span>
             </Button>
 
             <Button variant="outline" size="s" disabled={isBulkOperating} onClick={() => handleBulkMonitored(false)} className="h-8 gap-1.5 rounded-xl text-xs">
               <IconEyeOff className="size-3.5 text-grey-vibrant" />
-              <span>Unmonitor</span>
+              <span>{tUi("unmonitor")}</span>
             </Button>
 
             {qualityProfiles.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select value={bulkQualityId || null} onValueChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder="Quality Profile">
+                <Select value={bulkQualityId || null} onValueChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder={tUi("qualityProfile")}>
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -512,7 +514,7 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
 
             {rootFolders.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select value={bulkRootFolder || null} onValueChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder="Root Folder">
+                <Select value={bulkRootFolder || null} onValueChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder={tUi("rootFolder")}>
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -526,7 +528,7 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
                 </Select>
                 <label className="flex cursor-pointer items-center gap-1 text-[11px] text-grey-vibrant">
                   <Checkbox checked={moveFilesOnFolderChange} onChange={(v) => setMoveFilesOnFolderChange(Boolean(v))} />
-                  <span>Move</span>
+                  <span>{tUi("move")}</span>
                 </label>
                 <Button
                   size="s"
@@ -547,7 +549,7 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
 
             {tags.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select value={bulkTagId || null} onValueChange={(k) => setBulkTagId(String(k ?? ""))} placeholder="Tag">
+                <Select value={bulkTagId || null} onValueChange={(k) => setBulkTagId(String(k ?? ""))} placeholder={tUi("tagPlaceholder")}>
                   <SelectTrigger className="h-8 w-28 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -578,14 +580,14 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
 
             {app === "radarr" && (
               <div className="flex items-center gap-1">
-                <Select value={bulkMinAvailability || null} onValueChange={(k) => setBulkMinAvailability(String(k ?? ""))} placeholder="Min Availability">
+                <Select value={bulkMinAvailability || null} onValueChange={(k) => setBulkMinAvailability(String(k ?? ""))} placeholder={tUi("minAvailabilityPlaceholder")}>
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                      <SelectItem id="announced">Announced</SelectItem>
-                      <SelectItem id="inCinemas">In Cinemas</SelectItem>
-                      <SelectItem id="released">Released</SelectItem>
+                      <SelectItem id="announced">{tUi("announced")}</SelectItem>
+                      <SelectItem id="inCinemas">{tUi("inCinemas")}</SelectItem>
+                      <SelectItem id="released">{tUi("released")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button
@@ -607,13 +609,13 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
             {app === "sonarr" && (
               <Button variant="outline" size="s" disabled={isBulkOperating} onClick={() => setIsSeasonPassOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs">
                 <IconListCheck className="size-3.5 text-primary-vibrant" />
-                <span>Season Pass</span>
+                <span>{tUi("seasonPass")}</span>
               </Button>
             )}
 
             <Button variant="destructive" size="s" disabled={isBulkOperating} onClick={() => setIsDeleteDialogOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs">
               <IconTrash className="size-3.5" />
-              <span>Delete</span>
+              <span>{tUi("delete")}</span>
             </Button>
           </div>
         </div>
@@ -622,26 +624,26 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
       {/* Sonarr Season Pass Modal */}
       <Dialog open={isSeasonPassOpen} onOpenChange={(open) => !open && setIsSeasonPassOpen(false)} className="p-6 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Sonarr Season Pass</DialogTitle>
+          <DialogTitle>{tUi("sonarrSeasonPass")}</DialogTitle>
           <DialogDescription>Apply a season &amp; episode monitoring preset to {selectedIds.size} selected series.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
           <div className="space-y-1.5">
-            <Label className="text-xs">Monitoring Strategy</Label>
+            <Label className="text-xs">{tUi("monitoringStrategy")}</Label>
             <Select value={seasonPassMonitor} onValueChange={(k) => setSeasonPassMonitor(String(k ?? "all"))}>
               <SelectTrigger className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="all">All Episodes</SelectItem>
-                  <SelectItem id="future">Future Episodes</SelectItem>
-                  <SelectItem id="missing">Missing Episodes</SelectItem>
-                  <SelectItem id="existing">Existing Episodes</SelectItem>
-                  <SelectItem id="firstSeason">First Season</SelectItem>
-                  <SelectItem id="lastSeason">Last Season</SelectItem>
-                  <SelectItem id="latestSeason">Latest Season</SelectItem>
-                  <SelectItem id="pilot">Pilot Episode</SelectItem>
-                  <SelectItem id="none">None</SelectItem>
+                  <SelectItem id="all">{tUi("allEpisodes")}</SelectItem>
+                  <SelectItem id="future">{tUi("futureEpisodes")}</SelectItem>
+                  <SelectItem id="missing">{tUi("missingEpisodes")}</SelectItem>
+                  <SelectItem id="existing">{tUi("existingEpisodes")}</SelectItem>
+                  <SelectItem id="firstSeason">{tUi("firstSeason")}</SelectItem>
+                  <SelectItem id="lastSeason">{tUi("lastSeason")}</SelectItem>
+                  <SelectItem id="latestSeason">{tUi("latestSeason")}</SelectItem>
+                  <SelectItem id="pilot">{tUi("pilotEpisode")}</SelectItem>
+                  <SelectItem id="none">{tUi("none")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -681,7 +683,7 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
         <div className="my-2 space-y-2.5">
           <label htmlFor="bulk-exclusion-checkbox" className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-accent/20 p-3.5 transition-colors hover:bg-accent/30">
             <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">Add List Exclusion</div>
+              <div className="text-xs font-bold text-foreground">{tUi("addListExclusion")}</div>
               <div className="text-[11px] leading-normal text-grey-vibrant">Prevent selected {itemNoun}s from being re-added by lists</div>
             </div>
             <Checkbox id="bulk-exclusion-checkbox" checked={addImportListExclusion} onChange={(selected: boolean) => setAddImportListExclusion(selected)} className="mt-0.5 shrink-0" />
@@ -689,8 +691,8 @@ export function ServarrSeriesManageView({ provider }: ServarrSeriesManageViewPro
 
           <label htmlFor="bulk-delete-files-checkbox" className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-accent/20 p-3.5 transition-colors hover:bg-accent/30">
             <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">Delete Media Files</div>
-              <div className="text-[11px] leading-normal text-grey-vibrant">Delete all media files and folders from disk storage</div>
+              <div className="text-xs font-bold text-foreground">{tUi("deleteMediaFiles")}</div>
+              <div className="text-[11px] leading-normal text-grey-vibrant">{tUi("deleteMediaFilesDesc")}</div>
             </div>
             <Checkbox id="bulk-delete-files-checkbox" checked={deleteFilesOnDisk} onChange={(selected: boolean) => setDeleteFilesOnDisk(selected)} className="mt-0.5 shrink-0" />
           </label>

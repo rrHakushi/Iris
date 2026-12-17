@@ -14,8 +14,10 @@ import {
   SelectValue,
 } from "@NamelessLiberty/hephaestus"
 import { IconPlus, IconSearch, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
+import { useTranslations } from "next-intl"
 
 export function ChipInput({ label, values, onChange, placeholder = "Type and press Enter...", suggestions = [] }: { label: string; values: string[]; onChange: (next: string[]) => void; placeholder?: string; suggestions?: string[] }) {
+  const t = useTranslations("borealis.otherItem")
   const [draft, setDraft] = useState("")
 
   const addValue = (raw: string) => {
@@ -47,7 +49,7 @@ export function ChipInput({ label, values, onChange, placeholder = "Type and pre
         />
         <Button type="button" variant="outline" size="s" className="h-8 shrink-0 px-2.5 text-xs" onClick={() => addValue(draft)} disabled={!draft.trim()}>
           <IconPlus className="size-3.5" aria-hidden="true" />
-          <span className="ms-1">Add</span>
+          <span className="ms-1">{t("add")}</span>
         </Button>
       </div>
       {filteredSuggestions.length > 0 && (
@@ -122,6 +124,7 @@ export function EntitySearchPicker({
   >
   onSelect: (item: { id: number; label: string; sublabel?: string | null; image?: string | null }) => void
 }) {
+  const t = useTranslations("borealis.otherItem")
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<
     Array<{
@@ -159,7 +162,7 @@ export function EntitySearchPicker({
         <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-(--color-grey-vibrant)" />
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} className="h-8 ps-8 text-xs" />
       </div>
-      {loading && <span className="text-[11px] text-(--color-grey-vibrant)">Searching...</span>}
+      {loading && <span className="text-[11px] text-(--color-grey-vibrant)">{t("searching")}</span>}
       {results.length > 0 && (
         <div className="max-h-40 overflow-y-auto rounded-lg border border-(--border) bg-surface p-1 shadow-md">
           {results.map((r) => (
@@ -209,6 +212,7 @@ export function OneWayCreditsPickers({
   relations: LinkedRelationRow[]
   setRelations: React.Dispatch<React.SetStateAction<LinkedRelationRow[]>>
 }) {
+  const t = useTranslations("borealis.otherItem")
   const [relationTargetType, setRelationTargetType] = useState<LinkedRelationRow["targetType"]>("ANIME")
 
   return (
@@ -219,9 +223,9 @@ export function OneWayCreditsPickers({
 
       {/* Studios */}
       <div className="flex flex-col gap-2">
-        <Label className="text-xs font-semibold">Studios / Organizations</Label>
+        <Label className="text-xs font-semibold">{t("studiosOrgs")}</Label>
         <EntitySearchPicker
-          placeholder="Search existing studios..."
+          placeholder={t("searchStudios")}
           onSearch={async (q) => {
             const res = await (elysia.borealis as any).studios.get({
               query: { search: q, limit: 10 },
@@ -266,9 +270,9 @@ export function OneWayCreditsPickers({
 
       {/* Characters */}
       <div className="flex flex-col gap-2">
-        <Label className="text-xs font-semibold">Characters</Label>
+        <Label className="text-xs font-semibold">{t("characters")}</Label>
         <EntitySearchPicker
-          placeholder="Search existing characters..."
+          placeholder={t("searchCharacters")}
           onSearch={async (q) => {
             const res = await (elysia.borealis as any).characters.get({
               query: { search: q, limit: 10 },
@@ -298,14 +302,14 @@ export function OneWayCreditsPickers({
           <div key={`${ch.characterId}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--border)/50 px-3 py-1.5 text-xs">
             <span className="truncate font-medium">{ch.name}</span>
             <div className="flex items-center gap-2">
-              <Select value={ch.role} onValueChange={(k) => setCharacters((prev) => prev.map((x, i) => (i === idx ? { ...x, role: String(k) as any } : x)))} aria-label="Character role">
+              <Select value={ch.role} onValueChange={(k) => setCharacters((prev) => prev.map((x, i) => (i === idx ? { ...x, role: String(k) as any } : x)))} aria-label={t("characterRole")}>
                 <SelectTrigger className="h-7 w-28 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="MAIN">Main</SelectItem>
-                  <SelectItem value="SUPPORTING">Supporting</SelectItem>
-                  <SelectItem value="BACKGROUND">Background</SelectItem>
+                  <SelectItem value="MAIN">{t("roleMain")}</SelectItem>
+                  <SelectItem value="SUPPORTING">{t("roleSupporting")}</SelectItem>
+                  <SelectItem value="BACKGROUND">{t("roleBackground")}</SelectItem>
                 </SelectContent>
               </Select>
               <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-negative-vibrant" onClick={() => setCharacters((prev) => prev.filter((_, i) => i !== idx))}>
@@ -318,9 +322,9 @@ export function OneWayCreditsPickers({
 
       {/* Staff / Credits */}
       <div className="flex flex-col gap-2">
-        <Label className="text-xs font-semibold">Staff & Credits</Label>
+        <Label className="text-xs font-semibold">{t("staffCredits")}</Label>
         <EntitySearchPicker
-          placeholder="Search existing people..."
+          placeholder={t("searchPeople")}
           onSearch={async (q) => {
             const res = await (elysia.borealis as any).people.get({
               query: { search: q, limit: 10 },
@@ -350,7 +354,7 @@ export function OneWayCreditsPickers({
           <div key={`${st.personId}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--border)/50 px-3 py-1.5 text-xs">
             <span className="truncate font-medium">{st.name}</span>
             <div className="flex items-center gap-2">
-              <Select value={st.role} onValueChange={(k) => setStaff((prev) => prev.map((x, i) => (i === idx ? { ...x, role: String(k) } : x)))} aria-label="Staff role">
+              <Select value={st.role} onValueChange={(k) => setStaff((prev) => prev.map((x, i) => (i === idx ? { ...x, role: String(k) } : x)))} aria-label={t("staffRole")}>
                 <SelectTrigger className="h-7 w-32 text-xs">
                   <SelectValue />
                 </SelectTrigger>
@@ -362,7 +366,7 @@ export function OneWayCreditsPickers({
                   ))}
                 </SelectContent>
               </Select>
-              <Input value={st.customRole ?? ""} onChange={(e) => setStaff((prev) => prev.map((x, i) => (i === idx ? { ...x, customRole: e.target.value } : x)))} placeholder="Custom role..." className="h-7 w-28 text-xs" />
+              <Input value={st.customRole ?? ""} onChange={(e) => setStaff((prev) => prev.map((x, i) => (i === idx ? { ...x, customRole: e.target.value } : x)))} placeholder={t("customRolePlaceholder")} className="h-7 w-28 text-xs" />
               <Button type="button" variant="ghost" size="s" iconOnly className="size-6 text-negative-vibrant" onClick={() => setStaff((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5" aria-hidden="true" />
               </Button>
@@ -374,20 +378,20 @@ export function OneWayCreditsPickers({
       {/* Cross-Media Relations */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <Label className="text-xs font-semibold">Cross-Media Relations</Label>
-          <Select value={relationTargetType} onValueChange={(k) => setRelationTargetType(String(k) as any)} aria-label="Target media type">
+          <Label className="text-xs font-semibold">{t("crossMediaRelations")}</Label>
+          <Select value={relationTargetType} onValueChange={(k) => setRelationTargetType(String(k) as any)} aria-label={t("targetMediaType")}>
             <SelectTrigger className="h-7 w-28 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ANIME">Anime</SelectItem>
-              <SelectItem value="MANGA">Manga</SelectItem>
-              <SelectItem value="MOVIE">Movie</SelectItem>
+              <SelectItem value="ANIME">{t("mediaAnime")}</SelectItem>
+              <SelectItem value="MANGA">{t("mediaManga")}</SelectItem>
+              <SelectItem value="MOVIE">{t("mediaMovie")}</SelectItem>
               <SelectItem value="TV">TV</SelectItem>
-              <SelectItem value="GAME">Game</SelectItem>
-              <SelectItem value="BOOK">Book</SelectItem>
-              <SelectItem value="MUSIC">Music</SelectItem>
-              <SelectItem value="OTHER">Other</SelectItem>
+              <SelectItem value="GAME">{t("mediaGame")}</SelectItem>
+              <SelectItem value="BOOK">{t("mediaBook")}</SelectItem>
+              <SelectItem value="MUSIC">{t("mediaMusic")}</SelectItem>
+              <SelectItem value="OTHER">{t("mediaOther")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -438,7 +442,7 @@ export function OneWayCreditsPickers({
               <span className="truncate font-medium">{rel.title}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Select value={rel.relationType} onValueChange={(k) => setRelations((prev) => prev.map((x, i) => (i === idx ? { ...x, relationType: String(k) } : x)))} aria-label="Relation type">
+              <Select value={rel.relationType} onValueChange={(k) => setRelations((prev) => prev.map((x, i) => (i === idx ? { ...x, relationType: String(k) } : x)))} aria-label={t("relationType")}>
                 <SelectTrigger className="h-7 w-32 text-xs">
                   <SelectValue />
                 </SelectTrigger>

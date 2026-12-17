@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Image from "next/image"
 import { IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconBook2, IconMusic, IconTheater, IconClock, IconBookmark } from "@NamelessLiberty/hephaestus/icons"
@@ -37,6 +38,7 @@ interface CalendarItemCardProps {
 }
 
 export function CalendarItemCard({ item, variant = "compact", titlePreference = "primary", showHoverCard = true, onClick }: CalendarItemCardProps) {
+  const t = useTranslations("borealis.calendar")
   const href = getMediaHref(item.mediaType, item.mediaId)
   const color = getMediaTypeColor(item.mediaType)
   const time = formatReleaseTime(item.releaseDate)
@@ -230,7 +232,7 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
             {item.inUserList && (
               <Badge variant="outline" size="xs" className="text-(--color-primary-vibrant)">
                 <IconBookmark className="size-2.5 fill-(--color-primary-vibrant)" />
-                Tracked
+                {t("tracked")}
               </Badge>
             )}
           </div>

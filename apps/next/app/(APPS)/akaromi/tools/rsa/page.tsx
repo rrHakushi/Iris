@@ -20,6 +20,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { IconCertificate, IconDownload, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
+import { useTranslations } from "next-intl"
 type RsaKeySize = "2048" | "3072" | "4096"
 type RsaAlgorithm = "RSA-OAEP" | "RSASSA-PKCS1-v1_5" | "RSA-PSS"
 type RsaHash = "SHA-256" | "SHA-384" | "SHA-512"
@@ -44,6 +45,7 @@ async function computeSha256Fingerprint(buffer: ArrayBuffer): Promise<string> {
 }
 
 export default function RsaToolPage() {
+  const t = useTranslations("akaromi.tools.rsa")
   const [keySize, setKeySize] = useState<RsaKeySize>("2048")
   const [algorithm, setAlgorithm] = useState<RsaAlgorithm>("RSA-OAEP")
   const [hash, setHash] = useState<RsaHash>("SHA-256")
@@ -104,7 +106,7 @@ export default function RsaToolPage() {
 
   return (
     <AkaromiToolShell
-      title="RSA Keypair Generator"
+      title={t("title")}
       description="Generate RSA-OAEP, RSA-PSS, or PKCS#1 v1.5 keypairs locally with WebCrypto in PEM or JWK format."
       icon={IconCertificate}
       headerActions={
@@ -115,11 +117,11 @@ export default function RsaToolPage() {
     >
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Key Configuration</CardTitle>
+          <CardTitle className="text-sm">{t("keyConfiguration")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
-            <Label size="s">Key Size</Label>
+            <Label size="s">{t("keySize")}</Label>
             <Select value={keySize} onValueChange={(v) => setKeySize(v as RsaKeySize)}>
               <SelectTrigger className="w-full">
                 <SelectValue>{keySize}-bit</SelectValue>
@@ -133,7 +135,7 @@ export default function RsaToolPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label size="s">Algorithm</Label>
+            <Label size="s">{t("algorithm")}</Label>
             <Select value={algorithm} onValueChange={(v) => setAlgorithm(v as RsaAlgorithm)}>
               <SelectTrigger className="w-full">
                 <SelectValue>{algorithm}</SelectValue>
@@ -147,7 +149,7 @@ export default function RsaToolPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label size="s">Hash Function</Label>
+            <Label size="s">{t("hashFunction")}</Label>
             <Select value={hash} onValueChange={(v) => setHash(v as RsaHash)}>
               <SelectTrigger className="w-full">
                 <SelectValue>{hash}</SelectValue>
@@ -161,7 +163,7 @@ export default function RsaToolPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label size="s">Output Format</Label>
+            <Label size="s">{t("outputFormat")}</Label>
             <Select value={format} onValueChange={(v) => setFormat(v as RsaFormat)}>
               <SelectTrigger className="w-full">
                 <SelectValue>{format === "pem" ? "PEM (SPKI / PKCS#8)" : "JWK (JSON Web Key)"}</SelectValue>
@@ -192,7 +194,7 @@ export default function RsaToolPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Public Key</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("publicKey")}</CardTitle>
             <div className="flex items-center gap-1">
               <CopyButton value={publicKeyOut} size="xs" disabled={!publicKeyOut} onCopy={() => toast.success("Public key copied")} />
               <Button
@@ -201,7 +203,7 @@ export default function RsaToolPage() {
                 iconOnly
                 disabled={!publicKeyOut}
                 onClick={() => downloadFile(publicKeyOut, `public.${format === "pem" ? "pem" : "jwk.json"}`)}
-                aria-label="Download Public Key"
+                aria-label={t("downloadPublicKey")}
               >
                 <IconDownload />
               </Button>
@@ -211,7 +213,7 @@ export default function RsaToolPage() {
             <Textarea
               readOnly
               value={publicKeyOut}
-              placeholder="Click Generate Keypair..."
+              placeholder={t("placeholder")}
               rows={12}
               className="font-mono text-xs select-all"
             />
@@ -220,7 +222,7 @@ export default function RsaToolPage() {
 
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Private Key</CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("privateKey")}</CardTitle>
             <div className="flex items-center gap-1">
               <CopyButton value={privateKeyOut} size="xs" disabled={!privateKeyOut} onCopy={() => toast.success("Private key copied")} />
               <Button
@@ -229,7 +231,7 @@ export default function RsaToolPage() {
                 iconOnly
                 disabled={!privateKeyOut}
                 onClick={() => downloadFile(privateKeyOut, `private.${format === "pem" ? "pem" : "jwk.json"}`)}
-                aria-label="Download Private Key"
+                aria-label={t("downloadPrivateKey")}
               >
                 <IconDownload />
               </Button>
@@ -237,7 +239,7 @@ export default function RsaToolPage() {
           </CardHeader>
           <CardContent>
             {!privateKeyOut ? (
-              <Textarea readOnly value="" placeholder="Click Generate Keypair..." rows={12} className="font-mono text-xs" />
+              <Textarea readOnly value="" placeholder={t("placeholder")} rows={12} className="font-mono text-xs" />
             ) : revealPrivate ? (
               <Textarea
                 readOnly

@@ -3,6 +3,7 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@NamelessLiberty/hephaestus"
 import { Avatar, AvatarFallback, AvatarImage } from "@NamelessLiberty/hephaestus"
 import { buttonVariants } from "@NamelessLiberty/hephaestus"
@@ -23,6 +24,7 @@ export interface UserPreviewModalProps {
 }
 
 export function UserPreviewModal({ open, onOpenChange, username, userId, profile }: UserPreviewModalProps): React.JSX.Element {
+  const t = useTranslations("navigation.userPreview")
   const [resolvedId, setResolvedId] = React.useState<string | undefined>(userId)
 
   React.useEffect(() => {
@@ -72,7 +74,7 @@ export function UserPreviewModal({ open, onOpenChange, username, userId, profile
       >
         {profile?.bannerUrl ? (
           <>
-            <Image src={profile.bannerUrl} alt="Profile Banner" fill sizes="(max-width: 640px) 100vw, 512px" className="object-cover" />
+            <Image src={profile.bannerUrl} alt={t("profileBannerAlt")} fill sizes="(max-width: 640px) 100vw, 512px" className="object-cover" />
             {customAccentColor && (
               <div
                 className="pointer-events-none absolute inset-0 z-1 opacity-25 mix-blend-color-dodge"
@@ -122,13 +124,13 @@ export function UserPreviewModal({ open, onOpenChange, username, userId, profile
                   left: "-15%",
                 }}
               >
-                <Image src={profile.avatarFrame} alt="Avatar Frame" fill sizes="104px" priority unoptimized className="size-full object-contain" />
+                <Image src={profile.avatarFrame} alt={t("avatarFrameAlt")} fill sizes="104px" priority unoptimized className="size-full object-contain" />
               </div>
             )}
           </div>
 
           <Link href={profileHref} onClick={() => onOpenChange(false)} className={cn(buttonVariants({ variant: "primary", size: "sm" }), "gap-1.5 rounded-xl bg-primary-vibrant text-xs font-bold text-primary-vibrant-foreground shadow-xs")}>
-            <span>View Full Profile</span>
+            <span>{t("viewFullProfile")}</span>
             <IconArrowRight className="size-3.5" />
           </Link>
         </div>
@@ -194,7 +196,7 @@ export function UserPreviewModal({ open, onOpenChange, username, userId, profile
           <div className="mt-4 rounded-xl border border-primary/25 bg-gradient-to-br from-card/80 via-card/40 to-primary/5 p-3 shadow-2xs">
             <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-primary-vibrant">
               <IconSparkles className="size-3.5" />
-              <span>Pinned Spotlight</span>
+              <span>{t("pinnedSpotlight")}</span>
             </div>
             <div className="flex items-center gap-3">
               {spotlight.imageUrl && (

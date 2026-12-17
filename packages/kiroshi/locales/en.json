@@ -1,0 +1,162 @@
+{
+  "kiroshi": {
+    "home": {
+      "searchPlaceholder": "Search the web, images, code, news..."
+    },
+    "searchInput": {
+      "placeholder": "Search the web...",
+      "clearInput": "Clear input",
+      "search": "Search"
+    },
+    "resultsHeader": {
+      "homeTitle": "Kiroshi Home",
+      "searchPlaceholder": "Search the web..."
+    },
+    "categoryTabs": {
+      "ariaLabel": "Search categories",
+      "general": "General",
+      "images": "Images",
+      "videos": "Videos",
+      "news": "News",
+      "map": "Map",
+      "music": "Music",
+      "it": "IT",
+      "science": "Science",
+      "files": "Files",
+      "social_media": "Social"
+    },
+    "filterToolbar": {
+      "timeRanges": {
+        "anytime": "Anytime",
+        "day": "Past day",
+        "week": "Past week",
+        "month": "Past month",
+        "year": "Past year"
+      },
+      "languages": {
+        "fallback": "Auto-detect",
+        "auto": "Auto-detect (en-US)",
+        "enUS": "English (US)",
+        "jaJP": "Japanese (日本語)",
+        "deDE": "German (Deutsch)",
+        "frFR": "French (Français)",
+        "all": "All Languages"
+      },
+      "safeSearch": {
+        "fallback": "SafeSearch",
+        "off": "SafeSearch: Off",
+        "moderate": "SafeSearch: Moderate",
+        "strict": "SafeSearch: Strict"
+      },
+      "resultsCount": "({count} results)"
+    },
+    "answersCard": {
+      "quickAnswer": "Quick Answer",
+      "copyAnswer": "Copy answer",
+      "copiedToast": "Quick answer copied to clipboard"
+    },
+    "infobox": {
+      "knowledgePanel": "Knowledge Panel",
+      "reference": "Reference"
+    },
+    "pagination": {
+      "ariaLabel": "Pagination",
+      "previous": "Previous",
+      "page": "Page {page}",
+      "next": "Next"
+    },
+    "webResults": {
+      "cached": "cached"
+    },
+    "imageLightbox": {
+      "copiedToast": "Image URL copied to clipboard",
+      "imageUnavailable": "Image unavailable",
+      "copyImageLink": "Copy Image Link",
+      "directImage": "Direct Image",
+      "visitWebsite": "Visit Website"
+    },
+    "history": {
+      "title": "Search & Activity History",
+      "clearHistory": "Clear History",
+      "searchPlaceholder": "Search queries and visited sites...",
+      "all": "All",
+      "searches": "Searches",
+      "visitedSites": "Visited Sites",
+      "allCategories": "All Categories",
+      "web": "Web",
+      "images": "Images",
+      "videos": "Videos",
+      "news": "News",
+      "loading": "Loading history...",
+      "emptyTitle": "No search or activity history yet",
+      "emptyDescription": "Searches and clicked results across web, images, and videos will be securely organized here.",
+      "startSearching": "Start Searching",
+      "noMatches": "No history records match the current filters.",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "pastWeek": "Past 7 Days",
+      "older": "Older",
+      "visitedSiteFallback": "Visited Site",
+      "fromSearch": "From search:",
+      "deleteAria": "Delete {name}",
+      "siteFallback": "site",
+      "clearDialogTitle": "Clear entire history?",
+      "clearDialogDescription": "This action will permanently delete all your encrypted search query logs and visited site activity. This cannot be undone.",
+      "cancel": "Cancel",
+      "clearEverything": "Clear Everything",
+      "loadErrorToast": "Could not load search history",
+      "removedToast": "History entry removed",
+      "deleteErrorToast": "Failed to delete history item",
+      "clearedToast": "All history cleared",
+      "clearErrorToast": "Failed to clear history"
+    },
+    "settings": {
+      "searchHistory": "Search History",
+      "recordHistory": "Record Search History",
+      "clearHistory": "Clear History",
+      "cancel": "Cancel",
+      "confirmClear": "Confirm Clear",
+      "clearAllHistory": "Clear All History",
+      "browserSearchEngine": "Browser Search Engine",
+      "searchUrlTemplate": "Search URL Template",
+      "copied": "Copied",
+      "copy": "Copy",
+      "authNoteLabel": "Authentication:",
+      "authNoteBefore": "In your browser, search queries use your existing IRIS login session automatically. For external CLI scripts or extensions, pass the ",
+      "authNoteOr": " or ",
+      "authNoteAfter": " header.",
+      "historyEnabledToast": "Search history enabled",
+      "historyPausedToast": "Search history paused",
+      "historyUpdateErrorToast": "Failed to update history setting",
+      "historyClearedToast": "Search history cleared completely",
+      "historyClearErrorToast": "Failed to clear search history",
+      "copiedToast": "Copied to clipboard"
+    },
+    "sidebar": {
+      "search": "Search",
+      "webSearch": "Web Search",
+      "searchHistory": "Search History",
+      "history": "History",
+      "categories": "Categories",
+      "general": "General",
+      "images": "Images",
+      "videos": "Videos",
+      "news": "News",
+      "map": "Map",
+      "music": "Music",
+      "it": "IT",
+      "science": "Science",
+      "files": "Files",
+      "social": "Social"
+    },
+    "search": {
+      "searchNotice": "Search Notice",
+      "didYouMean": "Did you mean:",
+      "noResultsHint": "Try different keywords, adjust SafeSearch filters, or switch categories.",
+      "loadingMore": "Loading more results...",
+      "endOfResults": "End of search results",
+      "tryAgain": "Try Again",
+      "loadMoreResults": "Load more results"
+    }
+  }
+}

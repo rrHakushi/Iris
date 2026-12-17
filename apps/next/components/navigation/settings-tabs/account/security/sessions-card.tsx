@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react"
 import { Button, Badge, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconDevices, IconDeviceDesktop, IconDeviceMobile, IconDeviceTv, IconBrowser, IconPencil, IconPuzzle, IconTerminal2, IconTrash, IconRefresh, IconLogout, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 interface SessionItem {
   id: string
   deviceName: string
@@ -110,6 +111,8 @@ function formatTimestamp(iso: string): string {
 }
 
 export function SessionsCard(): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.sessions")
+  const t = useTranslations("navigation.settings.account.sessions")
   const [sessions, setSessions] = useState<SessionItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [revokingId, setRevokingId] = useState<string | null>(null)
@@ -213,13 +216,13 @@ export function SessionsCard(): React.JSX.Element {
             <IconDevices className="size-4.5" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Active Sessions</h3>
-            <p className="text-xs text-(--color-grey-vibrant)">Devices and clients currently signed in to your account.</p>
+            <h3 className="text-sm font-semibold text-foreground">{t("title")}</h3>
+            <p className="text-xs text-(--color-grey-vibrant)">{t("description")}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" iconOnly onClick={() => void loadSessions()} disabled={isLoading} aria-label="Refresh active sessions">
+          <Button type="button" variant="outline" iconOnly onClick={() => void loadSessions()} disabled={isLoading} aria-label={t("refresh")}>
             <IconRefresh className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </Button>
           {otherSessionsCount > 0 && (
@@ -231,7 +234,7 @@ export function SessionsCard(): React.JSX.Element {
               className="text-negative-vibrant hover:border-destructive/40 hover:bg-negative-vibrant/10"
             >
               {isRevokingOthers ? <Spinner className="size-3.5" /> : <IconLogout className="size-3.5" />}
-              <span>Sign out other devices</span>
+              <span>{t("signOutOthers")}</span>
             </Button>
           )}
         </div>
@@ -242,7 +245,7 @@ export function SessionsCard(): React.JSX.Element {
           <Spinner className="size-5 text-primary-vibrant" />
         </div>
       ) : sessions.length === 0 ? (
-        <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">No active sessions found.</p>
+        <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noSessions")}</p>
       ) : (
         <div className="space-y-2.5">
           {sessions.map((item) => {
@@ -269,14 +272,14 @@ export function SessionsCard(): React.JSX.Element {
                           maxLength={120}
                           autoFocus
                           disabled={renamingId === item.id}
-                          placeholder="Session name"
+                          placeholder={t("namePlaceholder")}
                           className="h-7 max-w-xs text-xs"
                         />
-                        <Button type="submit" size="xs" disabled={renamingId === item.id} aria-label="Save session name">
+                        <Button type="submit" size="xs" disabled={renamingId === item.id} aria-label={t("saveName")}>
                           {renamingId === item.id ? <Spinner className="size-3" /> : <IconCheck className="size-3" />}
-                          <span>Save</span>
+                          <span>{t("save")}</span>
                         </Button>
-                        <Button type="button" size="xs" variant="ghost" disabled={renamingId === item.id} onClick={handleCancelRename} aria-label="Cancel rename">
+                        <Button type="button" size="xs" variant="ghost" disabled={renamingId === item.id} onClick={handleCancelRename} aria-label={t("cancelRename")}>
                           <IconX className="size-3" />
                         </Button>
                       </form>
@@ -285,7 +288,7 @@ export function SessionsCard(): React.JSX.Element {
                         <span className="truncate text-xs font-semibold text-foreground">{displayName}</span>
                         {item.isCurrent && (
                           <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-                            Current
+                            {tUi("current")}
                           </Badge>
                         )}
                         <Badge variant="outline" className="text-(--color-grey-vibrant)">
@@ -308,13 +311,13 @@ export function SessionsCard(): React.JSX.Element {
                   {!isEditing && (
                     <Button type="button" variant="ghost" size="xs" onClick={() => handleStartRename(item)} aria-label={`Rename ${displayName}`}>
                       <IconPencil className="size-3.5" />
-                      <span>Rename</span>
+                      <span>{t("rename")}</span>
                     </Button>
                   )}
                   {!item.isCurrent && (
                     <Button type="button" variant="ghost" disabled={revokingId === item.id} onClick={() => void handleRevokeOne(item.id)} className="text-negative-vibrant hover:bg-negative-vibrant/10">
                       {revokingId === item.id ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
-                      <span>Revoke</span>
+                      <span>{t("revoke")}</span>
                     </Button>
                   )}
                 </div>

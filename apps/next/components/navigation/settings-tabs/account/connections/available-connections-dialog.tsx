@@ -5,6 +5,7 @@ import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, 
 import { IconSearch, IconPlus, IconCheck, IconExternalLink, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import type { ProviderMetadata } from "./types"
 import { ProviderIcon } from "./icons"
+import { useTranslations } from "next-intl"
 
 interface AvailableConnectionsDialogProps {
   open: boolean
@@ -15,6 +16,7 @@ interface AvailableConnectionsDialogProps {
 }
 
 export function AvailableConnectionsDialog({ open, onOpenChange, providers, connectedProviderKeys, onConnectProvider }: AvailableConnectionsDialogProps): React.JSX.Element | null {
+  const t = useTranslations("navigation.settings.account.availableConnections")
   const [searchQuery, setSearchQuery] = useState("")
 
   const normalizedConnected = useMemo(() => new Set(connectedProviderKeys.map((k) => k.toUpperCase())), [connectedProviderKeys])
@@ -39,8 +41,8 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
                 <IconSparkles className="size-4" />
               </div>
               <div>
-                <DialogTitle className="text-base font-bold">Connect a Service</DialogTitle>
-                <DialogDescription className="text-xs text-(--color-grey-vibrant)">Link external tracking, gaming, or media platforms to your account.</DialogDescription>
+                <DialogTitle className="text-base font-bold">{t("title")}</DialogTitle>
+                <DialogDescription className="text-xs text-(--color-grey-vibrant)">{t("description")}</DialogDescription>
               </div>
             </div>
           </DialogHeader>
@@ -48,7 +50,7 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
           {/* Search Bar */}
           <div className="relative mb-3">
             <IconSearch className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
-            <Input type="text" placeholder="Search available integrations..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9" />
+            <Input type="text" placeholder={t("searchPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9" />
           </div>
 
           {/* Minimal Catalog Single-Column List */}
@@ -58,8 +60,8 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
                 <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                   <IconCheck className="size-5" />
                 </div>
-                <h4 className="text-xs font-semibold text-foreground">All Available Services Connected</h4>
-                <p className="max-w-xs text-[11px] text-(--color-grey-vibrant)">You have connected all configured third-party services. Check your active list to manage them.</p>
+                <h4 className="text-xs font-semibold text-foreground">{t("allConnectedTitle")}</h4>
+                <p className="max-w-xs text-[11px] text-(--color-grey-vibrant)">{t("allConnectedDesc")}</p>
               </div>
             ) : filteredProviders.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border/60 bg-(--accent)/10 p-8 text-center">
@@ -82,7 +84,7 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
                           {provider.category.toLowerCase()}
                         </Badge>
                         {provider.websiteUrl && (
-                          <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title="Visit website">
+                          <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title={t("visitWebsite")}>
                             <IconExternalLink className="size-3" />
                           </a>
                         )}
@@ -99,7 +101,7 @@ export function AvailableConnectionsDialog({ open, onOpenChange, providers, conn
                     className="shrink-0"
                   >
                     <IconPlus className="size-3.5" />
-                    <span>Connect</span>
+                    <span>{t("connect")}</span>
                   </Button>
                 </div>
               ))

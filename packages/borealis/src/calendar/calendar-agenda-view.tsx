@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import { IconCalendarEvent } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { CalendarItemCard } from "./calendar-item-card"
@@ -13,6 +14,7 @@ interface CalendarAgendaViewProps {
 }
 
 export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaViewProps) {
+  const t = useTranslations("borealis.calendar")
   const today = useMemo(() => new Date(), [])
 
   // Group items by date string (YYYY-MM-DD)
@@ -41,8 +43,8 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
           <IconCalendarEvent className="size-6" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-(--foreground)">No releases scheduled</h3>
-          <p className="text-xs text-(--color-grey-vibrant)">No media releases found for the selected criteria and time range.</p>
+          <h3 className="text-sm font-semibold text-(--foreground)">{t("noReleasesScheduled")}</h3>
+          <p className="text-xs text-(--color-grey-vibrant)">{t("noReleasesScheduledDesc")}</p>
         </div>
       </div>
     )
@@ -64,7 +66,7 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
             {/* Date Section Header */}
             <div className="flex items-center gap-2.5">
               <h3 className="text-sm font-bold text-(--foreground)">{dateString}</h3>
-              {isCurrentDay && <Badge>Today</Badge>}
+              {isCurrentDay && <Badge>{t("today")}</Badge>}
               <span className="text-xs text-(--color-grey-vibrant)">({groupItems.length})</span>
             </div>
 

@@ -12,6 +12,7 @@ import type { CanonicalMediaCategory, MediaListEntryData, MediaListStatus } from
 import { toCanonicalCategory, toBackendMediaType, getInProgressStatus, parseRewatchHistory } from "./types"
 import { MediaListModal } from "./media-list-modal"
 import type { TvSeasonItem } from "./media-list-tv-tab"
+import { useTranslations } from "next-intl"
 
 interface ListActionButtonsProps {
   media: NormalizedMediaData
@@ -19,6 +20,7 @@ interface ListActionButtonsProps {
 }
 
 export function ListActionButtons({ media, className }: ListActionButtonsProps) {
+  const t = useTranslations("borealis.mediaList")
   const { data: session, status: authStatus } = useSession()
   const { user } = useUser()
   const username = user?.username || (session?.user as { username?: string })?.username
@@ -316,7 +318,7 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
             className="h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold shadow-xs"
           >
             <IconBookmark className="size-3.5" aria-hidden="true" />
-            <span>Add to List</span>
+            <span>{t("addToList")}</span>
           </Button>
         )}
 
@@ -324,7 +326,7 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
         {!inList && (
           <Button variant="secondary" size="s" disabled={isQuickAdding} onClick={handleQuickAdd} className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium">
             {isQuickAdding ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconPlus className="size-3.5" aria-hidden="true" />}
-            <span>Quick Add</span>
+            <span>{t("quickAdd")}</span>
           </Button>
         )}
       </div>

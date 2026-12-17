@@ -30,8 +30,10 @@ import type {
   PassSortOption,
 } from "@NamelessLiberty/akaromi/lib/pass-types"
 import { CipherIcon } from "./pass-cipher-icon"
+import { useTranslations } from "next-intl"
 
 export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNewCipher: (initialSubtype?: AkaromiSubtype) => void }) {
+  const tUi = useTranslations("akaromi.cipher")
   const {
     ciphers,
     selectedCipherId,
@@ -271,7 +273,7 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
                       {hasPasskey && (
                         <Badge variant="outline" size="xs">
                           <IconFingerprint />
-                          <span>Passkey</span>
+                          <span>{tUi("passkey")}</span>
                         </Badge>
                       )}
                     </div>
@@ -294,7 +296,7 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
                               e.stopPropagation()
                               copySensitiveText(usernameStr, "Username")
                             }}
-                            aria-label="Copy Username"
+                            aria-label={tUi("copyUsername")}
                           >
                             <IconCopy />
                           </Button>
@@ -308,7 +310,7 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
                               e.stopPropagation()
                               copySensitiveText(passwordStr, "Password")
                             }}
-                            aria-label="Copy Password"
+                            aria-label={tUi("copyPassword")}
                           >
                             <IconKey />
                           </Button>
@@ -322,13 +324,13 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
                               e.stopPropagation()
                               copySensitiveText(cardNumberStr, "Card Number")
                             }}
-                            aria-label="Copy Card Number"
+                            aria-label={tUi("copyCardNumber")}
                           >
                             <IconCreditCard />
                           </Button>
                         )}
                         {hasTotp && (
-                          <Button variant="ghost" size="xs" iconOnly onClick={(e) => handleCopyTotp(e, totpSecret)} aria-label="Copy TOTP Code">
+                          <Button variant="ghost" size="xs" iconOnly onClick={(e) => handleCopyTotp(e, totpSecret)} aria-label={tUi("copyTotp")}>
                             <IconClock />
                           </Button>
                         )}

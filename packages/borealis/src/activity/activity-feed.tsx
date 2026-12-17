@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { IconActivity, IconLoader2, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Skeleton } from "@NamelessLiberty/hephaestus"
@@ -29,11 +30,15 @@ export function ActivityFeed({
   resetKey,
   limit = 20,
   renderComposer,
-  emptyTitle = "No activity recorded yet",
-  emptyDescription = "Updates will appear here once items are tracked or posted.",
+  emptyTitle,
+  emptyDescription,
   showRetentionNote = true,
   className,
 }: ActivityFeedProps): React.JSX.Element {
+  const t = useTranslations("borealis.activity")
+  const tCommon = useTranslations("borealis.common")
+  const resolvedEmptyTitle = emptyTitle ?? t("emptyTitle")
+  const resolvedEmptyDescription = emptyDescription ?? t("emptyDescription")
   const [items, setItems] = useState<ActivityItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -76,7 +81,7 @@ export function ActivityFeed({
         setError(null)
       } catch (err: any) {
         if (epoch !== requestEpochRef.current) return
-        setError(err?.message || "Failed to load activity feed")
+        setError(err?.message || t("loadFailed"))
       } finally {
         if (epoch === requestEpochRef.current) {
           inFlightRef.current = false
@@ -141,14 +146,14 @@ export function ActivityFeed({
           <p className="text-sm text-grey-vibrant">{error}</p>
           <Button type="button" variant="outline" size="s" onClick={() => void loadPage(1, false)} className="gap-1.5">
             <IconRefresh className="size-3.5" />
-            <span>Retry</span>
+            <span>{tCommon("retry")}</span>
           </Button>
         </div>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 px-4 py-14 text-center">
           <IconActivity className="size-8 text-grey-vibrant/45" />
-          <h4 className="font-heading text-sm font-semibold text-foreground">{emptyTitle}</h4>
-          <p className="max-w-sm text-xs text-grey-vibrant">{emptyDescription}</p>
+          <h4 className="font-heading text-sm font-semibold text-foreground">{resolvedEmptyTitle}</h4>
+          <p className="max-w-sm text-xs text-grey-vibrant">{resolvedEmptyDescription}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -161,17 +166,17 @@ export function ActivityFeed({
               {loadingMore ? (
                 <div className="inline-flex items-center gap-2 text-xs text-grey-vibrant">
                   <IconLoader2 className="size-4 animate-spin" />
-                  <span>Loading older activity...</span>
+                  <span>{t("loadingOlder")}</span>
                 </div>
               ) : (
                 <Button type="button" variant="ghost" size="s" onClick={() => void loadPage(page + 1, true)} className="text-xs text-grey-vibrant">
-                  Load more activity
+                  {t("loadMore")}
                 </Button>
               )}
             </div>
           )}
 
-          {!hasMore && showRetentionNote && <p className="pt-2 text-center text-[11px] text-grey-vibrant/70">Showing activity from the past 30 days</p>}
+          {!hasMore && showRetentionNote && <p className="pt-2 text-center text-[11px] text-grey-vibrant/70">{t("retentionNote")}</p>}
         </div>
       )}
     </div>

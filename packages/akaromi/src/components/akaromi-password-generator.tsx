@@ -22,6 +22,7 @@ import {
   generatePassword,
   type PasswordGeneratorOptions,
 } from "@NamelessLiberty/akaromi/lib/pass-generator"
+import { useTranslations } from "next-intl"
 export interface AkaromiPasswordGeneratorProps {
   /** Initial length. Defaults to `24`. */
   defaultLength?: number
@@ -36,6 +37,7 @@ export function AkaromiPasswordGenerator({
   showBatch = true,
   onChange,
 }: AkaromiPasswordGeneratorProps): React.JSX.Element {
+  const t = useTranslations("akaromi.generator")
   const [options, setOptions] = useState<PasswordGeneratorOptions>({
     length: defaultLength,
     uppercase: true,
@@ -90,7 +92,7 @@ export function AkaromiPasswordGenerator({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="m" iconOnly onClick={regenerate} aria-label="Regenerate">
+              <Button variant="outline" size="m" iconOnly onClick={regenerate} aria-label={t("regenerate")}>
                 <IconRefresh />
               </Button>
               <CopyButton
@@ -135,13 +137,13 @@ export function AkaromiPasswordGenerator({
       {/* Customization Options */}
       <Card size="m">
         <CardHeader>
-          <CardTitle className="text-sm">Customization</CardTitle>
+          <CardTitle className="text-sm">{t("customization")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Length Slider */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <Label size="s">Password Length</Label>
+              <Label size="s">{t("passwordLength")}</Label>
               <span className="font-mono font-bold text-(--foreground)">{options.length} characters</span>
             </div>
             <Slider
@@ -166,7 +168,7 @@ export function AkaromiPasswordGenerator({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <Label size="s">Minimum Numbers</Label>
+                <Label size="s">{t("minNumbers")}</Label>
                 <span className="font-mono font-bold text-(--foreground)">{options.minNumbers}</span>
               </div>
               <Slider
@@ -183,7 +185,7 @@ export function AkaromiPasswordGenerator({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <Label size="s">Minimum Symbols</Label>
+                <Label size="s">{t("minSymbols")}</Label>
                 <span className="font-mono font-bold text-(--foreground)">{options.minSymbols}</span>
               </div>
               <Slider
@@ -268,7 +270,7 @@ export function AkaromiPasswordGenerator({
 
             {showBatch && (
               <div className="space-y-1.5">
-                <Label size="s">Batch Count</Label>
+                <Label size="s">{t("batchCount")}</Label>
                 <div className="flex gap-2">
                   {([1, 5, 10] as const).map((cnt) => (
                     <Button

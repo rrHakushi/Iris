@@ -27,6 +27,7 @@ import {
 import { getNodeByPath, getTextChildren } from "../ast-utils"
 import type { NodePath, ReliquaryNode } from "../types"
 import { NodeInspectorFields } from "./node-popover-inspector"
+import { useTranslations } from "next-intl"
 
 export interface FloatingBuilderWindowProps {
   open: boolean
@@ -85,6 +86,8 @@ function LayerTreeItem({
   onDuplicate: (path: NodePath) => void
   onDelete: (path: NodePath) => void
 }) {
+  const tUi = useTranslations("reliquary.editor")
+  const t = useTranslations("reliquary.editor")
   const [expanded, setExpanded] = React.useState(depth < 3)
   const entry = getComponentEntry(node.type)
   const acceptsChildren = entry?.acceptsChildren ?? true
@@ -127,7 +130,7 @@ function LayerTreeItem({
                 setExpanded((prev) => !prev)
               }}
               className="flex size-4 shrink-0 items-center justify-center rounded hover:bg-(--accent)"
-              aria-label={expanded ? "Collapse" : "Expand"}
+              aria-label={expanded ? tUi("collapse") : tUi("expand")}
             >
               {expanded ? (
                 <IconChevronDown className="size-3" />
@@ -150,7 +153,7 @@ function LayerTreeItem({
           {acceptsChildren && (
             <button
               type="button"
-              title="Add child inside"
+              title={t("addChildInside")}
               onClick={(e) => {
                 e.stopPropagation()
                 onRequestAdd(path, "inside")
@@ -162,7 +165,7 @@ function LayerTreeItem({
           )}
           <button
             type="button"
-            title="Copy node"
+            title={t("copyNode")}
             onClick={(e) => {
               e.stopPropagation()
               onCopyNode(node)
@@ -174,7 +177,7 @@ function LayerTreeItem({
           {!isRoot && (
             <button
               type="button"
-              title="Delete node"
+              title={t("deleteNode")}
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete(path)
@@ -227,6 +230,8 @@ export function FloatingBuilderWindow({
   onCopyNode,
   onPasteChild,
 }: FloatingBuilderWindowProps) {
+  const tUi = useTranslations("reliquary.editor")
+  const t = useTranslations("reliquary.editor")
   const [minimized, setMinimized] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState("inspector")
   const [pos, setPos] = React.useState<WindowPos>({ x: 24, y: 72 })
@@ -326,7 +331,7 @@ export function FloatingBuilderWindow({
       >
         <div className="flex items-center gap-2">
           <IconLayoutGrid className="size-4 text-(--color-primary-vibrant)" />
-          <span className="text-xs font-semibold tracking-wide">Page Builder</span>
+          <span className="text-xs font-semibold tracking-wide">{t("pageBuilder")}</span>
           {selectedNode && (
             <Badge variant="primary" size="xs">
               {selectedNode.type}
@@ -339,7 +344,7 @@ export function FloatingBuilderWindow({
             size="xs"
             variant="ghost"
             onClick={() => setMinimized((m) => !m)}
-            aria-label={minimized ? "Restore builder window" : "Minimize builder window"}
+            aria-label={minimized ? tUi("restoreBuilderWindow") : tUi("minimizeBuilderWindow")}
             className="size-6 p-0"
           >
             {minimized ? (
@@ -353,7 +358,7 @@ export function FloatingBuilderWindow({
             size="xs"
             variant="ghost"
             onClick={() => onOpenChange(false)}
-            aria-label="Close builder window"
+            aria-label={t("closeBuilderWindow")}
             className="size-6 p-0"
           >
             <IconX className="size-3.5" />
@@ -370,10 +375,10 @@ export function FloatingBuilderWindow({
           <div className="border-b border-(--border) px-3 py-1.5">
             <TabsList variant="pill" size="s" fullWidth>
               <TabsTrigger value="inspector" startIcon="IconSettings" className="flex-1">
-                Inspector
+                {tUi("inspector")}
               </TabsTrigger>
               <TabsTrigger value="layers" startIcon="IconLayoutGrid" className="flex-1">
-                Layers
+                {tUi("layers")}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -383,7 +388,7 @@ export function FloatingBuilderWindow({
               {!selectedNode || !selectedPath ? (
                 <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-xs text-(--color-grey-vibrant)">
                   <IconSettings className="size-6 opacity-50" />
-                  <p>Select any component on the canvas or in Layers to edit its properties.</p>
+                  <p>{t("selectComponentHint")}</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -396,7 +401,7 @@ export function FloatingBuilderWindow({
                         startIcon="IconPlus"
                         onClick={() => onRequestAdd(selectedPath, "inside")}
                       >
-                        Add Child
+                        {tUi("addChild")}
                       </Button>
                     )}
                     <Button
@@ -406,7 +411,7 @@ export function FloatingBuilderWindow({
                       startIcon="IconCopy"
                       onClick={() => onCopyNode(selectedNode)}
                     >
-                      Copy
+                      {tUi("copy")}
                     </Button>
                     {selectedAcceptsChildren && copiedNode && (
                       <Button
@@ -426,7 +431,7 @@ export function FloatingBuilderWindow({
                           variant="outline"
                           onClick={() => onDuplicate(selectedPath)}
                         >
-                          Duplicate
+                          {tUi("duplicate")}
                         </Button>
                         <Button
                           type="button"
@@ -436,7 +441,7 @@ export function FloatingBuilderWindow({
                           onClick={() => onDelete(selectedPath)}
                           className="text-(--color-negative-vibrant)"
                         >
-                          Delete
+                          {tUi("delete")}
                         </Button>
                       </>
                     )}

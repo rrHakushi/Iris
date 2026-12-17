@@ -21,6 +21,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconArrowsExchange, IconCode, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
+import { useTranslations } from "next-intl"
 type Base64Mode = "encode" | "decode"
 type WrapLength = "none" | "64" | "76"
 
@@ -43,6 +44,7 @@ function base64ToBytes(b64: string): Uint8Array {
 }
 
 export default function Base64ToolPage() {
+  const t = useTranslations("akaromi.tools.base64")
   const [mode, setMode] = useState<Base64Mode>("encode")
   const [input, setInput] = useState("")
   const [urlSafe, setUrlSafe] = useState(false)
@@ -109,14 +111,14 @@ export default function Base64ToolPage() {
 
   return (
     <AkaromiToolShell
-      title="Base64 Encoder & Decoder"
+      title={t("title")}
       description="UTF-8 safe Base64 and Base64URL conversion with PEM/MIME wrapping and local file encoding."
       icon={IconCode}
       headerActions={
         <Tabs value={mode} onValueChange={(v) => setMode(v as Base64Mode)}>
           <TabsList size="s">
-            <TabsTrigger value="encode">Encode</TabsTrigger>
-            <TabsTrigger value="decode">Decode</TabsTrigger>
+            <TabsTrigger value="encode">{t("encode")}</TabsTrigger>
+            <TabsTrigger value="decode">{t("decode")}</TabsTrigger>
           </TabsList>
         </Tabs>
       }
@@ -219,7 +221,7 @@ export default function Base64ToolPage() {
                 navigator.clipboard.writeText(output)
                 toast.success("Copied to clipboard")
               }}
-              placeholder="Result appears here..."
+              placeholder={t("resultPlaceholder")}
               rows={10}
               className="cursor-pointer font-mono select-all"
             />

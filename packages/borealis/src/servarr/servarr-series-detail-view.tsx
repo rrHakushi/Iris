@@ -43,6 +43,7 @@ import { useRouter } from "next/navigation"
 import { ServarrInteractiveSearchDialog } from "./servarr-interactive-search-dialog"
 import { ServarrFileManagerDialog } from "./servarr-file-manager-dialog"
 import { ServarrDeleteMediaDialog } from "./servarr-delete-dialog"
+import { useTranslations } from "next-intl"
 
 export interface ServarrSeriesDetailViewProps {
   seriesId: number
@@ -72,6 +73,7 @@ function formatDate(dateStr?: string | null): string {
 }
 
 export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewProps) {
+  const t = useTranslations("borealis.servarr")
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [seriesData, setSeriesData] = useState<any>(null)
@@ -415,7 +417,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-grey-vibrant">
         <Spinner className="size-8 text-primary-vibrant" />
-        <span className="text-xs font-medium">Loading series details...</span>
+        <span className="text-xs font-medium">{t("loadingSeries")}</span>
       </div>
     )
   }
@@ -424,8 +426,8 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
     return (
       <div className="mx-auto mt-8 max-w-4xl rounded-3xl border border-dashed border-border/60 p-12 text-center text-grey-vibrant">
         <IconDeviceTv className="mx-auto mb-3 size-12 opacity-40" />
-        <p className="text-sm font-semibold text-foreground">Series not found</p>
-        <p className="mt-1 text-xs text-grey-vibrant">The requested series could not be loaded from Sonarr.</p>
+        <p className="text-sm font-semibold text-foreground">{t("seriesNotFound")}</p>
+        <p className="mt-1 text-xs text-grey-vibrant">{t("seriesNotFoundDesc")}</p>
         <Link href="/borealis/servarr/sonarr/series">
           <Button variant="outline" size="s" className="mt-4 gap-2 rounded-xl">
             <IconArrowLeft className="size-4" /> Return to Series List
@@ -473,7 +475,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
               className="group inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1 text-xs font-semibold text-foreground shadow-xs backdrop-blur-md transition-colors hover:border-border hover:bg-background"
             >
               <IconArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>Series</span>
+              <span>{t("series")}</span>
             </Link>
           </div>
         </div>
@@ -552,7 +554,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="primary" size="s" onClick={handleSearchAll} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
                     <IconSearch className="size-3.5" />
-                    <span>Search Series</span>
+                    <span>{t("searchSeries")}</span>
                   </Button>
 
                   <Button
@@ -567,25 +569,25 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                     className="h-8 gap-1.5 rounded-xl border-primary/30 text-xs font-medium text-primary-vibrant hover:bg-primary-vibrant/10"
                   >
                     <IconSearch className="size-3.5" />
-                    <span>Interactive Search</span>
+                    <span>{t("interactiveSearch")}</span>
                   </Button>
 
                   <Button variant="outline" size="s" onClick={() => setIsFileManagerOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
                     <IconFolder className="size-3.5 text-blue-500" />
-                    <span>Manage Files</span>
+                    <span>{t("manageFiles")}</span>
                   </Button>
 
                   {borealisHref && (
                     <Link href={borealisHref} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-input bg-background px-3 text-xs font-medium text-primary-vibrant shadow-xs transition-colors hover:bg-accent">
                       <IconDeviceTv className="size-3.5" />
-                      <span>Open in Borealis</span>
+                      <span>{t("openInBorealis")}</span>
                     </Link>
                   )}
                 </div>
 
                 <Button variant="ghost" size="s" onClick={() => setIsDeleteDialogOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium text-negative-vibrant hover:bg-negative-vibrant/10">
                   <IconTrash className="size-3.5" />
-                  <span>Delete Series</span>
+                  <span>{t("deleteSeries")}</span>
                 </Button>
               </div>
             </div>
@@ -610,7 +612,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                   onClick={() => setIsSeasonPickerOpen((prev) => !prev)}
                   className={cn("h-9 gap-2 rounded-2xl border-border/70 bg-background/90 px-3 text-xs font-semibold shadow-xs transition-all hover:border-primary/50", isSeasonPickerOpen && "border-primary ring-2 ring-primary/20")}
                   aria-expanded={isSeasonPickerOpen}
-                  aria-label="Select Season"
+                  aria-label={t("selectSeason")}
                 >
                   <IconDeviceTv className="size-4 text-primary-vibrant" />
                   <span className="font-heading font-bold">{currentSeasonObj?.seasonNumber === 0 ? "Specials" : `Season ${activeSeason}`}</span>
@@ -627,7 +629,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                     <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
                       <div className="flex items-center gap-2">
                         <IconLayoutGrid className="size-4 text-primary-vibrant" />
-                        <span className="font-heading text-xs font-bold text-foreground">Select Season</span>
+                        <span className="font-heading text-xs font-bold text-foreground">{t("selectSeason")}</span>
                         <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
                           {seasonsList.length} total
                         </Badge>
@@ -636,7 +638,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                         type="button"
                         onClick={() => setIsSeasonPickerOpen(false)}
                         className="cursor-pointer rounded-lg p-1 text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
-                        aria-label="Close season picker"
+                        aria-label={t("closeSeasonPicker")}
                       >
                         <IconX className="size-3.5" />
                       </button>
@@ -648,7 +650,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                         <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
                         <Input
                           type="text"
-                          placeholder="Filter seasons (e.g. 15, specials)..."
+                          placeholder={t("filterSeasonsPlaceholder")}
                           value={seasonSearchQuery}
                           onChange={(e) => setSeasonSearchQuery(e.target.value)}
                           className="h-8 rounded-xl border-border/60 bg-background/50 ps-8 text-xs"
@@ -772,7 +774,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                 type="button"
                 onClick={() => scrollPills("left")}
                 className="hidden size-8 shrink-0 rounded-xl text-grey-vibrant hover:bg-accent hover:text-foreground sm:inline-flex"
-                aria-label="Scroll Seasons Left"
+                aria-label={t("scrollSeasonsLeft")}
               >
                 <IconChevronLeft className="size-4" />
               </Button>
@@ -828,7 +830,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                 type="button"
                 onClick={() => scrollPills("right")}
                 className="hidden size-8 shrink-0 rounded-xl text-grey-vibrant hover:bg-accent hover:text-foreground sm:inline-flex"
-                aria-label="Scroll Seasons Right"
+                aria-label={t("scrollSeasonsRight")}
               >
                 <IconChevronRight className="size-4" />
               </Button>
@@ -999,7 +1001,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                           <Button
                             variant="ghost"
                             size="s"
-                            aria-label="Interactive Search Episode"
+                            aria-label={t("interactiveSearchEpisode")}
                             onClick={() =>
                               setInteractiveSearchTarget({
                                 type: "episode",
@@ -1016,7 +1018,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                           <Button
                             variant="ghost"
                             size="s"
-                            aria-label="Automatic Search Episode"
+                            aria-label={t("automaticSearchEpisode")}
                             onClick={async () => {
                               try {
                                 await elysia.servarr.sonarr.command.post({
@@ -1056,7 +1058,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
                               <IconFileText className="size-3 text-primary-vibrant" />
-                              <span>Synopsis</span>
+                              <span>{t("synopsis")}</span>
                             </div>
                             <p className="text-xs leading-relaxed text-grey-vibrant/90 select-text">{ep.overview}</p>
                           </div>
@@ -1065,11 +1067,11 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                         {epFile && (
                           <div className="grid grid-cols-1 gap-2 border-t border-border/20 pt-1 font-mono text-[11px] sm:grid-cols-2">
                             <div>
-                              <span className="block text-[10px] text-grey-vibrant/70">File Path</span>
+                              <span className="block text-[10px] text-grey-vibrant/70">{t("filePath")}</span>
                               <span className="break-all text-foreground">{epFile.path || epFile.relativePath || "—"}</span>
                             </div>
                             <div>
-                              <span className="block text-[10px] text-grey-vibrant/70">Media Info</span>
+                              <span className="block text-[10px] text-grey-vibrant/70">{t("mediaInfo")}</span>
                               <span className="text-foreground">
                                 {mediaInfo?.resolution || "—"} • {mediaInfo?.videoCodec || "—"} • {mediaInfo?.audioCodec || "—"} ({mediaInfo?.audioChannels || "—"}ch)
                               </span>
@@ -1121,18 +1123,18 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="flex items-center justify-between">
-            <Label className="text-xs">Monitored</Label>
+            <Label className="text-xs">{t("monitored")}</Label>
             <Switch checked={editForm.monitored} onChange={(v) => setEditForm((prev) => ({ ...prev, monitored: v }))} />
           </div>
 
           <div className="flex items-center justify-between">
-            <Label className="text-xs">Use Season Folder</Label>
+            <Label className="text-xs">{t("useSeasonFolder")}</Label>
             <Switch checked={editForm.seasonFolder} onChange={(v) => setEditForm((prev) => ({ ...prev, seasonFolder: v }))} />
           </div>
 
           {qualityProfiles.length > 0 && (
             <div className="space-y-1.5">
-              <Label className="text-xs">Quality Profile</Label>
+              <Label className="text-xs">{t("qualityProfile")}</Label>
               <Select
                 value={String(editForm.qualityProfileId)}
                 onValueChange={(v) =>
@@ -1157,34 +1159,34 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Series Type</Label>
+            <Label className="text-xs">{t("seriesType")}</Label>
             <Select value={editForm.seriesType} onValueChange={(v) => setEditForm((prev) => ({ ...prev, seriesType: String(v) }))}>
               <SelectTrigger className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="standard">Standard</SelectItem>
-                  <SelectItem id="daily">Daily</SelectItem>
-                  <SelectItem id="anime">Anime</SelectItem>
+                  <SelectItem id="standard">{t("standard")}</SelectItem>
+                  <SelectItem id="daily">{t("daily")}</SelectItem>
+                  <SelectItem id="anime">{t("anime")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Monitor New Seasons</Label>
+            <Label className="text-xs">{t("monitorNewSeasons")}</Label>
             <Select value={editForm.monitorNewItems} onValueChange={(v) => setEditForm((prev) => ({ ...prev, monitorNewItems: String(v) }))}>
               <SelectTrigger className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="all">All</SelectItem>
-                  <SelectItem id="none">None</SelectItem>
+                  <SelectItem id="all">{t("all")}</SelectItem>
+                  <SelectItem id="none">{t("none")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Path</Label>
+            <Label className="text-xs">{t("path")}</Label>
             <Input value={editForm.path} onChange={(e) => setEditForm((prev) => ({ ...prev, path: e.target.value }))} className="h-9 font-mono text-xs" />
           </div>
         </div>

@@ -15,7 +15,8 @@
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
     "./*": "./src/*.ts",
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./locales/*.json": "./locales/*.json"
   },
   "dependencies": {
     "@NamelessLiberty/akaromi": "workspace:*",

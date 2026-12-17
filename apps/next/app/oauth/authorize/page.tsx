@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Spinner } from "@NamelessLiberty/hephaestus"
@@ -19,6 +20,7 @@ interface ClientData {
 }
 
 function OAuthAuthorizeContent(): React.JSX.Element {
+  const t = useTranslations("apps.oauth.authorize")
   const searchParams = useSearchParams()
   const router = useRouter()
   const { data: authSession, status: authStatus } = useSession()
@@ -47,7 +49,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   // Load client details and validation
   const loadAuthorizationInfo = useCallback(async () => {
     if (!clientId || !redirectUri) {
-      setErrorMessage("Missing required client_id or redirect_uri parameters.")
+      setErrorMessage(t("missingParams"))
       setIsLoading(false)
       return
     }
@@ -67,7 +69,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
       if (res.error) {
         const errData = res.error.value as { error_description?: string; message?: string } | undefined
-        setErrorMessage(errData?.error_description || errData?.message || "Invalid authorization request.")
+        setErrorMessage(errData?.error_description || errData?.message || t("invalidRequest"))
         setIsLoading(false)
         return
       }
@@ -77,11 +79,11 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         setClientData(data.client)
       }
     } catch (err: any) {
-      setErrorMessage(err.message || "Failed to validate authorization request.")
+      setErrorMessage(err.message || t("failedValidate"))
     } finally {
       setIsLoading(false)
     }
-  }, [clientId, redirectUri, scope, state, nonce, codeChallenge, codeChallengeMethod])
+  }, [clientId, redirectUri, scope, state, nonce, codeChallenge, codeChallengeMethod, t])
 
   useEffect(() => {
     if (authStatus === "authenticated") {
@@ -110,7 +112,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
       if (res.error) {
         const errData = res.error.value as { error_description?: string; message?: string } | undefined
-        const msg = errData?.error_description || errData?.message || "Failed to authorize application."
+        const msg = errData?.error_description || errData?.message || t("failedAuthorize")
         toast.error(msg)
         setIsSubmitting(false)
         return
@@ -121,7 +123,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         window.location.href = postData.redirectUrl
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to complete authorization.")
+      toast.error(err.message || t("failedComplete"))
       setIsSubmitting(false)
     }
   }
@@ -145,7 +147,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center p-4">
         <Spinner className="size-8 text-primary-vibrant" />
-        <p className="mt-4 text-sm text-grey-vibrant">Validating authorization request...</p>
+        <p className="mt-4 text-sm text-grey-vibrant">{t("validating")}</p>
       </div>
     )
   }
@@ -157,11 +159,11 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-negative-vibrant/10 text-negative-vibrant">
             <IconAlertCircle className="size-6" />
           </div>
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">Authorization Error</h1>
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">{t("errorTitle")}</h1>
           <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">{errorMessage}</p>
           <div className="mt-6 flex justify-center">
             <Button variant="outline" onClick={() => router.push("/")}>
-              Return to IRIS
+              {t("returnToIris")}
             </Button>
           </div>
         </div>
@@ -190,11 +192,11 @@ function OAuthAuthorizeContent(): React.JSX.Element {
                 <IconExternalLink className="size-3" />
               </a>
             ) : (
-              <span>wants to connect with your IRIS account</span>
+              <span>{t("wantsToConnect")}</span>
             )}
             {clientData?.isTrusted && (
               <Badge variant="secondary" className="h-4 px-1.5 py-0 text-[10px]">
-                Verified
+                {t("verified")}
               </Badge>
             )}
           </div>
@@ -202,7 +204,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
         {/* User Account Info */}
         <div className="flex items-center justify-between border-b border-border/70 bg-accent/20 px-6 py-3 text-xs">
-          <span className="text-grey-vibrant">Authorizing as:</span>
+          <span className="text-grey-vibrant">{t("authorizingAs")}</span>
           <span className="font-medium text-foreground">@{authSession?.user?.username || "user"}</span>
         </div>
 
@@ -211,13 +213,15 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-accent/10 p-3.5">
             <IconShieldCheck className="mt-0.5 size-4.5 shrink-0 text-primary-vibrant" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-foreground">Full Account Access</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-grey-vibrant">This application will be able to verify your identity and access your IRIS account data without scope restrictions.</p>
+              <p className="text-sm font-medium text-foreground">{t("fullAccessTitle")}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-grey-vibrant">{t("fullAccessDesc")}</p>
             </div>
           </div>
 
           <div className="mt-4 rounded-xl border border-border/40 bg-accent/20 p-3 text-[11px] leading-relaxed text-grey-vibrant">
-            By clicking <strong className="text-foreground">Authorize</strong>, you allow this application to access your account. You can revoke access at any time in your IRIS Account Settings.
+            {t.rich("consentNotice", {
+              strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+            })}
           </div>
         </div>
 
@@ -225,18 +229,18 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         <div className="flex items-center justify-end gap-3 border-t border-border bg-accent/30 px-6 py-4">
           <Button type="button" variant="outline" disabled={isSubmitting} onClick={handleCancel} className="h-9 px-4">
             <IconX className="me-1.5 size-4" />
-            Cancel
+            {t("cancel")}
           </Button>
           <Button type="button" disabled={isSubmitting} onClick={handleAuthorize} className="h-9 bg-primary-vibrant px-5 text-primary-vibrant-foreground hover:bg-primary-vibrant/90">
             {isSubmitting ? (
               <>
                 <Spinner className="me-2 size-4" />
-                Authorizing...
+                {t("authorizing")}
               </>
             ) : (
               <>
                 <IconCheck className="me-1.5 size-4" />
-                Authorize
+                {t("authorize")}
               </>
             )}
           </Button>

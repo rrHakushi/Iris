@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 import { IconBan, IconBroadcast, IconCalendarTime, IconCircleCheck, IconCircleDot, IconPlayerPause, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { getMediaStatusText, normalizeMediaStatus, type MediaStatus } from "./media-status-text"
@@ -44,10 +45,11 @@ function getMediaStatusIcon(canonical: MediaStatus): TablerIcon {
  * - i18n support via optional `t` prop (`borealis.components.media.status`)
  */
 export function MediaStatusBadge({ status, showDot = false, showIcon = true, size = "sm", className, t }: MediaStatusBadgeProps) {
+  const tDefault = useTranslations()
   if (!status) return null
 
   const canonical = normalizeMediaStatus(status)
-  const label = getMediaStatusText(status, t)
+  const label = getMediaStatusText(status, t ?? ((k) => tDefault(k)))
   const color = getMediaStatusColor(canonical)
   const dotBg = getMediaStatusDotBg(canonical)
   const Icon = getMediaStatusIcon(canonical)

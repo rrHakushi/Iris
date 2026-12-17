@@ -15,8 +15,10 @@ import {
   type ReliquaryDocDetail,
 } from "@NamelessLiberty/reliquary"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 export default function ReliquaryAiGuidePage() {
+  const t = useTranslations("reliquary.errors")
   const params = useParams<{ docId: string }>()
   const docId = params?.docId
   const { setActiveDoc } = useReliquaryContext()
@@ -73,7 +75,7 @@ export default function ReliquaryAiGuidePage() {
     return (
       <div className="p-6">
         <Alert priority="high">
-          <AlertHeader>Unable to load AI guide</AlertHeader>
+          <AlertHeader>{t("unableToLoadAiGuide")}</AlertHeader>
           <AlertBody>{error || "Document not found."}</AlertBody>
         </Alert>
       </div>

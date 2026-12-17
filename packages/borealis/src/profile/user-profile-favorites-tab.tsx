@@ -10,6 +10,7 @@ import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, type BorealisEn
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { toNormalizedMedia, toMediaListEntry } from "../lists/media-list-grid"
 import type { ListEntryData, MediaListType } from "../lists/types"
+import { useTranslations } from "next-intl"
 
 const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
 
@@ -51,6 +52,7 @@ export function invalidateClientFavorites(username?: string) {
 }
 
 export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.profile")
   const cacheKey = username
   const cached = favoritesClientCache.get(cacheKey)
   const isFresh = Boolean(cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS)
@@ -359,7 +361,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
       ) : totalFavoritesCount === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
           <IconHeart className="size-8 text-grey-vibrant/40" />
-          <h4 className="font-heading text-sm font-bold text-foreground">No favorites added yet</h4>
+          <h4 className="font-heading text-sm font-bold text-foreground">{t("noFavorites")}</h4>
           <p className="text-xs text-grey-vibrant">@{username} hasn&apos;t added any items to their favorites yet.</p>
         </div>
       ) : (

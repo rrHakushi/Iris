@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 import {
   Badge,
   Dialog,
@@ -20,6 +21,7 @@ interface CalendarDayDialogProps {
 }
 
 export function CalendarDayDialog({ open, onOpenChange, date, items, titlePreference }: CalendarDayDialogProps) {
+  const t = useTranslations("borealis.calendar")
   if (!date) return null
 
   const formattedDate = date.toLocaleDateString(undefined, {
@@ -36,7 +38,7 @@ export function CalendarDayDialog({ open, onOpenChange, date, items, titlePrefer
           <div className="flex items-center justify-between gap-2 pe-8">
             <DialogTitle className="text-base font-bold sm:text-lg">{formattedDate}</DialogTitle>
             <Badge variant="secondary">
-              {items.length} {items.length === 1 ? "release" : "releases"}
+              {t("releaseCount", { count: items.length })}
             </Badge>
           </div>
         </DialogHeader>

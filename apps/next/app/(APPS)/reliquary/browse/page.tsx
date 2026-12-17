@@ -195,7 +195,7 @@ export default function ReliquaryBrowsePage() {
                     setPage(1)
                     searchInputRef.current?.focus()
                   }}
-                  aria-label="Clear search"
+                  aria-label={tBrowse("clearSearch")}
                   className="size-7 rounded-lg text-grey-vibrant hover:bg-accent hover:text-foreground"
                 >
                   <IconX className="size-4" aria-hidden="true" />

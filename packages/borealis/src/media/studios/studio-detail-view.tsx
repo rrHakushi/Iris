@@ -34,6 +34,7 @@ import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { addBrowseVisitToStore } from "@NamelessLiberty/borealis/lib/browse-history"
+import { useTranslations } from "next-intl"
 
 interface StudioDetailViewProps {
   studio: StudioDetails
@@ -61,6 +62,7 @@ const MEDIA_TYPE_FILTERS: Array<{ value: MediaTypeFilter; label: string }> = [
 ]
 
 export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.Element {
+  const t = useTranslations("borealis.mediaDetail")
   const { user } = useUser()
   const mediaTitlePreference = getMediaPreferences(user?.customization).title || "primary"
 
@@ -265,7 +267,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                   className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-accent")}
                 >
                   <IconWorld className="size-4 opacity-70" />
-                  <span>Website</span>
+                  <span>{t("website")}</span>
                 </a>
               )}
 
@@ -308,7 +310,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
             <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-grey-vibrant" />
             <Input
               type="text"
-              placeholder="Search creations..."
+              placeholder={t("searchCreations")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-8 w-full rounded-2xl border border-border/50 bg-background/50 ps-8 pe-7 text-xs placeholder:text-grey-vibrant focus-visible:bg-background"
@@ -318,7 +320,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                 variant="ghost"
                 size="xs"
                 onPress={() => setSearchQuery("")}
-                aria-label="Clear creations search"
+                aria-label={t("clearCreationsSearch")}
                 className="absolute end-1.5 top-1/2 z-10 size-5 -translate-y-1/2 rounded-full text-grey-vibrant hover:text-foreground"
               >
                 <IconX className="size-3" />
@@ -407,7 +409,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
             {isLoadingMore ? (
               <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">
                 <IconLoader2 className="size-4 animate-spin text-primary-vibrant" />
-                <span>Loading more creations...</span>
+                <span>{t("loadingMoreCreations")}</span>
               </div>
             ) : hasMore ? (
               <Button variant="outline" size="s" onPress={loadMoreCreations} className="h-8 rounded-full border-border/60 px-4 text-xs font-semibold text-grey-vibrant hover:text-foreground">
@@ -424,7 +426,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
           <div className="flex size-14 items-center justify-center rounded-2xl bg-accent/50 text-grey-vibrant">
             <IconLayersLinked className="size-7 stroke-[1.5]" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-foreground">No creations found</h3>
+          <h3 className="mt-4 text-base font-semibold text-foreground">{t("noCreationsFound")}</h3>
           <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{searchQuery ? `No creations matched "${searchQuery}". Try clearing search or switching filter.` : "No creations recorded for this studio under the selected filter."}</p>
           {(searchQuery || selectedMediaType !== "ALL") && (
             <Button
@@ -454,6 +456,7 @@ interface StudioCreationCardProps {
 }
 
 function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCreationCardProps): React.JSX.Element {
+  const t = useTranslations("borealis.mediaDetail")
   const [imgError, setImgError] = useState(false)
 
   const title = (() => {
@@ -491,7 +494,7 @@ function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCr
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-1.5 text-grey-vibrant/60">
             <IconPhotoOff className="size-6" />
-            <span className="text-[10px] font-medium">No Image</span>
+            <span className="text-[10px] font-medium">{t("noImage")}</span>
           </div>
         )}
 
@@ -519,7 +522,7 @@ function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCr
         {/* Main studio indicator pill if isMain is true */}
         {item.isMain && (
           <div className="absolute start-1.5 bottom-1.5 opacity-90 transition-opacity">
-            <span className="rounded-md bg-primary-vibrant/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-primary-vibrant-foreground uppercase backdrop-blur-md">Main</span>
+            <span className="rounded-md bg-primary-vibrant/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-primary-vibrant-foreground uppercase backdrop-blur-md">{t("main")}</span>
           </div>
         )}
       </div>

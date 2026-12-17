@@ -34,6 +34,7 @@ import type {
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock } from "@NamelessLiberty/hephaestus/icons"
 import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
+import { useTranslations } from "next-intl"
 const DEFAULT_TITLE = "Unlock Encryption Vault"
 const DEFAULT_DESCRIPTION =
   "Enter your account password to decrypt your zero-knowledge encryption keys."
@@ -67,6 +68,7 @@ export function UnlockVault({
   autoFocus = true,
   className,
 }: UnlockVaultProps): React.JSX.Element {
+  const t = useTranslations("akaromi.unlock")
   const { unlockVault, isLoading } = useEncryption()
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -129,10 +131,10 @@ export function UnlockVault({
       )}
 
       <Field>
-        <FieldLabel htmlFor={inputId}>Account Password</FieldLabel>
+        <FieldLabel htmlFor={inputId}>{t("accountPassword")}</FieldLabel>
         <PasswordInput
           id={inputId}
-          placeholder="Enter your password"
+          placeholder={t("enterPassword")}
           value={password}
           onChange={(e) => {
             setPassword(e.target.value)

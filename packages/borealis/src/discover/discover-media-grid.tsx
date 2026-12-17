@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef } from "react"
+import { useTranslations } from "next-intl"
 import { IconInbox, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Button, Card, CardGroup, Grid, Skeleton, Spinner, cn } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, type BorealisEntityType } from "@NamelessLiberty/borealis"
@@ -31,6 +32,7 @@ export function DiscoverMediaGrid({
   onClearFilters,
   className,
 }: DiscoverMediaGridProps): React.JSX.Element {
+  const t = useTranslations("borealis.discover")
   const sentinelRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -87,12 +89,12 @@ export function DiscoverMediaGrid({
           <IconInbox className="size-7" />
         </div>
         <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">
-          {searchQuery ? `No ${category} found matching "${searchQuery}"` : `No ${category} found`}
+          {searchQuery
+            ? t("noResultsMatching", { category: t(`categories.${category}`), query: searchQuery })
+            : t("noResults", { category: t(`categories.${category}`) })}
         </h3>
         <p className="mt-1 max-w-sm text-xs text-grey-vibrant">
-          {searchQuery
-            ? "Try another keyword, or clear active filters to discover more media."
-            : "No items match your selected filters. Try clearing some filters to broaden your discovery."}
+          {searchQuery ? t("noResultsMatchingDesc") : t("noResultsDesc")}
         </p>
         {onClearFilters && (
           <Button
@@ -103,7 +105,7 @@ export function DiscoverMediaGrid({
             onClick={onClearFilters}
             className="mt-4 text-xs"
           >
-            Clear Filters
+            {t("clearFilters")}
           </Button>
         )}
       </Card>
@@ -134,7 +136,7 @@ export function DiscoverMediaGrid({
         {isLoadingMore && (
           <div className="flex items-center gap-2 text-xs text-grey-vibrant">
             <Spinner className="size-4" />
-            <span>Loading more {category}…</span>
+            <span>{t("loadingMore", { category: t(`categories.${category}`) })}</span>
           </div>
         )}
       </div>

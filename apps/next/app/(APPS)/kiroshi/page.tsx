@@ -20,6 +20,7 @@ import {
   KiroshiAnswersCard,
   KiroshiInfobox,
 } from "@NamelessLiberty/kiroshi"
+import { useTranslations } from "next-intl"
 
 interface CachedSearchPayload {
   results: SearchResult[]
@@ -47,6 +48,8 @@ function setClientCache(key: string, data: CachedSearchPayload) {
 }
 
 function KiroshiSearchContent(): React.JSX.Element {
+  const tUi = useTranslations("kiroshi.search")
+  const t = useTranslations("kiroshi.search")
   const router = useRouter()
   const searchParams = useSearchParams()
   const { status } = useSession()
@@ -404,12 +407,12 @@ function KiroshiSearchContent(): React.JSX.Element {
               <div className="space-y-2 rounded-2xl border border-destructive/40 bg-negative-vibrant/10 p-5 text-start">
                 <div className="flex items-center gap-2 font-semibold text-negative-vibrant">
                   <IconInfoCircle className="size-5" />
-                  <span>Search Notice</span>
+                  <span>{t("searchNotice")}</span>
                 </div>
                 <p className="text-sm text-(--foreground)/90">{searchError}</p>
                 <div className="pt-2">
                   <Button size="s" variant="outline" onClick={() => navigateToSearch(qParam, categoryParam)} className="text-xs">
-                    Try Again
+                    {tUi("tryAgain")}
                   </Button>
                 </div>
               </div>
@@ -419,7 +422,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {corrections.length > 0 && (
                   <div className="flex items-center gap-2 p-1 text-xs text-(--color-grey-vibrant)">
                     <IconSparkles className="size-3.5 text-(--color-primary-vibrant)" />
-                    <span>Did you mean:</span>
+                    <span>{t("didYouMean")}</span>
                     {corrections.map((corr) => (
                       <button key={corr} type="button" onClick={() => navigateToSearch(corr, categoryParam)} className="font-semibold text-(--color-primary-vibrant) italic hover:underline">
                         {corr}
@@ -438,7 +441,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                       <IconSearch className="size-6" />
                     </div>
                     <h3 className="text-base font-semibold">No results found for &ldquo;{qParam}&rdquo;</h3>
-                    <p className="mx-auto max-w-sm text-xs text-(--color-grey-vibrant)">Try different keywords, adjust SafeSearch filters, or switch categories.</p>
+                    <p className="mx-auto max-w-sm text-xs text-(--color-grey-vibrant)">{t("noResultsHint")}</p>
                   </div>
                 ) : isImages ? (
                   /* Images Grid - pure masonry across full width */
@@ -458,7 +461,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {isLoadingMore && (
                   <div className="flex items-center justify-center gap-2 py-6">
                     <Spinner className="size-5 text-(--color-primary-vibrant)" />
-                    <span className="text-xs text-(--color-grey-vibrant)">Loading more results...</span>
+                    <span className="text-xs text-(--color-grey-vibrant)">{t("loadingMore")}</span>
                   </div>
                 )}
 
@@ -466,7 +469,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {!isLoading && !isLoadingMore && hasMore && results.length > 0 && (
                   <div className="flex justify-center py-4">
                     <Button variant="outline" size="s" onClick={loadNextPage} className="text-xs">
-                      Load more results
+                      {tUi("loadMoreResults")}
                     </Button>
                   </div>
                 )}
@@ -474,7 +477,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {/* End of results indicator */}
                 {!hasMore && results.length > 0 && (
                   <div className="flex items-center justify-center py-8 text-xs text-(--color-grey-vibrant)/60">
-                    <span>End of search results</span>
+                    <span>{t("endOfResults")}</span>
                   </div>
                 )}
               </>

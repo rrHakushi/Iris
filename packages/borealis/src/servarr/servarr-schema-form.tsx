@@ -14,6 +14,7 @@ import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconEye, IconEyeOff, IconFolderOpen, IconPlugConnected, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp, type ServarrField, type ServarrValidationError } from "./servarr-client"
 import { ServarrFilesystemDialog } from "./servarr-filesystem-dialog"
+import { useTranslations } from "next-intl"
 
 export interface ServarrSchemaFieldsProps {
   app: ServarrApp
@@ -27,6 +28,7 @@ export interface ServarrSchemaFieldsProps {
  * Renders all non-hidden *arr `Field[]` inputs directly (no Advanced Mode toggle).
  */
 export function ServarrSchemaFields({ app, fields, onChange, onRunAction, validationErrors = [] }: ServarrSchemaFieldsProps) {
+  const t = useTranslations("borealis.servarr")
   const [revealed, setRevealed] = useState<Record<string, boolean>>({})
   const [fsField, setFsField] = useState<string | null>(null)
   const [actionBusy, setActionBusy] = useState<string | null>(null)
@@ -88,7 +90,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                   const matched = options.find((o) => String(o.value) === nextStr)
                   onChange(field.name, matched ? matched.value : nextStr)
                 }}
-                placeholder="Select..."
+                placeholder={t("selectPlaceholder")}
               >
                 <SelectTrigger className="border-zinc-800 bg-zinc-900 text-zinc-100">
                   <SelectValue />
@@ -214,7 +216,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                 />
               )}
               {isPath && (
-                <Button size="s" variant="outline" onClick={() => setFsField(field.name)} aria-label="Browse path">
+                <Button size="s" variant="outline" onClick={() => setFsField(field.name)} aria-label={t("browsePath")}>
                   <IconFolderOpen className="size-4" />
                 </Button>
               )}
@@ -251,6 +253,7 @@ export interface ServarrProviderModalProps {
 }
 
 export function ServarrProviderModal({ isOpen, onClose, app, resource, title, initialItem, schemas, onSaved }: ServarrProviderModalProps) {
+  const t = useTranslations("borealis.servarr")
   const [draft, setDraft] = useState<any>(() => initialItem ?? null)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
@@ -365,20 +368,20 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5 text-start">
-              <Label className="text-xs font-medium text-zinc-200">Name</Label>
+              <Label className="text-xs font-medium text-zinc-200">{t("name")}</Label>
               <Input value={draft.name ?? ""} onChange={(e) => setDraft((prev: any) => ({ ...prev, name: e.target.value }))} className="border-zinc-800 bg-zinc-900 text-zinc-100" />
             </div>
 
             {"enable" in draft && (
               <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
-                <Label className="text-sm text-zinc-100">Enable</Label>
+                <Label className="text-sm text-zinc-100">{t("enable")}</Label>
                 <Switch checked={Boolean(draft.enable)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enable: v }))} />
               </div>
             )}
 
             {"enabled" in draft && (
               <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
-                <Label className="text-sm text-zinc-100">Enabled</Label>
+                <Label className="text-sm text-zinc-100">{t("enabled")}</Label>
                 <Switch checked={Boolean(draft.enabled)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enabled: v }))} />
               </div>
             )}
@@ -402,7 +405,7 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
 
             {"priority" in draft && (
               <div className="space-y-1.5 text-start">
-                <Label className="text-xs font-medium text-zinc-200">Priority</Label>
+                <Label className="text-xs font-medium text-zinc-200">{t("priority")}</Label>
                 <Input
                   type="number"
                   value={draft.priority ?? 25}

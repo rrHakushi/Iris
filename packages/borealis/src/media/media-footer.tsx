@@ -11,6 +11,7 @@ import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
 import type { NormalizedMediaData } from "./media-types"
+import { useTranslations } from "next-intl"
 
 const CreateOtherItemDialog = dynamic(() => import("../lists/other/create-other-item-dialog").then((m) => m.CreateOtherItemDialog), { ssr: false })
 
@@ -19,6 +20,7 @@ interface MediaFooterProps {
 }
 
 export function MediaFooter({ media }: MediaFooterProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const router = useRouter()
   const { user } = useUser()
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -240,7 +242,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
             <IconWorld className="size-4 text-primary-vibrant" aria-hidden="true" />
-            <span>Data Sources</span>
+            <span>{t("dataSources")}</span>
           </div>
 
           {dataSources.length > 0 ? (
@@ -260,7 +262,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
               )}
             </div>
           ) : (
-            <span className="text-grey-vibrant/70 italic">External sources not linked</span>
+            <span className="text-grey-vibrant/70 italic">{t("externalSourcesNotLinked")}</span>
           )}
         </div>
 
@@ -270,7 +272,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
             ? (user?.id === media.creatorId || isAdmin) && (
                 <Button type="button" variant="outline" size="s" onClick={() => setIsEditOtherOpen(true)} className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground">
                   <IconEdit className="size-3.5" aria-hidden="true" />
-                  <span>Edit item</span>
+                  <span>{t("editItem")}</span>
                 </Button>
               )
             : isAdmin && (
@@ -283,14 +285,14 @@ export function MediaFooter({ media }: MediaFooterProps) {
                   className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
                 >
                   <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
-                  <span>{isRefreshing ? "Refreshing..." : "Refresh data"}</span>
+                  <span>{isRefreshing ? t("refreshing") : t("refreshData")}</span>
                 </Button>
               )}
 
           {updatedFormatted && (
             <div className="flex items-center gap-1.5 text-grey-vibrant" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
+              <span suppressHydrationWarning>{t("lastUpdated", { date: updatedFormatted })}</span>
             </div>
           )}
         </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Image from "next/image"
 import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
@@ -83,7 +84,10 @@ function isValidFrameUrl(url?: string | null): url is string {
   return trimmed !== "" && trimmed !== "none" && (trimmed.startsWith("/") || trimmed.startsWith("http") || trimmed.startsWith("data:"))
 }
 
-function formatCommentDate(dateStr: string | Date): {
+function formatCommentDate(
+  dateStr: string | Date,
+  t: (key: string, values?: Record<string, any>) => string
+): {
   relative: string
   full: string
 } {
@@ -100,10 +104,10 @@ function formatCommentDate(dateStr: string | Date): {
     const diffHour = Math.floor(diffMin / 60)
     const diffDay = Math.floor(diffHour / 24)
 
-    if (diffSec < 45) return { relative: "just now", full }
-    if (diffMin < 60) return { relative: `${diffMin}m ago`, full }
-    if (diffHour < 24) return { relative: `${diffHour}h ago`, full }
-    if (diffDay < 7) return { relative: `${diffDay}d ago`, full }
+    if (diffSec < 45) return { relative: t("time.justNow"), full }
+    if (diffMin < 60) return { relative: t("time.minutesAgo", { count: diffMin }), full }
+    if (diffHour < 24) return { relative: t("time.hoursAgo", { count: diffHour }), full }
+    if (diffDay < 7) return { relative: t("time.daysAgo", { count: diffDay }), full }
     return {
       relative: d.toLocaleDateString(undefined, { dateStyle: "medium" }),
       full,
@@ -115,6 +119,7 @@ function formatCommentDate(dateStr: string | Date): {
 }
 
 export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }: UserProfileCommentsProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.comments")
   const { data: session, status } = useSession()
   const isAuthenticated = status === "authenticated" && Boolean(session?.user?.id)
 
@@ -205,7 +210,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
   const startRateLimitCountdown = (seconds: number) => {
     if (rateLimitTimerRef.current) clearInterval(rateLimitTimerRef.current)
     setRateLimitSeconds(seconds)
-    toast.error(`Please wait ${seconds}s before commenting again.`)
+    toast.error(t("rateLimitError", { seconds }))
 
     let remaining = seconds
     rateLimitTimerRef.current = setInterval(() => {
@@ -224,7 +229,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
     if (!commentText.trim() || !isAuthenticated) return
 
     if (rateLimitSeconds) {
-      toast.error(`Please wait ${rateLimitSeconds}s before commenting again.`)
+      toast.error(t("rateLimitError", { seconds: rateLimitSeconds }))
       return
     }
 
@@ -246,7 +251,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
       if (!res.error && res.data?.success) {
         setCommentText("")
         setIsSpoiler(false)
-        toast.success("Comment posted!")
+        toast.success(t("commentPosted"))
         if (currentPage === 1) {
           fetchComments(1)
         } else {
@@ -254,10 +259,10 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
         }
       } else {
         const rawErr = (res.error as any)?.value?.message || (res.error as any)?.message
-        toast.error(rawErr || "Failed to post comment.")
+        toast.error(rawErr || t("commentPostFailed"))
       }
     } catch {
-      toast.error("Failed to post comment.")
+      toast.error(t("commentPostFailed"))
     } finally {
       setIsSubmittingComment(false)
     }
@@ -274,12 +279,12 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
         setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, reply: createdReply as any } : c)))
         setReplyingToId(null)
         setReplyText("")
-        toast.success("Reply posted!")
+        toast.success(t("replyPosted"))
       } else {
-        toast.error("Failed to post reply.")
+        toast.error(t("replyPostFailed"))
       }
     } catch {
-      toast.error("Failed to post reply.")
+      toast.error(t("replyPostFailed"))
     } finally {
       setIsSubmittingReply(false)
     }
@@ -296,12 +301,12 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
         setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, reply: updatedReply as any } : c)))
         setEditingReplyId(null)
         setEditReplyText("")
-        toast.success("Reply updated!")
+        toast.success(t("replyUpdated"))
       } else {
-        toast.error("Failed to update reply.")
+        toast.error(t("replyUpdateFailed"))
       }
     } catch {
-      toast.error("Failed to update reply.")
+      toast.error(t("replyUpdateFailed"))
     } finally {
       setIsSavingEditReply(false)
     }
@@ -315,13 +320,13 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
 
       if (!res.error) {
         setComments((prev) => prev.map((c) => (c.id === deleteReplyTarget.commentId ? { ...c, reply: null } : c)))
-        toast.success("Reply deleted.")
+        toast.success(t("replyDeleted"))
         setDeleteReplyTarget(null)
       } else {
-        toast.error("Failed to delete reply.")
+        toast.error(t("replyDeleteFailed"))
       }
     } catch {
-      toast.error("Failed to delete reply.")
+      toast.error(t("replyDeleteFailed"))
     } finally {
       setIsDeletingReply(false)
     }
@@ -334,14 +339,14 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
       const res = await elysia.eleuthia.comments({ commentId: deleteCommentTarget.id }).delete()
 
       if (!res.error) {
-        toast.success("Comment deleted.")
+        toast.success(t("commentDeleted"))
         setDeleteCommentTarget(null)
         fetchComments(currentPage)
       } else {
-        toast.error("Failed to delete comment.")
+        toast.error(t("commentDeleteFailed"))
       }
     } catch {
-      toast.error("Failed to delete comment.")
+      toast.error(t("commentDeleteFailed"))
     } finally {
       setIsDeletingComment(false)
     }
@@ -357,17 +362,17 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <IconMessages className="size-4 text-(--color-primary-vibrant)" />
-            <h3 className="font-heading text-sm font-bold text-(--foreground)">Comments</h3>
+            <h3 className="font-heading text-sm font-bold text-(--foreground)">{t("title")}</h3>
           </div>
           <span className="text-xs font-semibold text-(--color-grey-vibrant)">
-            {totalComments} {totalComments === 1 ? "comment" : "comments"}
+            {totalComments === 1 ? t("commentCountSingular", { count: totalComments }) : t("commentCountPlural", { count: totalComments })}
           </span>
         </div>
 
         {isAuthenticated ? (
           <form onSubmit={handlePostComment} className="space-y-2.5">
             <Textarea
-              placeholder={`Leave a message for @${username}...`}
+              placeholder={t("commentPlaceholder", { username })}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               onFocus={() => setIsFocused(true)}
@@ -388,7 +393,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                   <Switch checked={isSpoiler} onCheckedChange={setIsSpoiler} disabled={isSubmittingComment} />
                   <div className="flex items-center gap-1">
                     {isSpoiler ? <IconEyeOff className="size-3.5 text-destructive" /> : <IconEye className="size-3.5" />}
-                    <span className={cn(isSpoiler && "font-semibold text-destructive")}>Mark as spoiler</span>
+                    <span className={cn(isSpoiler && "font-semibold text-destructive")}>{t("markAsSpoiler")}</span>
                   </div>
                 </label>
 
@@ -405,24 +410,24 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                     disabled={isSubmittingComment}
                     className="h-7 cursor-pointer rounded-xl px-2.5 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
                   >
-                    Cancel
+                    {t("cancel")}
                   </Button>
 
                   <Button type="submit" variant="primary" size="s" disabled={isSubmittingComment || !commentText.trim() || Boolean(rateLimitSeconds)} className="h-7 cursor-pointer gap-1.5 rounded-xl px-3 text-xs shadow-xs">
                     {isSubmittingComment ? (
                       <>
                         <IconLoader2 className="size-3.5 animate-spin" />
-                        <span>Posting...</span>
+                        <span>{t("posting")}</span>
                       </>
                     ) : rateLimitSeconds ? (
                       <>
                         <IconClock className="size-3.5 animate-pulse" />
-                        <span>Wait {rateLimitSeconds}s</span>
+                        <span>{t("waitSeconds", { seconds: rateLimitSeconds })}</span>
                       </>
                     ) : (
                       <>
                         <IconSend className="size-3.5" />
-                        <span>Post Comment</span>
+                        <span>{t("postComment")}</span>
                       </>
                     )}
                   </Button>
@@ -433,7 +438,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
         ) : (
           <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-(--border)/60 py-3 text-xs text-(--color-grey-vibrant)">
             <IconLock className="size-3.5" />
-            <span>Sign in to leave a message on @{username}&apos;s profile.</span>
+            <span>{t("signInToComment", { username })}</span>
           </div>
         )}
       </div>
@@ -454,13 +459,13 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
       ) : comments.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-(--border)/60 bg-(--surface)/20 py-8 text-center">
           <IconMessages className="size-6 text-(--color-grey-vibrant)/40" />
-          <p className="text-xs font-medium text-(--color-grey-vibrant)">No comments yet. Be the first to say hello!</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">{t("empty")}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {comments.map((comment) => {
             const isRevealed = revealedSpoilers.has(comment.id)
-            const commentDate = formatCommentDate(comment.createdAt)
+            const commentDate = formatCommentDate(comment.createdAt, t)
             const authorStyle = getDisplayNameStyleCss(comment.author.displayNameStyle ?? undefined)
             const authorEffect = getDisplayNameEffectClasses(comment.author.displayNameStyle?.effect ?? undefined)
             const authorName = comment.author.displayName || comment.author.username
@@ -470,7 +475,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
             const canDeleteComment = isOwner || isCommentAuthor
 
             const reply = comment.reply
-            const replyDate = reply ? formatCommentDate(reply.createdAt) : null
+            const replyDate = reply ? formatCommentDate(reply.createdAt, t) : null
             const replyAuthorName = reply ? reply.author.displayName || reply.author.username : ""
 
             return (
@@ -485,7 +490,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                       </Avatar>
                       {hasAuthorFrame && (
                         <div className="pointer-events-none absolute -inset-1 z-10 size-11 max-w-none select-none">
-                          <Image src={comment.author.avatarFrame!} alt="Frame" fill sizes="44px" unoptimized className="object-contain" />
+                          <Image src={comment.author.avatarFrame!} alt={t("frameAlt")} fill sizes="44px" unoptimized className="object-contain" />
                         </div>
                       )}
                     </Link>
@@ -498,7 +503,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                         {comment.author.username.toLowerCase() === username.toLowerCase() && (
                           <Badge className="h-4 gap-0.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">
                             <IconCrown className="size-2.5" />
-                            <span>Owner</span>
+                            <span>{t("ownerBadge")}</span>
                           </Badge>
                         )}
                         <span className="text-[10px] text-(--color-grey-vibrant)" title={commentDate.full}>
@@ -511,7 +516,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
 
                   {/* Actions (Delete for owner/author) */}
                   {canDeleteComment && (
-                    <button type="button" onClick={() => setDeleteCommentTarget(comment)} className="cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:text-destructive hover:opacity-100" title="Delete comment">
+                    <button type="button" onClick={() => setDeleteCommentTarget(comment)} className="cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:text-destructive hover:opacity-100" title={t("deleteCommentTitle")}>
                       <IconTrash className="size-3.5" />
                     </button>
                   )}
@@ -526,9 +531,9 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                     >
                       <div className="flex items-center gap-1.5">
                         <IconEyeOff className="size-3.5" />
-                        <span>Spoiler warning: Click to reveal message</span>
+                        <span>{t("spoilerWarning")}</span>
                       </div>
-                      <span className="text-[10px] underline">Reveal</span>
+                      <span className="text-[10px] underline">{t("reveal")}</span>
                     </div>
                   ) : (
                     <div>
@@ -536,7 +541,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                       {comment.isSpoiler && (
                         <button type="button" onClick={() => toggleSpoiler(comment.id)} className="mt-1.5 flex cursor-pointer items-center gap-1 text-[10px] text-(--color-grey-vibrant) hover:text-(--foreground)">
                           <IconEye className="size-3" />
-                          <span>Hide spoiler</span>
+                          <span>{t("hideSpoiler")}</span>
                         </button>
                       )}
                     </div>
@@ -550,7 +555,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                       <div className="flex items-center gap-2">
                         <IconCornerDownRight className="size-3.5 text-(--color-primary-vibrant)" />
                         <span className="text-xs font-bold text-(--foreground)">{replyAuthorName}</span>
-                        <Badge className="h-3.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">Owner Reply</Badge>
+                        <Badge className="h-3.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">{t("ownerReplyBadge")}</Badge>
                         <span className="text-[10px] text-(--color-grey-vibrant)" title={replyDate?.full}>
                           • {replyDate?.relative}
                         </span>
@@ -565,11 +570,11 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                               setEditReplyText(reply.content)
                             }}
                             className="cursor-pointer text-(--color-grey-vibrant) hover:text-(--foreground)"
-                            title="Edit reply"
+                            title={t("editReplyTitle")}
                           >
                             <IconPencil className="size-3" />
                           </button>
-                          <button type="button" onClick={() => setDeleteReplyTarget(reply)} className="cursor-pointer text-(--color-grey-vibrant) hover:text-destructive" title="Delete reply">
+                          <button type="button" onClick={() => setDeleteReplyTarget(reply)} className="cursor-pointer text-(--color-grey-vibrant) hover:text-destructive" title={t("deleteReplyTitle")}>
                             <IconTrash className="size-3" />
                           </button>
                         </div>
@@ -581,10 +586,10 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                         <Textarea value={editReplyText} onChange={(e) => setEditReplyText(e.target.value)} rows={2} className="min-h-[40px] text-xs" />
                         <div className="flex justify-end gap-1.5">
                           <Button variant="ghost" size="s" onClick={() => setEditingReplyId(null)} className="h-6 text-[10px]">
-                            Cancel
+                            {t("cancel")}
                           </Button>
                           <Button variant="primary" size="s" disabled={isSavingEditReply || !editReplyText.trim()} onClick={() => handleSaveEditReply(comment.id)} className="h-6 text-[10px]">
-                            Save
+                            {t("save")}
                           </Button>
                         </div>
                       </div>
@@ -605,19 +610,19 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                       className="flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-(--color-primary-vibrant) hover:underline"
                     >
                       <IconCornerDownRight className="size-3" />
-                      <span>Reply to comment</span>
+                      <span>{t("replyToComment")}</span>
                     </button>
                   </div>
                 ) : isOwner && replyingToId === comment.id ? (
                   <div className="mt-3 ml-8 space-y-2 rounded-xl border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/5 p-3">
-                    <Textarea placeholder="Write your reply as profile owner..." value={replyText} onChange={(e) => setReplyText(e.target.value)} rows={2} className="min-h-[44px] text-xs" />
+                    <Textarea placeholder={t("replyPlaceholder")} value={replyText} onChange={(e) => setReplyText(e.target.value)} rows={2} className="min-h-[44px] text-xs" />
                     <div className="flex justify-end gap-2">
                       <Button variant="ghost" size="s" onClick={() => setReplyingToId(null)} className="h-7 text-xs">
-                        Cancel
+                        {t("cancel")}
                       </Button>
                       <Button variant="primary" size="s" disabled={isSubmittingReply || !replyText.trim()} onClick={() => handlePostReply(comment.id)} className="h-7 gap-1 text-xs">
                         <IconSend className="size-3" />
-                        <span>Reply</span>
+                        <span>{t("reply")}</span>
                       </Button>
                     </div>
                   </div>
@@ -655,15 +660,15 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
       <Dialog open={Boolean(deleteCommentTarget)} onOpenChange={(open) => !open && setDeleteCommentTarget(null)}>
         <DialogContent size="m" className="p-4 sm:p-5">
           <DialogHeader>
-            <DialogTitle className="text-sm font-bold">Delete Comment</DialogTitle>
-            <DialogDescription className="text-xs text-(--color-grey-vibrant)">Are you sure you want to delete this comment? This action cannot be undone.</DialogDescription>
+            <DialogTitle className="text-sm font-bold">{t("deleteCommentDialogTitle")}</DialogTitle>
+            <DialogDescription className="text-xs text-(--color-grey-vibrant)">{t("deleteCommentDialogDesc")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4 flex gap-2">
             <Button type="button" variant="ghost" size="s" onClick={() => setDeleteCommentTarget(null)}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="button" variant="destructive" size="s" disabled={isDeletingComment} onClick={handleConfirmDeleteComment}>
-              {isDeletingComment ? "Deleting..." : "Delete"}
+              {isDeletingComment ? t("deleting") : t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -673,15 +678,15 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
       <Dialog open={Boolean(deleteReplyTarget)} onOpenChange={(open) => !open && setDeleteReplyTarget(null)}>
         <DialogContent size="m" className="p-4 sm:p-5">
           <DialogHeader>
-            <DialogTitle className="text-sm font-bold">Delete Reply</DialogTitle>
-            <DialogDescription className="text-xs text-(--color-grey-vibrant)">Are you sure you want to remove your reply?</DialogDescription>
+            <DialogTitle className="text-sm font-bold">{t("deleteReplyDialogTitle")}</DialogTitle>
+            <DialogDescription className="text-xs text-(--color-grey-vibrant)">{t("deleteReplyDialogDesc")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4 flex gap-2">
             <Button type="button" variant="ghost" size="s" onClick={() => setDeleteReplyTarget(null)}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button type="button" variant="destructive" size="s" disabled={isDeletingReply} onClick={handleConfirmDeleteReply}>
-              {isDeletingReply ? "Deleting..." : "Delete"}
+              {isDeletingReply ? t("deleting") : t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

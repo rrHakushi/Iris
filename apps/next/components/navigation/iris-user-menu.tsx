@@ -926,7 +926,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               size="xs"
               iconOnly
               className={cn("relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
-              aria-label="Preferences"
+              aria-label={t("preferences")}
             >
               <IconAdjustmentsHorizontal className="size-4" />
               {status === "authenticated" && (
@@ -939,7 +939,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               )}
             </DropdownTrigger>
           </TooltipTrigger>
-          <TooltipContent>Vault, Theme &amp; Language</TooltipContent>
+          <TooltipContent>{t("vaultThemeLanguage")}</TooltipContent>
         </Tooltip>
 
         <DropdownContent side={isCompact ? "bottom" : "top"} align="end" offset={6} className="z-[80]! min-w-52 rounded-2xl p-1.5">
@@ -963,7 +963,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                     <IconLock className="size-3.5 text-amber-500" />
                   )}
                   <span className="font-medium">
-                    {isEncryptionActive ? "Lock Vault" : "Unlock Vault"}
+                    {isEncryptionActive ? t("lockVault") : t("unlockVault")}
                   </span>
                 </span>
                 <Badge
@@ -973,7 +973,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                     isEncryptionActive ? "text-emerald-500" : "border-amber-500/40 text-amber-500"
                   )}
                 >
-                  {isEncryptionActive ? "Unlocked" : "Locked"}
+                  {isEncryptionActive ? t("vaultUnlocked") : t("vaultLocked")}
                 </Badge>
               </DropdownItem>
               <DropdownSeparator />
@@ -991,15 +991,17 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 ) : (
                   <IconMoon className="size-3.5" />
                 )}
-                <span>Theme</span>
+                <span>{t("theme")}</span>
               </span>
-              <span className="mr-1 text-[10px] text-grey-vibrant capitalize">{activeTheme || "dark"}</span>
+              <span className="mr-1 text-[10px] text-grey-vibrant">
+                {activeTheme === "light" ? t("themeLight") : activeTheme === "amoled" ? t("themeAmoled") : t("themeDark")}
+              </span>
             </DropdownSubTrigger>
             <DropdownSubContent className="z-[90]! min-w-36 rounded-2xl p-1.5">
               {[
-                { id: "dark", label: "Dark", icon: <IconMoon className="size-3.5" /> },
-                { id: "light", label: "Light", icon: <IconSun className="size-3.5" /> },
-                { id: "amoled", label: "AMOLED", icon: <IconMoonStars className="size-3.5" /> },
+                { id: "dark", label: t("themeDark"), icon: <IconMoon className="size-3.5" /> },
+                { id: "light", label: t("themeLight"), icon: <IconSun className="size-3.5" /> },
+                { id: "amoled", label: t("themeAmoled"), icon: <IconMoonStars className="size-3.5" /> },
               ].map((themeOption) => {
                 const isCurrent = activeTheme === themeOption.id
                 return (
@@ -1138,7 +1140,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                         "relative size-7 cursor-pointer rounded-lg border border-border/50 bg-background/50 p-0 text-grey-vibrant transition-all hover:bg-background hover:text-foreground",
                         (filterAppIds.length > 0 || filterGroups.length > 0) && "border-primary/40 text-primary-vibrant"
                       )}
-                      aria-label="Filter bookmarks"
+                      aria-label={tApp("filterBookmarks")}
                     >
                       <IconFilter className="size-3.5" />
                       {(filterAppIds.length > 0 || filterGroups.length > 0) && (
@@ -1148,7 +1150,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       )}
                     </DropdownTrigger>
                   </TooltipTrigger>
-                  <TooltipContent>Filter Apps &amp; Groups</TooltipContent>
+                  <TooltipContent>{t("filterAppsAndGroups")}</TooltipContent>
                 </Tooltip>
                 <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-44 rounded-2xl p-1.5">
                   <DropdownSub>
@@ -1334,7 +1336,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   </DropdownTrigger>
                   <DropdownContent side="bottom" align="start" offset={4} className="z-[90]! min-w-44 rounded-2xl p-1.5">
                     <DropdownItem onClick={() => setBmAppId("")} className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-                      <span className="text-grey-vibrant">None</span>
+                      <span className="text-grey-vibrant">{tApp("noApp")}</span>
                       {!bmAppId && <IconCheck className="size-3.5 text-primary-vibrant" />}
                     </DropdownItem>
                     <DropdownSeparator />
@@ -1420,12 +1422,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                     <span className="flex size-4 shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor) }}>
                       {renderBookmarkIcon(bmIcon, "size-4", { color: resolveColorValue(bmColor) })}
                     </span>
-                    <span className="truncate text-grey-vibrant">Icon</span>
+                    <span className="truncate text-grey-vibrant">{tApp("bookmarkIcon")}</span>
                   </PopoverTrigger>
                   <PopoverContent side="top" align="start" offset={6} className="z-[90]! w-72 rounded-2xl p-2.5 shadow-xl">
                     <IconSelector
                       value={bmIcon}
                       onValueChange={setBmIcon}
+                      placeholder={tApp("searchIcons")}
                       extraItems={BOOKMARK_ICON_OPTIONS.filter((o) => o.type === "app").map((o) => ({
                         id: o.id,
                         label: o.label,
@@ -1446,7 +1449,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       className="size-3.5 shrink-0 rounded-full border border-border/60"
                       style={{ backgroundColor: resolveColorValue(bmColor) }}
                     />
-                    <span className="truncate text-grey-vibrant">Color</span>
+                    <span className="truncate text-grey-vibrant">{tApp("bookmarkColor")}</span>
                   </PopoverTrigger>
                   <PopoverContent side="top" align="end" offset={6} className="z-[90]! w-64 rounded-2xl p-2.5 shadow-xl">
                     <ColorSelector value={bmColor} onValueChange={setBmColor} allowCustom />
@@ -1568,15 +1571,15 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       const res = await elysia.eleuthia.friends.requests({ requestId }).respond.post({ action })
       if (!res.error) {
         setIncomingRequests((prev) => prev.filter((r) => r.id !== requestId))
-        toast.success(action === "ACCEPT" ? "Friend request accepted" : "Friend request declined")
+        toast.success(action === "ACCEPT" ? t("friendRequestAccepted") : t("friendRequestDeclined"))
         if (action === "ACCEPT") {
           void fetchFriendsData()
         }
       } else {
-        toast.error("Failed to respond to request")
+        toast.error(t("failedRespondRequest"))
       }
     } catch {
-      toast.error("Failed to respond to request")
+      toast.error(t("failedRespondRequest"))
     } finally {
       setFriendActionLoadingIds((prev) => ({ ...prev, [requestId]: false }))
     }
@@ -1588,12 +1591,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       const res = await elysia.eleuthia.friends.requests({ requestId }).delete()
       if (!res.error) {
         setOutgoingRequests((prev) => prev.filter((r) => r.id !== requestId))
-        toast.success("Friend request cancelled")
+        toast.success(t("friendRequestCancelled"))
       } else {
-        toast.error("Failed to cancel request")
+        toast.error(t("failedCancelRequest"))
       }
     } catch {
-      toast.error("Failed to cancel request")
+      toast.error(t("failedCancelRequest"))
     } finally {
       setFriendActionLoadingIds((prev) => ({ ...prev, [requestId]: false }))
     }
@@ -1605,12 +1608,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       const res = await elysia.eleuthia.friends({ friendId: friend.id }).delete()
       if (!res.error) {
         setFriendsList((prev) => prev.filter((f) => f.id !== friend.id))
-        toast.success(`Removed @${friend.user.username} from friends`)
+        toast.success(t("removedFromFriends", { username: friend.user.username }))
       } else {
-        toast.error("Failed to remove friend")
+        toast.error(t("failedRemoveFriend"))
       }
     } catch {
-      toast.error("Failed to remove friend")
+      toast.error(t("failedRemoveFriend"))
     } finally {
       setFriendActionLoadingIds((prev) => ({ ...prev, [friend.id]: false }))
     }
@@ -1622,12 +1625,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       const res = await elysia.eleuthia.friends.block({ blockId }).delete()
       if (!res.error) {
         setBlockedUsers((prev) => prev.filter((b) => b.id !== blockId))
-        toast.success(`Unblocked @${targetUsername}`)
+        toast.success(t("unblockedUser", { username: targetUsername }))
       } else {
-        toast.error("Failed to unblock user")
+        toast.error(t("failedUnblockUser"))
       }
     } catch {
-      toast.error("Failed to unblock user")
+      toast.error(t("failedUnblockUser"))
     } finally {
       setFriendActionLoadingIds((prev) => ({ ...prev, [blockId]: false }))
     }
@@ -1644,16 +1647,16 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         message: addFriendMessage.trim() || undefined,
       })
       if (!res.error && res.data?.success) {
-        toast.success(`Friend request sent to @${target}`)
+        toast.success(t("friendRequestSent", { username: target }))
         setAddFriendUsername("")
         setAddFriendMessage("")
         void fetchFriendsData()
         setFriendsSubTab("requests")
       } else {
-        toast.error((res.error as any)?.value?.error || "Failed to send friend request")
+        toast.error((res.error as any)?.value?.error || t("failedSendFriendRequest"))
       }
     } catch {
-      toast.error("Failed to send friend request")
+      toast.error(t("failedSendFriendRequest"))
     } finally {
       setIsSendingFriendRequest(false)
     }
@@ -1698,7 +1701,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               size="s"
               value={filters.search}
               onChange={(e) => updateFilter("search", e.target.value)}
-              placeholder="Search..."
+              placeholder={t("searchNotifications")}
               className="h-7 ps-6 pe-6 text-[11px]"
             />
             {filters.search && (
@@ -1890,7 +1893,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         <div className="flex shrink-0 items-center gap-1.5">
           <IconUsers className="size-3.5 text-grey-vibrant" />
           <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">
-            {friendsSubTab === "friends" ? t("friends") : friendsSubTab === "requests" ? "Requests" : friendsSubTab === "add" ? "Add Friend" : "Blocked"}
+            {friendsSubTab === "friends" ? t("friends") : friendsSubTab === "requests" ? t("friendsRequests") : friendsSubTab === "add" ? t("addFriend") : t("friendsBlocked")}
           </span>
         </div>
 
@@ -1901,7 +1904,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               type="text"
               value={friendsSearchQuery}
               onChange={(e) => setFriendsSearchQuery(e.target.value)}
-              placeholder="Search friends..."
+              placeholder={t("searchFriendsPlaceholder")}
               className="h-7 w-full rounded-lg border border-border/50 bg-background/60 px-2.5 pe-6 text-[11px] font-normal text-foreground transition-all placeholder:text-grey-vibrant/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
             />
             {friendsSearchQuery && (
@@ -1929,7 +1932,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                     "relative size-7 cursor-pointer rounded-lg border border-border/50 bg-background/50 p-0 text-grey-vibrant transition-all hover:bg-background hover:text-foreground",
                     friendsSubTab !== "friends" && friendsSubTab !== "add" && "border-primary-vibrant/50 text-primary-vibrant"
                   )}
-                  aria-label="Friends view"
+                  aria-label={t("friendsView")}
                 >
                   <IconFilter className="size-3.5" />
                   {(incomingRequests.length > 0 || outgoingRequests.length > 0) && (
@@ -1939,13 +1942,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   )}
                 </DropdownTrigger>
               </TooltipTrigger>
-              <TooltipContent>Friends, Requests &amp; Blocked</TooltipContent>
+              <TooltipContent>{t("friendsFilterTooltip")}</TooltipContent>
             </Tooltip>
             <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-44 rounded-2xl p-1.5">
               {[
                 { id: "friends" as const, label: t("friends"), count: friendsList.length, icon: <IconUsers className="size-3.5" /> },
-                { id: "requests" as const, label: "Requests", count: incomingRequests.length + outgoingRequests.length, icon: <IconUserPlus className="size-3.5" /> },
-                { id: "blocked" as const, label: "Blocked", count: blockedUsers.length, icon: <IconShieldLock className="size-3.5" /> },
+                { id: "requests" as const, label: t("friendsRequests"), count: incomingRequests.length + outgoingRequests.length, icon: <IconUserPlus className="size-3.5" /> },
+                { id: "blocked" as const, label: t("friendsBlocked"), count: blockedUsers.length, icon: <IconShieldLock className="size-3.5" /> },
               ].map((opt) => {
                 const isCurrent = friendsSubTab === opt.id
                 return (
@@ -1977,12 +1980,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:scale-105 hover:bg-background hover:text-foreground",
                   friendsSubTab === "add" && "border-primary-vibrant/50 text-primary-vibrant"
                 )}
-                aria-label="Add Friend"
+                aria-label={t("addFriend")}
               >
                 {friendsSubTab === "add" ? <IconX className="size-4" /> : <IconPlus className="size-4" />}
               </button>
             </TooltipTrigger>
-            <TooltipContent>{friendsSubTab === "add" ? "Back to Friends" : "Add Friend"}</TooltipContent>
+            <TooltipContent>{friendsSubTab === "add" ? t("backToFriends") : t("addFriend")}</TooltipContent>
           </Tooltip>
         </div>
       </div>
@@ -2001,7 +2004,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
             <IconUsers className="mb-1.5 size-7 text-grey-vibrant/40" />
             <p className="text-xs font-medium text-grey-vibrant/70">
-              {friendsSearchQuery ? "No friends match your search" : "No friends added yet"}
+              {friendsSearchQuery ? t("noFriendsMatch") : t("noFriendsYet")}
             </p>
             <Button
               variant="outline"
@@ -2010,7 +2013,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               startIcon={<IconUserPlus className="size-3.5" />}
               className="mt-2"
             >
-              Add Friends
+              {t("addFriends")}
             </Button>
           </div>
         ) : (
@@ -2037,7 +2040,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                         {profile.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={nameToShow} /> : null}
                         <AvatarFallback className="text-xs font-bold uppercase">{nameToShow.charAt(0)}</AvatarFallback>
                         {profile.avatarFrame && profile.avatarFrame !== "none" ? (
-                          <AvatarFrame src={profile.avatarFrame} alt="Avatar Frame" />
+                          <AvatarFrame src={profile.avatarFrame} alt={t("avatarFrameAlt")} />
                         ) : null}
                       </Avatar>
                       <div className="min-w-0 flex-1">
@@ -2053,7 +2056,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       iconOnly
                       disabled={isBusy}
                       onClick={() => void handleRemoveFriend(f)}
-                      aria-label="Remove friend"
+                      aria-label={t("removeFriend")}
                       className="opacity-0 transition-opacity group-hover:opacity-100"
                     >
                       <IconTrash className="size-3.5 text-grey-vibrant hover:text-negative-vibrant" />
@@ -2070,7 +2073,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         incomingRequests.length === 0 && outgoingRequests.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
             <IconUserPlus className="mb-1.5 size-7 text-grey-vibrant/40" />
-            <p className="text-xs font-medium text-grey-vibrant/70">No pending friend requests</p>
+            <p className="text-xs font-medium text-grey-vibrant/70">{t("noPendingRequests")}</p>
           </div>
         ) : (
           <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
@@ -2095,10 +2098,10 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <Button size="xs" iconOnly disabled={isBusy} onClick={() => void handleRespondFriendRequest(req.id, "ACCEPT")} aria-label="Accept">
+                      <Button size="xs" iconOnly disabled={isBusy} onClick={() => void handleRespondFriendRequest(req.id, "ACCEPT")} aria-label={t("accept")}>
                         <IconCheck className="size-3.5" />
                       </Button>
-                      <Button size="xs" variant="outline" iconOnly disabled={isBusy} onClick={() => void handleRespondFriendRequest(req.id, "DECLINE")} aria-label="Decline">
+                      <Button size="xs" variant="outline" iconOnly disabled={isBusy} onClick={() => void handleRespondFriendRequest(req.id, "DECLINE")} aria-label={t("decline")}>
                         <IconX className="size-3.5" />
                       </Button>
                     </div>
@@ -2122,11 +2125,11 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       </Avatar>
                       <div className="min-w-0">
                         <div className="truncate text-xs font-semibold text-foreground">{nameToShow}</div>
-                        <div className="truncate text-[10px] text-grey-vibrant">Sent to @{req.receiver.username}</div>
+                        <div className="truncate text-[10px] text-grey-vibrant">{t("sentToUser", { username: req.receiver.username })}</div>
                       </div>
                     </div>
                     <Button size="xs" variant="outline" disabled={isBusy} onClick={() => void handleCancelFriendRequest(req.id)}>
-                      Cancel
+                      {tApp("cancel")}
                     </Button>
                   </div>
                 )
@@ -2143,18 +2146,18 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               size="s"
               value={addFriendUsername}
               onChange={(e) => setAddFriendUsername(e.target.value)}
-              placeholder="Username..."
+              placeholder={t("usernamePlaceholder")}
               required
             />
             <Input
               size="s"
               value={addFriendMessage}
               onChange={(e) => setAddFriendMessage(e.target.value)}
-              placeholder="Optional message..."
+              placeholder={t("optionalMessagePlaceholder")}
             />
             <div className="flex justify-end">
               <Button type="submit" size="xs" disabled={isSendingFriendRequest || !addFriendUsername.trim()} startIcon={<IconSend className="size-3.5" />}>
-                Send Request
+                {t("sendRequest")}
               </Button>
             </div>
           </form>
@@ -2165,7 +2168,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         blockedUsers.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
             <IconShieldLock className="mb-1.5 size-7 text-grey-vibrant/40" />
-            <p className="text-xs font-medium text-grey-vibrant/70">No blocked users</p>
+            <p className="text-xs font-medium text-grey-vibrant/70">{t("noBlockedUsers")}</p>
           </div>
         ) : (
           <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>

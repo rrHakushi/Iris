@@ -29,6 +29,7 @@ import { ReliquaryErrorBoundary } from "./error-boundary"
 import { resolveProps } from "./resolve-props"
 import { RELIQUARY_TEMPLATES } from "./templates"
 import type { NodePath, ReliquaryChild, ReliquaryNode, ReliquarySchema } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface ReliquaryProps {
   /** Reliquary v1 JSON schema object or stringified JSON */
@@ -100,6 +101,7 @@ export function Reliquary({
   editDisabled = false,
   editDisabledReason,
 }: ReliquaryProps) {
+  const t = useTranslations("reliquary.editor")
   const parsed = React.useMemo(() => parseSchemaInput(rawSchema), [rawSchema])
 
   const [activeSchema, setActiveSchema] = React.useState<ReliquarySchema>(parsed.schema)
@@ -463,7 +465,7 @@ export function Reliquary({
           onApplyTemplate={(tpl) => commitDraft(tpl)}
         />
         <Alert priority="high">
-          <AlertHeader>Invalid Reliquary Schema</AlertHeader>
+          <AlertHeader>{t("invalidReliquarySchema")}</AlertHeader>
           <AlertBody>{parsed.error}</AlertBody>
         </Alert>
       </div>

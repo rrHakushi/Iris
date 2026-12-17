@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Card } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface MonthlyActivityData {
   year: number
@@ -44,6 +45,7 @@ const ORDERED_DAYS = [
 ]
 
 export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData = [], dayOfWeekData = [] }: ActivityHeatmapProps): React.JSX.Element | null {
+  const t = useTranslations("borealis.stats")
   const monthlyData = propMonthlyData ?? data ?? []
   const [activeTab, setActiveTab] = useState<"monthly" | "weekly" | "days">("monthly")
 
@@ -152,7 +154,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
       {activeTab === "weekly" && (
         <div className="space-y-6">
           {currentWeeklyYears.length === 0 ? (
-            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">No weekly activity data available.</p>
+            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noWeeklyActivity")}</p>
           ) : (
             currentWeeklyYears.map((year) => {
               const yearData = weeklyData.filter((d) => d.year === year)
@@ -240,7 +242,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
       {activeTab === "days" && (
         <div className="space-y-2.5">
           {dayOfWeekData.length === 0 ? (
-            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">No daily activity data available.</p>
+            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noDailyActivity")}</p>
           ) : (
             ORDERED_DAYS.map((od) => {
               const item = dayOfWeekData.find((d) => d.day === od.day)

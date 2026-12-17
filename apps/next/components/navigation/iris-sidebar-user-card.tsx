@@ -6,6 +6,7 @@ import { cn } from "@NamelessLiberty/hephaestus"
 import { Avatar, AvatarFallback, AvatarFrame, AvatarImage } from "@NamelessLiberty/hephaestus"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type DisplayNameStyle } from "@NamelessLiberty/shared"
+import { useTranslations } from "next-intl"
 
 function isValidFrameUrl(url?: string | null): url is string {
   if (!url || typeof url !== "string") return false
@@ -53,6 +54,7 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
     },
     ref
   ) => {
+    const t = useTranslations("navigation.sidebar")
     const nameToShow = displayName || username || "I"
     const initial = nameToShow.charAt(0).toUpperCase()
     const activeNameplate = nameplateUrl || sidebarCardBackgroundUrl
@@ -65,7 +67,7 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
             <AvatarFallback className="bg-primary-vibrant/10 text-xs font-bold text-primary-vibrant uppercase">{initial}</AvatarFallback>
-            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt="Avatar Frame" /> : null}
+            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt={t("avatarFrameAlt")} /> : null}
           </Avatar>
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary-vibrant px-1 text-[8px] font-bold text-primary-vibrant-foreground">
@@ -95,7 +97,7 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
             <AvatarFallback className="bg-primary-vibrant/10 text-xs font-bold text-primary-vibrant uppercase">{initial}</AvatarFallback>
-            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt="Avatar Frame" /> : null}
+            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt={t("avatarFrameAlt")} /> : null}
           </Avatar>
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary-vibrant px-1 text-[8px] font-bold text-primary-vibrant-foreground">

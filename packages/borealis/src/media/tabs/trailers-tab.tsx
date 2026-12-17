@@ -5,12 +5,14 @@ import { IconBrandYoutube, IconPlayerPlay, IconVideo } from "@NamelessLiberty/he
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Dialog, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
 import type { TrailerItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface TrailersTabProps {
   trailers: TrailerItem[] | null
 }
 
 export function TrailersTab({ trailers }: TrailersTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   const [selectedTrailer, setSelectedTrailer] = useState<TrailerItem | null>(null)
 
   const trailerList = trailers ?? []
@@ -58,13 +60,13 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
   }
 
   if (trailerList.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">No promotional videos or trailers available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noTrailers")}</div>
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-base font-semibold text-foreground">Trailers & PVs</h2>
+        <h2 className="text-base font-semibold text-foreground">{t("trailersAndPvs")}</h2>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,7 +130,7 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
 
           <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
             {getEmbedUrl(selectedTrailer) ? (
-              <iframe src={getEmbedUrl(selectedTrailer)!} title="Trailer Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
+              <iframe src={getEmbedUrl(selectedTrailer)!} title={t("trailerPlayer")} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-sm text-white/60">Unable to embed video for site: {getSite(selectedTrailer) || "Video"}</div>
             )}

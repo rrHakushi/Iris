@@ -143,7 +143,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconPhoto className="size-4 text-primary-vibrant" />
-            <span>Banners & Nameplate</span>
+            <span>{t("bannersAndNameplate")}</span>
           </CardTitle>
         </CardHeader>
 
@@ -167,12 +167,12 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                       {/* On Hover Action Buttons Overlay */}
                       <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100">
                         {/* Change Image */}
-                        <span title="Change Image">
+                        <span title={t("changeImage")}>
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={() => item.inputRef.current?.click()}
-                            aria-label="Change Image"
+                            aria-label={t("changeImage")}
                             className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                           >
                             <IconUpload className="size-3.5" />
@@ -180,12 +180,12 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                         </span>
 
                         {/* Download Image */}
-                        <span title="Download Image">
+                        <span title={t("downloadImage")}>
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={() => handleDownload(item.url, item.title)}
-                            aria-label="Download Image"
+                            aria-label={t("downloadImage")}
                             className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                           >
                             <IconDownload className="size-3.5" />
@@ -193,12 +193,12 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                         </span>
 
                         {/* Remove Image */}
-                        <span title="Remove Image">
+                        <span title={t("removeImage")}>
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={item.onRemove}
-                            aria-label="Remove Image"
+                            aria-label={t("removeImage")}
                             className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                           >
                             <IconTrash className="size-3.5" />
@@ -215,7 +215,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                       className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-grey-vibrant) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                     >
                       <IconUpload className="size-4 text-(--color-grey-vibrant)" />
-                      <span className="text-[11px] font-medium">Upload Image</span>
+                      <span className="text-[11px] font-medium">{t("uploadImage")}</span>
                     </button>
                   )}
                 </div>

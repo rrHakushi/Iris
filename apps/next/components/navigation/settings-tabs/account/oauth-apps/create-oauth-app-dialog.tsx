@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconDeviceFloppy, IconPlus, IconWorld } from "@NamelessLiberty/hephaestus/icons"
 import type { CreateOAuthAppPayload } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface CreateOAuthAppDialogProps {
   open: boolean
@@ -13,6 +14,8 @@ export interface CreateOAuthAppDialogProps {
 }
 
 export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading = false }: CreateOAuthAppDialogProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.oauthApps")
+  const t = useTranslations("navigation.settings.account.oauthApps")
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [websiteUrl, setWebsiteUrl] = useState("")
@@ -67,7 +70,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconWorld className="size-4.5" />
             </div>
-            <DialogTitle>Register OAuth Application</DialogTitle>
+            <DialogTitle>{t("registerTitle")}</DialogTitle>
           </div>
         </DialogHeader>
 
@@ -75,25 +78,25 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
           {/* Name */}
           <div className="space-y-1">
             <label className="text-xs font-medium text-foreground">
-              Application Name <span className="text-primary-vibrant">*</span>
+              {tUi("appName")} <span className="text-primary-vibrant">*</span>
             </label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My NextJS App, Tachiyomi, Mobile Client" disabled={isLoading} required />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} disabled={isLoading} required />
           </div>
 
           {/* Description */}
           <div className="space-y-1">
-            <label className="text-xs font-medium text-foreground">Description</label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief overview of what this application does" disabled={isLoading} />
+            <label className="text-xs font-medium text-foreground">{t("description")}</label>
+            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("descriptionPlaceholder")} disabled={isLoading} />
           </div>
 
           {/* Website & Logo URLs */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Homepage / Website URL</label>
+              <label className="text-xs font-medium text-foreground">{t("homepageUrl")}</label>
               <Input type="url" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="https://myapp.com" disabled={isLoading} />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Logo URL</label>
+              <label className="text-xs font-medium text-foreground">{t("logoUrl")}</label>
               <Input type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://myapp.com/logo.png" disabled={isLoading} />
             </div>
           </div>
@@ -102,9 +105,9 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <label className="text-xs font-medium text-foreground">
-                Redirect URIs <span className="text-primary-vibrant">*</span>
+                {tUi("redirectUris")} <span className="text-primary-vibrant">*</span>
               </label>
-              <span className="text-[11px] text-(--color-grey-vibrant)">One URI per line</span>
+              <span className="text-[11px] text-(--color-grey-vibrant)">{t("oneUriPerLine")}</span>
             </div>
             <textarea
               rows={3}
@@ -122,26 +125,26 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary-vibrant focus:ring-primary/30" />
               <div className="text-xs">
-                <span className="font-medium text-foreground">Public Client (SPA, Mobile, CLI with PKCE)</span>
-                <p className="mt-0.5 leading-relaxed text-(--color-grey-vibrant)">Check this if the client cannot securely store a client secret (such as single-page web apps or mobile apps). Authorization code flow with PKCE will be enforced.</p>
+                <span className="font-medium text-foreground">{tUi("publicClientLabel")}</span>
+                <p className="mt-0.5 leading-relaxed text-(--color-grey-vibrant)">{tUi("publicClientDesc")}</p>
               </div>
             </label>
           </div>
 
           <DialogFooter className="mt-6 flex items-center justify-end gap-2">
             <Button type="button" variant="outline" disabled={isLoading} onClick={() => onOpenChange(false)}>
-              Cancel
+              {tUi("cancel")}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Spinner />
-                  Registering...
+                  {tUi("registering")}
                 </>
               ) : (
                 <>
                   <IconPlus className="size-3.5" />
-                  Create Application
+                  {tUi("createApplication")}
                 </>
               )}
             </Button>

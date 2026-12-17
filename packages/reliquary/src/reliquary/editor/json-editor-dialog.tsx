@@ -17,6 +17,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { validateReliquarySchema } from "../ast-utils"
 import type { ReliquarySchema } from "../types"
+import { useTranslations } from "next-intl"
 
 export interface JsonEditorDialogProps {
   open: boolean
@@ -31,6 +32,8 @@ export function JsonEditorDialog({
   schema,
   onApply,
 }: JsonEditorDialogProps) {
+  const tUi = useTranslations("reliquary.editor")
+  const t = useTranslations("reliquary.editor")
   const [text, setText] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
 
@@ -60,15 +63,15 @@ export function JsonEditorDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="xl" className="max-h-[85vh]">
         <DialogHeader>
-          <DialogTitle>Reliquary JSON Schema</DialogTitle>
+          <DialogTitle>{t("jsonSchemaTitle")}</DialogTitle>
           <DialogDescription>
-            Edit the raw v1 Reliquary JSON AST directly.
+            {tUi("editRawJsonDesc")}
           </DialogDescription>
         </DialogHeader>
 
         {error && (
           <Alert priority="high">
-            <AlertHeader>Invalid Schema</AlertHeader>
+            <AlertHeader>{t("invalidSchema")}</AlertHeader>
             <AlertBody>{error}</AlertBody>
           </Alert>
         )}
@@ -87,10 +90,10 @@ export function JsonEditorDialog({
         <DialogFooter>
           <CopyButton value={text} />
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tUi("cancel")}
           </Button>
           <Button type="button" variant="primary" onClick={handleApply}>
-            Apply JSON
+            {tUi("applyJson")}
           </Button>
         </DialogFooter>
       </DialogContent>

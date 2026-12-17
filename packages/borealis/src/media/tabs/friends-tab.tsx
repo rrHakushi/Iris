@@ -10,6 +10,7 @@ import { Button } from "@NamelessLiberty/hephaestus"
 import { IconUsers, IconStar, IconPlayerPlay, IconCheck, IconClock, IconArrowRight, IconLock, IconUserHeart, IconPencil } from "@NamelessLiberty/hephaestus/icons"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getProfileCustomization } from "@NamelessLiberty/shared"
 import { cn } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface FriendsMediaTabProps {
   mediaCategory: string
@@ -36,6 +37,7 @@ interface FriendMediaEntry {
 const inFlightRequests = new Map<string, Promise<any>>()
 
 export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.mediaTabs")
   const { data: session, status: authStatus } = useSession()
   const isAuthenticated = authStatus === "authenticated" && Boolean(session?.user?.id)
 
@@ -97,7 +99,7 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
         return (
           <Badge className="gap-1 rounded-lg border-emerald-500/30 bg-emerald-500/15 text-[10px] font-bold text-emerald-400">
             <IconCheck className="size-3" />
-            <span>Completed</span>
+            <span>{t("completed")}</span>
           </Badge>
         )
       case "IN_PROGRESS":
@@ -116,19 +118,19 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
         return (
           <Badge className="gap-1 rounded-lg border-amber-500/30 bg-amber-500/15 text-[10px] font-bold text-amber-400">
             <IconClock className="size-3" />
-            <span>On Hold</span>
+            <span>{t("onHold")}</span>
           </Badge>
         )
       case "DROPPED":
         return (
           <Badge variant="destructive" className="rounded-lg text-[10px] font-bold">
-            <span>Dropped</span>
+            <span>{t("dropped")}</span>
           </Badge>
         )
       case "MAYBE":
         return (
           <Badge className="gap-1 rounded-lg border-purple-500/30 bg-purple-500/15 text-[10px] font-bold text-purple-400">
-            <span>Maybe</span>
+            <span>{t("maybe")}</span>
           </Badge>
         )
       case "PLANNED":
@@ -136,7 +138,7 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
       default:
         return (
           <Badge variant="secondary" className="rounded-lg text-[10px] font-bold">
-            <span>Planning</span>
+            <span>{t("planning")}</span>
           </Badge>
         )
     }
@@ -158,10 +160,10 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
         <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
           <IconLock className="size-6" />
         </div>
-        <h3 className="font-heading text-sm font-semibold text-foreground">Log In to View Friends</h3>
-        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">Log in to see how your friends are progressing, what scores they gave, and their statuses for this title.</p>
+        <h3 className="font-heading text-sm font-semibold text-foreground">{t("loginToViewFriendsTitle")}</h3>
+        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("loginToViewFriendsDesc")}</p>
         <Button size="s" onClick={() => signIn()} className="mt-4 cursor-pointer rounded-xl text-xs font-bold">
-          <span>Log In</span>
+          <span>{t("logIn")}</span>
         </Button>
       </div>
     )
@@ -173,8 +175,8 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
         <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
           <IconUsers className="size-6" />
         </div>
-        <h3 className="font-heading text-sm font-semibold text-foreground">No Friends Tracking Yet</h3>
-        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">None of your friends have added this to their library yet. Recommend it to them to start a conversation!</p>
+        <h3 className="font-heading text-sm font-semibold text-foreground">{t("noFriendsTrackingTitle")}</h3>
+        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("noFriendsTrackingDesc")}</p>
       </div>
     )
   }
@@ -222,7 +224,7 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
                         left: "-15%",
                       }}
                     >
-                      <Image src={profile.avatarFrame} alt="Frame" fill sizes="58px" unoptimized className="size-full object-contain" />
+                      <Image src={profile.avatarFrame} alt={t("frameAlt")} fill sizes="58px" unoptimized className="size-full object-contain" />
                     </div>
                   )}
                 </div>

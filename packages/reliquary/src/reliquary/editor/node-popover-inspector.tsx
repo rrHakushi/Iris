@@ -29,6 +29,7 @@ import { createNodeFromRegistry, getTextChildren, setTextChildren } from "../ast
 import { isReliquarySlot } from "../resolve-props"
 import type { ReliquaryNode, ReliquaryPropValue } from "../types"
 import { ComponentPickerDialog } from "./component-picker-dialog"
+import { useTranslations } from "next-intl"
 
 export interface NodePopoverInspectorProps {
   node: ReliquaryNode
@@ -44,6 +45,7 @@ function SlotPropControl({
   value: ReliquaryPropValue
   onChange: (next: ReliquaryPropValue) => void
 }) {
+  const t = useTranslations("reliquary.editor")
   const [slotPickerOpen, setSlotPickerOpen] = React.useState(false)
   const [editingSlot, setEditingSlot] = React.useState(false)
   const slotNode = isReliquarySlot(value)
@@ -71,8 +73,8 @@ function SlotPropControl({
             size="xs"
             variant={editingSlot ? "primary" : "ghost"}
             onClick={() => setEditingSlot((v) => !v)}
-            aria-label="Edit slot properties"
-            title="Edit slot properties"
+            aria-label={t("editSlotProperties")}
+            title={t("editSlotProperties")}
           >
             <IconSettings className="size-3.5" />
           </Button>
@@ -86,7 +88,7 @@ function SlotPropControl({
               setEditingSlot(false)
               onChange(undefined)
             }}
-            aria-label="Clear slot"
+            aria-label={t("clearSlot")}
           >
             <IconX className="size-3.5" />
           </Button>
@@ -122,6 +124,7 @@ function PropControl({
   value: ReliquaryPropValue
   onChange: (next: ReliquaryPropValue) => void
 }) {
+  const t = useTranslations("reliquary.editor")
   const [jsonText, setJsonText] = React.useState(() =>
     value !== undefined ? JSON.stringify(value, null, 2) : ""
   )
@@ -164,7 +167,7 @@ function PropControl({
             }}
           >
             <SelectTrigger size="s">
-              <SelectValue placeholder="Select..." />
+              <SelectValue placeholder={t("selectPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               {options.map((opt) => (
@@ -295,6 +298,7 @@ function PropControl({
 }
 
 export function NodeInspectorFields({ node, onChangeNode }: NodePopoverInspectorProps) {
+  const t = useTranslations("reliquary.editor")
   const entry = getComponentEntry(node.type)
   const textValue = getTextChildren(node)
   const showTextEditor = Boolean(entry?.textContent || textValue !== "")
@@ -318,7 +322,7 @@ export function NodeInspectorFields({ node, onChangeNode }: NodePopoverInspector
     <div className="flex flex-col gap-3">
       {showTextEditor && (
         <div className="flex flex-col gap-1">
-          <Label size="s">Text</Label>
+          <Label size="s">{t("text")}</Label>
           <Textarea
             rows={2}
             value={textValue}
@@ -349,7 +353,7 @@ export function NodeInspectorFields({ node, onChangeNode }: NodePopoverInspector
         <Input
           size="s"
           value={typeof node.props?.className === "string" ? node.props.className : ""}
-          placeholder="Optional Tailwind classes"
+          placeholder={t("tailwindPlaceholder")}
           onChange={(e) =>
             updateProp("className", e.target.value || undefined)
           }
@@ -360,6 +364,7 @@ export function NodeInspectorFields({ node, onChangeNode }: NodePopoverInspector
 }
 
 export function NodePopoverInspector({ node, onChangeNode }: NodePopoverInspectorProps) {
+  const t = useTranslations("reliquary.editor")
   const entry = getComponentEntry(node.type)
 
   return (
@@ -368,8 +373,8 @@ export function NodePopoverInspector({ node, onChangeNode }: NodePopoverInspecto
         type="button"
         size="xs"
         variant="ghost"
-        aria-label="Component properties"
-        title="Properties"
+        aria-label={t("componentProperties")}
+        title={t("properties")}
         className="size-6 p-0"
       >
         <IconSettings className="size-3.5" />

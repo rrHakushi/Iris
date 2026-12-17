@@ -14,8 +14,10 @@ import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconEdit, IconFileImport, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
 import { ServarrProviderModal, ServarrSchemaFields } from "../servarr-schema-form"
+import { useTranslations } from "next-intl"
 
 export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
+  const t = useTranslations("borealis.servarr")
   const [formats, setFormats] = useState<any[]>([])
   const [cfSchema, setCfSchema] = useState<any[]>([])
   const [autoTags, setAutoTags] = useState<any[]>([])
@@ -89,7 +91,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-sm text-zinc-200">Custom Formats</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">{t("customFormats")}</CardTitle>
           <div className="flex items-center gap-2">
             <Button size="xs" variant="outline" onClick={() => setImportOpen(true)} className="gap-1">
               <IconFileImport className="size-3.5" />
@@ -119,7 +121,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                 <div className="text-zinc-400">{cf.specifications?.length ?? 0} conditions</div>
               </div>
               <div className="flex items-center gap-1">
-                <Button size="xs" variant="ghost" onClick={() => navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))} aria-label="Copy JSON">
+                <Button size="xs" variant="ghost" onClick={() => navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))} aria-label={t("copyJson")}>
                   <IconCopy className="size-3.5" />
                 </Button>
                 <Button size="xs" variant="ghost" onClick={() => setEditingCf(structuredClone(cf))}>
@@ -144,7 +146,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
 
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-sm text-zinc-200">Auto Tagging</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">{t("autoTagging")}</CardTitle>
           <Button size="xs" onClick={() => setAtModalItem(null)} className="gap-1">
             <IconPlus className="size-3.5" />
             Add Auto Tag
@@ -188,11 +190,11 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
           <ScrollContainer className="max-h-[65vh] pe-2">
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs">Name</Label>
+                <Label className="text-xs">{t("name")}</Label>
                 <Input value={editingCf.name ?? ""} onChange={(e) => setEditingCf((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
               </div>
               <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
-                <Label className="text-xs">Include Custom Format When Renaming</Label>
+                <Label className="text-xs">{t("includeWhenRenaming")}</Label>
                 <Switch
                   checked={Boolean(editingCf.includeCustomFormatWhenRenaming)}
                   onChange={(v) =>
@@ -206,7 +208,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs">Conditions</Label>
+                  <Label className="text-xs">{t("conditions")}</Label>
                   <div className="flex flex-wrap gap-1">
                     {cfSchema.map((spec) => (
                       <Button
@@ -259,7 +261,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                           specifications: p.specifications.map((s: any, i: number) => (i === idx ? { ...s, name: e.target.value } : s)),
                         }))
                       }
-                      placeholder="Condition Name"
+                      placeholder={t("conditionNamePlaceholder")}
                       className="border-zinc-800 bg-zinc-950"
                     />
                     <div className="flex gap-4">
@@ -273,7 +275,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                             }))
                           }
                         />
-                        <Label className="text-xs">Negate</Label>
+                        <Label className="text-xs">{t("negate")}</Label>
                       </div>
                       <div className="flex items-center gap-2">
                         <Switch
@@ -285,7 +287,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                             }))
                           }
                         />
-                        <Label className="text-xs">Required</Label>
+                        <Label className="text-xs">{t("required")}</Label>
                       </div>
                     </div>
                     {Array.isArray(spec.fields) && (
@@ -317,7 +319,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
           <Button variant="outline" onClick={() => setEditingCf(null)}>
             Cancel
           </Button>
-          <Button onClick={handleSaveCf}>Save Custom Format</Button>
+          <Button onClick={handleSaveCf}>{t("saveCustomFormat")}</Button>
         </DialogFooter>
       </Dialog>
 
@@ -331,7 +333,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
           <Button variant="outline" onClick={() => setImportOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={handleImportJson}>Import</Button>
+          <Button onClick={handleImportJson}>{t("import")}</Button>
         </DialogFooter>
       </Dialog>
 

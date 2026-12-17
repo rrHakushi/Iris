@@ -11,6 +11,7 @@ import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import type { CanonicalMediaCategory } from "./types"
 import { toBackendMediaType } from "./types"
+import { useTranslations } from "next-intl"
 
 interface WatchlistSummaryItem {
   id: string
@@ -28,6 +29,7 @@ interface MediaListWatchlistsTabProps {
 }
 
 export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: MediaListWatchlistsTabProps) {
+  const t = useTranslations("borealis.mediaList")
   const { data: session } = useSession()
   const { user } = useUser()
   const userId = user?.id || (session?.user as any)?.id
@@ -176,7 +178,7 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
     return (
       <div className="flex h-48 flex-col items-center justify-center gap-2 text-grey-vibrant">
         <IconLoader2 className="size-5 animate-spin text-primary-vibrant" />
-        <span className="text-xs">Loading custom lists...</span>
+        <span className="text-xs">{t("loadingCustomLists")}</span>
       </div>
     )
   }
@@ -185,10 +187,10 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
     <div className="space-y-4">
       {/* New Custom List Inline Creator */}
       <form onSubmit={handleCreateWatchlist} className="flex items-center gap-2">
-        <Input type="text" placeholder="New list name..." value={newWatchlistName} onChange={(e) => setNewWatchlistName(e.target.value)} className="h-8.5 rounded-xl text-xs" />
+        <Input type="text" placeholder={t("newListNamePlaceholder")} value={newWatchlistName} onChange={(e) => setNewWatchlistName(e.target.value)} className="h-8.5 rounded-xl text-xs" />
         <Button type="submit" size="s" disabled={!newWatchlistName.trim() || creating} className="h-8.5 shrink-0 gap-1.5 rounded-xl px-3 text-xs">
           {creating ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconFolderPlus className="size-3.5" />}
-          <span>Create</span>
+          <span>{t("create")}</span>
         </Button>
       </form>
 
@@ -196,8 +198,8 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
       {watchlists.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-grey-vibrant">
           <IconListDetails className="size-8 opacity-40" />
-          <p className="mt-2 text-xs font-medium">No custom lists yet</p>
-          <p className="text-[11px] text-grey-vibrant/75">Type a name above to create your first collection.</p>
+          <p className="mt-2 text-xs font-medium">{t("noCustomListsYet")}</p>
+          <p className="text-[11px] text-grey-vibrant/75">{t("noCustomListsDesc")}</p>
         </div>
       ) : (
         <div className="divide-y divide-border/30 rounded-2xl border border-border/50 bg-surface/40">
@@ -210,7 +212,7 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-xs font-semibold text-foreground">{wl.name}</span>
-                    {wl.isPrivate ? <IconLock className="size-3 shrink-0 text-grey-vibrant" aria-label="Private" /> : <IconWorld className="size-3 shrink-0 text-grey-vibrant/60" aria-label="Public" />}
+                    {wl.isPrivate ? <IconLock className="size-3 shrink-0 text-grey-vibrant" aria-label={t("private")} /> : <IconWorld className="size-3 shrink-0 text-grey-vibrant/60" aria-label={t("public")} />}
                   </div>
                   <span className="text-[11px] text-grey-vibrant">
                     {wl.entriesCount} {wl.entriesCount === 1 ? "item" : "items"}

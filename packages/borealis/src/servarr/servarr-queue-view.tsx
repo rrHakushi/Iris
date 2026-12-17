@@ -15,6 +15,7 @@ import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 
 export interface ServarrQueueViewProps {
   provider: "SONARR" | "RADARR" | "ALL"
@@ -36,6 +37,7 @@ function formatTimeLeft(timeleft?: string): string {
 }
 
 export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
+  const t = useTranslations("borealis.servarr")
   const { data: session, status: authStatus } = useSession()
   const [items, setItems] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -223,7 +225,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
         <div className="flex flex-wrap items-center gap-1.5">
           <Button variant="outline" size="s" disabled={isRefreshing} onClick={() => loadQueue(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             {isRefreshing ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5 text-primary-vibrant" />}
-            <span>Refresh Queue</span>
+            <span>{t("refreshQueue")}</span>
           </Button>
         </div>
 
@@ -275,15 +277,15 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
       {isLoading ? (
         <div className="flex flex-1 flex-col items-center justify-center py-24">
           <Spinner className="size-8 text-primary-vibrant" />
-          <p className="mt-3 text-xs font-medium text-grey-vibrant">Loading activity queue...</p>
+          <p className="mt-3 text-xs font-medium text-grey-vibrant">{t("loadingQueue")}</p>
         </div>
       ) : processedItems.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-border/50 bg-accent/40 text-grey-vibrant">
             <IconCloudDownload className="size-7" />
           </div>
-          <h3 className="mt-3 font-heading text-sm font-semibold text-foreground">Activity queue is empty</h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-grey-vibrant">There are currently no active downloads or queued items. New grabs from RSS Sync or searches will appear here.</p>
+          <h3 className="mt-3 font-heading text-sm font-semibold text-foreground">{t("queueEmpty")}</h3>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-grey-vibrant">{t("queueEmptyDesc")}</p>
         </div>
       ) : (
         /* IRIS Native Queue Table */
@@ -291,12 +293,12 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
           <table className="w-full border-collapse text-start text-xs">
             <thead>
               <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
-                <th className="p-3.5 text-start">Media / Release Title</th>
-                <th className="p-3.5 text-start">Progress & Size</th>
-                <th className="p-3.5 text-start">Client</th>
-                <th className="p-3.5 text-start">Time Left</th>
-                <th className="p-3.5 text-start">Status</th>
-                <th className="p-3.5 text-end">Actions</th>
+                <th className="p-3.5 text-start">{t("mediaReleaseTitle")}</th>
+                <th className="p-3.5 text-start">{t("progressSize")}</th>
+                <th className="p-3.5 text-start">{t("client")}</th>
+                <th className="p-3.5 text-start">{t("timeLeft")}</th>
+                <th className="p-3.5 text-start">{t("status")}</th>
+                <th className="p-3.5 text-end">{t("actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -367,7 +369,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                           disabled={grabbingId === item.id}
                           onClick={() => handleGrabQueueItem(item)}
                           className="h-7 rounded-xl px-2 text-xs text-emerald-500 hover:bg-emerald-500/10"
-                          aria-label="Grab / Force Download"
+                          aria-label={t("grabForceDownload")}
                         >
                           {grabbingId === item.id ? <Spinner className="size-3" /> : <IconDownload className="size-3.5" />}
                         </Button>
@@ -377,7 +379,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                           disabled={isRemoving}
                           onClick={() => handleRemoveQueueItem(item)}
                           className="h-7 rounded-xl px-2 text-xs text-negative-vibrant hover:bg-negative-vibrant/10"
-                          aria-label="Cancel and remove from queue"
+                          aria-label={t("cancelRemoveQueue")}
                         >
                           {isRemoving ? <Spinner className="size-3" /> : <IconTrash className="size-3.5" />}
                         </Button>

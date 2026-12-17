@@ -45,6 +45,7 @@ import { ServarrCustomFilterDialog, applyServarrCustomFilter, type ServarrCustom
 import { ServarrFilesystemDialog } from "./servarr-filesystem-dialog"
 import { useServarrRealtime } from "./use-servarr-realtime"
 import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
+import { useTranslations } from "next-intl"
 
 export interface ServarrMediaItem {
   id: string | number
@@ -99,6 +100,7 @@ function formatDate(dateStr?: string | null): string {
 }
 
 export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps): React.JSX.Element {
+  const t = useTranslations("borealis.servarr")
   const router = useRouter()
   const { status: authStatus } = useSession()
 
@@ -484,22 +486,22 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
 
           <Button variant="outline" size="s" onClick={() => setIsFsImportOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             <IconFileImport className="size-3.5 text-primary-vibrant" />
-            <span>Import Folder</span>
+            <span>{t("importFolder")}</span>
           </Button>
 
           <Button variant="outline" size="s" disabled={isUpdating} onClick={handleUpdateAll} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             {isUpdating ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5 text-primary-vibrant" />}
-            <span>Update All</span>
+            <span>{t("updateAll")}</span>
           </Button>
 
           <Button variant="outline" size="s" disabled={isRssSyncing} onClick={handleRssSync} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             {isRssSyncing ? <Spinner className="size-3.5" /> : <IconRss className="size-3.5 text-amber-500" />}
-            <span>RSS Sync</span>
+            <span>{t("rssSync")}</span>
           </Button>
 
           <Button variant="outline" size="s" disabled={isSearchingAll} onClick={handleSearchAll} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             {isSearchingAll ? <Spinner className="size-3.5" /> : <IconSearch className="size-3.5 text-primary-vibrant" />}
-            <span>Search Missing</span>
+            <span>{t("searchMissing")}</span>
           </Button>
 
           <Button
@@ -550,22 +552,22 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
             <IconArrowsSort className="size-3.5 shrink-0" />
             <select value={sortField} onChange={(e) => setSortField(e.target.value as ServarrSortField)} className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden">
               <option value="added" className="bg-surface text-foreground">
-                Added Date
+                {t("addedDate")}
               </option>
               <option value="title" className="bg-surface text-foreground">
-                Title
+                {t("title")}
               </option>
               <option value="year" className="bg-surface text-foreground">
                 Release Year
               </option>
               <option value="quality" className="bg-surface text-foreground">
-                Quality Profile
+                {t("qualityProfile")}
               </option>
               <option value="status" className="bg-surface text-foreground">
-                Status
+                {t("status")}
               </option>
               <option value="size" className="bg-surface text-foreground">
-                Size
+                {t("size")}
               </option>
             </select>
             <button type="button" onClick={() => setSortAsc(!sortAsc)} className="cursor-pointer rounded p-0.5 hover:text-foreground" title={sortAsc ? "Sort Ascending" : "Sort Descending"}>
@@ -639,7 +641,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
               <button
                 type="button"
                 className="ms-0.5 cursor-pointer opacity-70 hover:opacity-100"
-                title="Edit filter"
+                title={t("editFilter")}
                 onClick={() => {
                   setEditingCustomFilter(cf)
                   setIsCustomFilterDialogOpen(true)
@@ -648,7 +650,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                 <IconEdit className="size-3" />
               </button>
               {cf.id && (
-                <button type="button" className="cursor-pointer opacity-70 hover:text-negative-vibrant hover:opacity-100" title="Delete filter" onClick={() => handleDeleteCustomFilter(cf.id!)}>
+                <button type="button" className="cursor-pointer opacity-70 hover:text-negative-vibrant hover:opacity-100" title={t("deleteFilter")} onClick={() => handleDeleteCustomFilter(cf.id!)}>
                   <IconX className="size-3" />
                 </button>
               )}
@@ -665,7 +667,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
           }}
         >
           <IconPlus className="size-3" />
-          <span>New Filter</span>
+          <span>{t("newFilter")}</span>
         </Button>
       </div>
 
@@ -700,7 +702,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
 
             {qualityProfiles.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select value={bulkQualityId || null} onValueChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder="Quality Profile">
+                <Select value={bulkQualityId || null} onValueChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder={t("qualityProfile")}>
                   <SelectTrigger className="h-7 w-36 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -720,7 +722,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
 
             {rootFolders.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select value={bulkRootFolder || null} onValueChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder="Root Folder">
+                <Select value={bulkRootFolder || null} onValueChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder={t("rootFolder")}>
                   <SelectTrigger className="h-7 w-40 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -809,13 +811,13 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
             <thead>
               <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
                 {isSelectMode && <th className="w-10 p-3.5 text-start" />}
-                <th className="p-3.5 text-start">Title</th>
-                <th className="p-3.5 text-start">Year</th>
-                <th className="p-3.5 text-start">Status</th>
-                <th className="p-3.5 text-start">Quality Profile</th>
-                <th className="p-3.5 text-start">Size</th>
-                <th className="p-3.5 text-start">Added Date</th>
-                <th className="p-3.5 text-end">Actions</th>
+                <th className="p-3.5 text-start">{t("title")}</th>
+                <th className="p-3.5 text-start">{t("year")}</th>
+                <th className="p-3.5 text-start">{t("status")}</th>
+                <th className="p-3.5 text-start">{t("qualityProfile")}</th>
+                <th className="p-3.5 text-start">{t("size")}</th>
+                <th className="p-3.5 text-start">{t("addedDate")}</th>
+                <th className="p-3.5 text-end">{t("actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -858,7 +860,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                         <Button variant="ghost" size="s" className="size-7" aria-label={item.monitored ? "Unmonitor" : "Monitor"} onClick={() => handleToggleMonitor(item)}>
                           {item.monitored ? <IconEye className="size-3.5 text-primary-vibrant" /> : <IconEyeOff className="size-3.5 text-grey-vibrant" />}
                         </Button>
-                        <Button variant="ghost" size="s" className="size-7" aria-label="Search" onClick={() => handleAutoSearch(item)}>
+                        <Button variant="ghost" size="s" className="size-7" aria-label={t("search")} onClick={() => handleAutoSearch(item)}>
                           <IconSearch className="size-3.5" />
                         </Button>
                       </div>

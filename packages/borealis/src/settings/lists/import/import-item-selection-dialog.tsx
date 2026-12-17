@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react"
 import { Badge, Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Spinner, Switch } from "@NamelessLiberty/hephaestus"
 import { IconSearch, IconX, IconCheck, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad2, IconHeadphones, IconPlaylist, IconCloudDownload, IconFilter } from "@NamelessLiberty/hephaestus/icons"
+import { useTranslations } from "next-intl"
 
 export interface ImportItemPayload {
   mediaType: "anime" | "manga" | "tv" | "movie" | "game" | "book" | "music" | "custom_lists"
@@ -72,6 +73,7 @@ const TYPE_LABELS: Record<string, string> = {
 }
 
 export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, items, onConfirmImport, isSubmitting = false }: ImportItemSelectionDialogProps): React.JSX.Element {
+  const t = useTranslations("borealis.settings.import")
   // Selected indices map: Set of indices into `items`
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(() => new Set(items.map((_, i) => i)))
   const [activeCategory, setActiveCategory] = useState<string>("all")
@@ -160,13 +162,13 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="xl" aria-label="Review & Select Items to Import">
+      <DialogContent size="xl" aria-label={t("reviewTitle")}>
         <div className="flex max-h-[85vh] flex-col gap-4">
           {/* Header */}
           <DialogHeader>
             <div className="flex items-center justify-between pe-6">
               <div>
-                <DialogTitle>Review & Select Items to Import</DialogTitle>
+                <DialogTitle>{t("reviewTitle")}</DialogTitle>
                 <DialogDescription>
                   Detected <span className="font-medium text-foreground">{items.length} items</span> from {sourceName}. You can deselect any entries you do not wish to import.
                 </DialogDescription>
@@ -204,7 +206,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
             <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1">
                 <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
-                <Input placeholder="Search items by title..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="ps-8 pe-8" />
+                <Input placeholder={t("searchItemsPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="ps-8 pe-8" />
                 {searchQuery && (
                   <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                     <IconX className="h-3.5 w-3.5" />
@@ -222,8 +224,8 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           <div className="flex-1 overflow-y-auto rounded-xl border border-border/60 bg-(--accent)/10 p-2">
             {filteredIndexedItems.length === 0 ? (
               <div className="flex h-48 flex-col items-center justify-center text-center">
-                <p className="text-xs font-medium text-foreground">No items match your filter.</p>
-                <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">Try adjusting your search query or category filter.</p>
+                <p className="text-xs font-medium text-foreground">{t("noMatchTitle")}</p>
+                <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">{t("noMatchDesc")}</p>
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -301,7 +303,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                 {isSubmitting ? (
                   <>
                     <Spinner />
-                    <span>Importing...</span>
+                    <span>{t("importing")}</span>
                   </>
                 ) : (
                   <>

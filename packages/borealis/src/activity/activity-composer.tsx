@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { IconEyeOff, IconLoader2, IconLock, IconSearch, IconSend, IconTag, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Button } from "@NamelessLiberty/hephaestus"
@@ -27,6 +28,8 @@ export interface ActivityPostComposerProps {
 }
 
 export function ActivityPostComposer({ onCreated, className }: ActivityPostComposerProps): React.JSX.Element {
+  const t = useTranslations("borealis.activity.composer")
+  const tCommon = useTranslations("borealis.common")
   const [content, setContent] = useState("")
   const [isSpoiler, setIsSpoiler] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false)
@@ -116,7 +119,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
       })
 
       if (error || !data?.activity) {
-        toast.error((error?.value as any)?.detail || (error?.value as any)?.message || "Failed to publish status post")
+        toast.error((error?.value as any)?.detail || (error?.value as any)?.message || t("publishFailed"))
         return
       }
 
@@ -127,10 +130,10 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
       setSearchQuery("")
       setSearchResults([])
       setTagOpen(false)
-      toast.success("Status posted")
+      toast.success(t("published"))
       onCreated?.(data.activity as ActivityItem)
     } catch {
-      toast.error("Failed to publish status post")
+      toast.error(t("publishFailed"))
     } finally {
       setSubmitting(false)
     }
@@ -149,7 +152,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
             void handleSubmit()
           }
         }}
-        placeholder="Share an update, quick thought, or tag what you're experiencing..."
+        placeholder={t("placeholder")}
         maxLength={2000}
         rows={3}
         className="min-h-[78px] resize-none border-border/50 bg-background/60 text-sm text-foreground placeholder:text-grey-vibrant/70 focus-visible:ring-1"
@@ -165,7 +168,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
               <p className="text-[11px] text-grey-vibrant">{formatMediaTypeBadge(selectedMedia.mediaType)}</p>
             </div>
           </div>
-          <Button type="button" variant="ghost" size="xs" onClick={() => setSelectedMedia(null)} aria-label="Remove tagged media" className="shrink-0 text-grey-vibrant hover:text-foreground">
+          <Button type="button" variant="ghost" size="xs" onClick={() => setSelectedMedia(null)} aria-label={t("removeTaggedMedia")} className="shrink-0 text-grey-vibrant hover:text-foreground">
             <IconX className="size-3.5" />
           </Button>
         </div>
@@ -176,7 +179,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
         <div ref={searchContainerRef} className="mt-2.5 rounded-xl border border-border/60 bg-surface p-2.5 shadow-md">
           <div className="relative flex items-center">
             <IconSearch className="pointer-events-none absolute start-2.5 size-3.5 text-grey-vibrant" />
-            <Input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search anime, manga, movies, games, books..." className="h-8 ps-8 pe-7 text-xs" />
+            <Input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t("searchPlaceholder")} className="h-8 ps-8 pe-7 text-xs" />
             {searching ? (
               <IconLoader2 className="absolute end-2.5 size-3.5 animate-spin text-grey-vibrant" />
             ) : (
@@ -187,7 +190,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
                     setSearchQuery("")
                     setSearchResults([])
                   }}
-                  aria-label="Clear search"
+                  aria-label={tCommon("clearSearch")}
                   className="absolute end-2 text-grey-vibrant hover:text-foreground"
                 >
                   <IconX className="size-3.5" />
@@ -199,7 +202,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
           {searchQuery.trim().length >= 2 && (
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {searchResults.length === 0 && !searching ? (
-                <p className="py-3 text-center text-xs text-grey-vibrant">No matching media found.</p>
+                <p className="py-3 text-center text-xs text-grey-vibrant">{t("noMatchingMedia")}</p>
               ) : (
                 searchResults.map((item) => {
                   const thumb = resolveCoverUrl(item.coverImage, API_URL)
@@ -241,22 +244,22 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant={tagOpen || selectedMedia ? "secondary" : "ghost"} size="s" onClick={() => setTagOpen((prev) => !prev)} className="h-7 gap-1.5 rounded-lg px-2.5 text-xs">
             <IconTag className="size-3.5" />
-            <span>{selectedMedia ? "Change Media" : "Tag Media"}</span>
+            <span>{selectedMedia ? t("changeMedia") : t("tagMedia")}</span>
           </Button>
 
           <label className="flex cursor-pointer items-center gap-1.5 text-xs text-grey-vibrant select-none">
-            <Switch checked={isSpoiler} onChange={setIsSpoiler} aria-label="Mark post as spoiler" />
+            <Switch checked={isSpoiler} onChange={setIsSpoiler} aria-label={t("markSpoiler")} />
             <span className="inline-flex items-center gap-1">
               <IconEyeOff className="size-3.5" />
-              Spoiler
+              {t("spoiler")}
             </span>
           </label>
 
           <label className="flex cursor-pointer items-center gap-1.5 text-xs text-grey-vibrant select-none">
-            <Switch checked={isPrivate} onChange={setIsPrivate} aria-label="Make post private" />
+            <Switch checked={isPrivate} onChange={setIsPrivate} aria-label={t("makePrivate")} />
             <span className="inline-flex items-center gap-1">
               <IconLock className="size-3.5" />
-              Private
+              {t("private")}
             </span>
           </label>
         </div>
@@ -265,7 +268,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
           {content.length > 0 && <span className={cn("text-[11px] tabular-nums", content.length > 1850 ? "text-amber-500" : "text-grey-vibrant/70")}>{content.length}/2000</span>}
           <Button type="button" size="s" disabled={submitting || trimmedLength === 0} onClick={() => void handleSubmit()} className="h-7 gap-1.5 rounded-lg px-3 text-xs font-medium">
             {submitting ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconSend className="size-3.5" />}
-            <span>Post</span>
+            <span>{t("post")}</span>
           </Button>
         </div>
       </div>

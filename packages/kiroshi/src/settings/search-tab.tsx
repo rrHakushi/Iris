@@ -1,12 +1,14 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
+import { useTranslations } from "next-intl"
 import { elysia } from "@/lib/elysia"
 import { Button, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { IconHistory, IconTrash, IconBrowser, IconCopy, IconCheck, IconInfoCircle } from "@NamelessLiberty/hephaestus/icons"
 import type { SettingsTabProps } from "../types"
 
 export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
+  const t = useTranslations("kiroshi.settings")
   const [historyEnabled, setHistoryEnabled] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
   const [isUpdating, setIsUpdating] = useState(false)
@@ -45,14 +47,14 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
         historyEnabled: checked,
       })
       if (res.data?.success) {
-        toast.success(checked ? "Search history enabled" : "Search history paused")
+        toast.success(checked ? t("historyEnabledToast") : t("historyPausedToast"))
       } else {
         setHistoryEnabled(!checked)
-        toast.error("Failed to update history setting")
+        toast.error(t("historyUpdateErrorToast"))
       }
     } catch {
       setHistoryEnabled(!checked)
-      toast.error("Failed to update history setting")
+      toast.error(t("historyUpdateErrorToast"))
     } finally {
       setIsUpdating(false)
     }
@@ -68,13 +70,13 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
     try {
       const res = await elysia.kiroshi.history.delete()
       if (res.data?.success) {
-        toast.success("Search history cleared completely")
+        toast.success(t("historyClearedToast"))
         setConfirmClear(false)
       } else {
-        toast.error("Failed to clear search history")
+        toast.error(t("historyClearErrorToast"))
       }
     } catch {
-      toast.error("Failed to clear search history")
+      toast.error(t("historyClearErrorToast"))
     } finally {
       setIsClearing(false)
     }
@@ -83,7 +85,7 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
     setCopiedUrl(true)
-    toast.success("Copied to clipboard")
+    toast.success(t("copiedToast"))
     setTimeout(() => setCopiedUrl(false), 2000)
   }
 
@@ -93,26 +95,26 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-base font-semibold">
           <IconHistory className="size-5 text-(--color-primary-vibrant)" />
-          <span>Search History</span>
+          <span>{t("searchHistory")}</span>
         </div>
 
         <div className="space-y-4 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-sm font-medium">Record Search History</span>
+            <span className="text-sm font-medium">{t("recordHistory")}</span>
             <Switch checked={historyEnabled} disabled={isLoading || isUpdating} onCheckedChange={handleToggleHistory} />
           </div>
 
           <div className="flex items-center justify-between gap-4 border-t border-(--border)/40 pt-2">
-            <span className="text-sm font-medium text-destructive">Clear History</span>
+            <span className="text-sm font-medium text-destructive">{t("clearHistory")}</span>
             <div className="flex items-center gap-2">
               {confirmClear && (
                 <Button size="s" variant="ghost" onClick={() => setConfirmClear(false)} disabled={isClearing}>
-                  Cancel
+                  {t("cancel")}
                 </Button>
               )}
               <Button size="s" variant={confirmClear ? "destructive" : "outline"} disabled={isClearing} onClick={handleClearHistory} className="gap-1.5">
                 <IconTrash className="size-4" />
-                {confirmClear ? "Confirm Clear" : "Clear All History"}
+                {confirmClear ? t("confirmClear") : t("clearAllHistory")}
               </Button>
             </div>
           </div>
@@ -123,17 +125,17 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
       <div className="space-y-4 border-t border-(--border)/50 pt-4">
         <div className="flex items-center gap-2 text-base font-semibold">
           <IconBrowser className="size-5 text-(--color-primary-vibrant)" />
-          <span>Browser Search Engine</span>
+          <span>{t("browserSearchEngine")}</span>
         </div>
 
         <div className="space-y-3 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium tracking-wider text-(--color-grey-vibrant) uppercase">Search URL Template</span>
+            <span className="text-xs font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{t("searchUrlTemplate")}</span>
             <div className="flex items-center gap-2">
               <div className="flex-1 truncate rounded-lg border border-(--border)/30 bg-(--accent)/60 p-2.5 font-mono text-xs select-all">{searchEngineUrl}</div>
               <Button size="s" variant="outline" onClick={() => copyToClipboard(searchEngineUrl)} className="shrink-0 gap-1.5">
                 {copiedUrl ? <IconCheck className="size-4 text-emerald-500" /> : <IconCopy className="size-4" />}
-                {copiedUrl ? "Copied" : "Copy"}
+                {copiedUrl ? t("copied") : t("copy")}
               </Button>
             </div>
           </div>
@@ -142,8 +144,11 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
             <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-(--color-primary-vibrant)" />
             <div>
               <span>
-                <strong>Authentication:</strong> In your browser, search queries use your existing IRIS login session automatically. For external CLI scripts or extensions, pass the{" "}
-                <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">x-api-key</code> or <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">Authorization: Bearer &lt;key&gt;</code> header.
+                <strong>{t("authNoteLabel")}</strong> {t("authNoteBefore")}
+                <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">x-api-key</code>
+                {t("authNoteOr")}
+                <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">Authorization: Bearer &lt;key&gt;</code>
+                {t("authNoteAfter")}
               </span>
             </div>
           </div>

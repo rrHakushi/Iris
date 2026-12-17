@@ -19,8 +19,10 @@ import { getMediaListStatusColor } from "../status"
 import { getMediaListStatusText, normalizeListStatus, type ListStatus } from "../media-list-status-text"
 
 import { STATUS_DROPDOWN_OPTIONS } from "./shared"
+import { useTranslations } from "next-intl"
 
 function BorealisProgressCustomInput({ max, unit, onApply }: { max?: number | null; unit?: string; onApply: (amount: number) => void }) {
+  const t = useTranslations("borealis.card")
   const [val, setVal] = useState<string>("")
   const { setOpen } = useDropdown()
 
@@ -71,7 +73,7 @@ function BorealisProgressCustomInput({ max, unit, onApply }: { max?: number | nu
           handleApply()
         }}
         className="ms-auto size-5 shrink-0 cursor-pointer rounded bg-primary-vibrant/20 text-primary-vibrant hover:bg-primary-vibrant hover:text-primary-vibrant-foreground"
-        aria-label="Apply custom increment"
+        aria-label={t("applyCustomIncrement")}
       >
         <IconCheck className="size-3" />
       </Button>

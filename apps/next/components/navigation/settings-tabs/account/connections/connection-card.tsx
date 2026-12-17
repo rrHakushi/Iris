@@ -5,6 +5,7 @@ import { Badge, Button } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconAlertTriangle, IconExternalLink, IconSettings, IconClock, IconEye, IconEyeOff, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import type { ProviderMetadata, UserConnectionItem } from "./types"
 import { ProviderIcon } from "./icons"
+import { useTranslations } from "next-intl"
 
 interface ConnectionCardProps {
   provider: ProviderMetadata
@@ -33,6 +34,8 @@ function formatRelativeTime(dateStr?: string | null): string {
 }
 
 export function ConnectionCard({ provider, connection, onOpenSettings }: ConnectionCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.connectionCard")
+  const t = useTranslations("navigation.settings.account.connectionCard")
   const isConnected = connection.status === "CONNECTED"
   const isError = connection.status === "ERROR"
   const isExpired = connection.status === "EXPIRED"
@@ -54,7 +57,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               <div className="flex items-center gap-1.5">
                 <h4 className="text-xs font-bold text-foreground">{provider.name}</h4>
                 {provider.websiteUrl && (
-                  <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title="Official website">
+                  <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title={t("officialWebsite")}>
                     <IconExternalLink className="size-3" />
                   </a>
                 )}
@@ -67,17 +70,17 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
           {isConnected ? (
             <Badge variant="positive">
               <IconCheck className="size-3" />
-              Connected
+              {tUi("connected")}
             </Badge>
           ) : isExpired ? (
             <Badge variant="warning">
               <IconAlertTriangle className="size-3" />
-              Expired
+              {tUi("expired")}
             </Badge>
           ) : isError ? (
             <Badge variant="destructive">
               <IconAlertTriangle className="size-3" />
-              Error
+              {tUi("error")}
             </Badge>
           ) : null}
         </div>
@@ -102,7 +105,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               target="_blank"
               rel="noreferrer"
               className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
-              title="Open external profile"
+              title={t("openExternalProfile")}
             >
               <IconExternalLink className="size-3.5" />
             </a>
@@ -114,19 +117,19 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
           {isPrivate ? (
             <Badge variant="warning">
               <IconEyeOff className="size-2.5" />
-              Private
+              {tUi("private")}
             </Badge>
           ) : (
             <Badge variant="positive">
               <IconEye className="size-2.5" />
-              Public
+              {tUi("public")}
             </Badge>
           )}
 
           {isLibrarySyncSupported && (
             <Badge variant={librarySyncEnabled ? "info" : "outline"}>
               <IconRefresh className="size-2.5" />
-              {librarySyncEnabled ? "Sync On" : "Sync Off"}
+              {librarySyncEnabled ? tUi("syncOn") : tUi("syncOff")}
             </Badge>
           )}
         </div>
@@ -141,7 +144,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
 
         <Button variant="secondary" onClick={() => onOpenSettings(provider, connection)}>
           <IconSettings className="size-3.5" />
-          <span>Settings</span>
+          <span>{t("settings")}</span>
         </Button>
       </div>
     </div>

@@ -47,6 +47,7 @@ import {
   IconX,
 } from "@NamelessLiberty/hephaestus/icons"
 import type { AkaromiSubtype, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
+import { useTranslations } from "next-intl"
 
 interface AkaromiVaultViewProps {
   filter?: string
@@ -79,6 +80,7 @@ export const SORT_OPTIONS: { id: PassSortOption; label: string }[] = [
 ]
 
 export function AkaromiVaultView({ filter = "all", hideToolbar = false }: AkaromiVaultViewProps) {
+  const t = useTranslations("akaromi.vault")
   const router = useRouter()
   const {
     isUnlocked,
@@ -135,9 +137,9 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
       <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-(--accent)">
-            <Image src="/icons/akaromi.png" alt="Akaromi" width={24} height={24} className="object-contain" />
+            <Image src="/icons/akaromi.png" alt={t("akaromiAlt")} width={24} height={24} className="object-contain" />
           </div>
-          <span className="animate-pulse text-xs text-(--color-grey-vibrant)">Loading vault...</span>
+          <span className="animate-pulse text-xs text-(--color-grey-vibrant)">{t("loading")}</span>
         </div>
       </div>
     )
@@ -153,7 +155,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
         {/* Borealis-style Header Card: Category Nav + Search Bar + Actions */}
         <Card variant="default" size="m" className="shrink-0 gap-3 p-4 sm:p-5">
           {/* Category Pills */}
-          <nav aria-label="Vault categories" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
+          <nav aria-label={t("categories")} className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
             <div className="mx-auto flex w-max items-center gap-1.5">
               {VAULT_CATEGORIES.map((cat) => {
                 const Icon = cat.icon
@@ -191,12 +193,12 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               <InputGroupInput
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search in vault items..."
+                placeholder={t("searchPlaceholder")}
                 className="text-xs sm:text-sm"
               />
               {searchQuery && (
                 <InputGroupAddon align="inline-end">
-                  <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setSearchQuery("")} aria-label="Clear search">
+                  <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setSearchQuery("")} aria-label={t("clearSearch")}>
                     <IconX className="size-3.5" aria-hidden="true" />
                   </InputGroupButton>
                 </InputGroupAddon>
@@ -221,11 +223,11 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               )}
 
               <Dropdown>
-                <DropdownTrigger variant="outline" size="s" startIcon={<IconArrowsSort />} aria-label="Sort items">
+                <DropdownTrigger variant="outline" size="s" startIcon={<IconArrowsSort />} aria-label={t("sortItems")}>
                   Sort
                 </DropdownTrigger>
                 <DropdownContent align="end" className="w-64">
-                  <DropdownLabel>Sort By</DropdownLabel>
+                  <DropdownLabel>{t("sortBy")}</DropdownLabel>
                   {SORT_OPTIONS.map((opt) => {
                     const isSelected = sortOption === opt.id
                     return (
@@ -249,39 +251,39 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               </Button>
 
               <Dropdown>
-                <DropdownTrigger size="s" startIcon={<IconPlus strokeWidth={2.5} />} aria-label="Add item">
+                <DropdownTrigger size="s" startIcon={<IconPlus strokeWidth={2.5} />} aria-label={t("addItem")}>
                   New
                 </DropdownTrigger>
                 <DropdownContent align="end" className="w-48">
-                  <DropdownLabel>Create New</DropdownLabel>
+                  <DropdownLabel>{t("createNew")}</DropdownLabel>
                   <DropdownItem onSelect={() => openCreateModal("login")}>
                     <IconUser className="size-4 shrink-0" />
-                    <span>Login</span>
+                    <span>{t("login")}</span>
                   </DropdownItem>
                   <DropdownItem onSelect={() => openCreateModal("note")}>
                     <IconPencil className="size-4 shrink-0" />
-                    <span>Note</span>
+                    <span>{t("note")}</span>
                   </DropdownItem>
                   <DropdownItem onSelect={() => openCreateModal("card")}>
                     <IconCreditCard className="size-4 shrink-0" />
-                    <span>Credit Card</span>
+                    <span>{t("creditCard")}</span>
                   </DropdownItem>
                   <DropdownItem onSelect={() => openCreateModal("ssh")}>
                     <IconTerminal2 className="size-4 shrink-0" />
-                    <span>SSH Key</span>
+                    <span>{t("sshKey")}</span>
                   </DropdownItem>
                   <DropdownItem onSelect={() => openCreateModal("identity")}>
                     <IconId className="size-4 shrink-0" />
-                    <span>Identity</span>
+                    <span>{t("identity")}</span>
                   </DropdownItem>
                   <DropdownItem onSelect={() => openCreateModal("other")}>
                     <IconDots className="size-4 shrink-0" />
-                    <span>Other</span>
+                    <span>{t("other")}</span>
                   </DropdownItem>
                   <DropdownSeparator />
                   <DropdownItem onSelect={() => setGeneratorOpen(true)}>
                     <IconKey className="size-4 shrink-0" />
-                    <span>Password</span>
+                    <span>{t("password")}</span>
                   </DropdownItem>
                 </DropdownContent>
               </Dropdown>
@@ -294,7 +296,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
                   lockVault()
                   toast.info("Vault locked")
                 }}
-                aria-label="Lock vault"
+                aria-label={t("lockVault")}
               >
                 <IconLock />
               </Button>

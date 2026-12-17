@@ -5,6 +5,7 @@ import { IconPlayerPlay, IconPlayerPause, IconVolume, IconVolumeOff, IconHeadpho
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 interface MusicPlayerPreviewProps {
   audioUrl: string
@@ -21,6 +22,7 @@ function formatTime(secs: number): string {
 }
 
 export function MusicPlayerPreview({ audioUrl, title, artist, className }: MusicPlayerPreviewProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(30)
@@ -132,7 +134,7 @@ export function MusicPlayerPreview({ audioUrl, title, artist, className }: Music
             value={currentTime}
             onChange={handleSeek}
             className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-accent accent-primary focus-visible:outline-hidden"
-            aria-label="Seek audio preview"
+            aria-label={t("seekAudioPreview")}
           />
         </div>
         <div className="flex items-center justify-between font-mono text-[11px] text-grey-vibrant">

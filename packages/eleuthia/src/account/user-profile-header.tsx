@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { useTranslations } from "next-intl"
 import Image from "next/image"
 import Link from "next/link"
 import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
@@ -53,6 +54,7 @@ function isValidFrameUrl(url?: string | null): url is string {
 }
 
 export function UserProfileHeader({ username, userId, profile, createdAt, isOwner, connections = [], onEditProfile }: UserProfileHeaderProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.header")
   const { data: session } = useSession()
   const [copied, setCopied] = useState(false)
 
@@ -113,7 +115,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
   const handleSendFriendRequest = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!session?.user) {
-      toast.error("Please log in to send a friend request.")
+      toast.error(t("loginToAddFriend"))
       return
     }
     setIsSendingRequest(true)
@@ -125,16 +127,16 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
         message: addFriendMessage.trim() || undefined,
       })
       if (!res.error && res.data?.success) {
-        toast.success(res.data.message || `Friend request sent to @${username}!`)
+        toast.success(res.data.message || t("friendRequestSent", { username }))
         setAddFriendDialogOpen(false)
         setAddFriendMessage("")
         fetchFriendStatus()
       } else {
-        const errorMsg = (res.error as any)?.value?.message || "Failed to send friend request."
+        const errorMsg = (res.error as any)?.value?.message || t("friendRequestFailed")
         toast.error(errorMsg)
       }
     } catch {
-      toast.error("Failed to send friend request.")
+      toast.error(t("friendRequestFailed"))
     } finally {
       setIsSendingRequest(false)
     }
@@ -146,13 +148,13 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
     try {
       const res = await elysia.eleuthia.friends.requests({ requestId: friendStatus.requestId }).decline.post()
       if (!res.error) {
-        toast.success("Friend request cancelled.")
+        toast.success(t("friendRequestCancelled"))
         fetchFriendStatus()
       } else {
-        toast.error("Failed to cancel request.")
+        toast.error(t("friendRequestCancelFailed"))
       }
     } catch {
-      toast.error("Failed to cancel request.")
+      toast.error(t("friendRequestCancelFailed"))
     } finally {
       setIsFriendActionLoading(false)
     }
@@ -164,13 +166,13 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
     try {
       const res = await elysia.eleuthia.friends.requests({ requestId: friendStatus.requestId }).accept.post()
       if (!res.error) {
-        toast.success(res.data?.message || "Friend request accepted!")
+        toast.success(res.data?.message || t("friendRequestAccepted"))
         fetchFriendStatus()
       } else {
-        toast.error("Failed to accept request.")
+        toast.error(t("friendRequestAcceptFailed"))
       }
     } catch {
-      toast.error("Failed to accept request.")
+      toast.error(t("friendRequestAcceptFailed"))
     } finally {
       setIsFriendActionLoading(false)
     }
@@ -183,13 +185,13 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
     try {
       const res = await elysia.eleuthia.friends({ friendId: targetId }).delete()
       if (!res.error) {
-        toast.success(`Removed @${username} from friends.`)
+        toast.success(t("friendRemoved", { username }))
         fetchFriendStatus()
       } else {
-        toast.error("Failed to remove friend.")
+        toast.error(t("friendRemoveFailed"))
       }
     } catch {
-      toast.error("Failed to remove friend.")
+      toast.error(t("friendRemoveFailed"))
     } finally {
       setIsFriendActionLoading(false)
     }
@@ -197,7 +199,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
   const handleSaveNickname = async () => {
     setNicknameDialogOpen(false)
-    toast.success("Nickname updated.")
+    toast.success(t("nicknameUpdated"))
   }
 
   const nameToShow = profile.displayName || username
@@ -247,11 +249,11 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       if (typeof window !== "undefined") {
         await navigator.clipboard.writeText(window.location.href)
         setCopied(true)
-        toast.success("Profile link copied to clipboard")
+        toast.success(t("profileLinkCopied"))
         setTimeout(() => setCopied(false), 2000)
       }
     } catch {
-      toast.error("Failed to copy profile link")
+      toast.error(t("profileLinkCopyFailed"))
     }
   }
 
@@ -276,8 +278,8 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                   size="s"
                   iconOnly
                   onClick={onEditProfile}
-                  aria-label="Edit Profile"
-                  title="Edit Profile"
+                  aria-label={t("editProfile")}
+                  title={t("editProfile")}
                   className="cursor-pointer rounded-xl shadow-md backdrop-blur-md"
                 >
                   <IconPencil className="size-4" />
@@ -293,7 +295,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                       variant="secondary"
                       startIcon={<IconUserCheck className="size-4" />}
                     >
-                      {friendStatus.nickname ? `Friends (${friendStatus.nickname})` : "Friends"}
+                      {friendStatus.nickname ? t("friendsWithNickname", { nickname: friendStatus.nickname }) : t("friends")}
                     </DropdownTrigger>
                     <DropdownContent side="bottom" align="end" className="w-44">
                       <DropdownItem
@@ -304,12 +306,12 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                         className="gap-2"
                       >
                         <IconPencil className="size-3.5" />
-                        <span>{friendStatus.nickname ? "Edit Nickname" : "Add Nickname"}</span>
+                        <span>{friendStatus.nickname ? t("editNickname") : t("addNickname")}</span>
                       </DropdownItem>
                       <DropdownSeparator />
                       <DropdownItem variant="destructive" onSelect={handleRemoveFriend} className="gap-2">
                         <IconTrash className="size-3.5" />
-                        <span>Remove Friend</span>
+                        <span>{t("removeFriend")}</span>
                       </DropdownItem>
                     </DropdownContent>
                   </Dropdown>
@@ -322,22 +324,22 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                     startIcon={<IconClock className="size-4" />}
                     className="border-amber-500/30 bg-amber-500/10 font-semibold text-amber-500 hover:bg-amber-500/20"
                   >
-                    Request Sent
+                    {t("requestSent")}
                   </Button>
                 ) : friendStatus?.isPendingIncoming ? (
                   <div className="flex items-center gap-1.5">
                     <Button size="s" disabled={isFriendActionLoading} onClick={handleAcceptRequest} startIcon={<IconCheck className="size-4" />}>
-                      Accept Request
+                      {t("acceptRequest")}
                     </Button>
                   </div>
                 ) : friendStatus?.isBlocked ? (
-                  <Badge variant="destructive">Blocked</Badge>
+                  <Badge variant="destructive">{t("blocked")}</Badge>
                 ) : (
                   <Button
                     size="s"
                     onClick={() => {
                       if (!session?.user) {
-                        toast.error("Please log in to send friend requests.")
+                        toast.error(t("loginToAddFriend"))
                         return
                       }
                       setAddFriendDialogOpen(true)
@@ -345,7 +347,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                     className="cursor-pointer gap-1.5 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02]"
                   >
                     <IconUserPlus className="size-4" />
-                    <span>Add Friend</span>
+                    <span>{t("addFriend")}</span>
                   </Button>
                 )}
               </>
@@ -356,8 +358,8 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
               variant="outline"
               iconOnly
               onClick={handleShare}
-              aria-label="Share Profile"
-              title="Share Profile"
+              aria-label={t("shareProfile")}
+              title={t("shareProfile")}
               className="cursor-pointer rounded-xl border-(--border)/70 bg-(--surface)/75 shadow-md backdrop-blur-md hover:bg-(--accent)/85"
             >
               {copied ? <IconCheck className="size-4 text-emerald-400" /> : <IconShare className="size-4" />}
@@ -387,12 +389,12 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
             {/* Connected Services Quick Preview */}
             {connections && connections.length > 0 && (
               <div className="flex items-center gap-1.5 rounded-xl border border-(--border)/40 bg-(--accent)/20 px-2.5 py-1 text-xs text-(--color-grey-vibrant)">
-                <span className="me-1 shrink-0 text-[11px] font-medium">Connected:</span>
+                <span className="me-1 shrink-0 text-[11px] font-medium">{t("connectedLabel")}</span>
                 <div className="flex max-w-[270px] scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5">
                   {connections.map((conn) => {
                     const content = (
                       <div
-                        title={`${conn.provider}: ${conn.displayName || "Account"}`}
+                        title={`${conn.provider}: ${conn.displayName || t("accountFallback")}`}
                         className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface) p-0.5 shadow-2xs transition-all hover:scale-110 hover:border-(--color-primary-vibrant)/50"
                       >
                         <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-3.5" />
@@ -441,7 +443,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
           {formattedJoinDate && (
             <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
               <span className="size-1.5 rounded-full bg-(--color-primary-vibrant)/70" />
-              <span>Joined {formattedJoinDate}</span>
+              <span>{t("joinedDate", { date: formattedJoinDate })}</span>
             </div>
           )}
 
@@ -501,23 +503,23 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       <Dialog open={addFriendDialogOpen} onOpenChange={setAddFriendDialogOpen}>
         <DialogContent size="m" className="p-6">
           <DialogHeader>
-            <DialogTitle>Add Friend</DialogTitle>
+            <DialogTitle>{t("addFriendDialogTitle")}</DialogTitle>
             <DialogDescription>
-              Send a friend request to @{username} ({nameToShow}).
+              {t("addFriendDialogDesc", { username, displayName: nameToShow })}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSendFriendRequest} className="space-y-4 py-2">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label className="font-semibold text-(--foreground)">Optional Message</label>
+                <label className="font-semibold text-(--foreground)">{t("optionalMessage")}</label>
                 <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{addFriendMessage.length}/50</span>
               </div>
               <Input
                 type="text"
-                aria-label="Optional Message"
+                aria-label={t("optionalMessage")}
                 maxLength={50}
-                placeholder="Say hello (max 50 chars)..."
+                placeholder={t("optionalMessagePlaceholder")}
                 value={addFriendMessage}
                 onChange={(e) => setAddFriendMessage(e.target.value.slice(0, 50))}
                 className="text-xs"
@@ -526,10 +528,10 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="outline" size="s" onClick={() => setAddFriendDialogOpen(false)}>
-                Cancel
+                {t("cancel")}
               </Button>
-              <Button type="submit" size="s" loading={isSendingRequest} loadingText="Sending..." startIcon={<IconSend className="size-3.5" />}>
-                Send Request
+              <Button type="submit" size="s" loading={isSendingRequest} loadingText={t("sending")} startIcon={<IconSend className="size-3.5" />}>
+                {t("sendRequest")}
               </Button>
             </div>
           </form>
@@ -542,19 +544,19 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       <Dialog open={nicknameDialogOpen} onOpenChange={setNicknameDialogOpen}>
         <DialogContent size="m" className="p-6">
           <DialogHeader>
-            <DialogTitle>Friend Nickname</DialogTitle>
-            <DialogDescription>Assign a private custom nickname for @{username}. Only you will see this.</DialogDescription>
+            <DialogTitle>{t("nicknameDialogTitle")}</DialogTitle>
+            <DialogDescription>{t("nicknameDialogDesc", { username })}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <Input type="text" aria-label="Friend Nickname" maxLength={30} placeholder="e.g. Bestie, Anime Buddy" value={nicknameInput} onChange={(e) => setNicknameInput(e.target.value)} className="text-xs" />
+            <Input type="text" aria-label={t("nicknameDialogTitle")} maxLength={30} placeholder={t("nicknamePlaceholder")} value={nicknameInput} onChange={(e) => setNicknameInput(e.target.value)} className="text-xs" />
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="outline" size="s" onClick={() => setNicknameDialogOpen(false)}>
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="button" size="s" loading={isSavingNickname} onClick={handleSaveNickname}>
-                Save Nickname
+                {t("saveNickname")}
               </Button>
             </div>
           </div>

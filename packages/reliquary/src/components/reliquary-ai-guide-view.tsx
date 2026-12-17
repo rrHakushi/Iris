@@ -26,6 +26,7 @@ import {
 import { elysia } from "@/lib/elysia"
 import { generateDefaultReliquaryAiGuideMarkdown } from "../reliquary/ai-guide"
 import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
+import { useTranslations } from "next-intl"
 
 export interface ReliquaryAiGuideViewProps {
   doc: ReliquaryDocDetail
@@ -42,6 +43,8 @@ function toSafeFilename(title: string): string {
 }
 
 export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideViewProps) {
+  const tUi = useTranslations("reliquary.aiGuideView")
+  const t = useTranslations("reliquary.aiGuideView")
   const defaultMarkdown = useMemo(
     () =>
       generateDefaultReliquaryAiGuideMarkdown({
@@ -114,9 +117,9 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
           <IconSparkles className="size-5 text-primary" />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold">AI Authoring Guide</h1>
+              <h1 className="text-lg font-semibold">{t("title")}</h1>
               <Badge variant={isCustomized ? "primary" : "secondary"}>
-                {isCustomized ? "Customized" : "Default"}
+                {isCustomized ? tUi("customized") : tUi("default")}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -136,24 +139,24 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
                 {viewMode === "rendered" ? (
                   <>
                     <IconCode className="size-4" />
-                    Raw .md
+                    {tUi("rawMd")}
                   </>
                 ) : (
                   <>
                     <IconEye className="size-4" />
-                    Rendered
+                    {tUi("rendered")}
                   </>
                 )}
               </Button>
               <CopyButton value={activeMarkdown} />
               <Button type="button" variant="outline" onClick={handleDownload}>
                 <IconDownload className="size-4" />
-                Download .md
+                {tUi("downloadMd")}
               </Button>
               {doc.canEdit && (
                 <Button type="button" variant="primary" onClick={handleStartEdit}>
                   <IconEdit className="size-4" />
-                  Edit Guide
+                  {tUi("editGuide")}
                 </Button>
               )}
             </>
@@ -169,12 +172,12 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
                   onClick={() => void handleSave(null)}
                 >
                   <IconRestore className="size-4" />
-                  Reset to Default
+                  {tUi("resetToDefault")}
                 </Button>
               )}
               <Button type="button" variant="outline" disabled={saving} onClick={handleCancelEdit}>
                 <IconX className="size-4" />
-                Cancel
+                {tUi("cancel")}
               </Button>
               <Button
                 type="button"
@@ -183,7 +186,7 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
                 onClick={() => void handleSave(draft)}
               >
                 <IconCheck className="size-4" />
-                Save
+                {tUi("save")}
               </Button>
             </>
           )}
@@ -193,8 +196,8 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
       {isEditing ? (
         <Tabs defaultValue="write">
           <TabsList>
-            <TabsTrigger value="write">Edit Markdown</TabsTrigger>
-            <TabsTrigger value="preview">Preview</TabsTrigger>
+            <TabsTrigger value="write">{t("editMarkdown")}</TabsTrigger>
+            <TabsTrigger value="preview">{t("preview")}</TabsTrigger>
           </TabsList>
           <TabsContent value="write" className="pt-3">
             <Textarea

@@ -22,6 +22,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import type { PinnedSpotlight } from "@NamelessLiberty/shared"
+import { useTranslations } from "next-intl"
 export interface PinnedSpotlightCardProps {
   spotlight?: PinnedSpotlight | null
   onChange: (spotlight: PinnedSpotlight | null) => void
@@ -117,6 +118,8 @@ const SPOTLIGHT_CATEGORIES: SpotlightCategory[] = [
 ]
 
 export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: PinnedSpotlightCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.profile")
+  const t = useTranslations("navigation.settings.account.profile")
   const isEnabled = Boolean(spotlight)
   const selectedCategory = spotlight?.mediaType || "ANIME"
   const currentCategoryConfig = SPOTLIGHT_CATEGORIES.find((c) => c.id === selectedCategory) || SPOTLIGHT_CATEGORIES[0]!
@@ -277,12 +280,12 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconSparkles className="size-4 text-primary-vibrant" />
-            Profile Spotlight Showcase
+            {tUi("spotlightShowcaseTitle")}
           </CardTitle>
         </div>
 
         <Button type="button" variant={isEnabled ? "primary" : "outline"} onClick={handleToggle} disabled={disabled}>
-          {isEnabled ? "Enabled" : "Enable"}
+          {isEnabled ? tUi("enabled") : tUi("enable")}
         </Button>
       </CardHeader>
 
@@ -298,7 +301,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             >
               <CategoryIcon className="size-4 text-primary-vibrant" />
               <span>
-                Category: <strong className="text-foreground">{currentCategoryConfig.name}</strong>
+                {tUi("categoryLabel")} <strong className="text-foreground">{currentCategoryConfig.name}</strong>
               </span>
               <IconChevronDown className="size-3.5 text-(--color-grey-vibrant)" />
             </button>
@@ -319,7 +322,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             {(spotlight.title || spotlight.imageUrl || spotlight.link) && (
               <Button type="button" variant="ghost" onClick={handleClearDetails} className="text-(--color-grey-vibrant) hover:text-negative-vibrant">
                 <IconTrash className="size-3.5" />
-                <span>Clear Fields</span>
+                <span>{t("clearFields")}</span>
               </Button>
             )}
           </div>
@@ -329,38 +332,38 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Title */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Title / Entity Name</label>
-                <Input value={spotlight.title || ""} onChange={(e) => handleFieldChange("title", e.target.value)} placeholder="e.g. Frieren: Beyond Journey's End" disabled={disabled} />
+                <label className="text-xs font-semibold text-foreground">{t("spotlightTitleLabel")}</label>
+                <Input value={spotlight.title || ""} onChange={(e) => handleFieldChange("title", e.target.value)} placeholder={tUi("spotlightTitlePlaceholder")} disabled={disabled} />
               </div>
 
               {/* Subtitle */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Subtitle / Native / Extra Info</label>
-                <Input value={spotlight.subtitle || ""} onChange={(e) => handleFieldChange("subtitle", e.target.value)} placeholder="e.g. 葬送のフリーレン / 2023" disabled={disabled} />
+                <label className="text-xs font-semibold text-foreground">{t("spotlightSubtitleLabel")}</label>
+                <Input value={spotlight.subtitle || ""} onChange={(e) => handleFieldChange("subtitle", e.target.value)} placeholder={t("spotlightSubtitlePlaceholder")} disabled={disabled} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Cover Artwork Image URL */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Cover Artwork / Image URL</label>
+                <label className="text-xs font-semibold text-foreground">{t("spotlightCoverLabel")}</label>
                 <Input value={spotlight.imageUrl || ""} onChange={(e) => handleFieldChange("imageUrl", e.target.value)} placeholder="https://..." disabled={disabled} />
               </div>
 
               {/* Redirection Link */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Detail Page Link</label>
+                <label className="text-xs font-semibold text-foreground">{t("spotlightLinkLabel")}</label>
                 <Input value={spotlight.link || ""} onChange={(e) => handleFieldChange("link", e.target.value)} placeholder="/borealis/anime/123 or https://..." disabled={disabled} />
               </div>
             </div>
 
             {/* Custom Quote / Note */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Personal Note / Quote / Thoughts</label>
+              <label className="text-xs font-semibold text-foreground">{t("spotlightNoteLabel")}</label>
               <Textarea
                 value={spotlight.customNote || ""}
                 onChange={(e) => handleFieldChange("customNote", e.target.value)}
-                placeholder="Write a brief personal comment or favorite quote about this..."
+                placeholder={t("spotlightNotePlaceholder")}
                 disabled={disabled}
                 className="min-h-[70px] resize-none"
               />
@@ -369,7 +372,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             {/* Live Preview of Spotlight Card */}
             {(spotlight.title || spotlight.customNote || spotlight.imageUrl) && (
               <div className="pt-2">
-                <label className="mb-2 block text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">Live Preview on Profile</label>
+                <label className="mb-2 block text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("spotlightLivePreview")}</label>
                 <div className="overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-(--surface)/90 via-(--surface)/50 to-primary/5 p-4 shadow-xs">
                   <div className="flex items-start gap-4">
                     {spotlight.imageUrl ? (
@@ -407,9 +410,9 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
           <DialogHeader className="pe-8">
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
               <IconSparkles className="size-4 text-primary-vibrant" />
-              Select Spotlight Category
+              {tUi("selectSpotlightCategory")}
             </DialogTitle>
-            <DialogDescription>Choose what category of entity or media you want to spotlight.</DialogDescription>
+            <DialogDescription>{t("spotlightChooseCategory")}</DialogDescription>
           </DialogHeader>
 
           <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
@@ -449,9 +452,9 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
           <DialogHeader className="pe-8 pb-2">
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
               <IconSearch className="size-4 text-primary-vibrant" />
-              Search Database
+              {tUi("searchDatabase")}
             </DialogTitle>
-            <DialogDescription>Search and select an item to automatically populate title, cover artwork, and link.</DialogDescription>
+            <DialogDescription>{t("spotlightSearchHint")}</DialogDescription>
           </DialogHeader>
 
           <div className="flex min-h-0 w-full flex-1 flex-col space-y-3 overflow-hidden pt-1">
@@ -509,7 +512,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               {isSearching && (
                 <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center text-xs text-(--color-grey-vibrant)">
                   <IconLoader2 className="size-6 animate-spin text-primary-vibrant" />
-                  <span>Searching database...</span>
+                  <span>{t("spotlightSearching")}</span>
                 </div>
               )}
 
@@ -544,7 +547,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                           {cover ? (
                             <Image src={cover} alt={title} fill sizes="48px" unoptimized className="object-cover transition-transform duration-200 group-hover:scale-105" />
                           ) : (
-                            <div className="flex size-full items-center justify-center text-[10px] text-(--color-grey-vibrant)">No img</div>
+                            <div className="flex size-full items-center justify-center text-[10px] text-(--color-grey-vibrant)">{tUi("noImg")}</div>
                           )}
                         </div>
 

@@ -44,8 +44,6 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
             {thumb && (
               <a
                 href={res.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() =>
                   trackKiroshiClick({
                     url: res.url,
@@ -72,8 +70,6 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
                 <h3 className="text-base leading-snug font-semibold">
                   <a
                     href={res.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={() =>
                       trackKiroshiClick({
                         url: res.url,

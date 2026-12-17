@@ -102,7 +102,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
             <IconUser className="size-4 text-primary-vibrant" />
-            <span>Profile Picture & Frame</span>
+            <span>{t("profilePictureAndFrame")}</span>
           </CardTitle>
         </CardHeader>
 
@@ -119,36 +119,36 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                   <>
                     {/* Circular Avatar */}
                     <div className="relative size-16 overflow-hidden rounded-full border border-border/60 bg-background shadow-xs">
-                      <Image src={avatarUrl} alt="Profile Picture" fill sizes="64px" unoptimized className="object-cover" />
+                      <Image src={avatarUrl} alt={t("profilePictureAlt")} fill sizes="64px" unoptimized className="object-cover" />
                     </div>
 
                     {/* On Hover Action Buttons Overlay */}
                     <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100">
-                      <span title="Change Image">
+                      <span title={t("changeImage")}>
                         <button
                           type="button"
                           disabled={disabled}
                           onClick={() => avatarInputRef.current?.click()}
-                          aria-label="Change Image"
+                          aria-label={t("changeImage")}
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconUpload className="size-3.5" />
                         </button>
                       </span>
 
-                      <span title="Download Image">
+                      <span title={t("downloadImage")}>
                         <button
                           type="button"
                           disabled={disabled}
                           onClick={() => handleDownload(avatarUrl, t("profilePicture"))}
-                          aria-label="Download Image"
+                          aria-label={t("downloadImage")}
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconDownload className="size-3.5" />
                         </button>
                       </span>
 
-                      <span title="Remove Image">
+                      <span title={t("removeImage")}>
                         <button
                           type="button"
                           disabled={disabled}
@@ -156,7 +156,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                             onPendingAvatarChange(null, null)
                             toast.info(t("assetRemoved", { title: t("profilePicture") }))
                           }}
-                          aria-label="Remove Image"
+                          aria-label={t("removeImage")}
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                         >
                           <IconTrash className="size-3.5" />
@@ -173,7 +173,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-grey-vibrant) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                   >
                     <IconUpload className="size-4 text-(--color-grey-vibrant)" />
-                    <span className="text-[11px] font-medium">Upload Image</span>
+                    <span className="text-[11px] font-medium">{t("uploadImage")}</span>
                   </button>
                 )}
               </div>
@@ -191,40 +191,40 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     {/* Avatar with Frame Preview */}
                     <div className="relative flex size-18 items-center justify-center">
                       <div className="relative flex size-12 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
-                        {avatarUrl ? <Image src={avatarUrl} alt="Avatar" fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary-vibrant/80 uppercase select-none">{fallbackInitial}</span>}
+                        {avatarUrl ? <Image src={avatarUrl} alt={t("avatarAlt")} fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary-vibrant/80 uppercase select-none">{fallbackInitial}</span>}
                       </div>
                       <div className="pointer-events-none absolute inset-0 z-10 size-18 select-none">
-                        <Image src={avatarFrame!} alt="Avatar Frame" fill sizes="72px" unoptimized className="object-contain" />
+                        <Image src={avatarFrame!} alt={t("avatarFrameAlt")} fill sizes="72px" unoptimized className="object-contain" />
                       </div>
                     </div>
 
                     {/* On Hover Action Buttons Overlay */}
                     <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100">
-                      <span title="Change Frame">
+                      <span title={t("changeFrame")}>
                         <button
                           type="button"
                           disabled={disabled}
                           onClick={() => frameInputRef.current?.click()}
-                          aria-label="Change Frame"
+                          aria-label={t("changeFrame")}
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconUpload className="size-3.5" />
                         </button>
                       </span>
 
-                      <span title="Download Frame">
+                      <span title={t("downloadFrame")}>
                         <button
                           type="button"
                           disabled={disabled}
                           onClick={() => handleDownload(avatarFrame, t("avatarFrame"))}
-                          aria-label="Download Frame"
+                          aria-label={t("downloadFrame")}
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconDownload className="size-3.5" />
                         </button>
                       </span>
 
-                      <span title="Remove Frame">
+                      <span title={t("removeFrame")}>
                         <button
                           type="button"
                           disabled={disabled}
@@ -232,7 +232,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                             onPendingFrameChange(null, null)
                             toast.info(t("assetRemoved", { title: t("avatarFrame") }))
                           }}
-                          aria-label="Remove Frame"
+                          aria-label={t("removeFrame")}
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                         >
                           <IconTrash className="size-3.5" />
@@ -249,7 +249,7 @@ export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U",
                     className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-grey-vibrant) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
                   >
                     <IconUpload className="size-4 text-(--color-grey-vibrant)" />
-                    <span className="text-[11px] font-medium">Upload Frame</span>
+                    <span className="text-[11px] font-medium">{t("uploadFrame")}</span>
                   </button>
                 )}
               </div>

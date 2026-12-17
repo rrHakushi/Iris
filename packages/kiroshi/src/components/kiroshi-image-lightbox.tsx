@@ -1,6 +1,7 @@
 "use client"
 
 import React, { memo, useState } from "react"
+import { useTranslations } from "next-intl"
 import {
   Badge,
   Button,
@@ -23,6 +24,7 @@ export interface KiroshiImageLightboxProps {
 }
 
 export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, open, onOpenChange }: KiroshiImageLightboxProps): React.JSX.Element | null {
+  const t = useTranslations("kiroshi.imageLightbox")
   const [copied, setCopied] = useState(false)
   const [imageError, setImageError] = useState(false)
 
@@ -40,7 +42,7 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
     if (!imageUrl) return
     navigator.clipboard.writeText(imageUrl)
     setCopied(true)
-    toast.success("Image URL copied to clipboard")
+    toast.success(t("copiedToast"))
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -53,7 +55,7 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
           ) : (
             <div className="flex h-64 w-full flex-col items-center justify-center gap-2 text-(--color-grey-vibrant)">
               <IconPhoto className="size-12 opacity-40" />
-              <span className="text-xs">Image unavailable</span>
+              <span className="text-xs">{t("imageUnavailable")}</span>
             </div>
           )}
         </div>
@@ -83,15 +85,13 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
               onClick={handleCopyLink}
               startIcon={copied ? <IconCheck className="size-3.5 text-(--color-positive-vibrant)" /> : <IconCopy className="size-3.5" />}
             >
-              Copy Image Link
+              {t("copyImageLink")}
             </Button>
 
             <div className="flex items-center gap-2">
               {imageUrl && (
                 <Button
                   href={imageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   variant="ghost"
                   size="s"
                   endIcon={<IconExternalLink className="size-3" />}
@@ -104,13 +104,11 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
                     })
                   }
                 >
-                  Direct Image
+                  {t("directImage")}
                 </Button>
               )}
               <Button
                 href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 variant="primary"
                 size="s"
                 endIcon={<IconExternalLink className="size-3.5" />}
@@ -123,7 +121,7 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({ item, o
                   })
                 }
               >
-                Visit Website
+                {t("visitWebsite")}
               </Button>
             </div>
           </div>

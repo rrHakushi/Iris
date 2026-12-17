@@ -16,8 +16,10 @@ import {
   type ReliquarySchema,
 } from "@NamelessLiberty/reliquary"
 import { elysia } from "@/lib/elysia"
+import { useTranslations } from "next-intl"
 
 export default function ReliquaryDocPage() {
+  const t = useTranslations("reliquary.errors")
   const params = useParams<{ docId: string }>()
   const docId = params?.docId
   const { setActiveDoc } = useReliquaryContext()
@@ -74,7 +76,7 @@ export default function ReliquaryDocPage() {
     return (
       <div className="p-6">
         <Alert priority="high">
-          <AlertHeader>Unable to load document</AlertHeader>
+          <AlertHeader>{t("unableToLoadDoc")}</AlertHeader>
           <AlertBody>{error || "Document not found."}</AlertBody>
         </Alert>
       </div>

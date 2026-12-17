@@ -50,11 +50,13 @@ import { getGenderBadgeClasses } from "../status"
 import type { BorealisCardHoverContentProps, BorealisCardSavePayload } from "../types"
 
 import { formatDateToYmd, synthesizeWatchedEpisodes } from "./shared"
+import { useTranslations } from "next-intl"
 
 // 5. BorealisCard.HoverContent
 
 // -----------------------------------------------------------------------------
 export function BorealisCardHoverContent({ className, placement }: BorealisCardHoverContentProps) {
+  const t = useTranslations("borealis.card")
   const {
     data,
     config,
@@ -450,8 +452,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
           handleSave()
         }}
         className="size-7"
-        aria-label="Save"
-        title="Save"
+        aria-label={t("save")}
+        title={t("save")}
       >
         {isSaving ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconCheck className="size-3.5 stroke-[2.5]" />}
       </Button>
@@ -467,8 +469,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
           handleCancel()
         }}
         className="size-7"
-        aria-label="Cancel"
-        title="Cancel"
+        aria-label={t("cancel")}
+        title={t("cancel")}
       >
         <IconX className="size-3.5" />
       </Button>
@@ -529,8 +531,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
             <button
               type="button"
               onClick={() => setActiveTab("general")}
-              title="General"
-              aria-label="General"
+              title={t("general")}
+              aria-label={t("general")}
               className={cn(
                 "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                 activeTab === "general"
@@ -539,14 +541,14 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               )}
             >
               <IconLayoutGrid className="size-4 shrink-0" />
-              {activeTab === "general" && <span className="whitespace-nowrap">General</span>}
+              {activeTab === "general" && <span className="whitespace-nowrap">{t("general")}</span>}
             </button>
             {showEpisodesTab && (
               <button
                 type="button"
                 onClick={() => setActiveTab("episodes")}
-                title="Episodes"
-                aria-label="Episodes"
+                title={t("episodes")}
+                aria-label={t("episodes")}
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "episodes"
@@ -555,7 +557,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 )}
               >
                 <IconDeviceTv className="size-4 shrink-0" />
-                {activeTab === "episodes" && <span className="whitespace-nowrap">Episodes</span>}
+                {activeTab === "episodes" && <span className="whitespace-nowrap">{t("episodes")}</span>}
               </button>
             )}
             {showRepeatsTab && (
@@ -579,8 +581,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               <button
                 type="button"
                 onClick={() => setActiveTab("connections")}
-                title="Connections"
-                aria-label="Connections"
+                title={t("connections")}
+                aria-label={t("connections")}
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "connections"
@@ -589,14 +591,14 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 )}
               >
                 <IconLink className="size-4 shrink-0" />
-                {activeTab === "connections" && <span className="whitespace-nowrap">Connections</span>}
+                {activeTab === "connections" && <span className="whitespace-nowrap">{t("connections")}</span>}
               </button>
             )}
             <button
               type="button"
               onClick={() => setActiveTab("watchlists")}
-              title="Custom Lists"
-              aria-label="Custom Lists"
+              title={t("customLists")}
+              aria-label={t("customLists")}
               className={cn(
                 "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                 activeTab === "watchlists"
@@ -605,14 +607,14 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
               )}
             >
               <IconFolder className="size-4 shrink-0" />
-              {activeTab === "watchlists" && <span className="whitespace-nowrap">Custom Lists</span>}
+              {activeTab === "watchlists" && <span className="whitespace-nowrap">{t("customLists")}</span>}
             </button>
             {showTrackingTab && (
               <button
                 type="button"
                 onClick={() => setActiveTab("tracking")}
-                title="Tracking"
-                aria-label="Tracking"
+                title={t("tracking")}
+                aria-label={t("tracking")}
                 className={cn(
                   "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "tracking"
@@ -621,7 +623,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 )}
               >
                 <IconActivity className="size-4 shrink-0" />
-                {activeTab === "tracking" && <span className="whitespace-nowrap">Tracking</span>}
+                {activeTab === "tracking" && <span className="whitespace-nowrap">{t("tracking")}</span>}
               </button>
             )}
           </div>
@@ -639,8 +641,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 setIsHoverCardEditing?.(true)
               }}
               className="relative z-20 ms-auto size-7 shrink-0"
-              aria-label="Edit list entry"
-              title="Edit list entry"
+              aria-label={t("editListEntry")}
+              title={t("editListEntry")}
             >
               <IconPencil className="size-3.5" />
             </Button>
@@ -718,8 +720,8 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                           setIsHoverCardEditing?.(true)
                         }}
                         className="border-frost bg-frost/80 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-accent hover:text-primary-vibrant dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary-vibrant"
-                        aria-label="Edit list entry"
-                        title="Edit list entry"
+                        aria-label={t("editListEntry")}
+                        title={t("editListEntry")}
                       >
                         <IconPencil className="size-3.5" />
                       </button>
@@ -743,7 +745,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                 {details?.format && <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase">{details.format}</span>}
 
                 {details?.isQueued && (
-                  <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-600 uppercase shadow-xs dark:text-amber-300">Queued</span>
+                  <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-600 uppercase shadow-xs dark:text-amber-300">{t("queued")}</span>
                 )}
 
                 {details?.scoreFormatted && (
@@ -888,14 +890,14 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                           >
                             <IconFlag className="size-3" />
                             <span>
-                              Priority: {normalizedPriority === "MEDIUM" ? "Med" : normalizedPriority.charAt(0) + normalizedPriority.slice(1).toLowerCase()}
+                              {t("priorityLabel")} {normalizedPriority === "ULTRA" ? t("priorityUltra") : normalizedPriority === "HIGH" ? t("priorityHigh") : normalizedPriority === "MEDIUM" ? t("priorityMed") : t("priorityLow")}
                             </span>
                           </span>
 
                           {draftIsPrivate && (
                             <span className="border-frost bg-frost/80 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground backdrop-blur-md transition-colors hover:text-primary-vibrant">
                               <IconLock className="size-3 text-primary-vibrant" />
-                              Private
+                              {t("private")}
                             </span>
                           )}
                         </div>
@@ -909,7 +911,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                           <div className="flex flex-col gap-0.5">
                             <span className="flex items-center gap-1 text-[10px] font-medium text-grey-vibrant">
                               <IconStar className="size-3 text-primary-vibrant" />
-                              Score
+                              {t("score")}
                             </span>
                             <span className="font-mono text-xs font-bold text-foreground">{draftScore} / 10</span>
                           </div>
@@ -919,7 +921,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                           <div className="flex flex-col gap-0.5">
                             <span className="flex items-center gap-1 text-[10px] font-medium text-grey-vibrant">
                               <IconDeviceTv className="size-3 text-primary-vibrant" />
-                              Progress
+                              {t("progress")}
                             </span>
                             <span className="font-mono text-xs font-semibold text-foreground">
                               {isMangaOrBook
@@ -943,7 +945,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                           <div className="flex flex-col gap-0.5">
                             <span className="flex items-center gap-1 text-[10px] font-medium text-grey-vibrant">
                               <IconCalendar className="size-3 text-primary-vibrant" />
-                              {draftStartedAt && draftCompletedAt ? "Dates" : draftStartedAt ? "Started" : "Completed"}
+                              {draftStartedAt && draftCompletedAt ? t("dates") : draftStartedAt ? t("started") : t("completed")}
                             </span>
                             <span className="font-mono text-[11px] font-medium text-foreground">
                               {draftStartedAt && draftCompletedAt ? `${draftStartedAt} → ${draftCompletedAt}` : draftStartedAt || draftCompletedAt}
@@ -958,7 +960,7 @@ export function BorealisCardHoverContent({ className, placement }: BorealisCardH
                       <div className="flex flex-col gap-0.5 border-t border-border/50 pt-2">
                         <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
                           <IconFileText className="size-3 text-primary-vibrant" />
-                          Notes
+                          {t("notes")}
                         </span>
                         <p className="line-clamp-3 font-sans text-xs whitespace-pre-wrap text-foreground/90 select-text">{draftNotes}</p>
                       </div>

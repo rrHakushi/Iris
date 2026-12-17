@@ -12,6 +12,7 @@ export interface Totp2faCardProps {
 }
 
 export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.totp")
   const t = useTranslations("navigation.settings.account.security")
 
   // Modal states
@@ -311,7 +312,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                     <div className="flex flex-col items-center justify-center gap-3 py-2">
                       <div className="rounded-2xl border border-border bg-white p-3 shadow-sm">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={qrCodeDataUrl} alt="TOTP QR Code" className="size-48 rounded-lg" />
+                        <img src={qrCodeDataUrl} alt={tUi("qrAlt")} className="size-48 rounded-lg" />
                       </div>
 
                       {secretKey && (
