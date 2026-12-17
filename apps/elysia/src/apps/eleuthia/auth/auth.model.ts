@@ -110,6 +110,16 @@ export const EleuthiaAuthModel = {
     revokedCount: t.Optional(t.Number()),
   }),
 
+  renameSessionBody: t.Object({
+    deviceName: t.String({ minLength: 1, maxLength: 120, description: "New display name for the session" }),
+  }),
+
+  renameSessionResponse: t.Object({
+    success: t.Boolean(),
+    message: t.String(),
+    deviceName: t.String(),
+  }),
+
   // --- Register ---
   registerBody: t.Object({
     username: t.String({

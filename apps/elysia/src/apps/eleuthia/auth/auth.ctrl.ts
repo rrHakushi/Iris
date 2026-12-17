@@ -162,6 +162,35 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
     }
   )
 
+  // PATCH /eleuthia/auth/sessions/:sessionId
+  .patch(
+    "/sessions/:sessionId",
+    {
+      params: EleuthiaAuthModel.sessionParams,
+      body: EleuthiaAuthModel.renameSessionBody,
+      detail: {
+        summary: "Rename a specific active session",
+        tags: ["Eleuthia Auth"],
+      },
+      response: {
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.renameSessionResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaAuthModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaAuthModel.validationError,
+      },
+    },
+    async ({ params, body, session: userSession }) => {
+      const user = userSession.requireUser()
+      const updated = await SessionServ.renameSession(user.id, params.sessionId, body.deviceName)
+      return {
+        success: true,
+        message: "Session renamed",
+        deviceName: updated.deviceName,
+      }
+    }
+  )
+
   // DELETE /eleuthia/auth/sessions/:sessionId
   .delete(
     "/sessions/:sessionId",

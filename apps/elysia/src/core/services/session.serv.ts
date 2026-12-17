@@ -1,7 +1,7 @@
 import { prisma, or, toDate } from "@NamelessLiberty/db"
 import { ELEUTHIA_SESSION } from "../../apps/eleuthia/constants"
 import { OAUTH_BYTES, TOKEN_PREFIX } from "../../constants"
-import { Unauthorized, NotFound } from "../errors/http-errors"
+import { BadRequest, Unauthorized, NotFound } from "../errors/http-errors"
 import { generateOpaqueToken, sha256Hex } from "../utils/auth-crypto"
 import { getCachedData, invalidateCache, setCachedData } from "../utils/cache"
 import { extractClientIp, extractDeviceMetadata } from "../utils/device-info"
@@ -73,6 +73,8 @@ export abstract class SessionServ {
     }
   }
 
+  private static readonly inFlightRefreshes = new Map<string, Promise<IssuedSessionPair>>()
+
   /**
    * Generates a new access + refresh token pair for an existing session, updates DB, and updates Redis caches.
    */
@@ -135,40 +137,59 @@ export abstract class SessionServ {
 
     const oldRefreshHash = sha256Hex(trimmed)
 
-    // 1. Normal path: match active refreshTokenHash
-    const session = await prisma.orm.public.Session.where({
-      refreshTokenHash: oldRefreshHash,
-    }).first()
-
-    if (session) {
-      return await SessionServ.issueRotatedTokens(session, oldRefreshHash, request)
+    const existingPromise = SessionServ.inFlightRefreshes.get(oldRefreshHash)
+    if (existingPromise) {
+      return await existingPromise
     }
 
-    // 2. Grace / Replay path: check previousRefreshTokenHash
-    const previousMatch = await prisma.orm.public.Session.where({
-      previousRefreshTokenHash: oldRefreshHash,
-    }).first()
-
-    if (previousMatch) {
-      const graceUntilMs = previousMatch.previousRefreshGraceUntil ? toDate(previousMatch.previousRefreshGraceUntil).getTime() : 0
-
-      if (graceUntilMs > Date.now()) {
-        const cachedGrace = await getCachedData<GraceRefreshPayload>(`${SESSION_RT_GRACE_CACHE_PREFIX}${oldRefreshHash}`)
-        if (cachedGrace) {
-          return cachedGrace
-        }
-        // Grace window is still active, but cache missed (e.g. Redis restart/eviction).
-        // Issue a fresh pair instead of revoking a legitimate concurrent retry.
-        return await SessionServ.issueRotatedTokens(previousMatch, oldRefreshHash, request)
+    const promise = (async (): Promise<IssuedSessionPair> => {
+      // 0. Fast grace-cache check for concurrent multi-tab / SSR retries
+      const cachedGraceEarly = await getCachedData<GraceRefreshPayload>(`${SESSION_RT_GRACE_CACHE_PREFIX}${oldRefreshHash}`)
+      if (cachedGraceEarly) {
+        return cachedGraceEarly
       }
 
-      // Replay detected outside grace window -> revoke entire session immediately
-      await prisma.orm.public.Session.where({ id: previousMatch.id }).delete()
-      await invalidateCache([`${SESSION_ACCESS_CACHE_PREFIX}${previousMatch.accessTokenHash}`, `${SESSION_RT_GRACE_CACHE_PREFIX}${oldRefreshHash}`])
-      throw new Unauthorized("Refresh token reuse detected. Session has been revoked.")
-    }
+      // 1. Normal path: match active refreshTokenHash
+      const session = await prisma.orm.public.Session.where({
+        refreshTokenHash: oldRefreshHash,
+      }).first()
 
-    throw new Unauthorized("Invalid or revoked refresh token.")
+      if (session) {
+        return await SessionServ.issueRotatedTokens(session, oldRefreshHash, request)
+      }
+
+      // 2. Grace / Replay path: check previousRefreshTokenHash
+      const previousMatch = await prisma.orm.public.Session.where({
+        previousRefreshTokenHash: oldRefreshHash,
+      }).first()
+
+      if (previousMatch) {
+        const graceUntilMs = previousMatch.previousRefreshGraceUntil ? toDate(previousMatch.previousRefreshGraceUntil).getTime() : 0
+
+        if (graceUntilMs > Date.now()) {
+          const cachedGrace = await getCachedData<GraceRefreshPayload>(`${SESSION_RT_GRACE_CACHE_PREFIX}${oldRefreshHash}`)
+          if (cachedGrace) {
+            return cachedGrace
+          }
+          // Grace window is still active, but cache missed (e.g. Redis restart/eviction).
+          // Issue a fresh pair instead of revoking a legitimate concurrent retry.
+          return await SessionServ.issueRotatedTokens(previousMatch, oldRefreshHash, request)
+        }
+
+        // Reject stale token outside grace window without deleting the active session,
+        // so a backgrounded/throttled browser tab waking up late does not log out other tabs.
+        throw new Unauthorized("Refresh token expired or already rotated.")
+      }
+
+      throw new Unauthorized("Invalid or revoked refresh token.")
+    })()
+
+    SessionServ.inFlightRefreshes.set(oldRefreshHash, promise)
+    try {
+      return await promise
+    } finally {
+      SessionServ.inFlightRefreshes.delete(oldRefreshHash)
+    }
   }
 
   /**
@@ -191,6 +212,31 @@ export abstract class SessionServ {
       createdAt: toDate(s.createdAt).toISOString(),
       isCurrent: Boolean(currentSessionId && s.id === currentSessionId),
     }))
+  }
+
+  /**
+   * Renames a specific session owned by `userId`.
+   */
+  static async renameSession(userId: string, sessionId: string, deviceName: string): Promise<{ deviceName: string }> {
+    const trimmed = deviceName.trim().slice(0, 120)
+    if (!trimmed) {
+      throw new BadRequest("Device name cannot be empty.")
+    }
+
+    const existing = await prisma.orm.public.Session.where({
+      id: sessionId,
+      userId,
+    }).first()
+
+    if (!existing) {
+      throw new NotFound("Session not found.")
+    }
+
+    await prisma.orm.public.Session.where({ id: existing.id }).update({
+      deviceName: trimmed,
+    })
+
+    return { deviceName: trimmed }
   }
 
   /**

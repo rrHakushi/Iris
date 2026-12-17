@@ -79,7 +79,11 @@ async function performProxyRefresh(refreshCookie: string, request: NextRequest):
     } catch {
       return { status: "error" }
     } finally {
-      inFlightProxyRefreshes.delete(refreshCookie)
+      setTimeout(() => {
+        if (inFlightProxyRefreshes.get(refreshCookie) === promise) {
+          inFlightProxyRefreshes.delete(refreshCookie)
+        }
+      }, 5_000)
     }
   })()
 

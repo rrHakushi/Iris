@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { Button, Badge, Spinner, toast } from "@NamelessLiberty/hephaestus"
-import { IconDevices, IconDeviceDesktop, IconDeviceMobile, IconDeviceTv, IconBrowser, IconPuzzle, IconTerminal2, IconTrash, IconRefresh, IconLogout } from "@NamelessLiberty/hephaestus/icons"
+import { Button, Badge, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconDevices, IconDeviceDesktop, IconDeviceMobile, IconDeviceTv, IconBrowser, IconPencil, IconPuzzle, IconTerminal2, IconTrash, IconRefresh, IconLogout, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 interface SessionItem {
   id: string
@@ -114,6 +114,9 @@ export function SessionsCard(): React.JSX.Element {
   const [isLoading, setIsLoading] = useState(true)
   const [revokingId, setRevokingId] = useState<string | null>(null)
   const [isRevokingOthers, setIsRevokingOthers] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingName, setEditingName] = useState("")
+  const [renamingId, setRenamingId] = useState<string | null>(null)
 
   const loadSessions = useCallback(async () => {
     setIsLoading(true)
@@ -167,6 +170,39 @@ export function SessionsCard(): React.JSX.Element {
     }
   }
 
+  const handleStartRename = (item: SessionItem) => {
+    setEditingId(item.id)
+    setEditingName(getDisplayDeviceName(item))
+  }
+
+  const handleCancelRename = () => {
+    setEditingId(null)
+    setEditingName("")
+  }
+
+  const handleSaveRename = async (sessionId: string) => {
+    const trimmed = editingName.trim()
+    if (!trimmed) {
+      toast.error("Session name cannot be empty")
+      return
+    }
+    setRenamingId(sessionId)
+    try {
+      const { data, error } = await elysia.eleuthia.auth.sessions({ sessionId }).patch({ deviceName: trimmed })
+      if (error || !data?.success) {
+        throw new Error((error?.value as any)?.message || "Failed to rename session")
+      }
+      setSessions((prev) => prev.map((s) => (s.id === sessionId ? { ...s, deviceName: data.deviceName } : s)))
+      setEditingId(null)
+      setEditingName("")
+      toast.success("Session renamed")
+    } catch (err: any) {
+      toast.error(err.message || "Failed to rename session")
+    } finally {
+      setRenamingId(null)
+    }
+  }
+
   const otherSessionsCount = sessions.filter((s) => !s.isCurrent).length
 
   return (
@@ -213,25 +249,53 @@ export function SessionsCard(): React.JSX.Element {
             const displayIp = item.lastIpAddress || item.ipAddress
             const displayName = getDisplayDeviceName(item)
             const device = getDeviceKind(item, displayName)
+            const isEditing = editingId === item.id
             return (
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/60 p-3.5">
-                <div className="flex min-w-0 items-start gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                   <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-(--accent)/40">{getClientIcon(device.kind)}</div>
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-xs font-semibold text-foreground">{displayName}</span>
-                      {item.isCurrent && (
-                        <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-                          Current
+                  <div className="min-w-0 flex-1 space-y-1">
+                    {isEditing ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          void handleSaveRename(item.id)
+                        }}
+                        className="flex flex-wrap items-center gap-2"
+                      >
+                        <Input
+                          value={editingName}
+                          onChange={(e) => setEditingName(e.target.value)}
+                          maxLength={120}
+                          autoFocus
+                          disabled={renamingId === item.id}
+                          placeholder="Session name"
+                          className="h-7 max-w-xs text-xs"
+                        />
+                        <Button type="submit" size="xs" disabled={renamingId === item.id} aria-label="Save session name">
+                          {renamingId === item.id ? <Spinner className="size-3" /> : <IconCheck className="size-3" />}
+                          <span>Save</span>
+                        </Button>
+                        <Button type="button" size="xs" variant="ghost" disabled={renamingId === item.id} onClick={handleCancelRename} aria-label="Cancel rename">
+                          <IconX className="size-3" />
+                        </Button>
+                      </form>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-xs font-semibold text-foreground">{displayName}</span>
+                        {item.isCurrent && (
+                          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                            Current
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className="text-(--color-grey-vibrant)">
+                          {device.label}
                         </Badge>
-                      )}
-                      <Badge variant="outline" className="text-(--color-grey-vibrant)">
-                        {device.label}
-                      </Badge>
-                      <Badge variant="outline" className="text-(--color-grey-vibrant)">
-                        {item.authMethod}
-                      </Badge>
-                    </div>
+                        <Badge variant="outline" className="text-(--color-grey-vibrant)">
+                          {item.authMethod}
+                        </Badge>
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-(--color-grey-vibrant)">
                       {displayIp && <span>IP: {displayIp}</span>}
                       <span>Last active: {formatTimestamp(item.lastActiveAt)}</span>
@@ -240,12 +304,20 @@ export function SessionsCard(): React.JSX.Element {
                   </div>
                 </div>
 
-                {!item.isCurrent && (
-                  <Button type="button" variant="ghost" disabled={revokingId === item.id} onClick={() => void handleRevokeOne(item.id)} className="text-negative-vibrant hover:bg-negative-vibrant/10">
-                    {revokingId === item.id ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
-                    <span>Revoke</span>
-                  </Button>
-                )}
+                <div className="flex items-center gap-1.5">
+                  {!isEditing && (
+                    <Button type="button" variant="ghost" size="xs" onClick={() => handleStartRename(item)} aria-label={`Rename ${displayName}`}>
+                      <IconPencil className="size-3.5" />
+                      <span>Rename</span>
+                    </Button>
+                  )}
+                  {!item.isCurrent && (
+                    <Button type="button" variant="ghost" disabled={revokingId === item.id} onClick={() => void handleRevokeOne(item.id)} className="text-negative-vibrant hover:bg-negative-vibrant/10">
+                      {revokingId === item.id ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
+                      <span>Revoke</span>
+                    </Button>
+                  )}
+                </div>
               </div>
             )
           })}
