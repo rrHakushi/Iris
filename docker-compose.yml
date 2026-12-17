@@ -152,6 +152,10 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    environment:
+      MEDIA_ALLOWED_ROOTS: /media
+    volumes:
+      - ${MEDIA_ROOT_PATH:-/mnt/wdext/media}:/media:ro
     env_file:
       - .env
     depends_on:

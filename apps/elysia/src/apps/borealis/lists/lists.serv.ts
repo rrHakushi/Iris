@@ -892,6 +892,44 @@ async function finalizeListMutation(params: {
   })
 }
 
+function resolveAutoDatesAndRewatch(
+  existing: { status?: string | null; startedAt?: Date | null; completedAt?: Date | null; rewatched?: number | null; rewatchHistory?: unknown } | null | undefined,
+  body: UpsertListEntryBody,
+  parsedStart: Date | null | undefined,
+  parsedComplete: Date | null | undefined,
+  progress?: number
+) {
+  const effectiveStatus = body.status ?? existing?.status ?? "PLANNED"
+  const now = new Date()
+  const todayYmd = now.toISOString().slice(0, 10)
+
+  let startedAt = parsedStart
+  if (startedAt === undefined && !existing?.startedAt && (effectiveStatus === "IN_PROGRESS" || effectiveStatus === "COMPLETED" || (progress ?? 0) > 0)) {
+    startedAt = now
+  }
+
+  let completedAt = parsedComplete
+  if (completedAt === undefined && !existing?.completedAt && effectiveStatus === "COMPLETED") {
+    completedAt = now
+  }
+
+  let rewatched = body.rewatched !== undefined ? Number(body.rewatched) : undefined
+  let rewatchHistory = body.rewatchHistory
+
+  if (existing?.status === "COMPLETED" && body.status === "COMPLETED" && body.rewatched === undefined && body.rewatchHistory === undefined) {
+    const prevRewatched = Number(existing.rewatched ?? 0)
+    const prevHistory = Array.isArray(existing.rewatchHistory)
+      ? (existing.rewatchHistory as Array<{ startedAt?: string; completedAt?: string }>)
+      : []
+    const baseCount = Math.max(prevRewatched, prevHistory.length)
+    const padded = Array.from({ length: baseCount }, (_, i) => prevHistory[i] ?? {})
+    rewatched = baseCount + 1
+    rewatchHistory = [...padded, { startedAt: todayYmd, completedAt: todayYmd }]
+  }
+
+  return { startedAt, completedAt, rewatched, rewatchHistory }
+}
+
 export class BorealisListsServ extends BaseBorealisListService {
   // ===========================================================================
   // 1. Anime Lists
@@ -1032,7 +1070,8 @@ export class BorealisListsServ extends BaseBorealisListService {
       progress = Math.min(progress, anime.episodeCount)
     }
 
-    const { startedAt, completedAt } = parseEntryDates(body)
+    const { startedAt: parsedStart, completedAt: parsedComplete } = parseEntryDates(body)
+    const { startedAt, completedAt, rewatched, rewatchHistory } = resolveAutoDatesAndRewatch(existing, body, parsedStart, parsedComplete, progress)
 
     const updateData = {
       ...(body.status ? { status: body.status } : {}),
@@ -1040,11 +1079,11 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(progress !== undefined ? { progress } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}),
+      ...(rewatched !== undefined ? { rewatched } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
+      ...(rewatchHistory !== undefined ? { rewatchHistory } : {}),
       ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
@@ -1058,11 +1097,11 @@ export class BorealisListsServ extends BaseBorealisListService {
           progress: progress ?? 0,
           score: body.score ?? null,
           notes: body.notes,
-          rewatched: body.rewatched ?? 0,
+          rewatched: rewatched ?? 0,
           private: body.private ?? false,
           startedAt: startedAt ?? null,
           completedAt: completedAt ?? null,
-          rewatchHistory: body.rewatchHistory ?? null,
+          rewatchHistory: rewatchHistory ?? null,
           connections: body.connections ?? null,
         })
 
@@ -1768,18 +1807,19 @@ export class BorealisListsServ extends BaseBorealisListService {
       movieId,
     }).first()
 
-    const { startedAt, completedAt } = parseEntryDates(body)
+    const { startedAt: parsedStart, completedAt: parsedComplete } = parseEntryDates(body)
+    const { startedAt, completedAt, rewatched, rewatchHistory } = resolveAutoDatesAndRewatch(existing, body, parsedStart, parsedComplete, body.progress)
 
     const updateData = {
       ...(body.status ? { status: body.status } : {}),
       ...(body.priority ? { priority: body.priority } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}),
+      ...(rewatched !== undefined ? { rewatched } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
+      ...(rewatchHistory !== undefined ? { rewatchHistory } : {}),
       ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
@@ -1792,11 +1832,11 @@ export class BorealisListsServ extends BaseBorealisListService {
           priority: body.priority ?? "LOW",
           score: body.score ?? null,
           notes: body.notes,
-          rewatched: body.rewatched ?? 0,
+          rewatched: rewatched ?? 0,
           private: body.private ?? false,
           startedAt: startedAt ?? null,
           completedAt: completedAt ?? null,
-          rewatchHistory: body.rewatchHistory ?? null,
+          rewatchHistory: rewatchHistory ?? null,
           connections: body.connections ?? null,
         })
 
@@ -2095,7 +2135,8 @@ export class BorealisListsServ extends BaseBorealisListService {
       progress = Math.min(progress, tv.episodeCount)
     }
 
-    const { startedAt, completedAt } = parseEntryDates(body)
+    const { startedAt: parsedStart, completedAt: parsedComplete } = parseEntryDates(body)
+    const { startedAt, completedAt, rewatched, rewatchHistory } = resolveAutoDatesAndRewatch(existing, body, parsedStart, parsedComplete, progress)
 
     const updateData = {
       ...(body.status ? { status: body.status } : {}),
@@ -2103,11 +2144,11 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(progress !== undefined ? { progress } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}),
+      ...(rewatched !== undefined ? { rewatched } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
+      ...(rewatchHistory !== undefined ? { rewatchHistory } : {}),
       ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
@@ -2121,11 +2162,11 @@ export class BorealisListsServ extends BaseBorealisListService {
           progress: progress ?? 0,
           score: body.score ?? null,
           notes: body.notes,
-          rewatched: body.rewatched ?? 0,
+          rewatched: rewatched ?? 0,
           private: body.private ?? false,
           startedAt: startedAt ?? null,
           completedAt: completedAt ?? null,
-          rewatchHistory: body.rewatchHistory ?? null,
+          rewatchHistory: rewatchHistory ?? null,
           connections: body.connections ?? null,
         })
 

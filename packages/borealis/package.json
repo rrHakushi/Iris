@@ -11,7 +11,9 @@
     "./config/*": "./src/config/*.tsx",
     "./context/*": "./src/context/*.tsx",
     "./navigation/*": "./src/navigation/*.tsx",
+    "./library/*": "./src/library/*.tsx",
     "./settings/*": "./src/settings/*.tsx",
+    "./settings/library/*": "./src/settings/library/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
     "./*": "./src/*.ts",
@@ -19,12 +21,13 @@
     "./locales/*.json": "./locales/*.json"
   },
   "dependencies": {
-    "@elysia/eden": "^2.0.0-rc.2",
-    "@internationalized/date": "^3.12.4",
     "@NamelessLiberty/elysia": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "@NamelessLiberty/permissions": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
-    "@NamelessLiberty/hephaestus": "workspace:*",
+    "@elysia/eden": "^2.0.0-rc.2",
+    "@internationalized/date": "^3.12.4",
+    "jassub": "^2.5.38",
     "react-aria-components": "^1.23.0",
     "recharts": "3.11.3"
   },

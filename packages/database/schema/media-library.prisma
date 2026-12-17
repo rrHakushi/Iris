@@ -1,0 +1,153 @@
+// use prisma-8
+
+enum MediaLibraryType {
+    ANIME
+    TV
+    MOVIE
+}
+
+enum LibraryScanStatus {
+    IDLE
+    SCANNING
+    ERROR
+}
+
+model MediaLibrary {
+    id                  String            @id @onCreate(uuid())
+    name                String
+    slug                String            @unique
+    type                MediaLibraryType
+    paths               String[]          @default([])
+    icon                String?
+    order               Int               @default(0)
+    scrobbleThreshold   Int               @default(90)
+    autoWatch           Boolean           @default(true)
+    scanIntervalMinutes Int               @default(0)
+    isPublic            Boolean           @default(true)
+    scanStatus          LibraryScanStatus @default(IDLE)
+    lastScannedAt       DateTime?
+    lastScanError       String?
+
+    items      MediaLibraryItem[]
+    accessList MediaLibraryAccess[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+    @@index([order])
+}
+
+model MediaLibraryAccess {
+    id        String       @id @onCreate(uuid())
+    libraryId String
+    library   MediaLibrary @relation(fields: [libraryId], references: [id], onDelete: Cascade)
+    userId    String
+    user      User         @relation("UserMediaLibraryAccess", fields: [userId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+
+    @@unique([libraryId, userId])
+    @@index([userId])
+    @@index([libraryId])
+}
+
+model MediaLibraryItem {
+    id           String       @id @onCreate(uuid())
+    libraryId    String
+    library      MediaLibrary @relation(fields: [libraryId], references: [id], onDelete: Cascade)
+    title        String
+    sortTitle    String
+    year         Int?
+    folderPath   String
+    seasonNumber Int?
+
+    mediaType   MediaType
+    animeId     Int?
+    tvId        Int?
+    movieId     Int?
+    matchLocked Boolean   @default(false)
+
+    anime Anime? @relation(fields: [animeId], references: [id], onDelete: SetNull)
+    tv    Tv?    @relation(fields: [tvId], references: [id], onDelete: SetNull)
+    movie Movie? @relation(fields: [movieId], references: [id], onDelete: SetNull)
+
+    files MediaFile[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+    @@unique([libraryId, folderPath])
+    @@index([libraryId])
+    @@index([animeId])
+    @@index([tvId])
+    @@index([movieId])
+    @@index([sortTitle])
+}
+
+model MediaFile {
+    id               String           @id @onCreate(uuid())
+    itemId           String
+    item             MediaLibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    libraryId        String
+    filePath         String           @unique
+    fileName         String
+    fileSize         BigInt
+    mtimeMs          BigInt
+    seasonNumber     Int?
+    episodeNumber    Int?
+    episodeEndNumber Int?
+    episodeTitle     String?
+
+    durationSec    Float?
+    container      String?
+    videoCodec     String?
+    videoProfile   String?
+    width          Int?
+    height         Int?
+    bitrate        Int?
+    isHdr          Boolean @default(false)
+    audioTracks    Jsonb   @default(json`[]`)
+    subtitleTracks Jsonb   @default(json`[]`)
+    chapters       Jsonb   @default(json`[]`)
+
+    progress MediaPlaybackProgress[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+    @@index([itemId])
+    @@index([libraryId])
+    @@index([seasonNumber, episodeNumber])
+}
+
+model MediaPlaybackProgress {
+    id            String    @id @onCreate(uuid())
+    userId        String
+    user          User      @relation("UserMediaPlaybackProgress", fields: [userId], references: [id], onDelete: Cascade)
+    fileId        String
+    file          MediaFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+    positionSec   Float     @default(0)
+    durationSec   Float     @default(0)
+    completed     Boolean   @default(false)
+    scrobbledAt   DateTime?
+    lastWatchedAt DateTime  @default(now())
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+    @@unique([userId, fileId])
+    @@index([userId, lastWatchedAt])
+    @@index([fileId])
+}
+
+model MediaUserPreference {
+    userId             String  @id
+    user               User    @relation("UserMediaPreference", fields: [userId], references: [id], onDelete: Cascade)
+    autoTrackEnabled   Boolean @default(true)
+    preferredAudioLang String?
+    preferredSubLang   String?
+    autoplayNext       Boolean @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @onCreate(now()) @onUpdate(now())
+}

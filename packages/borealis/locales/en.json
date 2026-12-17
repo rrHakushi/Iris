@@ -5,6 +5,7 @@
       "browse": "Browse",
       "discover": "Discover",
       "calendar": "Calendar",
+      "lists": "Lists",
       "library": "Library",
       "myLists": "My Lists",
       "anime": "Anime",
@@ -810,7 +811,8 @@
         "stats": "Stats",
         "friends": "Friends",
         "people": "People",
-        "recommendations": "Recommendations"
+        "recommendations": "Recommendations",
+        "watch": "Watch"
       }
     },
     "mediaTabs": {

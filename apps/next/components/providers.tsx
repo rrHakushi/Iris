@@ -10,6 +10,7 @@ import { UserProvider, useUser } from "@NamelessLiberty/eleuthia/context/user-co
 import { EncryptionProvider } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { WebSocketProvider, useWebSocket } from "@NamelessLiberty/iris/context/websocket-context"
 import { NotificationProvider } from "@NamelessLiberty/eleuthia/context/notification-context"
+import { GlobalMediaPlayerProvider } from "@NamelessLiberty/borealis/library/global-media-player-provider"
 import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
 import { LastAppTracker } from "@/components/navigation/last-app-tracker"
 import { applyLockZoom, getLockZoomEnabled } from "@/lib/viewport-zoom-lock"
@@ -93,7 +94,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <WebSocketProvider>
               <AlertBusProvider>
                 <NotificationProvider>
-                  <IrisSidebarProvider>{children}</IrisSidebarProvider>
+                  <GlobalMediaPlayerProvider>
+                    <IrisSidebarProvider>{children}</IrisSidebarProvider>
+                  </GlobalMediaPlayerProvider>
                   <AlertBus />
                   {process.env.NODE_ENV === "development" && <IrisDevToolsBridge />}
                 </NotificationProvider>

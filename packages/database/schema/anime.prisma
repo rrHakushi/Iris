@@ -132,9 +132,10 @@ model Anime {
     characters       MediaCharacter[]
     studios          MediaStudio[]
     staff            MediaStaff[]
-    userLists        AnimeList[]
-    reviews          AnimeReview[]
+    userLists         AnimeList[]
+    reviews           AnimeReview[]
     customListEntries CustomListEntry[]
+    mediaLibraryItems MediaLibraryItem[]
 
     @@index([titlePrimary])
     @@index([status])

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl"
 
 const TAB_ICONS: Record<MediaTabKey, TablerIcon> = {
   overview: IconLayoutGrid,
+  watch: IconPlayerPlay,
   relations: IconGitBranch,
   characters: IconUserHeart,
   staff: IconUserCheck,

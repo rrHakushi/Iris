@@ -19,6 +19,7 @@ import type { MediaTabItem, MediaTabKey, NormalizedMediaData } from "./media-typ
 import { MediaTabNav } from "./media-tab-nav"
 import { toCanonicalCategory } from "./list/types"
 import { GlassCard } from "../glass-card"
+import { WatchInLibraryButton } from "../library/watch-in-library-button"
 import { useTranslations } from "next-intl"
 
 interface MediaHeroProps {
@@ -254,8 +255,8 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
             </BorealisCard>
           </div>
 
-          {/* Title GlassCard: right of Cover on mobile, top of right column on sm+ */}
-          <div className="min-w-0 self-end">
+          {/* Title GlassCard + Right-aligned Watch CTA */}
+          <div className="flex min-w-0 flex-wrap items-end justify-between gap-4 self-end">
             <GlassCard variant="tinted" className="flex w-fit max-w-full flex-col gap-1 p-2.5 sm:px-5 sm:py-4">
               <h1 className="font-mono text-base leading-tight font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-3xl">{mainTitle}</h1>
 
@@ -314,6 +315,10 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
                 </p>
               )}
             </GlassCard>
+
+            {isAuthenticated && (canonicalCategory === "anime" || canonicalCategory === "tv" || canonicalCategory === "movie") && (
+              <WatchInLibraryButton mediaType={canonicalCategory} mediaId={Number(media.id)} />
+            )}
           </div>
 
           {/* Separated Navigation Tabs Bar: full width below on mobile, directly under Title on sm+ */}

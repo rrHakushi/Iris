@@ -44,13 +44,17 @@ import {
   TooltipTrigger,
   toast,
   resolveColorValue,
+  formatMediaTime,
 } from "@NamelessLiberty/hephaestus"
 import type { ButtonVariant } from "@NamelessLiberty/hephaestus"
 import {
   IconAdjustmentsHorizontal,
   IconBell,
+  IconBroadcast,
   IconCheck,
   IconChecks,
+  IconChevronLeft,
+  IconChevronRight,
   IconDotsVertical,
   IconEdit,
   IconFilter,
@@ -64,6 +68,8 @@ import {
   IconMoonStars,
   IconPin,
   IconPinFilled,
+  IconPlayerPause,
+  IconPlayerPlay,
   IconPlus,
   IconSearch,
   IconSend,
@@ -74,6 +80,8 @@ import {
   IconUserPlus,
   IconUsers,
   IconBookmark,
+  IconVolume,
+  IconVolumeOff,
   IconX,
 } from "@NamelessLiberty/hephaestus/icons"
 import { useIrisSidebar } from "./sidebar-provider"
@@ -85,6 +93,7 @@ import { UnlockVaultDialog } from "@NamelessLiberty/akaromi"
 import { getDisplayNameEffectClasses, getDisplayNameStyleCss, getProfileCustomization } from "@NamelessLiberty/shared"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { useNotifications } from "@NamelessLiberty/eleuthia/context/notification-context"
+import { useGlobalMediaPlayer } from "@NamelessLiberty/borealis/library/global-media-player-provider"
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { deriveVaultKey, safeDecryptText, safeEncryptText } from "@/lib/client-encryption"
@@ -211,6 +220,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     submitAction,
     refresh: refreshNotifications,
   } = useNotifications()
+  const { remotePlayback, dismissRemotePlayback, sendRemoteCommand, playRemoteHere } = useGlobalMediaPlayer()
   const { theme: activeTheme, setTheme } = useTheme()
   const { position } = useIrisSidebar()
   const isRight = position === "right"
@@ -1742,12 +1752,143 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         </div>
       </div>
 
-      {filteredNotifications.length === 0 ? (
+      {remotePlayback && (
+        <div className="mb-2 rounded-xl border border-primary/40 bg-(--surface)/80 p-3 shadow-xs">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <IconBroadcast className="size-4 shrink-0 text-primary-vibrant" />
+              <div className="min-w-0">
+                <div className="truncate text-xs font-semibold">{remotePlayback.title}</div>
+                <div className="truncate text-[11px] text-grey-vibrant">
+                  Playing on {remotePlayback.deviceName}
+                  {remotePlayback.subtitle ? ` · ${remotePlayback.subtitle}` : ""}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={dismissRemotePlayback}
+              aria-label="Dismiss playback notification"
+              className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
+            >
+              <IconX className="size-3.5" />
+            </button>
+          </div>
+
+          {/* Interactive Progress Bar + Ends at */}
+          {remotePlayback.durationSec > 0 && (
+            <div className="mt-2.5 space-y-1">
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label="Remote playback progress"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(remotePlayback.durationSec)}
+                aria-valuenow={Math.round(remotePlayback.positionSec)}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+                  sendRemoteCommand("seek", ratio * remotePlayback.durationSec)
+                }}
+                className="group relative h-1.5 w-full cursor-pointer overflow-hidden rounded-full bg-(--accent)"
+              >
+                <div
+                  className="h-full rounded-full bg-primary-vibrant transition-[width] duration-300"
+                  style={{
+                    width: `${Math.min(100, Math.max(0, (remotePlayback.positionSec / remotePlayback.durationSec) * 100))}%`,
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between font-mono text-[10px] text-grey-vibrant">
+                <span>
+                  {formatMediaTime(remotePlayback.positionSec)} / {formatMediaTime(remotePlayback.durationSec)}
+                </span>
+                <span>
+                  Ends at{" "}
+                  {new Date(
+                    Date.now() + Math.max(0, remotePlayback.durationSec - remotePlayback.positionSec) * 1000
+                  ).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => sendRemoteCommand("seek", Math.max(0, remotePlayback.positionSec - 10))}
+                className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
+                aria-label="Seek back 10s"
+              >
+                <IconChevronLeft className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => sendRemoteCommand(remotePlayback.playing ? "pause" : "play")}
+                className="inline-flex size-7 items-center justify-center rounded-lg bg-(--accent) text-foreground hover:bg-(--accent)/80"
+                aria-label={remotePlayback.playing ? "Pause" : "Play"}
+              >
+                {remotePlayback.playing ? <IconPlayerPause className="size-3.5" /> : <IconPlayerPlay className="size-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => sendRemoteCommand("seek", remotePlayback.positionSec + 10)}
+                className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
+                aria-label="Seek forward 10s"
+              >
+                <IconChevronRight className="size-4" />
+              </button>
+              {remotePlayback.durationSec <= 0 && (
+                <span className="ml-1 font-mono text-[11px] text-grey-vibrant">
+                  {formatMediaTime(remotePlayback.positionSec)}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => sendRemoteCommand("volume", remotePlayback.volume > 0 ? 0 : 1)}
+                  className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
+                  aria-label={remotePlayback.volume > 0 ? "Mute remote" : "Unmute remote"}
+                >
+                  {remotePlayback.volume <= 0 ? <IconVolumeOff className="size-3.5" /> : <IconVolume className="size-3.5" />}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={2}
+                  step={0.05}
+                  value={remotePlayback.volume}
+                  onChange={(e) => sendRemoteCommand("volume", Number(e.target.value))}
+                  aria-label="Remote volume"
+                  className="h-1 w-14 cursor-pointer accent-primary-vibrant"
+                />
+              </div>
+
+              <Button
+                variant="primary"
+                size="xs"
+                onClick={() => {
+                  setMenuOpen(false)
+                  playRemoteHere()
+                }}
+              >
+                Play Here
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {filteredNotifications.length === 0 && !remotePlayback ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
           <IconBell className="mb-1.5 size-7 text-grey-vibrant/40" />
           <p className="text-xs font-medium text-grey-vibrant/70">{tNotif("noNotifications")}</p>
         </div>
-      ) : (
+      ) : filteredNotifications.length === 0 ? null : (
         <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
           <div className={cn("no-scrollbar space-y-2 pr-0.5", isMobileSheet ? "max-h-[40vh] overflow-y-auto" : "min-h-0 flex-1 overflow-y-auto")}>
           {filteredNotifications.map((item) => {

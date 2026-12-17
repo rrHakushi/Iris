@@ -1104,4 +1104,6 @@ export type {
   ComponentRegistryEntry,
 } from "./lib/component-registry"
 
+export * from "./components/media-player"
+
 export * from "./icons"

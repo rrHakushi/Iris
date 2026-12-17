@@ -21,6 +21,8 @@ import { PeopleTab } from "./tabs/people-tab"
 import { RecommendationsMediaTab } from "./tabs/recommendations-tab"
 import { MediaFooter } from "./media-footer"
 import { useMediaSection, pickList, type MediaSection } from "./use-media-section"
+import { LibraryPlaybackSection } from "../library/library-playback-section"
+import { borealisLibraryClient } from "../library/library-client"
 import { addBrowseVisitToStore, type BrowseCategory } from "@NamelessLiberty/borealis/lib/browse-history"
 import type { MediaTabItem, MediaTabKey, NormalizedMediaData, SimilarMediaCardItem } from "./media-types"
 
@@ -149,6 +151,26 @@ export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDeta
     isQueuedFetch,
   ])
 
+  const [availableInLibrary, setAvailableInLibrary] = useState(false)
+
+  useEffect(() => {
+    if (media.category !== "anime" && media.category !== "tv" && media.category !== "movies") {
+      setAvailableInLibrary(false)
+      return
+    }
+    let cancelled = false
+    const mt = media.category === "anime" ? "anime" : media.category === "tv" ? "tv" : "movie"
+    void borealisLibraryClient
+      .findPlayableForMedia(mt, Number(media.id))
+      .then((res) => {
+        if (!cancelled) setAvailableInLibrary(Boolean(res.available && res.matches.length > 0))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [media.category, media.id])
+
   // Static tab list (no counts): sections load lazily from their own endpoints
   const availableTabs = useMemo(() => {
     const tabs: MediaTabItem[] = [{ key: "overview", label: "Overview" }]
@@ -181,6 +203,9 @@ export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDeta
       tabs.push({ key: "trailers", label: "Trailers" })
     }
     tabs.push({ key: "stats", label: "Stats" }, { key: "friends", label: "Friends" }, { key: "people", label: "People" }, { key: "recommendations", label: "Recommendations" })
+    if (availableInLibrary) {
+      tabs.push({ key: "watch", label: "Watch" })
+    }
     return tabs
   }, [
     media.category,
@@ -204,6 +229,7 @@ export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDeta
     media.coverImage,
     media.bannerImage,
     media.hasTrailers,
+    availableInLibrary,
   ])
   // Fallback if URL tab is not in available tabs
   const validActiveTab = useMemo(() => {
@@ -281,6 +307,13 @@ export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDeta
 
       {/* Main Tab Content Pane */}
       <main className="w-full flex-1 px-4 pt-4 pb-8 sm:px-6 lg:px-8">
+        {validActiveTab === "watch" && (media.category === "anime" || media.category === "tv" || media.category === "movies") && (
+          <LibraryPlaybackSection
+            mediaType={media.category === "anime" ? "anime" : media.category === "tv" ? "tv" : "movie"}
+            mediaId={Number(media.id)}
+            title={media.titlePrimary}
+          />
+        )}
         {validActiveTab === "overview" && (
           <OverviewTab media={fullMedia} similarList={similarItems} onViewAllCharacters={() => setActiveTab("characters")} onViewAllTracks={() => setActiveTab("tracks")} onViewAllLyrics={() => setActiveTab("lyrics")} />
         )}

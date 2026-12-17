@@ -29,6 +29,7 @@ import {
   IconSearch,
   IconDeviceDesktop,
   IconServer,
+  IconFolders,
 } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
@@ -52,6 +53,7 @@ const SidebarSettingsTab = dynamic(() => import("./settings-tabs/customization/s
 const DockSettingsTab = dynamic(() => import("./settings-tabs/customization/dock-tab").then((m) => m.DockSettingsTab), { ssr: false })
 // @app:borealis:start
 const MediaPreferencesSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/media-preferences-tab").then((m) => m.MediaPreferencesSettingsTab), { ssr: false })
+const LibrarySettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/library/library-settings-tab").then((m) => m.LibrarySettingsTab), { ssr: false })
 const ListsImportSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then((m) => m.ListsImportSettingsTab), { ssr: false })
 const ListsExportSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then((m) => m.ListsExportSettingsTab), { ssr: false })
 // @app:borealis:end
@@ -72,7 +74,7 @@ const ServerSettingsTab = dynamic(() => import("./settings-tabs/server/server-ta
 import { useDevice } from "@NamelessLiberty/hephaestus"
 
 export type IrisSettingsCategory =
-  "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "import" | "export" | "accounts" | "search" | "app" | "server"
+  "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "library" | "import" | "export" | "accounts" | "search" | "app" | "server"
 
 export interface SettingItemMeta {
   id: IrisSettingsCategory
@@ -112,6 +114,8 @@ function renderTabContent(category: IrisSettingsCategory, onOpenChange: (open: b
     // @app:borealis:start
     case "mediaPreferences":
       return <MediaPreferencesSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
+    case "library":
+      return <LibrarySettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "import":
       return <ListsImportSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "export":
@@ -226,11 +230,18 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
         icon: IconDeviceMobile,
         group: t("groups.customization"),
       },
+      // Borealis
+      {
+        id: "library",
+        name: "Library",
+        icon: IconFolders,
+        group: "Borealis",
+      },
       {
         id: "mediaPreferences",
         name: t("tabs.media"),
         icon: IconMovie,
-        group: t("groups.customization"),
+        group: "Borealis",
       },
 
       // Lists

@@ -5,6 +5,7 @@
       "browse": "ブラウズ",
       "discover": "ディスカバー",
       "calendar": "カレンダー",
+      "lists": "リスト",
       "library": "ライブラリ",
       "myLists": "マイリスト",
       "anime": "アニメ",
@@ -810,7 +811,8 @@
         "stats": "統計",
         "friends": "フレンド",
         "people": "ユーザー",
-        "recommendations": "おすすめ"
+        "recommendations": "おすすめ",
+        "watch": "視聴"
       }
     },
     "mediaTabs": {
