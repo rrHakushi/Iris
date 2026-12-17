@@ -8,7 +8,7 @@ import { Button } from "@NamelessLiberty/hephaestus"
 import { Input } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconX, IconLock, IconSend, IconArrowRight, IconSquare, IconSquareCheck } from "@NamelessLiberty/hephaestus/icons"
 import { cn } from "@NamelessLiberty/hephaestus"
-import type { NotificationItem, NotificationPriority } from "@/context/notification-context"
+import type { NotificationItem, NotificationPriority } from "@NamelessLiberty/eleuthia/context/notification-context"
 
 export interface IrisNotificationToastProps {
   toastId: string | number

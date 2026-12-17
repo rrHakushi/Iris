@@ -31,7 +31,7 @@ import type { StudioDetails, StudioCreationItem } from "@NamelessLiberty/elysia"
 import { elysia } from "@/lib/elysia"
 import { FavoriteButton } from "../favorite-button"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { addBrowseVisitToStore } from "@NamelessLiberty/borealis/lib/browse-history"
 

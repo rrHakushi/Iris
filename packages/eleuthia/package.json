@@ -21,6 +21,7 @@
     "@NamelessLiberty/akaromi": "workspace:*",
     "@NamelessLiberty/borealis": "workspace:*",
     "@NamelessLiberty/elysia": "workspace:*",
+    "@NamelessLiberty/iris": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
     "@simplewebauthn/browser": "^14.2.0",
     "@NamelessLiberty/hephaestus": "workspace:*"

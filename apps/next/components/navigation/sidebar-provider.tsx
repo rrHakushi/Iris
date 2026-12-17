@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { SidebarProvider as BaseSidebarProvider } from "@NamelessLiberty/hephaestus"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getSidebarCustomization } from "@NamelessLiberty/shared"
 import type { SidebarConfig, SidebarItem, SidebarItemChild, SidebarPosition, SidebarSection } from "@/types/sidebar-config"
 

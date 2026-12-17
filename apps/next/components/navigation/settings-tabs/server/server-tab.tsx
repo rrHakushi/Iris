@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { IconAlertTriangle, IconBook, IconBooks, IconCheck, IconClock, IconDeviceGamepad2, IconDeviceTv, IconMovie, IconPlayerPlay, IconPlayerStop, IconRefresh, IconServer, IconSparkles, IconTerminal2, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { Badge, Button, cn, Progress, ProgressLabel, ProgressValue, Spinner, toast } from "@NamelessLiberty/hephaestus"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "../types"
 

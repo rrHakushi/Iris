@@ -32,7 +32,9 @@ model ReliquaryDoc {
     // Ordered list of child ReliquaryPage UUID v7 IDs linked to this Main Doc
     pageIds       String[] @default([])
     // Root/landing IrisPageSchema JSON rendered at /reliquary/:docId
-    schema        Jsonb    @default(json`{}`)
+    schema          Jsonb   @default(json`{}`)
+    // Optional per-book customized AI authoring guide (Markdown); null uses generated default
+    aiGuideMarkdown String?
 
     // Main-doc-level edit lock (landing page + sidebarConfig structure)
     lockedById    String?

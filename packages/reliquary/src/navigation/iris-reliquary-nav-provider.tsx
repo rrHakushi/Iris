@@ -3,16 +3,15 @@
 import React, { useMemo } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { IconHierarchy2, IconPlus, IconSettings } from "@NamelessLiberty/hephaestus/icons"
+import { IconHierarchy2, IconPlus, IconSettings, IconSparkles, LazyIcon } from "@NamelessLiberty/hephaestus/icons"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useReliquarySidebarConfig } from "../config/reliquary-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
 import { SidebarInset, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
 import { cn } from "@NamelessLiberty/hephaestus"
-import { DynamicIcon } from "@/components/iris-page/registry"
 import { useReliquaryContext } from "../components/reliquary-context"
 import type { SidebarConfig, SidebarItem, SidebarItemChild } from "@/types/sidebar-config"
 
@@ -25,7 +24,7 @@ function mapTreeToChildren(nodes: ReliquarySidebarNode[], docId: string, pathnam
       dataKey: `reliquary-node:${node.id}`,
       href,
       isActive: href ? pathname === href : false,
-      icon: <DynamicIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />,
+      icon: <LazyIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />,
       ...(nested ? { children: nested } : {}),
     }
   })
@@ -44,13 +43,21 @@ export function IrisReliquaryNavProvider({ children }: { children: React.ReactNo
     }
 
     const overviewHref = `/reliquary/${activeDoc.id}`
+    const aiGuideHref = `/reliquary/${activeDoc.id}/ai-guide`
     const treeItems: SidebarItem[] = [
       {
         label: t("overview"),
         dataKey: `reliquary-overview:${activeDoc.id}`,
         href: overviewHref,
         isActive: pathname === overviewHref,
-        icon: <DynamicIcon name={activeDoc.icon || "IconBook"} size={16} />,
+        icon: <LazyIcon name={activeDoc.icon || "IconBook"} size={16} />,
+      },
+      {
+        label: t("aiGuide"),
+        dataKey: `reliquary-ai-guide:${activeDoc.id}`,
+        href: aiGuideHref,
+        isActive: pathname === aiGuideHref,
+        icon: <IconSparkles className="size-4 shrink-0" />,
       },
       ...mapTreeToChildren(activeDoc.sidebarConfig, activeDoc.id, pathname, 1).map((node): SidebarItem => ({
         label: node.label,

@@ -65,65 +65,71 @@ function parseSidebarConfig(raw: unknown): ReliquarySidebarNode[] {
 }
 
 function buildStarterDocSchema(title: string, description?: string | null): Record<string, unknown> {
-  const headerChildren: Record<string, unknown>[] = [
+  const children: Record<string, unknown>[] = [
     {
-      type: "h1",
-      props: { className: "text-3xl font-bold tracking-tight" },
-      text: title,
+      type: "Header",
+      props: { size: 1 },
+      children: [title],
     },
   ]
 
   if (description) {
-    headerChildren.push({
-      type: "p",
-      props: { className: "text-muted-foreground text-sm leading-relaxed" },
-      text: description,
+    children.push({
+      type: "Text",
+      props: { variant: "muted" },
+      children: [description],
     })
   }
 
-  return {
-    title,
-    ...(description ? { description } : {}),
-    root: {
-      type: "div",
-      props: { className: "max-w-4xl mx-auto p-6 md:p-10 space-y-6" },
+  children.push(
+    { type: "Separator" },
+    {
+      type: "Alert",
+      props: { priority: "low" },
       children: [
+        { type: "AlertHeader", children: ["Book Overview"] },
         {
-          type: "div",
-          props: { className: "space-y-2 border-b border-border/60 pb-5" },
-          children: headerChildren,
-        },
-        {
-          type: "Callout",
-          props: {
-            variant: "info",
-            title: "Book Overview",
-          },
-          text: "Edit this landing page with the Document Editor or add structured sub-pages from the sidebar.",
+          type: "AlertBody",
+          children: [
+            "Click the edit icon in the top-right corner to edit this page or add structured sub-pages from the sidebar.",
+          ],
         },
       ],
+    }
+  )
+
+  return {
+    version: 1,
+    meta: {
+      title,
+      ...(description ? { description } : {}),
+    },
+    root: {
+      type: "Grid",
+      props: { columns: 1, gap: "l" },
+      children,
     },
   }
 }
 
 function buildStarterPageSchema(title: string): Record<string, unknown> {
   return {
-    title,
+    version: 1,
+    meta: { title },
     root: {
-      type: "div",
-      props: { className: "max-w-4xl mx-auto p-6 md:p-10 space-y-6" },
+      type: "Grid",
+      props: { columns: 1, gap: "l" },
       children: [
         {
-          type: "h1",
-          props: {
-            className: "text-3xl font-bold tracking-tight border-b border-border/60 pb-4",
-          },
-          text: title,
+          type: "Header",
+          props: { size: 1 },
+          children: [title],
         },
+        { type: "Separator" },
         {
-          type: "p",
-          props: { className: "text-muted-foreground leading-relaxed" },
-          text: "Start writing documentation content for this page.",
+          type: "Text",
+          props: { variant: "muted" },
+          children: ["Start writing documentation content for this page."],
         },
       ],
     },
@@ -555,6 +561,7 @@ export class ReliquaryServ extends BaseService {
         sidebarConfig: parseSidebarConfig(doc.sidebarConfig),
         pageIds: [...doc.pageIds],
         schema: doc.schema,
+        aiGuideMarkdown: doc.aiGuideMarkdown ?? null,
         lock: buildLockStatus(doc, user?.id),
         isBookmarked: Boolean(bookmark),
         canEdit,
@@ -601,7 +608,7 @@ export class ReliquaryServ extends BaseService {
   }
 
   /**
-   * Update Main Doc landing IrisPage schema (enforces lock and optionally releases lock).
+   * Update Main Doc landing Reliquary schema (enforces lock and optionally releases lock).
    */
   public static async updateDocSchema(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["updateDocSchemaBody"]) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
@@ -626,6 +633,27 @@ export class ReliquaryServ extends BaseService {
         isOwnedByCurrentUser: false,
       })
     }
+
+    return await this.getDoc(user, doc.id, { skipVisitTracking: true })
+  }
+
+  /**
+   * Update (or reset to null) the per-book AI authoring guide Markdown.
+   */
+  public static async updateAiGuide(
+    user: ReliquarySessionUser,
+    docId: string,
+    body: ReliquaryModel["updateAiGuideBody"]
+  ) {
+    const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
+    if (!canEdit) {
+      throw new Forbidden("You do not have permission to edit this document")
+    }
+
+    const normalized = body.markdown === null ? null : body.markdown
+    await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
+      aiGuideMarkdown: normalized,
+    })
 
     return await this.getDoc(user, doc.id, { skipVisitTracking: true })
   }
@@ -767,7 +795,7 @@ export class ReliquaryServ extends BaseService {
   }
 
   /**
-   * Update sub-doc page title, icon, and/or IrisPage schema (syncs sidebar node title/icon too).
+   * Update sub-doc page title, icon, and/or Reliquary schema (syncs sidebar node title/icon too).
    */
   public static async updatePage(user: ReliquarySessionUser, docId: string, pageId: string, body: ReliquaryModel["updatePageBody"]) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)

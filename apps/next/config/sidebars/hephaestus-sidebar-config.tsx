@@ -42,7 +42,7 @@ import {
   IconTooltip,
   IconUserCircle,
 } from "@NamelessLiberty/hephaestus/icons"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 import type { SidebarConfig, SidebarItem } from "@/types/sidebar-config"
 
 /**

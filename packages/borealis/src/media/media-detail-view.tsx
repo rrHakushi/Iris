@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from "react"
 import { useSearchParams } from "next/navigation"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { MediaHero } from "./media-hero"
 import { MediaTabNav } from "./media-tab-nav"

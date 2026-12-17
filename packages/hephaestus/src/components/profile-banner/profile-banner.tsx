@@ -74,6 +74,8 @@ export interface ProfileBannerProps {
   bannerOverlayUrl?: string | null
   /** Avatar image URL. */
   avatarUrl?: string | null
+  /** Avatar shape: `"circle"` (default) or `"poster"` (2:3 cover). */
+  avatarShape?: "circle" | "poster"
   /** Optional avatar decoration frame URL. */
   avatarFrame?: string | null
   /** Primary display name (falls back to `username` or `"User"`). */
@@ -88,6 +90,8 @@ export interface ProfileBannerProps {
   pronouns?: string | null
   /** Optional status text shown in the speech bubble next to the avatar. */
   statusText?: string | null
+  /** Optional compact badge rendered on the top-left of the avatar/poster (e.g. `"12 / 12 Ep"`). */
+  avatarBadge?: string | null
   /** Optional watermark text when no `bannerUrl` is set. Defaults to `"IRIS"`. */
   fallbackWatermark?: string
   /** Action buttons rendered on the top-right below the banner (opposite the avatar). */
@@ -108,6 +112,7 @@ export function ProfileBanner({
   bannerUrl,
   bannerOverlayUrl,
   avatarUrl,
+  avatarShape = "circle",
   avatarFrame,
   displayName,
   username,
@@ -115,6 +120,7 @@ export function ProfileBanner({
   nameClassName,
   pronouns,
   statusText,
+  avatarBadge,
   fallbackWatermark = "IRIS",
   actions,
   children,
@@ -178,8 +184,20 @@ export function ProfileBanner({
           {/* Top Row: Avatar + Identity (and rightContent inline when no children) */}
           <div className="-mt-10 flex flex-col gap-3 sm:-mt-12 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex min-w-0 flex-1 items-end gap-3 sm:gap-4">
-              <div className="relative size-20 shrink-0 sm:size-24">
-                <div className="relative size-full overflow-hidden rounded-full border-3 border-background bg-(--surface) shadow-2xl ring-1 ring-border/50">
+              <div
+                className={cn(
+                  "relative shrink-0",
+                  avatarShape === "poster"
+                    ? "w-24 aspect-[2/3] sm:w-28"
+                    : "size-20 sm:size-24"
+                )}
+              >
+                <div
+                  className={cn(
+                    "relative size-full overflow-hidden border-3 border-background bg-(--surface) shadow-2xl ring-1 ring-border/50",
+                    avatarShape === "poster" ? "rounded-(--radius-md)" : "rounded-full"
+                  )}
+                >
                   {hasValidAvatar ? (
                     <Image
                       src={avatarUrl!}
@@ -194,6 +212,17 @@ export function ProfileBanner({
                     <div className="flex size-full items-center justify-center bg-(--color-primary-vibrant)/15 font-heading text-xl font-black text-(--color-primary-vibrant) uppercase select-none sm:text-2xl">
                       {initial}
                     </div>
+                  )}
+                  {avatarBadge && (
+                    <Badge
+                      variant="dim"
+                      size="xs"
+                      effect="blur"
+                      className="pointer-events-none absolute top-1.5 start-1.5 z-10 gap-1.5 border border-(--border)/60"
+                    >
+                      <span className="size-1.5 rounded-full bg-(--color-positive-vibrant)" />
+                      {avatarBadge}
+                    </Badge>
                   )}
                 </div>
 

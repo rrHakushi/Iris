@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Progress } from "@NamelessLiberty/hephaestus"

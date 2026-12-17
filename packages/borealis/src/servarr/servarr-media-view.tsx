@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import {
   IconRefresh,
   IconRss,

@@ -54,7 +54,16 @@ export function IconSelector({
   }, [extraItems, normalizedQuery])
 
   const filteredIcons = React.useMemo(() => {
-    if (!normalizedQuery) return icons.slice(0, maxVisible)
+    if (!normalizedQuery) {
+      const visible = icons.slice(0, maxVisible)
+      if (value && !visible.some((entry) => entry.name === value)) {
+        const selectedEntry = icons.find((entry) => entry.name === value)
+        if (selectedEntry) {
+          return [selectedEntry, ...visible.slice(0, Math.max(0, maxVisible - 1))]
+        }
+      }
+      return visible
+    }
     return icons
       .filter(
         (entry) =>
@@ -63,7 +72,7 @@ export function IconSelector({
           entry.category.toLowerCase().includes(normalizedQuery)
       )
       .slice(0, maxVisible)
-  }, [icons, normalizedQuery, maxVisible])
+  }, [icons, normalizedQuery, maxVisible, value])
 
   return (
     <div data-slot="icon-selector" className={cn("space-y-2", className)} {...props}>

@@ -248,6 +248,7 @@
         "@NamelessLiberty/borealis": "workspace:*",
         "@NamelessLiberty/elysia": "workspace:*",
         "@NamelessLiberty/hephaestus": "workspace:*",
+        "@NamelessLiberty/iris": "workspace:*",
         "@NamelessLiberty/shared": "workspace:*",
         "@simplewebauthn/browser": "^14.2.0",
       },
@@ -297,6 +298,7 @@
       "name": "@NamelessLiberty/iris",
       "version": "0.0.1",
       "dependencies": {
+        "@NamelessLiberty/eleuthia": "workspace:*",
         "@NamelessLiberty/hephaestus": "workspace:*",
       },
       "devDependencies": {

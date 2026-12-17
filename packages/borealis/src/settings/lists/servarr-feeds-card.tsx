@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { Button, Checkbox, Spinner, Switch, cn, toast } from "@NamelessLiberty/hephaestus"
 import { IconDeviceTv, IconMovie, IconCopy, IconCheck, IconRotate2, IconDeviceFloppy, IconInfoCircle, IconServer, IconChevronDown, IconAdjustments, IconHelpCircle, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { API_URL } from "@/lib/elysia"

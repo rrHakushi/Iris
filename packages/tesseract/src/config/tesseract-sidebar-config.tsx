@@ -3,7 +3,7 @@
 import { useMemo } from "react"
 import { IconHome } from "@NamelessLiberty/hephaestus/icons"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
 /**
  * Tesseract uses a single shared local-network page with a Home link back to /.

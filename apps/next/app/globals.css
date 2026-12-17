@@ -10,6 +10,12 @@
 @source "../../../packages/iris/src/**/*.{ts,tsx}";
 @source "../../../packages/tesseract/src/**/*.{ts,tsx}";
 
+/* Safelist common utility classes for Reliquary runtime className editing */
+@source inline("{text,bg,border}-{amber,blue,cyan,emerald,gold,green,grey,indigo,magenta,mint,orange,pink,purple,red,rose,sky,slate,teal,violet,yellow,primary,secondary,positive,negative,warning,info}-vibrant");
+@source inline("{text,bg,border}-{amber,red,orange,yellow,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,pink,rose,slate,gray,zinc,neutral}-{50,100,200,300,400,500,600,700,800,900,950}");
+@source inline("{p,px,py,pt,pb,ps,pe,m,mx,my,mt,mb,ms,me,gap}-{0,1,2,3,4,5,6,8,10,12,16}");
+@source inline("text-{xs,sm,base,lg,xl,2xl,3xl,4xl,start,center,end} font-{normal,medium,semibold,bold} rounded-{none,sm,md,lg,xl,2xl,full} opacity-{0,25,50,75,100} {italic,underline,line-through,uppercase,lowercase,capitalize,w-full,h-full,hidden,block,flex,grid,items-center,justify-between,justify-center}");
+
 @layer base {
   * {
     border-color: var(--border);

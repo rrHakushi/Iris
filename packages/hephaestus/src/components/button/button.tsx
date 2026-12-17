@@ -7,6 +7,7 @@ import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
+import { renderIconProp } from "../../lib/render-icon-prop"
 import { useButtonGroup } from "../button-group/button-group-context"
 import type {
   ButtonEffect,
@@ -164,11 +165,14 @@ function renderButtonContent({
   effect: ButtonEffect
   children?: React.ReactNode
 }) {
+  const resolvedStartIcon = renderIconProp(startIcon, 16)
+  const resolvedEndIcon = renderIconProp(endIcon, 16)
+
   if (resolvedIconOnly) {
     return loading ? (
       <IconLoader2 className="animate-spin" aria-hidden="true" />
     ) : (
-      (children ?? startIcon ?? endIcon)
+      (children ?? resolvedStartIcon ?? resolvedEndIcon)
     )
   }
 
@@ -180,15 +184,15 @@ function renderButtonContent({
         <span data-icon="inline-start" className="inline-flex shrink-0">
           <IconLoader2 className="animate-spin" aria-hidden="true" />
         </span>
-      ) : startIcon ? (
+      ) : resolvedStartIcon ? (
         <span data-icon="inline-start" className="inline-flex shrink-0">
-          {startIcon}
+          {resolvedStartIcon}
         </span>
       ) : null}
       {effect === "shimmer" ? <span className="shimmer-text">{label}</span> : label}
-      {endIcon ? (
+      {resolvedEndIcon ? (
         <span data-icon="inline-end" className="inline-flex shrink-0">
-          {endIcon}
+          {resolvedEndIcon}
         </span>
       ) : null}
     </>

@@ -9,6 +9,8 @@
       "@NamelessLiberty/akaromi/*": ["../akaromi/src/*"],
       "@NamelessLiberty/borealis": ["../borealis/src/index.ts"],
       "@NamelessLiberty/borealis/*": ["../borealis/src/*"],
+      "@NamelessLiberty/iris": ["../iris/src/index.ts"],
+      "@NamelessLiberty/iris/*": ["../iris/src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],
       "@NamelessLiberty/shared/*": ["../shared/src/*"],
       "@NamelessLiberty/elysia": ["../../apps/elysia/src/index.ts"],

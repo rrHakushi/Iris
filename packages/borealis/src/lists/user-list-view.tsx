@@ -1,11 +1,11 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue, useTransition } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { ProfileBanner, Tabs, TabsList, TabsTrigger, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import dynamic from "next/dynamic"
 import { getDisplayNameEffectClasses, getDisplayNameStyleCss, getMediaPreferences, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import {

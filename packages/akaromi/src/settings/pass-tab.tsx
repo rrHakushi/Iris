@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState, useRef, useEffect } from "react"
-import { useSession } from "@/context/session-context"
-import { useEncryption } from "@/context/encryption-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { elysia } from "@/lib/elysia"
 import {
   decryptVaultData,

@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { useSession } from "@/context/session-context"
-import { useUser } from "@/context/user-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { IconFolderPlus, IconLock, IconWorld, IconCheck, IconLoader2, IconListDetails } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Input } from "@NamelessLiberty/hephaestus"

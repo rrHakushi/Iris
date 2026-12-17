@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
 /**
  * Eleuthia (Account management) sidebar navigation configuration.

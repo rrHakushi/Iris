@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import { IconAlertTriangle, IconMaximize, IconServer, IconZoomIn } from "@NamelessLiberty/hephaestus/icons"
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, toast } from "@NamelessLiberty/hephaestus"
-import { signOut } from "@/context/session-context"
+import { signOut } from "@NamelessLiberty/eleuthia/context/session-context"
 interface AppSettingsPayload {
   serverUrl: string | null
   zoom: number

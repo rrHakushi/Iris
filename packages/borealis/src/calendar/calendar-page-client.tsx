@@ -1,11 +1,11 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { elysia } from "@/lib/elysia"
 import { Skeleton, useDevice } from "@NamelessLiberty/hephaestus"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { CalendarHeader } from "./calendar-header"
 import { CalendarMonthView } from "./calendar-month-view"

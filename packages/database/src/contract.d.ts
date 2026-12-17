@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'299e3bb753c511ac82814d43b28c3e353757be321f425af61cfeeb652e0508bb'>;
+  StorageHashBase<'bb086f40a25cc26425ed594b685921bdefb054ce0b816304d77129f1a6762b03'>;
 export type ExecutionHash =
   ExecutionHashBase<'c5d76fcdaf02b7eefc8a918e5e782ce656a529704e3ad40b13f9325f2b586f34'>;
 export type ProfileHash =
@@ -3817,6 +3817,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'doc' | 'user';
   };
   export type public_ReliquaryDoc = {
+    aiGuideMarkdown: FieldOutputTypes['public']['ReliquaryDoc']['aiGuideMarkdown'];
     category: FieldOutputTypes['public']['ReliquaryDoc']['category'];
     createdAt: FieldOutputTypes['public']['ReliquaryDoc']['createdAt'];
     creatorId: FieldOutputTypes['public']['ReliquaryDoc']['creatorId'];
@@ -16129,6 +16130,12 @@ type ContractBase = Omit<
             };
             readonly ReliquaryDoc: {
               columns: {
+                readonly aiGuideMarkdown: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly category: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -30164,6 +30171,10 @@ type ContractBase = Omit<
           };
           readonly ReliquaryDoc: {
             readonly fields: {
+              readonly aiGuideMarkdown: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly category: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -30311,6 +30322,7 @@ type ContractBase = Omit<
               readonly table: 'ReliquaryDoc';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly aiGuideMarkdown: { readonly column: 'aiGuideMarkdown' };
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly creatorId: { readonly column: 'creatorId' };

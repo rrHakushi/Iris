@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useTransition, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useSession, signIn } from "@/context/session-context"
+import { useSession, signIn } from "@NamelessLiberty/eleuthia/context/session-context"
 import { elysia } from "@/lib/elysia"
 import { Button, Spinner, cn } from "@NamelessLiberty/hephaestus"
 import { IconSearch, IconInfoCircle, IconSparkles } from "@NamelessLiberty/hephaestus/icons"

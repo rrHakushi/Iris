@@ -18,7 +18,7 @@ const HALF_DIVISOR = 2
  */
 export const popoverContentVariants = cva(
   [
-    "fixed z-50 flex w-72 flex-col gap-3 rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-4 text-sm text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none",
+    "fixed z-[120] flex w-72 flex-col gap-3 rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-4 text-sm text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none",
     "alert-enter",
   ].join(" ")
 )

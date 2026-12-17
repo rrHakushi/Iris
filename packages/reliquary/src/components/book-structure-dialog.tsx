@@ -4,14 +4,13 @@ import React, { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "@NamelessLiberty/hephaestus"
-import { IconArrowDown, IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconFolderPlus, IconGripVertical, IconPencil, IconTrash } from "@NamelessLiberty/hephaestus/icons"
+import { IconArrowDown, IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconFolderPlus, IconGripVertical, IconPencil, IconTrash, LazyIcon } from "@NamelessLiberty/hephaestus/icons"
 import { RELIQUARY_MAX_SIDEBAR_DEPTH, removeNodeFromSidebarTree, updateNodeInSidebarTree, validateSidebarTreeDepth, type ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
 import { Input } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
-import { DynamicIcon } from "@/components/iris-page/registry"
 import { elysia } from "@/lib/elysia"
 import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
 
@@ -378,7 +377,7 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
           >
             <IconGripVertical className="size-3.5 shrink-0 text-grey-vibrant/70" aria-hidden="true" />
             <span className="shrink-0 text-grey-vibrant">
-              <DynamicIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />
+              <LazyIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />
             </span>
 
             {isEditing ? (

@@ -31,7 +31,7 @@ import {
   IconServer,
 } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 
 // Account Tabs (lazy-loaded on demand)
 const ProfileSettingsTab = dynamic(() => import("./settings-tabs/account/profile-tab").then((m) => m.ProfileSettingsTab), { ssr: false })

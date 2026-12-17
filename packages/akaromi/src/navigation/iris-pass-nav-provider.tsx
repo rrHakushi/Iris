@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useAkaromiSidebarConfig } from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"

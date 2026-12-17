@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { IconCornerDownRight, IconTrash, IconPencil, IconAlertTriangle, IconEye, IconEyeOff, IconCrown, IconSend, IconCheck, IconLoader2, IconMessages, IconLock, IconClock } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"

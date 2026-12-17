@@ -11,10 +11,14 @@
             "id": "3749e08806fd310c",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Untitled.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "Untitled"
             }
           }
         ]
@@ -188,13 +192,13 @@
   },
   "active": "3749e08806fd310c",
   "lastOpenFiles": [
+    "Untitled.md",
     "Getting Started.md",
     "Attributions.md",
     "CI.md",
     "Pasted image 20261207114804.png",
     "Pasted image 20261207114820.png",
     "Pasted image 20261212174103.png",
-    "Untitled.md",
     "Excalidraw/Drawing 2026-12-12 17.40.49.excalidraw.md",
     "Excalidraw",
     "apps/elysia/src/apps/borealis/games/games.serv.md",

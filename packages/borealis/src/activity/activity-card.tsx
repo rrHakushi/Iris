@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@NamelessLiberty/hephae
 import { cn } from "@NamelessLiberty/hephaestus"
 import { getDisplayNameEffectClasses, getDisplayNameStyleCss } from "@NamelessLiberty/shared"
 import { toast } from "@NamelessLiberty/hephaestus"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { API_URL, elysia } from "@/lib/elysia"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 import { renderBadgeIcon } from "@/components/navigation/settings-tabs/account/profile/badge-showcase-card"

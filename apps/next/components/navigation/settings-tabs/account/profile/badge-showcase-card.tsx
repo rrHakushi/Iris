@@ -33,7 +33,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { getAllBadges, type IrisBadge } from "@NamelessLiberty/shared"
 import { elysia } from "@/lib/elysia"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 
 export interface BadgeShowcaseCardProps {
   unlockedBadgeIds?: number[]

@@ -83,12 +83,12 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("docTitle")}</label>
-          <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} placeholder={t("docTitlePlaceholder")} required />
+          <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} required />
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("description")}</label>
-          <Input value={description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)} placeholder={t("descriptionPlaceholder")} />
+          <Input value={description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)} />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -98,7 +98,7 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
               <SelectTrigger className="w-full">
                 <SelectValue placeholder={tCat(category)} />
               </SelectTrigger>
-              <SelectContent className="w-48">
+              <SelectContent>
                 {RELIQUARY_CATEGORIES.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {tCat(cat)}
@@ -114,7 +114,7 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
               <SelectTrigger className="w-full">
                 <SelectValue placeholder={tVis(visibility)} />
               </SelectTrigger>
-              <SelectContent className="w-48">
+              <SelectContent>
                 {RELIQUARY_VISIBILITIES.map((vis) => (
                   <SelectItem key={vis} value={vis}>
                     {tVis(vis)}
@@ -127,7 +127,7 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("tags")}</label>
-          <Input value={tagsRaw} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)} placeholder={t("tagsPlaceholder")} />
+          <Input value={tagsRaw} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)} />
         </div>
 
         <div className="space-y-1.5">

@@ -5,21 +5,20 @@ import { useTranslations } from "next-intl"
 import { toast } from "@NamelessLiberty/hephaestus"
 import { IconLock, IconLockOpen } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@NamelessLiberty/hephaestus"
-import { IrisPage } from "@/components/iris-page/iris-page"
-import type { IrisPageSchema } from "@/components/iris-page/types"
-import { useWebSocket } from "@/context/websocket-context"
-import { useSession } from "@/context/session-context"
+import { Reliquary, type ReliquarySchema } from "../reliquary"
+import { useWebSocket } from "@NamelessLiberty/iris/context/websocket-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { elysia, getApiUrl } from "@/lib/elysia"
 import { extractApiErrorMessage, type ReliquaryDocDetail, type ReliquaryLockStatus } from "./reliquary-types"
 
 export interface ReliquaryDocViewProps {
   doc: ReliquaryDocDetail
   pageId?: string | null
-  schema: IrisPageSchema
+  schema: ReliquarySchema
   initialLock: ReliquaryLockStatus
   canEdit: boolean
   canManage: boolean
-  onSavedSchema?: (updatedSchema: IrisPageSchema) => void
+  onSavedSchema?: (updatedSchema: ReliquarySchema) => void
 }
 
 export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canEdit, canManage, onSavedSchema }: ReliquaryDocViewProps) {
@@ -77,7 +76,7 @@ export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canE
     }
   }, [doc.id, pageId])
 
-  // 30s heartbeat + unload sendBeacon while PageBuilder is open
+  // 30s heartbeat + unload sendBeacon while Reliquary editor is open
   useEffect(() => {
     if (!holdingLock) return
 
@@ -150,14 +149,15 @@ export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canE
   }, [doc.id, pageId, tLock])
 
   const handleSaveSchema = useCallback(
-    async (updatedSchema: IrisPageSchema) => {
+    async (updatedSchema: ReliquarySchema) => {
       try {
         if (pageId) {
+          const title = updatedSchema.meta?.title
           const res = await elysia.reliquary
             .docs({ docId: doc.id })
             .pages({ pageId })
             .put({
-              ...(typeof updatedSchema.title === "string" && updatedSchema.title.trim() ? { title: updatedSchema.title.trim() } : {}),
+              ...(typeof title === "string" && title.trim() ? { title: title.trim() } : {}),
               schema: updatedSchema as unknown as Record<string, unknown>,
               releaseLock: true,
             })
@@ -220,7 +220,7 @@ export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canE
   const lockedUsername = lockState.lockedBy?.username ?? "editor"
 
   return (
-    <div className="flex min-h-full w-full flex-col has-[[data-iris-editing=true]]:h-full has-[[data-iris-editing=true]]:min-h-0 has-[[data-iris-editing=true]]:flex-1 has-[[data-iris-editing=true]]:overflow-hidden">
+    <div className="flex min-h-full w-full flex-col">
       {lockedByOther && (
         <div className="mx-auto mt-4 flex w-full max-w-4xl items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
@@ -236,7 +236,7 @@ export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canE
         </div>
       )}
 
-      <IrisPage
+      <Reliquary
         schema={schema}
         canEdit={canEdit}
         beforeEdit={handleBeforeEdit}

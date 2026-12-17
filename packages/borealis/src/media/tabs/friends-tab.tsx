@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { useSession, signIn } from "@/context/session-context"
+import { useSession, signIn } from "@NamelessLiberty/eleuthia/context/session-context"
 import { elysia } from "@/lib/elysia"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Button } from "@NamelessLiberty/hephaestus"

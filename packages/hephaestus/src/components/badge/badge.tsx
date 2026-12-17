@@ -5,6 +5,7 @@ import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
+import { renderIconProp } from "../../lib/render-icon-prop"
 
 /**
  * Supported visual variants for {@link Badge}.
@@ -120,13 +121,13 @@ export function Badge({
     >
       {startIcon ? (
         <span data-icon="inline-start" className="inline-flex shrink-0 items-center">
-          {startIcon}
+          {renderIconProp(startIcon, 12)}
         </span>
       ) : null}
       {children}
       {endIcon ? (
         <span data-icon="inline-end" className="inline-flex shrink-0 items-center">
-          {endIcon}
+          {renderIconProp(endIcon, 12)}
         </span>
       ) : null}
     </span>

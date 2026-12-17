@@ -18,6 +18,7 @@
     "./components/*": "./src/components/*.tsx"
   },
   "dependencies": {
+    "@NamelessLiberty/eleuthia": "workspace:*",
     "@NamelessLiberty/hephaestus": "workspace:*"
   },
   "peerDependencies": {

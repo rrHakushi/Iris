@@ -14,7 +14,7 @@ import { cn } from "@NamelessLiberty/hephaestus"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
 import { useHephaestusSidebarConfig } from "@/config/sidebars/hephaestus-sidebar-config"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { filterSidebarConfig } from "@/lib/navigation"
 
 const THEMES: { id: ThemeType; label: string; icon: React.ReactNode }[] = [

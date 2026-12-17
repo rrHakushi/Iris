@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useTranslations } from "next-intl"
 import { hasPermission } from "@NamelessLiberty/permissions"
 import { cn } from "@NamelessLiberty/hephaestus"
@@ -32,7 +32,7 @@ import {
   useSidebar,
 } from "@NamelessLiberty/hephaestus"
 import { IconChevronDown, IconAdjustmentsHorizontal } from "@NamelessLiberty/hephaestus/icons"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { applySidebarCustomization, hasActiveDescendant, isRouteActive } from "@/lib/navigation"
 import { getAppSidebarCustomization, type AppSidebarCustomization } from "@NamelessLiberty/shared"

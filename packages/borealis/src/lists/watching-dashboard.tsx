@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import Link from "next/link"
 import dynamic from "next/dynamic"
-import { useSession, signIn } from "@/context/session-context"
+import { useSession, signIn } from "@NamelessLiberty/eleuthia/context/session-context"
 import {
   IconDeviceTv,
   IconMovie,
@@ -24,7 +24,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { Badge, Button, Card, Collapsible, CollapsibleContent, CollapsibleTrigger, Skeleton, Spinner, cn, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { BorealisCard, BorealisCardGroup, getMediaListStatusText, useDragReorder, type DragReorderItemProps, type ListStatus, type BorealisCardSavePayload } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"

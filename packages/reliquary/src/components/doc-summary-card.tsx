@@ -3,9 +3,8 @@
 import React from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { IconBookmarkFilled, IconFileText, IconLock } from "@NamelessLiberty/hephaestus/icons"
+import { IconBookmarkFilled, IconFileText, IconLock, LazyIcon } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@NamelessLiberty/hephaestus"
-import { DynamicIcon } from "@/components/iris-page/registry"
 import type { ReliquaryDocSummary } from "./reliquary-types"
 
 export interface DocSummaryCardProps {
@@ -34,7 +33,7 @@ export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = t
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-accent/60 text-foreground">
-              <DynamicIcon name={doc.icon || "IconBook"} size={18} />
+              <LazyIcon name={doc.icon || "IconBook"} size={18} />
             </div>
             <div className="min-w-0">
               <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary-vibrant">{doc.title}</h3>
@@ -86,7 +85,7 @@ export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = t
           <div className="flex flex-col gap-1">
             {doc.matchedPages.slice(0, 3).map((matchedPage) => (
               <Link key={matchedPage.id} href={`/reliquary/${doc.id}/${matchedPage.id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-foreground/90 transition-colors hover:bg-accent">
-                <DynamicIcon name={matchedPage.icon || "IconFileText"} size={13} className="shrink-0 text-grey-vibrant" />
+                <LazyIcon name={matchedPage.icon || "IconFileText"} size={13} className="shrink-0 text-grey-vibrant" />
                 <span className="truncate">{matchedPage.title}</span>
               </Link>
             ))}

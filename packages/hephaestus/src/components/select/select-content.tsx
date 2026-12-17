@@ -16,7 +16,7 @@ const VIEWPORT_PADDING = 8
  */
 export const selectContentVariants = cva(
   [
-    "fixed z-50 max-h-72 overflow-y-auto rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-1 text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none scrollbar scrollbar-thin",
+    "fixed z-[120] max-h-72 overflow-y-auto rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-1 text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none scrollbar scrollbar-thin",
     "alert-enter",
   ].join(" ")
 )

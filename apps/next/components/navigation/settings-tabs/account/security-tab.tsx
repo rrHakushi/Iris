@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { PasswordCard } from "./security/password-card"
 import { PasskeysCard } from "./security/passkeys-card"

@@ -1,4 +1,5 @@
 export * from "./presets"
 export * from "./zodiacs"
+export * from "./context/websocket-context"
 export { IrisDevTools } from "./dev/iris-dev-tools"
 export type { IrisDevToolsProps, IrisDevToolsAppState } from "./dev/iris-dev-tools"

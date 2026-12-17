@@ -437,8 +437,8 @@ export type {
 } from "./components/carousel/carousel-context"
 export { CarouselContent } from "./components/carousel/carousel-content"
 export type { CarouselContentProps } from "./components/carousel/carousel-content"
-export { CarouselItem } from "./components/carousel/carousel-item"
-export type { CarouselItemProps } from "./components/carousel/carousel-item"
+export { CarouselItem, CAROUSEL_ITEM_BASIS_CLASSES } from "./components/carousel/carousel-item"
+export type { CarouselItemProps, CarouselItemBasis } from "./components/carousel/carousel-item"
 export { CarouselPrevious } from "./components/carousel/carousel-previous"
 export type { CarouselPreviousProps } from "./components/carousel/carousel-previous"
 export { CarouselNext } from "./components/carousel/carousel-next"
@@ -1061,5 +1061,47 @@ export type { IconSelectorProps, IconSelectorExtraItem } from "./components/icon
 
 export { BannerImage, ProfileBanner } from "./components/profile-banner/profile-banner"
 export type { BannerImageProps, ProfileBannerProps } from "./components/profile-banner/profile-banner"
+
+export { Image, imageVariants } from "./components/image/image"
+export type {
+  ImageProps,
+  ImageAspectRatio,
+  ImageFit,
+  ImageRounded,
+  ImageBadgePosition,
+} from "./components/image/image"
+
+export { Stack, stackVariants } from "./components/stack/stack"
+export type {
+  StackProps,
+  StackDirection,
+  StackGap,
+  StackAlign,
+  StackJustify,
+} from "./components/stack/stack"
+
+export { Header, headerVariants } from "./components/header/header"
+export type {
+  HeaderProps,
+  HeaderSize,
+  HeaderElement,
+  HeaderVariant,
+  HeaderAlign,
+} from "./components/header/header"
+
+export {
+  COMPONENT_REGISTRY,
+  COMPONENT_REGISTRY_MAP,
+  COMPONENT_CATEGORIES,
+  getComponentEntry,
+  resolveHephaestusComponent,
+} from "./lib/component-registry"
+export type {
+  ComponentCategory,
+  ComponentPropKind,
+  ComponentPropSchema,
+  ComponentRegistryDefaultChild,
+  ComponentRegistryEntry,
+} from "./lib/component-registry"
 
 export * from "./icons"

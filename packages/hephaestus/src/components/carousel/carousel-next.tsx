@@ -8,6 +8,8 @@ import { Button } from "../button/button"
 import type { ButtonElementProps } from "../button/button"
 import { useCarousel } from "./carousel-context"
 
+import type { CarouselControlPlacement } from "./carousel-previous"
+
 /**
  * Props accepted by {@link CarouselNext}.
  */
@@ -17,6 +19,8 @@ export type CarouselNextProps = Omit<
 > & {
   /** Optional click handler invoked before scrolling forward. */
   onClick?: React.MouseEventHandler<HTMLButtonElement>
+  /** Button placement relative to the carousel viewport. Defaults to `"outside"`. */
+  placement?: CarouselControlPlacement
 }
 
 /**
@@ -27,6 +31,7 @@ export function CarouselNext({
   variant = "outline",
   size = "s",
   iconOnly = true,
+  placement = "outside",
   disabled,
   onClick,
   children,
@@ -52,8 +57,14 @@ export function CarouselNext({
       className={cn(
         "absolute z-10 touch-manipulation rounded-full",
         orientation === "horizontal"
-          ? "top-1/2 -end-11 -translate-y-1/2 active:-translate-y-[calc(50%-1px)]"
-          : "start-1/2 -bottom-11 -translate-x-1/2 rotate-90 rtl:translate-x-1/2",
+          ? cn(
+              "top-1/2 -translate-y-1/2 active:-translate-y-[calc(50%-1px)]",
+              placement === "inside" ? "end-2" : "-end-11"
+            )
+          : cn(
+              "start-1/2 -translate-x-1/2 rotate-90 rtl:translate-x-1/2",
+              placement === "inside" ? "bottom-2" : "-bottom-11"
+            ),
         className
       )}
       {...props}

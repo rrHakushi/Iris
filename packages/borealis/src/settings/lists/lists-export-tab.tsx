@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 import { Badge, Button, Checkbox, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import {

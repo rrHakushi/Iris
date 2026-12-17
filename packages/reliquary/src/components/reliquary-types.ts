@@ -1,6 +1,6 @@
 import type { CollaboratorRole, ReliquaryCategory, ReliquaryVisibility } from "@NamelessLiberty/db"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
-import type { IrisPageSchema } from "@/components/iris-page/types"
+import type { ReliquarySchema } from "../reliquary"
 
 export interface ReliquaryUserPreview {
   id: string
@@ -61,7 +61,8 @@ export interface ReliquaryDocDetail {
   creator: ReliquaryUserPreview
   sidebarConfig: ReliquarySidebarNode[]
   pageIds: string[]
-  schema: IrisPageSchema
+  schema: ReliquarySchema
+  aiGuideMarkdown: string | null
   lock: ReliquaryLockStatus
   isBookmarked: boolean
   canEdit: boolean
@@ -76,7 +77,7 @@ export interface ReliquaryPageDetail {
   docId: string
   title: string
   icon: string | null
-  schema: IrisPageSchema
+  schema: ReliquarySchema
   creatorId: string
   lastEditedBy: ReliquaryUserPreview | null
   lock: ReliquaryLockStatus

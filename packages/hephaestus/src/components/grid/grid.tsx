@@ -72,6 +72,15 @@ export const gridVariants = cva("grid w-full", {
       true: "auto-rows-fr",
       false: "",
     },
+    padding: {
+      none: "",
+      xs: "p-2",
+      s: "p-3",
+      m: "p-4",
+      l: "p-6",
+      xl: "p-8",
+      page: "px-4 pt-4 pb-8 sm:px-6 lg:px-8",
+    },
   },
   defaultVariants: {
     gap: "m",
@@ -79,6 +88,7 @@ export const gridVariants = cva("grid w-full", {
     justify: "stretch",
     flow: "row",
     equalHeight: false,
+    padding: "none",
   },
 })
 
@@ -115,6 +125,8 @@ export interface GridProps
   flow?: GridFlow
   /** Forces all implicit rows to share the height of the tallest row. Defaults to `false`. */
   equalHeight?: boolean
+  /** Inner container padding preset. Defaults to `"none"`. */
+  padding?: "none" | "xs" | "s" | "m" | "l" | "xl" | "page"
   /** Ref forwarded to the grid container element. */
   ref?: React.Ref<HTMLElement>
 }
@@ -163,6 +175,7 @@ export function Grid({
   justify = "stretch",
   flow = "row",
   equalHeight = false,
+  padding = "none",
   className,
   style,
   children,
@@ -201,6 +214,7 @@ export function Grid({
           justify,
           flow,
           equalHeight,
+          padding,
         }),
         columnClasses,
         className

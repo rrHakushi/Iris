@@ -1,11 +1,11 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { IconHeart } from "@NamelessLiberty/hephaestus/icons"
 import { Button, Tooltip, TooltipContent, TooltipTrigger, cn, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 
 export type FavoriteType = "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER" | "CHARACTER" | "PERSON" | "STUDIO" | "USER"
 

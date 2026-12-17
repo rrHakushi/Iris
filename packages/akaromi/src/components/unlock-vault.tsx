@@ -33,7 +33,7 @@ import type {
   PopoverTriggerProps,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock } from "@NamelessLiberty/hephaestus/icons"
-import { useEncryption } from "@/context/encryption-context"
+import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 const DEFAULT_TITLE = "Unlock Encryption Vault"
 const DEFAULT_DESCRIPTION =
   "Enter your account password to decrypt your zero-knowledge encryption keys."
@@ -56,7 +56,7 @@ export interface UnlockVaultProps {
 }
 
 /**
- * Pure vault unlock form backed by `@/context/encryption-context` and Hephaestus primitives.
+ * Pure vault unlock form backed by `@NamelessLiberty/akaromi/context/encryption-context` and Hephaestus primitives.
  */
 export function UnlockVault({
   onSuccess,

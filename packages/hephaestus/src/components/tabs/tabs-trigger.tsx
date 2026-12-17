@@ -4,6 +4,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
+import { renderIconProp } from "../../lib/render-icon-prop"
 import { useTabs, useTabsList } from "./tabs-context"
 
 const tabsTriggerVariants = cva(
@@ -86,13 +87,13 @@ export function TabsTrigger({
     >
       {startIcon ? (
         <span data-icon="inline-start" className="inline-flex shrink-0 items-center">
-          {startIcon}
+          {renderIconProp(startIcon, 14)}
         </span>
       ) : null}
       {children}
       {endIcon ? (
         <span data-icon="inline-end" className="inline-flex shrink-0 items-center">
-          {endIcon}
+          {renderIconProp(endIcon, 14)}
         </span>
       ) : null}
     </button>

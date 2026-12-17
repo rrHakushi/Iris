@@ -18291,6 +18291,13 @@
           },
           "ReliquaryDoc": {
             "fields": {
+              "aiGuideMarkdown": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "category": {
                 "nullable": false,
                 "type": {
@@ -18518,6 +18525,9 @@
             },
             "storage": {
               "fields": {
+                "aiGuideMarkdown": {
+                  "column": "aiGuideMarkdown"
+                },
                 "category": {
                   "column": "category"
                 },
@@ -37169,6 +37179,11 @@
                 }
               ],
               "columns": {
+                "aiGuideMarkdown": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "category": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -41822,7 +41837,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "299e3bb753c511ac82814d43b28c3e353757be321f425af61cfeeb652e0508bb"
+    "storageHash": "bb086f40a25cc26425ed594b685921bdefb054ce0b816304d77129f1a6762b03"
   },
   "execution": {
     "executionHash": "c5d76fcdaf02b7eefc8a918e5e782ce656a529704e3ad40b13f9325f2b586f34",

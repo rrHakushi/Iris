@@ -13,7 +13,7 @@ import { BrowseSearchBar } from "./browse-search-bar"
 import { BrowseRecentQueries } from "./browse-recent-queries"
 import { BrowseVisitedGrid } from "./browse-visited-grid"
 import { BrowseSearchResults, type SearchResultItem } from "./browse-search-results"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 
 type MusicBrowseType = "all" | "tracks" | "albums"

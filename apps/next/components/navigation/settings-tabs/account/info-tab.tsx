@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { type UserProfileCustomization, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Spinner, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { IconInfoCircle, IconCake, IconMapPin, IconClock, IconWorld, IconCheck, IconRotate2 } from "@NamelessLiberty/hephaestus/icons"

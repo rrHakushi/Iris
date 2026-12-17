@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { type UserProfileCustomization, type DisplayNameStyle, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogHeader, DialogTitle, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { DisplayNameStyleCard } from "./profile/display-name-style-card"

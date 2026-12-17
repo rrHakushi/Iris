@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 import { type MediaTitleLanguage, getMediaPreferences } from "@NamelessLiberty/shared"

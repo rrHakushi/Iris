@@ -22,7 +22,7 @@ import {
   IconCompass,
   IconFolders,
 } from "@NamelessLiberty/hephaestus/icons"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
 export function getBorealisSidebarConfig(session: Session | null, t: (key: string) => string, _connectedServarr: string[] = []): SidebarConfig {
   const userId = session?.user?.id

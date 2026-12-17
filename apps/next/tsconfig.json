@@ -4,7 +4,6 @@
     "paths": {
       "@/components/*": ["./components/*"],
       "@/config/*": ["./config/*"],
-      "@/context/*": ["./context/*"],
       "@/hooks/*": ["./hooks/*"],
       "@/lib/*": ["./lib/*"],
       "@/locales/*": ["./locales/*"],
@@ -33,6 +32,8 @@
       "@NamelessLiberty/hephaestus": ["../../packages/hephaestus/src/index.ts"],
       "@NamelessLiberty/hephaestus/styles.css": ["../../packages/hephaestus/src/styles/index.css"],
       "@NamelessLiberty/hephaestus/*": ["../../packages/hephaestus/src/*"],
+      "@NamelessLiberty/iris": ["../../packages/iris/src/index.ts"],
+      "@NamelessLiberty/iris/*": ["../../packages/iris/src/*"],
       "elysia": ["../elysia/node_modules/elysia"],
       "elysia/*": ["../elysia/node_modules/elysia/*"]
     },
