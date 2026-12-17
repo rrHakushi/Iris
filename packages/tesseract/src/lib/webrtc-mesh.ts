@@ -2,10 +2,11 @@ import type { TesseractClientSignal, TesseractTransferItemMeta } from "@Nameless
 import type { OutgoingTransferFileSpec, PeerConnectionDiagnostics, RemoteShelfItem } from "./types"
 import type { MultiFileReceiverSink, BinaryByteSink } from "./download-writer"
 
-const CHUNK_SIZE = 64 * 1024 // 64 KB SCTP-safe chunk size
-const HIGH_WATER_MARK = 1024 * 1024 // 1 MB backpressure high-water mark
-const LOW_WATER_THRESHOLD = 256 * 1024 // 256 KB resume threshold
-const UNREACHABLE_TIMEOUT_MS = 12_000
+const CHUNK_SIZE = 256 * 1024 // 256 KB SCTP chunk size for higher throughput
+const RELAY_CHUNK_SIZE = 192 * 1024 // 192 KB relay chunk size
+const HIGH_WATER_MARK = 4 * 1024 * 1024 // 4 MB backpressure high-water mark
+const LOW_WATER_THRESHOLD = 1024 * 1024 // 1 MB resume threshold
+const UNREACHABLE_TIMEOUT_MS = 5_000
 
 function uint8ArrayToBase64(bytes: Uint8Array): string {
   let binary = ""
@@ -28,8 +29,8 @@ function base64ToUint8Array(base64: string): Uint8Array {
 // Include public STUN servers (no TURN) so peers on Tailscale, VPNs, or
 // mDNS-restricted LANs can discover reflexive candidates while keeping transfers P2P.
 export const DEFAULT_RTC_CONFIG: RTCConfiguration = {
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }],
-  iceCandidatePoolSize: 4,
+  iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }],
+  iceCandidatePoolSize: 2,
 }
 
 export interface PullRequestPayload {
@@ -422,7 +423,13 @@ export class TesseractWebRtcMesh {
           mimeType: spec.mimeType,
         })
 
+        const maxSctp = slot.pc.sctp?.maxMessageSize
+        const effectiveChunkSize = maxSctp && maxSctp > 0 ? Math.max(64 * 1024, Math.min(CHUNK_SIZE, Math.floor(maxSctp))) : CHUNK_SIZE
+
         let offset = 0
+        let nextBufferPromise: Promise<ArrayBuffer> | null =
+          spec.size > 0 ? spec.file.slice(0, Math.min(effectiveChunkSize, spec.size)).arrayBuffer() : null
+
         while (offset < spec.size) {
           if (control.cancelled) {
             throw new Error(control.cancelReason || "Transfer cancelled")
@@ -435,8 +442,13 @@ export class TesseractWebRtcMesh {
             await this.waitForBufferedAmountLow(channel, control)
           }
 
-          const end = Math.min(offset + CHUNK_SIZE, spec.size)
-          const buffer = await spec.file.slice(offset, end).arrayBuffer()
+          const end = Math.min(offset + effectiveChunkSize, spec.size)
+          const buffer = await (nextBufferPromise ?? spec.file.slice(offset, end).arrayBuffer())
+
+          // Prefetch next chunk while SCTP transmits the current one
+          const nextEnd = Math.min(end + effectiveChunkSize, spec.size)
+          nextBufferPromise = end < spec.size ? spec.file.slice(end, nextEnd).arrayBuffer() : null
+
           channel.send(buffer)
 
           offset = end
@@ -550,6 +562,14 @@ export class TesseractWebRtcMesh {
           toPeerId: peerId,
           candidate: event.candidate.toJSON(),
         })
+      }
+    }
+
+    pc.oniceconnectionstatechange = () => {
+      if (this.destroyed || this.peers.get(peerId) !== slot) return
+      if (pc.iceConnectionState === "failed") {
+        this.clearUnreachableTimer(slot)
+        this.activateRelayFallback(slot)
       }
     }
 
@@ -1168,7 +1188,7 @@ export class TesseractWebRtcMesh {
             throw new Error(control.cancelReason || "Transfer cancelled")
           }
 
-          const end = Math.min(offset + CHUNK_SIZE, spec.size)
+          const end = Math.min(offset + RELAY_CHUNK_SIZE, spec.size)
           const buffer = await spec.file.slice(offset, end).arrayBuffer()
           this.callbacks.sendSignal({
             type: "relay:xfer",
@@ -1182,8 +1202,8 @@ export class TesseractWebRtcMesh {
           transferredBytes += buffer.byteLength
           chunkCounter++
 
-          if (chunkCounter % 4 === 0) {
-            await new Promise((r) => setTimeout(r, 8))
+          if (chunkCounter % 16 === 0) {
+            await new Promise((r) => setTimeout(r, 0))
           }
 
           const now = Date.now()
