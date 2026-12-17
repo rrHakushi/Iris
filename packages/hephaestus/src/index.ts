@@ -956,6 +956,9 @@ export {
 } from "./components/marker/marker"
 export type { MarkerProps, MarkerIconProps, MarkerContentProps } from "./components/marker/marker"
 
+export { Markdown, markdownVariants } from "./components/markdown/markdown"
+export type { MarkdownProps, MarkdownSize, MarkdownVariant } from "./components/markdown/markdown"
+
 export {
   Message,
   MessageGroup,

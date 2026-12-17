@@ -6,11 +6,10 @@ import Image from "next/image"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@NamelessLiberty/hephaestus"
 import { Avatar, AvatarFallback, AvatarImage } from "@NamelessLiberty/hephaestus"
 import { buttonVariants } from "@NamelessLiberty/hephaestus"
-import { Badge } from "@NamelessLiberty/hephaestus"
+import { Badge, Markdown } from "@NamelessLiberty/hephaestus"
 import { IconArrowRight, IconSparkles, IconQuote, IconUser } from "@NamelessLiberty/hephaestus/icons"
 import { Tooltip, TooltipTrigger } from "@NamelessLiberty/hephaestus"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, type UserProfileCustomization } from "@NamelessLiberty/shared"
-import { MarkdownRenderer } from "@/components/markdown"
 import { renderBadgeIcon } from "./settings-tabs/account/profile/badge-showcase-card"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { resolveUserId } from "@/lib/user-profile"
@@ -186,7 +185,7 @@ export function UserPreviewModal({ open, onOpenChange, username, userId, profile
         {/* Bio */}
         {profile?.bio && (
           <div className="mt-4 rounded-xl border border-border/40 bg-accent/20 p-3 text-xs leading-relaxed text-foreground/90">
-            <MarkdownRenderer content={profile.bio} size="xs" />
+            <Markdown content={profile.bio} size="xs" />
           </div>
         )}
 

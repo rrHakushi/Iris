@@ -20,6 +20,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Markdown,
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -31,7 +32,6 @@ import {
   cn,
 } from "@NamelessLiberty/hephaestus"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type UserProfileCustomization, type DisplayNameStyle } from "@NamelessLiberty/shared"
-import { MarkdownRenderer } from "@/components/markdown"
 
 export interface CommentAuthor {
   id: string
@@ -532,7 +532,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                     </div>
                   ) : (
                     <div>
-                      <MarkdownRenderer content={comment.content} size="xs" />
+                      <Markdown content={comment.content} size="xs" />
                       {comment.isSpoiler && (
                         <button type="button" onClick={() => toggleSpoiler(comment.id)} className="mt-1.5 flex cursor-pointer items-center gap-1 text-[10px] text-(--color-grey-vibrant) hover:text-(--foreground)">
                           <IconEye className="size-3" />
@@ -590,7 +590,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                       </div>
                     ) : (
                       <div className="mt-1.5 text-xs text-(--foreground)">
-                        <MarkdownRenderer content={reply.content} size="xs" />
+                        <Markdown content={reply.content} size="xs" />
                       </div>
                     )}
                   </div>

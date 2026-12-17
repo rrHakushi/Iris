@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation"
 import React from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { Avatar, AvatarFallback, AvatarImage, Badge, Popover, PopoverTrigger, PopoverContent, Tooltip, TooltipTrigger, TooltipContent, cn } from "@NamelessLiberty/hephaestus"
+import { Avatar, AvatarFallback, AvatarImage, Badge, Markdown, Popover, PopoverTrigger, PopoverContent, Tooltip, TooltipTrigger, TooltipContent, cn } from "@NamelessLiberty/hephaestus"
 import { IconCrown, IconSparkles, IconExternalLink, IconQuote } from "@NamelessLiberty/hephaestus/icons"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, type UserProfileCustomization } from "@NamelessLiberty/shared"
-import { MarkdownRenderer } from "@/components/markdown"
 import { IrisSidebarUserCard } from "../../../iris-sidebar-user-card"
 import { UserPreviewModal } from "../../../user-preview-modal"
 import { SocialFaviconIcon, getDomainFromUrl } from "./social-links-card"
@@ -263,7 +262,7 @@ export function ProfilePreviewCard({ profile, username, userId, email, className
             <div className="mt-3 flex flex-1 flex-col border-t border-border/40 pt-2.5">
               <div className="mb-1 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("aboutMe")}</div>
               <div className="max-h-36 min-h-[80px] flex-1 overflow-y-auto rounded-xl border border-border/30 bg-(--accent)/20 p-2.5 text-xs leading-relaxed">
-                <MarkdownRenderer content={profile.bio} emptyText={t("noBio")} />
+                <Markdown content={profile.bio} size="xs" emptyText={t("noBio")} />
               </div>
             </div>
           </div>

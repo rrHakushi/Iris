@@ -2,10 +2,8 @@
 
 import React, { useState, useRef } from "react"
 import { useTranslations } from "next-intl"
-import { Button, Textarea, cn } from "@NamelessLiberty/hephaestus"
+import { Button, Markdown, Textarea, cn } from "@NamelessLiberty/hephaestus"
 import { IconBold, IconItalic, IconStrikethrough, IconLink, IconQuote, IconCode, IconList, IconHeading, IconEye, IconEdit } from "@NamelessLiberty/hephaestus/icons"
-
-import { MarkdownRenderer } from "@/components/markdown"
 
 export interface MarkdownBioEditorProps {
   value: string
@@ -18,7 +16,7 @@ export interface MarkdownBioEditorProps {
  * Client-side markdown formatter for user bios with full GFM and whitespace support.
  */
 export function renderBioMarkdown(markdown: string, emptyText?: React.ReactNode): React.ReactNode {
-  return <MarkdownRenderer content={markdown} emptyText={<span className="text-xs text-(--color-grey-vibrant)/60 italic">{emptyText ?? "No bio provided yet. Tell others about yourself!"}</span>} preserveSpaces={true} />
+  return <Markdown content={markdown} size="xs" emptyText={<span className="text-xs text-(--color-grey-vibrant)/60 italic">{emptyText ?? "No bio provided yet. Tell others about yourself!"}</span>} preserveSpaces={true} />
 }
 
 export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled = false }: MarkdownBioEditorProps): React.JSX.Element {
@@ -161,7 +159,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
         </div>
       ) : (
         <div className="max-h-60 min-h-[130px] overflow-y-auto rounded-xl border border-border/40 bg-(--accent)/20 p-3.5">
-          <MarkdownRenderer content={value} emptyText={t("noBio")} />
+          <Markdown content={value} size="xs" emptyText={t("noBio")} />
         </div>
       )}
 

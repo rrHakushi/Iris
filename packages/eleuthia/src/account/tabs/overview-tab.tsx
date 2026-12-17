@@ -9,12 +9,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Markdown,
 } from "@NamelessLiberty/hephaestus"
 import Image from "next/image"
 import { IconInfoCircle, IconLink, IconExternalLink, IconUser, IconSparkles, IconQuote, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconHeadphones, IconBuildingCommunity } from "@NamelessLiberty/hephaestus/icons"
 import { UserProfileComments } from "../user-profile-comments"
 import { ProviderIcon } from "@/components/navigation/settings-tabs/account/connections/icons"
-import { MarkdownRenderer } from "@/components/markdown"
 import type { UserProfileCustomization } from "@NamelessLiberty/shared"
 
 export interface OverviewTabProps {
@@ -59,7 +59,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
 
           <CardContent>
             {profile.bio ? (
-              <MarkdownRenderer content={profile.bio} size="xs" className="text-(--foreground)" />
+              <Markdown content={profile.bio} size="xs" className="text-(--foreground)" />
             ) : (
               <div className="rounded-xl border border-dashed border-(--border)/60 py-8 text-center text-xs text-(--color-grey-vibrant)">@{username} has not written a bio yet.</div>
             )}
