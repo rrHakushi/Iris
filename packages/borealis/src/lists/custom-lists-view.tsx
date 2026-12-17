@@ -49,6 +49,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  ProfileBanner,
   Progress,
   Separator,
   cn,
@@ -56,8 +57,8 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { elysia, API_URL } from "@/lib/elysia"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
-import type { UserProfileCustomization } from "@NamelessLiberty/shared"
-import { BorealisCard, BorealisCardGroup, UserListBanner, MultiSelectFilterPopover } from "@NamelessLiberty/borealis"
+import { getDisplayNameEffectClasses, getDisplayNameStyleCss, type UserProfileCustomization } from "@NamelessLiberty/shared"
+import { BorealisCard, BorealisCardGroup, MultiSelectFilterPopover } from "@NamelessLiberty/borealis"
 import { ActivityFeed, type ActivityItem } from "../activity"
 import { ScoreDistributionChart } from "./stats/score-distribution-chart"
 import { YearTimelineChart } from "./stats/year-timeline-chart"
@@ -995,7 +996,18 @@ export function CustomListsView({ username, userId, initialProfile }: CustomList
   return (
     <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
       {/* 1. Top User Banner */}
-      <UserListBanner username={username} profile={initialProfile} />
+      <ProfileBanner
+        bannerUrl={initialProfile?.bannerUrl}
+        bannerOverlayUrl={initialProfile?.bannerOverlayUrl}
+        avatarUrl={initialProfile?.avatarUrl}
+        avatarFrame={initialProfile?.avatarFrame}
+        displayName={initialProfile?.displayName}
+        username={username}
+        nameStyle={getDisplayNameStyleCss(initialProfile?.displayNameStyle)}
+        nameClassName={getDisplayNameEffectClasses(initialProfile?.displayNameStyle?.effect)}
+        pronouns={initialProfile?.pronouns}
+        statusText={initialProfile?.statusText}
+      />
 
       {/* 2. Main Container */}
       <main className="mx-auto w-full max-w-[84rem] space-y-6 px-4 py-6 sm:px-6 lg:px-8">

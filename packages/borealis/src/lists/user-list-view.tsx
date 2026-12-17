@@ -2,14 +2,13 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue, useTransition } from "react"
 import { useSession } from "@/context/session-context"
-import { toast } from "@NamelessLiberty/hephaestus"
+import { ProfileBanner, Tabs, TabsList, TabsTrigger, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
 import { useUser } from "@/context/user-context"
 import dynamic from "next/dynamic"
-import { getMediaPreferences, type UserProfileCustomization } from "@NamelessLiberty/shared"
+import { getDisplayNameEffectClasses, getDisplayNameStyleCss, getMediaPreferences, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import {
-  UserListBanner,
   UserListToolbar,
   type UserListFilterState,
   DEFAULT_USER_LIST_FILTER_STATE,
@@ -1151,14 +1150,32 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
   return (
     <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
       {/* 1. Header Banner with Avatar, User Info & View Tabs */}
-      <UserListBanner
+      <ProfileBanner
+        bannerUrl={profileToDisplay?.bannerUrl}
+        bannerOverlayUrl={profileToDisplay?.bannerOverlayUrl}
+        avatarUrl={profileToDisplay?.avatarUrl}
+        avatarFrame={profileToDisplay?.avatarFrame}
+        displayName={profileToDisplay?.displayName}
         username={username || "User"}
-        profile={profileToDisplay}
-        currentMediaType={mediaType}
-        activeTab={!isOwner && activeTab === "insights" ? "list" : activeTab}
-        onTabChange={handleTabChange}
-        isOwner={isOwner}
+        nameStyle={getDisplayNameStyleCss(profileToDisplay?.displayNameStyle)}
+        nameClassName={getDisplayNameEffectClasses(profileToDisplay?.displayNameStyle?.effect)}
+        pronouns={profileToDisplay?.pronouns}
+        statusText={profileToDisplay?.statusText}
         className="shrink-0"
+        rightContent={
+          <Tabs
+            value={!isOwner && activeTab === "insights" ? "list" : activeTab}
+            onValueChange={(v) => handleTabChange(v as ListViewTab)}
+          >
+            <TabsList variant="pill" size="s" aria-label="View Switcher">
+              <TabsTrigger value="list">List</TabsTrigger>
+              <TabsTrigger value="comments">Comments</TabsTrigger>
+              <TabsTrigger value="stats">Stats</TabsTrigger>
+              <TabsTrigger value="activity">Activity</TabsTrigger>
+              {isOwner && <TabsTrigger value="insights">Insights</TabsTrigger>}
+            </TabsList>
+          </Tabs>
+        }
       />
 
       {/* 2. Main Content Area */}

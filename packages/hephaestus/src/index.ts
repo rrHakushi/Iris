@@ -1056,4 +1056,7 @@ export type { ColorSelectorProps } from "./components/color-selector/color-selec
 export { IconSelector } from "./components/icon-selector/icon-selector"
 export type { IconSelectorProps, IconSelectorExtraItem } from "./components/icon-selector/icon-selector"
 
+export { BannerImage, ProfileBanner } from "./components/profile-banner/profile-banner"
+export type { BannerImageProps, ProfileBannerProps } from "./components/profile-banner/profile-banner"
+
 export * from "./icons"
