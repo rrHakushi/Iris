@@ -12,6 +12,7 @@ import { WebSocketProvider, useWebSocket } from "@/context/websocket-context"
 import { NotificationProvider } from "@/context/notification-context"
 import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
 import { LastAppTracker } from "@/components/navigation/last-app-tracker"
+import { applyLockZoom, getLockZoomEnabled } from "@/lib/viewport-zoom-lock"
 
 import dynamic from "next/dynamic"
 
@@ -71,6 +72,10 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter()
+
+  React.useEffect(() => {
+    applyLockZoom(getLockZoomEnabled())
+  }, [])
 
   return (
     <ThemeProvider
