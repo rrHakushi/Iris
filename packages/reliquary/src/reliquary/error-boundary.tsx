@@ -15,22 +15,12 @@ interface ReliquaryErrorBoundaryState {
   error: Error | null
 }
 
-function ReliquaryErrorFallback({
-  fallbackNodeName,
-  errorMessage,
-  onRetry,
-}: {
-  fallbackNodeName?: string
-  errorMessage?: string
-  onRetry: () => void
-}) {
+function ReliquaryErrorFallback({ fallbackNodeName, errorMessage, onRetry }: { fallbackNodeName?: string; errorMessage?: string; onRetry: () => void }) {
   const t = useTranslations("reliquary.editor")
   return (
     <Alert priority="high">
-      <AlertHeader>
-        Render error in {fallbackNodeName || "component"}
-      </AlertHeader>
-      <AlertBody className="flex flex-col gap-3">
+      <AlertHeader>Render error in {fallbackNodeName || "component"}</AlertHeader>
+      <AlertBody className="gap-3 flex flex-col">
         <span>{errorMessage || "An unexpected error occurred."}</span>
         <div>
           <Button size="xs" variant="outline" onClick={onRetry}>
@@ -42,10 +32,7 @@ function ReliquaryErrorFallback({
   )
 }
 
-export class ReliquaryErrorBoundary extends React.Component<
-  ReliquaryErrorBoundaryProps,
-  ReliquaryErrorBoundaryState
-> {
+export class ReliquaryErrorBoundary extends React.Component<ReliquaryErrorBoundaryProps, ReliquaryErrorBoundaryState> {
   constructor(props: ReliquaryErrorBoundaryProps) {
     super(props)
     this.state = { hasError: false, error: null }
@@ -67,13 +54,7 @@ export class ReliquaryErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
-      return (
-        <ReliquaryErrorFallback
-          fallbackNodeName={this.props.fallbackNodeName}
-          errorMessage={this.state.error?.message}
-          onRetry={() => this.setState({ hasError: false, error: null })}
-        />
-      )
+      return <ReliquaryErrorFallback fallbackNodeName={this.props.fallbackNodeName} errorMessage={this.state.error?.message} onRetry={() => this.setState({ hasError: false, error: null })} />
     }
 
     return this.props.children

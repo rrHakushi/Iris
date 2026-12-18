@@ -90,9 +90,7 @@ function buildStarterDocSchema(title: string, description?: string | null): Reco
         { type: "AlertHeader", children: ["Book Overview"] },
         {
           type: "AlertBody",
-          children: [
-            "Click the edit icon in the top-right corner to edit this page or add structured sub-pages from the sidebar.",
-          ],
+          children: ["Click the edit icon in the top-right corner to edit this page or add structured sub-pages from the sidebar."],
         },
       ],
     }
@@ -640,11 +638,7 @@ export class ReliquaryServ extends BaseService {
   /**
    * Update (or reset to null) the per-book AI authoring guide Markdown.
    */
-  public static async updateAiGuide(
-    user: ReliquarySessionUser,
-    docId: string,
-    body: ReliquaryModel["updateAiGuideBody"]
-  ) {
+  public static async updateAiGuide(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["updateAiGuideBody"]) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
     if (!canEdit) {
       throw new Forbidden("You do not have permission to edit this document")

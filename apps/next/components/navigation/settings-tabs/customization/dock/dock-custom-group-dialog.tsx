@@ -127,22 +127,22 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>{initialGroup ? t("editGroup") : t("createGroup")}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex max-h-[62vh] flex-col gap-4 overflow-y-auto pr-1">
+        <div className="gap-4 pr-1 flex max-h-[62vh] flex-col overflow-y-auto">
           {/* Group Name & Icon Picker Section */}
-          <div className="space-y-3 rounded-2xl border border-border/60 bg-(--accent)/30 p-3.5">
+          <div className="space-y-3 rounded-2xl p-3.5 border border-border/60 bg-(--accent)/30">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">{t("groupName")}</label>
-              <Input value={label} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLabel(e.target.value)} placeholder={t("groupNamePlaceholder")} maxLength={24} className="bg-background text-sm" autoFocus />
+              <Input value={label} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLabel(e.target.value)} placeholder={t("groupNamePlaceholder")} maxLength={24} className="text-sm bg-background" autoFocus />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">{t("groupIcon")}</label>
-              <div className="flex flex-wrap items-center gap-1.5 py-1">
+              <div className="gap-1.5 py-1 flex flex-wrap items-center">
                 {DOCK_GROUP_ICON_OPTIONS.map((opt) => {
                   const IconComp = opt.icon
                   const isSelected = selectedIcon === opt.id
@@ -152,8 +152,8 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
                       type="button"
                       onClick={() => setSelectedIcon(opt.id)}
                       className={cn(
-                        "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                        isSelected ? "border-primary bg-primary-vibrant/20 text-primary-vibrant shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
+                        "size-9 rounded-xl flex shrink-0 cursor-pointer items-center justify-center border transition-all duration-150 select-none",
+                        isSelected ? "border-primary shadow-xs bg-primary-vibrant/20 text-primary-vibrant" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                       )}
                       title={opt.label}
                       aria-label={opt.label}
@@ -168,23 +168,23 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
 
           {/* Shortcut Selection Section */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between px-0.5">
+            <div className="px-0.5 flex items-center justify-between">
               <label className="text-xs font-semibold text-foreground">{t("selectShortcuts")}</label>
-              <Badge variant="outline" className={cn("text-[11px] font-medium", selectedKeys.length > 0 ? "border-primary/30 bg-primary-vibrant/10 text-primary-vibrant" : "text-(--color-grey-vibrant)")}>
+              <Badge variant="outline" className={cn("font-medium text-[11px]", selectedKeys.length > 0 ? "border-primary/30 bg-primary-vibrant/10 text-primary-vibrant" : "text-(--color-grey-vibrant)")}>
                 {t("itemsCount", { count: selectedKeys.length })}
               </Badge>
             </div>
 
             {/* Search shortcuts input */}
             <div className="relative">
-              <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
-              <Input value={searchQuery} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)} placeholder={t("searchShortcutsPlaceholder")} className="bg-(--accent)/40 ps-8 text-xs" />
+              <IconSearch className="start-3 size-3.5 absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant)" />
+              <Input value={searchQuery} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)} placeholder={t("searchShortcutsPlaceholder")} className="ps-8 text-xs bg-(--accent)/40" />
             </div>
 
             {/* List of selectable shortcuts across apps */}
-            <div className="no-scrollbar max-h-56 space-y-1 overflow-y-auto rounded-2xl border border-border/60 bg-(--surface)/40 p-2">
+            <div className="no-scrollbar max-h-56 space-y-1 rounded-2xl p-2 overflow-y-auto border border-border/60 bg-(--surface)/40">
               {filteredShortcuts.length === 0 ? (
-                <div className="py-6 text-center text-xs text-(--color-grey-vibrant)">{t("noShortcutsFound")}</div>
+                <div className="py-6 text-xs text-center text-(--color-grey-vibrant)">{t("noShortcutsFound")}</div>
               ) : (
                 filteredShortcuts.map((shortcut) => {
                   const isSelected = selectedKeys.includes(shortcut.key)
@@ -193,15 +193,15 @@ export function DockCustomGroupDialog({ open, onOpenChange, initialGroup, onSave
                       key={shortcut.key}
                       onClick={() => toggleKey(shortcut.key)}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors select-none",
-                        isSelected ? "bg-primary-vibrant/15 font-semibold text-foreground" : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground"
+                        "gap-2.5 rounded-xl px-3 py-2 text-xs flex cursor-pointer items-center justify-between transition-colors select-none",
+                        isSelected ? "font-semibold bg-primary-vibrant/15 text-foreground" : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground"
                       )}
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <div className="min-w-0 gap-2.5 flex flex-1 items-center">
                         <Checkbox checked={isSelected} onCheckedChange={() => toggleKey(shortcut.key)} />
-                        {shortcut.icon && <span className="shrink-0 text-foreground/80 [&>svg]:size-4">{shortcut.icon}</span>}
-                        <div className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate font-medium text-foreground">{shortcut.label}</span>
+                        {shortcut.icon && <span className="[&>svg]:size-4 shrink-0 text-foreground/80">{shortcut.icon}</span>}
+                        <div className="min-w-0 flex flex-1 flex-col">
+                          <span className="font-medium truncate text-foreground">{shortcut.label}</span>
                           {shortcut.sectionName && (
                             <span className="truncate text-[10px] text-(--color-grey-vibrant)">
                               {shortcut.appName} • {shortcut.sectionName}

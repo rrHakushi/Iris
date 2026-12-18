@@ -17,13 +17,7 @@ export type PaginationLinkProps = Omit<ButtonProps, "variant"> & {
 /**
  * Interactive page number button or anchor inside {@link PaginationItem}.
  */
-export function PaginationLink({
-  className,
-  isActive = false,
-  size = "m",
-  iconOnly = true,
-  ...props
-}: PaginationLinkProps) {
+export function PaginationLink({ className, isActive = false, size = "m", iconOnly = true, ...props }: PaginationLinkProps) {
   return (
     <Button
       variant={isActive ? "outline" : "ghost"}
@@ -32,10 +26,7 @@ export function PaginationLink({
       aria-current={isActive ? "page" : undefined}
       data-slot="pagination-link"
       data-active={isActive ? "true" : undefined}
-      className={cn(
-        isActive && "border-(--color-primary-vibrant) text-(--foreground)",
-        className
-      )}
+      className={cn(isActive && "border-(--color-primary-vibrant) text-(--foreground)", className)}
       {...(props as ButtonProps)}
     />
   )

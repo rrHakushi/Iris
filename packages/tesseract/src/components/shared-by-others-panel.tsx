@@ -245,14 +245,14 @@ export function SharedByOthersPanel() {
   const selectedTotalBytes = useMemo(() => selectedSpecs.reduce((acc, s) => acc + s.size, 0), [selectedSpecs])
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border/70 bg-(--surface)/50 p-4 shadow-xs">
+    <section className="min-h-0 rounded-2xl p-4 shadow-xs flex flex-1 flex-col border border-border/70 bg-(--surface)/50">
       {/* Available Files Header */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="mb-3 gap-2 flex flex-wrap items-center justify-between">
+        <div className="gap-2 flex flex-wrap items-center">
           <h2 className="text-base font-semibold text-foreground">{t("sharedByOthers.shelfTitle")}</h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="gap-1.5 flex flex-wrap items-center">
           {isAuthenticated && (
             <Button type="button" variant={myDevicesOnly ? "primary" : "outline"} onClick={() => setMyDevicesOnly(!myDevicesOnly)}>
               <IconDevices data-icon="inline-start" className="size-3.5" />
@@ -264,14 +264,14 @@ export function SharedByOthersPanel() {
 
       {/* Multi-selection batch bar */}
       {selectedSpecs.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lime-500/30 bg-lime-500/10 px-3 py-2">
+        <div className="mb-3 gap-2 rounded-xl border-lime-500/30 bg-lime-500/10 px-3 py-2 flex flex-wrap items-center justify-between border">
           <span className="text-xs font-medium text-foreground">
             {t("sharedByOthers.selectedSummary", {
               count: selectedSpecs.length,
               size: formatBytes(selectedTotalBytes),
             })}
           </span>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="gap-1.5 flex flex-wrap items-center">
             <Button type="button" onClick={() => void handleDownloadSelected("auto")}>
               <IconDownload data-icon="inline-start" className="size-3.5" />
               <span>{t("sharedByOthers.downloadSelected")}</span>
@@ -290,14 +290,14 @@ export function SharedByOthersPanel() {
       )}
 
       {/* Available Files & Peer Shelves */}
-      <ScrollContainer className="flex-1 pe-1">
+      <ScrollContainer className="pe-1 flex-1">
         {filteredPeers.length === 0 ? (
-          <div className="flex h-full min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-(--accent)/15 px-4 py-12 text-center">
+          <div className="min-h-60 rounded-2xl px-4 py-12 flex h-full flex-col items-center justify-center border border-dashed border-border/60 bg-(--accent)/15 text-center">
             <p className="text-xs font-medium text-foreground">{t("sharedByOthers.noPeersTitle")}</p>
             <p className="mt-1 max-w-sm text-[11px] text-(--color-grey-vibrant)">{t("sharedByOthers.noPeersHint")}</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="gap-3 flex flex-col">
             {filteredPeers.map((peer) => {
               const items: RemoteShelfItem[] = remoteShelves[peer.peerId] || []
               const diag = peerDiagnostics[peer.peerId] ?? { state: "idle" }
@@ -305,20 +305,13 @@ export function SharedByOthersPanel() {
               const peerSel = getPeerSelectionState(peer.peerId)
 
               return (
-                <div key={peer.peerId} className="rounded-xl border border-border/60 bg-background/60 p-3">
+                <div key={peer.peerId} className="rounded-xl p-3 border border-border/60 bg-background/60">
                   {/* Peer header row */}
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      {peerSel.total > 0 && (
-                        <Checkbox
-                          checked={peerSel.allSelected}
-                          indeterminate={peerSel.indeterminate}
-                          onCheckedChange={(val) => togglePeerAll(peer.peerId, val)}
-                          aria-label={`Select all files from ${peer.alias}`}
-                        />
-                      )}
+                  <div className="mb-2.5 gap-2 pb-2 flex flex-wrap items-center justify-between border-b border-border/50">
+                    <div className="min-w-0 gap-2 flex items-center">
+                      {peerSel.total > 0 && <Checkbox checked={peerSel.allSelected} indeterminate={peerSel.indeterminate} onCheckedChange={(val) => togglePeerAll(peer.peerId, val)} aria-label={`Select all files from ${peer.alias}`} />}
                       <DeviceTypeIcon deviceType={peer.deviceType} className="size-4 shrink-0 text-(--color-grey-vibrant)" />
-                      <span className="truncate text-xs font-semibold text-foreground">{peer.alias}</span>
+                      <span className="text-xs font-semibold truncate text-foreground">{peer.alias}</span>
 
                       {peer.user ? (
                         <Badge variant="secondary">
@@ -329,18 +322,16 @@ export function SharedByOthersPanel() {
                           <span>@{peer.user.username}</span>
                         </Badge>
                       ) : (
-                        <Badge variant="outline">
-                          {t("sharedByOthers.guestBadge")}
-                        </Badge>
+                        <Badge variant="outline">{t("sharedByOthers.guestBadge")}</Badge>
                       )}
 
                       {isSameAccount && <Badge variant="positive">{t("sharedByOthers.yourDeviceBadge")}</Badge>}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="gap-2 flex items-center">
                       {diag.state === "connected" && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-lime-600 dark:text-lime-400">
-                          <span className="size-1.5 rounded-full bg-lime-500" />
+                        <span className="gap-1 text-lime-600 dark:text-lime-400 inline-flex items-center text-[11px]">
+                          <span className="size-1.5 bg-lime-500 rounded-full" />
                           <span>
                             {diag.candidateType
                               ? t("sharedByOthers.p2pConnectedType", {
@@ -352,14 +343,14 @@ export function SharedByOthersPanel() {
                       )}
 
                       {(diag.state === "connecting" || diag.state === "idle") && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400">
-                          <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
+                        <span className="gap-1 text-amber-600 dark:text-amber-400 inline-flex items-center text-[11px]">
+                          <span className="size-1.5 animate-pulse bg-amber-500 rounded-full" />
                           <span>{t("sharedByOthers.p2pConnecting")}</span>
                         </span>
                       )}
 
                       {diag.state === "unreachable" && (
-                        <div className="flex items-center gap-1 text-[11px] text-rose-500">
+                        <div className="gap-1 text-rose-500 flex items-center text-[11px]">
                           <IconAlertTriangle className="size-3.5 shrink-0" />
                           <span>{t("sharedByOthers.p2pUnreachable")}</span>
                           <Button type="button" variant="ghost" onClick={() => retryPeerConnection(peer.peerId)}>
@@ -385,17 +376,17 @@ export function SharedByOthersPanel() {
                   {items.length === 0 ? (
                     <p className="py-2 text-center text-[11px] text-(--color-grey-vibrant)">{t("sharedByOthers.shelfEmpty")}</p>
                   ) : (
-                    <ul className="flex flex-col gap-2">
+                    <ul className="gap-2 flex flex-col">
                       {items.map((item) => {
                         if (item.kind === "file") {
                           const key = makeSelectionKey(peer.peerId, item.id)
                           return (
-                            <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
-                              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                            <li key={item.id} className="gap-2 rounded-xl p-2.5 flex items-center justify-between border border-border/50 bg-(--surface)/70">
+                              <div className="min-w-0 gap-2.5 flex flex-1 items-center">
                                 <Checkbox checked={selectedKeys.has(key)} onCheckedChange={(val) => toggleKey(key, val)} aria-label={item.name} />
                                 <IconFile className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                                 <div className="min-w-0">
-                                  <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
+                                  <p className="text-xs font-medium truncate text-foreground">{item.name}</p>
                                   <p className="text-[11px] text-(--color-grey-vibrant)">{formatBytes(item.size)}</p>
                                 </div>
                               </div>
@@ -429,7 +420,7 @@ export function SharedByOthersPanel() {
                           const { allSelected, indeterminate } = getFolderSelectionState(peer.peerId, item)
 
                           return (
-                            <li key={item.id} className="rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
+                            <li key={item.id} className="rounded-xl p-2.5 border border-border/50 bg-(--surface)/70">
                               <Collapsible
                                 open={isExpanded}
                                 onOpenChange={(open) => {
@@ -441,14 +432,14 @@ export function SharedByOthersPanel() {
                                   })
                                 }}
                               >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                                <div className="gap-2 flex flex-wrap items-center justify-between">
+                                  <div className="min-w-0 gap-2 flex flex-1 items-center">
                                     <Checkbox checked={allSelected} indeterminate={indeterminate} onCheckedChange={(val) => toggleFolderWhole(peer.peerId, item, val)} aria-label={item.name} />
-                                    <CollapsibleTrigger className="inline-flex min-w-0 items-center gap-1.5 text-start">
+                                    <CollapsibleTrigger className="min-w-0 gap-1.5 inline-flex items-center text-start">
                                       {isExpanded ? <IconChevronDown className="size-3.5 shrink-0 text-(--color-grey-vibrant)" /> : <IconChevronRight className="size-3.5 shrink-0 text-(--color-grey-vibrant) rtl:rotate-180" />}
-                                      <IconFolder className="size-4 shrink-0 text-lime-500" />
+                                      <IconFolder className="size-4 text-lime-500 shrink-0" />
                                       <div className="min-w-0">
-                                        <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
+                                        <p className="text-xs font-medium truncate text-foreground">{item.name}</p>
                                         <p className="text-[11px] text-(--color-grey-vibrant)">
                                           {t("common.folderSummary", {
                                             count: item.fileCount,
@@ -459,7 +450,7 @@ export function SharedByOthersPanel() {
                                     </CollapsibleTrigger>
                                   </div>
 
-                                  <div className="flex items-center gap-1.5">
+                                  <div className="gap-1.5 flex items-center">
                                     {isAuthenticated && dirPickerSupported && (
                                       <Button type="button" variant="outline" onClick={() => void handleDownloadFolder(peer.peerId, item, "directory")}>
                                         <IconFolderDown data-icon="inline-start" className="size-3.5" />
@@ -473,17 +464,17 @@ export function SharedByOthersPanel() {
                                   </div>
                                 </div>
 
-                                <CollapsibleContent className="mt-2 border-t border-border/50 pt-2">
-                                  <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto ps-6">
+                                <CollapsibleContent className="mt-2 pt-2 border-t border-border/50">
+                                  <ul className="max-h-56 gap-1 ps-6 flex flex-col overflow-y-auto">
                                     {item.files.map((entry) => {
                                       const entryKey = makeSelectionKey(peer.peerId, entry.id)
                                       return (
-                                        <li key={entry.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-(--accent)/50">
-                                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                                        <li key={entry.id} className="gap-2 px-2 py-1 flex items-center justify-between rounded-lg hover:bg-(--accent)/50">
+                                          <div className="min-w-0 gap-2 flex flex-1 items-center">
                                             <Checkbox checked={selectedKeys.has(entryKey)} onCheckedChange={(val) => toggleKey(entryKey, val)} aria-label={entry.relativePath} />
                                             <span className="truncate text-[11px] text-foreground">{entry.relativePath}</span>
                                           </div>
-                                          <div className="flex shrink-0 items-center gap-2">
+                                          <div className="gap-2 flex shrink-0 items-center">
                                             <span className="text-[11px] text-(--color-grey-vibrant)">{formatBytes(entry.size)}</span>
                                             <Button
                                               type="button"
@@ -517,25 +508,25 @@ export function SharedByOthersPanel() {
                         }
 
                         return (
-                          <li key={item.id} className="flex items-start justify-between gap-2 rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
-                            <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                              <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-lime-500/10 text-lime-500">
+                          <li key={item.id} className="gap-2 rounded-xl p-2.5 flex items-start justify-between border border-border/50 bg-(--surface)/70">
+                            <div className="min-w-0 gap-2.5 flex flex-1 items-start">
+                              <div className="mt-0.5 size-7 bg-lime-500/10 text-lime-500 flex shrink-0 items-center justify-center rounded-lg">
                                 {item.isUrl ? <IconLink className="size-3.5" /> : <IconClipboardText className="size-3.5" />}
                               </div>
                               <div className="min-w-0 flex-1">
-                                {item.title && <p className="truncate text-xs font-medium text-foreground">{item.title}</p>}
-                                <p className="line-clamp-3 text-xs break-all text-(--color-grey-vibrant)">{item.content}</p>
+                                {item.title && <p className="text-xs font-medium truncate text-foreground">{item.title}</p>}
+                                <p className="text-xs line-clamp-3 break-all text-(--color-grey-vibrant)">{item.content}</p>
                               </div>
                             </div>
 
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="gap-1 flex shrink-0 items-center">
                               <Button type="button" variant="outline" onClick={() => handleCopyText(item.id, item.content)}>
                                 {copiedId === item.id ? <IconCheck data-icon="inline-start" className="size-3.5 text-lime-500" /> : <IconCopy data-icon="inline-start" className="size-3.5" />}
                                 <span>{t("common.copy")}</span>
                               </Button>
 
                               {item.isUrl && /^https?:\/\//i.test(item.content) && (
-                                <a href={item.content} target="_blank" rel="noopener noreferrer" className="inline-flex h-6 items-center gap-1 rounded-2xl border border-border px-2 text-xs font-medium text-foreground hover:bg-(--accent)">
+                                <a href={item.content} target="_blank" rel="noopener noreferrer" className="h-6 gap-1 rounded-2xl px-2 text-xs font-medium inline-flex items-center border border-border text-foreground hover:bg-(--accent)">
                                   <IconExternalLink className="size-3.5" />
                                   <span>{t("sharedByOthers.openLink")}</span>
                                 </a>
@@ -555,7 +546,7 @@ export function SharedByOthersPanel() {
 
       {/* Compact transfer status docked inside the right area */}
       {transfers.length > 0 && (
-        <div className="mt-3 border-t border-border/60 pt-3">
+        <div className="mt-3 pt-3 border-t border-border/60">
           <TransferActivityBar embedded />
         </div>
       )}

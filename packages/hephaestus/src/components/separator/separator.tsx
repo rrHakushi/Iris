@@ -84,9 +84,7 @@ const spacingClasses: Record<SeparatorOrientation, Record<SeparatorSpacing, stri
 /**
  * Props for {@link Separator}.
  */
-export interface SeparatorProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children">,
-  VariantProps<typeof separatorVariants> {
+export interface SeparatorProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children">, VariantProps<typeof separatorVariants> {
   /** Axis of the divider line. Defaults to `"horizontal"`. */
   orientation?: SeparatorOrientation
   /** Stroke style of the divider line. Defaults to `"solid"`. */
@@ -119,21 +117,8 @@ export interface SeparatorProps
  * </Separator>
  * ```
  */
-export function Separator({
-  className,
-  orientation = "horizontal",
-  lineStyle = "solid",
-  thickness = "thin",
-  spacing = "none",
-  decorative = true,
-  labelPosition = "center",
-  children,
-  ref,
-  ...props
-}: SeparatorProps) {
-  const ariaProps = decorative
-    ? { role: "none" as const }
-    : { role: "separator" as const, "aria-orientation": orientation }
+export function Separator({ className, orientation = "horizontal", lineStyle = "solid", thickness = "thin", spacing = "none", decorative = true, labelPosition = "center", children, ref, ...props }: SeparatorProps) {
+  const ariaProps = decorative ? { role: "none" as const } : { role: "separator" as const, "aria-orientation": orientation }
 
   const spacingClass = spacingClasses[orientation][spacing]
 
@@ -146,12 +131,7 @@ export function Separator({
         ref={ref}
         data-slot="separator"
         data-orientation={orientation}
-        className={cn(
-          "flex items-center gap-3 text-xs font-medium text-foreground",
-          isHorizontal ? "w-full flex-row" : "h-full flex-col self-stretch",
-          spacingClass,
-          className
-        )}
+        className={cn("gap-3 text-xs font-medium flex items-center text-foreground", isHorizontal ? "w-full flex-row" : "h-full flex-col self-stretch", spacingClass, className)}
         {...ariaProps}
         {...props}
       >
@@ -159,50 +139,18 @@ export function Separator({
           aria-hidden="true"
           data-orientation={orientation}
           data-thickness={thickness}
-          className={cn(
-            lineClass,
-            isHorizontal
-              ? labelPosition === "start"
-                ? "w-4 flex-none"
-                : "w-auto flex-1"
-              : labelPosition === "start"
-                ? "h-4 flex-none"
-                : "h-auto flex-1"
-          )}
+          className={cn(lineClass, isHorizontal ? (labelPosition === "start" ? "w-4 flex-none" : "w-auto flex-1") : labelPosition === "start" ? "h-4 flex-none" : "h-auto flex-1")}
         />
         <span className="shrink-0 select-none">{children}</span>
         <span
           aria-hidden="true"
           data-orientation={orientation}
           data-thickness={thickness}
-          className={cn(
-            lineClass,
-            isHorizontal
-              ? labelPosition === "end"
-                ? "w-4 flex-none"
-                : "w-auto flex-1"
-              : labelPosition === "end"
-                ? "h-4 flex-none"
-                : "h-auto flex-1"
-          )}
+          className={cn(lineClass, isHorizontal ? (labelPosition === "end" ? "w-4 flex-none" : "w-auto flex-1") : labelPosition === "end" ? "h-4 flex-none" : "h-auto flex-1")}
         />
       </div>
     )
   }
 
-  return (
-    <div
-      ref={ref}
-      data-slot="separator"
-      data-orientation={orientation}
-      data-thickness={thickness}
-      className={cn(
-        separatorVariants({ orientation, lineStyle, thickness }),
-        spacingClass,
-        className
-      )}
-      {...ariaProps}
-      {...props}
-    />
-  )
+  return <div ref={ref} data-slot="separator" data-orientation={orientation} data-thickness={thickness} className={cn(separatorVariants({ orientation, lineStyle, thickness }), spacingClass, className)} {...ariaProps} {...props} />
 }

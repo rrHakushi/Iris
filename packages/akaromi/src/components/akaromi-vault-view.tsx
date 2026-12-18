@@ -9,23 +9,7 @@ import { PassCipherList } from "./pass-cipher-list"
 import { PassCipherDetail } from "./pass-cipher-detail"
 import { PassCipherModal } from "./pass-cipher-modal"
 import { PassGeneratorDialog } from "./pass-generator-dialog"
-import {
-  Button,
-  Card,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownLabel,
-  DropdownSeparator,
-  DropdownTrigger,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  Text,
-  cn,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Text, cn, toast } from "@NamelessLiberty/hephaestus"
 import {
   IconArrowsSort,
   IconCheck,
@@ -82,22 +66,7 @@ export const SORT_OPTIONS: { id: PassSortOption; label: string }[] = [
 export function AkaromiVaultView({ filter = "all", hideToolbar = false }: AkaromiVaultViewProps) {
   const t = useTranslations("akaromi.vault")
   const router = useRouter()
-  const {
-    isUnlocked,
-    activeFilter,
-    setActiveFilter,
-    ciphers,
-    lockVault,
-    refreshData,
-    emptyTrash,
-    selectedCipherId,
-    setSelectedCipherId,
-    searchQuery,
-    setSearchQuery,
-    sortOption,
-    setSortOption,
-    copySensitiveText,
-  } = usePass()
+  const { isUnlocked, activeFilter, setActiveFilter, ciphers, lockVault, refreshData, emptyTrash, selectedCipherId, setSelectedCipherId, searchQuery, setSearchQuery, sortOption, setSortOption, copySensitiveText } = usePass()
 
   useEffect(() => {
     setActiveFilter(filter)
@@ -135,8 +104,8 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
   if (!isMounted) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-(--accent)">
+        <div className="gap-3 flex flex-col items-center">
+          <div className="size-10 animate-pulse rounded-2xl flex items-center justify-center bg-(--accent)">
             <Image src="/icons/akaromi.png" alt={t("akaromiAlt")} width={24} height={24} className="object-contain" />
           </div>
           <span className="animate-pulse text-xs text-(--color-grey-vibrant)">{t("loading")}</span>
@@ -150,13 +119,13 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--background) text-(--foreground)">
-      <main className="mx-auto flex min-h-0 w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
+    <div className="min-h-0 flex h-full w-full flex-1 flex-col overflow-hidden bg-(--background) text-(--foreground)">
+      <main className="min-h-0 gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8 mx-auto flex w-full max-w-[84rem] flex-1 flex-col">
         {/* Borealis-style Header Card: Category Nav + Search Bar + Actions */}
-        <Card variant="default" size="m" className="shrink-0 gap-3 p-4 sm:p-5">
+        <Card variant="default" size="m" className="gap-3 p-4 sm:p-5 shrink-0">
           {/* Category Pills */}
-          <nav aria-label={t("categories")} className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
-            <div className="mx-auto flex w-max items-center gap-1.5">
+          <nav aria-label={t("categories")} className="no-scrollbar py-0.5 flex w-full items-center overflow-x-auto">
+            <div className="gap-1.5 mx-auto flex w-max items-center">
               {VAULT_CATEGORIES.map((cat) => {
                 const Icon = cat.icon
                 const isActive = activeFilter === cat.id
@@ -171,10 +140,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
                       setActiveFilter(cat.id)
                       router.push(cat.href)
                     }}
-                    className={cn(
-                      "shrink-0 rounded-full text-xs",
-                      !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
-                    )}
+                    className={cn("text-xs shrink-0 rounded-full", !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)")}
                   >
                     {cat.label}
                   </Button>
@@ -185,131 +151,119 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
 
           {/* Search Input + Action Buttons */}
           {!hideToolbar && (
-            <div className="flex flex-wrap items-center gap-2.5">
-            <InputGroup size="m" className="min-w-[200px] flex-1">
-              <InputGroupAddon align="inline-start">
-                <IconSearch className="size-4" aria-hidden="true" />
-              </InputGroupAddon>
-              <InputGroupInput
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("searchPlaceholder")}
-                className="text-xs sm:text-sm"
-              />
-              {searchQuery && (
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setSearchQuery("")} aria-label={t("clearSearch")}>
-                    <IconX className="size-3.5" aria-hidden="true" />
-                  </InputGroupButton>
+            <div className="gap-2.5 flex flex-wrap items-center">
+              <InputGroup size="m" className="min-w-[200px] flex-1">
+                <InputGroupAddon align="inline-start">
+                  <IconSearch className="size-4" aria-hidden="true" />
                 </InputGroupAddon>
-              )}
-            </InputGroup>
+                <InputGroupInput value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t("searchPlaceholder")} className="text-xs sm:text-sm" />
+                {searchQuery && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setSearchQuery("")} aria-label={t("clearSearch")}>
+                      <IconX className="size-3.5" aria-hidden="true" />
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
 
-            <div className="flex items-center gap-2">
-              {activeFilter === "trash" && (
-                <Button
-                  variant="destructive"
-                  size="s"
-                  onClick={async () => {
-                    if (confirm("Are you sure you want to permanently delete all items in the trash?")) {
-                      await emptyTrash()
-                    }
-                  }}
-                  disabled={ciphers.filter((c) => c.deletedAt !== null).length === 0}
-                  startIcon={<IconTrash />}
-                >
-                  Empty Trash
+              <div className="gap-2 flex items-center">
+                {activeFilter === "trash" && (
+                  <Button
+                    variant="destructive"
+                    size="s"
+                    onClick={async () => {
+                      if (confirm("Are you sure you want to permanently delete all items in the trash?")) {
+                        await emptyTrash()
+                      }
+                    }}
+                    disabled={ciphers.filter((c) => c.deletedAt !== null).length === 0}
+                    startIcon={<IconTrash />}
+                  >
+                    Empty Trash
+                  </Button>
+                )}
+
+                <Dropdown>
+                  <DropdownTrigger variant="outline" size="s" startIcon={<IconArrowsSort />} aria-label={t("sortItems")}>
+                    Sort
+                  </DropdownTrigger>
+                  <DropdownContent align="end" className="w-64">
+                    <DropdownLabel>{t("sortBy")}</DropdownLabel>
+                    {SORT_OPTIONS.map((opt) => {
+                      const isSelected = sortOption === opt.id
+                      return (
+                        <DropdownItem key={opt.id} onSelect={() => setSortOption(opt.id)} className="justify-between">
+                          <span>{opt.label}</span>
+                          {isSelected && <IconCheck className="size-3.5 shrink-0" />}
+                        </DropdownItem>
+                      )
+                    })}
+                  </DropdownContent>
+                </Dropdown>
+
+                <Button variant="outline" size="s" onClick={handleSync} disabled={isSyncing} startIcon={<IconRefresh className={isSyncing ? "animate-spin" : undefined} />}>
+                  Sync
                 </Button>
-              )}
 
-              <Dropdown>
-                <DropdownTrigger variant="outline" size="s" startIcon={<IconArrowsSort />} aria-label={t("sortItems")}>
-                  Sort
-                </DropdownTrigger>
-                <DropdownContent align="end" className="w-64">
-                  <DropdownLabel>{t("sortBy")}</DropdownLabel>
-                  {SORT_OPTIONS.map((opt) => {
-                    const isSelected = sortOption === opt.id
-                    return (
-                      <DropdownItem key={opt.id} onSelect={() => setSortOption(opt.id)} className="justify-between">
-                        <span>{opt.label}</span>
-                        {isSelected && <IconCheck className="size-3.5 shrink-0" />}
-                      </DropdownItem>
-                    )
-                  })}
-                </DropdownContent>
-              </Dropdown>
+                <Dropdown>
+                  <DropdownTrigger size="s" startIcon={<IconPlus strokeWidth={2.5} />} aria-label={t("addItem")}>
+                    New
+                  </DropdownTrigger>
+                  <DropdownContent align="end" className="w-48">
+                    <DropdownLabel>{t("createNew")}</DropdownLabel>
+                    <DropdownItem onSelect={() => openCreateModal("login")}>
+                      <IconUser className="size-4 shrink-0" />
+                      <span>{t("login")}</span>
+                    </DropdownItem>
+                    <DropdownItem onSelect={() => openCreateModal("note")}>
+                      <IconPencil className="size-4 shrink-0" />
+                      <span>{t("note")}</span>
+                    </DropdownItem>
+                    <DropdownItem onSelect={() => openCreateModal("card")}>
+                      <IconCreditCard className="size-4 shrink-0" />
+                      <span>{t("creditCard")}</span>
+                    </DropdownItem>
+                    <DropdownItem onSelect={() => openCreateModal("ssh")}>
+                      <IconTerminal2 className="size-4 shrink-0" />
+                      <span>{t("sshKey")}</span>
+                    </DropdownItem>
+                    <DropdownItem onSelect={() => openCreateModal("identity")}>
+                      <IconId className="size-4 shrink-0" />
+                      <span>{t("identity")}</span>
+                    </DropdownItem>
+                    <DropdownItem onSelect={() => openCreateModal("other")}>
+                      <IconDots className="size-4 shrink-0" />
+                      <span>{t("other")}</span>
+                    </DropdownItem>
+                    <DropdownSeparator />
+                    <DropdownItem onSelect={() => setGeneratorOpen(true)}>
+                      <IconKey className="size-4 shrink-0" />
+                      <span>{t("password")}</span>
+                    </DropdownItem>
+                  </DropdownContent>
+                </Dropdown>
 
-              <Button
-                variant="outline"
-                size="s"
-                onClick={handleSync}
-                disabled={isSyncing}
-                startIcon={<IconRefresh className={isSyncing ? "animate-spin" : undefined} />}
-              >
-                Sync
-              </Button>
-
-              <Dropdown>
-                <DropdownTrigger size="s" startIcon={<IconPlus strokeWidth={2.5} />} aria-label={t("addItem")}>
-                  New
-                </DropdownTrigger>
-                <DropdownContent align="end" className="w-48">
-                  <DropdownLabel>{t("createNew")}</DropdownLabel>
-                  <DropdownItem onSelect={() => openCreateModal("login")}>
-                    <IconUser className="size-4 shrink-0" />
-                    <span>{t("login")}</span>
-                  </DropdownItem>
-                  <DropdownItem onSelect={() => openCreateModal("note")}>
-                    <IconPencil className="size-4 shrink-0" />
-                    <span>{t("note")}</span>
-                  </DropdownItem>
-                  <DropdownItem onSelect={() => openCreateModal("card")}>
-                    <IconCreditCard className="size-4 shrink-0" />
-                    <span>{t("creditCard")}</span>
-                  </DropdownItem>
-                  <DropdownItem onSelect={() => openCreateModal("ssh")}>
-                    <IconTerminal2 className="size-4 shrink-0" />
-                    <span>{t("sshKey")}</span>
-                  </DropdownItem>
-                  <DropdownItem onSelect={() => openCreateModal("identity")}>
-                    <IconId className="size-4 shrink-0" />
-                    <span>{t("identity")}</span>
-                  </DropdownItem>
-                  <DropdownItem onSelect={() => openCreateModal("other")}>
-                    <IconDots className="size-4 shrink-0" />
-                    <span>{t("other")}</span>
-                  </DropdownItem>
-                  <DropdownSeparator />
-                  <DropdownItem onSelect={() => setGeneratorOpen(true)}>
-                    <IconKey className="size-4 shrink-0" />
-                    <span>{t("password")}</span>
-                  </DropdownItem>
-                </DropdownContent>
-              </Dropdown>
-
-              <Button
-                variant="ghost"
-                size="s"
-                iconOnly
-                onClick={() => {
-                  lockVault()
-                  toast.info("Vault locked")
-                }}
-                aria-label={t("lockVault")}
-              >
-                <IconLock />
-              </Button>
-            </div>
+                <Button
+                  variant="ghost"
+                  size="s"
+                  iconOnly
+                  onClick={() => {
+                    lockVault()
+                    toast.info("Vault locked")
+                  }}
+                  aria-label={t("lockVault")}
+                >
+                  <IconLock />
+                </Button>
+              </div>
             </div>
           )}
-
         </Card>
 
         {/* Main Dual-Pane Vault Card */}
-        <Card variant="default" size="m" className="min-h-0 flex-1 gap-0 overflow-hidden p-0">
-          <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
-            <div className={cn("h-full w-full shrink-0 flex-col overflow-hidden border-e border-(--border) sm:w-80 md:w-96 lg:w-[400px]", selectedCipherId ? "hidden sm:flex" : "flex")}>
+        <Card variant="default" size="m" className="min-h-0 gap-0 p-0 flex-1 overflow-hidden">
+          <div className="min-h-0 flex flex-1 flex-row overflow-hidden">
+            <div className={cn("sm:w-80 md:w-96 lg:w-[400px] h-full w-full shrink-0 flex-col overflow-hidden border-e border-(--border)", selectedCipherId ? "sm:flex hidden" : "flex")}>
               <PassCipherList
                 onOpenNewCipher={(sub) => {
                   setEditCipherId(null)
@@ -319,7 +273,7 @@ export function AkaromiVaultView({ filter = "all", hideToolbar = false }: Akarom
               />
             </div>
 
-            <div className={cn("h-full min-w-0 flex-1 overflow-y-auto", selectedCipherId ? "flex" : "hidden sm:flex")}>
+            <div className={cn("min-w-0 h-full flex-1 overflow-y-auto", selectedCipherId ? "flex" : "sm:flex hidden")}>
               <PassCipherDetail
                 onEditCipher={(id) => {
                   setEditCipherId(id)

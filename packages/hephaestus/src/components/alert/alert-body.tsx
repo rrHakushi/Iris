@@ -24,15 +24,7 @@ export interface AlertBodyProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export function AlertBody({ className, children, ref, ...props }: AlertBodyProps) {
   return (
-    <div
-      ref={ref}
-      data-slot="alert-body"
-      className={cn(
-        "text-xs leading-relaxed text-current/90 text-start",
-        className
-      )}
-      {...props}
-    >
+    <div ref={ref} data-slot="alert-body" className={cn("text-xs leading-relaxed text-start text-current/90", className)} {...props}>
       {children}
     </div>
   )

@@ -92,19 +92,12 @@ export function probeBookFile(fileName: string): ProbedMediaInfo {
 }
 
 export async function probeMediaFile(filePath: string): Promise<ProbedMediaInfo> {
-  const proc = Bun.spawn(
-    ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", "-show_chapters", filePath],
-    {
-      stdout: "pipe",
-      stderr: "pipe",
-    }
-  )
+  const proc = Bun.spawn(["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", "-show_chapters", filePath], {
+    stdout: "pipe",
+    stderr: "pipe",
+  })
 
-  const [stdoutText, stderrText, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ])
+  const [stdoutText, stderrText, exitCode] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited])
 
   if (exitCode !== 0) {
     throw new Error(`ffprobe failed (exit ${exitCode}) for "${filePath}": ${stderrText.slice(0, 300)}`)
@@ -117,12 +110,7 @@ export async function probeMediaFile(filePath: string): Promise<ProbedMediaInfo>
   const audioStreams = streams.filter((s) => s.codec_type === "audio")
   const subStreams = streams.filter((s) => s.codec_type === "subtitle")
 
-  const isHdr = Boolean(
-    videoStream &&
-      (videoStream.color_transfer === "smpte2084" ||
-        videoStream.color_transfer === "arib-std-b67" ||
-        videoStream.color_primaries === "bt2020")
-  )
+  const isHdr = Boolean(videoStream && (videoStream.color_transfer === "smpte2084" || videoStream.color_transfer === "arib-std-b67" || videoStream.color_primaries === "bt2020"))
 
   const durationSec = data.format?.duration ? Number(data.format.duration) : undefined
   const bitrate = data.format?.bit_rate ? Number(data.format.bit_rate) : undefined

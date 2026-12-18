@@ -18,20 +18,12 @@ export function ScoreDistributionChart({ scores, unratedCount, meanScore }: Scor
 
   return (
     <Card className="gap-4 p-5 shadow-xs transition-all">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{t("scoreDistribution")}</h3>
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <h3 className="text-sm font-semibold tracking-wide font-heading text-(--foreground) uppercase">{t("scoreDistribution")}</h3>
 
-        <div className="flex items-center gap-1.5">
-          {meanScore > 0 && (
-            <Badge variant="secondary">
-              {meanScore.toFixed(1)} avg
-            </Badge>
-          )}
-          {unratedCount > 0 && (
-            <Badge variant="secondary">
-              {unratedCount.toLocaleString()} unrated
-            </Badge>
-          )}
+        <div className="gap-1.5 flex items-center">
+          {meanScore > 0 && <Badge variant="secondary">{meanScore.toFixed(1)} avg</Badge>}
+          {unratedCount > 0 && <Badge variant="secondary">{unratedCount.toLocaleString()} unrated</Badge>}
         </div>
       </div>
 
@@ -48,9 +40,9 @@ export function ScoreDistributionChart({ scores, unratedCount, meanScore }: Scor
                 const score = payload[0]?.payload?.score
                 const pct = totalScored > 0 ? Math.round((count / totalScored) * 1000) / 10 : 0
                 return (
-                  <div className="rounded-xl border border-(--border) bg-(--surface) px-3 py-2 text-xs shadow-md">
+                  <div className="rounded-xl px-3 py-2 text-xs border border-(--border) bg-(--surface) shadow-md">
                     <div className="font-semibold text-(--foreground)">Score {score}</div>
-                    <div className="flex items-center gap-2 text-(--color-grey-vibrant)">
+                    <div className="gap-2 flex items-center text-(--color-grey-vibrant)">
                       <span className="font-semibold text-(--foreground)">{count.toLocaleString()} titles</span>
                       <span>({pct}%)</span>
                     </div>

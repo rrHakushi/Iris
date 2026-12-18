@@ -14,12 +14,7 @@ export type PopoverCloseProps = ButtonElementProps
 /**
  * Button inside {@link PopoverContent} that closes the enclosing {@link Popover}.
  */
-export function PopoverClose({
-  variant = "outline",
-  size = "xs",
-  onClick,
-  ...props
-}: PopoverCloseProps) {
+export function PopoverClose({ variant = "outline", size = "xs", onClick, ...props }: PopoverCloseProps) {
   const { setOpen } = usePopover()
 
   return (

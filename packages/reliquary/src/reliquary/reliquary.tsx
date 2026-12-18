@@ -1,25 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Alert,
-  AlertBody,
-  AlertHeader,
-  getComponentEntry,
-  resolveHephaestusComponent,
-  Spinner,
-} from "@NamelessLiberty/hephaestus"
-import {
-  createNodeFromRegistry,
-  deleteNodeByPath,
-  duplicateNodeByPath,
-  getNodeByPath,
-  insertChildNode,
-  insertNodeAdjacent,
-  moveNodeByPath,
-  updateNodeByPath,
-  validateReliquarySchema,
-} from "./ast-utils"
+import { Alert, AlertBody, AlertHeader, getComponentEntry, resolveHephaestusComponent, Spinner } from "@NamelessLiberty/hephaestus"
+import { createNodeFromRegistry, deleteNodeByPath, duplicateNodeByPath, getNodeByPath, insertChildNode, insertNodeAdjacent, moveNodeByPath, updateNodeByPath, validateReliquarySchema } from "./ast-utils"
 import { ComponentPickerDialog } from "./editor/component-picker-dialog"
 import { EditableNodeWrapper } from "./editor/editable-node-wrapper"
 import { FloatingBuilderWindow } from "./editor/floating-builder-window"
@@ -89,18 +72,7 @@ function parseSchemaInput(rawSchema?: ReliquarySchema | string): {
   return { schema: validation.schema, error: null }
 }
 
-export function Reliquary({
-  schema: rawSchema,
-  className,
-  canEdit = false,
-  showEditButton = true,
-  onEdit,
-  beforeEdit,
-  onSaveSchema,
-  onCancelEdit,
-  editDisabled = false,
-  editDisabledReason,
-}: ReliquaryProps) {
+export function Reliquary({ schema: rawSchema, className, canEdit = false, showEditButton = true, onEdit, beforeEdit, onSaveSchema, onCancelEdit, editDisabled = false, editDisabledReason }: ReliquaryProps) {
   const t = useTranslations("reliquary.editor")
   const parsed = React.useMemo(() => parseSchemaInput(rawSchema), [rawSchema])
 
@@ -190,14 +162,8 @@ export function Reliquary({
       } else if ((e.ctrlKey || e.metaKey) && key === "v" && selectedPath && copiedNode) {
         e.preventDefault()
         const selected = getNodeByPath(draftSchema.root, selectedPath)
-        const acceptsChildren = selected
-          ? (getComponentEntry(selected.type)?.acceptsChildren ?? true)
-          : false
-        const targetPath = acceptsChildren
-          ? selectedPath
-          : selectedPath.length > 0
-            ? selectedPath.slice(0, -1)
-            : null
+        const acceptsChildren = selected ? (getComponentEntry(selected.type)?.acceptsChildren ?? true) : false
+        const targetPath = acceptsChildren ? selectedPath : selectedPath.length > 0 ? selectedPath.slice(0, -1) : null
         if (targetPath) {
           commitDraft({
             ...draftSchema,
@@ -312,10 +278,7 @@ export function Reliquary({
     if (!pickerTarget) return
     const newNode = createNodeFromRegistry(type)
     const { path, position } = pickerTarget
-    const nextRoot =
-      position === "inside"
-        ? insertChildNode(draftSchema.root, path, newNode)
-        : insertNodeAdjacent(draftSchema.root, path, newNode, position)
+    const nextRoot = position === "inside" ? insertChildNode(draftSchema.root, path, newNode) : insertNodeAdjacent(draftSchema.root, path, newNode, position)
     commitDraft({ ...draftSchema, root: nextRoot })
     setPickerTarget(null)
   }
@@ -337,11 +300,7 @@ export function Reliquary({
   )
 
   const renderNode = React.useCallback(
-    (
-      node: ReliquaryChild | null | undefined,
-      path: NodePath,
-      key?: string | number
-    ): React.ReactNode => {
+    (node: ReliquaryChild | null | undefined, path: NodePath, key?: string | number): React.ReactNode => {
       if (node == null) return null
       if (typeof node === "string" || typeof node === "number") {
         return node
@@ -352,9 +311,7 @@ export function Reliquary({
         const unknownEl = (
           <Alert key={node.id ?? key} priority="medium">
             <AlertHeader>Unknown component: {node.type}</AlertHeader>
-            <AlertBody>
-              This component is not registered in @NamelessLiberty/hephaestus.
-            </AlertBody>
+            <AlertBody>This component is not registered in @NamelessLiberty/hephaestus.</AlertBody>
           </Alert>
         )
         return isEditing ? (
@@ -384,12 +341,7 @@ export function Reliquary({
         return renderNode(slotVal as ReliquaryChild, path, "slot")
       })
 
-      const renderedChildren =
-        node.children && node.children.length > 0
-          ? node.children.map((child, idx) =>
-              renderNode(child, [...path, idx], typeof child === "object" && child !== null ? child.id ?? idx : idx)
-            )
-          : undefined
+      const renderedChildren = node.children && node.children.length > 0 ? node.children.map((child, idx) => renderNode(child, [...path, idx], typeof child === "object" && child !== null ? (child.id ?? idx) : idx)) : undefined
 
       const element =
         renderedChildren !== undefined ? (
@@ -421,14 +373,7 @@ export function Reliquary({
         </EditableNodeWrapper>
       )
     },
-    [
-      handleChangeNode,
-      handleDeleteNode,
-      handleDuplicateNode,
-      handleMoveNode,
-      isEditing,
-      selectedPath,
-    ]
+    [handleChangeNode, handleDeleteNode, handleDuplicateNode, handleMoveNode, isEditing, selectedPath]
   )
 
   const displayedSchema = isEditing ? draftSchema : activeSchema
@@ -473,14 +418,8 @@ export function Reliquary({
   }
 
   return (
-    <ReliquaryErrorBoundary
-      fallbackNodeName={displayedSchema.root.type}
-      resetKey={resetKey}
-    >
-      <div
-        className={className}
-        onClick={isEditing ? () => setSelectedPath(null) : undefined}
-      >
+    <ReliquaryErrorBoundary fallbackNodeName={displayedSchema.root.type} resetKey={resetKey}>
+      <div className={className} onClick={isEditing ? () => setSelectedPath(null) : undefined}>
         <FloatingEditControls
           canEdit={canEdit}
           showEditButton={showEditButton}
@@ -502,9 +441,7 @@ export function Reliquary({
           onApplyTemplate={(tpl) => commitDraft(tpl)}
         />
 
-        <React.Suspense fallback={<Spinner />}>
-          {renderNode(displayedSchema.root, [])}
-        </React.Suspense>
+        <React.Suspense fallback={<Spinner />}>{renderNode(displayedSchema.root, [])}</React.Suspense>
 
         {isEditing && (
           <>
@@ -529,12 +466,7 @@ export function Reliquary({
               }}
               onSelect={handleSelectPickerComponent}
             />
-            <JsonEditorDialog
-              open={jsonDialogOpen}
-              onOpenChange={setJsonDialogOpen}
-              schema={draftSchema}
-              onApply={(next) => commitDraft(next)}
-            />
+            <JsonEditorDialog open={jsonDialogOpen} onOpenChange={setJsonDialogOpen} schema={draftSchema} onApply={(next) => commitDraft(next)} />
           </>
         )}
       </div>

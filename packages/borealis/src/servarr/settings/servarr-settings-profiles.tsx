@@ -86,7 +86,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
   if (loading) {
     return (
-      <div className="flex h-48 items-center justify-center">
+      <div className="h-48 flex items-center justify-center">
         <Spinner className="size-6" />
       </div>
     )
@@ -102,16 +102,16 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
             Add Profile
           </Button>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <CardContent className="gap-2 sm:grid-cols-2 grid grid-cols-1">
           {qualityProfiles.map((qp) => (
-            <div key={qp.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+            <div key={qp.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
               <div>
                 <div className="font-semibold text-zinc-100">{qp.name}</div>
                 <div className="text-zinc-400">
                   {qp.upgradeAllowed ? "Upgrades allowed" : "No upgrades"} · Min CF: {qp.minFormatScore ?? 0}
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Button size="xs" variant="ghost" onClick={() => setEditingQp(structuredClone(qp))}>
                   <IconEdit className="size-3.5" />
                 </Button>
@@ -141,7 +141,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {qualityDefs.map((qd, idx) => (
-            <div key={qd.id} className="grid grid-cols-1 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs sm:grid-cols-4">
+            <div key={qd.id} className="gap-2 rounded-xl border-zinc-800 bg-zinc-950/60 p-2.5 text-xs sm:grid-cols-4 grid grid-cols-1 items-center border">
               <Input value={qd.title ?? ""} onChange={(e) => setQualityDefs((prev) => prev.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))} className="h-7 border-zinc-800 bg-zinc-900 text-xs" />
               {app === "radarr" ? (
                 <>
@@ -168,7 +168,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                   />
                 </>
               ) : (
-                <div className="col-span-3 text-zinc-400">Weight: {qd.weight} · Edit sizes inside Quality Profiles above</div>
+                <div className="text-zinc-400 col-span-3">Weight: {qd.weight} · Edit sizes inside Quality Profiles above</div>
               )}
             </div>
           ))}
@@ -181,7 +181,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {delayProfiles.map((dp, idx) => (
-            <div key={dp.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+            <div key={dp.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
               <div>
                 <div className="font-semibold text-zinc-100">
                   {dp.preferredProtocol || "Usenet/Torrent"} · Order {dp.order}
@@ -190,7 +190,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                   Usenet: {dp.usenetDelay}m · Torrent: {dp.torrentDelay}m
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 {idx > 0 && (
                   <Button size="xs" variant="ghost" onClick={() => servarrRequest(app, `rules/delayprofile/reorder/${dp.id}?moveTo=${delayProfiles[idx - 1].id}`, { method: "PUT" }).then(load)}>
                     <IconArrowUp className="size-3.5" />
@@ -229,14 +229,14 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {releaseProfiles.map((rp) => (
-            <div key={rp.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+            <div key={rp.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
               <div>
                 <div className="font-semibold text-zinc-100">{rp.name || `Profile #${rp.id}`}</div>
                 <div className="text-zinc-400">
                   Required: {(rp.required || []).join(", ") || "None"} · Ignored: {(rp.ignored || []).join(", ") || "None"}
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Badge variant={rp.enabled ? "primary" : "secondary"}>{rp.enabled ? "Enabled" : "Disabled"}</Badge>
                 <Button size="xs" variant="ghost" onClick={() => setEditingRp(structuredClone(rp))}>
                   <IconEdit className="size-3.5" />
@@ -263,14 +263,14 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
           <DialogTitle className="text-start">{editingQp?.id ? `Edit ${editingQp.name}` : "New Quality Profile"}</DialogTitle>
         </DialogHeader>
         {editingQp && (
-          <ScrollContainer className="max-h-[65vh] pe-2">
+          <ScrollContainer className="pe-2 max-h-[65vh]">
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
                 <div className="space-y-1.5">
                   <Label className="text-xs">{t("name")}</Label>
                   <Input value={editingQp.name ?? ""} onChange={(e) => setEditingQp((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
+                <div className="rounded-xl border-zinc-800 bg-zinc-900/40 p-3 flex items-center justify-between border">
                   <Label className="text-xs">{t("upgradesAllowed")}</Label>
                   <Switch checked={Boolean(editingQp.upgradeAllowed)} onChange={(v) => setEditingQp((p: any) => ({ ...p, upgradeAllowed: v }))} />
                 </div>
@@ -280,7 +280,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 <Label className="text-xs">Qualities {app === "sonarr" && "(Sonarr v5 per-quality min/max/preferred MB/min)"}</Label>
                 <div className="space-y-1.5">
                   {(editingQp.items ?? []).map((item: any, idx: number) => (
-                    <div key={idx} className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-2 text-xs">
+                    <div key={idx} className="gap-2 border-zinc-800 bg-zinc-900/50 p-2 text-xs flex flex-wrap items-center rounded-lg border">
                       <Switch
                         checked={Boolean(item.allowed)}
                         onChange={(v) =>
@@ -290,9 +290,9 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                           }))
                         }
                       />
-                      <span className="min-w-32 flex-1 font-medium text-zinc-200">{item.name || item.quality?.name}</span>
+                      <span className="min-w-32 font-medium text-zinc-200 flex-1">{item.name || item.quality?.name}</span>
                       {app === "sonarr" && (
-                        <div className="flex items-center gap-1.5">
+                        <div className="gap-1.5 flex items-center">
                           <Input
                             type="number"
                             placeholder={t("minPlaceholder")}
@@ -411,7 +411,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 className="border-zinc-800 bg-zinc-900"
               />
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
+            <div className="rounded-xl border-zinc-800 bg-zinc-900/40 p-3 flex items-center justify-between border">
               <Label className="text-xs">{tUi("enabled")}</Label>
               <Switch checked={Boolean(editingRp.enabled)} onChange={(v) => setEditingRp((p: any) => ({ ...p, enabled: v }))} />
             </div>

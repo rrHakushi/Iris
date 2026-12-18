@@ -21,12 +21,7 @@ export type SheetProps = {
 /**
  * Root state provider for an edge-anchored slide-over {@link SheetContent} drawer.
  */
-export function Sheet({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: SheetProps) {
+export function Sheet({ open: controlledOpen, defaultOpen = false, onOpenChange, children }: SheetProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const titleId = React.useId()
   const descriptionId = React.useId()
@@ -44,12 +39,7 @@ export function Sheet({
     [isControlled, onOpenChange]
   )
 
-  const ctxValue = React.useMemo(
-    () => ({ open, setOpen, titleId, descriptionId }),
-    [open, setOpen, titleId, descriptionId]
-  )
+  const ctxValue = React.useMemo(() => ({ open, setOpen, titleId, descriptionId }), [open, setOpen, titleId, descriptionId])
 
-  return (
-    <SheetContext.Provider value={ctxValue}>{children}</SheetContext.Provider>
-  )
+  return <SheetContext.Provider value={ctxValue}>{children}</SheetContext.Provider>
 }

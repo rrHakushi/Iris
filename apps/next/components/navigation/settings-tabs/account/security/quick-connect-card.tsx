@@ -71,10 +71,10 @@ export function QuickConnectCard(): React.JSX.Element {
   }
 
   return (
-    <form onSubmit={handleApprove} className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+    <form onSubmit={handleApprove} className="space-y-3.5 rounded-2xl p-4 shadow-2xs sm:space-y-4 sm:p-5 border border-border/60 bg-(--accent)/20">
+      <div className="gap-3 flex items-center justify-between">
+        <div className="min-w-0 gap-2.5 flex items-center">
+          <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconDeviceTv className="size-4" />
           </div>
           <div className="min-w-0">
@@ -84,14 +84,14 @@ export function QuickConnectCard(): React.JSX.Element {
       </div>
 
       {error && (
-        <div className="flex animate-in items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant fade-in-50">
+        <div className="animate-in gap-2 rounded-xl border-destructive/30 p-3 text-xs fade-in-50 flex items-center border bg-negative-vibrant/10 text-negative-vibrant">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="flex animate-in items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400 fade-in-50">
+        <div className="animate-in gap-2 rounded-xl border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400 fade-in-50 flex items-center border">
           <IconCheck className="size-4 shrink-0" />
           <span>{success}</span>
         </div>
@@ -100,10 +100,16 @@ export function QuickConnectCard(): React.JSX.Element {
       <div className="space-y-3 pt-1">
         <div className="space-y-1">
           <label className="text-xs font-medium text-foreground/80">{t("pairingCodeLabel")}</label>
-          <div className="flex gap-2">
+          <div className="gap-2 flex">
             <div className="relative flex-1">
-              <Input type="text" value={code} onChange={(e) => handleCodeChange(e.target.value)} placeholder="XXXX-XXXX" maxLength={9} className="pe-10 font-mono tracking-widest uppercase" />
-              <button type="button" tabIndex={-1} onClick={handlePaste} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground" title={t("pasteClipboardTitle")}>
+              <Input type="text" value={code} onChange={(e) => handleCodeChange(e.target.value)} placeholder="XXXX-XXXX" maxLength={9} className="pe-10 tracking-widest font-mono uppercase" />
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={handlePaste}
+                className="end-2.5 p-1 absolute top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:text-foreground"
+                title={t("pasteClipboardTitle")}
+              >
                 <IconClipboard className="size-4" />
               </button>
             </div>

@@ -23,14 +23,7 @@ import {
   type PlayerAdapter,
   type PlayerStateSnapshot,
 } from "@NamelessLiberty/hephaestus"
-import {
-  IconBroadcast,
-  IconChevronLeft,
-  IconChevronRight,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconX,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconBroadcast, IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { borealisLibraryClient, getBorealisApiBase, type PlaybackManifest } from "./library-client"
 
 const DIRECT_AUDIO_CODECS = new Set(["aac", "mp3", "opus", "vorbis", "flac", "pcm_s16le", "pcm_s24le"])
@@ -142,41 +135,35 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
   const isWatchRoute = Boolean(pathname?.startsWith("/borealis/watch/"))
 
   // Load stream URL into adapter
-  const loadStream = useCallback(
-    async (
-      m: PlaybackManifest,
-      opts: { mode: "direct" | "remux"; audioIdx: number; aacFallback: boolean; startSec: number }
-    ) => {
-      const streamSpec = {
-        fileId: m.file.id,
-        mode: opts.mode,
-        audioIdx: opts.audioIdx,
-        aacFallback: opts.aacFallback,
-        startSec: opts.startSec,
-      }
-      pendingStreamRef.current = streamSpec
+  const loadStream = useCallback(async (m: PlaybackManifest, opts: { mode: "direct" | "remux"; audioIdx: number; aacFallback: boolean; startSec: number }) => {
+    const streamSpec = {
+      fileId: m.file.id,
+      mode: opts.mode,
+      audioIdx: opts.audioIdx,
+      aacFallback: opts.aacFallback,
+      startSec: opts.startSec,
+    }
+    pendingStreamRef.current = streamSpec
 
-      const adapter = adapterRef.current
-      if (!adapter) return
+    const adapter = adapterRef.current
+    if (!adapter) return
 
-      const key = `${m.file.id}:${opts.mode}:${opts.audioIdx}:${opts.aacFallback}:${Math.floor(opts.startSec)}`
-      if (loadedKeyRef.current === key) return
-      loadedKeyRef.current = key
+    const key = `${m.file.id}:${opts.mode}:${opts.audioIdx}:${opts.aacFallback}:${Math.floor(opts.startSec)}`
+    if (loadedKeyRef.current === key) return
+    loadedKeyRef.current = key
 
-      const url = borealisLibraryClient.getStreamUrl(m.file.id, {
-        mode: opts.mode,
-        audioTrack: opts.audioIdx,
-        audioFallback: opts.aacFallback ? "aac" : "copy",
-        start: opts.mode === "remux" ? opts.startSec : undefined,
-      })
-      setRemuxOffsetSec(opts.mode === "remux" ? opts.startSec : 0)
-      remuxOffsetRef.current = opts.mode === "remux" ? opts.startSec : 0
-      playbackModeRef.current = opts.mode
-      await adapter.load(url, opts.mode === "direct" ? opts.startSec : 0)
-      await adapter.play().catch(() => {})
-    },
-    []
-  )
+    const url = borealisLibraryClient.getStreamUrl(m.file.id, {
+      mode: opts.mode,
+      audioTrack: opts.audioIdx,
+      audioFallback: opts.aacFallback ? "aac" : "copy",
+      start: opts.mode === "remux" ? opts.startSec : undefined,
+    })
+    setRemuxOffsetSec(opts.mode === "remux" ? opts.startSec : 0)
+    remuxOffsetRef.current = opts.mode === "remux" ? opts.startSec : 0
+    playbackModeRef.current = opts.mode
+    await adapter.load(url, opts.mode === "direct" ? opts.startSec : 0)
+    await adapter.play().catch(() => {})
+  }, [])
 
   // Initialize Html5VideoAdapter whenever the <video> element mounts (Theater <-> Mini-Player)
   useEffect(() => {
@@ -216,11 +203,7 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
       if (!Number.isFinite(absolutePos) || absolutePos <= 0) return
 
       try {
-        const res = await borealisLibraryClient.saveProgress(
-          manifest.file.id,
-          { positionSec: absolutePos, durationSec: dur > 0 ? dur : undefined },
-          keepalive
-        )
+        const res = await borealisLibraryClient.saveProgress(manifest.file.id, { positionSec: absolutePos, durationSec: dur > 0 ? dur : undefined }, keepalive)
         if (res.scrobbled && res.scrobbleMessage && !scrobbledToastShownRef.current.has(manifest.file.id)) {
           scrobbledToastShownRef.current.add(manifest.file.id)
           toast.success(res.scrobbleMessage)
@@ -305,19 +288,21 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
 
     const unsubState = subscribe("borealis:playback:state", (payload) => {
       const data =
-        (payload as {
-          data?: {
-            active: boolean
-            fileId?: string
-            title?: string
-            subtitle?: string
-            playing?: boolean
-            positionSec?: number
-            durationSec?: number
-            deviceName?: string
-            fromSessionId?: string
+        (
+          payload as {
+            data?: {
+              active: boolean
+              fileId?: string
+              title?: string
+              subtitle?: string
+              playing?: boolean
+              positionSec?: number
+              durationSec?: number
+              deviceName?: string
+              fromSessionId?: string
+            }
           }
-        })?.data ??
+        )?.data ??
         (payload as unknown as {
           active: boolean
           fileId?: string
@@ -401,14 +386,8 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
 
     const absPos = playbackMode === "remux" ? remuxOffsetSec + playerState.currentTime : playerState.currentTime
     const dur = manifest.file.durationSec ?? playerState.duration
-    const subLabel =
-      manifest.file.episodeNumber !== undefined && manifest.file.episodeNumber !== null
-        ? `S${String(manifest.file.seasonNumber ?? 1).padStart(2, "0")}E${String(manifest.file.episodeNumber).padStart(2, "0")}`
-        : undefined
-    const deviceName =
-      typeof window !== "undefined" && (window as unknown as { __TAURI__?: unknown }).__TAURI__
-        ? "NamelessLiberty Desktop"
-        : navigator.platform || "Web Browser"
+    const subLabel = manifest.file.episodeNumber !== undefined && manifest.file.episodeNumber !== null ? `S${String(manifest.file.seasonNumber ?? 1).padStart(2, "0")}E${String(manifest.file.episodeNumber).padStart(2, "0")}` : undefined
+    const deviceName = typeof window !== "undefined" && (window as unknown as { __TAURI__?: unknown }).__TAURI__ ? "NamelessLiberty Desktop" : navigator.platform || "Web Browser"
 
     void borealisLibraryClient
       .broadcastPlaybackState({
@@ -460,18 +439,13 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
 
         // Choose preferred audio track
         const prefAudio = m.preferences.preferredAudioLang?.toLowerCase()
-        const matchedAudio =
-          (prefAudio ? m.file.audioTracks.find((a) => a.language?.toLowerCase() === prefAudio) : undefined) ??
-          m.file.audioTracks.find((a) => a.isDefault) ??
-          m.file.audioTracks[0]
+        const matchedAudio = (prefAudio ? m.file.audioTracks.find((a) => a.language?.toLowerCase() === prefAudio) : undefined) ?? m.file.audioTracks.find((a) => a.isDefault) ?? m.file.audioTracks[0]
         const audioIdx = matchedAudio?.index ?? 0
         setActiveAudioIndex(audioIdx)
 
         // Choose preferred subtitle track
         const prefSub = m.preferences.preferredSubLang?.toLowerCase()
-        const matchedSub =
-          (prefSub ? m.file.subtitleTracks.find((s) => s.language?.toLowerCase() === prefSub) : undefined) ??
-          m.file.subtitleTracks.find((s) => s.isDefault)
+        const matchedSub = (prefSub ? m.file.subtitleTracks.find((s) => s.language?.toLowerCase() === prefSub) : undefined) ?? m.file.subtitleTracks.find((s) => s.isDefault)
         setActiveSubtitleIndex(matchedSub ? matchedSub.index : null)
 
         const audioCodec = matchedAudio?.codec?.toLowerCase() ?? "aac"
@@ -561,8 +535,7 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
   const selectAudioTrack = useCallback(
     (index: number) => {
       if (!manifest || !adapterRef.current) return
-      const currentAbs =
-        playbackMode === "remux" ? remuxOffsetSec + adapterRef.current.getState().currentTime : adapterRef.current.getState().currentTime
+      const currentAbs = playbackMode === "remux" ? remuxOffsetSec + adapterRef.current.getState().currentTime : adapterRef.current.getState().currentTime
       const track = manifest.file.audioTracks.find((a) => a.index === index)
       const audioDirectOk = !track || DIRECT_AUDIO_CODECS.has(track.codec.toLowerCase())
       const useAac = !audioDirectOk
@@ -625,10 +598,12 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
           jassubRef.current.setTrackByUrl(subUrl)
           return
         }
-        jassubRef.current = new (JASSUB as unknown as new (opts: Record<string, unknown>) => {
-          destroy?: () => void
-          setTrackByUrl?: (u: string) => void
-        })({
+        jassubRef.current = new (
+          JASSUB as unknown as new (opts: Record<string, unknown>) => {
+            destroy?: () => void
+            setTrackByUrl?: (u: string) => void
+          }
+        )({
           video: videoRef.current,
           subUrl,
         })
@@ -739,32 +714,15 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
           }
         `}</style>
       )}
-      <video
-        ref={handleVideoRef}
-        crossOrigin="use-credentials"
-        playsInline
-        data-subtitles-off={activeSubtitleIndex === null ? "true" : "false"}
-        className="size-full bg-black object-contain"
-      >
-        {activeWebVttSub && (
-          <track
-            key={activeWebVttSub.url}
-            kind="subtitles"
-            src={activeWebVttSub.url}
-            srcLang={activeWebVttSub.language || "en"}
-            label={activeWebVttSub.title || activeWebVttSub.language || "Subtitles"}
-            default
-          />
-        )}
+      <video ref={handleVideoRef} crossOrigin="use-credentials" playsInline data-subtitles-off={activeSubtitleIndex === null ? "true" : "false"} className="bg-black size-full object-contain">
+        {activeWebVttSub && <track key={activeWebVttSub.url} kind="subtitles" src={activeWebVttSub.url} srcLang={activeWebVttSub.language || "en"} label={activeWebVttSub.title || activeWebVttSub.language || "Subtitles"} default />}
       </video>
     </>
   ) : null
 
   const epLabel =
     manifest?.file.episodeNumber !== undefined && manifest?.file.episodeNumber !== null
-      ? `S${String(manifest.file.seasonNumber ?? 1).padStart(2, "0")}E${String(manifest.file.episodeNumber).padStart(2, "0")}${
-          manifest.file.episodeTitle ? ` · ${manifest.file.episodeTitle}` : ""
-        }`
+      ? `S${String(manifest.file.seasonNumber ?? 1).padStart(2, "0")}E${String(manifest.file.episodeNumber).padStart(2, "0")}${manifest.file.episodeTitle ? ` · ${manifest.file.episodeTitle}` : ""}`
       : undefined
 
   return (
@@ -802,12 +760,7 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
       {manifest && !isMiniPlayer && theaterHost && createPortal(videoNode, theaterHost)}
 
       {manifest && isMiniPlayer && (
-        <FloatingPipContainer
-          title={manifest.item.title}
-          subtitle={epLabel}
-          onExpand={expandToTheater}
-          onClose={closePlayer}
-        >
+        <FloatingPipContainer title={manifest.item.title} subtitle={epLabel} onExpand={expandToTheater} onClose={closePlayer}>
           <MediaPlayerRoot
             adapter={adapterRef.current}
             videoRef={videoRef}
@@ -845,20 +798,15 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
             <DialogDescription>You finished watching! Would you like to save a score to your Borealis list?</DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-5 gap-2 py-2">
+          <div className="gap-2 py-2 grid grid-cols-5">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-              <Button
-                key={n}
-                variant={selectedScore === n ? "primary" : "outline"}
-                onClick={() => setSelectedScore(n)}
-                className="font-mono"
-              >
+              <Button key={n} variant={selectedScore === n ? "primary" : "outline"} onClick={() => setSelectedScore(n)} className="font-mono">
                 {n}
               </Button>
             ))}
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="gap-2 flex justify-end">
             <Button variant="ghost" onClick={() => setScorePrompt(null)}>
               Skip
             </Button>
@@ -868,14 +816,7 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
                 if (!scorePrompt) return
                 setSavingScore(true)
                 try {
-                  const cat =
-                    scorePrompt.mediaType === "ANIME"
-                      ? "anime"
-                      : scorePrompt.mediaType === "TV"
-                        ? "tv"
-                        : scorePrompt.mediaType === "BOOK"
-                          ? "books"
-                          : "movies"
+                  const cat = scorePrompt.mediaType === "ANIME" ? "anime" : scorePrompt.mediaType === "TV" ? "tv" : scorePrompt.mediaType === "BOOK" ? "books" : "movies"
                   const res = await fetch(`${getBorealisApiBase()}/borealis/lists/${cat}/${scorePrompt.borealisId}`, {
                     method: "POST",
                     credentials: "include",

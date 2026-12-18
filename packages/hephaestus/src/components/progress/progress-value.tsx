@@ -8,8 +8,7 @@ import { useProgress } from "./progress-context"
 /**
  * Props accepted by {@link ProgressValue}.
  */
-export interface ProgressValueProps
-  extends Omit<React.ComponentPropsWithoutRef<"span">, "children"> {
+export interface ProgressValueProps extends Omit<React.ComponentPropsWithoutRef<"span">, "children"> {
   /** Optional formatter receiving the computed percentage text. */
   children?: (valueText: string) => React.ReactNode
 }
@@ -21,14 +20,7 @@ export function ProgressValue({ className, children, ...props }: ProgressValuePr
   const { valueText } = useProgress()
 
   return (
-    <span
-      data-slot="progress-value"
-      className={cn(
-        "ms-auto font-mono text-sm text-(--color-grey-vibrant) tabular-nums",
-        className
-      )}
-      {...props}
-    >
+    <span data-slot="progress-value" className={cn("text-sm ms-auto font-mono text-(--color-grey-vibrant) tabular-nums", className)} {...props}>
       {children && valueText !== undefined ? children(valueText) : valueText}
     </span>
   )

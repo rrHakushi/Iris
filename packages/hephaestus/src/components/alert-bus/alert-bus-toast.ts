@@ -21,11 +21,7 @@ export interface ToastOptions {
   onAutoClose?: () => void
 }
 
-function pushToast(
-  message: React.ReactNode,
-  priority: PriorityColor,
-  opts?: ToastOptions
-): string | number {
+function pushToast(message: React.ReactNode, priority: PriorityColor, opts?: ToastOptions): string | number {
   const handlers = getAlertBusBridgeHandlers()
   if (!handlers) return opts?.id ?? ""
 
@@ -43,22 +39,19 @@ function pushToast(
 /**
  * Imperative helper that dispatches notifications through the active {@link AlertBusProvider}.
  */
-export const toast = Object.assign(
-  (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
-  {
-    success: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
-    info: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
-    warning: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "medium", opts),
-    error: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "ultra", opts),
-    loading: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
-    dismiss: (id?: string | number) => {
-      const handlers = getAlertBusBridgeHandlers()
-      if (!handlers) return
-      if (id !== undefined) {
-        handlers.removeAlert(String(id))
-      } else {
-        handlers.clearAlerts()
-      }
-    },
-  }
-)
+export const toast = Object.assign((message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts), {
+  success: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
+  info: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
+  warning: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "medium", opts),
+  error: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "ultra", opts),
+  loading: (message: React.ReactNode, opts?: ToastOptions) => pushToast(message, "low", opts),
+  dismiss: (id?: string | number) => {
+    const handlers = getAlertBusBridgeHandlers()
+    if (!handlers) return
+    if (id !== undefined) {
+      handlers.removeAlert(String(id))
+    } else {
+      handlers.clearAlerts()
+    }
+  },
+})

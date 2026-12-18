@@ -73,13 +73,13 @@ export function StatsTab({ media }: StatsTabProps) {
   const totalStatusUsers = statusData.reduce((acc, i) => acc + i.count, 0)
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="gap-8 flex flex-col">
       {/* 1. Score Overview Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="gap-3 sm:grid-cols-4 grid grid-cols-2">
         {/* Local IRIS Score */}
-        <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+        <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
           <span className="text-xs text-grey-vibrant">{t("localScore")}</span>
-          <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+          <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
             <IconStarFilled className="size-5 text-amber-500" aria-hidden="true" />
             <span>{typeof media.averageScore === "number" && media.averageScore > 0 ? `${media.averageScore.toFixed(1)} / 10` : "No ratings yet"}</span>
           </div>
@@ -88,9 +88,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* IMDb Rating (for movies/tv) */}
         {typeof media.imdbRating === "number" && media.imdbRating > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("imdbRating")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-amber-500" aria-hidden="true" />
               <span>{media.imdbRating.toFixed(1)} / 10</span>
             </div>
@@ -100,9 +100,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* AniList Score (only for anime) */}
         {media.category === "anime" && typeof media.alAverageScore === "number" && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("anilistScore")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-sky-500" aria-hidden="true" />
               <span>{`${media.alAverageScore}%`}</span>
             </div>
@@ -111,9 +111,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* MAL Score (only for anime) */}
         {media.category === "anime" && typeof media.malAverageScore === "number" && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">MyAnimeList</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-indigo-500" aria-hidden="true" />
               <span>{`${media.malAverageScore}%`}</span>
             </div>
@@ -122,9 +122,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* IGDB Rating (for games) */}
         {media.category === "games" && typeof media.igdbRating === "number" && media.igdbRating > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("igdbRating")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-emerald-500" aria-hidden="true" />
               <span>{media.igdbRating.toFixed(1)}%</span>
             </div>
@@ -134,9 +134,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* Google Books Rating (for books) */}
         {media.category === "books" && typeof media.googleBooksRating === "number" && media.googleBooksRating > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">Google Books</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-amber-500" aria-hidden="true" />
               <span>{media.googleBooksRating.toFixed(1)} / 5</span>
             </div>
@@ -146,9 +146,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* Rotten Tomatoes Score (TV) */}
         {typeof media.rottenTomatoesScore === "number" && media.rottenTomatoesScore > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">Rotten Tomatoes</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-rose-500" aria-hidden="true" />
               <span>{Math.round(media.rottenTomatoesScore)}%</span>
             </div>
@@ -158,9 +158,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* TVmaze Rating (TV) */}
         {typeof media.tvmazeRating === "number" && media.tvmazeRating > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("tvmazeRating")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconStarFilled className="size-5 text-teal-500" aria-hidden="true" />
               <span>{media.tvmazeRating.toFixed(1)} / 10</span>
             </div>
@@ -170,9 +170,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* Average Playtime (Games) */}
         {typeof media.averagePlaytime === "number" && media.averagePlaytime > 0 && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("averagePlaytime")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconClock className="size-5 text-blue-500" aria-hidden="true" />
               <span>{media.averagePlaytime.toFixed(1)} hrs</span>
             </div>
@@ -182,9 +182,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* Local Listeners (Music) */}
         {media.category === "music" && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("localListeners")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconHeadphones className="size-5 text-primary-vibrant" aria-hidden="true" />
               <span>{typeof media.listeners === "number" ? media.listeners.toLocaleString() : "0"}</span>
             </div>
@@ -194,9 +194,9 @@ export function StatsTab({ media }: StatsTabProps) {
 
         {/* Local Scrobbles (Music) */}
         {media.category === "music" && (
-          <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+          <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
             <span className="text-xs text-grey-vibrant">{t("localScrobbles")}</span>
-            <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+            <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
               <IconPlayerPlay className="size-5 text-primary-vibrant" aria-hidden="true" />
               <span>{typeof media.playCount === "number" ? media.playCount.toLocaleString() : "0"}</span>
             </div>
@@ -205,14 +205,14 @@ export function StatsTab({ media }: StatsTabProps) {
         )}
 
         {/* Community Engagement */}
-        <div className="flex flex-col gap-1 rounded-2xl border border-border/40 bg-surface p-4">
+        <div className="gap-1 rounded-2xl p-4 flex flex-col border border-border/40 bg-surface">
           <span className="text-xs text-grey-vibrant">{t("favorites")}</span>
-          <div className="flex items-center gap-1.5 text-xl font-bold text-foreground">
+          <div className="gap-1.5 text-xl font-bold flex items-center text-foreground">
             <IconHeart className="size-5 text-rose-500" aria-hidden="true" />
             <span>{typeof media.favorites === "number" ? media.favorites.toLocaleString() : "0"}</span>
           </div>
           {typeof media.popularity === "number" && media.popularity > 0 && (
-            <div className="flex items-center gap-1 text-[11px] text-grey-vibrant">
+            <div className="gap-1 flex items-center text-[11px] text-grey-vibrant">
               <IconTrendingUp className="size-3" aria-hidden="true" />
               <span>Rank #{media.popularity}</span>
             </div>
@@ -222,10 +222,10 @@ export function StatsTab({ media }: StatsTabProps) {
 
       {/* Dedicated Last.fm Engagement Section for Music */}
       {Boolean(media.lastFmListeners || media.lastFmPlayCount || media.lastFmUrl) && (
-        <section aria-labelledby="lastfm-heading" className="rounded-2xl border border-border/40 bg-surface p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-red-600/10 text-red-600">
+        <section aria-labelledby="lastfm-heading" className="rounded-2xl p-5 border border-border/40 bg-surface">
+          <div className="mb-4 gap-3 flex flex-wrap items-center justify-between">
+            <div className="gap-2.5 flex items-center">
+              <div className="size-7 bg-red-600/10 text-red-600 flex items-center justify-center rounded-lg">
                 <IconHeadphones className="size-4" aria-hidden="true" />
               </div>
               <div className="flex flex-col">
@@ -241,7 +241,7 @@ export function StatsTab({ media }: StatsTabProps) {
                 href={media.lastFmUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border/40 bg-accent/40 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                className="gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium inline-flex items-center border border-border/40 bg-accent/40 text-foreground transition-colors hover:bg-accent"
               >
                 <span>{t("viewOnLastfm")}</span>
                 <IconExternalLink className="size-3.5 text-grey-vibrant" aria-hidden="true" />
@@ -249,21 +249,21 @@ export function StatsTab({ media }: StatsTabProps) {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">{t("listeners")}</span>
+          <div className="gap-3 sm:grid-cols-4 grid grid-cols-2">
+            <div className="gap-1 rounded-xl p-3.5 flex flex-col border border-border/20 bg-accent/20">
+              <span className="font-medium text-[11px] text-grey-vibrant">{t("listeners")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">{media.lastFmListeners ? media.lastFmListeners.toLocaleString() : "0"}</span>
               <span className="text-[10px] text-grey-vibrant">{t("totalUniqueListeners")}</span>
             </div>
 
-            <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">{t("scrobbles")}</span>
+            <div className="gap-1 rounded-xl p-3.5 flex flex-col border border-border/20 bg-accent/20">
+              <span className="font-medium text-[11px] text-grey-vibrant">{t("scrobbles")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">{media.lastFmPlayCount ? media.lastFmPlayCount.toLocaleString() : "0"}</span>
               <span className="text-[10px] text-grey-vibrant">{t("totalScrobbles")}</span>
             </div>
 
-            <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">{t("playsPerListener")}</span>
+            <div className="gap-1 rounded-xl p-3.5 flex flex-col border border-border/20 bg-accent/20">
+              <span className="font-medium text-[11px] text-grey-vibrant">{t("playsPerListener")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">
                 {(() => {
                   const l = media.lastFmListeners ?? 0
@@ -277,8 +277,8 @@ export function StatsTab({ media }: StatsTabProps) {
               <span className="text-[10px] text-grey-vibrant">{t("averageReplayRate")}</span>
             </div>
 
-            <div className="flex flex-col gap-1 rounded-xl border border-border/20 bg-accent/20 p-3.5">
-              <span className="text-[11px] font-medium text-grey-vibrant">{t("replayEngagement")}</span>
+            <div className="gap-1 rounded-xl p-3.5 flex flex-col border border-border/20 bg-accent/20">
+              <span className="font-medium text-[11px] text-grey-vibrant">{t("replayEngagement")}</span>
               <span className="text-lg font-bold text-foreground tabular-nums">
                 {(() => {
                   const l = media.lastFmListeners ?? 0
@@ -298,9 +298,9 @@ export function StatsTab({ media }: StatsTabProps) {
       )}
 
       {/* 2. Status Distribution */}
-      <section aria-labelledby="status-dist-heading" className="rounded-2xl border border-border/40 bg-surface p-5">
+      <section aria-labelledby="status-dist-heading" className="rounded-2xl p-5 border border-border/40 bg-surface">
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconUsers className="size-4 text-primary-vibrant" aria-hidden="true" />
             <h3 id="status-dist-heading" className="text-sm font-semibold text-foreground">
               Status Distribution
@@ -310,7 +310,7 @@ export function StatsTab({ media }: StatsTabProps) {
         </div>
 
         {/* Stacked Progress Bar */}
-        <div className="mb-4 flex h-3 w-full overflow-hidden rounded-full bg-accent/60">
+        <div className="mb-4 h-3 flex w-full overflow-hidden rounded-full bg-accent/60">
           {totalStatusUsers > 0 ? (
             statusData.filter((item) => item.share > 0).map((item) => <div key={item.key} style={{ width: `${item.share}%` }} className={`h-full ${item.color}`} title={`${item.label}: ${item.count.toLocaleString()} (${item.share}%)`} />)
           ) : (
@@ -319,15 +319,15 @@ export function StatsTab({ media }: StatsTabProps) {
         </div>
 
         {/* Status Breakdown Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="gap-3 sm:grid-cols-5 grid grid-cols-2">
           {statusData.map((item) => (
-            <div key={item.key} className="flex flex-col gap-0.5">
-              <div className="flex items-center gap-1.5">
+            <div key={item.key} className="gap-0.5 flex flex-col">
+              <div className="gap-1.5 flex items-center">
                 <span className={`size-2 rounded-full ${item.color}`} />
                 <span className="text-xs text-grey-vibrant">{item.label}</span>
               </div>
               <span className="text-xs font-semibold text-foreground tabular-nums">
-                {item.count.toLocaleString()} <span className="text-[10px] font-normal text-grey-vibrant">({item.share}%)</span>
+                {item.count.toLocaleString()} <span className="font-normal text-[10px] text-grey-vibrant">({item.share}%)</span>
               </span>
             </div>
           ))}
@@ -335,9 +335,9 @@ export function StatsTab({ media }: StatsTabProps) {
       </section>
 
       {/* 3. Score Distribution */}
-      <section aria-labelledby="score-dist-heading" className="rounded-2xl border border-border/40 bg-surface p-5">
+      <section aria-labelledby="score-dist-heading" className="rounded-2xl p-5 border border-border/40 bg-surface">
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconChartBar className="size-4 text-primary-vibrant" aria-hidden="true" />
             <h3 id="score-dist-heading" className="text-sm font-semibold text-foreground">
               Score Distribution
@@ -346,16 +346,16 @@ export function StatsTab({ media }: StatsTabProps) {
           <span className="text-xs text-grey-vibrant tabular-nums">{typeof media.scoredCount === "number" && media.scoredCount > 0 ? `${media.scoredCount.toLocaleString()} Total Votes` : "0 Total Votes"}</span>
         </div>
 
-        <div className="flex h-40 w-full items-end justify-between gap-1.5 pt-4">
+        <div className="h-40 gap-1.5 pt-4 flex w-full items-end justify-between">
           {scoreData.map((item) => (
-            <div key={item.score} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-              <span className="hidden text-[10px] text-grey-vibrant tabular-nums sm:block">{item.count > 0 ? (item.count > 999 ? `${(item.count / 1000).toFixed(1)}k` : item.count) : ""}</span>
+            <div key={item.score} className="gap-1.5 flex h-full flex-1 flex-col items-center justify-end">
+              <span className="sm:block hidden text-[10px] text-grey-vibrant tabular-nums">{item.count > 0 ? (item.count > 999 ? `${(item.count / 1000).toFixed(1)}k` : item.count) : ""}</span>
               <div
                 className={`w-full max-w-[28px] rounded-t-lg transition-all ${item.count > 0 ? "bg-primary-vibrant/75 hover:bg-primary-vibrant" : "bg-accent/40"}`}
                 style={{ height: `${Math.max(4, item.percentage)}%` }}
                 title={`Score ${item.score}: ${item.count.toLocaleString()} votes`}
               />
-              <span className="text-[10px] font-medium text-foreground/80 tabular-nums">{item.score}</span>
+              <span className="font-medium text-[10px] text-foreground/80 tabular-nums">{item.score}</span>
             </div>
           ))}
         </div>

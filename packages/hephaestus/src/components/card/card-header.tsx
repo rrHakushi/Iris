@@ -17,7 +17,7 @@ export function CardHeader({ className, ...props }: CardHeaderProps) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1.5 px-(--card-spacing)",
+        "group/card-header gap-1.5 @container/card-header grid auto-rows-min items-start px-(--card-spacing)",
         "has-data-[slot=card-action]:grid-cols-[1fr_auto]",
         "has-data-[slot=card-description]:grid-rows-[auto_auto]",
         "[.border-b]:border-(--border) [.border-b]:pb-(--card-spacing)",

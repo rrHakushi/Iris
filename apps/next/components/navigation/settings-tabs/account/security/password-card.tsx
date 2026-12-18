@@ -42,10 +42,10 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
   const hasInput = Boolean(currentPassword || newPassword || confirmPassword)
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+    <form onSubmit={onSubmit} className="space-y-3.5 rounded-2xl p-4 shadow-2xs sm:space-y-4 sm:p-5 border border-border/60 bg-(--accent)/20">
+      <div className="gap-2 flex items-center justify-between">
+        <div className="gap-2.5 flex items-center">
+          <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconLock className="size-4" />
           </div>
           <div>
@@ -55,14 +55,14 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
       </div>
 
       {errorMessage && (
-        <div className="flex animate-in items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant fade-in-50">
+        <div className="animate-in gap-2 rounded-xl border-destructive/30 p-3 text-xs fade-in-50 flex items-center border bg-negative-vibrant/10 text-negative-vibrant">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="flex animate-in items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400 fade-in-50">
+        <div className="animate-in gap-2 rounded-xl border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400 fade-in-50 flex items-center border">
           <IconCheck className="size-4 shrink-0" />
           <span>{successMessage}</span>
         </div>
@@ -73,19 +73,13 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
         <div className="space-y-1">
           <label className="text-xs font-medium text-foreground/80">{t("currentPassword")}</label>
           <div className="relative">
-            <Input
-              type={showCurrentPassword ? "text" : "password"}
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder={t("enterCurrentPasswordPlaceholder")}
-              className="pe-10"
-            />
+            <Input type={showCurrentPassword ? "text" : "password"} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder={t("enterCurrentPasswordPlaceholder")} className="pe-10" />
             <button
               type="button"
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowCurrentPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
+              className="end-3 p-1 absolute top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showCurrentPassword ? t("hidePassword") : t("showPassword")}
             >
               {showCurrentPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -111,7 +105,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowNewPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
+              className="end-3 p-1 absolute top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showNewPassword ? t("hidePassword") : t("showPassword")}
             >
               {showNewPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -120,7 +114,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
 
           {/* Password Visualizer Checklist */}
           {(isNewPasswordFocused || (newPassword.length > 0 && !isPasswordValid)) && (
-            <div className="animate-in pt-1 duration-150 fade-in-50">
+            <div className="animate-in pt-1 fade-in-50 duration-150">
               <PasswordChecklist criteria={criteria} strengthScore={strengthScore} />
             </div>
           )}
@@ -142,7 +136,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
+              className="end-3 p-1 absolute top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
             >
               {showConfirmPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -153,7 +147,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
       </div>
 
       {hasInput && (
-        <div className="flex animate-in items-center justify-end gap-2.5 pt-2 fade-in-50">
+        <div className="animate-in gap-2.5 pt-2 fade-in-50 flex items-center justify-end">
           <Button type="button" variant="ghost" onClick={onClear}>
             {t("clear")}
           </Button>

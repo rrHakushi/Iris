@@ -58,7 +58,7 @@ export function VarDefNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       />
 
       <div className="space-y-1">
-        <label className="text-[11px] font-medium text-grey-vibrant">Description</label>
+        <label className="font-medium text-[11px] text-grey-vibrant">Description</label>
         <Textarea value={node.description ?? ""} onChange={(e) => onChange({ ...node, description: e.target.value })} placeholder="Describe these variables..." rows={2} className="text-xs" />
       </div>
     </div>

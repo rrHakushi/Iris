@@ -5,8 +5,8 @@ import { SharedByOthersPanel, SharedByYouPanel, ShelfApprovalDialog } from "@Nam
 
 export default function TesseractPage() {
   return (
-    <div className="flex w-full flex-1 flex-col p-4 sm:p-6">
-      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="p-4 sm:p-6 flex w-full flex-1 flex-col">
+      <div className="gap-4 lg:grid-cols-2 grid flex-1 grid-cols-1">
         <SharedByYouPanel />
         <SharedByOthersPanel />
       </div>

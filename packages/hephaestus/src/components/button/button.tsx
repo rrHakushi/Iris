@@ -9,11 +9,7 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 import { renderIconProp } from "../../lib/render-icon-prop"
 import { useButtonGroup } from "../button-group/button-group-context"
-import type {
-  ButtonEffect,
-  ButtonSize,
-  ButtonVariant,
-} from "../button-group/button-group-context"
+import type { ButtonEffect, ButtonSize, ButtonVariant } from "../button-group/button-group-context"
 
 /**
  * Class-variance-authority definition for {@link Button} variants, sizes, and effects.
@@ -32,22 +28,16 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          "[--btn-bg:var(--color-primary-vibrant)] bg-(--btn-bg) text-white hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_88%,black)] data-[active=true]:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_80%,black)]",
+        primary: "text-white bg-(--btn-bg) [--btn-bg:var(--color-primary-vibrant)] hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_88%,black)] data-[active=true]:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_80%,black)]",
         secondary:
-          "[--btn-bg:var(--color-secondary-vibrant)] bg-(--btn-bg) text-[#09090b] hover:bg-[color-mix(in_srgb,var(--color-secondary-vibrant)_88%,black)] data-[active=true]:bg-[color-mix(in_srgb,var(--color-secondary-vibrant)_80%,black)]",
-        outline:
-          "[--btn-bg:transparent] border-(--border) bg-(--btn-bg) text-(--foreground) hover:bg-(--accent) hover:text-(--accent-foreground) data-[active=true]:bg-(--accent) data-[active=true]:text-(--accent-foreground)",
-        dim:
-          "[--btn-bg:var(--color-dim-vibrant)] bg-(--btn-bg) text-(--foreground) hover:bg-[color-mix(in_srgb,var(--color-dim-vibrant)_82%,var(--foreground)_18%)] data-[active=true]:bg-(--accent)",
-        ghost:
-          "[--btn-bg:transparent] bg-(--btn-bg) text-(--foreground) hover:bg-(--accent) hover:text-(--accent-foreground) data-[active=true]:bg-(--accent) data-[active=true]:text-(--accent-foreground)",
-        link:
-          "[--btn-bg:transparent] bg-(--btn-bg) text-(--color-primary-vibrant) underline-offset-4 hover:underline active:translate-y-0",
-        icon:
-          "[--btn-bg:transparent] bg-(--btn-bg) text-(--foreground) hover:bg-(--accent) hover:text-(--accent-foreground) data-[active=true]:bg-(--accent) data-[active=true]:text-(--accent-foreground)",
+          "bg-(--btn-bg) text-[#09090b] [--btn-bg:var(--color-secondary-vibrant)] hover:bg-[color-mix(in_srgb,var(--color-secondary-vibrant)_88%,black)] data-[active=true]:bg-[color-mix(in_srgb,var(--color-secondary-vibrant)_80%,black)]",
+        outline: "border-(--border) bg-(--btn-bg) text-(--foreground) [--btn-bg:transparent] hover:bg-(--accent) hover:text-(--accent-foreground) data-[active=true]:bg-(--accent) data-[active=true]:text-(--accent-foreground)",
+        dim: "bg-(--btn-bg) text-(--foreground) [--btn-bg:var(--color-dim-vibrant)] hover:bg-[color-mix(in_srgb,var(--color-dim-vibrant)_82%,var(--foreground)_18%)] data-[active=true]:bg-(--accent)",
+        ghost: "bg-(--btn-bg) text-(--foreground) [--btn-bg:transparent] hover:bg-(--accent) hover:text-(--accent-foreground) data-[active=true]:bg-(--accent) data-[active=true]:text-(--accent-foreground)",
+        link: "active:translate-y-0 bg-(--btn-bg) text-(--color-primary-vibrant) underline-offset-4 [--btn-bg:transparent] hover:underline",
+        icon: "bg-(--btn-bg) text-(--foreground) [--btn-bg:transparent] hover:bg-(--accent) hover:text-(--accent-foreground) data-[active=true]:bg-(--accent) data-[active=true]:text-(--accent-foreground)",
         destructive:
-          "[--btn-bg:color-mix(in_srgb,var(--color-negative-vibrant)_14%,transparent)] bg-(--btn-bg) text-(--color-negative-vibrant) hover:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_24%,transparent)] focus-visible:ring-(--color-negative-vibrant) data-[active=true]:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_30%,transparent)]",
+          "bg-(--btn-bg) text-(--color-negative-vibrant) [--btn-bg:color-mix(in_srgb,var(--color-negative-vibrant)_14%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_24%,transparent)] focus-visible:ring-(--color-negative-vibrant) data-[active=true]:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_30%,transparent)]",
       },
       size: {
         xs: "h-6 gap-1 px-2.5 text-xs has-[[data-icon=inline-start]]:ps-1 has-[[data-icon=inline-end]]:pe-1 [&_svg:not([class*='size-'])]:size-3",
@@ -59,7 +49,7 @@ export const buttonVariants = cva(
       effect: {
         none: "",
         frost:
-          "border border-(--frost-border) bg-(--frost-bg)! text-(--foreground)! hover:bg-[color-mix(in_srgb,var(--frost-bg)_85%,var(--foreground)_15%)]! shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+          "border border-(--frost-border) bg-(--frost-bg)! text-(--foreground)! shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] hover:bg-[color-mix(in_srgb,var(--frost-bg)_85%,var(--foreground)_15%)]!",
         blur: "bg-[color-mix(in_srgb,var(--btn-bg)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
         shimmer: "",
       },
@@ -169,11 +159,7 @@ function renderButtonContent({
   const resolvedEndIcon = renderIconProp(endIcon, 16)
 
   if (resolvedIconOnly) {
-    return loading ? (
-      <IconLoader2 className="animate-spin" aria-hidden="true" />
-    ) : (
-      (children ?? resolvedStartIcon ?? resolvedEndIcon)
-    )
+    return loading ? <IconLoader2 className="animate-spin" aria-hidden="true" /> : (children ?? resolvedStartIcon ?? resolvedEndIcon)
   }
 
   const label = loading && loadingText !== undefined ? loadingText : children
@@ -233,10 +219,7 @@ export function Button(props: ButtonProps) {
 
   const resolvedIconOnly = iconOnly ?? variant === "icon"
   const isDisabled = Boolean(disabled || loading)
-  const classes = cn(
-    buttonVariants({ variant, size, effect, iconOnly: resolvedIconOnly, fullWidth }),
-    className
-  )
+  const classes = cn(buttonVariants({ variant, size, effect, iconOnly: resolvedIconOnly, fullWidth }), className)
   const content = renderButtonContent({
     resolvedIconOnly,
     loading,

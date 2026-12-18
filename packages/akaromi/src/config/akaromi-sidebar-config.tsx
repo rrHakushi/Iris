@@ -2,23 +2,7 @@
 
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import {
-  IconCertificate,
-  IconCode,
-  IconCreditCard,
-  IconHash,
-  IconHome,
-  IconId,
-  IconKey,
-  IconLock,
-  IconNote,
-  IconShieldLock,
-  IconSparkles,
-  IconStar,
-  IconTerminal2,
-  IconTrash,
-  IconTypography,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconCertificate, IconCode, IconCreditCard, IconHash, IconHome, IconId, IconKey, IconLock, IconNote, IconShieldLock, IconSparkles, IconStar, IconTerminal2, IconTrash, IconTypography } from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
 export function getAkaromiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {

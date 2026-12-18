@@ -36,14 +36,7 @@ if (!IS_TEST) {
     console.info(`Server ${process.pid} received ${signal}. Shutting down gracefully...`)
 
     try {
-      await Promise.all([
-        MediaQueueManager.shutdown(),
-        ConnectionSyncQueueManager.shutdown(),
-        LibraryWatcherManager.stopAll(),
-        BullMQRegistry.shutdownAll(),
-        tesseractServ.shutdown(),
-        app.stop(),
-      ])
+      await Promise.all([MediaQueueManager.shutdown(), ConnectionSyncQueueManager.shutdown(), LibraryWatcherManager.stopAll(), BullMQRegistry.shutdownAll(), tesseractServ.shutdown(), app.stop()])
     } catch {
       /* ignored */
     }

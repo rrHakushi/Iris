@@ -81,7 +81,7 @@ export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, m
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isDeleting && onClose()} className="sm:max-w-lg">
-      <div className="flex w-full min-w-0 flex-col gap-4">
+      <div className="min-w-0 gap-4 flex w-full flex-col">
         <DialogHeader>
           <div className="pe-8">
             <DialogTitle className="text-base font-bold text-foreground">Delete - {mediaTitle}</DialogTitle>
@@ -90,19 +90,19 @@ export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, m
 
         {/* Path Display */}
         {path && (
-          <div className="flex w-full items-center gap-2 rounded-xl border border-border/40 bg-accent/30 px-3 py-2.5 font-mono text-xs text-grey-vibrant">
+          <div className="gap-2 rounded-xl px-3 py-2.5 text-xs flex w-full items-center border border-border/40 bg-accent/30 font-mono text-grey-vibrant">
             <IconFolder className="size-4 shrink-0 text-grey-vibrant" />
             <span className="truncate">{path}</span>
           </div>
         )}
 
         {/* Delete Options */}
-        <div className="my-1 w-full space-y-2.5">
+        <div className="my-1 space-y-2.5 w-full">
           {/* Add List Exclusion */}
-          <label htmlFor="exclusion-checkbox" className="flex w-full cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-accent/20 p-3.5 transition-colors hover:bg-accent/30">
+          <label htmlFor="exclusion-checkbox" className="gap-4 rounded-xl p-3.5 flex w-full cursor-pointer items-start justify-between border border-border/40 bg-accent/20 transition-colors hover:bg-accent/30">
             <div className="space-y-0.5">
               <div className="text-xs font-bold text-foreground">{t("addListExclusion")}</div>
-              <div className="text-[11px] leading-normal text-grey-vibrant">
+              <div className="leading-normal text-[11px] text-grey-vibrant">
                 Prevent {isMovie ? "movie" : "series"} from being added to {providerName} by lists
               </div>
             </div>
@@ -110,13 +110,13 @@ export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, m
           </label>
 
           {/* Delete Files */}
-          <label htmlFor="delete-files-checkbox" className="flex w-full cursor-pointer items-start justify-between gap-4 rounded-xl border border-border/40 bg-accent/20 p-3.5 transition-colors hover:bg-accent/30">
+          <label htmlFor="delete-files-checkbox" className="gap-4 rounded-xl p-3.5 flex w-full cursor-pointer items-start justify-between border border-border/40 bg-accent/20 transition-colors hover:bg-accent/30">
             <div className="space-y-0.5">
               <div className="text-xs font-bold text-foreground">
                 Delete {fileCount !== undefined ? `${fileCount} ` : ""}
                 {isMovie ? "Movie" : "Series"} Files
               </div>
-              <div className="text-[11px] leading-normal text-grey-vibrant">
+              <div className="leading-normal text-[11px] text-grey-vibrant">
                 Delete the {isMovie ? "movie" : "series"} files and {isMovie ? "movie" : "series"} folder
               </div>
             </div>
@@ -125,11 +125,11 @@ export function ServarrDeleteMediaDialog({ isOpen, onClose, provider, mediaId, m
         </div>
 
         {/* Action Footer */}
-        <div className="flex w-full items-center justify-end gap-2 border-t border-border/30 pt-2">
+        <div className="gap-2 pt-2 flex w-full items-center justify-end border-t border-border/30">
           <Button variant="outline" size="s" onClick={onClose} disabled={isDeleting} className="h-9 rounded-xl px-4 text-xs font-medium">
             Close
           </Button>
-          <Button variant="destructive" size="s" onClick={handleDelete} disabled={isDeleting} className="h-9 gap-1.5 rounded-xl bg-rose-600 px-5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">
+          <Button variant="destructive" size="s" onClick={handleDelete} disabled={isDeleting} className="h-9 gap-1.5 rounded-xl bg-rose-600 px-5 text-xs font-semibold text-white hover:bg-rose-700 shadow-sm">
             {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
             <span>{t("delete")}</span>
           </Button>

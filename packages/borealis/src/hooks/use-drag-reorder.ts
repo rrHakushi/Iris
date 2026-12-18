@@ -18,12 +18,7 @@ export interface DragReorderItemProps {
   onDragEnd: () => void
 }
 
-export function useDragReorder<T>({
-  items,
-  getKey,
-  onReorder,
-  enabled = true,
-}: UseDragReorderOptions<T>) {
+export function useDragReorder<T>({ items, getKey, onReorder, enabled = true }: UseDragReorderOptions<T>) {
   const [draggedKey, setDraggedKey] = useState<string | number | null>(null)
   const [dragOverKey, setDragOverKey] = useState<string | number | null>(null)
 

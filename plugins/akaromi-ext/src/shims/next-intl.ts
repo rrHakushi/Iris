@@ -2,10 +2,13 @@ import enLocale from "../../../../apps/next/locales/en.json"
 
 function resolveNamespace(ns?: string): Record<string, unknown> {
   if (!ns) return enLocale as unknown as Record<string, unknown>
-  return ns.split(".").reduce<Record<string, unknown>>((acc, part) => {
-    const next = acc?.[part]
-    return next && typeof next === "object" ? (next as Record<string, unknown>) : {}
-  }, enLocale as unknown as Record<string, unknown>)
+  return ns.split(".").reduce<Record<string, unknown>>(
+    (acc, part) => {
+      const next = acc?.[part]
+      return next && typeof next === "object" ? (next as Record<string, unknown>) : {}
+    },
+    enLocale as unknown as Record<string, unknown>
+  )
 }
 
 export function useTranslations(namespace?: string) {

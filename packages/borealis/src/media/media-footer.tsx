@@ -236,25 +236,25 @@ export function MediaFooter({ media }: MediaFooterProps) {
   }
 
   return (
-    <footer className="mt-12 border-t border-border/40 bg-surface/30 py-8 text-xs text-grey-vibrant">
-      <div className="flex w-full flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+    <footer className="mt-12 py-8 text-xs border-t border-border/40 bg-surface/30 text-grey-vibrant">
+      <div className="gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8 flex w-full flex-col items-start justify-between">
         {/* Sources Links */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+        <div className="gap-2 flex flex-col">
+          <div className="gap-1.5 text-xs font-medium flex items-center text-foreground">
             <IconWorld className="size-4 text-primary-vibrant" aria-hidden="true" />
             <span>{t("dataSources")}</span>
           </div>
 
           {dataSources.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <div className="gap-x-4 gap-y-1.5 flex flex-wrap items-center">
               {dataSources.map((source) =>
                 source.external ? (
-                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
+                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="gap-1 inline-flex items-center text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <span>{source.name}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 ) : (
-                  <Link key={source.key} href={source.href} className="inline-flex items-center gap-1 text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
+                  <Link key={source.key} href={source.href} className="gap-1 inline-flex items-center text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <IconUser className="size-3 opacity-70" aria-hidden="true" />
                     <span>{source.name}</span>
                   </Link>
@@ -267,10 +267,10 @@ export function MediaFooter({ media }: MediaFooterProps) {
         </div>
 
         {/* Admin Actions & Last Updated Timestamp */}
-        <div className="flex shrink-0 flex-col items-start gap-2.5 sm:items-end">
+        <div className="gap-2.5 sm:items-end flex shrink-0 flex-col items-start">
           {media.category === "other"
             ? (user?.id === media.creatorId || isAdmin) && (
-                <Button type="button" variant="outline" size="s" onClick={() => setIsEditOtherOpen(true)} className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground">
+                <Button type="button" variant="outline" size="s" onClick={() => setIsEditOtherOpen(true)} className="gap-1.5 rounded-xl text-xs font-medium cursor-pointer border-border/70 hover:bg-accent hover:text-accent-foreground">
                   <IconEdit className="size-3.5" aria-hidden="true" />
                   <span>{t("editItem")}</span>
                 </Button>
@@ -282,7 +282,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
                   size="s"
                   disabled={isRefreshing}
                   onClick={handleRefresh}
-                  className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
+                  className="gap-1.5 rounded-xl text-xs font-medium cursor-pointer border-border/70 hover:bg-accent hover:text-accent-foreground"
                 >
                   <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
                   <span>{isRefreshing ? t("refreshing") : t("refreshData")}</span>
@@ -290,7 +290,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
               )}
 
           {updatedFormatted && (
-            <div className="flex items-center gap-1.5 text-grey-vibrant" suppressHydrationWarning>
+            <div className="gap-1.5 flex items-center text-grey-vibrant" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
               <span suppressHydrationWarning>{t("lastUpdated", { date: updatedFormatted })}</span>
             </div>

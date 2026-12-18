@@ -27,15 +27,7 @@ export interface DialogFooterProps extends React.HTMLAttributes<HTMLDivElement> 
  */
 export function DialogFooter({ className, children, ref, ...props }: DialogFooterProps) {
   return (
-    <div
-      ref={ref}
-      data-slot="dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end",
-        className
-      )}
-      {...props}
-    >
+    <div ref={ref} data-slot="dialog-footer" className={cn("gap-2 pt-1 sm:flex-row sm:justify-end flex flex-col-reverse", className)} {...props}>
       {children}
     </div>
   )

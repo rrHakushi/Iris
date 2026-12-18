@@ -200,8 +200,8 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
   return (
     <div className="space-y-6">
       {/* Header controls & tabs */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 self-start rounded-xl border border-border/40 bg-accent/40 p-1">
+      <div className="gap-4 sm:flex-row sm:items-center flex flex-col justify-between">
+        <div className="gap-2 rounded-xl p-1 flex items-center self-start border border-border/40 bg-accent/40">
           <Button
             variant={activeTab === "missing" ? "primary" : "ghost"}
             size="s"
@@ -209,7 +209,7 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
               setActiveTab("missing")
               setPage(1)
             }}
-            className={cn("rounded-lg px-4 text-xs font-semibold transition-all", activeTab === "missing" ? "bg-rose-600 text-white shadow-sm" : "text-grey-vibrant hover:text-foreground")}
+            className={cn("px-4 text-xs font-semibold rounded-lg transition-all", activeTab === "missing" ? "bg-rose-600 text-white shadow-sm" : "text-grey-vibrant hover:text-foreground")}
           >
             Missing Releases
           </Button>
@@ -220,15 +220,15 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
               setActiveTab("cutoff")
               setPage(1)
             }}
-            className={cn("rounded-lg px-4 text-xs font-semibold transition-all", activeTab === "cutoff" ? "bg-rose-600 text-white shadow-sm" : "text-grey-vibrant hover:text-foreground")}
+            className={cn("px-4 text-xs font-semibold rounded-lg transition-all", activeTab === "cutoff" ? "bg-rose-600 text-white shadow-sm" : "text-grey-vibrant hover:text-foreground")}
           >
             Cutoff Unmet Upgrades
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {selectedIds.size > 0 && (
-            <Button variant="primary" size="s" disabled={isSearchingBatch} onClick={handleBatchSearch} className="gap-2 bg-rose-600 text-white shadow-sm hover:bg-rose-700">
+            <Button variant="primary" size="s" disabled={isSearchingBatch} onClick={handleBatchSearch} className="gap-2 bg-rose-600 text-white hover:bg-rose-700 shadow-sm">
               {isSearchingBatch ? <Spinner className="size-4" /> : <IconSparkles className="size-4" />}
               Search Selected ({selectedIds.size})
             </Button>
@@ -242,22 +242,22 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
       </div>
 
       {/* Filter search bar */}
-      <div className="flex items-center gap-3">
-        <div className="relative max-w-md flex-1">
-          <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-grey-vibrant" />
-          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterByTitlePlaceholder")} className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
+      <div className="gap-3 flex items-center">
+        <div className="max-w-md relative flex-1">
+          <IconSearch className="left-3.5 size-4 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterByTitlePlaceholder")} className="h-9 rounded-xl pl-10 text-xs border-border/60 bg-background/50" />
         </div>
         <span className="text-xs font-medium text-grey-vibrant">{totalRecords} items awaiting release</span>
       </div>
 
       {/* Main Table */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-grey-vibrant">
+        <div className="gap-3 py-20 flex flex-col items-center justify-center text-grey-vibrant">
           <Spinner className="size-6 text-rose-500" />
           <span className="text-sm font-medium">{t("scanningWanted")}</span>
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-surface/20 py-20 text-center text-grey-vibrant">
+        <div className="gap-3 rounded-2xl py-20 flex flex-col items-center justify-center border border-dashed border-border/50 bg-surface/20 text-center text-grey-vibrant">
           <IconCheck className="size-10 text-emerald-500" />
           <div>
             <h3 className="text-base font-bold text-foreground">{t("noWantedItems")}</h3>
@@ -265,11 +265,11 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/40 bg-surface text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
+        <div className="rounded-2xl shadow-xs overflow-hidden border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="text-xs w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
+                <tr className="font-semibold border-b border-border/40 bg-accent/40 text-grey-vibrant">
                   <th className="w-10 p-3.5 text-center">
                     <Checkbox checked={selectedIds.size === filteredRecords.length && filteredRecords.length > 0} onChange={handleToggleSelectAll} />
                   </th>
@@ -295,8 +295,8 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
                       </td>
 
                       <td className="p-3.5 font-medium text-foreground">
-                        <div className="flex items-center gap-2">
-                          <span className="max-w-xs truncate font-heading font-semibold">{mediaTitle}</span>
+                        <div className="gap-2 flex items-center">
+                          <span className="max-w-xs font-semibold truncate font-heading">{mediaTitle}</span>
                         </div>
                       </td>
 
@@ -310,13 +310,13 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
                       <td className="p-3.5 text-grey-vibrant">{formattedDate}</td>
 
                       <td className="p-3.5">
-                        <Badge variant="outline" className="border-primary/20 bg-primary-vibrant/10 py-0 text-[10px] text-primary-vibrant">
+                        <Badge variant="outline" className="border-primary/20 py-0 bg-primary-vibrant/10 text-[10px] text-primary-vibrant">
                           {activeTab === "missing" ? "Missing" : "Cutoff Unmet"}
                         </Badge>
                       </td>
 
                       <td className="p-3.5 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-1.5">
+                        <div className="gap-1.5 flex items-center justify-end">
                           <Button
                             variant="ghost"
                             size="s"

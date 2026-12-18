@@ -21,12 +21,7 @@ export type PopoverProps = {
 /**
  * Root state provider for an interactive floating {@link PopoverContent} anchored to a {@link PopoverTrigger}.
  */
-export function Popover({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: PopoverProps) {
+export function Popover({ open: controlledOpen, defaultOpen = false, onOpenChange, children }: PopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const triggerRef = React.useRef<HTMLSpanElement | null>(null)
   const contentRef = React.useRef<HTMLDivElement | null>(null)
@@ -57,10 +52,7 @@ export function Popover({
       if (
         triggerRef.current?.contains(target) ||
         contentRef.current?.contains(target) ||
-        (target instanceof Element &&
-          target.closest(
-            '[data-slot="dropdown-content"], [data-slot="dropdown-sub-content"], [data-slot="select-content"], [data-slot="popover-content"]'
-          ) !== null)
+        (target instanceof Element && target.closest('[data-slot="dropdown-content"], [data-slot="dropdown-sub-content"], [data-slot="select-content"], [data-slot="popover-content"]') !== null)
       ) {
         return
       }
@@ -81,14 +73,7 @@ export function Popover({
     }
   }, [open, setOpen])
 
-  const ctxValue = React.useMemo(
-    () => ({ open, setOpen, triggerRef, contentRef, contentId }),
-    [open, setOpen, contentId]
-  )
+  const ctxValue = React.useMemo(() => ({ open, setOpen, triggerRef, contentRef, contentId }), [open, setOpen, contentId])
 
-  return (
-    <PopoverContext.Provider value={ctxValue}>
-      {children}
-    </PopoverContext.Provider>
-  )
+  return <PopoverContext.Provider value={ctxValue}>{children}</PopoverContext.Provider>
 }

@@ -23,13 +23,7 @@ export const dropdownContentVariants = cva(
   ].join(" ")
 )
 
-function computeDropdownCoords(
-  trigger: HTMLElement,
-  content: HTMLElement,
-  side: DropdownSide,
-  align: DropdownAlign,
-  offset: number
-) {
+function computeDropdownCoords(trigger: HTMLElement, content: HTMLElement, side: DropdownSide, align: DropdownAlign, offset: number) {
   const tRect = trigger.getBoundingClientRect()
   const cRect = content.getBoundingClientRect()
   const isRtl = getComputedStyle(trigger).direction === "rtl"
@@ -47,10 +41,7 @@ function computeDropdownCoords(
   } else if ((align === "end" && !isRtl) || (align === "start" && isRtl)) {
     left = tRect.right - cRect.width
   }
-  left = Math.max(
-    VIEWPORT_PADDING,
-    Math.min(left, window.innerWidth - cRect.width - VIEWPORT_PADDING)
-  )
+  left = Math.max(VIEWPORT_PADDING, Math.min(left, window.innerWidth - cRect.width - VIEWPORT_PADDING))
 
   return { top, left }
 }
@@ -74,17 +65,7 @@ export interface DropdownContentProps extends React.ComponentPropsWithoutRef<"di
 /**
  * Portal-rendered menu surface positioned relative to {@link DropdownTrigger}.
  */
-export function DropdownContent({
-  className,
-  side = "bottom",
-  align = "start",
-  offset = DEFAULT_OFFSET,
-  container,
-  anchorEl,
-  style,
-  children,
-  ...props
-}: DropdownContentProps) {
+export function DropdownContent({ className, side = "bottom", align = "start", offset = DEFAULT_OFFSET, container, anchorEl, style, children, ...props }: DropdownContentProps) {
   const { open, triggerRef, contentRef } = useDropdown()
   const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null)
 

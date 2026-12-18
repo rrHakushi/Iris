@@ -78,19 +78,19 @@ export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpand
   }
 
   return (
-    <section aria-labelledby="lyrics-section-heading" className={cn("flex flex-col gap-3", className)}>
+    <section aria-labelledby="lyrics-section-heading" className={cn("gap-3 flex flex-col", className)}>
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
+      <div className="gap-3 flex flex-wrap items-center justify-between">
+        <div className="gap-2 flex items-center">
+          <div className="size-7 flex items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
             <IconMicrophone className="size-4" aria-hidden="true" />
           </div>
-          <div className="flex items-baseline gap-2">
+          <div className="gap-2 flex items-baseline">
             <h2 id="lyrics-section-heading" className="text-base font-semibold text-foreground">
               Lyrics
             </h2>
             {artist && (
-              <span className="hidden text-xs text-grey-vibrant sm:inline">
+              <span className="text-xs sm:inline hidden text-grey-vibrant">
                 {title ? `"${title}" by ` : "by "}
                 {artist}
               </span>
@@ -98,7 +98,7 @@ export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpand
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="gap-1.5 flex items-center">
           {hasSynced && hasPlain && (
             <Button variant="outline" size="s" onClick={() => setShowSynced((prev) => !prev)} className="h-7 rounded-xl px-2.5 text-xs font-medium">
               {showSynced ? "Plain Text" : "Synced (LRC)"}
@@ -113,15 +113,15 @@ export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpand
       </div>
 
       {/* Lyrics Container */}
-      <div className={cn("rounded-2xl border border-border/40 bg-surface/60 p-5 shadow-xs transition-all sm:p-6", !isExpanded && isLong && "relative max-h-[400px] overflow-hidden")}>
-        <div className="flex flex-col gap-1 select-text">
+      <div className={cn("rounded-2xl p-5 shadow-xs sm:p-6 border border-border/40 bg-surface/60 transition-all", !isExpanded && isLong && "relative max-h-[400px] overflow-hidden")}>
+        <div className="gap-1 flex flex-col select-text">
           {parsedLines.map((line, idx) => {
             if (!line.text && !line.timestamp) {
               return <div key={idx} className="h-3.5" />
             }
 
             return (
-              <div key={idx} className="flex items-baseline gap-3 text-sm leading-relaxed text-foreground/90">
+              <div key={idx} className="gap-3 text-sm leading-relaxed flex items-baseline text-foreground/90">
                 {line.timestamp && <span className="shrink-0 font-mono text-[11px] text-grey-vibrant/70 select-none">[{line.timestamp}]</span>}
                 <span className="break-words">{line.text || " "}</span>
               </div>
@@ -131,8 +131,8 @@ export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpand
 
         {/* Gradient fade and Expand button when collapsed */}
         {!isExpanded && isLong && (
-          <div className="absolute inset-x-0 bottom-0 flex h-24 items-end justify-center bg-gradient-to-t from-card via-card/90 to-transparent pb-3">
-            <Button variant="secondary" size="s" onClick={() => setIsExpanded(true)} className="h-8 gap-1.5 rounded-xl border border-border/40 bg-background/95 px-3.5 text-xs font-medium shadow-xs hover:bg-accent">
+          <div className="inset-x-0 bottom-0 h-24 from-card via-card/90 pb-3 absolute flex items-end justify-center bg-gradient-to-t to-transparent">
+            <Button variant="secondary" size="s" onClick={() => setIsExpanded(true)} className="h-8 gap-1.5 rounded-xl px-3.5 text-xs font-medium shadow-xs border border-border/40 bg-background/95 hover:bg-accent">
               <span>Show full lyrics ({nonEmptyLinesCount} lines)</span>
               <IconChevronDown className="size-3.5" aria-hidden="true" />
             </Button>
@@ -142,7 +142,7 @@ export function MusicLyrics({ lyrics, syncedLyrics, title, artist, defaultExpand
 
       {/* Collapse button when expanded */}
       {isExpanded && isLong && !defaultExpanded && (
-        <div className="flex justify-center pt-1">
+        <div className="pt-1 flex justify-center">
           <Button variant="ghost" size="s" onClick={() => setIsExpanded(false)} className="h-7 gap-1.5 rounded-xl text-xs font-medium text-grey-vibrant hover:text-foreground">
             <span>{t("showLess")}</span>
             <IconChevronUp className="size-3.5" aria-hidden="true" />

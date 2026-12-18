@@ -274,14 +274,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
           <>
             {isOwner ? (
               onEditProfile && (
-                <Button
-                  size="s"
-                  iconOnly
-                  onClick={onEditProfile}
-                  aria-label={t("editProfile")}
-                  title={t("editProfile")}
-                  className="cursor-pointer rounded-xl shadow-md backdrop-blur-md"
-                >
+                <Button size="s" iconOnly onClick={onEditProfile} aria-label={t("editProfile")} title={t("editProfile")} className="rounded-xl backdrop-blur-md cursor-pointer shadow-md">
                   <IconPencil className="size-4" />
                 </Button>
               )
@@ -290,11 +283,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
               <>
                 {friendStatus?.isFriend ? (
                   <Dropdown>
-                    <DropdownTrigger
-                      size="s"
-                      variant="secondary"
-                      startIcon={<IconUserCheck className="size-4" />}
-                    >
+                    <DropdownTrigger size="s" variant="secondary" startIcon={<IconUserCheck className="size-4" />}>
                       {friendStatus.nickname ? t("friendsWithNickname", { nickname: friendStatus.nickname }) : t("friends")}
                     </DropdownTrigger>
                     <DropdownContent side="bottom" align="end" className="w-44">
@@ -327,7 +316,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                     {t("requestSent")}
                   </Button>
                 ) : friendStatus?.isPendingIncoming ? (
-                  <div className="flex items-center gap-1.5">
+                  <div className="gap-1.5 flex items-center">
                     <Button size="s" disabled={isFriendActionLoading} onClick={handleAcceptRequest} startIcon={<IconCheck className="size-4" />}>
                       {t("acceptRequest")}
                     </Button>
@@ -344,7 +333,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                       }
                       setAddFriendDialogOpen(true)
                     }}
-                    className="cursor-pointer gap-1.5 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02]"
+                    className="gap-1.5 rounded-xl font-bold shadow-xs cursor-pointer transition-all hover:scale-[1.02]"
                   >
                     <IconUserPlus className="size-4" />
                     <span>{t("addFriend")}</span>
@@ -360,24 +349,24 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
               onClick={handleShare}
               aria-label={t("shareProfile")}
               title={t("shareProfile")}
-              className="cursor-pointer rounded-xl border-(--border)/70 bg-(--surface)/75 shadow-md backdrop-blur-md hover:bg-(--accent)/85"
+              className="rounded-xl backdrop-blur-md cursor-pointer border-(--border)/70 bg-(--surface)/75 shadow-md hover:bg-(--accent)/85"
             >
               {copied ? <IconCheck className="size-4 text-emerald-400" /> : <IconShare className="size-4" />}
             </Button>
           </>
         }
         rightContent={
-          <div className="flex flex-col items-start gap-2.5 lg:items-end">
+          <div className="gap-2.5 lg:items-end flex flex-col items-start">
             {/* Social Links Pill Bar */}
             {profile.socialLinks && profile.socialLinks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+              <div className="gap-2 lg:justify-end flex flex-wrap items-center">
                 {profile.socialLinks.map((link, idx) => (
                   <a
                     key={idx}
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-xl border border-(--border)/60 bg-(--surface)/80 px-3 py-1.5 text-xs font-semibold text-(--foreground) shadow-2xs backdrop-blur-xs transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/5 hover:text-(--color-primary-vibrant)"
+                    className="gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold shadow-2xs backdrop-blur-xs flex items-center border border-(--border)/60 bg-(--surface)/80 text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/5 hover:text-(--color-primary-vibrant)"
                   >
                     <SocialFaviconIcon url={link.url} className="size-3.5" />
                     <span className="max-w-[130px] truncate">{link.label || getDomainFromUrl(link.url)}</span>
@@ -388,14 +377,14 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
             {/* Connected Services Quick Preview */}
             {connections && connections.length > 0 && (
-              <div className="flex items-center gap-1.5 rounded-xl border border-(--border)/40 bg-(--accent)/20 px-2.5 py-1 text-xs text-(--color-grey-vibrant)">
-                <span className="me-1 shrink-0 text-[11px] font-medium">{t("connectedLabel")}</span>
-                <div className="flex max-w-[270px] scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5">
+              <div className="gap-1.5 rounded-xl px-2.5 py-1 text-xs flex items-center border border-(--border)/40 bg-(--accent)/20 text-(--color-grey-vibrant)">
+                <span className="me-1 font-medium shrink-0 text-[11px]">{t("connectedLabel")}</span>
+                <div className="gap-1.5 py-0.5 flex max-w-[270px] scrollbar-none items-center overflow-x-auto">
                   {connections.map((conn) => {
                     const content = (
                       <div
                         title={`${conn.provider}: ${conn.displayName || t("accountFallback")}`}
-                        className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface) p-0.5 shadow-2xs transition-all hover:scale-110 hover:border-(--color-primary-vibrant)/50"
+                        className="size-6 p-0.5 shadow-2xs flex shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface) transition-all hover:scale-110 hover:border-(--color-primary-vibrant)/50"
                       >
                         <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-3.5" />
                       </div>
@@ -418,30 +407,30 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
         }
       >
         {/* Quick Metadata Chips */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-(--color-grey-vibrant)">
+        <div className="gap-2 text-xs flex flex-wrap items-center text-(--color-grey-vibrant)">
           {isLocationVisible && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+            <div className="gap-1.5 px-2.5 py-1 font-medium flex items-center rounded-lg border border-(--border)/50 bg-(--accent)/30">
               <IconMapPin className="size-3.5 text-emerald-400" />
               <span>{profile.location}</span>
             </div>
           )}
 
           {isBirthdayVisible && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+            <div className="gap-1.5 px-2.5 py-1 font-medium flex items-center rounded-lg border border-(--border)/50 bg-(--accent)/30">
               <IconCake className="size-3.5 text-rose-400" />
               <span>{formattedBirthday}</span>
             </div>
           )}
 
           {profile.timezone && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+            <div className="gap-1.5 px-2.5 py-1 font-medium flex items-center rounded-lg border border-(--border)/50 bg-(--accent)/30">
               <IconClock className="size-3.5 text-indigo-400" />
               <span>{profile.timezone}</span>
             </div>
           )}
 
           {formattedJoinDate && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+            <div className="gap-1.5 px-2.5 py-1 font-medium flex items-center rounded-lg border border-(--border)/50 bg-(--accent)/30">
               <span className="size-1.5 rounded-full bg-(--color-primary-vibrant)/70" />
               <span>{t("joinedDate", { date: formattedJoinDate })}</span>
             </div>
@@ -452,7 +441,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
               href={profile.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-lg border border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 px-2.5 py-1 font-medium text-(--color-primary-vibrant) transition-colors hover:bg-(--color-primary-vibrant)/10"
+              className="gap-1.5 px-2.5 py-1 font-medium flex items-center rounded-lg border border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 text-(--color-primary-vibrant) transition-colors hover:bg-(--color-primary-vibrant)/10"
             >
               <IconWorld className="size-3.5" />
               <span className="max-w-[180px] truncate">{profile.website.replace(/^https?:\/\//, "")}</span>
@@ -462,7 +451,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
         {/* Showcased Badges Strip (Up to 10 badges) */}
         {profile.showcaseBadgeIds && profile.showcaseBadgeIds.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <div className="gap-1.5 pt-1 flex flex-wrap items-center">
             {profile.showcaseBadgeIds.slice(0, 10).map((id) => {
               const badge = getBadgeById(id)
               if (!badge) return null
@@ -473,7 +462,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                       type="button"
                       tabIndex={0}
                       aria-label={badge.name}
-                      className="group relative flex size-7.5 shrink-0 cursor-help items-center justify-center rounded-xl border bg-(--surface)/80 shadow-2xs backdrop-blur-xs transition-all duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-(--color-primary-vibrant)/50 focus-visible:outline-none"
+                      className="group size-7.5 rounded-xl shadow-2xs backdrop-blur-xs relative flex shrink-0 cursor-help items-center justify-center border bg-(--surface)/80 transition-all duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-(--color-primary-vibrant)/50 focus-visible:outline-none"
                       style={{
                         borderColor: `${badge.color}60`,
                         backgroundColor: `${badge.color}15`,
@@ -483,8 +472,8 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
                       {renderBadgeIcon(badge.icon, "size-4")}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent className="flex flex-col items-start gap-0.5 px-2.5 py-1.5 text-start">
-                    <div className="flex items-center gap-1.5">
+                  <TooltipContent className="gap-0.5 px-2.5 py-1.5 flex flex-col items-start text-start">
+                    <div className="gap-1.5 flex items-center">
                       <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
                       <span className="text-xs font-bold text-(--foreground)">{badge.name}</span>
                     </div>
@@ -504,14 +493,12 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
         <DialogContent size="m" className="p-6">
           <DialogHeader>
             <DialogTitle>{t("addFriendDialogTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("addFriendDialogDesc", { username, displayName: nameToShow })}
-            </DialogDescription>
+            <DialogDescription>{t("addFriendDialogDesc", { username, displayName: nameToShow })}</DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSendFriendRequest} className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
+              <div className="text-xs flex items-center justify-between">
                 <label className="font-semibold text-(--foreground)">{t("optionalMessage")}</label>
                 <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{addFriendMessage.length}/50</span>
               </div>
@@ -526,7 +513,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="gap-2 pt-2 flex items-center justify-end">
               <Button type="button" variant="outline" size="s" onClick={() => setAddFriendDialogOpen(false)}>
                 {t("cancel")}
               </Button>
@@ -551,7 +538,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
           <div className="space-y-4 py-2">
             <Input type="text" aria-label={t("nicknameDialogTitle")} maxLength={30} placeholder={t("nicknamePlaceholder")} value={nicknameInput} onChange={(e) => setNicknameInput(e.target.value)} className="text-xs" />
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="gap-2 pt-2 flex items-center justify-end">
               <Button type="button" variant="outline" size="s" onClick={() => setNicknameDialogOpen(false)}>
                 {t("cancel")}
               </Button>

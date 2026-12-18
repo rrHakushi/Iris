@@ -356,12 +356,12 @@ export function BorealisCardHoverEditForm({
   const currentStatusLabel = getMediaListStatusText(draftStatus, data.type, (k) => tRoot(k))
 
   return (
-    <div className="panel-enter flex shrink-0 flex-col gap-3 p-4 select-none">
+    <div className="panel-enter gap-3 p-4 flex shrink-0 flex-col select-none">
       {/* Row 1: Status | Score | Rewatches */}
-      <div className={cn("grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] gap-2", statusDropdownOpen ? "relative z-50" : "relative z-20")}>
+      <div className={cn("gap-2 grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]", statusDropdownOpen ? "relative z-50" : "relative z-20")}>
         {/* Status Dropdown */}
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 truncate text-[11px] font-medium text-grey-vibrant">
+        <div className="min-w-0 gap-1 flex flex-col">
+          <label className="gap-1 font-medium flex items-center truncate text-[11px] text-grey-vibrant">
             <IconActivity className="size-3 shrink-0 text-primary-vibrant" />
             <span className="truncate">{tUi("status")}</span>
           </label>
@@ -369,18 +369,18 @@ export function BorealisCardHoverEditForm({
             <button
               type="button"
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className="flex h-8 w-full cursor-pointer items-center justify-between gap-1 rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2.5 text-xs font-medium text-(--foreground) transition-colors hover:border-primary/40"
+              className="h-8 gap-1 px-2.5 text-xs font-medium hover:border-primary/40 flex w-full cursor-pointer items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 text-(--foreground) transition-colors"
             >
-              <div className="flex items-center gap-1.5 truncate">
+              <div className="gap-1.5 flex items-center truncate">
                 <CurrentStatusIcon className={cn("size-3.5 shrink-0", currentStatusColor)} />
-                <span className="truncate text-xs">{currentStatusLabel}</span>
+                <span className="text-xs truncate">{currentStatusLabel}</span>
               </div>
               <IconChevronDown className="size-3 shrink-0 text-grey-vibrant" />
             </button>
             {statusDropdownOpen && (
               <div
                 style={{ zIndex: 99999 }}
-                className="absolute start-0 top-full z-[99999] mt-1 w-48 rounded-(--radius-lg) border border-(--frost-border) bg-(--frost-bg) p-1.5 text-(--foreground) shadow-2xl [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
+                className="start-0 mt-1 w-48 p-1.5 shadow-2xl absolute top-full z-[99999] rounded-(--radius-lg) border border-(--frost-border) bg-(--frost-bg) text-(--foreground) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
               >
                 {STATUS_DROPDOWN_OPTIONS.map((st) => {
                   const IconComp = getMediaListStatusIcon(st)
@@ -396,11 +396,11 @@ export function BorealisCardHoverEditForm({
                         setStatusDropdownOpen(false)
                       }}
                       className={cn(
-                        "flex w-full cursor-pointer items-center justify-between rounded-(--radius-md) px-2.5 py-1.5 text-xs font-medium transition-colors",
-                        isSelected ? "bg-primary-vibrant/15 font-semibold text-(--foreground)" : "text-grey-vibrant hover:bg-(--accent) hover:text-(--foreground)"
+                        "px-2.5 py-1.5 text-xs font-medium flex w-full cursor-pointer items-center justify-between rounded-(--radius-md) transition-colors",
+                        isSelected ? "font-semibold bg-primary-vibrant/15 text-(--foreground)" : "text-grey-vibrant hover:bg-(--accent) hover:text-(--foreground)"
                       )}
                     >
-                      <div className="flex items-center gap-2 truncate">
+                      <div className="gap-2 flex items-center truncate">
                         <IconComp className={cn("size-3.5 shrink-0", stColor)} />
                         <span className="truncate">{label}</span>
                       </div>
@@ -414,12 +414,12 @@ export function BorealisCardHoverEditForm({
         </div>
 
         {/* Score (0-10) */}
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 truncate text-[11px] font-medium text-grey-vibrant">
+        <div className="min-w-0 gap-1 flex flex-col">
+          <label className="gap-1 font-medium flex items-center truncate text-[11px] text-grey-vibrant">
             <IconStar className="size-3 shrink-0 text-primary-vibrant" />
             <span className="truncate">{tUi("score")}</span>
           </label>
-          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
+          <div className="h-8 px-2 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
             <input
               type="number"
               min={0}
@@ -432,10 +432,10 @@ export function BorealisCardHoverEditForm({
                 if (val === null || isNaN(val)) setDraftScore(null)
                 else setDraftScore(Math.min(10, Math.max(0, Math.round(val * 10) / 10)))
               }}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="text-xs font-semibold w-full [appearance:textfield] bg-transparent font-mono text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <span className="shrink-0 pe-1 text-[10px] font-medium text-grey-vibrant">/10</span>
-            <div className="flex shrink-0 flex-col gap-0.5 text-grey-vibrant">
+            <span className="pe-1 font-medium shrink-0 text-[10px] text-grey-vibrant">/10</span>
+            <div className="gap-0.5 flex shrink-0 flex-col text-grey-vibrant">
               <button
                 type="button"
                 onClick={() => {
@@ -465,20 +465,20 @@ export function BorealisCardHoverEditForm({
         </div>
 
         {/* Rewatches / Repeats */}
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 truncate text-[11px] font-medium text-grey-vibrant" title={repeatLabel}>
+        <div className="min-w-0 gap-1 flex flex-col">
+          <label className="gap-1 font-medium flex items-center truncate text-[11px] text-grey-vibrant" title={repeatLabel}>
             <IconRotate2 className="size-3 shrink-0 text-primary-vibrant" />
             <span className="truncate">{repeatLabel}</span>
           </label>
-          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
+          <div className="h-8 px-2 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
             <input
               type="number"
               min={0}
               value={draftRewatched}
               onChange={(e) => setDraftRewatched(Math.max(0, Number(e.target.value) || 0))}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="text-xs font-semibold w-full [appearance:textfield] bg-transparent font-mono text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <div className="flex shrink-0 flex-col gap-0.5 text-grey-vibrant">
+            <div className="gap-0.5 flex shrink-0 flex-col text-grey-vibrant">
               <button type="button" onClick={() => setDraftRewatched(draftRewatched + 1)} className="cursor-pointer hover:text-(--foreground)" aria-label={tUi("incRepeats")}>
                 <IconChevronUp className="size-2.5" />
               </button>
@@ -492,13 +492,13 @@ export function BorealisCardHoverEditForm({
 
       {/* Row 2: Progress */}
       {isMangaOrBook ? (
-        <div className="relative z-10 grid grid-cols-2 gap-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <label className="flex items-center gap-1 truncate text-[11px] font-medium text-grey-vibrant">
+        <div className="gap-2 relative z-10 grid grid-cols-2">
+          <div className="min-w-0 gap-1 flex flex-col">
+            <label className="gap-1 font-medium flex items-center truncate text-[11px] text-grey-vibrant">
               <IconBook className="size-3 shrink-0 text-primary-vibrant" />
               <span className="truncate">{tUi("chapters")}</span>
             </label>
-            <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
+            <div className="h-8 px-2 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
               <input
                 type="number"
                 min={0}
@@ -512,10 +512,10 @@ export function BorealisCardHoverEditForm({
                     handleStatusChange("COMPLETED")
                   }
                 }}
-                className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="text-xs font-semibold w-full [appearance:textfield] bg-transparent font-mono text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {maxChapters ? <span className="shrink-0 pe-1 text-[10px] font-medium text-grey-vibrant">/ {maxChapters}</span> : null}
-              <div className="flex shrink-0 flex-col gap-0.5 text-grey-vibrant">
+              {maxChapters ? <span className="pe-1 font-medium shrink-0 text-[10px] text-grey-vibrant">/ {maxChapters}</span> : null}
+              <div className="gap-0.5 flex shrink-0 flex-col text-grey-vibrant">
                 <button
                   type="button"
                   onClick={() => {
@@ -538,12 +538,12 @@ export function BorealisCardHoverEditForm({
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-1">
-            <label className="flex items-center gap-1 truncate text-[11px] font-medium text-grey-vibrant">
+          <div className="min-w-0 gap-1 flex flex-col">
+            <label className="gap-1 font-medium flex items-center truncate text-[11px] text-grey-vibrant">
               <IconBook2 className="size-3 shrink-0 text-primary-vibrant" />
               <span className="truncate">{tUi("volumes")}</span>
             </label>
-            <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
+            <div className="h-8 px-2 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
               <input
                 type="number"
                 min={0}
@@ -553,10 +553,10 @@ export function BorealisCardHoverEditForm({
                   const val = Math.max(0, Number(e.target.value) || 0)
                   setDraftVolumesProgress(maxVolumes ? Math.min(maxVolumes, val) : val)
                 }}
-                className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="text-xs font-semibold w-full [appearance:textfield] bg-transparent font-mono text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {maxVolumes ? <span className="shrink-0 pe-1 text-[10px] font-medium text-grey-vibrant">/ {maxVolumes}</span> : null}
-              <div className="flex shrink-0 flex-col gap-0.5 text-grey-vibrant">
+              {maxVolumes ? <span className="pe-1 font-medium shrink-0 text-[10px] text-grey-vibrant">/ {maxVolumes}</span> : null}
+              <div className="gap-0.5 flex shrink-0 flex-col text-grey-vibrant">
                 <button
                   type="button"
                   onClick={() => {
@@ -576,22 +576,22 @@ export function BorealisCardHoverEditForm({
           </div>
         </div>
       ) : isGame ? (
-        <div className="relative z-10 flex w-full flex-col gap-1">
-          <label className="flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+        <div className="gap-1 relative z-10 flex w-full flex-col">
+          <label className="gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
             <IconClock className="size-3 text-primary-vibrant" />
             <span>Playtime (Hours)</span>
           </label>
-          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
+          <div className="h-8 px-2 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
             <input
               type="number"
               min={0}
               placeholder="0"
               value={draftProgress}
               onChange={(e) => setDraftProgress(Math.max(0, Number(e.target.value) || 0))}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="text-xs font-semibold w-full [appearance:textfield] bg-transparent font-mono text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <span className="shrink-0 pe-1 text-[10px] font-medium text-grey-vibrant">hrs</span>
-            <div className="flex shrink-0 flex-col gap-0.5 text-grey-vibrant">
+            <span className="pe-1 font-medium shrink-0 text-[10px] text-grey-vibrant">hrs</span>
+            <div className="gap-0.5 flex shrink-0 flex-col text-grey-vibrant">
               <button type="button" onClick={() => setDraftProgress(draftProgress + 1)} className="cursor-pointer hover:text-(--foreground)" aria-label={tUi("incPlaytime")}>
                 <IconChevronUp className="size-2.5" />
               </button>
@@ -602,12 +602,12 @@ export function BorealisCardHoverEditForm({
           </div>
         </div>
       ) : (
-        <div className="relative z-10 flex w-full flex-col gap-1">
-          <label className="flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+        <div className="gap-1 relative z-10 flex w-full flex-col">
+          <label className="gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
             <IconDeviceTv className="size-3 text-primary-vibrant" />
             <span>{isTvOrAnime ? "Episodes" : "Progress"}</span>
           </label>
-          <div className="flex h-8 items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2">
+          <div className="h-8 px-2 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
             <input
               type="number"
               min={0}
@@ -622,10 +622,10 @@ export function BorealisCardHoverEditForm({
                   handleStatusChange("COMPLETED")
                 }
               }}
-              className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="text-xs font-semibold w-full [appearance:textfield] bg-transparent font-mono text-(--foreground) focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            {maxUnits ? <span className="shrink-0 pe-1 text-[10px] font-medium text-grey-vibrant">/ {maxUnits}</span> : null}
-            <div className="flex shrink-0 flex-col gap-0.5 text-grey-vibrant">
+            {maxUnits ? <span className="pe-1 font-medium shrink-0 text-[10px] text-grey-vibrant">/ {maxUnits}</span> : null}
+            <div className="gap-0.5 flex shrink-0 flex-col text-grey-vibrant">
               <button
                 type="button"
                 onClick={() => {
@@ -650,16 +650,16 @@ export function BorealisCardHoverEditForm({
       )}
 
       {/* Row 3: Start Date | End Date */}
-      <div className="relative z-0 grid grid-cols-2 gap-2">
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+      <div className="gap-2 relative z-0 grid grid-cols-2">
+        <div className="min-w-0 gap-1 flex flex-col">
+          <label className="gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
             <IconCalendar className="size-3 shrink-0 text-primary-vibrant" />
             <span>{tUi("startDate")}</span>
           </label>
           <BorealisDatePicker value={draftStartedAt} maxValue={draftCompletedAt || undefined} onChange={(val) => setDraftStartedAt(val || "")} placeholder={tUi("pickDate")} />
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+        <div className="min-w-0 gap-1 flex flex-col">
+          <label className="gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
             <IconCalendar className="size-3 shrink-0 text-primary-vibrant" />
             <span>{tUi("endDate")}</span>
           </label>
@@ -668,21 +668,21 @@ export function BorealisCardHoverEditForm({
       </div>
 
       {/* Row 4: Privacy Toggle */}
-      <div className="relative z-0 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55 px-2.5 py-1.5">
-        <div className="flex items-center gap-1.5">
+      <div className="px-2.5 py-1.5 relative z-0 flex items-center justify-between rounded-(--radius-md) border border-(--border) bg-(--surface)/55">
+        <div className="gap-1.5 flex items-center">
           <IconLock className="size-3.5 text-primary-vibrant" />
           <span className="text-xs font-medium text-(--foreground)">{tUi("privateEntry")}</span>
         </div>
-        <input type="checkbox" checked={draftIsPrivate} onChange={(e) => setDraftIsPrivate(e.target.checked)} className="size-4 cursor-pointer rounded border-(--border) bg-(--surface) text-primary-vibrant accent-primary" />
+        <input type="checkbox" checked={draftIsPrivate} onChange={(e) => setDraftIsPrivate(e.target.checked)} className="size-4 rounded accent-primary cursor-pointer border-(--border) bg-(--surface) text-primary-vibrant" />
       </div>
 
       {/* Row 4b: Priority Segmented Control */}
-      <div className="relative z-0 flex flex-col gap-1">
-        <label className="flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+      <div className="gap-1 relative z-0 flex flex-col">
+        <label className="gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
           <IconFlag className="size-3 text-primary-vibrant" />
           <span>{tUi("priority")}</span>
         </label>
-        <div className="grid grid-cols-4 gap-1 rounded-(--radius-lg) border border-(--border) bg-(--surface)/55 p-1">
+        <div className="gap-1 p-1 grid grid-cols-4 rounded-(--radius-lg) border border-(--border) bg-(--surface)/55">
           {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
             const isSelected = (draftPriority || "LOW").toUpperCase() === p
             const label = p === "ULTRA" ? tUi("priorityUltra") : p === "HIGH" ? tUi("priorityHigh") : p === "MEDIUM" ? tUi("priorityMed") : tUi("priorityLow")
@@ -700,7 +700,7 @@ export function BorealisCardHoverEditForm({
                 type="button"
                 onClick={() => setDraftPriority(p)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-center rounded-(--radius-md) border py-1 text-xs font-medium transition-colors select-none",
+                  "py-1 text-xs font-medium flex cursor-pointer items-center justify-center rounded-(--radius-md) border transition-colors select-none",
                   isSelected ? activeClass : "border-transparent text-grey-vibrant hover:bg-(--accent) hover:text-(--foreground)"
                 )}
               >
@@ -712,8 +712,8 @@ export function BorealisCardHoverEditForm({
       </div>
 
       {/* Row 5: Notes */}
-      <div className="relative z-0 flex flex-col gap-1">
-        <label className="flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+      <div className="gap-1 relative z-0 flex flex-col">
+        <label className="gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
           <IconFileText className="size-3 text-primary-vibrant" />
           <span>{tUi("notes")}</span>
         </label>
@@ -722,7 +722,7 @@ export function BorealisCardHoverEditForm({
           onChange={(e) => setDraftNotes(e.target.value)}
           placeholder={tUi("notesPlaceholder")}
           rows={2}
-          className="w-full resize-none rounded-(--radius-md) border border-(--border) bg-(--surface)/55 p-2 text-xs text-(--foreground) placeholder:text-grey-vibrant focus:border-primary focus:outline-none"
+          className="p-2 text-xs focus:border-primary w-full resize-none rounded-(--radius-md) border border-(--border) bg-(--surface)/55 text-(--foreground) placeholder:text-grey-vibrant focus:outline-none"
         />
       </div>
     </div>
@@ -977,9 +977,9 @@ export function BorealisCardHoverEpisodesTab({
   }, [episodes])
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 p-3">
+    <div className="gap-2 p-3 flex shrink-0 flex-col">
       {hasMultipleSeasons ? (
-        <div className="flex max-h-[380px] [scrollbar-width:thin] flex-col gap-2 overflow-y-auto pe-1">
+        <div className="gap-2 pe-1 flex max-h-[380px] [scrollbar-width:thin] flex-col overflow-y-auto">
           {candidateSeasons.map((season) => {
             const seasonNum = season.seasonNumber
             const isExpanded = expandedSeasonNum === seasonNum
@@ -991,17 +991,17 @@ export function BorealisCardHoverEpisodesTab({
             const seasonTitle = rawTitle && rawTitle.trim().toLowerCase() !== `season ${seasonNum}`.toLowerCase() ? rawTitle.trim() : null
 
             return (
-              <div key={seasonNum} className="min-h-[42px] shrink-0 overflow-hidden rounded-xl border border-(--border) bg-(--surface)/70 transition-all">
+              <div key={seasonNum} className="rounded-xl min-h-[42px] shrink-0 overflow-hidden border border-(--border) bg-(--surface)/70 transition-all">
                 {/* Season Header Accordion Trigger */}
-                <div onClick={() => toggleSeasonExpanded(seasonNum)} className="flex cursor-pointer items-center justify-between gap-2 p-2.5 transition-colors select-none hover:bg-(--accent)">
-                  <div className="flex min-w-0 items-center gap-2">
+                <div onClick={() => toggleSeasonExpanded(seasonNum)} className="gap-2 p-2.5 flex cursor-pointer items-center justify-between transition-colors select-none hover:bg-(--accent)">
+                  <div className="min-w-0 gap-2 flex items-center">
                     <span className="text-grey-vibrant">{isExpanded ? <IconChevronDown className="size-4 shrink-0" /> : <IconChevronRight className="size-4 shrink-0" />}</span>
-                    <span className="truncate text-xs font-semibold text-(--foreground)">
+                    <span className="text-xs font-semibold truncate text-(--foreground)">
                       Season {seasonNum}
                       {seasonTitle ? ` • ${seasonTitle}` : ""}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-full border border-(--border) bg-(--accent) px-2 py-0.5 font-mono text-[10px] font-bold text-(--foreground) tabular-nums">
+                  <span className="px-2 py-0.5 font-bold shrink-0 rounded-full border border-(--border) bg-(--accent) font-mono text-[10px] text-(--foreground) tabular-nums">
                     {watchedInSeason} / {count}
                   </span>
                 </div>
@@ -1009,7 +1009,7 @@ export function BorealisCardHoverEpisodesTab({
                 {/* Episodes inside expanded season - Scrollable list */}
                 {isExpanded &&
                   (count > 0 ? (
-                    <div className="flex max-h-64 [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto border-t border-(--border) bg-(--background)/50 p-2 pe-1">
+                    <div className="max-h-64 gap-1.5 p-2 pe-1 flex [scrollbar-width:thin] flex-col overflow-y-auto border-t border-(--border) bg-(--background)/50">
                       {Array.from({ length: count }, (_, idx) => {
                         const epNum = idx + 1
                         const ep = season.episodes?.find((e: any) => Number(e.episodeNumber ?? e.number) === epNum) || seasonEps.find((e: any) => Number(e.number ?? e.episodeNumber) === epNum) || episodeMap.get(epNum)
@@ -1022,23 +1022,21 @@ export function BorealisCardHoverEpisodesTab({
                             type="button"
                             onClick={() => handleToggleWatched(seasonNum, epNum)}
                             className={cn(
-                              "flex w-full items-center justify-between gap-2 rounded-lg border p-2 text-start text-xs font-medium transition-colors select-none",
+                              "gap-2 p-2 text-xs font-medium flex w-full items-center justify-between rounded-lg border text-start transition-colors select-none",
                               canEditEpisodes ? "cursor-pointer" : "cursor-default",
-                              watched
-                                ? "border-primary/40 bg-primary-vibrant/10"
-                                : "border-(--border) bg-(--surface)/70 hover:bg-(--accent)"
+                              watched ? "border-primary/40 bg-primary-vibrant/10" : "border-(--border) bg-(--surface)/70 hover:bg-(--accent)"
                             )}
                           >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary-vibrant" : "font-semibold text-(--foreground)")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
+                            <div className="min-w-0 gap-2 flex items-center">
+                              <span className={cn("text-xs truncate font-mono", watched ? "font-bold text-primary-vibrant" : "font-semibold text-(--foreground)")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
                                 #{epNum}
                                 {cleanTitle ? ` - ${cleanTitle}` : ""}
                               </span>
                             </div>
                             <div
                               className={cn(
-                                "flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                                watched ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-(--border) bg-(--background) text-transparent hover:border-primary/50"
+                                "size-4.5 flex shrink-0 items-center justify-center rounded-md border transition-colors",
+                                watched ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "hover:border-primary/50 border-(--border) bg-(--background) text-transparent"
                               )}
                             >
                               {watched && <IconCheck className="size-3 stroke-[2.5]" />}
@@ -1048,14 +1046,14 @@ export function BorealisCardHoverEpisodesTab({
                       })}
                     </div>
                   ) : (
-                    <div className="p-3 text-center text-xs text-grey-vibrant">{tUi("noEpisodesListed")}</div>
+                    <div className="p-3 text-xs text-center text-grey-vibrant">{tUi("noEpisodesListed")}</div>
                   ))}
               </div>
             )
           })}
         </div>
       ) : totalEpisodeCount && totalEpisodeCount > 0 ? (
-        <div className="flex max-h-[380px] [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto pe-1">
+        <div className="gap-1.5 pe-1 flex max-h-[380px] [scrollbar-width:thin] flex-col overflow-y-auto">
           {Array.from({ length: totalEpisodeCount }, (_, idx) => {
             const epNum = idx + 1
             const watched = epNum <= draftProgress
@@ -1068,21 +1066,21 @@ export function BorealisCardHoverEpisodesTab({
                 type="button"
                 onClick={() => handleAnimeToggle(epNum)}
                 className={cn(
-                  "flex w-full items-center justify-between gap-2 rounded-lg border p-2 text-start text-xs font-medium transition-colors select-none",
+                  "gap-2 p-2 text-xs font-medium flex w-full items-center justify-between rounded-lg border text-start transition-colors select-none",
                   canEditEpisodes ? "cursor-pointer" : "cursor-default",
                   watched ? "border-primary/40 bg-primary-vibrant/10" : "border-(--border) bg-(--surface)/70 hover:bg-(--accent)"
                 )}
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary-vibrant" : "font-semibold text-(--foreground)")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
+                <div className="min-w-0 gap-2 flex items-center">
+                  <span className={cn("text-xs truncate font-mono", watched ? "font-bold text-primary-vibrant" : "font-semibold text-(--foreground)")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
                     #{epNum}
                     {cleanTitle ? ` - ${cleanTitle}` : ""}
                   </span>
                 </div>
                 <div
                   className={cn(
-                    "flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                    watched ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-(--border) bg-(--background) text-transparent hover:border-primary/50"
+                    "size-4.5 flex shrink-0 items-center justify-center rounded-md border transition-colors",
+                    watched ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "hover:border-primary/50 border-(--border) bg-(--background) text-transparent"
                   )}
                 >
                   {watched && <IconCheck className="size-3 stroke-[2.5]" />}
@@ -1092,7 +1090,7 @@ export function BorealisCardHoverEpisodesTab({
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-8 text-center text-grey-vibrant">
+        <div className="py-8 flex flex-col items-center justify-center text-center text-grey-vibrant">
           <IconDeviceTv className="mb-1 size-6 text-grey-vibrant/70" />
           <span className="text-xs">{tUi("noEpisodeListAvailable")}</span>
         </div>
@@ -1152,18 +1150,18 @@ export function BorealisCardHoverRewatchesTab({
   }
 
   return (
-    <div className="flex shrink-0 flex-col gap-3 p-4">
+    <div className="gap-3 p-4 flex shrink-0 flex-col">
       {sessions.length > 0 ? (
-        <div className="flex max-h-60 [scrollbar-width:thin] flex-col gap-2 overflow-y-auto overscroll-contain pe-1">
+        <div className="max-h-60 gap-2 pe-1 flex [scrollbar-width:thin] flex-col overflow-y-auto overscroll-contain">
           {sessions.map((item: any, idx: number) => (
-            <div key={idx} className="flex flex-col gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2.5">
+            <div key={idx} className="gap-2 rounded-xl border-zinc-800 bg-zinc-900/60 p-2.5 flex flex-col border">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white">
                   {repeatLabel.singular} #{idx + 1}
-                  {idx === sessions.length - 1 ? <span className="ms-1.5 text-[10px] font-normal text-primary-vibrant">{tUi("latestTag")}</span> : null}
+                  {idx === sessions.length - 1 ? <span className="ms-1.5 font-normal text-[10px] text-primary-vibrant">{tUi("latestTag")}</span> : null}
                 </span>
                 {isHoverCardEditing && config.canEdit && (
-                  <button type="button" onClick={() => handleRemoveSession(idx)} className="cursor-pointer p-0.5 text-zinc-500 transition-colors hover:text-red-400" aria-label={`Remove ${repeatLabel.singular} ${idx + 1}`}>
+                  <button type="button" onClick={() => handleRemoveSession(idx)} className="p-0.5 text-zinc-500 hover:text-red-400 cursor-pointer transition-colors" aria-label={`Remove ${repeatLabel.singular} ${idx + 1}`}>
                     <IconTrash className="size-3.5" />
                   </button>
                 )}
@@ -1172,13 +1170,13 @@ export function BorealisCardHoverRewatchesTab({
               {isHoverCardEditing ? (
                 <>
                   {/* Start Date & End Date Pickers */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-semibold text-zinc-400">{tUi("startDate")}</span>
+                  <div className="gap-2 grid grid-cols-2">
+                    <div className="gap-1 flex flex-col">
+                      <span className="font-semibold text-zinc-400 text-[10px]">{tUi("startDate")}</span>
                       <BorealisDatePicker value={item.startedAt} maxValue={item.completedAt || undefined} onChange={(d) => handleUpdateSession(idx, { startedAt: d || null })} placeholder={tUi("startDatePlaceholder")} />
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-semibold text-zinc-400">{tUi("endDate")}</span>
+                    <div className="gap-1 flex flex-col">
+                      <span className="font-semibold text-zinc-400 text-[10px]">{tUi("endDate")}</span>
                       <BorealisDatePicker value={item.completedAt} minValue={item.startedAt || undefined} onChange={(d) => handleUpdateSession(idx, { completedAt: d || null })} placeholder={tUi("endDatePlaceholder")} />
                     </div>
                   </div>
@@ -1189,25 +1187,25 @@ export function BorealisCardHoverRewatchesTab({
                     value={item.notes || ""}
                     onChange={(e) => handleUpdateSession(idx, { notes: e.target.value })}
                     placeholder={tUi("sessionNotesPlaceholder")}
-                    className="border-frost bg-frost/80 w-full rounded-lg border px-2 py-1 text-xs text-white backdrop-blur-md placeholder:text-zinc-500 focus:border-primary focus:outline-none"
+                    className="px-2 py-1 text-xs text-white backdrop-blur-md placeholder:text-zinc-500 focus:border-primary w-full rounded-lg border border-frost bg-frost/80 focus:outline-none"
                   />
                 </>
               ) : (
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-300">
-                    <IconCalendar className="size-3.5 shrink-0 text-zinc-400" />
+                <div className="gap-1 flex flex-col">
+                  <div className="gap-1.5 text-zinc-300 flex items-center font-mono text-[11px]">
+                    <IconCalendar className="size-3.5 text-zinc-400 shrink-0" />
                     <span>
                       {item.startedAt || "—"} {item.completedAt ? `→ ${item.completedAt}` : ""}
                     </span>
                   </div>
-                  {item.notes ? <p className="line-clamp-2 font-sans text-xs text-zinc-300 italic">{item.notes}</p> : null}
+                  {item.notes ? <p className="text-xs text-zinc-300 line-clamp-2 font-sans italic">{item.notes}</p> : null}
                 </div>
               )}
             </div>
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
+        <div className="py-8 flex flex-col items-center justify-center text-center">
           <IconRotate2 className="mb-1 size-6 text-primary-vibrant" />
           <span className="text-xs font-medium text-foreground">No {repeatLabel.plural.toLowerCase()} recorded yet</span>
         </div>
@@ -1556,17 +1554,17 @@ export function BorealisCardHoverConnectionsTab({
   if (searchProvider) {
     const activeId = connections[searchProvider.key]?.id
     return (
-      <div className="flex shrink-0 flex-col gap-3 p-4">
-        <div className="flex items-center gap-2">
+      <div className="gap-3 p-4 flex shrink-0 flex-col">
+        <div className="gap-2 flex items-center">
           <button
             type="button"
             onClick={() => setSearchProvider(null)}
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:bg-(--accent)"
+            className="size-7 flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:bg-(--accent)"
             aria-label={tUi("back")}
           >
             <IconChevronLeft className="size-3.5" />
           </button>
-          <span className={cn("inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", searchProvider.badgeColor)}>{searchProvider.name}</span>
+          <span className={cn("px-2 py-0.5 font-bold inline-flex shrink-0 items-center rounded-md border font-mono text-[10px] uppercase", searchProvider.badgeColor)}>{searchProvider.name}</span>
         </div>
 
         <form
@@ -1574,32 +1572,36 @@ export function BorealisCardHoverConnectionsTab({
             e.preventDefault()
             void executeSearch(searchProvider, searchQuery)
           }}
-          className="flex items-center gap-2"
+          className="gap-2 flex items-center"
         >
-          <div className="relative min-w-0 flex-1">
-            <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+          <div className="min-w-0 relative flex-1">
+            <IconSearch className="start-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
             <input
               type="text"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tUi("searchConnectionsPlaceholder")}
-              className="h-8 w-full rounded-lg border border-(--border) bg-(--surface) ps-8 pe-2 text-xs text-(--foreground) placeholder:text-grey-vibrant focus:border-primary/60 focus:outline-none"
+              className="h-8 ps-8 pe-2 text-xs focus:border-primary/60 w-full rounded-lg border border-(--border) bg-(--surface) text-(--foreground) placeholder:text-grey-vibrant focus:outline-none"
             />
           </div>
-          <button type="submit" disabled={isSearching || !searchQuery.trim()} className="h-8 shrink-0 cursor-pointer rounded-lg bg-primary-vibrant px-3 text-xs font-semibold text-primary-vibrant-foreground hover:bg-primary-vibrant/90 disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={isSearching || !searchQuery.trim()}
+            className="h-8 px-3 text-xs font-semibold text-primary-vibrant-foreground shrink-0 cursor-pointer rounded-lg bg-primary-vibrant hover:bg-primary-vibrant/90 disabled:opacity-50"
+          >
             {isSearching ? <IconLoader2 className="size-3.5 animate-spin" /> : tUi("search")}
           </button>
         </form>
 
-        <div className="flex max-h-64 [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto pe-1">
+        <div className="max-h-64 gap-1.5 pe-1 flex [scrollbar-width:thin] flex-col overflow-y-auto">
           {isSearching && (
-            <div className="flex items-center justify-center py-6 text-grey-vibrant">
+            <div className="py-6 flex items-center justify-center text-grey-vibrant">
               <IconLoader2 className="size-5 animate-spin text-primary-vibrant" />
             </div>
           )}
           {!isSearching && searchError && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-400">
+            <div className="gap-2 border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-400 flex items-center rounded-lg border">
               <IconAlertCircle className="size-4 shrink-0" />
               <span>{searchError}</span>
             </div>
@@ -1608,19 +1610,19 @@ export function BorealisCardHoverConnectionsTab({
             searchResults.map((result, idx) => {
               const isCurrent = activeId != null && String(activeId) === String(result.externalId)
               return (
-                <div key={`${result.externalId}-${idx}`} className={cn("flex items-center justify-between gap-2 rounded-xl border p-2", isCurrent ? "border-primary/50 bg-primary-vibrant/10" : "border-(--border) bg-(--surface)/75")}>
-                  <div className="flex min-w-0 items-center gap-2">
+                <div key={`${result.externalId}-${idx}`} className={cn("gap-2 rounded-xl p-2 flex items-center justify-between border", isCurrent ? "border-primary/50 bg-primary-vibrant/10" : "border-(--border) bg-(--surface)/75")}>
+                  <div className="min-w-0 gap-2 flex items-center">
                     {result.coverImage ? (
                       <img src={result.coverImage} alt={result.title} loading="lazy" className="h-12 w-8 shrink-0 rounded-md border border-(--border) bg-(--accent) object-cover" />
                     ) : (
-                      <div className="flex h-12 w-8 shrink-0 items-center justify-center rounded-md border border-(--border) bg-(--accent) text-grey-vibrant">
+                      <div className="h-12 w-8 flex shrink-0 items-center justify-center rounded-md border border-(--border) bg-(--accent) text-grey-vibrant">
                         <IconPhotoOff className="size-3.5" />
                       </div>
                     )}
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-xs font-semibold text-(--foreground)">{result.title}</span>
+                    <div className="min-w-0 flex flex-col">
+                      <span className="text-xs font-semibold truncate text-(--foreground)">{result.title}</span>
                       {result.titleSecondary && <span className="truncate text-[10px] text-grey-vibrant">{result.titleSecondary}</span>}
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-medium text-grey-vibrant">
+                      <div className="mt-0.5 gap-1.5 font-medium flex flex-wrap items-center font-mono text-[10px] text-grey-vibrant">
                         {result.format && <span className="uppercase">{result.format}</span>}
                         {result.releaseYear && <span>{result.releaseYear}</span>}
                         <span>#{result.externalId}</span>
@@ -1628,7 +1630,7 @@ export function BorealisCardHoverConnectionsTab({
                     </div>
                   </div>
                   {isCurrent ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-primary-vibrant">
+                    <span className="gap-1 font-semibold inline-flex shrink-0 items-center text-[10px] text-primary-vibrant">
                       <IconCheck className="size-3" />
                       {tUi("linked")}
                     </span>
@@ -1636,7 +1638,7 @@ export function BorealisCardHoverConnectionsTab({
                     <button
                       type="button"
                       onClick={() => handleSelectResult(searchProvider, result)}
-                      className="shrink-0 cursor-pointer rounded-md bg-primary-vibrant px-2.5 py-1 text-[11px] font-semibold text-primary-vibrant-foreground hover:bg-primary-vibrant/90"
+                      className="px-2.5 py-1 font-semibold text-primary-vibrant-foreground shrink-0 cursor-pointer rounded-md bg-primary-vibrant text-[11px] hover:bg-primary-vibrant/90"
                     >
                       {tUi("select")}
                     </button>
@@ -1650,21 +1652,21 @@ export function BorealisCardHoverConnectionsTab({
   }
 
   return (
-    <div className="flex min-h-0 flex-col gap-3 p-4">
+    <div className="min-h-0 gap-3 p-4 flex flex-col">
       {/* View mode: Render currently connected ones with full details */}
       {!isHoverCardEditing && (
-        <div className="flex max-h-[380px] [scrollbar-width:thin] flex-col gap-2 overflow-y-auto overscroll-contain pe-1">
+        <div className="gap-2 pe-1 flex max-h-[380px] [scrollbar-width:thin] flex-col overflow-y-auto overscroll-contain">
           {connectedProviders.length > 0 ? (
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               {connectedProviders.map((prov) => (
-                <div key={prov.key} className="flex items-center justify-between gap-2.5 rounded-xl border border-primary/40 bg-primary-vibrant/10 p-2.5 backdrop-blur-md transition-colors">
-                  <div className="flex min-w-0 items-center gap-2">
-                    {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover" />}
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className={cn("inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
-                      <span className="truncate text-xs font-semibold text-(--foreground)">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : tUi("connected"))}</span>
+                <div key={prov.key} className="gap-2.5 rounded-xl border-primary/40 p-2.5 backdrop-blur-md flex items-center justify-between border bg-primary-vibrant/10 transition-colors">
+                  <div className="min-w-0 gap-2 flex items-center">
+                    {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 rounded border-zinc-700 shrink-0 border object-cover" />}
+                    <div className="min-w-0 gap-0.5 flex flex-col">
+                      <span className={cn("px-2 py-0.5 font-bold inline-flex w-fit shrink-0 items-center rounded-md border font-mono text-[10px] uppercase", prov.badgeColor)}>{prov.name}</span>
+                      <span className="text-xs font-semibold truncate text-(--foreground)">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : tUi("connected"))}</span>
                       {((prov.connData?.id && prov.connData.id !== "linked") || prov.detectedId || prov.connData?.year || prov.connData?.format) && (
-                        <span className="truncate font-mono text-[10px] font-medium text-grey-vibrant">
+                        <span className="font-medium truncate font-mono text-[10px] text-grey-vibrant">
                           {[prov.connData?.format, prov.connData?.year, prov.connData?.id && prov.connData.id !== "linked" ? `#${prov.connData.id}` : prov.detectedId ? `#${prov.detectedId}` : null].filter(Boolean).join(" · ")}
                         </span>
                       )}
@@ -1677,7 +1679,7 @@ export function BorealisCardHoverConnectionsTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:bg-(--accent)"
+                      className="size-7 flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:bg-(--accent)"
                       title={`Open ${prov.name}`}
                       aria-label={`Open ${prov.name}`}
                     >
@@ -1688,7 +1690,7 @@ export function BorealisCardHoverConnectionsTab({
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
+            <div className="py-8 flex flex-col items-center justify-center text-center">
               <IconLink className="mb-1 size-6 text-primary-vibrant" />
               <span className="text-xs font-medium text-foreground">{tUi("noActiveConnections")}</span>
             </div>
@@ -1698,29 +1700,29 @@ export function BorealisCardHoverConnectionsTab({
 
       {/* Edit mode: Render currently connected ones + all available ones with Connect/Disconnect options */}
       {isHoverCardEditing && (
-        <div className="flex max-h-[380px] [scrollbar-width:thin] flex-col gap-2.5 overflow-y-auto overscroll-contain pe-1">
+        <div className="gap-2.5 pe-1 flex max-h-[380px] [scrollbar-width:thin] flex-col overflow-y-auto overscroll-contain">
           {connectedProviders.length > 0 && (
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               {connectedProviders.map((prov) => (
-                <div key={prov.key} className="flex items-center justify-between gap-2.5 rounded-xl border border-primary/40 bg-primary-vibrant/10 p-2.5 backdrop-blur-md transition-colors">
-                  <div className="flex min-w-0 items-center gap-2">
-                    {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover" />}
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className={cn("inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
-                      <span className="truncate text-xs font-semibold text-foreground">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : "Linked")}</span>
+                <div key={prov.key} className="gap-2.5 rounded-xl border-primary/40 p-2.5 backdrop-blur-md flex items-center justify-between border bg-primary-vibrant/10 transition-colors">
+                  <div className="min-w-0 gap-2 flex items-center">
+                    {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 rounded border-zinc-700 shrink-0 border object-cover" />}
+                    <div className="min-w-0 gap-0.5 flex flex-col">
+                      <span className={cn("px-2 py-0.5 font-bold inline-flex w-fit shrink-0 items-center rounded-md border font-mono text-[10px] uppercase", prov.badgeColor)}>{prov.name}</span>
+                      <span className="text-xs font-semibold truncate text-foreground">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : "Linked")}</span>
                       {((prov.connData?.id && prov.connData.id !== "linked") || prov.detectedId || prov.connData?.year || prov.connData?.format) && (
-                        <span className="truncate font-mono text-[10px] font-medium text-foreground/70">
+                        <span className="font-medium truncate font-mono text-[10px] text-foreground/70">
                           {[prov.connData?.format, prov.connData?.year, prov.connData?.id && prov.connData.id !== "linked" ? `#${prov.connData.id}` : prov.detectedId ? `#${prov.detectedId}` : null].filter(Boolean).join(" · ")}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="gap-1.5 flex shrink-0 items-center">
                     <button
                       type="button"
                       onClick={() => openSearch(prov)}
-                      className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:border-primary/50 hover:text-primary-vibrant"
+                      className="size-7 hover:border-primary/50 flex cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:text-primary-vibrant"
                       title={`Change ${prov.name} link`}
                       aria-label={`Change ${prov.name} link`}
                     >
@@ -1732,7 +1734,7 @@ export function BorealisCardHoverConnectionsTab({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:border-primary/50 hover:text-primary-vibrant"
+                        className="size-7 hover:border-primary/50 flex shrink-0 items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--foreground) transition-colors hover:text-primary-vibrant"
                         title={`Open ${prov.name}`}
                         aria-label={`Open ${prov.name}`}
                       >
@@ -1742,7 +1744,7 @@ export function BorealisCardHoverConnectionsTab({
                     <button
                       type="button"
                       onClick={() => handleDisconnect(prov.key)}
-                      className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 transition-colors hover:border-red-500/50 hover:bg-red-500/20"
+                      className="size-7 border-red-500/30 bg-red-500/10 text-red-400 hover:border-red-500/50 hover:bg-red-500/20 flex cursor-pointer items-center justify-center rounded-lg border transition-colors"
                       title={`Disconnect ${prov.name}`}
                       aria-label={`Disconnect ${prov.name}`}
                     >
@@ -1757,17 +1759,17 @@ export function BorealisCardHoverConnectionsTab({
           {connectedProviders.length > 0 && unconnectedProviders.length > 0 && <div className="my-0.5 border-t border-(--border)" />}
 
           {unconnectedProviders.length > 0 && (
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               {unconnectedProviders.map((prov) => (
-                <div key={prov.key} className="flex items-center justify-between gap-2.5 rounded-xl border border-(--border) bg-(--surface)/70 p-2.5 transition-colors hover:border-primary/30">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className={cn("inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
+                <div key={prov.key} className="gap-2.5 rounded-xl p-2.5 hover:border-primary/30 flex items-center justify-between border border-(--border) bg-(--surface)/70 transition-colors">
+                  <div className="min-w-0 gap-2 flex items-center">
+                    <span className={cn("px-2 py-0.5 font-bold inline-flex shrink-0 items-center rounded-md border font-mono text-[10px] uppercase", prov.badgeColor)}>{prov.name}</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => openSearch(prov)}
-                    className="flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-primary/40 bg-primary-vibrant/15 px-2.5 text-xs font-semibold text-foreground backdrop-blur-md transition-colors hover:border-primary/60 hover:bg-primary-vibrant/25"
+                    className="h-7 gap-1 border-primary/40 px-2.5 text-xs font-semibold backdrop-blur-md hover:border-primary/60 flex shrink-0 cursor-pointer items-center rounded-lg border bg-primary-vibrant/15 text-foreground transition-colors hover:bg-primary-vibrant/25"
                   >
                     <IconPlus className="size-3.5 text-primary-vibrant" />
                     <span>{tUi("connect")}</span>
@@ -1944,21 +1946,21 @@ export function BorealisCardHoverWatchlistsTab({
   const canEdit = config?.canEdit !== false
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 p-4">
+    <div className="gap-2 p-4 flex shrink-0 flex-col">
       {canEdit && isHoverCardEditing && (
-        <form onSubmit={handleCreate} className="flex items-center gap-2">
+        <form onSubmit={handleCreate} className="gap-2 flex items-center">
           <input
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder={tUi("newListNamePlaceholder")}
             disabled={isCreatingList}
-            className="h-8 min-w-0 flex-1 rounded-lg border border-(--border) bg-(--surface) px-2.5 text-xs text-(--foreground) placeholder:text-grey-vibrant focus:border-primary/60 focus:outline-none"
+            className="h-8 min-w-0 px-2.5 text-xs focus:border-primary/60 flex-1 rounded-lg border border-(--border) bg-(--surface) text-(--foreground) placeholder:text-grey-vibrant focus:outline-none"
           />
           <button
             type="submit"
             disabled={!newName.trim() || isCreatingList}
-            className="flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-primary-vibrant px-2.5 text-xs font-semibold text-primary-vibrant-foreground hover:bg-primary-vibrant/90 disabled:opacity-50"
+            className="h-8 gap-1 px-2.5 text-xs font-semibold text-primary-vibrant-foreground flex shrink-0 cursor-pointer items-center rounded-lg bg-primary-vibrant hover:bg-primary-vibrant/90 disabled:opacity-50"
           >
             {isCreatingList ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconPlus className="size-3.5" />}
             <span>{tUi("create")}</span>
@@ -1967,18 +1969,18 @@ export function BorealisCardHoverWatchlistsTab({
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-2 text-xs text-red-400">
+        <div className="gap-2 border-red-500/30 bg-red-500/10 p-2 text-xs text-red-400 flex items-center rounded-lg border">
           <IconAlertCircle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-8">
+        <div className="py-8 flex items-center justify-center">
           <IconLoader2 className="size-5 animate-spin text-primary-vibrant" />
         </div>
       ) : lists.length > 0 ? (
-        <div className="flex flex-col gap-1.5 pe-1">
+        <div className="gap-1.5 pe-1 flex flex-col">
           {lists.map((wl) => {
             const checked = isChecked(wl)
             const isOperating = Boolean(operatingIds[wl.id])
@@ -1986,15 +1988,15 @@ export function BorealisCardHoverWatchlistsTab({
               <div
                 key={wl.id}
                 className={cn(
-                  "flex items-center justify-between gap-2.5 rounded-xl border p-2.5 backdrop-blur-md transition-colors",
-                  checked ? "border-primary/40 bg-primary-vibrant/10" : "border-(--border) bg-(--surface)/70 hover:border-primary/30"
+                  "gap-2.5 rounded-xl p-2.5 backdrop-blur-md flex items-center justify-between border transition-colors",
+                  checked ? "border-primary/40 bg-primary-vibrant/10" : "hover:border-primary/30 border-(--border) bg-(--surface)/70"
                 )}
               >
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0 gap-2 flex items-center">
                   <IconFolder className="size-4 shrink-0 text-primary-vibrant" />
-                  <span className="truncate text-xs font-semibold text-(--foreground)">{wl.name}</span>
+                  <span className="text-xs font-semibold truncate text-(--foreground)">{wl.name}</span>
                   {wl.isPrivate && <IconLock className="size-3 shrink-0 text-grey-vibrant" />}
-                  <span className="shrink-0 rounded-full border border-(--border) bg-(--accent) px-1.5 py-0.5 font-mono text-[10px] font-medium text-(--foreground) tabular-nums">{wl.entriesCount}</span>
+                  <span className="px-1.5 py-0.5 font-medium shrink-0 rounded-full border border-(--border) bg-(--accent) font-mono text-[10px] text-(--foreground) tabular-nums">{wl.entriesCount}</span>
                 </div>
                 {canEdit && isHoverCardEditing ? (
                   <button
@@ -2005,14 +2007,14 @@ export function BorealisCardHoverWatchlistsTab({
                     disabled={isOperating}
                     onClick={() => toggle(wl)}
                     className={cn(
-                      "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:opacity-50",
-                      checked ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground shadow-xs hover:bg-primary-vibrant/90" : "border-(--border) bg-(--surface) text-(--foreground) hover:bg-(--accent)"
+                      "size-7 flex shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:opacity-50",
+                      checked ? "border-primary text-primary-vibrant-foreground shadow-xs bg-primary-vibrant hover:bg-primary-vibrant/90" : "border-(--border) bg-(--surface) text-(--foreground) hover:bg-(--accent)"
                     )}
                   >
                     {isOperating ? <IconLoader2 className="size-3.5 animate-spin" /> : checked ? <IconCheck className="size-3.5 stroke-[3]" /> : <IconPlus className="size-3.5" />}
                   </button>
                 ) : checked ? (
-                  <div className="flex size-7 shrink-0 items-center justify-center text-primary-vibrant" title={tUi("includedInList")}>
+                  <div className="size-7 flex shrink-0 items-center justify-center text-primary-vibrant" title={tUi("includedInList")}>
                     <IconCheck className="size-4 stroke-[2.5]" />
                   </div>
                 ) : null}
@@ -2021,7 +2023,7 @@ export function BorealisCardHoverWatchlistsTab({
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
+        <div className="py-8 flex flex-col items-center justify-center text-center">
           <IconFolder className="mb-1 size-6 text-primary-vibrant" />
           <span className="text-xs font-medium text-foreground">{tUi("noCustomLists")}</span>
         </div>

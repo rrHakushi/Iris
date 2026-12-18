@@ -13,11 +13,7 @@ export type SidebarRailProps = React.ComponentPropsWithoutRef<"button">
 /**
  * Slim interactive edge rail on desktop {@link Sidebar} to toggle expanded/collapsed state.
  */
-export function SidebarRail({
-  className,
-  onClick,
-  ...props
-}: SidebarRailProps) {
+export function SidebarRail({ className, onClick, ...props }: SidebarRailProps) {
   const { toggleSidebar, position } = useSidebar()
   const isRight = position === "right"
 
@@ -33,12 +29,7 @@ export function SidebarRail({
           toggleSidebar()
         }
       }}
-      className={cn(
-        "absolute inset-y-0 z-20 hidden w-2 cursor-ew-resize transition-colors sm:block",
-        "hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_30%,transparent)]",
-        isRight ? "-start-1" : "-end-1",
-        className
-      )}
+      className={cn("inset-y-0 w-2 sm:block absolute z-20 hidden cursor-ew-resize transition-colors", "hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_30%,transparent)]", isRight ? "-start-1" : "-end-1", className)}
       {...props}
     />
   )

@@ -68,30 +68,30 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
   const maxDailyCount = Math.max(...dayOfWeekData.map((d) => d.count), 1)
 
   return (
-    <Card className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface) flex flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
+    <Card className="rounded-2xl p-5 shadow-xs backdrop-blur-xl flex flex-col border border-(--border) bg-(--surface) transition-all hover:border-(--border) hover:bg-(--surface)">
       {/* Header with Title and Mode Switcher */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{activeTab === "monthly" ? "Monthly Activity" : activeTab === "weekly" ? "Weekly Activity" : "Days of the Week"}</h3>
+      <div className="mb-4 gap-3 flex flex-wrap items-center justify-between">
+        <h3 className="text-sm font-semibold tracking-wide font-heading text-(--foreground) uppercase">{activeTab === "monthly" ? "Monthly Activity" : activeTab === "weekly" ? "Weekly Activity" : "Days of the Week"}</h3>
 
-        <div className="border-(--border)/60 bg-(--surface)/30 flex items-center gap-1 rounded-xl border p-1 backdrop-blur-sm">
+        <div className="gap-1 rounded-xl p-1 backdrop-blur-sm flex items-center border border-(--border)/60 bg-(--surface)/30">
           <button
             type="button"
             onClick={() => setActiveTab("monthly")}
-            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "monthly" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
+            className={cn("px-2.5 py-1 text-xs font-semibold rounded-lg transition-all", activeTab === "monthly" ? "text-white shadow-xs bg-(--color-primary-vibrant)" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
           >
             Monthly
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("weekly")}
-            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "weekly" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
+            className={cn("px-2.5 py-1 text-xs font-semibold rounded-lg transition-all", activeTab === "weekly" ? "text-white shadow-xs bg-(--color-primary-vibrant)" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
           >
             Weekly
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("days")}
-            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "days" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
+            className={cn("px-2.5 py-1 text-xs font-semibold rounded-lg transition-all", activeTab === "days" ? "text-white shadow-xs bg-(--color-primary-vibrant)" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
           >
             Days of Week
           </button>
@@ -112,12 +112,12 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
 
             return (
               <div key={year} className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold">
+                <div className="text-xs font-semibold flex items-center justify-between">
                   <span className="font-heading text-(--foreground)">{year}</span>
                   <span className="text-(--color-grey-vibrant)">{yearTotal.toLocaleString()} titles</span>
                 </div>
 
-                <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
+                <div className="gap-2 sm:grid-cols-12 grid grid-cols-6">
                   {MONTH_NAMES.map((name, idx) => {
                     const monthNum = idx + 1
                     const count = monthMap[monthNum] || 0
@@ -137,9 +137,9 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                     }
 
                     return (
-                      <div key={name} className={cn("flex flex-col items-center justify-center rounded-xl border p-2 text-center transition-all hover:scale-105", intensityClass)} title={`${name} ${year}: ${count} titles`}>
+                      <div key={name} className={cn("rounded-xl p-2 flex flex-col items-center justify-center border text-center transition-all hover:scale-105", intensityClass)} title={`${name} ${year}: ${count} titles`}>
                         <span className="text-[10px] uppercase">{name}</span>
-                        <span className="mt-0.5 font-heading text-xs">{count > 0 ? count : "—"}</span>
+                        <span className="mt-0.5 text-xs font-heading">{count > 0 ? count : "—"}</span>
                       </div>
                     )
                   })}
@@ -154,7 +154,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
       {activeTab === "weekly" && (
         <div className="space-y-6">
           {currentWeeklyYears.length === 0 ? (
-            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noWeeklyActivity")}</p>
+            <p className="py-4 text-xs text-center text-(--color-grey-vibrant)">{t("noWeeklyActivity")}</p>
           ) : (
             currentWeeklyYears.map((year) => {
               const yearData = weeklyData.filter((d) => d.year === year)
@@ -174,12 +174,12 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
 
               return (
                 <div key={year} className="space-y-3">
-                  <div className="flex items-center justify-between text-xs font-semibold">
+                  <div className="text-xs font-semibold flex items-center justify-between">
                     <span className="font-heading text-(--foreground)">{year}</span>
                     <span className="text-(--color-grey-vibrant)">{yearTotal.toLocaleString()} titles</span>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <div className="gap-3 sm:grid-cols-2 xl:grid-cols-4 grid grid-cols-1">
                     {quarters.map((q) => {
                       const weeksInQuarter: number[] = []
                       let qTotal = 0
@@ -189,15 +189,15 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                       }
 
                       return (
-                        <div key={q.label} className="space-y-2 rounded-xl border border-(--border)/40 bg-(--background)/30 p-3">
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-(--color-grey-vibrant)">
+                        <div key={q.label} className="space-y-2 rounded-xl p-3 border border-(--border)/40 bg-(--background)/30">
+                          <div className="font-semibold flex items-center justify-between text-[11px] text-(--color-grey-vibrant)">
                             <span>
-                              {q.label} <span className="text-[10px] font-normal">({q.range})</span>
+                              {q.label} <span className="font-normal text-[10px]">({q.range})</span>
                             </span>
                             <span className="tabular-nums">{qTotal.toLocaleString()} titles</span>
                           </div>
 
-                          <div className="grid grid-cols-7 gap-1">
+                          <div className="gap-1 grid grid-cols-7">
                             {weeksInQuarter.map((weekNum) => {
                               const count = weekMap[weekNum] || 0
                               const ratio = count / maxWeeklyCount
@@ -218,11 +218,11 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                               return (
                                 <div
                                   key={weekNum}
-                                  className={cn("flex h-8 cursor-default flex-col items-center justify-center rounded-lg border text-center transition-all hover:scale-110", intensityClass)}
+                                  className={cn("h-8 flex cursor-default flex-col items-center justify-center rounded-lg border text-center transition-all hover:scale-110", intensityClass)}
                                   title={`Week ${weekNum} (${year}): ${count} titles`}
                                 >
                                   <span className="font-mono text-[9px] leading-none">W{weekNum}</span>
-                                  {count > 0 ? <span className="mt-0.5 font-heading text-[10px] leading-none font-semibold">{count}</span> : <span className="mt-0.5 text-[8px] leading-none opacity-40">·</span>}
+                                  {count > 0 ? <span className="mt-0.5 font-semibold font-heading text-[10px] leading-none">{count}</span> : <span className="mt-0.5 text-[8px] leading-none opacity-40">·</span>}
                                 </div>
                               )
                             })}
@@ -242,7 +242,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
       {activeTab === "days" && (
         <div className="space-y-2.5">
           {dayOfWeekData.length === 0 ? (
-            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noDailyActivity")}</p>
+            <p className="py-4 text-xs text-center text-(--color-grey-vibrant)">{t("noDailyActivity")}</p>
           ) : (
             ORDERED_DAYS.map((od) => {
               const item = dayOfWeekData.find((d) => d.day === od.day)
@@ -251,19 +251,22 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
               const isBusiest = count === maxDailyCount && count > 0
 
               return (
-                <div key={od.day} className={cn("flex flex-col gap-1.5 rounded-xl border border-(--border)/40 bg-(--background)/30 p-3 transition-colors hover:border-(--border)/80", isBusiest && "border-primary/40 bg-(--color-primary-vibrant)/5")}>
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
+                <div
+                  key={od.day}
+                  className={cn("gap-1.5 rounded-xl p-3 flex flex-col border border-(--border)/40 bg-(--background)/30 transition-colors hover:border-(--border)/80", isBusiest && "border-primary/40 bg-(--color-primary-vibrant)/5")}
+                >
+                  <div className="text-xs flex items-center justify-between">
+                    <div className="gap-2 flex items-center">
                       <span className="font-semibold text-(--foreground)">{od.name}</span>
                       {isBusiest && (
-                        <Badge variant="secondary" className="rounded-lg border-primary/30 bg-(--color-primary-vibrant)/15 py-0 text-[10px] font-semibold text-(--color-primary-vibrant)">
+                        <Badge variant="secondary" className="border-primary/30 py-0 font-semibold rounded-lg bg-(--color-primary-vibrant)/15 text-[10px] text-(--color-primary-vibrant)">
                           Busiest Day
                         </Badge>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="font-heading font-semibold text-(--foreground) tabular-nums">
+                    <div className="gap-2 text-xs flex items-center">
+                      <span className="font-semibold font-heading text-(--foreground) tabular-nums">
                         {count.toLocaleString()} {count === 1 ? "title" : "titles"}
                       </span>
                       <span className="w-12 text-end text-(--color-grey-vibrant) tabular-nums">{percentage.toFixed(1)}%</span>

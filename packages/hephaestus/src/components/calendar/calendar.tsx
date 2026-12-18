@@ -45,22 +45,18 @@ export type CalendarCaptionLayout = "label" | "dropdown"
  */
 export type CalendarEffect = "none" | "frost" | "blur"
 
-const calendarVariants = cva(
-  "w-fit rounded-(--radius-md) border border-(--border) bg-(--surface) p-3 text-(--foreground) shadow-(--shadow-sm) select-none",
-  {
-    variants: {
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
+const calendarVariants = cva("p-3 w-fit rounded-(--radius-md) border border-(--border) bg-(--surface) text-(--foreground) shadow-(--shadow-sm) select-none", {
+  variants: {
+    effect: {
+      none: "",
+      frost: "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+      blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
     },
-    defaultVariants: {
-      effect: "none",
-    },
-  }
-)
+  },
+  defaultVariants: {
+    effect: "none",
+  },
+})
 
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -68,11 +64,7 @@ function startOfDay(date: Date): Date {
 
 function isSameDay(a: Date | undefined, b: Date | undefined): boolean {
   if (!a || !b) return false
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  )
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
 function addMonths(date: Date, delta: number): Date {
@@ -83,11 +75,7 @@ function buildMonthGrid(monthDate: Date, weekStartsOn: 0 | 1): Date[] {
   const firstOfMonth = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1)
   const dayOfWeek = firstOfMonth.getDay()
   const leadingOffset = (dayOfWeek - weekStartsOn + DAYS_IN_WEEK) % DAYS_IN_WEEK
-  const gridStart = new Date(
-    monthDate.getFullYear(),
-    monthDate.getMonth(),
-    1 - leadingOffset
-  )
+  const gridStart = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1 - leadingOffset)
   return Array.from({ length: GRID_CELL_COUNT }, (_, idx) => {
     const d = new Date(gridStart)
     d.setDate(gridStart.getDate() + idx)
@@ -107,28 +95,17 @@ function getWeekdayHeaders(locale: string | undefined, weekStartsOn: 0 | 1): str
 
 function getMonthNames(locale: string | undefined): string[] {
   const fmt = new Intl.DateTimeFormat(locale, { month: "long" })
-  return Array.from({ length: MONTHS_IN_YEAR }, (_, m) =>
-    fmt.format(new Date(REFERENCE_YEAR, m, 1))
-  )
+  return Array.from({ length: MONTHS_IN_YEAR }, (_, m) => fmt.format(new Date(REFERENCE_YEAR, m, 1)))
 }
 
-function isDateDisabled(
-  day: Date,
-  minDate?: Date,
-  maxDate?: Date,
-  disabled?: (date: Date) => boolean
-): boolean {
+function isDateDisabled(day: Date, minDate?: Date, maxDate?: Date, disabled?: (date: Date) => boolean): boolean {
   const normalized = startOfDay(day).getTime()
   if (minDate && normalized < startOfDay(minDate).getTime()) return true
   if (maxDate && normalized > startOfDay(maxDate).getTime()) return true
   return disabled ? disabled(day) : false
 }
 
-function resolveNextSelection(
-  mode: CalendarMode,
-  day: Date,
-  current: Date | CalendarDateRange | Date[] | undefined
-): Date | CalendarDateRange | Date[] {
+function resolveNextSelection(mode: CalendarMode, day: Date, current: Date | CalendarDateRange | Date[] | undefined): Date | CalendarDateRange | Date[] {
   const clicked = startOfDay(day)
   if (mode === "single") return clicked
   if (mode === "multiple") {
@@ -136,22 +113,17 @@ function resolveNextSelection(
     const exists = list.some((d) => isSameDay(d, clicked))
     return exists ? list.filter((d) => !isSameDay(d, clicked)) : [...list, clicked]
   }
-  const range = (current && !Array.isArray(current) && !(current instanceof Date)
-    ? current
-    : {}) as CalendarDateRange
+  const range = (current && !Array.isArray(current) && !(current instanceof Date) ? current : {}) as CalendarDateRange
   if (!range.from || (range.from && range.to)) {
     return { from: clicked, to: undefined }
   }
-  return clicked.getTime() < startOfDay(range.from).getTime()
-    ? { from: clicked, to: range.from }
-    : { from: range.from, to: clicked }
+  return clicked.getTime() < startOfDay(range.from).getTime() ? { from: clicked, to: range.from } : { from: range.from, to: clicked }
 }
 
 /**
  * Props accepted by {@link Calendar}.
  */
-export interface CalendarProps
-  extends Omit<React.ComponentPropsWithoutRef<"div">, "onSelect" | "defaultValue"> {
+export interface CalendarProps extends Omit<React.ComponentPropsWithoutRef<"div">, "onSelect" | "defaultValue"> {
   /** Selection mode. Defaults to `"single"`. */
   mode?: CalendarMode
   /** Controlled selection value (`Date`, `CalendarDateRange`, or `Date[]`). */
@@ -197,16 +169,7 @@ interface DayCellProps {
   onPick: (day: Date) => void
 }
 
-function CalendarDayCell({
-  day,
-  monthDate,
-  today,
-  mode,
-  selected,
-  showOutsideDays,
-  isDisabled,
-  onPick,
-}: DayCellProps) {
+function CalendarDayCell({ day, monthDate, today, mode, selected, showOutsideDays, isDisabled, onPick }: DayCellProps) {
   const isOutside = day.getMonth() !== monthDate.getMonth()
   if (isOutside && !showOutsideDays) {
     return <div className="size-8" />
@@ -241,16 +204,16 @@ function CalendarDayCell({
       data-selected={isSelected ? "true" : undefined}
       data-today={isToday ? "true" : undefined}
       className={cn(
-        "relative flex size-8 cursor-pointer items-center justify-center rounded-(--radius-sm) text-xs font-medium transition-colors outline-none",
+        "size-8 text-xs font-medium relative flex cursor-pointer items-center justify-center rounded-(--radius-sm) transition-colors outline-none",
         "hover:bg-(--accent) hover:text-(--accent-foreground) focus-visible:shadow-(--focus-ring)",
         "disabled:pointer-events-none disabled:opacity-35",
         isOutside && "text-(--color-grey-vibrant) opacity-55",
         isToday && !isSelected && "border border-(--color-primary-vibrant)/60 text-(--foreground)",
         isInRange && "rounded-none bg-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,transparent)]",
         isRangeStart && "rounded-s-(--radius-sm) rounded-e-none",
-        isRangeEnd && "rounded-e-(--radius-sm) rounded-s-none",
+        isRangeEnd && "rounded-s-none rounded-e-(--radius-sm)",
         isRangeStart && isRangeEnd && "rounded-(--radius-sm)",
-        isSelected && "bg-(--color-primary-vibrant) text-white hover:bg-(--color-primary-vibrant)"
+        isSelected && "text-white bg-(--color-primary-vibrant) hover:bg-(--color-primary-vibrant)"
       )}
     >
       {day.getDate()}
@@ -281,23 +244,10 @@ interface MonthPanelProps {
   onPick: (day: Date) => void
 }
 
-function CalendarDropdownCaption({
-  monthDate,
-  monthNames,
-  years,
-  onSetMonth,
-}: {
-  monthDate: Date
-  monthNames: string[]
-  years: number[]
-  onSetMonth: (next: Date) => void
-}) {
+function CalendarDropdownCaption({ monthDate, monthNames, years, onSetMonth }: { monthDate: Date; monthNames: string[]; years: number[]; onSetMonth: (next: Date) => void }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <Select
-        value={String(monthDate.getMonth())}
-        onValueChange={(m) => onSetMonth(new Date(monthDate.getFullYear(), Number(m), 1))}
-      >
+    <div className="gap-1.5 flex items-center">
+      <Select value={String(monthDate.getMonth())} onValueChange={(m) => onSetMonth(new Date(monthDate.getFullYear(), Number(m), 1))}>
         <SelectTrigger size="s" className="w-28">
           <SelectValue />
         </SelectTrigger>
@@ -309,10 +259,7 @@ function CalendarDropdownCaption({
           ))}
         </SelectContent>
       </Select>
-      <Select
-        value={String(monthDate.getFullYear())}
-        onValueChange={(y) => onSetMonth(new Date(Number(y), monthDate.getMonth(), 1))}
-      >
+      <Select value={String(monthDate.getFullYear())} onValueChange={(y) => onSetMonth(new Date(Number(y), monthDate.getMonth(), 1))}>
         <SelectTrigger size="s" className="w-20">
           <SelectValue />
         </SelectTrigger>
@@ -354,7 +301,7 @@ function CalendarMonthPanel({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="gap-2 flex items-center justify-between">
         {monthIdx === 0 ? (
           <Button variant="icon" size="xs" iconOnly aria-label="Previous month" onClick={onPrev}>
             <IconChevronLeft className="rtl:rotate-180" />
@@ -364,16 +311,9 @@ function CalendarMonthPanel({
         )}
 
         {captionLayout === "dropdown" && monthIdx === 0 ? (
-          <CalendarDropdownCaption
-            monthDate={monthDate}
-            monthNames={monthNames}
-            years={years}
-            onSetMonth={onSetMonth}
-          />
+          <CalendarDropdownCaption monthDate={monthDate} monthNames={monthNames} years={years} onSetMonth={onSetMonth} />
         ) : (
-          <span className="font-heading text-sm font-semibold">
-            {monthFormatter.format(monthDate)}
-          </span>
+          <span className="text-sm font-semibold font-heading">{monthFormatter.format(monthDate)}</span>
         )}
 
         {monthIdx === numberOfMonths - 1 ? (
@@ -385,27 +325,14 @@ function CalendarMonthPanel({
         )}
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div className="gap-1 grid grid-cols-7 text-center">
         {weekdays.map((wd) => (
-          <div
-            key={wd}
-            className="flex size-8 items-center justify-center text-[11px] font-medium text-(--color-grey-vibrant)"
-          >
+          <div key={wd} className="size-8 font-medium flex items-center justify-center text-[11px] text-(--color-grey-vibrant)">
             {wd}
           </div>
         ))}
         {grid.map((day, idx) => (
-          <CalendarDayCell
-            key={idx}
-            day={day}
-            monthDate={monthDate}
-            today={today}
-            mode={mode}
-            selected={selected}
-            showOutsideDays={showOutsideDays}
-            isDisabled={isDateDisabled(day, minDate, maxDate, disabled)}
-            onPick={onPick}
-          />
+          <CalendarDayCell key={idx} day={day} monthDate={monthDate} today={today} mode={mode} selected={selected} showOutsideDays={showOutsideDays} isDisabled={isDateDisabled(day, minDate, maxDate, disabled)} onPick={onPick} />
         ))}
       </div>
     </div>
@@ -459,27 +386,15 @@ export function Calendar({
   const today = React.useMemo(() => startOfDay(new Date()), [])
   const weekdays = React.useMemo(() => getWeekdayHeaders(locale, weekStartsOn), [locale, weekStartsOn])
   const monthNames = React.useMemo(() => getMonthNames(locale), [locale])
-  const monthFormatter = React.useMemo(
-    () => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }),
-    [locale]
-  )
+  const monthFormatter = React.useMemo(() => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }), [locale])
   const baseYear = activeMonth.getFullYear()
-  const years = React.useMemo(
-    () => Array.from({ length: YEAR_RANGE_TOTAL }, (_, i) => baseYear - YEAR_RANGE_OFFSET + i),
-    [baseYear]
-  )
+  const years = React.useMemo(() => Array.from({ length: YEAR_RANGE_TOTAL }, (_, i) => baseYear - YEAR_RANGE_OFFSET + i), [baseYear])
 
-  const monthsToRender = Array.from({ length: numberOfMonths }, (_, offset) =>
-    addMonths(activeMonth, offset)
-  )
+  const monthsToRender = Array.from({ length: numberOfMonths }, (_, offset) => addMonths(activeMonth, offset))
 
   return (
-    <div
-      data-slot="calendar"
-      className={cn(calendarVariants({ effect }), className)}
-      {...props}
-    >
-      <div className="flex flex-wrap gap-6">
+    <div data-slot="calendar" className={cn(calendarVariants({ effect }), className)} {...props}>
+      <div className="gap-6 flex flex-wrap">
         {monthsToRender.map((monthDate, monthIdx) => (
           <CalendarMonthPanel
             key={monthIdx}

@@ -132,17 +132,17 @@ export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter,
           </div>
 
           {rules.map((rule, idx) => (
-            <div key={idx} className="flex items-center gap-2">
+            <div key={idx} className="gap-2 flex items-center">
               <Select value={rule.key} onValueChange={(v) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, key: String(v) } : r)))}>
                 <SelectTrigger className="w-40 border-zinc-800 bg-zinc-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    {FILTER_KEYS.map((k) => (
-                      <SelectItem key={k.value} id={k.value}>
-                        {k.label}
-                      </SelectItem>
-                    ))}
+                  {FILTER_KEYS.map((k) => (
+                    <SelectItem key={k.value} id={k.value}>
+                      {k.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
 
@@ -165,16 +165,16 @@ export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter,
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem id="equal">{t("equals")}</SelectItem>
-                    <SelectItem id="notEqual">{t("notEqual")}</SelectItem>
-                    <SelectItem id="contains">{t("contains")}</SelectItem>
-                    <SelectItem id="notContains">{t("notContains")}</SelectItem>
-                    <SelectItem id="greaterThan">{t("greaterThan")}</SelectItem>
-                    <SelectItem id="lessThan">{t("lessThan")}</SelectItem>
+                  <SelectItem id="equal">{t("equals")}</SelectItem>
+                  <SelectItem id="notEqual">{t("notEqual")}</SelectItem>
+                  <SelectItem id="contains">{t("contains")}</SelectItem>
+                  <SelectItem id="notContains">{t("notContains")}</SelectItem>
+                  <SelectItem id="greaterThan">{t("greaterThan")}</SelectItem>
+                  <SelectItem id="lessThan">{t("lessThan")}</SelectItem>
                 </SelectContent>
               </Select>
 
-              <Input value={rule.value} onChange={(e) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)))} placeholder={t("valuePlaceholder")} className="flex-1 border-zinc-800 bg-zinc-900" />
+              <Input value={rule.value} onChange={(e) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)))} placeholder={t("valuePlaceholder")} className="border-zinc-800 bg-zinc-900 flex-1" />
 
               <Button size="xs" variant="ghost" onClick={() => setRules((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5 text-zinc-400" />

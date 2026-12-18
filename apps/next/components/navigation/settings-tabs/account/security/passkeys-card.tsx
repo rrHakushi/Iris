@@ -123,19 +123,15 @@ export function PasskeysCard(): React.JSX.Element {
   }
 
   return (
-    <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+    <div className="space-y-3.5 rounded-2xl p-4 shadow-2xs sm:space-y-4 sm:p-5 border border-border/60 bg-(--accent)/20">
+      <div className="gap-3 flex items-center justify-between">
+        <div className="min-w-0 gap-2.5 flex items-center">
+          <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconFingerprint className="size-4" />
           </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <h4 className="truncate text-sm font-semibold text-foreground">{t("passkeys")}</h4>
-            {passkeys.length > 0 && (
-              <Badge variant="secondary">
-                {passkeys.length}
-              </Badge>
-            )}
+          <div className="min-w-0 gap-2 flex items-center">
+            <h4 className="text-sm font-semibold truncate text-foreground">{t("passkeys")}</h4>
+            {passkeys.length > 0 && <Badge variant="secondary">{passkeys.length}</Badge>}
           </div>
         </div>
 
@@ -148,7 +144,7 @@ export function PasskeysCard(): React.JSX.Element {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
+        <div className="gap-2 rounded-xl border-destructive/30 p-3 text-xs flex items-center border bg-negative-vibrant/10 text-negative-vibrant">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -156,7 +152,7 @@ export function PasskeysCard(): React.JSX.Element {
 
       {/* Add Passkey Inline Form */}
       {showAddInput && (
-        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary-vibrant/5 p-3.5 duration-150 fade-in-50">
+        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border-primary/30 p-3.5 fade-in-50 border bg-primary-vibrant/5 duration-150">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">{t("registerNewPasskey")}</span>
             <button
@@ -171,27 +167,27 @@ export function PasskeysCard(): React.JSX.Element {
             </button>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="gap-2 sm:flex-row flex flex-col">
             <Input type="text" value={passkeyName} onChange={(e) => setPasskeyName(e.target.value)} placeholder={t("passkeyNicknamePlaceholder")} className="flex-1" autoFocus />
             <Button type="submit" disabled={isRegistering} className="shrink-0">
               {isRegistering ? <Spinner className="size-3.5" /> : <IconFingerprint className="size-3.5" />}
               <span>{isRegistering ? t("prompting") : t("register")}</span>
             </Button>
           </div>
-          <p className="text-[11px] leading-relaxed text-(--color-grey-vibrant)">{t("passkeyPromptDesc")}</p>
+          <p className="leading-relaxed text-[11px] text-(--color-grey-vibrant)">{t("passkeyPromptDesc")}</p>
         </form>
       )}
 
       {/* Passkeys List */}
       <div className="space-y-2 pt-0.5">
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-xs text-(--color-grey-vibrant)">
+          <div className="gap-2 py-6 text-xs flex items-center justify-center text-(--color-grey-vibrant)">
             <Spinner className="size-4" />
             <span>{t("loadingPasskeys")}</span>
           </div>
         ) : passkeys.length === 0 ? (
-          <div className="flex flex-col items-center justify-center space-y-2 rounded-xl border border-dashed border-border/70 bg-background/40 p-4 py-6 text-center">
-            <div className="flex size-10 items-center justify-center rounded-full bg-(--accent) text-(--color-grey-vibrant)">
+          <div className="space-y-2 rounded-xl p-4 py-6 flex flex-col items-center justify-center border border-dashed border-border/70 bg-background/40 text-center">
+            <div className="size-10 flex items-center justify-center rounded-full bg-(--accent) text-(--color-grey-vibrant)">
               <IconKey className="size-5" />
             </div>
             <div className="space-y-0.5">
@@ -200,20 +196,20 @@ export function PasskeysCard(): React.JSX.Element {
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/60 bg-background/60 shadow-2xs">
+          <div className="rounded-xl shadow-2xs divide-y divide-border/40 overflow-hidden border border-border/60 bg-background/60">
             {passkeys.map((pk) => {
               const formattedDate = new Date(pk.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
               const isDeleting = deletingId === pk.id
               const displayName = pk.name || t("defaultPasskeyName")
 
               return (
-                <div key={pk.id} className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-(--accent)/30 sm:p-3.5">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+                <div key={pk.id} className="gap-3 p-3 sm:p-3.5 flex items-center justify-between transition-colors hover:bg-(--accent)/30">
+                  <div className="min-w-0 gap-3 flex flex-1 items-center">
+                    <div className="size-8 border-primary/20 flex shrink-0 items-center justify-center rounded-lg border bg-primary-vibrant/10 text-primary-vibrant">
                       <IconKey className="size-4" />
                     </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <span className="block truncate text-xs font-semibold text-foreground">{displayName}</span>
+                    <div className="min-w-0 space-y-0.5 flex-1">
+                      <span className="text-xs font-semibold block truncate text-foreground">{displayName}</span>
                       <p className="text-[11px] text-(--color-grey-vibrant)">{t("addedOn", { date: formattedDate })}</p>
                     </div>
                   </div>

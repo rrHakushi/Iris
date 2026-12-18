@@ -49,9 +49,7 @@ export function Select<TMultiple extends boolean = false>({
   children,
 }: SelectProps<TMultiple>) {
   const isValueControlled = valueProp !== undefined
-  const [internalValue, setInternalValue] = React.useState<string | string[] | undefined>(
-    defaultValue ?? (multiple ? [] : undefined)
-  )
+  const [internalValue, setInternalValue] = React.useState<string | string[] | undefined>(defaultValue ?? (multiple ? [] : undefined))
   const value = isValueControlled ? valueProp : internalValue
 
   const isOpenControlled = openProp !== undefined
@@ -132,13 +130,7 @@ export function Select<TMultiple extends boolean = false>({
   return (
     <SelectContext.Provider value={contextValue}>
       {children}
-      {name ? (
-        <input
-          type="hidden"
-          name={name}
-          value={Array.isArray(value) ? value.join(",") : (value ?? "")}
-        />
-      ) : null}
+      {name ? <input type="hidden" name={name} value={Array.isArray(value) ? value.join(",") : (value ?? "")} /> : null}
     </SelectContext.Provider>
   )
 }

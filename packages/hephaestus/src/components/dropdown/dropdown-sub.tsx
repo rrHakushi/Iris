@@ -52,18 +52,11 @@ export function DropdownSub({ children }: DropdownSubProps) {
 
   React.useEffect(() => clearCloseTimer, [clearCloseTimer])
 
-  const contextValue = React.useMemo(
-    () => ({ open, setOpen, cancelClose, scheduleClose, subTriggerRef }),
-    [open, setOpen, cancelClose, scheduleClose]
-  )
+  const contextValue = React.useMemo(() => ({ open, setOpen, cancelClose, scheduleClose, subTriggerRef }), [open, setOpen, cancelClose, scheduleClose])
 
   return (
     <DropdownSubContext.Provider value={contextValue}>
-      <div
-        data-slot="dropdown-sub"
-        onMouseEnter={cancelClose}
-        onMouseLeave={scheduleClose}
-      >
+      <div data-slot="dropdown-sub" onMouseEnter={cancelClose} onMouseLeave={scheduleClose}>
         {children}
       </div>
     </DropdownSubContext.Provider>

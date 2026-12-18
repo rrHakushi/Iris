@@ -24,28 +24,15 @@ export type DockItemProps = {
   isPreview?: boolean
 }
 
-function DockSubMenu({
-  items,
-  pathname,
-  onClose,
-  onNavigate,
-}: {
-  items: DockItemData[]
-  pathname?: string
-  onClose: () => void
-  onNavigate?: (item: DockItemData) => void
-}) {
+function DockSubMenu({ items, pathname, onClose, onNavigate }: { items: DockItemData[]; pathname?: string; onClose: () => void; onNavigate?: (item: DockItemData) => void }) {
   return (
     <div
       data-slot="dock-submenu"
-      className="absolute bottom-full start-1/2 z-50 mb-3 flex max-h-64 min-w-44 -translate-x-1/2 rtl:translate-x-1/2 flex-col gap-0.5 overflow-y-auto rounded-(--radius-lg) border border-(--frost-border) bg-(--frost-bg) p-1.5 shadow-(--shadow-lg) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
+      className="mb-3 max-h-64 min-w-44 gap-0.5 p-1.5 absolute start-1/2 bottom-full z-50 flex -translate-x-1/2 flex-col overflow-y-auto rounded-(--radius-lg) border border-(--frost-border) bg-(--frost-bg) shadow-(--shadow-lg) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] rtl:translate-x-1/2"
       onClick={(event) => event.stopPropagation()}
     >
       {items.map((child, idx) => {
-        const active =
-          child.isActive !== undefined
-            ? child.isActive
-            : isSidebarHrefActive(pathname, child.href)
+        const active = child.isActive !== undefined ? child.isActive : isSidebarHrefActive(pathname, child.href)
 
         if (child.component !== undefined) {
           return (
@@ -57,11 +44,9 @@ function DockSubMenu({
 
         const inner = (
           <>
-            <span className="flex min-w-0 flex-1 items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+            <span className="min-w-0 gap-2 [&_svg]:size-4 flex flex-1 items-center [&_svg]:shrink-0">
               {child.icon}
-              <span className="truncate text-xs font-medium">
-                {child.label}
-              </span>
+              <span className="text-xs font-medium truncate">{child.label}</span>
             </span>
             {child.badge !== undefined ? (
               <Badge size="xs" variant="secondary">
@@ -72,10 +57,8 @@ function DockSubMenu({
         )
 
         const rowClass = cn(
-          "flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-(--radius-md) px-2.5 text-start transition-colors",
-          active
-            ? "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,transparent)] font-semibold text-(--color-primary-vibrant)"
-            : "text-(--foreground) hover:bg-(--accent)"
+          "h-8 gap-2 px-2.5 flex w-full cursor-pointer items-center justify-between rounded-(--radius-md) text-start transition-colors",
+          active ? "font-semibold bg-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,transparent)] text-(--color-primary-vibrant)" : "text-(--foreground) hover:bg-(--accent)"
         )
 
         if (child.href !== undefined) {
@@ -137,38 +120,14 @@ function useDockLongPress(hasChildren: boolean, onOpenMenu: () => void) {
   return { longPressedRef, startPress, cancelPress }
 }
 
-function DockPillContent({
-  item,
-  isActive,
-}: {
-  item: DockItemData
-  isActive: boolean
-}) {
+function DockPillContent({ item, isActive }: { item: DockItemData; isActive: boolean }) {
   return (
     <>
-      {isActive ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)]"
-        />
-      ) : null}
-      <span
-        className={cn(
-          "relative z-10 transition-transform duration-150 [&>svg]:size-5",
-          isActive && "scale-105"
-        )}
-      >
-        {item.icon}
-      </span>
-      <span className="relative z-10 max-w-16 truncate text-[10px] leading-tight font-medium">
-        {item.label}
-      </span>
+      {isActive ? <span aria-hidden="true" className="inset-0 pointer-events-none absolute rounded-full bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)]" /> : null}
+      <span className={cn("[&>svg]:size-5 relative z-10 transition-transform duration-150", isActive && "scale-105")}>{item.icon}</span>
+      <span className="max-w-16 leading-tight font-medium relative z-10 truncate text-[10px]">{item.label}</span>
       {item.badge !== undefined ? (
-        <Badge
-          size="xs"
-          variant="primary"
-          className="absolute top-0.5 end-1 z-20 h-4 px-1 text-[9px]"
-        >
+        <Badge size="xs" variant="primary" className="top-0.5 end-1 h-4 px-1 absolute z-20 text-[9px]">
           {item.badge}
         </Badge>
       ) : null}
@@ -179,25 +138,14 @@ function DockPillContent({
 /**
  * Individual pill control inside {@link Dock}, supporting active indicators, badges, and long-press sub-menus.
  */
-export function DockItem({
-  item,
-  pathname,
-  onNavigate,
-  isPreview = false,
-}: DockItemProps) {
+export function DockItem({ item, pathname, onNavigate, isPreview = false }: DockItemProps) {
   const [menuOpen, setMenuOpen] = React.useState(false)
   const containerRef = React.useRef<HTMLDivElement | null>(null)
 
   const hasChildren = item.children !== undefined && item.children.length > 0
-  const isActive =
-    item.isActive !== undefined
-      ? item.isActive
-      : isSidebarHrefActive(pathname, item.href)
+  const isActive = item.isActive !== undefined ? item.isActive : isSidebarHrefActive(pathname, item.href)
 
-  const { longPressedRef, startPress, cancelPress } = useDockLongPress(
-    hasChildren,
-    () => setMenuOpen(true)
-  )
+  const { longPressedRef, startPress, cancelPress } = useDockLongPress(hasChildren, () => setMenuOpen(true))
 
   React.useEffect(() => {
     if (!menuOpen) {
@@ -236,11 +184,9 @@ export function DockItem({
   }
 
   const pillClass = cn(
-    "relative flex h-12 min-w-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-2.5 transition-all duration-150 outline-none select-none",
+    "h-12 min-w-14 gap-0.5 px-2.5 relative flex flex-1 cursor-pointer flex-col items-center justify-center rounded-full transition-all duration-150 outline-none select-none",
     "focus-visible:shadow-(--focus-ring)",
-    isActive
-      ? "font-semibold text-(--color-primary-vibrant)"
-      : "text-(--foreground)/75 hover:text-(--foreground)"
+    isActive ? "font-semibold text-(--color-primary-vibrant)" : "text-(--foreground)/75 hover:text-(--foreground)"
   )
 
   const pressHandlers = {
@@ -253,11 +199,7 @@ export function DockItem({
   }
 
   return (
-    <div
-      ref={containerRef}
-      data-slot="dock-item"
-      className="relative flex flex-1 flex-col items-center"
-    >
+    <div ref={containerRef} data-slot="dock-item" className="relative flex flex-1 flex-col items-center">
       {item.href !== undefined ? (
         <Link href={item.href} className={pillClass} {...pressHandlers}>
           <DockPillContent item={item} isActive={isActive} />
@@ -268,14 +210,7 @@ export function DockItem({
         </button>
       )}
 
-      {menuOpen && item.children !== undefined ? (
-        <DockSubMenu
-          items={item.children}
-          pathname={pathname}
-          onClose={() => setMenuOpen(false)}
-          onNavigate={onNavigate}
-        />
-      ) : null}
+      {menuOpen && item.children !== undefined ? <DockSubMenu items={item.children} pathname={pathname} onClose={() => setMenuOpen(false)} onNavigate={onNavigate} /> : null}
     </div>
   )
 }

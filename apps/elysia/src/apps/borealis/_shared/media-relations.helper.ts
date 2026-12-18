@@ -345,22 +345,13 @@ export interface MissingListRelationItem {
  * Finds all same-type `MediaRelation` targets connected to `userMediaIds`
  * that are NOT present in `userMediaIds`, and hydrates the target metadata.
  */
-export async function fetchMissingSameTypeRelations(
-  mediaType: MediaType,
-  userMediaIds: number[]
-): Promise<MissingListRelationItem[]> {
+export async function fetchMissingSameTypeRelations(mediaType: MediaType, userMediaIds: number[]): Promise<MissingListRelationItem[]> {
   if (userMediaIds.length === 0) return []
 
   const uniqueUserIds = Array.from(new Set(userMediaIds))
   const userSet = new Set(uniqueUserIds)
 
-  const rawRelations = await prisma.orm.public.MediaRelation.where((r) =>
-    and(
-      r.sourceType.eq(mediaType),
-      r.targetType.eq(mediaType),
-      or(r.sourceId.in(uniqueUserIds), r.targetId.in(uniqueUserIds))
-    )
-  ).all()
+  const rawRelations = await prisma.orm.public.MediaRelation.where((r) => and(r.sourceType.eq(mediaType), r.targetType.eq(mediaType), or(r.sourceId.in(uniqueUserIds), r.targetId.in(uniqueUserIds)))).all()
 
   if (!rawRelations || rawRelations.length === 0) return []
 

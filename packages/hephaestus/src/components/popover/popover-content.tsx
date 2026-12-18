@@ -23,13 +23,7 @@ export const popoverContentVariants = cva(
   ].join(" ")
 )
 
-function computePopoverCoords(
-  trigger: HTMLElement,
-  content: HTMLElement,
-  side: PopoverSide,
-  align: PopoverAlign,
-  offset: number
-) {
+function computePopoverCoords(trigger: HTMLElement, content: HTMLElement, side: PopoverSide, align: PopoverAlign, offset: number) {
   const tRect = trigger.getBoundingClientRect()
   const cRect = content.getBoundingClientRect()
   const isRtl = getComputedStyle(trigger).direction === "rtl"
@@ -38,20 +32,11 @@ function computePopoverCoords(
   let left: number
 
   if (side === "top" || side === "bottom") {
-    top =
-      side === "bottom"
-        ? tRect.bottom + offset
-        : tRect.top - cRect.height - offset
-    if (
-      side === "bottom" &&
-      top + cRect.height > window.innerHeight - VIEWPORT_PADDING
-    ) {
+    top = side === "bottom" ? tRect.bottom + offset : tRect.top - cRect.height - offset
+    if (side === "bottom" && top + cRect.height > window.innerHeight - VIEWPORT_PADDING) {
       top = Math.max(VIEWPORT_PADDING, tRect.top - cRect.height - offset)
     } else if (side === "top" && top < VIEWPORT_PADDING) {
-      top = Math.min(
-        window.innerHeight - cRect.height - VIEWPORT_PADDING,
-        tRect.bottom + offset
-      )
+      top = Math.min(window.innerHeight - cRect.height - VIEWPORT_PADDING, tRect.bottom + offset)
     }
 
     if (align === "center") {
@@ -62,20 +47,11 @@ function computePopoverCoords(
       left = tRect.left
     }
   } else {
-    left =
-      side === "right"
-        ? tRect.right + offset
-        : tRect.left - cRect.width - offset
-    if (
-      side === "right" &&
-      left + cRect.width > window.innerWidth - VIEWPORT_PADDING
-    ) {
+    left = side === "right" ? tRect.right + offset : tRect.left - cRect.width - offset
+    if (side === "right" && left + cRect.width > window.innerWidth - VIEWPORT_PADDING) {
       left = Math.max(VIEWPORT_PADDING, tRect.left - cRect.width - offset)
     } else if (side === "left" && left < VIEWPORT_PADDING) {
-      left = Math.min(
-        window.innerWidth - cRect.width - VIEWPORT_PADDING,
-        tRect.right + offset
-      )
+      left = Math.min(window.innerWidth - cRect.width - VIEWPORT_PADDING, tRect.right + offset)
     }
 
     if (align === "center") {
@@ -88,14 +64,8 @@ function computePopoverCoords(
   }
 
   return {
-    top: Math.max(
-      VIEWPORT_PADDING,
-      Math.min(top, window.innerHeight - cRect.height - VIEWPORT_PADDING)
-    ),
-    left: Math.max(
-      VIEWPORT_PADDING,
-      Math.min(left, window.innerWidth - cRect.width - VIEWPORT_PADDING)
-    ),
+    top: Math.max(VIEWPORT_PADDING, Math.min(top, window.innerHeight - cRect.height - VIEWPORT_PADDING)),
+    left: Math.max(VIEWPORT_PADDING, Math.min(left, window.innerWidth - cRect.width - VIEWPORT_PADDING)),
   }
 }
 
@@ -114,15 +84,7 @@ export type PopoverContentProps = React.ComponentPropsWithoutRef<"div"> & {
 /**
  * Portal-rendered floating panel positioned relative to {@link PopoverTrigger}.
  */
-export function PopoverContent({
-  className,
-  side = "bottom",
-  align = "center",
-  offset = DEFAULT_OFFSET,
-  style,
-  children,
-  ...props
-}: PopoverContentProps) {
+export function PopoverContent({ className, side = "bottom", align = "center", offset = DEFAULT_OFFSET, style, children, ...props }: PopoverContentProps) {
   const { open, triggerRef, contentRef, contentId } = usePopover()
   const [coords, setCoords] = React.useState<{
     top: number
@@ -136,22 +98,11 @@ export function PopoverContent({
     }
     const update = () => {
       if (triggerRef.current !== null && contentRef.current !== null) {
-        setCoords(
-          computePopoverCoords(
-            triggerRef.current,
-            contentRef.current,
-            side,
-            align,
-            offset
-          )
-        )
+        setCoords(computePopoverCoords(triggerRef.current, contentRef.current, side, align, offset))
       }
     }
     update()
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(update)
-        : null
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null
     if (resizeObserver !== null) {
       if (contentRef.current !== null) {
         resizeObserver.observe(contentRef.current)

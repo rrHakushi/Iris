@@ -4,14 +4,7 @@ import React, { useState, useRef, useEffect } from "react"
 import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { elysia } from "@/lib/elysia"
-import {
-  decryptVaultData,
-  decryptVaultObject,
-  deriveVaultKey,
-  encryptVaultData,
-  encryptVaultObject,
-  setupPinUnlock,
-} from "@/lib/pass-crypto"
+import { decryptVaultData, decryptVaultObject, deriveVaultKey, encryptVaultData, encryptVaultObject, setupPinUnlock } from "@/lib/pass-crypto"
 import { deletePinUnlockRecord, getPinUnlockRecord, savePinUnlockRecord } from "@/lib/encryption-vault"
 import {
   Alert,
@@ -231,9 +224,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
           const loginPayload = {
             username: item.login?.username || item.data?.username || "",
             password: item.login?.password || item.data?.password || "",
-            uris: item.login?.uris
-              ? item.login.uris.map((u: any) => ({ uri: u.uri, match: u.match ?? "BASE_DOMAIN" }))
-              : item.data?.uris || [],
+            uris: item.login?.uris ? item.login.uris.map((u: any) => ({ uri: u.uri, match: u.match ?? "BASE_DOMAIN" })) : item.data?.uris || [],
             totpSecret: item.login?.totp || item.data?.totpSecret || "",
             notes: item.notes || item.data?.notes || "",
           }
@@ -273,20 +264,18 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
       {/* Security & Vault Preferences */}
       <Card>
         <CardHeader className="border-b border-(--border)/60">
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconShieldLock className="size-5 text-(--foreground)" />
             <div>
               <CardTitle className="text-sm">{t("securityVaultPrefs")}</CardTitle>
-              <CardDescription className="text-xs">
-                Configure auto-lock timers, clipboard protection, and device PIN unlock.
-              </CardDescription>
+              <CardDescription className="text-xs">Configure auto-lock timers, clipboard protection, and device PIN unlock.</CardDescription>
             </div>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-4">
           {/* Inactivity Auto-Lock */}
-          <div className="flex flex-col gap-2 border-b border-(--border)/40 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between flex flex-col border-b border-(--border)/40">
             <div>
               <Label size="s" className="font-semibold">
                 Inactivity Auto-Lock
@@ -311,7 +300,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
           </div>
 
           {/* Clipboard Auto-Clear */}
-          <div className="flex flex-col gap-2 border-b border-(--border)/40 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between flex flex-col border-b border-(--border)/40">
             <div>
               <Label size="s" className="font-semibold">
                 Clipboard Auto-Clear
@@ -336,9 +325,9 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
           {/* PIN Unlock Setup */}
           <div className="space-y-3 pt-1">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="gap-2 sm:flex-row sm:items-center sm:justify-between flex flex-col">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   <Label size="s" className="font-semibold">
                     PIN Unlock
                   </Label>
@@ -351,7 +340,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
                 </Text>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="gap-2 flex items-center">
                 {isPinActive ? (
                   <>
                     <Button variant="outline" size="s" disabled={!encryption.isActive} onClick={() => setShowPinSetup(!showPinSetup)}>
@@ -362,13 +351,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
                     </Button>
                   </>
                 ) : (
-                  <Button
-                    variant="outline"
-                    size="s"
-                    disabled={!encryption.isActive}
-                    onClick={() => setShowPinSetup(!showPinSetup)}
-                    startIcon={<IconKey />}
-                  >
+                  <Button variant="outline" size="s" disabled={!encryption.isActive} onClick={() => setShowPinSetup(!showPinSetup)} startIcon={<IconKey />}>
                     Configure PIN
                   </Button>
                 )}
@@ -382,42 +365,24 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
             )}
 
             {showPinSetup && encryption.isActive && (
-              <form onSubmit={handleSavePin} className="space-y-3 rounded-xl border border-(--border) bg-(--accent)/25 p-4">
+              <form onSubmit={handleSavePin} className="space-y-3 rounded-xl p-4 border border-(--border) bg-(--accent)/25">
                 <Text size="xs" weight="bold">
                   {isPinActive ? "Change Vault PIN" : "Set New Vault PIN"}
                 </Text>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
                   <div className="space-y-1">
                     <Label size="s">New PIN (4-12 digits)</Label>
-                    <PasswordInput
-                      size="s"
-                      revealed={showPinValue}
-                      onRevealedChange={setShowPinValue}
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value)}
-                      placeholder="••••"
-                      maxLength={12}
-                      className="font-mono"
-                    />
+                    <PasswordInput size="s" revealed={showPinValue} onRevealedChange={setShowPinValue} value={newPin} onChange={(e) => setNewPin(e.target.value)} placeholder="••••" maxLength={12} className="font-mono" />
                   </div>
 
                   <div className="space-y-1">
                     <Label size="s">{t("confirmPin")}</Label>
-                    <PasswordInput
-                      size="s"
-                      revealed={showPinValue}
-                      onRevealedChange={setShowPinValue}
-                      value={confirmPin}
-                      onChange={(e) => setConfirmPin(e.target.value)}
-                      placeholder="••••"
-                      maxLength={12}
-                      className="font-mono"
-                    />
+                    <PasswordInput size="s" revealed={showPinValue} onRevealedChange={setShowPinValue} value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)} placeholder="••••" maxLength={12} className="font-mono" />
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="gap-2 pt-1 flex justify-end">
                   <Button type="button" variant="outline" size="xs" onClick={() => setShowPinSetup(false)}>
                     Cancel
                   </Button>
@@ -432,27 +397,18 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
       </Card>
 
       {/* Import / Export Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
         <Card className="justify-between">
           <CardHeader>
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <IconUpload className="size-4 text-(--foreground)" />
               <CardTitle className="text-xs">{t("importPasswords")}</CardTitle>
             </div>
-            <CardDescription className="text-xs">
-              Import credentials from Bitwarden JSON or Akaromi backup. Credentials are encrypted client-side before syncing.
-            </CardDescription>
+            <CardDescription className="text-xs">Import credentials from Bitwarden JSON or Akaromi backup. Credentials are encrypted client-side before syncing.</CardDescription>
           </CardHeader>
           <CardContent>
             <input ref={fileInputRef} type="file" accept=".json,.csv" onChange={handleFileChange} className="hidden" id="settings-vault-file-import" />
-            <Button
-              variant="outline"
-              size="s"
-              fullWidth
-              disabled={!encryption.isActive || isImporting}
-              onClick={() => fileInputRef.current?.click()}
-              startIcon={<IconUpload />}
-            >
+            <Button variant="outline" size="s" fullWidth disabled={!encryption.isActive || isImporting} onClick={() => fileInputRef.current?.click()} startIcon={<IconUpload />}>
               {isImporting ? "Importing..." : "Choose File to Import"}
             </Button>
           </CardContent>
@@ -460,23 +416,14 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
         <Card className="justify-between">
           <CardHeader>
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <IconDownload className="size-4 text-(--foreground)" />
               <CardTitle className="text-xs">{t("exportPasswords")}</CardTitle>
             </div>
-            <CardDescription className="text-xs">
-              Export an unencrypted JSON backup of all logins and credentials. Store this file in a secure encrypted volume.
-            </CardDescription>
+            <CardDescription className="text-xs">Export an unencrypted JSON backup of all logins and credentials. Store this file in a secure encrypted volume.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button
-              variant="outline"
-              size="s"
-              fullWidth
-              disabled={!encryption.isActive || isExporting}
-              onClick={handleExport}
-              startIcon={<IconDownload />}
-            >
+            <Button variant="outline" size="s" fullWidth disabled={!encryption.isActive || isExporting} onClick={handleExport} startIcon={<IconDownload />}>
               {isExporting ? "Exporting..." : "Export Unencrypted JSON"}
             </Button>
           </CardContent>

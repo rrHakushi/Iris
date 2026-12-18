@@ -1,7 +1,6 @@
 "use client"
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
-import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { API_URL } from "@/lib/elysia"
 
 export interface WsMessage<T = any> {
@@ -242,9 +241,14 @@ function ensureWebSocketConnected(userId: string | null | undefined, force = fal
   }
 }
 
-export function WebSocketProvider({ children }: { children: React.ReactNode }) {
-  const { data: session, status } = useSession()
-  const userId = session?.user?.id
+export interface WebSocketProviderProps {
+  children: React.ReactNode
+  userId?: string | null
+  status?: "loading" | "authenticated" | "unauthenticated"
+}
+
+export function WebSocketProvider({ children, userId = null, status }: WebSocketProviderProps) {
+  const effectiveStatus = status ?? (userId ? "authenticated" : "unauthenticated")
 
   const [isConnected, setIsConnected] = useState<boolean>(() => globalWs?.readyState === WebSocket.OPEN)
   const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(() => globalAuthenticatedUserId)
@@ -269,12 +273,12 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
   }, [userId])
 
   useEffect(() => {
-    if (status === "authenticated" && userId) {
+    if (effectiveStatus === "authenticated" && userId) {
       ensureWebSocketConnected(userId, false)
-    } else if (status === "unauthenticated") {
+    } else if (effectiveStatus === "unauthenticated") {
       ensureWebSocketConnected(null, false)
     }
-  }, [status, userId])
+  }, [effectiveStatus, userId])
 
   const subscribe = useCallback((eventOrChannel: string, callback: WsSubscriptionCallback): (() => void) => {
     let set = globalListeners.get(eventOrChannel)
@@ -329,10 +333,10 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
 
   const reconnect = useCallback(
     (force = true) => {
-      if (status !== "authenticated" || !userId) return
+      if (effectiveStatus !== "authenticated" || !userId) return
       ensureWebSocketConnected(userId, force)
     },
-    [status, userId]
+    [effectiveStatus, userId]
   )
 
   const contextValue = useMemo(

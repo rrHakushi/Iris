@@ -150,13 +150,13 @@ export function BorealisDatePicker({ value, onChange, placeholder, className = "
         disabled={disabled}
         aria-label={resolvedAriaLabel}
         className={cn(
-          "border-frost bg-frost/80 relative flex h-8 w-full cursor-pointer items-center justify-between rounded-lg border px-2 py-1 text-xs font-normal text-white backdrop-blur-md transition-colors hover:border-zinc-500 hover:bg-zinc-900/80 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none",
+          "h-8 px-2 py-1 text-xs font-normal text-white backdrop-blur-md hover:border-zinc-500 hover:bg-zinc-900/80 focus-visible:ring-primary relative flex w-full cursor-pointer items-center justify-between rounded-lg border border-frost bg-frost/80 transition-colors focus-visible:ring-1 focus-visible:outline-none",
           disabled && "cursor-not-allowed opacity-50",
           className
         )}
       >
-        <div className="flex min-w-0 items-center gap-1.5 truncate">
-          <IconCalendar className="size-3.5 shrink-0 text-zinc-400" />
+        <div className="min-w-0 gap-1.5 flex items-center truncate">
+          <IconCalendar className="size-3.5 text-zinc-400 shrink-0" />
           <span className={cn("truncate font-mono text-[11px]", formattedDisplay ? "font-medium text-white" : "text-zinc-500")}>{formattedDisplay || resolvedPlaceholder}</span>
         </div>
 
@@ -177,7 +177,7 @@ export function BorealisDatePicker({ value, onChange, placeholder, className = "
                 onChange(null)
               }
             }}
-            className="cursor-pointer p-0.5 text-zinc-400 transition-colors hover:text-white"
+            className="p-0.5 text-zinc-400 hover:text-white cursor-pointer transition-colors"
             aria-label={t("clearDate")}
           >
             <IconX className="size-3" />
@@ -185,27 +185,15 @@ export function BorealisDatePicker({ value, onChange, placeholder, className = "
         ) : null}
       </PopoverTrigger>
 
-      <PopoverContent
-        side="bottom"
-        align={align}
-        className="border-frost bg-frost z-[10000] w-auto gap-0 overflow-hidden rounded-xl border p-0 text-zinc-100 shadow-2xl backdrop-blur-2xl"
-      >
+      <PopoverContent side="bottom" align={align} className="gap-0 rounded-xl p-0 text-zinc-100 shadow-2xl backdrop-blur-2xl z-[10000] w-auto overflow-hidden border border-frost bg-frost">
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto outline-none">
-          <Calendar
-            mode="single"
-            selected={selectedJsDate}
-            defaultMonth={selectedJsDate}
-            minDate={minJsDate}
-            maxDate={maxJsDate}
-            onSelect={handleCalendarSelect}
-            className="border-0 bg-transparent p-3 shadow-none"
-          />
-          <div className="border-frost/60 bg-frost/40 flex items-center justify-between border-t px-3 py-2 text-xs">
+          <Calendar mode="single" selected={selectedJsDate} defaultMonth={selectedJsDate} minDate={minJsDate} maxDate={maxJsDate} onSelect={handleCalendarSelect} className="p-3 border-0 bg-transparent shadow-none" />
+          <div className="px-3 py-2 text-xs flex items-center justify-between border-t border-frost/60 bg-frost/40">
             <button
               type="button"
               disabled={isTodayDisabled}
               onClick={() => handleSetToday(() => setOpen(false))}
-              className={cn("cursor-pointer text-[11px] font-medium text-primary-vibrant transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
+              className={cn("font-medium cursor-pointer text-[11px] text-primary-vibrant transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
             >
               {t("today")}
             </button>
@@ -215,7 +203,7 @@ export function BorealisDatePicker({ value, onChange, placeholder, className = "
                 onChange(null)
                 setOpen(false)
               }}
-              className="cursor-pointer text-[11px] text-zinc-400 transition-colors hover:text-red-400"
+              className="text-zinc-400 hover:text-red-400 cursor-pointer text-[11px] transition-colors"
             >
               {t("clear")}
             </button>

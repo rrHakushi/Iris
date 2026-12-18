@@ -1,23 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CopyButton,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Text,
-  Textarea,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, CopyButton, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text, Textarea, toast } from "@NamelessLiberty/hephaestus"
 import { IconCertificate, IconDownload, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
 import { useTranslations } from "next-intl"
@@ -119,7 +103,7 @@ export default function RsaToolPage() {
         <CardHeader>
           <CardTitle className="text-sm">{t("keyConfiguration")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardContent className="gap-4 sm:grid-cols-2 lg:grid-cols-4 grid grid-cols-1">
           <div className="space-y-1.5">
             <Label size="s">{t("keySize")}</Label>
             <Select value={keySize} onValueChange={(v) => setKeySize(v as RsaKeySize)}>
@@ -179,82 +163,55 @@ export default function RsaToolPage() {
 
       {fingerprint && (
         <Card size="s">
-          <CardContent className="flex items-center justify-between gap-3">
+          <CardContent className="gap-3 flex items-center justify-between">
             <div className="min-w-0">
               <Text size="xs" color="muted">
                 SPKI SHA-256 Fingerprint
               </Text>
-              <p className="truncate font-mono text-xs font-semibold text-(--foreground)">{fingerprint}</p>
+              <p className="text-xs font-semibold truncate font-mono text-(--foreground)">{fingerprint}</p>
             </div>
             <CopyButton value={fingerprint} size="xs" onCopy={() => toast.success("Fingerprint copied")} />
           </CardContent>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("publicKey")}</CardTitle>
-            <div className="flex items-center gap-1">
+            <div className="gap-1 flex items-center">
               <CopyButton value={publicKeyOut} size="xs" disabled={!publicKeyOut} onCopy={() => toast.success("Public key copied")} />
-              <Button
-                variant="ghost"
-                size="xs"
-                iconOnly
-                disabled={!publicKeyOut}
-                onClick={() => downloadFile(publicKeyOut, `public.${format === "pem" ? "pem" : "jwk.json"}`)}
-                aria-label={t("downloadPublicKey")}
-              >
+              <Button variant="ghost" size="xs" iconOnly disabled={!publicKeyOut} onClick={() => downloadFile(publicKeyOut, `public.${format === "pem" ? "pem" : "jwk.json"}`)} aria-label={t("downloadPublicKey")}>
                 <IconDownload />
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <Textarea
-              readOnly
-              value={publicKeyOut}
-              placeholder={t("placeholder")}
-              rows={12}
-              className="font-mono text-xs select-all"
-            />
+            <Textarea readOnly value={publicKeyOut} placeholder={t("placeholder")} rows={12} className="text-xs font-mono select-all" />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("privateKey")}</CardTitle>
-            <div className="flex items-center gap-1">
+            <div className="gap-1 flex items-center">
               <CopyButton value={privateKeyOut} size="xs" disabled={!privateKeyOut} onCopy={() => toast.success("Private key copied")} />
-              <Button
-                variant="ghost"
-                size="xs"
-                iconOnly
-                disabled={!privateKeyOut}
-                onClick={() => downloadFile(privateKeyOut, `private.${format === "pem" ? "pem" : "jwk.json"}`)}
-                aria-label={t("downloadPrivateKey")}
-              >
+              <Button variant="ghost" size="xs" iconOnly disabled={!privateKeyOut} onClick={() => downloadFile(privateKeyOut, `private.${format === "pem" ? "pem" : "jwk.json"}`)} aria-label={t("downloadPrivateKey")}>
                 <IconDownload />
               </Button>
             </div>
           </CardHeader>
           <CardContent>
             {!privateKeyOut ? (
-              <Textarea readOnly value="" placeholder={t("placeholder")} rows={12} className="font-mono text-xs" />
+              <Textarea readOnly value="" placeholder={t("placeholder")} rows={12} className="text-xs font-mono" />
             ) : revealPrivate ? (
-              <Textarea
-                readOnly
-                autoFocus
-                value={privateKeyOut}
-                onBlur={() => setRevealPrivate(false)}
-                rows={12}
-                className="font-mono text-xs select-all"
-              />
+              <Textarea readOnly autoFocus value={privateKeyOut} onBlur={() => setRevealPrivate(false)} rows={12} className="text-xs font-mono select-all" />
             ) : (
               <button
                 type="button"
                 onFocus={() => setRevealPrivate(true)}
                 onClick={() => setRevealPrivate(true)}
-                className="flex h-[240px] w-full cursor-pointer items-center justify-center rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                className="rounded-xl p-4 text-xs flex h-[240px] w-full cursor-pointer items-center justify-center border border-(--border)/60 bg-(--accent)/25 font-mono text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
               >
                 ••••••••••••••••••••••••••••••••••••••••
               </button>

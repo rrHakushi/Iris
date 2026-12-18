@@ -242,10 +242,7 @@
     const trashBanner = document.getElementById("trash-banner")
     if (trashBanner) trashBanner.style.display = filterKey === "trash" ? "flex" : "none"
 
-    let filtered =
-      filterKey === "trash"
-        ? state.allCiphers.filter((c) => Boolean(c.deletedAt))
-        : state.allCiphers.filter((c) => !c.deletedAt)
+    let filtered = filterKey === "trash" ? state.allCiphers.filter((c) => Boolean(c.deletedAt)) : state.allCiphers.filter((c) => !c.deletedAt)
 
     if (filterKey === "favorites") {
       filtered = filtered.filter((c) => Boolean(c.favorite))

@@ -3,18 +3,7 @@
 import React, { useRef, useEffect, useState, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { IconSearch, IconX, IconLoader2, IconTag, IconWorldDownload, IconCheck } from "@NamelessLiberty/hephaestus/icons"
-import {
-  Button,
-  Card,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { useDevice } from "@NamelessLiberty/hephaestus"
 import { type BrowseCategory, BROWSE_CATEGORIES, parseCategoryTag } from "@NamelessLiberty/borealis/lib/browse-history"
 import { getCategoryLabel } from "./browse-category-nav"
@@ -74,12 +63,7 @@ export function BrowseSearchBar({
 
   const suggestions = useMemo(() => {
     if (tagQuery === null) return []
-    return BROWSE_CATEGORIES.filter(
-      (c) =>
-        c.key.toLowerCase().startsWith(tagQuery) ||
-        c.singularLabel.toLowerCase().startsWith(tagQuery) ||
-        c.tag.toLowerCase().includes(tagQuery)
-    )
+    return BROWSE_CATEGORIES.filter((c) => c.key.toLowerCase().startsWith(tagQuery) || c.singularLabel.toLowerCase().startsWith(tagQuery) || c.tag.toLowerCase().includes(tagQuery))
   }, [tagQuery])
 
   useEffect(() => {
@@ -163,13 +147,7 @@ export function BrowseSearchBar({
       </label>
 
       <InputGroup size="l" className="h-11 bg-(--background)/70">
-        <InputGroupAddon align="inline-start">
-          {isLoading ? (
-            <IconLoader2 className="size-4.5 animate-spin text-primary-vibrant" aria-hidden="true" />
-          ) : (
-            <IconSearch className="size-4.5" aria-hidden="true" />
-          )}
-        </InputGroupAddon>
+        <InputGroupAddon align="inline-start">{isLoading ? <IconLoader2 className="size-4.5 animate-spin text-primary-vibrant" aria-hidden="true" /> : <IconSearch className="size-4.5" aria-hidden="true" />}</InputGroupAddon>
 
         <InputGroupInput
           ref={inputRef}
@@ -216,9 +194,7 @@ export function BrowseSearchBar({
                     )}
                   </InputGroupButton>
                 </TooltipTrigger>
-                <TooltipContent>
-                  {isExternalDisabled ? "External sources fetched" : "Search external sources"}
-                </TooltipContent>
+                <TooltipContent>{isExternalDisabled ? "External sources fetched" : "Search external sources"}</TooltipContent>
               </Tooltip>
             )}
 
@@ -243,30 +219,16 @@ export function BrowseSearchBar({
 
       {/* Category Autocomplete Dropdown when typing @ */}
       {showSuggestions && suggestions.length > 0 && (
-        <Card
-          variant="primary"
-          size="s"
-          effect="frost"
-          className="absolute start-0 top-full z-30 mt-1.5 w-72 gap-1 p-1.5 shadow-2xl"
-        >
-          <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">
+        <Card variant="primary" size="s" effect="frost" className="start-0 mt-1.5 w-72 gap-1 p-1.5 shadow-2xl absolute top-full z-30">
+          <div className="gap-1.5 px-2 py-1 font-semibold tracking-wider flex items-center text-[11px] text-grey-vibrant uppercase">
             <IconTag className="size-3" aria-hidden="true" />
             <span>{t("switchCategory")}</span>
           </div>
-          <div className="flex flex-col gap-0.5">
+          <div className="gap-0.5 flex flex-col">
             {suggestions.map((cat, idx) => (
-              <Button
-                key={cat.key}
-                type="button"
-                variant={idx === activeSuggestionIndex ? "primary" : "ghost"}
-                size="s"
-                onClick={() => handleSelectCategorySuggestion(cat.key)}
-                className="w-full justify-between px-2.5 text-xs"
-              >
+              <Button key={cat.key} type="button" variant={idx === activeSuggestionIndex ? "primary" : "ghost"} size="s" onClick={() => handleSelectCategorySuggestion(cat.key)} className="px-2.5 text-xs w-full justify-between">
                 <span className="font-mono">{cat.tag}</span>
-                <span className={cn("text-[11px]", idx === activeSuggestionIndex ? "text-white/90" : "text-grey-vibrant")}>
-                  {getCategoryLabel(cat.key, t)}
-                </span>
+                <span className={cn("text-[11px]", idx === activeSuggestionIndex ? "text-white/90" : "text-grey-vibrant")}>{getCategoryLabel(cat.key, t)}</span>
               </Button>
             ))}
           </div>

@@ -1,24 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockFooter,
-  CodeBlockHeader,
-  CodeBlockTitle,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  CodeBlockEffect,
-  CodeBlockSize,
-  CodeBlockVariant,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, ButtonGroup, CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle, Separator } from "@NamelessLiberty/hephaestus"
+import type { CodeBlockEffect, CodeBlockSize, CodeBlockVariant } from "@NamelessLiberty/hephaestus"
 import { IconBrandTypescript, IconFileCode, IconTerminal2 } from "@NamelessLiberty/hephaestus/icons"
 
 type DemoLanguage = "tsx" | "typescript" | "json" | "bash" | "css"
@@ -88,27 +72,13 @@ const HIGHLIGHT_LINE_TWO = 4
 const DIFF_ADDED_LINE = 5
 const DIFF_REMOVED_LINE = 4
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -128,17 +98,11 @@ function CodeBlockPlayground() {
   const current = SNIPPETS[language]
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <h3 className="font-heading text-base font-semibold text-start">
-        Playground
-      </h3>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
 
-      <div className="rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_14%,var(--background))] p-5">
-        <CodeBlock
-          variant={variant}
-          size={size}
-          effect={effect}
-        >
+      <div className="p-5 rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_14%,var(--background))]">
+        <CodeBlock variant={variant} size={size} effect={effect}>
           <CodeBlockHeader>
             <CodeBlockTitle>
               <IconFileCode aria-hidden="true" />
@@ -151,12 +115,7 @@ function CodeBlockPlayground() {
               <CodeBlockCopyButton value={current.code} />
             </CodeBlockActions>
           </CodeBlockHeader>
-          <CodeBlockContent
-            language={language}
-            lineNumbers={lineNumbers}
-            wrap={wrap}
-            highlightedLines={[HIGHLIGHT_LINE_ONE, HIGHLIGHT_LINE_TWO]}
-          >
+          <CodeBlockContent language={language} lineNumbers={lineNumbers} wrap={wrap} highlightedLines={[HIGHLIGHT_LINE_ONE, HIGHLIGHT_LINE_TWO]}>
             {current.code}
           </CodeBlockContent>
           <CodeBlockFooter className="justify-between">
@@ -166,43 +125,18 @@ function CodeBlockPlayground() {
         </CodeBlock>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <OptionRow
-          label="Language"
-          options={LANGUAGES}
-          value={language}
-          onChange={setLanguage}
-        />
-        <OptionRow
-          label="Variant"
-          options={VARIANTS}
-          value={variant}
-          onChange={setVariant}
-        />
+      <div className="gap-3 md:grid-cols-2 grid">
+        <OptionRow label="Language" options={LANGUAGES} value={language} onChange={setLanguage} />
+        <OptionRow label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow
-          label="Effect"
-          options={EFFECTS}
-          value={effect}
-          onChange={setEffect}
-        />
+        <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-grey-vibrant)">
-            Options
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="xs"
-              variant={lineNumbers ? "primary" : "outline"}
-              onClick={() => setLineNumbers((p) => !p)}
-            >
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Options</p>
+          <div className="gap-2 flex flex-wrap">
+            <Button size="xs" variant={lineNumbers ? "primary" : "outline"} onClick={() => setLineNumbers((p) => !p)}>
               Line Numbers: {lineNumbers ? "On" : "Off"}
             </Button>
-            <Button
-              size="xs"
-              variant={wrap ? "primary" : "outline"}
-              onClick={() => setWrap((p) => !p)}
-            >
+            <Button size="xs" variant={wrap ? "primary" : "outline"} onClick={() => setWrap((p) => !p)}>
               Wrap: {wrap ? "On" : "Off"}
             </Button>
           </div>
@@ -223,17 +157,12 @@ export function Action() {
   const cliCode = "bun add @NamelessLiberty/hephaestus shiki"
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="max-w-4xl space-y-6 p-6 mx-auto">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">
-          Code Block
-        </h2>
+        <h2 className="text-2xl font-bold tracking-tight font-heading">Code Block</h2>
         <p className="text-sm text-(--color-grey-vibrant)">
-          Syntax-highlighted code container powered by Shiki with{" "}
-          <code>CodeBlockHeader</code>, <code>CodeBlockTitle</code>,{" "}
-          <code>CodeBlockActions</code>, <code>CodeBlockCopyButton</code>,{" "}
-          <code>CodeBlockContent</code>, <code>CodeBlockLine</code>, and{" "}
-          <code>CodeBlockFooter</code>.
+          Syntax-highlighted code container powered by Shiki with <code>CodeBlockHeader</code>, <code>CodeBlockTitle</code>, <code>CodeBlockActions</code>, <code>CodeBlockCopyButton</code>, <code>CodeBlockContent</code>,{" "}
+          <code>CodeBlockLine</code>, and <code>CodeBlockFooter</code>.
         </p>
       </header>
 
@@ -241,7 +170,7 @@ export function Action() {
 
       <Separator />
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="gap-4 md:grid-cols-2 grid">
         <CodeBlock>
           <CodeBlockHeader>
             <CodeBlockTitle>
@@ -252,12 +181,7 @@ export function Action() {
               <CodeBlockCopyButton value={diffCode} />
             </CodeBlockActions>
           </CodeBlockHeader>
-          <CodeBlockContent
-            language="tsx"
-            lineNumbers
-            removedLines={[DIFF_REMOVED_LINE]}
-            addedLines={[DIFF_ADDED_LINE]}
-          >
+          <CodeBlockContent language="tsx" lineNumbers removedLines={[DIFF_REMOVED_LINE]} addedLines={[DIFF_ADDED_LINE]}>
             {diffCode}
           </CodeBlockContent>
         </CodeBlock>

@@ -152,10 +152,10 @@ export function RemoteUrlImportCard(): React.JSX.Element {
 
   return (
     <>
-      <div className="rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="rounded-2xl p-4 border border-border/60 bg-(--surface) transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
+          <div className="gap-3 flex items-center">
+            <div className="h-10 w-10 rounded-xl flex shrink-0 items-center justify-center bg-primary-vibrant/10 text-primary-vibrant">
               <IconWorldDownload className="h-5 w-5" />
             </div>
             <div>
@@ -164,24 +164,24 @@ export function RemoteUrlImportCard(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
+          <div className="gap-2.5 pt-1 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("exportShareUrl")}</label>
+              <label className="font-medium text-[11px] text-(--color-grey-vibrant)">{t("exportShareUrl")}</label>
               <Input placeholder="https://iris-app.com/api/lists/export/share/..." value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("password")}</label>
+              <label className="font-medium text-[11px] text-(--color-grey-vibrant)">{t("password")}</label>
               <div className="relative">
                 <Input type={showPassword ? "text" : "password"} placeholder={t("enterExportPassword")} value={password} onChange={(e) => setPassword(e.target.value)} className="pe-8" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="end-2.5 absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                   {showPassword ? <IconEyeOff className="h-3.5 w-3.5" /> : <IconEye className="h-3.5 w-3.5" />}
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-end pt-1">
+          <div className="pt-1 flex items-center justify-end">
             <Button onClick={handleFetchPreview} disabled={isFetching || !url.trim() || !password}>
               {isFetching ? (
                 <>

@@ -1,44 +1,18 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  ButtonGroup,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
+import { Button, ButtonGroup, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue, Separator } from "@NamelessLiberty/hephaestus"
 import type { SelectSize } from "@NamelessLiberty/hephaestus"
 
 const SIZES: SelectSize[] = ["s", "m", "l"]
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -54,22 +28,15 @@ function SelectPlayground() {
   const [value, setValue] = React.useState("tokyo")
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-grey-vibrant)">
-          Selected: {value}
-        </span>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
+        <span className="text-xs font-mono text-(--color-grey-vibrant)">Selected: {value}</span>
       </div>
 
-      <div className="flex min-h-28 items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))] p-6">
-        <div className="w-full max-w-xs">
-          <Select
-            value={value}
-            onValueChange={setValue}
-            invalid={invalid}
-            disabled={disabled}
-          >
+      <div className="min-h-28 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))]">
+        <div className="max-w-xs w-full">
+          <Select value={value} onValueChange={setValue} invalid={invalid} disabled={disabled}>
             <SelectTrigger size={size}>
               <SelectValue placeholder="Choose a region..." />
             </SelectTrigger>
@@ -90,23 +57,15 @@ function SelectPlayground() {
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="gap-3 md:grid-cols-2 grid">
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-(--color-grey-vibrant)">States</p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="xs"
-              variant={invalid ? "destructive" : "outline"}
-              onClick={() => setInvalid((prev) => !prev)}
-            >
+          <div className="gap-2 flex flex-wrap">
+            <Button size="xs" variant={invalid ? "destructive" : "outline"} onClick={() => setInvalid((prev) => !prev)}>
               Invalid
             </Button>
-            <Button
-              size="xs"
-              variant={disabled ? "destructive" : "outline"}
-              onClick={() => setDisabled((prev) => !prev)}
-            >
+            <Button size="xs" variant={disabled ? "destructive" : "outline"} onClick={() => setDisabled((prev) => !prev)}>
               Disabled
             </Button>
           </div>
@@ -122,22 +81,18 @@ export default function SelectShowcasePage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h2 className="font-heading text-2xl font-bold text-start">Select</h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Portal-positioned single and multi-select listbox with groups, labels, separators, and surface effects.
-        </p>
+        <h2 className="text-2xl font-bold text-start font-heading">Select</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Portal-positioned single and multi-select listbox with groups, labels, separators, and surface effects.</p>
       </header>
 
       <SelectPlayground />
 
       <Separator />
 
-      <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-heading text-base font-semibold text-start">Multi-Select</h3>
-          <span className="font-mono text-xs text-(--color-grey-vibrant)">
-            [{multiValues.join(", ")}]
-          </span>
+      <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+        <div className="gap-2 flex flex-wrap items-center justify-between">
+          <h3 className="text-base font-semibold text-start font-heading">Multi-Select</h3>
+          <span className="text-xs font-mono text-(--color-grey-vibrant)">[{multiValues.join(", ")}]</span>
         </div>
         <div className="max-w-xs">
           <Select multiple value={multiValues} onValueChange={setMultiValues}>

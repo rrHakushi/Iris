@@ -9,11 +9,7 @@ import { cn } from "../../lib/utils"
 /**
  * Supported diff/highlight variants for {@link CodeBlockLine}.
  */
-export type CodeBlockLineVariant =
-  | "default"
-  | "added"
-  | "removed"
-  | "highlighted"
+export type CodeBlockLineVariant = "default" | "added" | "removed" | "highlighted"
 
 /**
  * Class-variance-authority definition for {@link CodeBlockLine}.
@@ -30,12 +26,9 @@ export const codeBlockLineVariants = cva(
     variants: {
       variant: {
         default: "",
-        added:
-          "bg-[color-mix(in_srgb,var(--color-positive-vibrant)_12%,transparent)] after:text-(--color-positive-vibrant) after:content-['+']",
-        removed:
-          "bg-[color-mix(in_srgb,var(--color-negative-vibrant)_12%,transparent)] after:text-(--color-negative-vibrant) after:content-['−']",
-        highlighted:
-          "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_12%,transparent)]",
+        added: "bg-[color-mix(in_srgb,var(--color-positive-vibrant)_12%,transparent)] after:text-(--color-positive-vibrant) after:content-['+']",
+        removed: "bg-[color-mix(in_srgb,var(--color-negative-vibrant)_12%,transparent)] after:text-(--color-negative-vibrant) after:content-['−']",
+        highlighted: "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_12%,transparent)]",
       },
     },
     defaultVariants: {
@@ -56,25 +49,11 @@ export type CodeBlockLineProps = React.ComponentPropsWithoutRef<"span"> &
 /**
  * Single logical code line inside {@link CodeBlockContent}, supporting line numbers and diff states.
  */
-export function CodeBlockLine({
-  className,
-  variant = "default",
-  children,
-  ...props
-}: CodeBlockLineProps) {
-  const isEmpty =
-    children === undefined ||
-    children === null ||
-    children === "" ||
-    (Array.isArray(children) && children.length === 0)
+export function CodeBlockLine({ className, variant = "default", children, ...props }: CodeBlockLineProps) {
+  const isEmpty = children === undefined || children === null || children === "" || (Array.isArray(children) && children.length === 0)
 
   return (
-    <span
-      data-slot="code-block-line"
-      data-variant={variant}
-      className={cn(codeBlockLineVariants({ variant }), className)}
-      {...props}
-    >
+    <span data-slot="code-block-line" data-variant={variant} className={cn(codeBlockLineVariants({ variant }), className)} {...props}>
       <span data-slot="code-block-line-content" className="min-w-0">
         {isEmpty ? "\n" : children}
       </span>

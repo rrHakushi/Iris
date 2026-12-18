@@ -17,7 +17,7 @@ export function SidebarInset({ className, ...props }: SidebarInsetProps) {
     <main
       data-slot="sidebar-inset"
       className={cn(
-        "relative flex min-w-0 flex-1 flex-col overflow-hidden bg-(--background) text-(--foreground)",
+        "min-w-0 relative flex flex-1 flex-col overflow-hidden bg-(--background) text-(--foreground)",
         "md:peer-data-[variant=inset]/sidebar:m-2 md:peer-data-[variant=inset]/sidebar:ms-0 md:peer-data-[variant=inset]/sidebar:rounded-(--radius-lg) md:peer-data-[variant=inset]/sidebar:border md:peer-data-[variant=inset]/sidebar:border-(--border)/60",
         "md:peer-data-[position=right]/sidebar:peer-data-[variant=inset]/sidebar:ms-2 md:peer-data-[position=right]/sidebar:peer-data-[variant=inset]/sidebar:me-0",
         className

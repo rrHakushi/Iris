@@ -7,20 +7,7 @@ import { useTranslations } from "next-intl"
 import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useIrisApps, renderIrisAppIcon } from "@/config/irisApps"
 import type { IrisApp } from "@/config/irisApps"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Text,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  toast,
-  useSidebar,
-} from "@NamelessLiberty/hephaestus"
+import { Avatar, AvatarFallback, AvatarImage, Popover, PopoverContent, PopoverTrigger, Text, Tooltip, TooltipContent, TooltipTrigger, toast, useSidebar } from "@NamelessLiberty/hephaestus"
 import { IconApps, IconCheck, IconPencil, IconSelector, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission } from "@NamelessLiberty/permissions"
 import { cn } from "@NamelessLiberty/hephaestus"
@@ -165,56 +152,34 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
   const popoverSide = position === "top" ? "bottom" : position === "bottom" ? "top" : position === "right" ? "left" : "right"
 
   const triggerCard = isCollapsed ? (
-    <div
-      className={cn(
-        "flex size-10 items-center justify-center rounded-xl border border-(--border) bg-(--surface)/80 shadow-2xs select-none",
-        "group-data-[state=open]:bg-(--surface)",
-        className
-      )}
-    >
+    <div className={cn("size-10 rounded-xl shadow-2xs flex items-center justify-center border border-(--border) bg-(--surface)/80 select-none", "group-data-[state=open]:bg-(--surface)", className)}>
       <Avatar size="s" className="size-7 bg-transparent">
         <AvatarImage src={activeApp?.icon || ""} alt={activeApp?.name || "IRIS"} />
-        <AvatarFallback className="text-[10px] font-bold">{activeApp?.name?.[0] || "I"}</AvatarFallback>
+        <AvatarFallback className="font-bold text-[10px]">{activeApp?.name?.[0] || "I"}</AvatarFallback>
       </Avatar>
     </div>
   ) : (
-    <div
-      className={cn(
-        "flex h-12 w-full max-w-60 items-center gap-2.5 rounded-xl border border-(--border) bg-(--surface)/80 ps-2.5 pe-2 text-start shadow-2xs select-none",
-        "group-data-[state=open]:bg-(--surface)",
-        className
-      )}
-    >
+    <div className={cn("h-12 max-w-60 gap-2.5 rounded-xl ps-2.5 pe-2 shadow-2xs flex w-full items-center border border-(--border) bg-(--surface)/80 text-start select-none", "group-data-[state=open]:bg-(--surface)", className)}>
       <Avatar size="s" className="size-8 shrink-0 bg-transparent">
         <AvatarImage src={activeApp?.icon || ""} alt={activeApp?.name || "IRIS"} />
         <AvatarFallback className="text-xs font-bold">{activeApp?.name?.[0] || "I"}</AvatarFallback>
       </Avatar>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
+      <div className="min-w-0 flex flex-1 flex-col justify-center">
         <Text
           as="span"
           size="m"
           weight="bold"
           suppressHydrationWarning
-          className={cn(
-            "min-w-0 truncate text-[15px] leading-tight tracking-tight",
-            activeApp?.gradient ? "bg-clip-text text-transparent" : !activeApp?.color && "text-indigo-500"
-          )}
+          className={cn("min-w-0 leading-tight tracking-tight truncate text-[15px]", activeApp?.gradient ? "bg-clip-text text-transparent" : !activeApp?.color && "text-indigo-500")}
           style={activeApp?.gradient ? { backgroundImage: activeApp.gradient } : activeApp?.color ? { color: activeApp.color } : undefined}
         >
           {activeApp?.name || "IRIS"}
         </Text>
-        {activeApp?.descriptionShort && (
-          <span className="mt-0.5 truncate text-[11px] leading-none font-medium text-grey-vibrant">
-            {activeApp.descriptionShort}
-          </span>
-        )}
+        {activeApp?.descriptionShort && <span className="mt-0.5 font-medium truncate text-[11px] leading-none text-grey-vibrant">{activeApp.descriptionShort}</span>}
       </div>
 
-      <span
-        aria-hidden="true"
-        className="ms-auto flex size-6 shrink-0 items-center justify-center rounded-lg text-grey-vibrant group-data-[state=open]:bg-foreground/5 group-data-[state=open]:text-foreground"
-      >
+      <span aria-hidden="true" className="size-6 ms-auto flex shrink-0 items-center justify-center rounded-lg text-grey-vibrant group-data-[state=open]:bg-foreground/5 group-data-[state=open]:text-foreground">
         <IconSelector className="size-3.5" />
       </span>
     </div>
@@ -224,10 +189,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
     <PopoverTrigger
       variant="ghost"
       aria-label={activeApp?.name || "IRIS"}
-      className={cn(
-        "group cursor-pointer border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0",
-        isCollapsed ? "mx-auto flex size-10 items-center justify-center rounded-xl" : "h-12 w-full max-w-60 rounded-xl"
-      )}
+      className={cn("group p-0 cursor-pointer border-0 bg-transparent hover:bg-transparent focus-visible:ring-0", isCollapsed ? "size-10 rounded-xl mx-auto flex items-center justify-center" : "h-12 max-w-60 rounded-xl w-full")}
     >
       {triggerCard}
     </PopoverTrigger>
@@ -238,7 +200,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
       {isCollapsed ? (
         <Tooltip delayDuration={150}>
           <TooltipTrigger>{trigger}</TooltipTrigger>
-          <TooltipContent side={popoverSide} className="flex flex-col gap-0.5">
+          <TooltipContent side={popoverSide} className="gap-0.5 flex flex-col">
             <span className="font-semibold">{activeApp?.name || "IRIS"}</span>
             {activeApp?.descriptionShort && <span className="text-[11px] text-grey-vibrant">{activeApp.descriptionShort}</span>}
           </TooltipContent>
@@ -247,35 +209,24 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
         trigger
       )}
 
-      <PopoverContent
-        side={popoverSide}
-        align="start"
-        offset={10}
-        className="z-[70]! w-72 overflow-hidden rounded-2xl border border-(--border) p-2 shadow-xl"
-      >
+      <PopoverContent side={popoverSide} align="start" offset={10} className="w-72 rounded-2xl p-2 shadow-xl z-[70]! overflow-hidden border border-(--border)">
         {/* Switcher header */}
-        <div className="flex items-center justify-between gap-2 px-2 pt-1 pb-2">
-          <div className="flex items-center gap-1.5">
+        <div className="gap-2 px-2 pt-1 pb-2 flex items-center justify-between">
+          <div className="gap-1.5 flex items-center">
             <IconApps className="size-3.5 text-grey-vibrant" />
-            <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">
-              {isEditing ? tApp("reorganizeMenu") : tApp("applications")}
-            </span>
+            <span className="font-bold tracking-wider text-[11px] text-grey-vibrant uppercase">{isEditing ? tApp("reorganizeMenu") : tApp("applications")}</span>
           </div>
 
           {isEditing ? (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={cancelEditing}
-                className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
-              >
+            <div className="gap-1 flex items-center">
+              <button type="button" onClick={cancelEditing} className="gap-1 px-2 py-0.5 flex cursor-pointer items-center rounded-md text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground">
                 <IconX className="size-3" />
                 <span>{tApp("cancel")}</span>
               </button>
               <button
                 type="button"
                 onClick={finishEditing}
-                className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold text-primary-vibrant transition-colors hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
+                className="gap-1 px-2 py-0.5 font-semibold flex cursor-pointer items-center rounded-md text-[11px] text-primary-vibrant transition-colors hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
               >
                 <IconCheck className="size-3.5" />
                 <span>{tApp("done")}</span>
@@ -289,7 +240,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
                 e.stopPropagation()
                 startEditing()
               }}
-              className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
+              className="gap-1 px-2 py-0.5 flex cursor-pointer items-center rounded-md text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
             >
               <IconPencil className="size-3" />
               <span>{tApp("edit")}</span>
@@ -298,7 +249,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
         </div>
 
         {/* App list */}
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           {sortedApps.map((app, index) => {
             const isActive = activeApp?.id === app.id
             const isDragging = draggedAppIndex === index
@@ -319,7 +270,7 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
                   "rounded-xl transition-all duration-150 select-none",
                   isEditing && "cursor-grab hover:bg-(--surface)/60 active:cursor-grabbing",
                   isDragging && "scale-95 opacity-35",
-                  isDragOver && "bg-primary-vibrant/10 ring-2 ring-primary ring-dashed"
+                  isDragOver && "ring-primary ring-dashed bg-primary-vibrant/10 ring-2"
                 )}
               >
                 <Link
@@ -329,33 +280,18 @@ export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Ele
                     if (isEditing) e.preventDefault()
                     else setOpen(false)
                   }}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-start",
-                    isEditing && "pointer-events-none",
-                    isActive
-                      ? "border-(--border) bg-(--surface)/90 shadow-2xs"
-                      : "border-transparent"
-                  )}
+                  className={cn("gap-2.5 rounded-xl px-2.5 py-2 flex items-center border text-start", isEditing && "pointer-events-none", isActive ? "shadow-2xs border-(--border) bg-(--surface)/90" : "border-transparent")}
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full">
-                    {renderIrisAppIcon(app, "size-full")}
-                  </span>
+                  <span className="size-8 flex shrink-0 items-center justify-center overflow-hidden rounded-full">{renderIrisAppIcon(app, "size-full")}</span>
 
-                  <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="min-w-0 flex flex-1 flex-col">
                     <span
-                      className={cn(
-                        "truncate text-sm leading-tight font-semibold",
-                        isActive && app.gradient ? "bg-clip-text text-transparent" : "text-foreground"
-                      )}
+                      className={cn("text-sm leading-tight font-semibold truncate", isActive && app.gradient ? "bg-clip-text text-transparent" : "text-foreground")}
                       style={isActive && app.gradient ? { backgroundImage: app.gradient } : undefined}
                     >
                       {app.name}
                     </span>
-                    {app.descriptionShort && (
-                      <span className="mt-0.5 truncate text-[11px] leading-tight text-grey-vibrant">
-                        {app.descriptionShort}
-                      </span>
-                    )}
+                    {app.descriptionShort && <span className="mt-0.5 leading-tight truncate text-[11px] text-grey-vibrant">{app.descriptionShort}</span>}
                   </div>
                 </Link>
               </div>

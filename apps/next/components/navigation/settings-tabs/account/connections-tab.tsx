@@ -92,9 +92,7 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
 
     setFooterContent(
       <div className="flex w-full items-center justify-between">
-        <span className="text-xs text-(--color-grey-vibrant)">
-          {t("activeCount", { count: connections.length })}
-        </span>
+        <span className="text-xs text-(--color-grey-vibrant)">{t("activeCount", { count: connections.length })}</span>
 
         <Button onClick={() => setAvailableDialogOpen(true)}>
           <IconPlus className="size-3.5" />
@@ -154,18 +152,18 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
   }, [connections, searchQuery])
 
   return (
-    <div className="w-full flex-1 animate-in space-y-5 pb-6 duration-200 fade-in-50">
+    <div className="animate-in space-y-5 pb-6 fade-in-50 w-full flex-1 duration-200">
       {/* Header Bar */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="gap-3 sm:flex-row sm:items-center flex flex-col justify-between">
         <div>
           <h3 className="text-sm font-bold text-foreground">{t("activeConnectionsTitle")}</h3>
           <p className="text-xs text-(--color-grey-vibrant)">{t("activeConnectionsDesc")}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {connections.length > 2 && (
-            <div className="relative w-full sm:w-48">
-              <IconSearch className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+            <div className="sm:w-48 relative w-full">
+              <IconSearch className="left-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant)" />
               <Input type="text" placeholder={t("filterPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8" />
             </div>
           )}
@@ -178,14 +176,14 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-16">
+        <div className="gap-3 py-16 flex flex-col items-center justify-center">
           <Spinner />
           <p className="text-xs text-(--color-grey-vibrant)">{t("loading")}</p>
         </div>
       ) : connections.length === 0 ? (
         /* Empty State */
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/70 bg-(--accent)/10 p-10 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary-vibrant/10 text-primary-vibrant shadow-xs">
+        <div className="gap-3 rounded-2xl p-10 flex flex-col items-center justify-center border border-dashed border-border/70 bg-(--accent)/10 text-center">
+          <div className="size-12 rounded-2xl border-primary/25 shadow-xs flex items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconPlugConnected className="size-6" />
           </div>
           <div className="space-y-1">
@@ -199,12 +197,12 @@ export function ConnectionsSettingsTab({ onOpenChange, setFooterContent }: Setti
         </div>
       ) : filteredConnections.length === 0 ? (
         /* Search Empty State */
-        <div className="rounded-2xl border border-dashed border-border/60 bg-(--accent)/10 py-12 text-center">
+        <div className="rounded-2xl py-12 border border-dashed border-border/60 bg-(--accent)/10 text-center">
           <p className="text-xs text-(--color-grey-vibrant)">{t("noMatches", { query: searchQuery })}</p>
         </div>
       ) : (
         /* Active Connections 2-Column Grid */
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="gap-4 md:grid-cols-2 grid grid-cols-1">
           {filteredConnections.map((conn) => {
             const matchedProvider: ProviderMetadata = providers.find((p) => p.provider.toUpperCase() === conn.provider.toUpperCase()) || {
               provider: conn.provider as ProviderMetadata["provider"],

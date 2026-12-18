@@ -134,9 +134,9 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
   ]
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
+    <div className="animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
       {isLoading ? (
-        <div className="flex h-48 items-center justify-center">
+        <div className="h-48 flex items-center justify-center">
           <Spinner variant="dim" />
         </div>
       ) : (
@@ -147,7 +147,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
               <h4 className="text-sm font-semibold text-foreground">{t("connectedServices")}</h4>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
               {importConfigs.map((cfg) => {
                 const conn = connections.find((c) => c.provider.toUpperCase() === cfg.key.toUpperCase())
                 return <ProviderImportCard key={cfg.id} config={cfg} connection={conn} onOpenManualConnect={handleOpenManualConnect} onRefreshConnections={() => fetchData(true)} />

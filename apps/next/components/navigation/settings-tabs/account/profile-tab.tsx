@@ -165,7 +165,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
 
     setFooterContent(
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {isDirty && (
             <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
@@ -173,7 +173,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             {t("reset")}
@@ -202,9 +202,9 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
   }, [isDirty, isSaving, draftProfile, savedProfile, pendingFiles, setFooterContent, t])
 
   return (
-    <div className="relative w-full animate-in space-y-6 pb-10 duration-200 fade-in-50">
+    <div className="animate-in space-y-6 pb-10 fade-in-50 relative w-full duration-200">
       {/* 2-Column Responsive Layout */}
-      <div className="grid w-full grid-cols-1 items-start gap-8 xl:grid-cols-12">
+      <div className="gap-8 xl:grid-cols-12 grid w-full grid-cols-1 items-start">
         {/* Left Column: Configuration Cards */}
         <div className="space-y-6 xl:col-span-7 2xl:col-span-8">
           {/* Card 1: Display Name, Pronouns, Status & Effects */}
@@ -224,7 +224,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
           {/* Card 2: Markdown Bio */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-sm font-bold">
+              <CardTitle className="gap-2 text-sm font-bold flex items-center">
                 <IconWriting className="size-4 text-primary-vibrant" />
                 {t("aboutMe")}
               </CardTitle>
@@ -274,14 +274,14 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
         </div>
 
         {/* Right Column: Pinned Live Preview (Desktop) */}
-        <div className="sticky top-0 hidden xl:col-span-5 xl:block 2xl:col-span-4">
+        <div className="top-0 xl:col-span-5 xl:block 2xl:col-span-4 sticky hidden">
           <ProfilePreviewCard profile={draftProfile} username={username} userId={user?.id} email={email} />
         </div>
       </div>
 
       {/* Mobile Floating Action Button (FAB) to open Preview Modal */}
-      <div className="fixed end-6 bottom-18 z-40 xl:hidden">
-        <Button type="button" onClick={() => setMobilePreviewOpen(true)} className="rounded-full shadow-xl">
+      <div className="end-6 bottom-18 xl:hidden fixed z-40">
+        <Button type="button" onClick={() => setMobilePreviewOpen(true)} className="shadow-xl rounded-full">
           <IconEye className="size-4" />
           <span>{t("preview")}</span>
         </Button>
@@ -291,7 +291,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
       <Dialog open={mobilePreviewOpen} onOpenChange={setMobilePreviewOpen}>
         <DialogContent>
           <DialogHeader className="pb-2">
-            <DialogTitle className="flex items-center gap-2 text-sm font-bold">
+            <DialogTitle className="gap-2 text-sm font-bold flex items-center">
               <IconEye className="size-4 text-primary-vibrant" />
               {t("preview")}
             </DialogTitle>

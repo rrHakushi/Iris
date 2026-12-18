@@ -36,46 +36,21 @@ export interface NodePopoverInspectorProps {
   onChangeNode: (updater: (prev: ReliquaryNode) => ReliquaryNode) => void
 }
 
-function SlotPropControl({
-  propSchema,
-  value,
-  onChange,
-}: {
-  propSchema: ComponentPropSchema
-  value: ReliquaryPropValue
-  onChange: (next: ReliquaryPropValue) => void
-}) {
+function SlotPropControl({ propSchema, value, onChange }: { propSchema: ComponentPropSchema; value: ReliquaryPropValue; onChange: (next: ReliquaryPropValue) => void }) {
   const t = useTranslations("reliquary.editor")
   const [slotPickerOpen, setSlotPickerOpen] = React.useState(false)
   const [editingSlot, setEditingSlot] = React.useState(false)
-  const slotNode = isReliquarySlot(value)
-    ? Array.isArray(value.$slot)
-      ? value.$slot[0]
-      : value.$slot
-    : null
+  const slotNode = isReliquarySlot(value) ? (Array.isArray(value.$slot) ? value.$slot[0] : value.$slot) : null
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="gap-1.5 flex flex-col">
       <Label size="s">{propSchema.label}</Label>
-      <div className="flex items-center gap-1.5">
-        <Button
-          type="button"
-          size="xs"
-          variant="outline"
-          onClick={() => setSlotPickerOpen(true)}
-          className="flex-1 justify-start"
-        >
+      <div className="gap-1.5 flex items-center">
+        <Button type="button" size="xs" variant="outline" onClick={() => setSlotPickerOpen(true)} className="flex-1 justify-start">
           {slotNode ? slotNode.type : "Choose component..."}
         </Button>
         {slotNode && typeof slotNode === "object" && (
-          <Button
-            type="button"
-            size="xs"
-            variant={editingSlot ? "primary" : "ghost"}
-            onClick={() => setEditingSlot((v) => !v)}
-            aria-label={t("editSlotProperties")}
-            title={t("editSlotProperties")}
-          >
+          <Button type="button" size="xs" variant={editingSlot ? "primary" : "ghost"} onClick={() => setEditingSlot((v) => !v)} aria-label={t("editSlotProperties")} title={t("editSlotProperties")}>
             <IconSettings className="size-3.5" />
           </Button>
         )}
@@ -95,11 +70,8 @@ function SlotPropControl({
         )}
       </div>
       {editingSlot && slotNode && typeof slotNode === "object" && (
-        <div className="rounded-(--radius-md) border border-(--border) bg-(--surface)/50 p-2.5">
-          <NodeInspectorFields
-            node={slotNode}
-            onChangeNode={(updater) => onChange({ $slot: updater(slotNode) })}
-          />
+        <div className="p-2.5 rounded-(--radius-md) border border-(--border) bg-(--surface)/50">
+          <NodeInspectorFields node={slotNode} onChangeNode={(updater) => onChange({ $slot: updater(slotNode) })} />
         </div>
       )}
       <ComponentPickerDialog
@@ -115,19 +87,9 @@ function SlotPropControl({
   )
 }
 
-function PropControl({
-  propSchema,
-  value,
-  onChange,
-}: {
-  propSchema: ComponentPropSchema
-  value: ReliquaryPropValue
-  onChange: (next: ReliquaryPropValue) => void
-}) {
+function PropControl({ propSchema, value, onChange }: { propSchema: ComponentPropSchema; value: ReliquaryPropValue; onChange: (next: ReliquaryPropValue) => void }) {
   const t = useTranslations("reliquary.editor")
-  const [jsonText, setJsonText] = React.useState(() =>
-    value !== undefined ? JSON.stringify(value, null, 2) : ""
-  )
+  const [jsonText, setJsonText] = React.useState(() => (value !== undefined ? JSON.stringify(value, null, 2) : ""))
   const [jsonError, setJsonError] = React.useState<string | null>(null)
 
   React.useEffect(() => {
@@ -141,7 +103,7 @@ function PropControl({
     case "boolean": {
       const checked = typeof value === "boolean" ? value : Boolean(propSchema.defaultValue)
       return (
-        <div className="flex items-center justify-between gap-2">
+        <div className="gap-2 flex items-center justify-between">
           <Label size="s">{propSchema.label}</Label>
           <Switch size="s" checked={checked} onCheckedChange={(c) => onChange(c)} />
         </div>
@@ -153,7 +115,7 @@ function PropControl({
       const hasNumericOptions = options.some((o) => typeof o === "number")
       const currentValue = value !== undefined ? String(value) : propSchema.defaultValue !== undefined ? String(propSchema.defaultValue) : ""
       return (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{propSchema.label}</Label>
           <Select
             value={currentValue}
@@ -184,7 +146,7 @@ function PropControl({
     case "number": {
       const numVal = value !== undefined && value !== null ? String(value) : propSchema.defaultValue !== undefined ? String(propSchema.defaultValue) : ""
       return (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{propSchema.label}</Label>
           <Input
             size="s"
@@ -206,41 +168,29 @@ function PropControl({
 
     case "icon": {
       return (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{propSchema.label}</Label>
-          <IconSelector
-            value={typeof value === "string" ? value : ""}
-            onValueChange={(name) => onChange(name)}
-          />
+          <IconSelector value={typeof value === "string" ? value : ""} onValueChange={(name) => onChange(name)} />
         </div>
       )
     }
 
     case "color": {
       return (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{propSchema.label}</Label>
-          <ColorSelector
-            value={typeof value === "string" ? value : undefined}
-            onValueChange={(colorId) => onChange(colorId)}
-          />
+          <ColorSelector value={typeof value === "string" ? value : undefined} onValueChange={(colorId) => onChange(colorId)} />
         </div>
       )
     }
 
     case "slot": {
-      return (
-        <SlotPropControl
-          propSchema={propSchema}
-          value={value}
-          onChange={onChange}
-        />
-      )
+      return <SlotPropControl propSchema={propSchema} value={value} onChange={onChange} />
     }
 
     case "json": {
       return (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{propSchema.label}</Label>
           <Textarea
             rows={4}
@@ -261,11 +211,9 @@ function PropControl({
                 setJsonError(err instanceof Error ? err.message : "Invalid JSON")
               }
             }}
-            className="font-mono text-xs"
+            className="text-xs font-mono"
           />
-          {jsonError && (
-            <span className="text-xs text-(--color-negative-vibrant)">{jsonError}</span>
-          )}
+          {jsonError && <span className="text-xs text-(--color-negative-vibrant)">{jsonError}</span>}
         </div>
       )
     }
@@ -275,22 +223,9 @@ function PropControl({
       const strVal = typeof value === "string" ? value : propSchema.defaultValue !== undefined ? String(propSchema.defaultValue) : ""
       const multiline = propSchema.name === "code" || propSchema.name === "content"
       return (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{propSchema.label}</Label>
-          {multiline ? (
-            <Textarea
-              rows={4}
-              value={strVal}
-              onChange={(e) => onChange(e.target.value)}
-              className="font-mono text-xs"
-            />
-          ) : (
-            <Input
-              size="s"
-              value={strVal}
-              onChange={(e) => onChange(e.target.value)}
-            />
-          )}
+          {multiline ? <Textarea rows={4} value={strVal} onChange={(e) => onChange(e.target.value)} className="text-xs font-mono" /> : <Input size="s" value={strVal} onChange={(e) => onChange(e.target.value)} />}
         </div>
       )
     }
@@ -319,17 +254,11 @@ export function NodeInspectorFields({ node, onChangeNode }: NodePopoverInspector
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="gap-3 flex flex-col">
       {showTextEditor && (
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           <Label size="s">{t("text")}</Label>
-          <Textarea
-            rows={2}
-            value={textValue}
-            onChange={(e) =>
-              onChangeNode((prev) => setTextChildren(prev, e.target.value))
-            }
-          />
+          <Textarea rows={2} value={textValue} onChange={(e) => onChangeNode((prev) => setTextChildren(prev, e.target.value))} />
         </div>
       )}
 
@@ -337,27 +266,15 @@ export function NodeInspectorFields({ node, onChangeNode }: NodePopoverInspector
         <>
           {showTextEditor && <Separator />}
           {entry.props.map((propSchema) => (
-            <PropControl
-              key={propSchema.name}
-              propSchema={propSchema}
-              value={node.props?.[propSchema.name]}
-              onChange={(nextVal) => updateProp(propSchema.name, nextVal)}
-            />
+            <PropControl key={propSchema.name} propSchema={propSchema} value={node.props?.[propSchema.name]} onChange={(nextVal) => updateProp(propSchema.name, nextVal)} />
           ))}
         </>
       )}
 
       <Separator />
-      <div className="flex flex-col gap-1">
+      <div className="gap-1 flex flex-col">
         <Label size="s">className</Label>
-        <Input
-          size="s"
-          value={typeof node.props?.className === "string" ? node.props.className : ""}
-          placeholder={t("tailwindPlaceholder")}
-          onChange={(e) =>
-            updateProp("className", e.target.value || undefined)
-          }
-        />
+        <Input size="s" value={typeof node.props?.className === "string" ? node.props.className : ""} placeholder={t("tailwindPlaceholder")} onChange={(e) => updateProp("className", e.target.value || undefined)} />
       </div>
     </div>
   )
@@ -369,23 +286,12 @@ export function NodePopoverInspector({ node, onChangeNode }: NodePopoverInspecto
 
   return (
     <Popover>
-      <PopoverTrigger
-        type="button"
-        size="xs"
-        variant="ghost"
-        aria-label={t("componentProperties")}
-        title={t("properties")}
-        className="size-6 p-0"
-      >
+      <PopoverTrigger type="button" size="xs" variant="ghost" aria-label={t("componentProperties")} title={t("properties")} className="size-6 p-0">
         <IconSettings className="size-3.5" />
       </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="max-h-[70vh] w-80 overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <PopoverContent align="end" className="w-80 max-h-[70vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <PopoverHeader>
-          <PopoverTitle className="flex items-center justify-between gap-2">
+          <PopoverTitle className="gap-2 flex items-center justify-between">
             <span>{entry?.label ?? node.type}</span>
             <Badge variant="outline" size="xs">
               {node.type}

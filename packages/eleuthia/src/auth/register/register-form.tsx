@@ -4,23 +4,7 @@ import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { PassGeneratorDialog } from "@NamelessLiberty/akaromi"
-import {
-  Alert,
-  AlertBody,
-  AlertIcon,
-  Button,
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  Input,
-  InputGroupButton,
-  PasswordInput,
-  PasswordStrength,
-  type PasswordStrengthRule,
-  Spinner,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Alert, AlertBody, AlertIcon, Button, Field, FieldError, FieldGroup, FieldLabel, Input, InputGroupButton, PasswordInput, PasswordStrength, type PasswordStrengthRule, Spinner, cn } from "@NamelessLiberty/hephaestus"
 import { IconArrowRight, IconCheck, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { isReservedKeyword } from "@NamelessLiberty/shared"
 import { elysia } from "@/lib/elysia"
@@ -107,14 +91,7 @@ export function RegisterForm({
 
   const strengthScore = Object.values(criteria).filter(Boolean).length
 
-  const strengthLabel =
-    strengthScore >= 5
-      ? t("passwordStrengthStrong")
-      : strengthScore >= 4
-        ? t("passwordStrengthGood")
-        : strengthScore >= 3
-          ? t("passwordStrengthFair")
-          : t("passwordStrengthWeak")
+  const strengthLabel = strengthScore >= 5 ? t("passwordStrengthStrong") : strengthScore >= 4 ? t("passwordStrengthGood") : strengthScore >= 3 ? t("passwordStrengthFair") : t("passwordStrengthWeak")
 
   const strengthRules: PasswordStrengthRule[] = [
     { key: "length", label: t("passwordMinLen"), passed: criteria.length },
@@ -265,21 +242,13 @@ export function RegisterForm({
         {showApiUrl && (
           <Field>
             <FieldLabel htmlFor="register-api-url">{apiUrlLabel}</FieldLabel>
-            <Input
-              id="register-api-url"
-              type="url"
-              disabled={loading}
-              value={apiUrl}
-              onChange={(e) => handleApiUrlChange(e.target.value)}
-              placeholder={apiUrlPlaceholder}
-              autoComplete="url"
-            />
+            <Input id="register-api-url" type="url" disabled={loading} value={apiUrl} onChange={(e) => handleApiUrlChange(e.target.value)} placeholder={apiUrlPlaceholder} autoComplete="url" />
           </Field>
         )}
 
         {/* Username Field */}
         <Field invalid={Boolean(fieldErrors.username)}>
-          <div className="flex items-center justify-between gap-2">
+          <div className="gap-2 flex items-center justify-between">
             <FieldLabel htmlFor="username">{t("username")}</FieldLabel>
             {fieldErrors.username && <FieldError>{fieldErrors.username}</FieldError>}
           </div>
@@ -298,7 +267,7 @@ export function RegisterForm({
 
         {/* Email Field */}
         <Field invalid={Boolean(fieldErrors.email)}>
-          <div className="flex items-center justify-between gap-2">
+          <div className="gap-2 flex items-center justify-between">
             <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
             {fieldErrors.email && <FieldError>{fieldErrors.email}</FieldError>}
           </div>
@@ -318,7 +287,7 @@ export function RegisterForm({
 
         {/* Password Field */}
         <Field invalid={Boolean(fieldErrors.password)}>
-          <div className="flex items-center justify-between gap-2">
+          <div className="gap-2 flex items-center justify-between">
             <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
             {fieldErrors.password && <FieldError>{fieldErrors.password}</FieldError>}
           </div>
@@ -343,37 +312,17 @@ export function RegisterForm({
             autoComplete="new-password"
             endAdornment={
               showPasswordGenerator ? (
-                <InputGroupButton
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  disabled={loading}
-                  onClick={() => setIsGeneratorOpen(true)}
-                  aria-label={t("generatePassword")}
-                >
+                <InputGroupButton type="button" variant="ghost" size="icon-xs" disabled={loading} onClick={() => setIsGeneratorOpen(true)} aria-label={t("generatePassword")}>
                   <IconSparkles className="size-3.5" />
                 </InputGroupButton>
               ) : undefined
             }
           />
 
-          {showPasswordStrength && (isPasswordActive || password.length > 0) && (
-            <PasswordStrength
-              title={t("passwordStrengthLabel")}
-              strengthLabel={strengthLabel}
-              score={strengthScore}
-              maxScore={5}
-              rules={strengthRules}
-            />
-          )}
+          {showPasswordStrength && (isPasswordActive || password.length > 0) && <PasswordStrength title={t("passwordStrengthLabel")} strengthLabel={strengthLabel} score={strengthScore} maxScore={5} rules={strengthRules} />}
         </Field>
 
-        <Button
-          type="submit"
-          disabled={loading || !isPasswordValid || Boolean(fieldErrors.username) || Boolean(fieldErrors.email)}
-          fullWidth
-          className="mt-1"
-        >
+        <Button type="submit" disabled={loading || !isPasswordValid || Boolean(fieldErrors.username) || Boolean(fieldErrors.email)} fullWidth className="mt-1">
           {loading ? (
             <>
               <Spinner size="s" />

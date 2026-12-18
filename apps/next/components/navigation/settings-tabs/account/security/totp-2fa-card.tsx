@@ -202,14 +202,14 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
 
   return (
     <>
-      <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+      <div className="space-y-3.5 rounded-2xl p-4 shadow-2xs sm:space-y-4 sm:p-5 border border-border/60 bg-(--accent)/20">
+        <div className="gap-3 flex items-center justify-between">
+          <div className="min-w-0 gap-2.5 flex items-center">
+            <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
               <IconShieldCheck className="size-4" />
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="gap-2 flex flex-wrap items-center">
                 <h4 className="text-sm font-semibold text-foreground">{t("authenticator")}</h4>
                 {enabled ? (
                   <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
@@ -238,9 +238,9 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
           />
         </div>
 
-        <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
+        <div className="gap-2 rounded-xl p-3 sm:flex-row sm:items-center flex flex-col justify-between border border-border/50 bg-background/50">
           <span className="text-xs text-(--color-grey-vibrant)">{enabled ? t("totpActiveDesc") : t("totpInactiveDesc")}</span>
-          <Button type="button" variant="outline" onClick={() => (enabled ? handleOpenDisable() : handleStartSetup())} className="shrink-0 self-start sm:self-auto">
+          <Button type="button" variant="outline" onClick={() => (enabled ? handleOpenDisable() : handleStartSetup())} className="sm:self-auto shrink-0 self-start">
             {enabled ? t("manageDisable") : t("configureApp")}
           </Button>
         </div>
@@ -250,7 +250,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
       <Dialog open={setupOpen} onOpenChange={setSetupOpen}>
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-primary-vibrant">
+            <div className="gap-2 flex items-center text-primary-vibrant">
               <IconQrcode className="size-5" />
               <DialogTitle>{backupCodes ? t("emergencyRecoveryCodes") : t("setUpAuthenticatorApp")}</DialogTitle>
             </div>
@@ -260,22 +260,22 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
           {backupCodes ? (
             /* Step 2: Backup Codes View */
             <div className="space-y-4 pt-2">
-              <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+              <div className="gap-2.5 rounded-xl border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 flex items-start border">
                 <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
                 <span>{t("codesShownOnceWarning")}</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-(--accent)/40 p-3 font-mono text-xs text-foreground">
+              <div className="gap-2 rounded-xl p-3 text-xs grid grid-cols-2 border border-border bg-(--accent)/40 font-mono text-foreground">
                 {backupCodes.map((code, idx) => (
-                  <div key={idx} className="flex items-center justify-between rounded-lg border border-border/50 bg-background/80 px-2.5 py-1.5">
+                  <div key={idx} className="px-2.5 py-1.5 flex items-center justify-between rounded-lg border border-border/50 bg-background/80">
                     <span className="text-[11px] text-(--color-grey-vibrant) select-none">{idx + 1}.</span>
                     <span className="font-semibold select-all">{code}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-2">
+              <div className="gap-2 pt-1 flex items-center justify-between">
+                <div className="gap-2 flex items-center">
                   <Button type="button" variant="outline" onClick={handleCopyBackupCodes}>
                     {copiedBackupCodes ? <IconCheck className="size-3.5 text-primary-vibrant" /> : <IconCopy className="size-3.5" />}
                     <span>{copiedBackupCodes ? t("copied") : t("copyAll")}</span>
@@ -295,29 +295,29 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
             /* Step 1: QR Code & Verification Form */
             <form onSubmit={handleVerifySetup} className="space-y-4 pt-1">
               {setupError && (
-                <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
+                <div className="gap-2 rounded-xl border-destructive/30 p-3 text-xs flex items-center border bg-negative-vibrant/10 text-negative-vibrant">
                   <IconAlertTriangle className="size-4 shrink-0" />
                   <span>{setupError}</span>
                 </div>
               )}
 
               {isSettingUp ? (
-                <div className="flex flex-col items-center justify-center gap-3 py-10">
+                <div className="gap-3 py-10 flex flex-col items-center justify-center">
                   <Spinner className="size-6" />
                   <span className="text-xs text-(--color-grey-vibrant)">{t("generatingKey")}</span>
                 </div>
               ) : (
                 <>
                   {qrCodeDataUrl && (
-                    <div className="flex flex-col items-center justify-center gap-3 py-2">
-                      <div className="rounded-2xl border border-border bg-white p-3 shadow-sm">
+                    <div className="gap-3 py-2 flex flex-col items-center justify-center">
+                      <div className="rounded-2xl bg-white p-3 border border-border shadow-sm">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={qrCodeDataUrl} alt={tUi("qrAlt")} className="size-48 rounded-lg" />
                       </div>
 
                       {secretKey && (
-                        <div className="flex max-w-full items-center gap-2">
-                          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-(--accent)/60 px-3 py-1.5 font-mono text-xs">
+                        <div className="gap-2 flex max-w-full items-center">
+                          <div className="gap-1.5 rounded-xl px-3 py-1.5 text-xs flex items-center border border-border bg-(--accent)/60 font-mono">
                             <IconKey className="size-3.5 shrink-0 text-(--color-grey-vibrant)" />
                             <span className={showSecret ? "font-semibold select-all" : "tracking-widest text-(--color-grey-vibrant) select-none"}>{showSecret ? secretKey : "••••••••••••••••"}</span>
                           </div>
@@ -325,7 +325,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                             {showSecret ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
                           </Button>
                           {showSecret && (
-                            <Button type="button" variant="outline" iconOnly onClick={handleCopySecret} className="shrink-0 animate-in fade-in-50" aria-label={t("copySecretAria")}>
+                            <Button type="button" variant="outline" iconOnly onClick={handleCopySecret} className="animate-in fade-in-50 shrink-0" aria-label={t("copySecretAria")}>
                               {copiedSecret ? <IconCheck className="size-3.5 text-primary-vibrant" /> : <IconCopy className="size-3.5" />}
                             </Button>
                           )}
@@ -344,7 +344,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                       value={verificationCode}
                       onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ""))}
                       placeholder="123456"
-                      className="text-center font-mono text-base tracking-widest"
+                      className="text-base tracking-widest text-center font-mono"
                       autoFocus
                     />
                   </div>
@@ -369,7 +369,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
       <Dialog open={disableOpen} onOpenChange={setDisableOpen}>
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-negative-vibrant">
+            <div className="gap-2 flex items-center text-negative-vibrant">
               <IconAlertTriangle className="size-5" />
               <DialogTitle>{t("disableAuthenticatorTitle")}</DialogTitle>
             </div>
@@ -378,21 +378,21 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
 
           <form onSubmit={handleDisableTotp} className="space-y-4 pt-1">
             {disableError && (
-              <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
+              <div className="gap-2 rounded-xl border-destructive/30 p-3 text-xs flex items-center border bg-negative-vibrant/10 text-negative-vibrant">
                 <IconAlertTriangle className="size-4 shrink-0" />
                 <span>{disableError}</span>
               </div>
             )}
 
             {/* Verification Method Switcher */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border/60 bg-(--accent)/60 p-1 text-xs">
+            <div className="gap-1.5 rounded-xl p-1 text-xs grid grid-cols-2 border border-border/60 bg-(--accent)/60">
               <button
                 type="button"
                 onClick={() => {
                   setDisableMethod("code")
                   setDisableError(null)
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${disableMethod === "code" ? "bg-background text-foreground shadow-xs" : "text-(--color-grey-vibrant) hover:text-foreground"}`}
+                className={`gap-1.5 px-3 py-1.5 font-medium flex items-center justify-center rounded-lg transition-all ${disableMethod === "code" ? "shadow-xs bg-background text-foreground" : "text-(--color-grey-vibrant) hover:text-foreground"}`}
               >
                 <IconDeviceMobile className="size-3.5" />
                 <span>{t("authenticatorCode")}</span>
@@ -403,8 +403,8 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                   setDisableMethod("password")
                   setDisableError(null)
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all ${
-                  disableMethod === "password" ? "bg-background text-foreground shadow-xs" : "text-(--color-grey-vibrant) hover:text-foreground"
+                className={`gap-1.5 px-3 py-1.5 font-medium flex items-center justify-center rounded-lg transition-all ${
+                  disableMethod === "password" ? "shadow-xs bg-background text-foreground" : "text-(--color-grey-vibrant) hover:text-foreground"
                 }`}
               >
                 <IconLock className="size-3.5" />
@@ -413,7 +413,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
             </div>
 
             {disableMethod === "code" ? (
-              <div className="animate-in space-y-1.5 duration-150 fade-in-50">
+              <div className="animate-in space-y-1.5 fade-in-50 duration-150">
                 <label className="text-xs font-medium text-foreground">{t("sixDigitCode")}</label>
                 <Input
                   type="text"
@@ -426,12 +426,12 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                     setDisableCode(e.target.value.replace(/\D/g, ""))
                   }}
                   placeholder="123456"
-                  className="text-center font-mono text-base tracking-widest"
+                  className="text-base tracking-widest text-center font-mono"
                   autoFocus
                 />
               </div>
             ) : (
-              <div className="animate-in space-y-1.5 duration-150 fade-in-50">
+              <div className="animate-in space-y-1.5 fade-in-50 duration-150">
                 <label className="text-xs font-medium text-foreground">{t("accountPassword")}</label>
                 <div className="relative">
                   <Input
@@ -450,7 +450,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
                     tabIndex={-1}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setShowDisablePassword((prev) => !prev)}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) hover:text-foreground"
+                    className="end-3 p-1 absolute top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) hover:text-foreground"
                     aria-label={showDisablePassword ? t("hidePassword") : t("showPassword")}
                   >
                     {showDisablePassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -463,11 +463,7 @@ export function Totp2faCard({ enabled, onRefresh, disabled = false }: Totp2faCar
               <Button type="button" variant="ghost" onClick={() => setDisableOpen(false)}>
                 {t("cancel")}
               </Button>
-              <Button
-                type="submit"
-                variant="destructive"
-                disabled={isDisabling || (disableMethod === "code" && disableCode.trim().length !== 6) || (disableMethod === "password" && !disablePassword.trim())}
-              >
+              <Button type="submit" variant="destructive" disabled={isDisabling || (disableMethod === "code" && disableCode.trim().length !== 6) || (disableMethod === "password" && !disablePassword.trim())}>
                 {isDisabling ? <Spinner className="size-3.5" /> : null}
                 <span>{t("confirmAndDisable")}</span>
               </Button>

@@ -359,7 +359,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
   }
 
   return (
-    <header className="sticky top-0 z-50 flex h-9 w-full shrink-0 items-center justify-between border-b border-zinc-800 bg-zinc-950 text-zinc-400 select-none">
+    <header className="top-0 h-9 border-zinc-800 bg-zinc-950 text-zinc-400 sticky z-50 flex w-full shrink-0 items-center justify-between border-b select-none">
       <div className="flex h-full items-center">
         <button
           type="button"
@@ -367,7 +367,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
           onClick={handleBack}
           title={t("back")}
           aria-label={t("back")}
-          className="inline-flex h-full w-9 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:pointer-events-none disabled:opacity-30"
+          className="w-9 hover:bg-zinc-800 hover:text-zinc-100 inline-flex h-full items-center justify-center transition-colors disabled:pointer-events-none disabled:opacity-30"
         >
           <IconArrowLeft className="size-4" />
         </button>
@@ -377,13 +377,13 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
           onClick={handleForward}
           title={t("forward")}
           aria-label={t("forward")}
-          className="inline-flex h-full w-9 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:pointer-events-none disabled:opacity-30"
+          className="w-9 hover:bg-zinc-800 hover:text-zinc-100 inline-flex h-full items-center justify-center transition-colors disabled:pointer-events-none disabled:opacity-30"
         >
           <IconArrowRight className="size-4" />
         </button>
       </div>
 
-      <div data-tauri-drag-region className="flex h-full flex-1 items-center justify-center truncate px-2 text-xs font-medium text-zinc-400">
+      <div data-tauri-drag-region className="px-2 text-xs font-medium text-zinc-400 flex h-full flex-1 items-center justify-center truncate">
         {pageTitle}
       </div>
 
@@ -396,7 +396,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
               title={t("tracking")}
               aria-label={t("tracking")}
               className={cn(
-                "relative inline-flex h-full w-9 cursor-pointer items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100",
+                "w-9 hover:bg-zinc-800 hover:text-zinc-100 relative inline-flex h-full cursor-pointer items-center justify-center transition-colors",
                 trackerOpen && "bg-zinc-800 text-zinc-100",
                 globalPaused && "text-amber-400",
                 hasActiveTracking && "text-emerald-400"
@@ -406,9 +406,9 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
             </button>
 
             {trackerOpen && (
-              <GlassCard variant="tinted" className="absolute end-1 top-10 z-50 w-80 p-3 text-xs">
-                <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                  <div className="flex items-center gap-1.5 font-semibold text-zinc-100">
+              <GlassCard variant="tinted" className="end-1 top-10 w-80 p-3 text-xs absolute z-50">
+                <div className="mb-2.5 gap-2 border-white/10 pb-2 flex items-center justify-between border-b">
+                  <div className="gap-1.5 font-semibold text-zinc-100 flex items-center">
                     <IconActivity className="size-3.5 text-primary-vibrant" />
                     <span>{t("tracking")}</span>
                   </div>
@@ -416,7 +416,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                     type="button"
                     onClick={handleToggleGlobalPause}
                     className={cn(
-                      "inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                      "gap-1 px-2 py-0.5 font-medium inline-flex cursor-pointer items-center rounded-md border text-[11px] transition-colors",
                       globalPaused ? "border-amber-500/40 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25" : "border-white/15 bg-zinc-900/70 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
                     )}
                   >
@@ -435,22 +435,22 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                 </div>
 
                 {trackedEntries.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-zinc-400">{t("noTrackedGames")}</p>
+                  <p className="py-4 text-zinc-400 text-center text-[11px]">{t("noTrackedGames")}</p>
                 ) : (
-                  <div className="max-h-72 space-y-2 overflow-y-auto pe-0.5">
+                  <div className="max-h-72 space-y-2 pe-0.5 overflow-y-auto">
                     {trackedEntries.map((entry) => {
                       const paused = globalPaused || entry.isPaused
                       const pct = Math.min(100, Math.round((entry.accumulatedSeconds / 3600) * 100))
                       const statusLabel = paused ? t("statusPaused") : entry.isRunning ? t("statusTracking") : t("statusStopped")
 
                       return (
-                        <div key={`${entry.mediaType}-${entry.mediaId}`} className="rounded-xl border border-white/10 bg-zinc-950/50 p-2.5">
-                          <div className="mb-1.5 flex items-center justify-between gap-2">
-                            <span className="truncate font-medium text-zinc-100">{entry.title || `#${entry.mediaId}`}</span>
-                            <div className="flex shrink-0 items-center gap-1.5">
+                        <div key={`${entry.mediaType}-${entry.mediaId}`} className="rounded-xl border-white/10 bg-zinc-950/50 p-2.5 border">
+                          <div className="mb-1.5 gap-2 flex items-center justify-between">
+                            <span className="font-medium text-zinc-100 truncate">{entry.title || `#${entry.mediaId}`}</span>
+                            <div className="gap-1.5 flex shrink-0 items-center">
                               <span
                                 className={cn(
-                                  "rounded-full border px-1.5 py-0.5 text-[9px] font-semibold",
+                                  "px-1.5 py-0.5 font-semibold rounded-full border text-[9px]",
                                   paused ? "border-amber-500/40 bg-amber-500/15 text-amber-400" : entry.isRunning ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400" : "border-zinc-700 bg-zinc-800/70 text-zinc-400"
                                 )}
                               >
@@ -461,21 +461,21 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
                                 onClick={() => handleToggleEntryPause(entry)}
                                 title={entry.isPaused ? t("resume") : t("pause")}
                                 aria-label={entry.isPaused ? t("resume") : t("pause")}
-                                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md border border-white/10 bg-zinc-900/80 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+                                className="size-6 border-white/10 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 inline-flex cursor-pointer items-center justify-center rounded-md border transition-colors"
                               >
                                 {entry.isPaused ? <IconPlayerPlay className="size-3" /> : <IconPlayerPause className="size-3" />}
                               </button>
                             </div>
                           </div>
 
-                          <div className="mb-1 flex items-center justify-between text-[10px] text-zinc-400">
+                          <div className="mb-1 text-zinc-400 flex items-center justify-between text-[10px]">
                             <span className="font-mono">
                               {formatDuration(entry.accumulatedSeconds)} / 60m ({pct}%)
                             </span>
                             {entry.pendingSyncHours > 0 && <span className="text-primary-vibrant">{t("queuedHours", { hours: entry.pendingSyncHours })}</span>}
                           </div>
 
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                          <div className="h-1.5 bg-zinc-800 w-full overflow-hidden rounded-full">
                             <div className={cn("h-full rounded-full transition-all duration-300", paused ? "bg-amber-500/80" : "bg-primary-vibrant")} style={{ width: `${pct}%` }} />
                           </div>
                         </div>
@@ -488,7 +488,7 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
           </div>
         )}
 
-        <button type="button" onClick={() => void win?.minimize()} title={t("minimize")} aria-label={t("minimize")} className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100">
+        <button type="button" onClick={() => void win?.minimize()} title={t("minimize")} aria-label={t("minimize")} className="w-10 hover:bg-zinc-800 hover:text-zinc-100 inline-flex h-full items-center justify-center transition-colors">
           <IconMinus className="size-4" />
         </button>
         <button
@@ -496,11 +496,11 @@ export function TauriTitlebarImpl(): React.JSX.Element | null {
           onClick={() => void win?.toggleMaximize()}
           title={isMaximized ? t("restore") : t("maximize")}
           aria-label={isMaximized ? t("restore") : t("maximize")}
-          className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+          className="w-10 hover:bg-zinc-800 hover:text-zinc-100 inline-flex h-full items-center justify-center transition-colors"
         >
           {isMaximized ? <IconCopy className="size-3.5" /> : <IconSquare className="size-3.5" />}
         </button>
-        <button type="button" onClick={() => void win?.close()} title={t("close")} aria-label={t("close")} className="inline-flex h-full w-10 items-center justify-center transition-colors hover:bg-red-600 hover:text-white">
+        <button type="button" onClick={() => void win?.close()} title={t("close")} aria-label={t("close")} className="w-10 hover:bg-red-600 hover:text-white inline-flex h-full items-center justify-center transition-colors">
           <IconX className="size-4" />
         </button>
       </div>

@@ -918,9 +918,7 @@ function resolveAutoDatesAndRewatch(
 
   if (existing?.status === "COMPLETED" && body.status === "COMPLETED" && body.rewatched === undefined && body.rewatchHistory === undefined) {
     const prevRewatched = Number(existing.rewatched ?? 0)
-    const prevHistory = Array.isArray(existing.rewatchHistory)
-      ? (existing.rewatchHistory as Array<{ startedAt?: string; completedAt?: string }>)
-      : []
+    const prevHistory = Array.isArray(existing.rewatchHistory) ? (existing.rewatchHistory as Array<{ startedAt?: string; completedAt?: string }>) : []
     const baseCount = Math.max(prevRewatched, prevHistory.length)
     const padded = Array.from({ length: baseCount }, (_, i) => prevHistory[i] ?? {})
     rewatched = baseCount + 1
@@ -5542,43 +5540,57 @@ export class BorealisListsServ extends BaseBorealisListService {
     switch (type) {
       case "anime": {
         dbMediaType = "ANIME"
-        const rows = await prisma.orm.public.AnimeList.where((r) => r.userId.eq(userId)).select("animeId").all()
+        const rows = await prisma.orm.public.AnimeList.where((r) => r.userId.eq(userId))
+          .select("animeId")
+          .all()
         userMediaIds = rows.map((r) => r.animeId)
         break
       }
       case "manga": {
         dbMediaType = "MANGA"
-        const rows = await prisma.orm.public.MangaList.where((r) => r.userId.eq(userId)).select("mangaId").all()
+        const rows = await prisma.orm.public.MangaList.where((r) => r.userId.eq(userId))
+          .select("mangaId")
+          .all()
         userMediaIds = rows.map((r) => r.mangaId)
         break
       }
       case "movie": {
         dbMediaType = "MOVIE"
-        const rows = await prisma.orm.public.MovieList.where((r) => r.userId.eq(userId)).select("movieId").all()
+        const rows = await prisma.orm.public.MovieList.where((r) => r.userId.eq(userId))
+          .select("movieId")
+          .all()
         userMediaIds = rows.map((r) => r.movieId)
         break
       }
       case "tv": {
         dbMediaType = "TV"
-        const rows = await prisma.orm.public.TvList.where((r) => r.userId.eq(userId)).select("tvId").all()
+        const rows = await prisma.orm.public.TvList.where((r) => r.userId.eq(userId))
+          .select("tvId")
+          .all()
         userMediaIds = rows.map((r) => r.tvId)
         break
       }
       case "game": {
         dbMediaType = "GAME"
-        const rows = await prisma.orm.public.GameList.where((r) => r.userId.eq(userId)).select("gameId").all()
+        const rows = await prisma.orm.public.GameList.where((r) => r.userId.eq(userId))
+          .select("gameId")
+          .all()
         userMediaIds = rows.map((r) => r.gameId)
         break
       }
       case "book": {
         dbMediaType = "BOOK"
-        const rows = await prisma.orm.public.BookList.where((r) => r.userId.eq(userId)).select("bookId").all()
+        const rows = await prisma.orm.public.BookList.where((r) => r.userId.eq(userId))
+          .select("bookId")
+          .all()
         userMediaIds = rows.map((r) => r.bookId)
         break
       }
       case "music": {
         dbMediaType = "MUSIC"
-        const rows = await prisma.orm.public.MusicList.where((r) => r.userId.eq(userId)).select("musicId").all()
+        const rows = await prisma.orm.public.MusicList.where((r) => r.userId.eq(userId))
+          .select("musicId")
+          .all()
         userMediaIds = rows.map((r) => r.musicId)
         break
       }

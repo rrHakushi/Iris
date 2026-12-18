@@ -15,15 +15,9 @@ export interface AuthFooterLinkProps {
  */
 export function AuthFooterLink({ promptText, linkText, href, className, linkClassName }: AuthFooterLinkProps) {
   return (
-    <FieldDescription className={cn("border-t border-(--border)/50 pt-3.5 text-center text-xs text-(--color-grey-vibrant) sm:text-sm", className)}>
+    <FieldDescription className={cn("pt-3.5 text-xs sm:text-sm border-t border-(--border)/50 text-center text-(--color-grey-vibrant)", className)}>
       <span className="inline-block">{promptText}</span>{" "}
-      <Link
-        href={href}
-        className={cn(
-          "font-semibold whitespace-nowrap text-(--foreground) underline decoration-(--border) underline-offset-4 transition-colors hover:decoration-(--foreground)",
-          linkClassName
-        )}
-      >
+      <Link href={href} className={cn("font-semibold whitespace-nowrap text-(--foreground) underline decoration-(--border) underline-offset-4 transition-colors hover:decoration-(--foreground)", linkClassName)}>
         {linkText}
       </Link>
     </FieldDescription>

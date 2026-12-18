@@ -6,12 +6,7 @@ import type { VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
 import { ButtonGroupContext } from "./button-group-context"
-import type {
-  ButtonEffect,
-  ButtonGroupContextValue,
-  ButtonSize,
-  ButtonVariant,
-} from "./button-group-context"
+import type { ButtonEffect, ButtonGroupContextValue, ButtonSize, ButtonVariant } from "./button-group-context"
 
 /**
  * Orientation values supported by {@link ButtonGroup}.
@@ -21,85 +16,76 @@ export type ButtonGroupOrientation = "horizontal" | "vertical"
 /**
  * Class-variance-authority definition for {@link ButtonGroup} layout and attachment styling.
  */
-export const buttonGroupVariants = cva(
-  "inline-flex items-stretch [&>*]:relative [&>*:hover]:z-10 [&>*:focus-visible]:z-20",
-  {
-    variants: {
-      orientation: {
-        horizontal: "flex-row",
-        vertical: "flex-col",
-      },
-      attached: {
-        true: "",
-        false: "",
-      },
-      dividers: {
-        true: "",
-        false: "",
-      },
-      size: {
-        xs: "",
-        s: "",
-        m: "",
-        l: "",
-        xl: "",
-      },
-      fullWidth: {
-        true: "w-full [&>[data-slot=button]]:flex-1",
-        false: "w-fit",
-      },
+export const buttonGroupVariants = cva("inline-flex items-stretch [&>*]:relative [&>*:focus-visible]:z-20 [&>*:hover]:z-10", {
+  variants: {
+    orientation: {
+      horizontal: "flex-row",
+      vertical: "flex-col",
     },
-    compoundVariants: [
-      {
-        orientation: "horizontal",
-        attached: true,
-        dividers: false,
-        className:
-          "[&>[data-slot]:not(:first-child)]:rounded-s-none [&>[data-slot]:not(:last-child)]:rounded-e-none [&>[data-slot]:not(:first-child)]:border-s-0 [&>[data-slot]:not(:last-child)]:border-e-0",
-      },
-      {
-        orientation: "horizontal",
-        attached: true,
-        dividers: true,
-        className:
-          "[&>[data-slot]:not(:first-child)]:rounded-s-none [&>[data-slot]:not(:last-child)]:rounded-e-none [&>[data-slot]+[data-slot]]:-ms-px",
-      },
-      {
-        orientation: "vertical",
-        attached: true,
-        dividers: false,
-        className:
-          "[&>[data-slot]:not(:first-child)]:rounded-t-none [&>[data-slot]:not(:last-child)]:rounded-b-none [&>[data-slot]:not(:first-child)]:border-t-0 [&>[data-slot]:not(:last-child)]:border-b-0",
-      },
-      {
-        orientation: "vertical",
-        attached: true,
-        dividers: true,
-        className:
-          "[&>[data-slot]:not(:first-child)]:rounded-t-none [&>[data-slot]:not(:last-child)]:rounded-b-none [&>[data-slot]+[data-slot]]:-mt-px",
-      },
-      { attached: false, size: "xs", className: "gap-1" },
-      { attached: false, size: "s", className: "gap-1.5" },
-      { attached: false, size: "m", className: "gap-2" },
-      { attached: false, size: "l", className: "gap-2.5" },
-      { attached: false, size: "xl", className: "gap-3" },
-    ],
-    defaultVariants: {
+    attached: {
+      true: "",
+      false: "",
+    },
+    dividers: {
+      true: "",
+      false: "",
+    },
+    size: {
+      xs: "",
+      s: "",
+      m: "",
+      l: "",
+      xl: "",
+    },
+    fullWidth: {
+      true: "w-full [&>[data-slot=button]]:flex-1",
+      false: "w-fit",
+    },
+  },
+  compoundVariants: [
+    {
       orientation: "horizontal",
       attached: true,
       dividers: false,
-      size: "m",
-      fullWidth: false,
+      className: "[&>[data-slot]:not(:first-child)]:rounded-s-none [&>[data-slot]:not(:first-child)]:border-s-0 [&>[data-slot]:not(:last-child)]:rounded-e-none [&>[data-slot]:not(:last-child)]:border-e-0",
     },
-  }
-)
+    {
+      orientation: "horizontal",
+      attached: true,
+      dividers: true,
+      className: "[&>[data-slot]+[data-slot]]:-ms-px [&>[data-slot]:not(:first-child)]:rounded-s-none [&>[data-slot]:not(:last-child)]:rounded-e-none",
+    },
+    {
+      orientation: "vertical",
+      attached: true,
+      dividers: false,
+      className: "[&>[data-slot]:not(:first-child)]:rounded-t-none [&>[data-slot]:not(:first-child)]:border-t-0 [&>[data-slot]:not(:last-child)]:rounded-b-none [&>[data-slot]:not(:last-child)]:border-b-0",
+    },
+    {
+      orientation: "vertical",
+      attached: true,
+      dividers: true,
+      className: "[&>[data-slot]+[data-slot]]:-mt-px [&>[data-slot]:not(:first-child)]:rounded-t-none [&>[data-slot]:not(:last-child)]:rounded-b-none",
+    },
+    { attached: false, size: "xs", className: "gap-1" },
+    { attached: false, size: "s", className: "gap-1.5" },
+    { attached: false, size: "m", className: "gap-2" },
+    { attached: false, size: "l", className: "gap-2.5" },
+    { attached: false, size: "xl", className: "gap-3" },
+  ],
+  defaultVariants: {
+    orientation: "horizontal",
+    attached: true,
+    dividers: false,
+    size: "m",
+    fullWidth: false,
+  },
+})
 
 /**
  * Props for {@link ButtonGroup}.
  */
-export interface ButtonGroupProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof buttonGroupVariants> {
+export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof buttonGroupVariants> {
   /** Layout axis of grouped buttons. Defaults to `"horizontal"`. */
   orientation?: ButtonGroupOrientation
   /** Size token propagated to child {@link Button} components unless overridden. Defaults to `"m"`. */
@@ -139,24 +125,8 @@ export interface ButtonGroupProps
  * </ButtonGroup>
  * ```
  */
-export function ButtonGroup({
-  className,
-  orientation = "horizontal",
-  size = "m",
-  variant,
-  effect,
-  disabled,
-  attached = true,
-  dividers = false,
-  fullWidth = false,
-  children,
-  ref,
-  ...props
-}: ButtonGroupProps) {
-  const contextValue = React.useMemo<ButtonGroupContextValue>(
-    () => ({ size, variant, effect, disabled }),
-    [size, variant, effect, disabled]
-  )
+export function ButtonGroup({ className, orientation = "horizontal", size = "m", variant, effect, disabled, attached = true, dividers = false, fullWidth = false, children, ref, ...props }: ButtonGroupProps) {
+  const contextValue = React.useMemo<ButtonGroupContextValue>(() => ({ size, variant, effect, disabled }), [size, variant, effect, disabled])
 
   return (
     <ButtonGroupContext.Provider value={contextValue}>
@@ -168,10 +138,7 @@ export function ButtonGroup({
         data-size={size}
         data-attached={attached}
         data-dividers={dividers}
-        className={cn(
-          buttonGroupVariants({ orientation, attached, dividers, size, fullWidth }),
-          className
-        )}
+        className={cn(buttonGroupVariants({ orientation, attached, dividers, size, fullWidth }), className)}
         {...props}
       >
         {children}

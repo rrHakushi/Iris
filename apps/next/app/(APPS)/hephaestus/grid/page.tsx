@@ -1,25 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Grid,
-  GridItem,
-  Separator,
-  Text,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  GridColumnCount,
-  GridGap,
-  GridMode,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, ButtonGroup, Card, CardContent, CardDescription, CardHeader, CardTitle, Grid, GridItem, Separator, Text } from "@NamelessLiberty/hephaestus"
+import type { GridColumnCount, GridGap, GridMode } from "@NamelessLiberty/hephaestus"
 
 const SAMPLE_CARDS = [
   { id: 1, title: "Tile 1", meta: "Primary block" },
@@ -38,23 +21,11 @@ const COLUMN_OPTIONS: GridColumnCount[] = [1, 2, DEFAULT_COLUMNS, FOUR_CARD_COUN
 const GAP_OPTIONS: GridGap[] = ["none", "xs", "s", "m", "l", "xl"]
 const MIN_WIDTH_OPTIONS = ["10rem", "13rem", "16rem", "20rem"]
 
-function DemoCell({
-  title,
-  subtitle,
-  badge,
-}: {
-  title: string
-  subtitle?: string
-  badge?: string
-}) {
+function DemoCell({ title, subtitle, badge }: { title: string; subtitle?: string; badge?: string }) {
   return (
-    <Card
-      variant="default"
-      size="s"
-      className="h-full justify-between"
-    >
+    <Card variant="default" size="s" className="h-full justify-between">
       <CardHeader className="px-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="gap-2 flex items-center justify-between">
           <CardTitle className="text-sm">{title}</CardTitle>
           {badge !== undefined ? (
             <Badge size="xs" variant="secondary">
@@ -62,9 +33,7 @@ function DemoCell({
             </Badge>
           ) : null}
         </div>
-        {subtitle !== undefined ? (
-          <CardDescription>{subtitle}</CardDescription>
-        ) : null}
+        {subtitle !== undefined ? <CardDescription>{subtitle}</CardDescription> : null}
       </CardHeader>
     </Card>
   )
@@ -94,18 +63,14 @@ function GridPlaygroundControls({
   setEqualHeight: React.Dispatch<React.SetStateAction<boolean>>
 }) {
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="gap-4 flex flex-wrap">
       <div className="space-y-1.5">
         <Text size="xs" variant="muted" weight="medium">
           Mode
         </Text>
         <ButtonGroup size="xs" attached>
           {PLAYGROUND_MODES.map((m) => (
-            <Button
-              key={m}
-              variant={mode === m ? "primary" : "outline"}
-              onClick={() => setMode(m)}
-            >
+            <Button key={m} variant={mode === m ? "primary" : "outline"} onClick={() => setMode(m)}>
               {m}
             </Button>
           ))}
@@ -119,11 +84,7 @@ function GridPlaygroundControls({
           </Text>
           <ButtonGroup size="xs" attached>
             {COLUMN_OPTIONS.map((col) => (
-              <Button
-                key={col}
-                variant={columns === col ? "primary" : "outline"}
-                onClick={() => setColumns(col)}
-              >
+              <Button key={col} variant={columns === col ? "primary" : "outline"} onClick={() => setColumns(col)}>
                 {col}
               </Button>
             ))}
@@ -136,11 +97,7 @@ function GridPlaygroundControls({
           </Text>
           <ButtonGroup size="xs" attached>
             {MIN_WIDTH_OPTIONS.map((width) => (
-              <Button
-                key={width}
-                variant={minColumnWidth === width ? "primary" : "outline"}
-                onClick={() => setMinColumnWidth(width)}
-              >
+              <Button key={width} variant={minColumnWidth === width ? "primary" : "outline"} onClick={() => setMinColumnWidth(width)}>
                 {width}
               </Button>
             ))}
@@ -154,11 +111,7 @@ function GridPlaygroundControls({
         </Text>
         <ButtonGroup size="xs" attached>
           {GAP_OPTIONS.map((g) => (
-            <Button
-              key={g}
-              variant={gap === g ? "primary" : "outline"}
-              onClick={() => setGap(g)}
-            >
+            <Button key={g} variant={gap === g ? "primary" : "outline"} onClick={() => setGap(g)}>
               {g}
             </Button>
           ))}
@@ -169,11 +122,7 @@ function GridPlaygroundControls({
         <Text size="xs" variant="muted" weight="medium">
           Row Height
         </Text>
-        <Button
-          size="xs"
-          variant={equalHeight ? "primary" : "outline"}
-          onClick={() => setEqualHeight((prev) => !prev)}
-        >
+        <Button size="xs" variant={equalHeight ? "primary" : "outline"} onClick={() => setEqualHeight((prev) => !prev)}>
           {equalHeight ? "Equal" : "Natural"}
         </Button>
       </div>
@@ -189,15 +138,13 @@ function GridPlayground() {
   const [equalHeight, setEqualHeight] = React.useState(true)
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
         <Text as="div" size="m" weight="semibold">
           Playground
         </Text>
         <Badge size="xs" variant="outline">
-          {mode === "fixed"
-            ? `${columns} fixed cols`
-            : `${mode} · min ${minColumnWidth}`}
+          {mode === "fixed" ? `${columns} fixed cols` : `${mode} · min ${minColumnWidth}`}
         </Badge>
       </div>
 
@@ -214,14 +161,8 @@ function GridPlayground() {
         setEqualHeight={setEqualHeight}
       />
 
-      <div className="rounded-(--radius-md) border border-(--border) bg-(--background) p-4">
-        <Grid
-          mode={mode}
-          columns={mode === "fixed" ? columns : undefined}
-          minColumnWidth={mode === "fixed" ? undefined : minColumnWidth}
-          gap={gap}
-          equalHeight={equalHeight}
-        >
+      <div className="p-4 rounded-(--radius-md) border border-(--border) bg-(--background)">
+        <Grid mode={mode} columns={mode === "fixed" ? columns : undefined} minColumnWidth={mode === "fixed" ? undefined : minColumnWidth} gap={gap} equalHeight={equalHeight}>
           {SAMPLE_CARDS.map((card) => (
             <DemoCell key={card.id} title={card.title} subtitle={card.meta} />
           ))}
@@ -239,8 +180,7 @@ function FixedAndResponsiveSection() {
           Fixed &amp; Screen Breakpoints
         </Text>
         <Text size="s" variant="muted">
-          Pass a number for a fixed column count or a breakpoint map to adapt
-          columns by viewport size.
+          Pass a number for a fixed column count or a breakpoint map to adapt columns by viewport size.
         </Text>
       </div>
 
@@ -261,11 +201,7 @@ function FixedAndResponsiveSection() {
         </Text>
         <Grid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} gap="m" equalHeight>
           {SAMPLE_CARDS.slice(0, FOUR_CARD_COUNT).map((card) => (
-            <DemoCell
-              key={card.id}
-              title={card.title}
-              subtitle="Scales cleanly with breakpoints"
-            />
+            <DemoCell key={card.id} title={card.title} subtitle="Scales cleanly with breakpoints" />
           ))}
         </Grid>
       </div>
@@ -281,8 +217,7 @@ function FluidAndSpanSection() {
           Flexible Fluid Tracks &amp; Spanning
         </Text>
         <Text size="s" variant="muted">
-          Use `minColumnWidth` with `auto-fit` for intrinsic responsive grids, or
-          combine `GridItem` spans for bento layouts.
+          Use `minColumnWidth` with `auto-fit` for intrinsic responsive grids, or combine `GridItem` spans for bento layouts.
         </Text>
       </div>
 
@@ -306,9 +241,7 @@ function FluidAndSpanSection() {
             <Card variant="default" effect="frost" className="h-full">
               <CardHeader>
                 <CardTitle>Featured Span (2×2 on md+)</CardTitle>
-                <CardDescription>
-                  Expands across 2 columns and 2 rows on medium+ screens.
-                </CardDescription>
+                <CardDescription>Expands across 2 columns and 2 rows on medium+ screens.</CardDescription>
               </CardHeader>
               <CardContent>
                 <Text size="s" variant="muted">
@@ -324,11 +257,7 @@ function FluidAndSpanSection() {
             <DemoCell title="Side Slot B" badge="1×1" />
           </GridItem>
           <GridItem colSpan="full">
-            <DemoCell
-              title="Full-Width Footer Span"
-              subtitle='colSpan="full" spans across all active columns'
-              badge="full"
-            />
+            <DemoCell title="Full-Width Footer Span" subtitle='colSpan="full" spans across all active columns' badge="full" />
           </GridItem>
         </Grid>
       </div>
@@ -338,14 +267,13 @@ function FluidAndSpanSection() {
 
 export default function GridShowcasePage() {
   return (
-    <div className="mx-auto max-w-5xl space-y-8 p-6">
+    <div className="max-w-5xl space-y-8 p-6 mx-auto">
       <div className="space-y-1">
         <Text as="div" size="xl" weight="bold">
           Grid
         </Text>
         <Text size="s" variant="muted">
-          Fixed, breakpoint-responsive, and fluid CSS Grid layout containers
-          with GridItem span controls.
+          Fixed, breakpoint-responsive, and fluid CSS Grid layout containers with GridItem span controls.
         </Text>
       </div>
 

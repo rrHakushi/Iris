@@ -25,45 +25,41 @@ export type CollapsibleEffect = "none" | "frost" | "blur"
 /**
  * Class-variance-authority definition for {@link Collapsible}.
  */
-export const collapsibleVariants = cva(
-  "group/collapsible flex flex-col rounded-(--radius-md) text-(--foreground) transition-colors duration-150",
-  {
-    variants: {
-      variant: {
-        ghost: "",
-        default: "border border-(--border) bg-(--surface) shadow-(--shadow-sm)",
-        outline: "border border-(--border) bg-transparent",
-        filled: "border border-transparent bg-(--accent)",
-      },
-      size: {
-        s: "[--collapsible-padding:1rem] [--collapsible-gap:0.75rem]",
-        m: "[--collapsible-padding:1.25rem] [--collapsible-gap:1rem]",
-        l: "[--collapsible-padding:1.5rem] [--collapsible-gap:1.25rem]",
-      },
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
+export const collapsibleVariants = cva("group/collapsible flex flex-col rounded-(--radius-md) text-(--foreground) transition-colors duration-150", {
+  variants: {
+    variant: {
+      ghost: "",
+      default: "border border-(--border) bg-(--surface) shadow-(--shadow-sm)",
+      outline: "border border-(--border) bg-transparent",
+      filled: "border border-transparent bg-(--accent)",
     },
-    compoundVariants: [
-      {
-        variant: ["default", "outline", "filled"],
-        className: "gap-(--collapsible-gap) p-(--collapsible-padding)",
-      },
-      {
-        effect: ["frost", "blur"],
-        className: "gap-(--collapsible-gap) p-(--collapsible-padding)",
-      },
-    ],
-    defaultVariants: {
-      variant: "ghost",
-      size: "m",
-      effect: "none",
+    size: {
+      s: "[--collapsible-gap:0.75rem] [--collapsible-padding:1rem]",
+      m: "[--collapsible-gap:1rem] [--collapsible-padding:1.25rem]",
+      l: "[--collapsible-gap:1.25rem] [--collapsible-padding:1.5rem]",
     },
-  }
-)
+    effect: {
+      none: "",
+      frost: "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+      blur: "bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
+    },
+  },
+  compoundVariants: [
+    {
+      variant: ["default", "outline", "filled"],
+      className: "gap-(--collapsible-gap) p-(--collapsible-padding)",
+    },
+    {
+      effect: ["frost", "blur"],
+      className: "gap-(--collapsible-gap) p-(--collapsible-padding)",
+    },
+  ],
+  defaultVariants: {
+    variant: "ghost",
+    size: "m",
+    effect: "none",
+  },
+})
 
 /**
  * Props accepted by {@link Collapsible}.
@@ -89,18 +85,7 @@ export type CollapsibleProps = React.ComponentPropsWithoutRef<"div"> &
 /**
  * Interactive disclosure container that expands and collapses a {@link CollapsibleContent} panel.
  */
-export function Collapsible({
-  className,
-  variant = "ghost",
-  size = "m",
-  effect = "none",
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  disabled = false,
-  children,
-  ...props
-}: CollapsibleProps) {
+export function Collapsible({ className, variant = "ghost", size = "m", effect = "none", open: controlledOpen, defaultOpen = false, onOpenChange, disabled = false, children, ...props }: CollapsibleProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const contentId = React.useId()
   const isControlled = controlledOpen !== undefined
@@ -131,16 +116,7 @@ export function Collapsible({
 
   return (
     <CollapsibleContext.Provider value={ctxValue}>
-      <div
-        data-slot="collapsible"
-        data-state={open ? "open" : "closed"}
-        data-disabled={disabled ? "true" : undefined}
-        className={cn(
-          collapsibleVariants({ variant, size, effect }),
-          className
-        )}
-        {...props}
-      >
+      <div data-slot="collapsible" data-state={open ? "open" : "closed"} data-disabled={disabled ? "true" : undefined} className={cn(collapsibleVariants({ variant, size, effect }), className)} {...props}>
         {children}
       </div>
     </CollapsibleContext.Provider>

@@ -1,7 +1,4 @@
-import {
-  getComponentEntry,
-  type ComponentRegistryDefaultChild,
-} from "@NamelessLiberty/hephaestus"
+import { getComponentEntry, type ComponentRegistryDefaultChild } from "@NamelessLiberty/hephaestus"
 import type { NodePath, ReliquaryChild, ReliquaryNode, ReliquaryPropValue, ReliquarySchema } from "./types"
 
 function cloneDefaultChild(child: string | ComponentRegistryDefaultChild): ReliquaryChild {
@@ -17,12 +14,8 @@ export function createNodeFromRegistry(type: string): ReliquaryNode {
   const entry = getComponentEntry(type)
   return {
     type,
-    ...(entry?.defaultProps
-      ? { props: structuredClone(entry.defaultProps) as Record<string, ReliquaryPropValue> }
-      : {}),
-    ...(entry?.defaultChildren
-      ? { children: entry.defaultChildren.map(cloneDefaultChild) }
-      : {}),
+    ...(entry?.defaultProps ? { props: structuredClone(entry.defaultProps) as Record<string, ReliquaryPropValue> } : {}),
+    ...(entry?.defaultChildren ? { children: entry.defaultChildren.map(cloneDefaultChild) } : {}),
   }
 }
 
@@ -41,11 +34,7 @@ export function getNodeByPath(root: ReliquaryNode, path: NodePath): ReliquaryNod
   return current
 }
 
-export function updateNodeByPath(
-  root: ReliquaryNode,
-  path: NodePath,
-  updater: (node: ReliquaryNode) => ReliquaryNode
-): ReliquaryNode {
+export function updateNodeByPath(root: ReliquaryNode, path: NodePath, updater: (node: ReliquaryNode) => ReliquaryNode): ReliquaryNode {
   if (path.length === 0) {
     return updater(root)
   }
@@ -65,12 +54,7 @@ export function updateNodeByPath(
   return { ...root, children: nextChildren }
 }
 
-export function insertChildNode(
-  root: ReliquaryNode,
-  parentPath: NodePath,
-  node: ReliquaryNode,
-  index?: number
-): ReliquaryNode {
+export function insertChildNode(root: ReliquaryNode, parentPath: NodePath, node: ReliquaryNode, index?: number): ReliquaryNode {
   return updateNodeByPath(root, parentPath, (parent) => {
     const existing = parent.children ? [...parent.children] : []
     const insertAt = index !== undefined ? Math.max(0, Math.min(index, existing.length)) : existing.length
@@ -79,12 +63,7 @@ export function insertChildNode(
   })
 }
 
-export function insertNodeAdjacent(
-  root: ReliquaryNode,
-  targetPath: NodePath,
-  node: ReliquaryNode,
-  position: "before" | "after"
-): ReliquaryNode {
+export function insertNodeAdjacent(root: ReliquaryNode, targetPath: NodePath, node: ReliquaryNode, position: "before" | "after"): ReliquaryNode {
   if (targetPath.length === 0) return root
   const parentPath = targetPath.slice(0, -1)
   const targetIdx = targetPath[targetPath.length - 1]!
@@ -92,11 +71,7 @@ export function insertNodeAdjacent(
   return insertChildNode(root, parentPath, node, insertAt)
 }
 
-export function moveNodeByPath(
-  root: ReliquaryNode,
-  path: NodePath,
-  direction: "up" | "down"
-): { root: ReliquaryNode; nextPath: NodePath } {
+export function moveNodeByPath(root: ReliquaryNode, path: NodePath, direction: "up" | "down"): { root: ReliquaryNode; nextPath: NodePath } {
   if (path.length === 0) return { root, nextPath: path }
   const parentPath = path.slice(0, -1)
   const idx = path[path.length - 1]!
@@ -145,9 +120,7 @@ export function getTextChildren(node: ReliquaryNode): string {
 }
 
 export function setTextChildren(node: ReliquaryNode, text: string): ReliquaryNode {
-  const nonTextChildren = (node.children ?? []).filter(
-    (c): c is ReliquaryNode => typeof c === "object" && c !== null
-  )
+  const nonTextChildren = (node.children ?? []).filter((c): c is ReliquaryNode => typeof c === "object" && c !== null)
   const nextChildren: ReliquaryChild[] = text !== "" ? [text, ...nonTextChildren] : nonTextChildren
   return { ...node, children: nextChildren }
 }
@@ -167,9 +140,7 @@ function isValidNode(node: unknown): node is ReliquaryNode {
   return true
 }
 
-export function validateReliquarySchema(
-  value: unknown
-): { ok: true; schema: ReliquarySchema } | { ok: false; error: string } {
+export function validateReliquarySchema(value: unknown): { ok: true; schema: ReliquarySchema } | { ok: false; error: string } {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ok: false, error: "Schema must be a JSON object." }
   }

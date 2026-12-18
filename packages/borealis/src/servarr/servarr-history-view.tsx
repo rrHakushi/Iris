@@ -22,28 +22,28 @@ function getEventTypeBadge(eventType?: string | number) {
   const typeStr = String(eventType || "").toLowerCase()
   if (typeStr.includes("grab") || typeStr === "1") {
     return (
-      <Badge variant="outline" className="gap-1 border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-500">
+      <Badge variant="outline" className="gap-1 border-emerald-500/20 bg-emerald-500/10 text-emerald-500 text-[10px]">
         <IconDownload className="size-3" /> {t("grabbed")}
       </Badge>
     )
   }
   if (typeStr.includes("import") || typeStr === "3") {
     return (
-      <Badge variant="outline" className="gap-1 border-blue-500/20 bg-blue-500/10 text-[10px] text-blue-500">
+      <Badge variant="outline" className="gap-1 border-blue-500/20 bg-blue-500/10 text-blue-500 text-[10px]">
         <IconFileCheck className="size-3" /> {t("imported")}
       </Badge>
     )
   }
   if (typeStr.includes("delete") || typeStr === "4") {
     return (
-      <Badge variant="outline" className="gap-1 border-rose-500/20 bg-rose-500/10 text-[10px] text-rose-500">
+      <Badge variant="outline" className="gap-1 border-rose-500/20 bg-rose-500/10 text-rose-500 text-[10px]">
         <IconTrash className="size-3" /> {t("deleted")}
       </Badge>
     )
   }
   if (typeStr.includes("rename") || typeStr === "5") {
     return (
-      <Badge variant="outline" className="gap-1 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-500">
+      <Badge variant="outline" className="gap-1 border-amber-500/20 bg-amber-500/10 text-amber-500 text-[10px]">
         <IconFilePencil className="size-3" /> {t("renamed")}
       </Badge>
     )
@@ -179,11 +179,11 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
   return (
     <div className="space-y-6">
       {/* Filters Bar */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex max-w-lg flex-1 items-center gap-3">
+      <div className="gap-4 sm:flex-row sm:items-center flex flex-col justify-between">
+        <div className="max-w-lg gap-3 flex flex-1 items-center">
           <div className="relative flex-1">
-            <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-grey-vibrant" />
-            <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterHistoryPlaceholder")} className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
+            <IconSearch className="left-3.5 size-4 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+            <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterHistoryPlaceholder")} className="h-9 rounded-xl pl-10 text-xs border-border/60 bg-background/50" />
           </div>
 
           <select
@@ -192,7 +192,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
               setEventTypeFilter(e.target.value)
               setPage(1)
             }}
-            className="h-9 rounded-xl border border-border/60 bg-background px-3 text-xs text-foreground focus:ring-1 focus:ring-rose-500 focus:outline-none"
+            className="h-9 rounded-xl px-3 text-xs focus:ring-rose-500 border border-border/60 bg-background text-foreground focus:ring-1 focus:outline-none"
           >
             <option value="all">{t("allEvents")}</option>
             <option value="1">{t("grabbed")}</option>
@@ -202,7 +202,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
           </select>
         </div>
 
-        <Button variant="outline" size="s" onClick={() => fetchHistory(true)} disabled={isLoading} className="gap-2 self-start sm:self-auto">
+        <Button variant="outline" size="s" onClick={() => fetchHistory(true)} disabled={isLoading} className="gap-2 sm:self-auto self-start">
           <IconRefresh className={cn("size-4", isLoading && "animate-spin")} />
           Refresh
         </Button>
@@ -210,24 +210,24 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
 
       {/* Main Table */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-grey-vibrant">
+        <div className="gap-3 py-20 flex flex-col items-center justify-center text-grey-vibrant">
           <Spinner className="size-6 text-primary-vibrant" />
           <span className="text-sm font-medium">{t("loadingHistory")}</span>
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-surface/20 py-20 text-center text-grey-vibrant">
+        <div className="gap-3 rounded-2xl py-20 flex flex-col items-center justify-center border border-dashed border-border/50 bg-surface/20 text-center text-grey-vibrant">
           <IconHistory className="size-10 opacity-40" />
           <div>
-            <h3 className="font-heading text-base font-semibold text-foreground">{t("noHistoryEvents")}</h3>
+            <h3 className="text-base font-semibold font-heading text-foreground">{t("noHistoryEvents")}</h3>
             <p className="mt-1 max-w-sm text-xs">{t("noHistoryEventsDesc")}</p>
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/40 bg-surface text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
+        <div className="rounded-2xl shadow-xs overflow-hidden border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="text-xs w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
+                <tr className="font-semibold border-b border-border/40 bg-accent/40 text-grey-vibrant">
                   <th className="w-28 p-3.5">{t("event")}</th>
                   <th className="p-3.5">{t("mediaTitle")}</th>
                   <th className="p-3.5">{t("releaseFileName")}</th>
@@ -251,19 +251,19 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
 
                       <td className="p-3.5 font-medium text-foreground">
                         <div>
-                          <span className="font-heading font-semibold">{mediaTitle}</span>
-                          {epNumber && <span className="ml-2 font-mono font-bold text-primary-vibrant">{epNumber}</span>}
+                          <span className="font-semibold font-heading">{mediaTitle}</span>
+                          {epNumber && <span className="ml-2 font-bold font-mono text-primary-vibrant">{epNumber}</span>}
                         </div>
                       </td>
 
-                      <td className="max-w-md truncate p-3.5 font-mono text-grey-vibrant">
+                      <td className="max-w-md p-3.5 truncate font-mono text-grey-vibrant">
                         <span className="block truncate" title={releaseName}>
                           {releaseName}
                         </span>
                       </td>
 
                       <td className="p-3.5 text-grey-vibrant">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="gap-1.5 flex flex-wrap items-center">
                           <Badge variant="secondary" className="py-0 font-mono text-[10px]">
                             {qualityName}
                           </Badge>
@@ -288,7 +288,7 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                             aria-label={t("markAsFailed")}
                           >
                             {markingFailedId === item.id ? <Spinner className="size-3" /> : <IconAlertCircle className="size-3.5" />}
-                            <span className="ms-1 hidden sm:inline">{t("fail")}</span>
+                            <span className="ms-1 sm:inline hidden">{t("fail")}</span>
                           </Button>
                         )}
                       </td>

@@ -31,11 +31,7 @@ export function WatchInLibraryButton({ mediaType, mediaId, className }: WatchInL
       .then((res) => {
         const firstMatch = res.matches[0]
         if (!cancelled && res.available && firstMatch && firstMatch.files.length > 0) {
-          const target =
-            firstMatch.files.find((f) => f.progress && !f.progress.completed && f.progress.positionSec > 5) ??
-            firstMatch.files.find((f) => !f.progress?.completed) ??
-            firstMatch.files[0] ??
-            null
+          const target = firstMatch.files.find((f) => f.progress && !f.progress.completed && f.progress.positionSec > 5) ?? firstMatch.files.find((f) => !f.progress?.completed) ?? firstMatch.files[0] ?? null
           setResumeFile(target)
         }
       })
@@ -50,10 +46,7 @@ export function WatchInLibraryButton({ mediaType, mediaId, className }: WatchInL
   const pos = resumeFile.progress && !resumeFile.progress.completed ? resumeFile.progress.positionSec : 0
   const dur = resumeFile.durationSec ?? null
   const remaining = dur ? Math.max(0, dur - pos) : null
-  const endsAt =
-    remaining !== null && remaining > 0
-      ? new Date(Date.now() + remaining * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      : null
+  const endsAt = remaining !== null && remaining > 0 ? new Date(Date.now() + remaining * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null
 
   const durStr = formatDurationHuman(dur)
   const tooltipText = [durStr, endsAt ? `Ends at ${endsAt}` : null].filter(Boolean).join(" · ")

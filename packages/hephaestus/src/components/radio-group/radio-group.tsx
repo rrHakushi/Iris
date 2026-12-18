@@ -21,16 +21,7 @@ export interface RadioGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   disabled?: boolean
 }
 
-export function RadioGroup({
-  value,
-  defaultValue,
-  onValueChange,
-  name,
-  disabled,
-  className,
-  children,
-  ...props
-}: RadioGroupProps) {
+export function RadioGroup({ value, defaultValue, onValueChange, name, disabled, className, children, ...props }: RadioGroupProps) {
   const [internal, setInternal] = React.useState(defaultValue)
   const isControlled = value !== undefined
   const current = isControlled ? value : internal
@@ -45,12 +36,7 @@ export function RadioGroup({
 
   return (
     <RadioGroupContext.Provider value={{ value: current, onValueChange: handleChange, name, disabled }}>
-      <div
-        role="radiogroup"
-        data-slot="radio-group"
-        className={cn("grid gap-2.5", className)}
-        {...props}
-      >
+      <div role="radiogroup" data-slot="radio-group" className={cn("gap-2.5 grid", className)} {...props}>
         {children}
       </div>
     </RadioGroupContext.Provider>
@@ -61,14 +47,7 @@ export interface RadioGroupItemProps extends Omit<React.ButtonHTMLAttributes<HTM
   value: string
 }
 
-export function RadioGroupItem({
-  value,
-  disabled,
-  className,
-  children,
-  onClick,
-  ...props
-}: RadioGroupItemProps) {
+export function RadioGroupItem({ value, disabled, className, children, onClick, ...props }: RadioGroupItemProps) {
   const ctx = React.useContext(RadioGroupContext)
   const checked = ctx?.value === value
   const isDisabled = disabled ?? ctx?.disabled ?? false
@@ -85,21 +64,11 @@ export function RadioGroupItem({
         if (!isDisabled) ctx?.onValueChange(value)
         onClick?.(e)
       }}
-      className={cn(
-        "group/radio inline-flex items-center gap-2 text-start text-xs text-(--foreground) outline-none disabled:cursor-not-allowed disabled:opacity-50",
-        className
-      )}
+      className={cn("group/radio gap-2 text-xs inline-flex items-center text-start text-(--foreground) outline-none disabled:cursor-not-allowed disabled:opacity-50", className)}
       {...props}
     >
-      <span
-        className={cn(
-          "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-          checked
-            ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant)"
-            : "border-(--border) bg-(--surface)"
-        )}
-      >
-        {checked && <span className="size-1.5 rounded-full bg-white" />}
+      <span className={cn("size-4 flex shrink-0 items-center justify-center rounded-full border transition-colors", checked ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant)" : "border-(--border) bg-(--surface)")}>
+        {checked && <span className="size-1.5 bg-white rounded-full" />}
       </span>
       {children}
     </button>

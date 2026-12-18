@@ -16,15 +16,7 @@ export type SidebarTriggerProps = Omit<ButtonElementProps, "href">
 /**
  * Button that toggles the enclosing {@link SidebarProvider} open/collapsed (or mobile drawer) state.
  */
-export function SidebarTrigger({
-  variant = "ghost",
-  size = "s",
-  iconOnly = true,
-  className,
-  onClick,
-  children,
-  ...props
-}: SidebarTriggerProps) {
+export function SidebarTrigger({ variant = "ghost", size = "s", iconOnly = true, className, onClick, children, ...props }: SidebarTriggerProps) {
   const { toggleSidebar, open, isMobile, openMobile } = useSidebar()
   const expanded = isMobile ? openMobile : open
 

@@ -1,28 +1,9 @@
 "use client"
 
 import * as React from "react"
-import {
-  Alert,
-  AlertBody,
-  AlertControls,
-  AlertHeader,
-  AlertIcon,
-  Button,
-  ButtonGroup,
-  Input,
-  Label,
-  Separator,
-  Switch,
-  Textarea,
-} from "@NamelessLiberty/hephaestus"
+import { Alert, AlertBody, AlertControls, AlertHeader, AlertIcon, Button, ButtonGroup, Input, Label, Separator, Switch, Textarea } from "@NamelessLiberty/hephaestus"
 import type { PriorityColor } from "@NamelessLiberty/hephaestus"
-import {
-  IconBellRinging,
-  IconFlame,
-  IconRefresh,
-  IconRocket,
-  IconShieldCheck,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconBellRinging, IconFlame, IconRefresh, IconRocket, IconShieldCheck } from "@NamelessLiberty/hephaestus/icons"
 
 const PRIORITIES: PriorityColor[] = ["low", "medium", "high", "ultra"]
 const DURATION_PRESETS = [
@@ -49,8 +30,7 @@ const PREVIEW_BACKGROUNDS: {
   {
     id: "chromatic",
     label: "Chromatic",
-    className:
-      "bg-[linear-gradient(120deg,#0f172a_0%,#1d4ed8_32%,#f59e0b_66%,#ec4899_100%)]",
+    className: "bg-[linear-gradient(120deg,#0f172a_0%,#1d4ed8_32%,#f59e0b_66%,#ec4899_100%)]",
   },
   {
     id: "grid",
@@ -61,14 +41,12 @@ const PREVIEW_BACKGROUNDS: {
   {
     id: "dark",
     label: "Dark",
-    className:
-      "bg-[#09090b] bg-[radial-gradient(circle_at_80%_20%,rgba(16,185,129,0.28),transparent_45%),radial-gradient(circle_at_20%_80%,rgba(245,158,11,0.22),transparent_45%)]",
+    className: "bg-[#09090b] bg-[radial-gradient(circle_at_80%_20%,rgba(16,185,129,0.28),transparent_45%),radial-gradient(circle_at_20%_80%,rgba(245,158,11,0.22),transparent_45%)]",
   },
   {
     id: "light",
     label: "Light",
-    className:
-      "bg-[#f4f4f5] bg-[radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.28),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(244,63,94,0.24),transparent_45%)]",
+    className: "bg-[#f4f4f5] bg-[radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.28),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(244,63,94,0.24),transparent_45%)]",
   },
   {
     id: "surface",
@@ -104,31 +82,13 @@ const PRIORITY_DESCRIPTIONS: Record<PriorityColor, { title: string; body: string
   },
 }
 
-function ToggleRow({
-  id,
-  label,
-  checked,
-  onCheckedChange,
-  disabled,
-}: {
-  id: string
-  label: string
-  checked: boolean
-  onCheckedChange: (checked: boolean) => void
-  disabled?: boolean
-}) {
+function ToggleRow({ id, label, checked, onCheckedChange, disabled }: { id: string; label: string; checked: boolean; onCheckedChange: (checked: boolean) => void; disabled?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="gap-3 flex items-center justify-between">
       <Label htmlFor={id} className="text-xs font-normal text-(--foreground)">
         {label}
       </Label>
-      <Switch
-        id={id}
-        size="s"
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        disabled={disabled}
-      />
+      <Switch id={id} size="s" checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
     </div>
   )
 }
@@ -152,9 +112,7 @@ function AlertPlayground() {
   const [showHeaderTag, setShowHeaderTag] = React.useState(true)
 
   const [showBody, setShowBody] = React.useState(true)
-  const [bodyText, setBodyText] = React.useState(
-    "Build #42 passed all checks and is ready to promote to production."
-  )
+  const [bodyText, setBodyText] = React.useState("Build #42 passed all checks and is ready to promote to production.")
 
   const [showControls, setShowControls] = React.useState(false)
   const [primaryAction, setPrimaryAction] = React.useState("Inspect")
@@ -176,53 +134,39 @@ function AlertPlayground() {
     setInstanceKey((k) => k + 1)
   }
 
-  const activeBackground =
-    PREVIEW_BACKGROUNDS.find((item) => item.id === background) ?? PREVIEW_BACKGROUNDS[0]
+  const activeBackground = PREVIEW_BACKGROUNDS.find((item) => item.id === background) ?? PREVIEW_BACKGROUNDS[0]
   const activeBackgroundClass = activeBackground?.className ?? "bg-(--background)"
   const selectedIcon = ICON_CHOICES.find((item) => item.id === iconChoice)
   const hasContentColumn = showHeader || showBody || showControls
   const isTimed = duration !== undefined && duration > 0
 
   return (
-    <section className="space-y-5 rounded-(--radius-md) border border-(--border) bg-(--surface) p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-(--color-grey-vibrant) tabular-nums">
-            onClose calls: {closeCount}
-          </span>
-          <Button
-            size="xs"
-            variant="outline"
-            startIcon={<IconRefresh />}
-            onClick={() => replayAlert()}
-          >
+    <section className="space-y-5 p-5 rounded-(--radius-md) border border-(--border) bg-(--surface)">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
+        <div className="gap-3 flex items-center">
+          <span className="text-xs text-(--color-grey-vibrant) tabular-nums">onClose calls: {closeCount}</span>
+          <Button size="xs" variant="outline" startIcon={<IconRefresh />} onClick={() => replayAlert()}>
             Replay
           </Button>
         </div>
       </div>
 
       <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="gap-2 flex flex-wrap items-center justify-between">
           <span className="text-xs font-medium text-(--color-grey-vibrant)">Preview Background</span>
           <ButtonGroup size="xs" variant="outline">
             {PREVIEW_BACKGROUNDS.map((bg) => (
-              <Button
-                key={bg.id}
-                active={background === bg.id}
-                onClick={() => setBackground(bg.id)}
-              >
+              <Button key={bg.id} active={background === bg.id} onClick={() => setBackground(bg.id)}>
                 {bg.label}
               </Button>
             ))}
           </ButtonGroup>
         </div>
 
-        <div
-          className={`flex min-h-44 items-center justify-center rounded-(--radius-md) border border-(--border) p-6 transition-[background-color] duration-200 ${activeBackgroundClass}`}
-        >
+        <div className={`min-h-44 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) transition-[background-color] duration-200 ${activeBackgroundClass}`}>
           {open ? (
-            <div className="w-full max-w-lg">
+            <div className="max-w-lg w-full">
               <Alert
                 key={instanceKey}
                 priority={priority}
@@ -235,22 +179,14 @@ function AlertPlayground() {
                   setCloseCount((c) => c + 1)
                 }}
               >
-                {showIcon ? (
-                  <AlertIcon appearance={iconAppearance}>
-                    {selectedIcon?.node}
-                  </AlertIcon>
-                ) : null}
+                {showIcon ? <AlertIcon appearance={iconAppearance}>{selectedIcon?.node}</AlertIcon> : null}
 
                 {hasContentColumn ? (
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 space-y-1 flex-1">
                     {showHeader ? (
                       <AlertHeader>
                         <span>{headerText || "Untitled alert"}</span>
-                        {showHeaderTag ? (
-                          <span className="rounded-(--radius-sm) bg-foreground/10 px-1.5 py-0.5 text-[11px] font-medium">
-                            v0.2.0
-                          </span>
-                        ) : null}
+                        {showHeaderTag ? <span className="px-1.5 py-0.5 font-medium rounded-(--radius-sm) bg-foreground/10 text-[11px]">v0.2.0</span> : null}
                       </AlertHeader>
                     ) : null}
 
@@ -282,13 +218,7 @@ function AlertPlayground() {
               </Alert>
             </div>
           ) : (
-            <Button
-              size="s"
-              variant="outline"
-              effect="frost"
-              startIcon={<IconRefresh />}
-              onClick={() => replayAlert()}
-            >
+            <Button size="s" variant="outline" effect="frost" startIcon={<IconRefresh />} onClick={() => replayAlert()}>
               Reopen Alert
             </Button>
           )}
@@ -297,18 +227,13 @@ function AlertPlayground() {
 
       <Separator />
 
-      <div className="grid gap-6 text-start lg:grid-cols-2">
+      <div className="gap-6 lg:grid-cols-2 grid text-start">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-(--color-grey-vibrant)">Priority</span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="gap-1.5 flex flex-wrap">
               {PRIORITIES.map((p) => (
-                <Button
-                  key={p}
-                  size="xs"
-                  variant={priority === p ? "primary" : "outline"}
-                  onClick={() => setPriority(p)}
-                >
+                <Button key={p} size="xs" variant={priority === p ? "primary" : "outline"} onClick={() => setPriority(p)}>
                   {p}
                 </Button>
               ))}
@@ -316,10 +241,8 @@ function AlertPlayground() {
           </div>
 
           <div className="space-y-2">
-            <span className="text-xs font-medium text-(--color-grey-vibrant)">
-              Duration (auto-dismiss)
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-(--color-grey-vibrant)">Duration (auto-dismiss)</span>
+            <div className="gap-2 flex flex-wrap items-center">
               <ButtonGroup size="xs" variant="outline">
                 {DURATION_PRESETS.map((preset) => (
                   <Button
@@ -339,17 +262,8 @@ function AlertPlayground() {
                 ))}
               </ButtonGroup>
 
-              <div className="flex items-center gap-1.5">
-                <Input
-                  size="s"
-                  type="number"
-                  min={500}
-                  step={500}
-                  value={customDuration}
-                  onChange={(e) => setCustomDuration(e.target.value)}
-                  className="h-7 w-24 text-xs tabular-nums"
-                  aria-label="Custom duration in milliseconds"
-                />
+              <div className="gap-1.5 flex items-center">
+                <Input size="s" type="number" min={500} step={500} value={customDuration} onChange={(e) => setCustomDuration(e.target.value)} className="h-7 w-24 text-xs tabular-nums" aria-label="Custom duration in milliseconds" />
                 <Button
                   size="xs"
                   variant="outline"
@@ -364,77 +278,41 @@ function AlertPlayground() {
                 </Button>
               </div>
             </div>
-            {showControls && isTimed ? (
-              <p className="text-xs text-(--color-grey-vibrant)">
-                Alerts with active controls stay persistent automatically.
-              </p>
-            ) : null}
+            {showControls && isTimed ? <p className="text-xs text-(--color-grey-vibrant)">Alerts with active controls stay persistent automatically.</p> : null}
           </div>
 
           <div className="space-y-2.5 pt-1">
             <span className="text-xs font-medium text-(--color-grey-vibrant)">Behavior</span>
             <div className="space-y-2">
-              <ToggleRow
-                id="alert-closable"
-                label="Closable button"
-                checked={closable}
-                onCheckedChange={setClosable}
-              />
-              <ToggleRow
-                id="alert-progress"
-                label="Bottom countdown bar"
-                checked={showProgress}
-                onCheckedChange={setShowProgress}
-                disabled={!isTimed || showControls}
-              />
-              <ToggleRow
-                id="alert-pause"
-                label="Pause countdown on hover"
-                checked={pauseOnHover}
-                onCheckedChange={setPauseOnHover}
-                disabled={!isTimed || showControls}
-              />
+              <ToggleRow id="alert-closable" label="Closable button" checked={closable} onCheckedChange={setClosable} />
+              <ToggleRow id="alert-progress" label="Bottom countdown bar" checked={showProgress} onCheckedChange={setShowProgress} disabled={!isTimed || showControls} />
+              <ToggleRow id="alert-pause" label="Pause countdown on hover" checked={pauseOnHover} onCheckedChange={setPauseOnHover} disabled={!isTimed || showControls} />
             </div>
           </div>
 
           <Separator />
 
           <div className="space-y-3">
-            <ToggleRow
-              id="alert-icon-toggle"
-              label="Show icon"
-              checked={showIcon}
-              onCheckedChange={setShowIcon}
-            />
+            <ToggleRow id="alert-icon-toggle" label="Show icon" checked={showIcon} onCheckedChange={setShowIcon} />
             {showIcon ? (
               <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="gap-2 flex flex-wrap items-center justify-between">
                   <span className="text-xs text-(--color-grey-vibrant)">Appearance</span>
                   <ButtonGroup size="xs" variant="outline">
-                    <Button
-                      active={iconAppearance === "soft"}
-                      onClick={() => setIconAppearance("soft")}
-                    >
+                    <Button active={iconAppearance === "soft"} onClick={() => setIconAppearance("soft")}>
                       Soft
                     </Button>
-                    <Button
-                      active={iconAppearance === "plain"}
-                      onClick={() => setIconAppearance("plain")}
-                    >
+                    <Button active={iconAppearance === "plain"} onClick={() => setIconAppearance("plain")}>
                       Plain
                     </Button>
                   </ButtonGroup>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="gap-2 flex flex-wrap items-center justify-between">
                   <span className="text-xs text-(--color-grey-vibrant)">Icon</span>
                   <ButtonGroup size="xs" variant="outline">
                     {ICON_CHOICES.map((item) => (
-                      <Button
-                        key={item.id}
-                        active={iconChoice === item.id}
-                        onClick={() => setIconChoice(item.id)}
-                      >
+                      <Button key={item.id} active={iconChoice === item.id} onClick={() => setIconChoice(item.id)}>
                         {item.label}
                       </Button>
                     ))}
@@ -447,27 +325,11 @@ function AlertPlayground() {
 
         <div className="space-y-4">
           <div className="space-y-2.5">
-            <ToggleRow
-              id="alert-header-toggle"
-              label="Show header"
-              checked={showHeader}
-              onCheckedChange={setShowHeader}
-            />
+            <ToggleRow id="alert-header-toggle" label="Show header" checked={showHeader} onCheckedChange={setShowHeader} />
             {showHeader ? (
               <div className="space-y-2">
-                <Input
-                  size="s"
-                  value={headerText}
-                  onChange={(e) => setHeaderText(e.target.value)}
-                  placeholder="Alert header text"
-                  aria-label="Alert header text"
-                />
-                <ToggleRow
-                  id="alert-header-tag"
-                  label="Include inline version tag"
-                  checked={showHeaderTag}
-                  onCheckedChange={setShowHeaderTag}
-                />
+                <Input size="s" value={headerText} onChange={(e) => setHeaderText(e.target.value)} placeholder="Alert header text" aria-label="Alert header text" />
+                <ToggleRow id="alert-header-tag" label="Include inline version tag" checked={showHeaderTag} onCheckedChange={setShowHeaderTag} />
               </div>
             ) : null}
           </div>
@@ -475,58 +337,27 @@ function AlertPlayground() {
           <Separator />
 
           <div className="space-y-2.5">
-            <ToggleRow
-              id="alert-body-toggle"
-              label="Show body"
-              checked={showBody}
-              onCheckedChange={setShowBody}
-            />
-            {showBody ? (
-              <Textarea
-                size="s"
-                rows={3}
-                value={bodyText}
-                onChange={(e) => setBodyText(e.target.value)}
-                placeholder="Alert body message"
-                aria-label="Alert body message"
-              />
-            ) : null}
+            <ToggleRow id="alert-body-toggle" label="Show body" checked={showBody} onCheckedChange={setShowBody} />
+            {showBody ? <Textarea size="s" rows={3} value={bodyText} onChange={(e) => setBodyText(e.target.value)} placeholder="Alert body message" aria-label="Alert body message" /> : null}
           </div>
 
           <Separator />
 
           <div className="space-y-2.5">
-            <ToggleRow
-              id="alert-controls-toggle"
-              label="Show controls"
-              checked={showControls}
-              onCheckedChange={setShowControls}
-            />
+            <ToggleRow id="alert-controls-toggle" label="Show controls" checked={showControls} onCheckedChange={setShowControls} />
             {showControls ? (
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="gap-2 sm:grid-cols-2 grid">
                 <div className="space-y-1">
                   <Label htmlFor="alert-primary-action" className="text-xs text-(--color-grey-vibrant)">
                     Primary action
                   </Label>
-                  <Input
-                    id="alert-primary-action"
-                    size="s"
-                    value={primaryAction}
-                    onChange={(e) => setPrimaryAction(e.target.value)}
-                    placeholder="Inspect"
-                  />
+                  <Input id="alert-primary-action" size="s" value={primaryAction} onChange={(e) => setPrimaryAction(e.target.value)} placeholder="Inspect" />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="alert-secondary-action" className="text-xs text-(--color-grey-vibrant)">
                     Secondary action
                   </Label>
-                  <Input
-                    id="alert-secondary-action"
-                    size="s"
-                    value={secondaryAction}
-                    onChange={(e) => setSecondaryAction(e.target.value)}
-                    placeholder="Dismiss"
-                  />
+                  <Input id="alert-secondary-action" size="s" value={secondaryAction} onChange={(e) => setSecondaryAction(e.target.value)} placeholder="Dismiss" />
                 </div>
               </div>
             ) : null}
@@ -540,12 +371,12 @@ function AlertPlayground() {
 function AlertPriorityList() {
   return (
     <section className="space-y-3 text-start">
-      <h3 className="font-heading text-lg font-semibold">All Priorities</h3>
-      <div className="space-y-3 rounded-(--radius-md) border border-(--border) bg-(--surface) p-5">
+      <h3 className="text-lg font-semibold font-heading">All Priorities</h3>
+      <div className="space-y-3 p-5 rounded-(--radius-md) border border-(--border) bg-(--surface)">
         {PRIORITIES.map((p) => (
           <Alert key={p} priority={p}>
             <AlertIcon />
-            <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="min-w-0 space-y-0.5 flex-1">
               <AlertHeader>{PRIORITY_DESCRIPTIONS[p].title}</AlertHeader>
               <AlertBody>{PRIORITY_DESCRIPTIONS[p].body}</AlertBody>
             </div>
@@ -559,27 +390,20 @@ function AlertPriorityList() {
 function AlertComposableSlots() {
   return (
     <section className="space-y-3 text-start">
-      <h3 className="font-heading text-lg font-semibold">
-        Component Header, Body &amp; Controls
-      </h3>
-      <div className="space-y-4 rounded-(--radius-md) border border-(--border) bg-(--surface) p-5">
+      <h3 className="text-lg font-semibold font-heading">Component Header, Body &amp; Controls</h3>
+      <div className="space-y-4 p-5 rounded-(--radius-md) border border-(--border) bg-(--surface)">
         <Alert priority="high" onClose={() => undefined}>
           <AlertIcon>
             <IconRocket className="size-4" />
           </AlertIcon>
-          <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="min-w-0 space-y-1.5 flex-1">
             <AlertHeader>
               <span>Hephaestus v0.2.0</span>
-              <span className="rounded-(--radius-sm) bg-foreground/10 px-1.5 py-0.5 font-mono text-[11px]">
-                RELEASE
-              </span>
+              <span className="px-1.5 py-0.5 rounded-(--radius-sm) bg-foreground/10 font-mono text-[11px]">RELEASE</span>
             </AlertHeader>
             <AlertBody>
               <p>
-                Supports custom React components inside both{" "}
-                <code className="font-mono">AlertHeader</code> and{" "}
-                <code className="font-mono">AlertBody</code>, with{" "}
-                <code className="font-mono">AlertControls</code> placed under the content.
+                Supports custom React components inside both <code className="font-mono">AlertHeader</code> and <code className="font-mono">AlertBody</code>, with <code className="font-mono">AlertControls</code> placed under the content.
               </p>
             </AlertBody>
             <AlertControls>
@@ -601,13 +425,10 @@ export default function AlertShowcasePage() {
   return (
     <div className="space-y-8">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-semibold">Alert</h2>
+        <h2 className="text-2xl font-semibold font-heading">Alert</h2>
         <p className="text-sm text-(--color-grey-vibrant)">
-          Frosted priority-aware notification banner with a bottom countdown bar (
-          <code className="font-mono">duration</code>),{" "}
-          <code className="font-mono">onClose</code>, and composable{" "}
-          <code className="font-mono">AlertIcon</code>, <code className="font-mono">AlertHeader</code>,{" "}
-          <code className="font-mono">AlertBody</code>, and <code className="font-mono">AlertControls</code>.
+          Frosted priority-aware notification banner with a bottom countdown bar (<code className="font-mono">duration</code>), <code className="font-mono">onClose</code>, and composable <code className="font-mono">AlertIcon</code>,{" "}
+          <code className="font-mono">AlertHeader</code>, <code className="font-mono">AlertBody</code>, and <code className="font-mono">AlertControls</code>.
         </p>
       </header>
 

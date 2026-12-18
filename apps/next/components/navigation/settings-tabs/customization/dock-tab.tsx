@@ -542,7 +542,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
   useEffect(() => {
     setFooterContent?.(
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {isDirty && (
             <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
               {t("unsavedChanges")}
@@ -550,7 +550,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
@@ -588,27 +588,27 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
   }, [activeAppId])
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
+    <div className="animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
       {/* Interactive Mobile Dock Mockup Preview Card */}
-      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
+      <Card className="shadow-xs border border-border/70 bg-(--surface)/60">
         <CardHeader className="pb-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 sm:flex-row sm:items-center sm:justify-between flex flex-col">
+            <div className="gap-2 flex items-center">
               <IconDeviceMobile className="size-4.5 shrink-0 text-primary-vibrant" aria-hidden="true" />
               <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("mobileBottomDock")}</CardTitle>
             </div>
 
             {/* Per-App Selector Tabs */}
             {allAppConfigs.length > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-(--accent)/40 p-1">
+              <div className="gap-1 rounded-xl p-1 flex items-center border border-border/70 bg-(--accent)/40">
                 {allAppConfigs.map((app) => (
                   <button
                     key={app.appId}
                     type="button"
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
+                      "gap-1.5 px-2.5 py-1 text-xs font-medium flex cursor-pointer items-center rounded-lg transition-all select-none",
+                      activeAppId === app.appId ? "font-bold shadow-2xs bg-background text-foreground" : "text-(--color-grey-vibrant) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />
@@ -619,8 +619,8 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
             )}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-1">
-            <Badge variant="outline" className="border-primary/30 bg-primary-vibrant/10 text-[11px] font-semibold text-primary-vibrant">
+          <div className="gap-2 pt-1 flex shrink-0 flex-wrap items-center justify-between">
+            <Badge variant="outline" className="border-primary/30 font-semibold bg-primary-vibrant/10 text-[11px] text-primary-vibrant">
               {t("slotSelected", { slot: focusedSlot || "—" })}
             </Badge>
 
@@ -632,7 +632,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
         </CardHeader>
 
         <CardContent className="space-y-3">
-          <div className="flex justify-center rounded-2xl border border-border/60 bg-(--accent)/40 p-4 shadow-inner">
+          <div className="rounded-2xl p-4 shadow-inner flex justify-center border border-border/60 bg-(--accent)/40">
             <IrisBottomDock
               pathname={activeAppPath}
               appId={activeAppId}
@@ -646,14 +646,14 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
               customGroups={customGroups}
             />
           </div>
-          <p className="text-center text-xs text-(--color-grey-vibrant)">{t("selectSlotPrompt")}</p>
+          <p className="text-xs text-center text-(--color-grey-vibrant)">{t("selectSlotPrompt")}</p>
         </CardContent>
       </Card>
 
       {/* Available Navigation Shortcuts Section */}
-      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
+      <Card className="shadow-xs border border-border/70 bg-(--surface)/60">
         <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconSparkles className="size-4.5 text-primary-vibrant" aria-hidden="true" />
             <CardTitle className="text-sm font-semibold">{t("dockShortcuts")}</CardTitle>
           </div>

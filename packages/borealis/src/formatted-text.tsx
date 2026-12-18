@@ -32,7 +32,7 @@ function SpoilerBlock({ children }: { children: React.ReactNode }) {
             e.stopPropagation()
             setRevealed(true)
           }}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-900 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300 transition-colors select-none hover:bg-zinc-800 hover:text-amber-200"
+          className="gap-1.5 border-zinc-700/80 bg-zinc-900 px-2.5 py-1 font-semibold text-amber-300 hover:bg-zinc-800 hover:text-amber-200 inline-flex cursor-pointer items-center rounded-md border font-mono text-[11px] transition-colors select-none"
         >
           <span>⚠️ Spoiler (click to show)</span>
         </button>
@@ -41,8 +41,8 @@ function SpoilerBlock({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="my-2 rounded-lg border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-zinc-200">
-      <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] font-bold text-zinc-400">
+    <div className="my-2 border-zinc-700/80 bg-zinc-900/90 p-2.5 text-zinc-200 rounded-lg border">
+      <div className="mb-1.5 font-bold text-zinc-400 flex items-center justify-between font-mono text-[10px]">
         <span>SPOILER</span>
         <button
           type="button"
@@ -51,7 +51,7 @@ function SpoilerBlock({ children }: { children: React.ReactNode }) {
             e.stopPropagation()
             setRevealed(false)
           }}
-          className="cursor-pointer text-zinc-400 hover:text-zinc-100 hover:underline"
+          className="text-zinc-400 hover:text-zinc-100 cursor-pointer hover:underline"
         >
           Hide
         </button>
@@ -98,10 +98,10 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex cursor-pointer items-center gap-0.5 font-semibold text-cyan-400 underline underline-offset-2 transition-colors select-text hover:text-cyan-300"
+          className="gap-0.5 font-semibold text-cyan-400 hover:text-cyan-300 inline-flex cursor-pointer items-center underline underline-offset-2 transition-colors select-text"
         >
           <span>{label}</span>
-          <IconExternalLink className="inline size-2.5 shrink-0 opacity-80" aria-hidden="true" />
+          <IconExternalLink className="size-2.5 inline shrink-0 opacity-80" aria-hidden="true" />
         </a>
       )
       return
@@ -128,10 +128,10 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex cursor-pointer items-center gap-0.5 font-medium break-all text-cyan-400 underline underline-offset-2 transition-colors select-text hover:text-cyan-300"
+          className="gap-0.5 font-medium text-cyan-400 hover:text-cyan-300 inline-flex cursor-pointer items-center break-all underline underline-offset-2 transition-colors select-text"
         >
           <span>{part}</span>
-          <IconExternalLink className="inline size-2.5 shrink-0 opacity-80" aria-hidden="true" />
+          <IconExternalLink className="size-2.5 inline shrink-0 opacity-80" aria-hidden="true" />
         </a>
       )
       return
@@ -174,5 +174,5 @@ export function BorealisFormattedText({ text, className, fallback = "No descript
     return <p className="text-xs text-zinc-400 italic">{fallback}</p>
   }
 
-  return <div className={cn("cursor-auto text-xs leading-relaxed font-normal text-zinc-200 select-text", maxLines && `line-clamp-${maxLines}`, className)}>{parseTokens(sanitized, "bft")}</div>
+  return <div className={cn("text-xs leading-relaxed font-normal text-zinc-200 cursor-auto select-text", maxLines && `line-clamp-${maxLines}`, className)}>{parseTokens(sanitized, "bft")}</div>
 }

@@ -20,16 +20,7 @@ export const BorealisLibraryModel = {
   }),
 
   byMediaParams: t.Object({
-    mediaType: t.Union([
-      t.Literal("anime"),
-      t.Literal("tv"),
-      t.Literal("movie"),
-      t.Literal("book"),
-      t.Literal("ANIME"),
-      t.Literal("TV"),
-      t.Literal("MOVIE"),
-      t.Literal("BOOK"),
-    ]),
+    mediaType: t.Union([t.Literal("anime"), t.Literal("tv"), t.Literal("movie"), t.Literal("book"), t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE"), t.Literal("BOOK")]),
     mediaId: t.Numeric({ minimum: 1 }),
   }),
 

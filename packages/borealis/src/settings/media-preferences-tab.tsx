@@ -81,7 +81,7 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
   useEffect(() => {
     setFooterContent?.(
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {isDirty && (
             <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
@@ -89,7 +89,7 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
@@ -140,18 +140,18 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
   ]
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
+    <div className="animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
       {/* Title Language Selection Card */}
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconLanguage className="size-4.5 text-primary-vibrant" aria-hidden="true" />
             <CardTitle>{t("titleDisplayLanguage")}</CardTitle>
           </div>
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-3">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <CardContent className="gap-3 flex flex-col">
+          <div className="gap-2.5 sm:grid-cols-3 grid grid-cols-1">
             {titleOptions.map((opt) => {
               const isSelected = selectedTitle === opt.value
 
@@ -161,20 +161,20 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
                   type="button"
                   onClick={() => setSelectedTitle(opt.value)}
                   className={cn(
-                    "group relative flex flex-col items-start justify-between rounded-2xl border p-3.5 text-start transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    isSelected ? "border-primary bg-primary-vibrant/10 shadow-xs shadow-primary/15" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
+                    "group rounded-2xl p-3.5 relative flex flex-col items-start justify-between border text-start transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    isSelected ? "border-primary shadow-xs shadow-primary/15 bg-primary-vibrant/10" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   <div className="flex w-full items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">{opt.label}</span>
-                    <div className={cn("flex size-4.5 items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-border/80 bg-background")}>
+                    <div className={cn("size-4.5 flex items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "border-border/80 bg-background")}>
                       {isSelected && <IconCheck className="size-3" aria-hidden="true" />}
                     </div>
                   </div>
 
-                  <div className="mt-3 w-full rounded-xl border border-border/40 bg-background/50 p-2">
-                    <span className="block text-[9px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("preview")}</span>
-                    <span className="block truncate text-xs font-semibold text-foreground">{opt.exampleAnime}</span>
+                  <div className="mt-3 rounded-xl p-2 w-full border border-border/40 bg-background/50">
+                    <span className="font-bold tracking-wider block text-[9px] text-(--color-grey-vibrant) uppercase">{t("preview")}</span>
+                    <span className="text-xs font-semibold block truncate text-foreground">{opt.exampleAnime}</span>
                   </div>
                 </button>
               )

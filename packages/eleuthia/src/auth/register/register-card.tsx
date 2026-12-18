@@ -75,52 +75,18 @@ export function RegisterCard({
 }: RegisterCardProps) {
   const t = useTranslations("auth.register")
 
-  const resolvedFooter = !showFooter
-    ? undefined
-    : footer !== undefined
-      ? footer
-      : (
-          <AuthFooterLink
-            promptText={t("registeredProfile")}
-            linkText={t("signIn")}
-            href={loginHref}
-            {...footerProps}
-          />
-        )
+  const resolvedFooter = !showFooter ? undefined : footer !== undefined ? footer : <AuthFooterLink promptText={t("registeredProfile")} linkText={t("signIn")} href={loginHref} {...footerProps} />
 
   return (
     <AuthCard {...props}>
       {allowRegistration ? (
         <>
-          {header ?? (
-            <AuthHeader
-              title={title ?? t("createCredentials")}
-              description={description ?? t("createIrisProfile")}
-              badgeText={badgeText}
-              {...headerProps}
-            />
-          )}
-          <RegisterForm
-            footer={resolvedFooter}
-            showApiUrl={showApiUrl}
-            apiUrl={apiUrl}
-            defaultApiUrl={defaultApiUrl}
-            onApiUrlChange={onApiUrlChange}
-            apiUrlLabel={apiUrlLabel}
-            apiUrlPlaceholder={apiUrlPlaceholder}
-            {...formProps}
-          />
+          {header ?? <AuthHeader title={title ?? t("createCredentials")} description={description ?? t("createIrisProfile")} badgeText={badgeText} {...headerProps} />}
+          <RegisterForm footer={resolvedFooter} showApiUrl={showApiUrl} apiUrl={apiUrl} defaultApiUrl={defaultApiUrl} onApiUrlChange={onApiUrlChange} apiUrlLabel={apiUrlLabel} apiUrlPlaceholder={apiUrlPlaceholder} {...formProps} />
         </>
       ) : (
-        <div className="flex flex-col gap-5">
-          {header ?? (
-            <AuthHeader
-              title={disabledTitle}
-              description={disabledDescription}
-              badgeText={badgeText}
-              {...headerProps}
-            />
-          )}
+        <div className="gap-5 flex flex-col">
+          {header ?? <AuthHeader title={disabledTitle} description={disabledDescription} badgeText={badgeText} {...headerProps} />}
           {resolvedFooter}
         </div>
       )}

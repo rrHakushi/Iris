@@ -34,30 +34,30 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
         className={cn(
           "relative shrink-0 overflow-hidden rounded-(--radius-lg) bg-(--accent) select-none",
           effectiveRatio === "video" && "aspect-video w-32 sm:w-44 md:w-52",
-          effectiveRatio === "poster" && "aspect-2/3 w-20 sm:w-28",
-          effectiveRatio === "square" && "aspect-square w-20 sm:w-28",
+          effectiveRatio === "poster" && "w-20 sm:w-28 aspect-2/3",
+          effectiveRatio === "square" && "w-20 sm:w-28 aspect-square",
           className
         )}
       >
         {data.href && data.href !== "#" ? (
-          <Link href={data.href} tabIndex={-1} aria-hidden="true" className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <Link href={data.href} tabIndex={-1} aria-hidden="true" className="focus-visible:ring-primary block size-full outline-none focus-visible:ring-2">
             {data.image && !imageError ? (
-              <img src={data.image} alt={data.title} loading={priority ? "eager" : "lazy"} onError={() => setImageError(true)} className="size-full rounded-xl object-cover" />
+              <img src={data.image} alt={data.title} loading={priority ? "eager" : "lazy"} onError={() => setImageError(true)} className="rounded-xl size-full object-cover" />
             ) : (
-              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-grey-vibrant/60">
+              <div className="gap-1 p-2 flex size-full flex-col items-center justify-center text-grey-vibrant/60">
                 {getEntityFallbackIcon(data.type)}
-                <span className="text-center text-[10px] font-medium capitalize">{data.type}</span>
+                <span className="font-medium text-center text-[10px] capitalize">{data.type}</span>
               </div>
             )}
           </Link>
         ) : (
           <div className="block size-full">
             {data.image && !imageError ? (
-              <img src={data.image} alt={data.title} loading={priority ? "eager" : "lazy"} onError={() => setImageError(true)} className="size-full rounded-xl object-cover" />
+              <img src={data.image} alt={data.title} loading={priority ? "eager" : "lazy"} onError={() => setImageError(true)} className="rounded-xl size-full object-cover" />
             ) : (
-              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-grey-vibrant/60">
+              <div className="gap-1 p-2 flex size-full flex-col items-center justify-center text-grey-vibrant/60">
                 {getEntityFallbackIcon(data.type)}
-                <span className="text-center text-[10px] font-medium capitalize">{data.type}</span>
+                <span className="font-medium text-center text-[10px] capitalize">{data.type}</span>
               </div>
             )}
           </div>
@@ -65,41 +65,33 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
       </div>
 
       {/* 2. Header Content next to Image (matching hoverCard header) */}
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 pe-1">
+      <div className="min-w-0 gap-1.5 pe-1 flex flex-1 flex-col justify-center">
         {/* Title */}
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="min-w-0 gap-0.5 flex flex-col">
           {data.href && data.href !== "#" ? (
-            <Link href={data.href} title={data.title} className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary-vibrant transition-colors group-hover/bcard:underline sm:text-base">
+            <Link href={data.href} title={data.title} className="text-sm font-bold tracking-tight sm:text-base line-clamp-2 font-mono text-primary-vibrant transition-colors group-hover/bcard:underline">
               {data.title}
             </Link>
           ) : (
-            <span title={data.title} className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary-vibrant sm:text-base">
+            <span title={data.title} className="text-sm font-bold tracking-tight sm:text-base line-clamp-2 font-mono text-primary-vibrant">
               {data.title}
             </span>
           )}
 
           {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
-            <span title={data.titleNative ?? data.titleSecondary ?? ""} className="line-clamp-1 font-mono text-xs tracking-tight text-grey-vibrant/80">
+            <span title={data.titleNative ?? data.titleSecondary ?? ""} className="text-xs tracking-tight line-clamp-1 font-mono text-grey-vibrant/80">
               {data.titleNative ?? data.titleSecondary}
             </span>
           )}
         </div>
 
         {/* Quick Meta Row: Badges, Air Date, Duration */}
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-grey-vibrant">
+        <div className="gap-2 flex flex-wrap items-center font-mono text-[11px] text-grey-vibrant">
           {/* Badges (EP badge, Airing, Upcoming, Filler, Recap, Format, Queued, etc.) */}
           {data.badges && data.badges.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="gap-1 flex flex-wrap items-center">
               {data.badges.map((b, idx) => (
-                <Badge
-                  key={idx}
-                  variant="outline"
-                  size="xs"
-                  className={cn(
-                    "px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase shadow-xs",
-                    b.className
-                  )}
-                >
+                <Badge key={idx} variant="outline" size="xs" className={cn("px-1.5 py-0.5 font-bold tracking-wider shadow-xs font-mono text-[10px] uppercase", b.className)}>
                   {b.label}
                 </Badge>
               ))}
@@ -108,7 +100,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
 
           {/* Air Date / Year with Calendar Icon */}
           {(details?.airDate || details?.year) && (
-            <span className="inline-flex items-center gap-1 text-grey-vibrant select-none">
+            <span className="gap-1 inline-flex items-center text-grey-vibrant select-none">
               <IconCalendar className="size-3.5 shrink-0 text-grey-vibrant/80" aria-hidden="true" />
               <span>{details.airDate ?? details.year}</span>
             </span>
@@ -116,7 +108,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
 
           {/* Duration with Clock Icon */}
           {details?.duration && (
-            <span className="inline-flex items-center gap-1 text-grey-vibrant select-none">
+            <span className="gap-1 inline-flex items-center text-grey-vibrant select-none">
               <IconClock className="size-3.5 shrink-0 text-grey-vibrant/80" aria-hidden="true" />
               <span>{typeof details.duration === "number" ? `${details.duration}m` : details.duration}</span>
             </span>
@@ -125,7 +117,7 @@ export function BorealisCardExpandedContent({ imagePosition, priority = false, s
 
         {/* Optional Description / Synopsis */}
         {shouldShowDescription && descriptionText && (
-          <p title={descriptionText} className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-grey-vibrant/80 select-none">
+          <p title={descriptionText} className="mt-0.5 text-xs leading-relaxed line-clamp-2 text-grey-vibrant/80 select-none">
             {descriptionText}
           </p>
         )}

@@ -21,38 +21,17 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type { DropdownAlign } from "@NamelessLiberty/hephaestus"
-import {
-  IconChevronDown,
-  IconCopy,
-  IconSettings,
-  IconShare,
-  IconTrash,
-  IconUser,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconChevronDown, IconCopy, IconSettings, IconShare, IconTrash, IconUser } from "@NamelessLiberty/hephaestus/icons"
 
 const ALIGNS: DropdownAlign[] = ["start", "center", "end"]
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -68,15 +47,13 @@ function DropdownPlayground() {
   const [lastAction, setLastAction] = React.useState("None")
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-grey-vibrant)">
-          Last action: {lastAction}
-        </span>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
+        <span className="text-xs font-mono text-(--color-grey-vibrant)">Last action: {lastAction}</span>
       </div>
 
-      <div className="flex min-h-32 items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))] p-6">
+      <div className="min-h-32 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))]">
         <Dropdown>
           <DropdownTrigger variant="outline" endIcon={<IconChevronDown />}>
             Open Menu
@@ -96,10 +73,7 @@ function DropdownPlayground() {
               </DropdownItem>
             </DropdownGroup>
             <DropdownSeparator />
-            <DropdownCheckboxItem
-              checked={showStatusBar}
-              onCheckedChange={setShowStatusBar}
-            >
+            <DropdownCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
               Show Status Bar
             </DropdownCheckboxItem>
             <DropdownSeparator />
@@ -120,9 +94,7 @@ function DropdownPlayground() {
                   <IconCopy />
                   Copy Link
                 </DropdownItem>
-                <DropdownItem onSelect={() => setLastAction("Invite team")}>
-                  Invite Team
-                </DropdownItem>
+                <DropdownItem onSelect={() => setLastAction("Invite team")}>Invite Team</DropdownItem>
               </DropdownSubContent>
             </DropdownSub>
             <DropdownSeparator />
@@ -134,7 +106,7 @@ function DropdownPlayground() {
         </Dropdown>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="gap-3 md:grid-cols-2 grid">
         <OptionRow label="Align" options={ALIGNS} value={align} onChange={setAlign} />
       </div>
     </section>
@@ -145,10 +117,8 @@ export default function DropdownShowcasePage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h2 className="font-heading text-2xl font-bold text-start">Dropdown</h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Portal-positioned dropdown menu with groups, labels, shortcuts, checkbox/radio items, and nested submenus.
-        </p>
+        <h2 className="text-2xl font-bold text-start font-heading">Dropdown</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Portal-positioned dropdown menu with groups, labels, shortcuts, checkbox/radio items, and nested submenus.</p>
       </header>
 
       <DropdownPlayground />

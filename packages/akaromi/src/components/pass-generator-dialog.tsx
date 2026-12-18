@@ -1,15 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, toast } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiPasswordGenerator } from "./akaromi-password-generator"
 import { useTranslations } from "next-intl"
@@ -34,8 +26,8 @@ export function PassGeneratorDialog({ isOpen, onOpenChange, onApplyPassword }: P
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent size="xl" className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/60 text-(--foreground)">
+          <div className="gap-2 flex items-center">
+            <div className="size-8 rounded-xl flex items-center justify-center border border-(--border) bg-(--accent)/60 text-(--foreground)">
               <IconSparkles className="size-4" />
             </div>
             <DialogTitle>{t("title")}</DialogTitle>

@@ -2,10 +2,7 @@
 
 import * as React from "react"
 
-import {
-  TooltipContext,
-  TooltipProviderContext,
-} from "./tooltip-context"
+import { TooltipContext, TooltipProviderContext } from "./tooltip-context"
 
 /**
  * Props accepted by {@link Tooltip}.
@@ -26,13 +23,7 @@ export type TooltipProps = {
 /**
  * Root controller for an accessible hover/focus {@link TooltipContent} anchored to {@link TooltipTrigger}.
  */
-export function Tooltip({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  delayDuration: propDelay,
-  children,
-}: TooltipProps) {
+export function Tooltip({ open: controlledOpen, defaultOpen = false, onOpenChange, delayDuration: propDelay, children }: TooltipProps) {
   const provider = React.useContext(TooltipProviderContext)
   const delayDuration = propDelay ?? provider.delayDuration
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
@@ -103,9 +94,5 @@ export function Tooltip({
     [open, setOpen, scheduleOpen, closeImmediate, tooltipId]
   )
 
-  return (
-    <TooltipContext.Provider value={ctxValue}>
-      {children}
-    </TooltipContext.Provider>
-  )
+  return <TooltipContext.Provider value={ctxValue}>{children}</TooltipContext.Provider>
 }

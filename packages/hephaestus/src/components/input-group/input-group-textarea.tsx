@@ -9,8 +9,7 @@ import { useInputGroup } from "./input-group-context"
 /**
  * Props accepted by {@link InputGroupTextarea}.
  */
-export interface InputGroupTextareaProps
-  extends React.ComponentPropsWithoutRef<"textarea"> {
+export interface InputGroupTextareaProps extends React.ComponentPropsWithoutRef<"textarea"> {
   /** Marks the textarea as invalid. */
   invalid?: boolean
 }
@@ -18,18 +17,10 @@ export interface InputGroupTextareaProps
 /**
  * Borderless `<textarea>` designed to sit inside an {@link InputGroup} with block addons.
  */
-export const InputGroupTextarea = React.forwardRef<
-  HTMLTextAreaElement,
-  InputGroupTextareaProps
->(function InputGroupTextarea(
-  { className, disabled, invalid, "aria-invalid": ariaInvalid, onPointerDown, onFocus, onBlur, ...props },
-  ref
-) {
+export const InputGroupTextarea = React.forwardRef<HTMLTextAreaElement, InputGroupTextareaProps>(function InputGroupTextarea({ className, disabled, invalid, "aria-invalid": ariaInvalid, onPointerDown, onFocus, onBlur, ...props }, ref) {
   const group = useInputGroup()
   const { keyboardFocusProps } = useKeyboardFocus<HTMLTextAreaElement>()
-  const isInvalid =
-    invalid ??
-    (ariaInvalid === true || ariaInvalid === "true" || (group?.invalid ?? false))
+  const isInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === "true" || (group?.invalid ?? false))
 
   return (
     <textarea
@@ -51,7 +42,7 @@ export const InputGroupTextarea = React.forwardRef<
         onBlur?.(e)
       }}
       className={cn(
-        "min-h-20 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 text-sm text-(--foreground) shadow-none outline-none placeholder:text-(--color-grey-vibrant) disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-20 px-3 py-2 text-sm w-full flex-1 resize-none border-0 bg-transparent text-(--foreground) shadow-none outline-none placeholder:text-(--color-grey-vibrant) disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

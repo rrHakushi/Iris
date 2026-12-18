@@ -19,32 +19,18 @@ export interface BorealisSectionHeaderProps {
  * Collapsible section header / dropdown used across Borealis list pages and homepage.
  * Styled with Hephaestus surface, frost, and typography tokens.
  */
-export function BorealisSectionHeader({
-  title,
-  count,
-  icon: Icon,
-  isCollapsed = false,
-  onToggle,
-  actions,
-  className,
-  headerClassName,
-  buttonClassName,
-  children,
-}: BorealisSectionHeaderProps) {
+export function BorealisSectionHeader({ title, count, icon: Icon, isCollapsed = false, onToggle, actions, className, headerClassName, buttonClassName, children }: BorealisSectionHeaderProps) {
   const header = (
-    <div className={cn("flex items-center justify-between border-b border-(--border) pb-2.5 select-none", headerClassName)}>
+    <div className={cn("pb-2.5 flex items-center justify-between border-b border-(--border) select-none", headerClassName)}>
       <Button
         type="button"
         variant="ghost"
         size="s"
         onClick={onToggle}
         aria-expanded={!isCollapsed}
-        className={cn(
-          "group h-auto gap-2.5 px-1 py-1 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) hover:bg-transparent",
-          buttonClassName
-        )}
+        className={cn("group gap-2.5 px-1 py-1 text-sm font-bold tracking-tight h-auto text-start font-heading text-(--foreground) hover:bg-transparent", buttonClassName)}
       >
-        <span className="flex size-6 items-center justify-center rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) text-grey-vibrant transition-colors group-hover:text-(--foreground) [backdrop-filter:blur(var(--frost-blur))]">
+        <span className="size-6 flex items-center justify-center rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) text-grey-vibrant [backdrop-filter:blur(var(--frost-blur))] transition-colors group-hover:text-(--foreground)">
           {isCollapsed ? <IconChevronRight className="size-3.5" /> : <IconChevronDown className="size-3.5" />}
         </span>
         {Icon && <Icon className="size-4 shrink-0 text-primary-vibrant" />}
@@ -56,13 +42,13 @@ export function BorealisSectionHeader({
         )}
       </Button>
 
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="gap-2 flex shrink-0 items-center">{actions}</div>}
     </div>
   )
 
   if (children !== undefined) {
     return (
-      <div className={cn("flex flex-col gap-3", className)}>
+      <div className={cn("gap-3 flex flex-col", className)}>
         {header}
         {!isCollapsed && children}
       </div>

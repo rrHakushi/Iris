@@ -358,15 +358,13 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
   return (
     <div className="space-y-4">
       {/* Header & Post Form */}
-      <div className="rounded-2xl border border-(--border)/60 bg-(--surface)/60 p-4 shadow-xs">
+      <div className="rounded-2xl p-4 shadow-xs border border-(--border)/60 bg-(--surface)/60">
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconMessages className="size-4 text-(--color-primary-vibrant)" />
-            <h3 className="font-heading text-sm font-bold text-(--foreground)">{t("title")}</h3>
+            <h3 className="text-sm font-bold font-heading text-(--foreground)">{t("title")}</h3>
           </div>
-          <span className="text-xs font-semibold text-(--color-grey-vibrant)">
-            {totalComments === 1 ? t("commentCountSingular", { count: totalComments }) : t("commentCountPlural", { count: totalComments })}
-          </span>
+          <span className="text-xs font-semibold text-(--color-grey-vibrant)">{totalComments === 1 ? t("commentCountSingular", { count: totalComments }) : t("commentCountPlural", { count: totalComments })}</span>
         </div>
 
         {isAuthenticated ? (
@@ -382,22 +380,22 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                 }
               }}
               rows={isInputActive ? 3 : 1}
-              className="w-full resize-none border-(--border)/60 bg-(--accent)/20 text-xs shadow-none transition-all duration-200 placeholder:text-(--color-grey-vibrant)/60"
+              className="text-xs w-full resize-none border-(--border)/60 bg-(--accent)/20 shadow-none transition-all duration-200 placeholder:text-(--color-grey-vibrant)/60"
               maxLength={5000}
               disabled={isSubmittingComment}
             />
 
             {isInputActive && (
-              <div className="flex animate-in flex-wrap items-center justify-between gap-2 pt-1 duration-200 fade-in-50">
-                <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-(--color-grey-vibrant) select-none hover:text-(--foreground)">
+              <div className="animate-in gap-2 pt-1 fade-in-50 flex flex-wrap items-center justify-between duration-200">
+                <label className="gap-1.5 text-xs font-medium flex cursor-pointer items-center text-(--color-grey-vibrant) select-none hover:text-(--foreground)">
                   <Switch checked={isSpoiler} onCheckedChange={setIsSpoiler} disabled={isSubmittingComment} />
-                  <div className="flex items-center gap-1">
+                  <div className="gap-1 flex items-center">
                     {isSpoiler ? <IconEyeOff className="size-3.5 text-destructive" /> : <IconEye className="size-3.5" />}
                     <span className={cn(isSpoiler && "font-semibold text-destructive")}>{t("markAsSpoiler")}</span>
                   </div>
                 </label>
 
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   <Button
                     type="button"
                     variant="ghost"
@@ -408,12 +406,12 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                       setIsFocused(false)
                     }}
                     disabled={isSubmittingComment}
-                    className="h-7 cursor-pointer rounded-xl px-2.5 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
+                    className="h-7 rounded-xl px-2.5 text-xs cursor-pointer text-(--color-grey-vibrant) hover:text-(--foreground)"
                   >
                     {t("cancel")}
                   </Button>
 
-                  <Button type="submit" variant="primary" size="s" disabled={isSubmittingComment || !commentText.trim() || Boolean(rateLimitSeconds)} className="h-7 cursor-pointer gap-1.5 rounded-xl px-3 text-xs shadow-xs">
+                  <Button type="submit" variant="primary" size="s" disabled={isSubmittingComment || !commentText.trim() || Boolean(rateLimitSeconds)} className="h-7 gap-1.5 rounded-xl px-3 text-xs shadow-xs cursor-pointer">
                     {isSubmittingComment ? (
                       <>
                         <IconLoader2 className="size-3.5 animate-spin" />
@@ -436,7 +434,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
             )}
           </form>
         ) : (
-          <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-(--border)/60 py-3 text-xs text-(--color-grey-vibrant)">
+          <div className="gap-2 rounded-xl py-3 text-xs flex items-center justify-center border border-dashed border-(--border)/60 text-(--color-grey-vibrant)">
             <IconLock className="size-3.5" />
             <span>{t("signInToComment", { username })}</span>
           </div>
@@ -447,17 +445,17 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="flex animate-pulse items-start gap-3 rounded-2xl border border-(--border)/40 bg-(--surface)/30 p-4">
+            <div key={i} className="animate-pulse gap-3 rounded-2xl p-4 flex items-start border border-(--border)/40 bg-(--surface)/30">
               <div className="size-9 shrink-0 rounded-full bg-(--accent)/70" />
-              <div className="flex-1 space-y-2">
+              <div className="space-y-2 flex-1">
                 <div className="h-3 w-32 rounded bg-(--accent)/60" />
-                <div className="h-3 w-3/4 rounded bg-(--accent)/40" />
+                <div className="h-3 rounded w-3/4 bg-(--accent)/40" />
               </div>
             </div>
           ))}
         </div>
       ) : comments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-(--border)/60 bg-(--surface)/20 py-8 text-center">
+        <div className="gap-1.5 rounded-2xl py-8 flex flex-col items-center justify-center border border-dashed border-(--border)/60 bg-(--surface)/20 text-center">
           <IconMessages className="size-6 text-(--color-grey-vibrant)/40" />
           <p className="text-xs font-medium text-(--color-grey-vibrant)">{t("empty")}</p>
         </div>
@@ -479,29 +477,29 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
             const replyAuthorName = reply ? reply.author.displayName || reply.author.username : ""
 
             return (
-              <div key={comment.id} className="relative overflow-hidden rounded-2xl border border-(--border)/50 bg-(--surface)/50 p-4 shadow-xs">
+              <div key={comment.id} className="rounded-2xl p-4 shadow-xs relative overflow-hidden border border-(--border)/50 bg-(--surface)/50">
                 {/* Comment author info row */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
+                <div className="gap-3 flex items-start justify-between">
+                  <div className="gap-3 flex items-start">
                     <Link href={`/eleuthia/users/${comment.author.id}`} className="group relative flex shrink-0 cursor-pointer items-center justify-center rounded-full">
                       <Avatar className="size-9 border border-(--border)/60">
                         {comment.author.avatarUrl ? <AvatarImage src={comment.author.avatarUrl} alt={authorName} /> : null}
-                        <AvatarFallback className="bg-(--color-primary-vibrant)/15 text-xs font-bold text-(--color-primary-vibrant) uppercase">{authorInitial}</AvatarFallback>
+                        <AvatarFallback className="text-xs font-bold bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant) uppercase">{authorInitial}</AvatarFallback>
                       </Avatar>
                       {hasAuthorFrame && (
-                        <div className="pointer-events-none absolute -inset-1 z-10 size-11 max-w-none select-none">
+                        <div className="-inset-1 size-11 pointer-events-none absolute z-10 max-w-none select-none">
                           <Image src={comment.author.avatarFrame!} alt={t("frameAlt")} fill sizes="44px" unoptimized className="object-contain" />
                         </div>
                       )}
                     </Link>
 
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="gap-1.5 flex flex-wrap items-center">
                         <Link href={`/eleuthia/users/${comment.author.id}`} className={cn("text-xs font-bold hover:underline", authorEffect)} style={authorStyle}>
                           {authorName}
                         </Link>
                         {comment.author.username.toLowerCase() === username.toLowerCase() && (
-                          <Badge className="h-4 gap-0.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">
+                          <Badge className="h-4 gap-0.5 border-amber-500/30 bg-amber-500/10 px-1 font-bold text-amber-400 text-[8px]">
                             <IconCrown className="size-2.5" />
                             <span>{t("ownerBadge")}</span>
                           </Badge>
@@ -516,7 +514,12 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
 
                   {/* Actions (Delete for owner/author) */}
                   {canDeleteComment && (
-                    <button type="button" onClick={() => setDeleteCommentTarget(comment)} className="cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:text-destructive hover:opacity-100" title={t("deleteCommentTitle")}>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteCommentTarget(comment)}
+                      className="hover:text-destructive cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:opacity-100"
+                      title={t("deleteCommentTitle")}
+                    >
                       <IconTrash className="size-3.5" />
                     </button>
                   )}
@@ -527,9 +530,9 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                   {comment.isSpoiler && !isRevealed ? (
                     <div
                       onClick={() => toggleSpoiler(comment.id)}
-                      className="flex cursor-pointer items-center justify-between rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive transition-colors select-none hover:bg-destructive/15"
+                      className="rounded-xl border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 flex cursor-pointer items-center justify-between border transition-colors select-none"
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="gap-1.5 flex items-center">
                         <IconEyeOff className="size-3.5" />
                         <span>{t("spoilerWarning")}</span>
                       </div>
@@ -539,7 +542,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                     <div>
                       <Markdown content={comment.content} size="xs" />
                       {comment.isSpoiler && (
-                        <button type="button" onClick={() => toggleSpoiler(comment.id)} className="mt-1.5 flex cursor-pointer items-center gap-1 text-[10px] text-(--color-grey-vibrant) hover:text-(--foreground)">
+                        <button type="button" onClick={() => toggleSpoiler(comment.id)} className="mt-1.5 gap-1 flex cursor-pointer items-center text-[10px] text-(--color-grey-vibrant) hover:text-(--foreground)">
                           <IconEye className="size-3" />
                           <span>{t("hideSpoiler")}</span>
                         </button>
@@ -550,19 +553,19 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
 
                 {/* Owner Reply Section */}
                 {reply ? (
-                  <div className="mt-3 ml-8 rounded-xl border border-(--border)/40 bg-(--accent)/20 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                  <div className="mt-3 ml-8 rounded-xl p-3 border border-(--border)/40 bg-(--accent)/20">
+                    <div className="gap-2 flex items-start justify-between">
+                      <div className="gap-2 flex items-center">
                         <IconCornerDownRight className="size-3.5 text-(--color-primary-vibrant)" />
                         <span className="text-xs font-bold text-(--foreground)">{replyAuthorName}</span>
-                        <Badge className="h-3.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">{t("ownerReplyBadge")}</Badge>
+                        <Badge className="h-3.5 border-amber-500/30 bg-amber-500/10 px-1 font-bold text-amber-400 text-[8px]">{t("ownerReplyBadge")}</Badge>
                         <span className="text-[10px] text-(--color-grey-vibrant)" title={replyDate?.full}>
                           • {replyDate?.relative}
                         </span>
                       </div>
 
                       {isOwner && (
-                        <div className="flex items-center gap-1">
+                        <div className="gap-1 flex items-center">
                           <button
                             type="button"
                             onClick={() => {
@@ -574,7 +577,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                           >
                             <IconPencil className="size-3" />
                           </button>
-                          <button type="button" onClick={() => setDeleteReplyTarget(reply)} className="cursor-pointer text-(--color-grey-vibrant) hover:text-destructive" title={t("deleteReplyTitle")}>
+                          <button type="button" onClick={() => setDeleteReplyTarget(reply)} className="hover:text-destructive cursor-pointer text-(--color-grey-vibrant)" title={t("deleteReplyTitle")}>
                             <IconTrash className="size-3" />
                           </button>
                         </div>
@@ -583,8 +586,8 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
 
                     {editingReplyId === reply.id ? (
                       <div className="mt-2 space-y-2">
-                        <Textarea value={editReplyText} onChange={(e) => setEditReplyText(e.target.value)} rows={2} className="min-h-[40px] text-xs" />
-                        <div className="flex justify-end gap-1.5">
+                        <Textarea value={editReplyText} onChange={(e) => setEditReplyText(e.target.value)} rows={2} className="text-xs min-h-[40px]" />
+                        <div className="gap-1.5 flex justify-end">
                           <Button variant="ghost" size="s" onClick={() => setEditingReplyId(null)} className="h-6 text-[10px]">
                             {t("cancel")}
                           </Button>
@@ -607,16 +610,16 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
                         setReplyingToId(comment.id)
                         setReplyText("")
                       }}
-                      className="flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-(--color-primary-vibrant) hover:underline"
+                      className="gap-1 font-semibold flex cursor-pointer items-center text-[11px] text-(--color-primary-vibrant) hover:underline"
                     >
                       <IconCornerDownRight className="size-3" />
                       <span>{t("replyToComment")}</span>
                     </button>
                   </div>
                 ) : isOwner && replyingToId === comment.id ? (
-                  <div className="mt-3 ml-8 space-y-2 rounded-xl border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/5 p-3">
-                    <Textarea placeholder={t("replyPlaceholder")} value={replyText} onChange={(e) => setReplyText(e.target.value)} rows={2} className="min-h-[44px] text-xs" />
-                    <div className="flex justify-end gap-2">
+                  <div className="mt-3 ml-8 space-y-2 rounded-xl p-3 border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/5">
+                    <Textarea placeholder={t("replyPlaceholder")} value={replyText} onChange={(e) => setReplyText(e.target.value)} rows={2} className="text-xs min-h-[44px]" />
+                    <div className="gap-2 flex justify-end">
                       <Button variant="ghost" size="s" onClick={() => setReplyingToId(null)} className="h-7 text-xs">
                         {t("cancel")}
                       </Button>
@@ -633,7 +636,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-center pt-2">
+            <div className="pt-2 flex justify-center">
               <Pagination>
                 <PaginationContent>
                   <PaginationItem>
@@ -663,7 +666,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
             <DialogTitle className="text-sm font-bold">{t("deleteCommentDialogTitle")}</DialogTitle>
             <DialogDescription className="text-xs text-(--color-grey-vibrant)">{t("deleteCommentDialogDesc")}</DialogDescription>
           </DialogHeader>
-          <DialogFooter className="mt-4 flex gap-2">
+          <DialogFooter className="mt-4 gap-2 flex">
             <Button type="button" variant="ghost" size="s" onClick={() => setDeleteCommentTarget(null)}>
               {t("cancel")}
             </Button>
@@ -681,7 +684,7 @@ export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }:
             <DialogTitle className="text-sm font-bold">{t("deleteReplyDialogTitle")}</DialogTitle>
             <DialogDescription className="text-xs text-(--color-grey-vibrant)">{t("deleteReplyDialogDesc")}</DialogDescription>
           </DialogHeader>
-          <DialogFooter className="mt-4 flex gap-2">
+          <DialogFooter className="mt-4 gap-2 flex">
             <Button type="button" variant="ghost" size="s" onClick={() => setDeleteReplyTarget(null)}>
               {t("cancel")}
             </Button>

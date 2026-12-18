@@ -1,24 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownLabel,
-  DropdownTrigger,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconArrowBackUp,
-  IconArrowForwardUp,
-  IconCheck,
-  IconCode,
-  IconLayoutGrid,
-  IconPencil,
-  IconTemplate,
-  IconX,
-} from "@NamelessLiberty/hephaestus/icons"
+import { Button, Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownTrigger } from "@NamelessLiberty/hephaestus"
+import { IconArrowBackUp, IconArrowForwardUp, IconCheck, IconCode, IconLayoutGrid, IconPencil, IconTemplate, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { RELIQUARY_TEMPLATES } from "../templates"
 import type { ReliquarySchema } from "../types"
 import { useTranslations } from "next-intl"
@@ -68,7 +52,7 @@ export function FloatingEditControls({
   if (!canEdit || !showEditButton) return null
 
   return (
-    <div className="fixed top-4 end-5 z-40 flex items-center gap-2">
+    <div className="top-4 end-5 gap-2 fixed z-40 flex items-center">
       {!isEditing ? (
         <Button
           type="button"
@@ -79,59 +63,27 @@ export function FloatingEditControls({
           onClick={onEnterEdit}
           aria-label={editDisabled && editDisabledReason ? editDisabledReason : "Edit page"}
           title={editDisabled && editDisabledReason ? editDisabledReason : "Edit page"}
-          className="size-9 rounded-full p-0"
+          className="size-9 p-0 rounded-full"
         >
           <IconPencil className="size-4" />
         </Button>
       ) : (
         <>
-          <Button
-            type="button"
-            variant="outline"
-            size="s"
-            effect="frost"
-            disabled={!canUndo || isSaving}
-            onClick={onUndo}
-            aria-label={t("undo")}
-            title={t("undoShortcut")}
-            className="size-9 rounded-full p-0"
-          >
+          <Button type="button" variant="outline" size="s" effect="frost" disabled={!canUndo || isSaving} onClick={onUndo} aria-label={t("undo")} title={t("undoShortcut")} className="size-9 p-0 rounded-full">
             <IconArrowBackUp className="size-4" />
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="s"
-            effect="frost"
-            disabled={!canRedo || isSaving}
-            onClick={onRedo}
-            aria-label={t("redo")}
-            title={t("redoShortcut")}
-            className="size-9 rounded-full p-0"
-          >
+          <Button type="button" variant="outline" size="s" effect="frost" disabled={!canRedo || isSaving} onClick={onRedo} aria-label={t("redo")} title={t("redoShortcut")} className="size-9 p-0 rounded-full">
             <IconArrowForwardUp className="size-4" />
           </Button>
 
           <Dropdown>
-            <DropdownTrigger
-              type="button"
-              variant="outline"
-              size="s"
-              effect="frost"
-              disabled={isSaving}
-              aria-label={t("templates")}
-              title={t("applyTemplate")}
-              className="size-9 rounded-full p-0"
-            >
+            <DropdownTrigger type="button" variant="outline" size="s" effect="frost" disabled={isSaving} aria-label={t("templates")} title={t("applyTemplate")} className="size-9 p-0 rounded-full">
               <IconTemplate className="size-4" />
             </DropdownTrigger>
             <DropdownContent align="end">
               <DropdownLabel>{t("templates")}</DropdownLabel>
               {RELIQUARY_TEMPLATES.map((tpl) => (
-                <DropdownItem
-                  key={tpl.id}
-                  onClick={() => onApplyTemplate(structuredClone(tpl.schema))}
-                >
+                <DropdownItem key={tpl.id} onClick={() => onApplyTemplate(structuredClone(tpl.schema))}>
                   {tpl.name}
                 </DropdownItem>
               ))}
@@ -147,49 +99,20 @@ export function FloatingEditControls({
             onClick={onToggleBuilderWindow}
             aria-label={t("togglePageBuilder")}
             title={t("pageBuilderWindow")}
-            className="size-9 rounded-full p-0"
+            className="size-9 p-0 rounded-full"
           >
             <IconLayoutGrid className="size-4" />
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="s"
-            effect="frost"
-            disabled={isSaving}
-            onClick={onOpenJson}
-            aria-label={t("editJson")}
-            title={t("editJson")}
-            className="size-9 rounded-full p-0"
-          >
+          <Button type="button" variant="outline" size="s" effect="frost" disabled={isSaving} onClick={onOpenJson} aria-label={t("editJson")} title={t("editJson")} className="size-9 p-0 rounded-full">
             <IconCode className="size-4" />
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="s"
-            effect="frost"
-            disabled={isSaving}
-            onClick={onCancelEdit}
-            aria-label={t("cancelEditing")}
-            title={t("cancel")}
-            className="size-9 rounded-full p-0"
-          >
+          <Button type="button" variant="outline" size="s" effect="frost" disabled={isSaving} onClick={onCancelEdit} aria-label={t("cancelEditing")} title={t("cancel")} className="size-9 p-0 rounded-full">
             <IconX className="size-4" />
           </Button>
 
-          <Button
-            type="button"
-            variant="primary"
-            size="s"
-            loading={isSaving}
-            onClick={onSaveEdit}
-            aria-label={t("savePage")}
-            title={t("save")}
-            className="size-9 rounded-full p-0"
-          >
+          <Button type="button" variant="primary" size="s" loading={isSaving} onClick={onSaveEdit} aria-label={t("savePage")} title={t("save")} className="size-9 p-0 rounded-full">
             <IconCheck className="size-4" />
           </Button>
         </>

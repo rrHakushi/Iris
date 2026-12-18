@@ -1,12 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  IconAlertCircle,
-  IconAlertTriangle,
-  IconFlame,
-  IconInfoCircle,
-} from "../../icons"
+import { IconAlertCircle, IconAlertTriangle, IconFlame, IconInfoCircle } from "../../icons"
 
 import { cn } from "../../lib/utils"
 import type { PriorityColor } from "../../types"
@@ -45,14 +40,7 @@ export interface AlertIconProps extends React.HTMLAttributes<HTMLDivElement> {
  * </Alert>
  * ```
  */
-export function AlertIcon({
-  className,
-  priority: priorityProp,
-  appearance = "soft",
-  children,
-  ref,
-  ...props
-}: AlertIconProps) {
+export function AlertIcon({ className, priority: priorityProp, appearance = "soft", children, ref, ...props }: AlertIconProps) {
   const alert = useAlert()
   const priority = priorityProp ?? alert?.priority ?? "low"
 
@@ -61,11 +49,7 @@ export function AlertIcon({
       ref={ref}
       data-slot="alert-icon"
       data-priority={priority}
-      className={cn(
-        "flex shrink-0 items-center justify-center text-current [&_svg]:shrink-0",
-        appearance === "soft" ? "size-7 rounded-(--radius-sm) bg-foreground/10" : "mt-0.5 size-4",
-        className
-      )}
+      className={cn("flex shrink-0 items-center justify-center text-current [&_svg]:shrink-0", appearance === "soft" ? "size-7 rounded-(--radius-sm) bg-foreground/10" : "mt-0.5 size-4", className)}
       {...props}
     >
       {children ?? DEFAULT_PRIORITY_ICONS[priority]}

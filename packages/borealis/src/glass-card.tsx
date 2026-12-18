@@ -20,11 +20,7 @@ export function GlassCard({ variant = "normal", className, ...props }: GlassCard
       variant="primary"
       size="m"
       effect="frost"
-      className={cn(
-        "gap-0 py-0",
-        variant === "normal" && "bg-[color-mix(in_srgb,var(--surface)_75%,transparent)] shadow-(--shadow-sm)",
-        className
-      )}
+      className={cn("gap-0 py-0", variant === "normal" && "bg-[color-mix(in_srgb,var(--surface)_75%,transparent)] shadow-(--shadow-sm)", className)}
       {...props}
     />
   )

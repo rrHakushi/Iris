@@ -38,9 +38,7 @@ export const selectTriggerVariants = cva(
 /**
  * Props accepted by {@link SelectTrigger}.
  */
-export interface SelectTriggerProps
-  extends React.ComponentPropsWithoutRef<"button">,
-    VariantProps<typeof selectTriggerVariants> {
+export interface SelectTriggerProps extends React.ComponentPropsWithoutRef<"button">, VariantProps<typeof selectTriggerVariants> {
   /** Trigger height and typography size. Defaults to `"m"`. */
   size?: SelectSize
   /** Whether to render the trailing selector icon. Defaults to `true`. */
@@ -50,15 +48,7 @@ export interface SelectTriggerProps
 /**
  * Combobox button that opens or closes {@link SelectContent}.
  */
-export function SelectTrigger({
-  className,
-  size = "m",
-  showIcon = true,
-  disabled,
-  onClick,
-  children,
-  ...props
-}: SelectTriggerProps) {
+export function SelectTrigger({ className, size = "m", showIcon = true, disabled, onClick, children, ...props }: SelectTriggerProps) {
   const { open, setOpen, disabled: selectDisabled, invalid, triggerRef } = useSelect()
   const isDisabled = disabled ?? selectDisabled
 
@@ -83,7 +73,7 @@ export function SelectTrigger({
       {...props}
     >
       {children}
-      {showIcon ? <IconSelector className="pointer-events-none size-4 shrink-0 text-(--color-grey-vibrant)" /> : null}
+      {showIcon ? <IconSelector className="size-4 pointer-events-none shrink-0 text-(--color-grey-vibrant)" /> : null}
     </button>
   )
 }

@@ -176,7 +176,7 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
 
   if (loading) {
     return (
-      <div className="flex h-48 flex-col items-center justify-center gap-2 text-grey-vibrant">
+      <div className="h-48 gap-2 flex flex-col items-center justify-center text-grey-vibrant">
         <IconLoader2 className="size-5 animate-spin text-primary-vibrant" />
         <span className="text-xs">{t("loadingCustomLists")}</span>
       </div>
@@ -186,9 +186,9 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
   return (
     <div className="space-y-4">
       {/* New Custom List Inline Creator */}
-      <form onSubmit={handleCreateWatchlist} className="flex items-center gap-2">
+      <form onSubmit={handleCreateWatchlist} className="gap-2 flex items-center">
         <Input type="text" placeholder={t("newListNamePlaceholder")} value={newWatchlistName} onChange={(e) => setNewWatchlistName(e.target.value)} className="h-8.5 rounded-xl text-xs" />
-        <Button type="submit" size="s" disabled={!newWatchlistName.trim() || creating} className="h-8.5 shrink-0 gap-1.5 rounded-xl px-3 text-xs">
+        <Button type="submit" size="s" disabled={!newWatchlistName.trim() || creating} className="h-8.5 gap-1.5 rounded-xl px-3 text-xs shrink-0">
           {creating ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconFolderPlus className="size-3.5" />}
           <span>{t("create")}</span>
         </Button>
@@ -196,22 +196,22 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
 
       {/* Custom Lists */}
       {watchlists.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-grey-vibrant">
+        <div className="rounded-2xl p-6 flex flex-col items-center justify-center border border-dashed border-border/60 text-center text-grey-vibrant">
           <IconListDetails className="size-8 opacity-40" />
           <p className="mt-2 text-xs font-medium">{t("noCustomListsYet")}</p>
           <p className="text-[11px] text-grey-vibrant/75">{t("noCustomListsDesc")}</p>
         </div>
       ) : (
-        <div className="divide-y divide-border/30 rounded-2xl border border-border/50 bg-surface/40">
+        <div className="rounded-2xl divide-y divide-border/30 border border-border/50 bg-surface/40">
           {watchlists.map((wl) => {
             const isChecked = Boolean(wl.containsMedia)
             const isPending = pendingIds.has(wl.id)
 
             return (
-              <div key={wl.id} className="flex items-center justify-between gap-3 p-3 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-accent/30">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs font-semibold text-foreground">{wl.name}</span>
+              <div key={wl.id} className="gap-3 p-3 first:rounded-t-2xl last:rounded-b-2xl flex items-center justify-between transition-colors hover:bg-accent/30">
+                <div className="min-w-0 gap-0.5 flex flex-col">
+                  <div className="gap-1.5 flex items-center">
+                    <span className="text-xs font-semibold truncate text-foreground">{wl.name}</span>
                     {wl.isPrivate ? <IconLock className="size-3 shrink-0 text-grey-vibrant" aria-label={t("private")} /> : <IconWorld className="size-3 shrink-0 text-grey-vibrant/60" aria-label={t("public")} />}
                   </div>
                   <span className="text-[11px] text-grey-vibrant">
@@ -219,7 +219,7 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
                   </span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="gap-2 flex shrink-0 items-center">
                   {isPending && <IconLoader2 className="size-3.5 animate-spin text-grey-vibrant" />}
                   <Switch checked={isChecked} disabled={isPending} onChange={(checked: boolean) => handleToggleWatchlist(wl, checked)} aria-label={`Include in ${wl.name}`} />
                 </div>

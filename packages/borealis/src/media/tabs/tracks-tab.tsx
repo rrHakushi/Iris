@@ -41,16 +41,16 @@ export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrac
   const totalDurationStr = useMemo(() => formatTotalDuration(tracks), [tracks])
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       {/* Header bar with count, total duration, and search */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
+      <div className="gap-3 sm:flex-row sm:items-center sm:justify-between flex flex-col">
+        <div className="gap-2.5 flex items-center">
+          <div className="size-9 rounded-xl flex items-center justify-center bg-primary-vibrant/10 text-primary-vibrant">
             <IconDisc className="size-5" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
             <h2 className="text-base font-semibold text-foreground">{tUi("albumTracklist")}</h2>
-            <div className="flex items-center gap-2 text-xs text-grey-vibrant">
+            <div className="gap-2 text-xs flex items-center text-grey-vibrant">
               <span>{tracks.length} tracks</span>
               {totalDurationStr && (
                 <>
@@ -63,8 +63,8 @@ export function TracksTab({ tracks, albumTitle, albumArtistPersonId, disableTrac
         </div>
 
         {tracks.length > 5 && (
-          <div className="relative w-full sm:w-64">
-            <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" aria-hidden="true" />
+          <div className="sm:w-64 relative w-full">
+            <IconSearch className="start-3 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" aria-hidden="true" />
             <Input type="text" placeholder={tUi("searchTracksPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-2xl ps-8 text-xs" />
           </div>
         )}

@@ -1,23 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CopyButton,
-  Label,
-  PasswordInput,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, CopyButton, Label, PasswordInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea, toast } from "@NamelessLiberty/hephaestus"
 import { IconHash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
 import { useTranslations } from "next-intl"
@@ -49,13 +33,7 @@ export default function HashToolPage() {
     const next: Record<string, string> = {}
     for (const alg of ALGORITHMS) {
       if (hmacSecret) {
-        const key = await crypto.subtle.importKey(
-          "raw",
-          new TextEncoder().encode(hmacSecret),
-          { name: "HMAC", hash: alg },
-          false,
-          ["sign"]
-        )
+        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(hmacSecret), { name: "HMAC", hash: alg }, false, ["sign"])
         const sig = await crypto.subtle.sign("HMAC", key, data as unknown as BufferSource)
         next[alg] = formatDigest(sig, format)
       } else {
@@ -84,31 +62,19 @@ export default function HashToolPage() {
   }
 
   return (
-    <AkaromiToolShell
-      title={t("title")}
-      description="Compute SHA-256, SHA-512, SHA-384, and SHA-1 digests or HMAC signatures locally via WebCrypto."
-      icon={IconHash}
-    >
+    <AkaromiToolShell title={t("title")} description="Compute SHA-256, SHA-512, SHA-384, and SHA-1 digests or HMAC signatures locally via WebCrypto." icon={IconHash}>
       <Card>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <CardContent className="gap-4 sm:grid-cols-3 grid grid-cols-1">
           <div className="space-y-1.5 sm:col-span-2">
             <Label size="s">HMAC Secret Key (Optional)</Label>
-            <PasswordInput
-              revealOnFocus
-              value={hmacSecret}
-              onChange={(e) => setHmacSecret(e.target.value)}
-              placeholder={t("hmacPlaceholder")}
-              className="font-mono"
-            />
+            <PasswordInput revealOnFocus value={hmacSecret} onChange={(e) => setHmacSecret(e.target.value)} placeholder={t("hmacPlaceholder")} className="font-mono" />
           </div>
 
           <div className="space-y-1.5">
             <Label size="s">{t("outputFormat")}</Label>
             <Select value={format} onValueChange={(v) => setFormat(v as HashFormat)}>
               <SelectTrigger className="w-full">
-                <SelectValue>
-                  {format === "hex" ? "Hex (lowercase)" : format === "HEX" ? "Hex (UPPERCASE)" : "Base64"}
-                </SelectValue>
+                <SelectValue>{format === "hex" ? "Hex (lowercase)" : format === "HEX" ? "Hex (UPPERCASE)" : "Base64"}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="hex">Hex (lowercase)</SelectItem>
@@ -123,7 +89,7 @@ export default function HashToolPage() {
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("inputLabel")}</CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <input ref={fileInputRef} type="file" onChange={handleFileHash} className="hidden" />
             <Button variant="outline" size="xs" onClick={() => fileInputRef.current?.click()} startIcon={<IconUpload />}>
               Hash File
@@ -131,32 +97,22 @@ export default function HashToolPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t("inputPlaceholder")}
-            rows={4}
-            className="font-mono"
-          />
+          <Textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("inputPlaceholder")} rows={4} className="font-mono" />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-            {hmacSecret ? "HMAC Digests" : "Hash Digests"}
-          </CardTitle>
+          <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{hmacSecret ? "HMAC Digests" : "Hash Digests"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {ALGORITHMS.map((alg) => {
             const val = digests[alg] ?? ""
             return (
-              <div key={alg} className="flex items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 px-3 py-2.5">
+              <div key={alg} className="gap-3 rounded-xl px-3 py-2.5 flex items-center justify-between border border-(--border)/60 bg-(--background)/40">
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{alg}</span>
-                  <span className="block break-all font-mono text-xs text-(--foreground) select-all">
-                    {val || "—"}
-                  </span>
+                  <span className="font-bold tracking-wider block text-[10px] text-(--color-grey-vibrant) uppercase">{alg}</span>
+                  <span className="text-xs block font-mono break-all text-(--foreground) select-all">{val || "—"}</span>
                 </div>
                 <CopyButton value={val} size="xs" disabled={!val} onCopy={() => toast.success(`${alg} copied`)} />
               </div>

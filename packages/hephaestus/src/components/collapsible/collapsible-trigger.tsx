@@ -13,14 +13,8 @@ export type CollapsibleTriggerProps = React.ComponentPropsWithoutRef<"button">
 /**
  * Button that toggles the open state of its parent {@link Collapsible}.
  */
-export function CollapsibleTrigger({
-  className,
-  disabled: propDisabled,
-  onClick,
-  ...props
-}: CollapsibleTriggerProps) {
-  const { open, onOpenChange, disabled: ctxDisabled, contentId } =
-    useCollapsible()
+export function CollapsibleTrigger({ className, disabled: propDisabled, onClick, ...props }: CollapsibleTriggerProps) {
+  const { open, onOpenChange, disabled: ctxDisabled, contentId } = useCollapsible()
   const isDisabled = propDisabled ?? ctxDisabled
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -39,10 +33,7 @@ export function CollapsibleTrigger({
       aria-controls={contentId}
       disabled={isDisabled}
       onClick={handleClick}
-      className={cn(
-        "cursor-pointer outline-none focus-visible:shadow-(--focus-ring) disabled:pointer-events-none disabled:opacity-50",
-        className
-      )}
+      className={cn("cursor-pointer outline-none focus-visible:shadow-(--focus-ring) disabled:pointer-events-none disabled:opacity-50", className)}
       {...props}
     />
   )

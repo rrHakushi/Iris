@@ -125,11 +125,11 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
   return (
     <div className="space-y-6">
       {/* Top Banner Action Bar */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-primary/30 bg-linear-to-r from-primary/10 via-card/70 to-card/40 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      <div className="gap-4 rounded-2xl border-primary/30 from-primary/10 via-card/70 to-card/40 p-5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between flex flex-col border bg-linear-to-r shadow-sm">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconSparkles className="size-5 text-primary-vibrant" />
-            <h3 className="font-heading text-base font-bold text-foreground">{t("recommendToFriends")}</h3>
+            <h3 className="text-base font-bold font-heading text-foreground">{t("recommendToFriends")}</h3>
           </div>
           <p className="max-w-xl text-xs text-grey-vibrant">Share &ldquo;{media.titlePrimary}&rdquo; directly with your friends. We&apos;ll notify them with your personal score, progress, and thoughts!</p>
         </div>
@@ -143,7 +143,7 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
             }
             setModalOpen(true)
           }}
-          className="cursor-pointer gap-2 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02] sm:shrink-0"
+          className="gap-2 rounded-xl font-bold shadow-xs sm:shrink-0 cursor-pointer transition-all hover:scale-[1.02]"
         >
           <IconSend className="size-4" />
           <span>{t("recommendToAFriend")}</span>
@@ -186,11 +186,11 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
           ))}
         </BorealisCardGroup>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-surface/20 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
+        <div className="rounded-2xl p-12 flex flex-col items-center justify-center border border-dashed border-border/60 bg-surface/20 text-center">
+          <div className="mb-3 size-12 rounded-2xl flex items-center justify-center bg-accent text-grey-vibrant/60">
             <IconSparkles className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">{t("communityRecommendations")}</h3>
+          <h3 className="text-sm font-semibold font-heading text-foreground">{t("communityRecommendations")}</h3>
           <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("communityRecommendationsDesc")}</p>
         </div>
       )}
@@ -199,16 +199,16 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
       {/* RECOMMEND TO A FRIEND DIALOG                                              */}
       {/* ========================================================================= */}
       {modalOpen && (
-        <Dialog open={modalOpen} onOpenChange={setModalOpen} className="max-w-lg overflow-hidden rounded-3xl p-0">
-          <header className="border-b border-border/60 bg-surface/60 p-5 pe-12 backdrop-blur-xl">
+        <Dialog open={modalOpen} onOpenChange={setModalOpen} className="max-w-lg rounded-3xl p-0 overflow-hidden">
+          <header className="p-5 pe-12 backdrop-blur-xl border-b border-border/60 bg-surface/60">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-9 items-center justify-center rounded-2xl border border-primary/30 bg-primary-vibrant/10 text-primary-vibrant">
+              <div className="gap-2.5 flex items-center">
+                <div className="size-9 rounded-2xl border-primary/30 flex items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
                   <IconSend className="size-4.5" />
                 </div>
                 <div>
-                  <DialogTitle className="font-heading text-base font-bold text-foreground">{t("recommendToFriends")}</DialogTitle>
-                  <DialogDescription className="line-clamp-1 text-xs text-grey-vibrant">{media.titlePrimary}</DialogDescription>
+                  <DialogTitle className="text-base font-bold font-heading text-foreground">{t("recommendToFriends")}</DialogTitle>
+                  <DialogDescription className="text-xs line-clamp-1 text-grey-vibrant">{media.titlePrimary}</DialogDescription>
                 </div>
               </div>
             </div>
@@ -218,18 +218,18 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
             {/* Friends Selector Header */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <label className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                   <IconUsers className="size-3.5 text-primary-vibrant" />
                   <span>{t("selectFriends")}</span>
                   {selectedFriendIds.length > 0 && (
-                    <Badge variant="primary" className="h-4 px-1.5 text-[10px] font-bold">
+                    <Badge variant="primary" className="h-4 px-1.5 font-bold text-[10px]">
                       {selectedFriendIds.length} selected
                     </Badge>
                   )}
                 </label>
 
                 {friends.length > 0 && (
-                  <div className="flex items-center gap-2 text-[11px]">
+                  <div className="gap-2 flex items-center text-[11px]">
                     <button type="button" onClick={handleSelectAll} className="cursor-pointer text-primary-vibrant hover:underline">
                       Select all
                     </button>
@@ -244,19 +244,19 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
               {/* Friend Filter Search */}
               {friends.length > 4 && (
                 <div className="relative">
-                  <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 size-3 -translate-y-1/2 text-grey-vibrant" />
-                  <Input type="text" placeholder={t("searchFriendsPlaceholder")} value={searchFriendQuery} onChange={(e) => setSearchFriendQuery(e.target.value)} className="h-7.5 rounded-xl bg-background/80 ps-7 text-xs" />
+                  <IconSearch className="start-2.5 size-3 pointer-events-none absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+                  <Input type="text" placeholder={t("searchFriendsPlaceholder")} value={searchFriendQuery} onChange={(e) => setSearchFriendQuery(e.target.value)} className="h-7.5 rounded-xl ps-7 text-xs bg-background/80" />
                 </div>
               )}
 
               {/* Friends Checkable List */}
-              <div className="max-h-48 scrollbar-none space-y-1.5 overflow-y-auto rounded-2xl border border-border/60 bg-accent/20 p-2">
+              <div className="max-h-48 space-y-1.5 rounded-2xl p-2 scrollbar-none overflow-y-auto border border-border/60 bg-accent/20">
                 {isLoadingFriends ? (
-                  <div className="py-6 text-center text-xs text-grey-vibrant">{t("loadingFriends")}</div>
+                  <div className="py-6 text-xs text-center text-grey-vibrant">{t("loadingFriends")}</div>
                 ) : friends.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-grey-vibrant">You haven&apos;t added any friends yet.</div>
+                  <div className="py-6 text-xs text-center text-grey-vibrant">You haven&apos;t added any friends yet.</div>
                 ) : filteredFriends.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-grey-vibrant">No friends matching &ldquo;{searchFriendQuery}&rdquo;.</div>
+                  <div className="py-4 text-xs text-center text-grey-vibrant">No friends matching &ldquo;{searchFriendQuery}&rdquo;.</div>
                 ) : (
                   filteredFriends.map((f) => {
                     const isSelected = selectedFriendIds.includes(f.friendId)
@@ -269,21 +269,21 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
                         type="button"
                         onClick={() => handleToggleSelectFriend(f.friendId)}
                         className={cn(
-                          "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl p-2 text-start transition-colors",
-                          isSelected ? "border border-primary/40 bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "border border-border/40 bg-surface/60 text-foreground hover:border-border hover:bg-surface"
+                          "gap-2.5 rounded-xl p-2 flex w-full cursor-pointer items-center justify-between text-start transition-colors",
+                          isSelected ? "border-primary/40 font-semibold border bg-primary-vibrant/15 text-primary-vibrant" : "border border-border/40 bg-surface/60 text-foreground hover:border-border hover:bg-surface"
                         )}
                       >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <div className="relative size-8 shrink-0 overflow-hidden rounded-full border border-border bg-surface">
+                        <div className="min-w-0 gap-2.5 flex items-center">
+                          <div className="size-8 relative shrink-0 overflow-hidden rounded-full border border-border bg-surface">
                             {profile.avatarUrl ? (
                               <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="32px" unoptimized className="size-full object-cover" />
                             ) : (
-                              <div className="flex size-full items-center justify-center bg-primary-vibrant/15 text-[10px] font-bold text-primary-vibrant uppercase">{nameToShow.charAt(0)}</div>
+                              <div className="font-bold flex size-full items-center justify-center bg-primary-vibrant/15 text-[10px] text-primary-vibrant uppercase">{nameToShow.charAt(0)}</div>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-xs leading-tight font-bold">{nameToShow}</p>
-                            <p className="font-mono text-[10px] leading-tight text-grey-vibrant">
+                            <p className="text-xs leading-tight font-bold truncate">{nameToShow}</p>
+                            <p className="leading-tight font-mono text-[10px] text-grey-vibrant">
                               @{f.user.username} {f.nickname && `• ${f.nickname}`}
                             </p>
                           </div>
@@ -299,7 +299,7 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
 
             {/* Optional message input (max 250 chars) */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
+              <div className="text-xs flex items-center justify-between">
                 <label className="font-semibold text-foreground">Personal Message (Optional)</label>
                 <span className="font-mono text-[10px] text-grey-vibrant">{recommendMessage.length}/250</span>
               </div>
@@ -309,16 +309,16 @@ export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps)
                 placeholder={t("recommendReasonPlaceholder")}
                 value={recommendMessage}
                 onChange={(e) => setRecommendMessage(e.target.value.slice(0, 250))}
-                className="w-full resize-none rounded-2xl border border-border bg-background p-3 text-xs outline-hidden focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+                className="rounded-2xl p-3 text-xs focus:border-primary/60 focus:ring-primary/40 w-full resize-none border border-border bg-background outline-hidden focus:ring-1"
               />
             </div>
 
             {/* Action Footer */}
-            <div className="flex items-center justify-end gap-2 border-t border-border/40 pt-2">
-              <Button type="button" variant="outline" size="s" onClick={() => setModalOpen(false)} className="cursor-pointer rounded-xl text-xs">
+            <div className="gap-2 pt-2 flex items-center justify-end border-t border-border/40">
+              <Button type="button" variant="outline" size="s" onClick={() => setModalOpen(false)} className="rounded-xl text-xs cursor-pointer">
                 Cancel
               </Button>
-              <Button type="submit" size="s" disabled={isSending || selectedFriendIds.length === 0} className="cursor-pointer rounded-xl text-xs font-bold">
+              <Button type="submit" size="s" disabled={isSending || selectedFriendIds.length === 0} className="rounded-xl text-xs font-bold cursor-pointer">
                 <IconSend className="mr-1.5 size-3.5" />
                 <span>{isSending ? "Sending..." : `Send to ${selectedFriendIds.length} friend${selectedFriendIds.length === 1 ? "" : "s"}`}</span>
               </Button>

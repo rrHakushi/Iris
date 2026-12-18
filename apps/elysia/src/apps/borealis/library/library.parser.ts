@@ -62,7 +62,10 @@ function normalizeTitle(raw: string, stripYear?: number): string {
 }
 
 export function buildSortTitle(title: string): string {
-  return title.replace(/^(?:the|a|an)\s+/i, "").trim().toLowerCase()
+  return title
+    .replace(/^(?:the|a|an)\s+/i, "")
+    .trim()
+    .toLowerCase()
 }
 
 export function extractExternalIds(input: string): ExternalIdHints {
@@ -129,7 +132,10 @@ function parseEpisodeFromFilename(stem: string): {
   }
 
   // 3. Anime fansub: [Group] Show Title - 01 (v2) [1080p] or Show - 01
-  const cleanedForAnime = stem.replace(BRACKET_TAG_RE, " ").replace(/\(\d{3,4}p[^)]*\)/gi, " ").trim()
+  const cleanedForAnime = stem
+    .replace(BRACKET_TAG_RE, " ")
+    .replace(/\(\d{3,4}p[^)]*\)/gi, " ")
+    .trim()
   const animeDash = cleanedForAnime.match(/^(.*?)\s*[-–—]\s*(\d{1,4})(?:v\d+)?(?:\s*\((?:END|OVA|Special)\))?(?:\s+[-–—]?\s*(.*))?$/i)
   if (animeDash) {
     const rawEpTitle = animeDash[3] ? normalizeTitle(animeDash[3]) : undefined

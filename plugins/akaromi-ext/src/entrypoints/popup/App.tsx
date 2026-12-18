@@ -22,17 +22,7 @@ import {
   Text,
   toast,
 } from "@NamelessLiberty/hephaestus"
-import {
-  IconArrowLeft,
-  IconArrowsSort,
-  IconCheck,
-  IconLock,
-  IconLogout,
-  IconPlus,
-  IconRefresh,
-  IconSearch,
-  IconSettings,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconArrowLeft, IconArrowsSort, IconCheck, IconLock, IconLogout, IconPlus, IconRefresh, IconSearch, IconSettings } from "@NamelessLiberty/hephaestus/icons"
 import { PassProvider, usePass } from "@NamelessLiberty/akaromi/context/pass-context"
 import { AkaromiVaultView, SORT_OPTIONS } from "@NamelessLiberty/akaromi/components/akaromi-vault-view"
 import { PassCipherModal } from "@NamelessLiberty/akaromi/components/pass-cipher-modal"
@@ -81,33 +71,16 @@ function getFilterFromPath(pathname: string): string {
   return clean.slice("/akaromi/vault/".length) || "all"
 }
 
-function ExtHeader({
-  mainTab,
-  setMainTab,
-  onOpenDrawer,
-  onOpenNew,
-  showVaultActions,
-}: {
-  mainTab: MainTab
-  setMainTab: (tab: MainTab) => void
-  onOpenDrawer: () => void
-  onOpenNew: () => void
-  showVaultActions: boolean
-}) {
+function ExtHeader({ mainTab, setMainTab, onOpenDrawer, onOpenNew, showVaultActions }: { mainTab: MainTab; setMainTab: (tab: MainTab) => void; onOpenDrawer: () => void; onOpenNew: () => void; showVaultActions: boolean }) {
   const pass = usePass()
 
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onOpenDrawer}
-          title="Open menu"
-          className="rounded-md p-0.5 transition hover:opacity-80"
-        >
+    <header className="gap-2 px-3 py-2 flex items-center justify-between border-b border-border bg-surface">
+      <div className="gap-2 flex items-center">
+        <button type="button" onClick={onOpenDrawer} title="Open menu" className="p-0.5 rounded-md transition hover:opacity-80">
           <img src="/icons/icon-128.png" alt="Akaromi" className="h-6 w-6 rounded-md" />
         </button>
-        <div className="flex items-center gap-0.5 rounded-md border border-border bg-surface-elevated p-0.5">
+        <div className="gap-0.5 bg-surface-elevated p-0.5 flex items-center rounded-md border border-border">
           <Button size="s" variant={mainTab === "vault" ? "primary" : "ghost"} onClick={() => setMainTab("vault")} className="h-6 px-2.5 text-xs">
             Vault
           </Button>
@@ -119,20 +92,15 @@ function ExtHeader({
 
       {showVaultActions ? (
         <div className="relative flex-1">
-          <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={pass.searchQuery}
-            onChange={(e) => pass.setSearchQuery(e.target.value)}
-            placeholder="Search in all items (e.g. user:, domain:)..."
-            className="h-7 pl-8 text-xs"
-          />
+          <IconSearch className="left-2.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none absolute top-1/2 -translate-y-1/2" />
+          <Input value={pass.searchQuery} onChange={(e) => pass.setSearchQuery(e.target.value)} placeholder="Search in all items (e.g. user:, domain:)..." className="h-7 pl-8 text-xs" />
         </div>
       ) : (
         <div className="flex-1" />
       )}
 
       {showVaultActions && (
-        <div className="flex items-center gap-1">
+        <div className="gap-1 flex items-center">
           <Dropdown>
             <DropdownTrigger variant="outline" size="s" className="h-7 px-2" aria-label="Sort items" title="Sort items">
               <IconArrowsSort className="h-3.5 w-3.5" />
@@ -296,15 +264,15 @@ function ExtDrawerSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="flex w-[320px] flex-col gap-3 p-3">
-        <div className="flex min-h-7 items-center gap-2 pr-8">
+      <SheetContent side="left" className="gap-3 p-3 flex w-[320px] flex-col">
+        <div className="min-h-7 gap-2 pr-8 flex items-center">
           {view === "settings" ? (
             <Button size="s" variant="ghost" className="h-7 gap-1.5 px-2" onClick={() => setView("menu")}>
               <IconArrowLeft className="h-3.5 w-3.5" />
               <span className="text-xs font-semibold">Settings</span>
             </Button>
           ) : (
-            <div className="flex items-center gap-2 px-1">
+            <div className="gap-2 px-1 flex items-center">
               <img src="/icons/icon-128.png" alt="Akaromi" className="h-4 w-4 rounded-sm" />
               <Text size="xs" weight="semibold" variant="dim">
                 Akaromi
@@ -328,15 +296,15 @@ function ExtDrawerSheet({
               showChevrons={false}
             />
 
-            <div className="flex flex-1 flex-col gap-1 pt-1">
-              <Button size="s" variant="ghost" className="justify-start gap-2" onClick={() => setView("settings")}>
+            <div className="gap-1 pt-1 flex flex-1 flex-col">
+              <Button size="s" variant="ghost" className="gap-2 justify-start" onClick={() => setView("settings")}>
                 <IconSettings className="h-4 w-4" />
                 <span>Settings</span>
               </Button>
               <Button
                 size="s"
                 variant="ghost"
-                className="justify-start gap-2"
+                className="gap-2 justify-start"
                 disabled={syncing}
                 onClick={async () => {
                   setSyncing(true)
@@ -357,7 +325,7 @@ function ExtDrawerSheet({
               <Button
                 size="s"
                 variant="ghost"
-                className="justify-start gap-2"
+                className="gap-2 justify-start"
                 onClick={async () => {
                   onOpenChange(false)
                   await onLock()
@@ -369,7 +337,7 @@ function ExtDrawerSheet({
               <Button
                 size="s"
                 variant="ghost"
-                className="justify-start gap-2 text-destructive hover:text-destructive"
+                className="gap-2 text-destructive hover:text-destructive justify-start"
                 onClick={async () => {
                   onOpenChange(false)
                   await onLogout()
@@ -387,13 +355,13 @@ function ExtDrawerSheet({
             )}
           </>
         ) : (
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto pr-0.5">
-            <div className="flex flex-col gap-1.5">
+          <div className="gap-4 pr-0.5 flex flex-1 flex-col overflow-y-auto">
+            <div className="gap-1.5 flex flex-col">
               <Text size="xs" weight="semibold" variant="dim">
                 Appearance
               </Text>
               <Card className="p-3">
-                <div className="flex flex-col gap-2">
+                <div className="gap-2 flex flex-col">
                   <div>
                     <Text size="xs" weight="semibold">
                       Theme
@@ -402,7 +370,7 @@ function ExtDrawerSheet({
                       Hephaestus color scheme for popup
                     </Text>
                   </div>
-                  <div className="grid grid-cols-4 gap-1">
+                  <div className="gap-1 grid grid-cols-4">
                     {(["system", "dark", "amoled", "light"] as ThemeMode[]).map((m) => (
                       <Button key={m} size="s" variant={theme === m ? "primary" : "outline"} onClick={() => onThemeChange(m)} className="h-7 px-1 text-[11px] capitalize">
                         {m === "amoled" ? "AMOLED" : m}
@@ -413,12 +381,12 @@ function ExtDrawerSheet({
               </Card>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               <Text size="xs" weight="semibold" variant="dim">
                 Security & Locking
               </Text>
-              <Card className="flex flex-col gap-3 p-3">
-                <div className="flex items-center justify-between gap-2">
+              <Card className="gap-3 p-3 flex flex-col">
+                <div className="gap-2 flex items-center justify-between">
                   <div className="min-w-0">
                     <Text size="xs" weight="semibold">
                       Auto-lock Vault
@@ -428,7 +396,7 @@ function ExtDrawerSheet({
                     </Text>
                   </div>
                   <Select value={String(autoLockMinutes)} onValueChange={(v) => void onAutoLockChange(Number(v))}>
-                    <SelectTrigger size="s" className="w-[110px] text-xs">
+                    <SelectTrigger size="s" className="text-xs w-[110px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -441,7 +409,7 @@ function ExtDrawerSheet({
                   </Select>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <div className="gap-2 pt-3 flex items-center justify-between border-t border-border/60">
                   <div className="min-w-0">
                     <Text size="xs" weight="semibold">
                       PIN Unlock
@@ -457,7 +425,7 @@ function ExtDrawerSheet({
                   <Button
                     size="s"
                     variant="outline"
-                    className="h-7 w-full text-xs"
+                    className="h-7 text-xs w-full"
                     onClick={() => {
                       setShowPinForm(true)
                       setPinError(null)
@@ -470,33 +438,20 @@ function ExtDrawerSheet({
                 )}
 
                 {showPinForm && (
-                  <form onSubmit={handleSavePin} className="flex flex-col gap-2 border-t border-border/60 pt-2">
-                    <PasswordInput
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value)}
-                      placeholder="New PIN (4-12 digits)"
-                      maxLength={16}
-                      className="h-7 text-xs"
-                      autoFocus
-                    />
-                    <PasswordInput
-                      value={confirmPin}
-                      onChange={(e) => setConfirmPin(e.target.value)}
-                      placeholder="Confirm PIN"
-                      maxLength={16}
-                      className="h-7 text-xs"
-                    />
+                  <form onSubmit={handleSavePin} className="gap-2 pt-2 flex flex-col border-t border-border/60">
+                    <PasswordInput value={newPin} onChange={(e) => setNewPin(e.target.value)} placeholder="New PIN (4-12 digits)" maxLength={16} className="h-7 text-xs" autoFocus />
+                    <PasswordInput value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)} placeholder="Confirm PIN" maxLength={16} className="h-7 text-xs" />
                     {pinError && (
-                      <Text size="xs" className="text-[11px] text-destructive">
+                      <Text size="xs" className="text-destructive text-[11px]">
                         {pinError}
                       </Text>
                     )}
-                    <div className="flex gap-1.5">
+                    <div className="gap-1.5 flex">
                       <Button
                         type="button"
                         size="s"
                         variant="ghost"
-                        className="h-7 flex-1 text-xs"
+                        className="h-7 text-xs flex-1"
                         onClick={() => {
                           setShowPinForm(false)
                           setPinError(null)
@@ -504,7 +459,7 @@ function ExtDrawerSheet({
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" size="s" className="h-7 flex-1 text-xs" disabled={savingPin}>
+                      <Button type="submit" size="s" className="h-7 text-xs flex-1" disabled={savingPin}>
                         {savingPin ? "Saving..." : "Save PIN"}
                       </Button>
                     </div>
@@ -513,23 +468,17 @@ function ExtDrawerSheet({
               </Card>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="gap-1.5 flex flex-col">
               <Text size="xs" weight="semibold" variant="dim">
                 Connection
               </Text>
               <Card className="p-3">
-                <div className="flex flex-col gap-2">
+                <div className="gap-2 flex flex-col">
                   <Text size="xs" weight="semibold">
                     Instance Server URL
                   </Text>
-                  <div className="flex gap-1.5">
-                    <Input
-                      type="url"
-                      value={draftServerUrl}
-                      onChange={(e) => setDraftServerUrl(e.target.value)}
-                      placeholder={DEFAULT_SERVER_URL}
-                      className="h-7 flex-1 font-mono text-xs"
-                    />
+                  <div className="gap-1.5 flex">
+                    <Input type="url" value={draftServerUrl} onChange={(e) => setDraftServerUrl(e.target.value)} placeholder={DEFAULT_SERVER_URL} className="h-7 text-xs flex-1 font-mono" />
                     <Button size="s" variant="outline" className="h-7 px-2.5 text-xs" disabled={savingServer} onClick={handleSaveServerUrl}>
                       Save
                     </Button>
@@ -539,12 +488,12 @@ function ExtDrawerSheet({
             </div>
 
             {manifest && (
-              <div className="flex flex-col gap-1.5">
+              <div className="gap-1.5 flex flex-col">
                 <Text size="xs" weight="semibold" variant="dim">
                   About
                 </Text>
                 <Card className="p-3">
-                  <div className="flex items-center gap-2.5">
+                  <div className="gap-2.5 flex items-center">
                     <img src="/icons/icon-48.png" alt="Akaromi" className="h-8 w-8 rounded-lg" />
                     <div className="min-w-0">
                       <Text size="xs" weight="semibold">
@@ -675,7 +624,7 @@ export default function App() {
 
   if (stage === "loading") {
     return (
-      <div className="flex h-full items-center justify-center bg-bg text-muted-foreground">
+      <div className="bg-bg text-muted-foreground flex h-full items-center justify-center">
         <Text size="s">Loading Akaromi...</Text>
       </div>
     )
@@ -683,7 +632,7 @@ export default function App() {
 
   if (stage === "login") {
     return (
-      <div className="flex h-full w-full items-center justify-center overflow-hidden bg-bg">
+      <div className="bg-bg flex h-full w-full items-center justify-center overflow-hidden">
         <div className="w-full origin-center scale-[0.92]">
           <LoginCard
             showHero={true}
@@ -742,18 +691,12 @@ export default function App() {
     }
 
     return (
-      <div className="flex h-full w-full flex-col items-center overflow-y-auto bg-bg p-4">
+      <div className="bg-bg p-4 flex h-full w-full flex-col items-center overflow-y-auto">
         <Card className="my-auto w-full max-w-[380px]">
-          <CardContent className="flex flex-col gap-3 p-5">
+          <CardContent className="gap-3 p-5 flex flex-col">
             {pinUnlockEnabled && unlockMode === "pin" ? (
               <form onSubmit={handlePinUnlock} className="space-y-4">
-                <PasswordInput
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Enter PIN..."
-                  maxLength={16}
-                  autoFocus
-                />
+                <PasswordInput value={pinInput} onChange={(e) => setPinInput(e.target.value)} placeholder="Enter PIN..." maxLength={16} autoFocus />
                 {pinError && (
                   <Text size="xs" className="text-destructive">
                     {pinError}
@@ -768,7 +711,7 @@ export default function App() {
                     setUnlockMode("password")
                     setPinError(null)
                   }}
-                  className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+                  className="text-xs text-muted-foreground w-full text-center hover:text-foreground"
                 >
                   Unlock with Account Password
                 </button>
@@ -792,7 +735,7 @@ export default function App() {
                       setUnlockMode("pin")
                       setPinError(null)
                     }}
-                    className="text-center text-xs text-muted-foreground hover:text-foreground"
+                    className="text-xs text-muted-foreground text-center hover:text-foreground"
                   >
                     Unlock with PIN instead
                   </button>
@@ -805,7 +748,7 @@ export default function App() {
                 await browser.runtime.sendMessage({ action: "LOGOUT" })
                 setStage("login")
               }}
-              className="text-center text-xs text-muted-foreground hover:text-foreground"
+              className="text-xs text-muted-foreground text-center hover:text-foreground"
             >
               Log out / Switch account
             </button>
@@ -818,14 +761,8 @@ export default function App() {
   return (
     <ExtensionEncryptionProvider initialVaultKeyHex={vaultKeyHex}>
       <PassProvider>
-        <div className="flex h-full flex-col overflow-hidden bg-bg text-fg">
-          <ExtHeader
-            mainTab={mainTab}
-            setMainTab={setMainTab}
-            onOpenDrawer={() => setDrawerOpen(true)}
-            onOpenNew={() => setCreateModalOpen(true)}
-            showVaultActions={mainTab === "vault"}
-          />
+        <div className="bg-bg text-fg flex h-full flex-col overflow-hidden">
+          <ExtHeader mainTab={mainTab} setMainTab={setMainTab} onOpenDrawer={() => setDrawerOpen(true)} onOpenNew={() => setCreateModalOpen(true)} showVaultActions={mainTab === "vault"} />
 
           <ExtDrawerSheet
             open={drawerOpen}

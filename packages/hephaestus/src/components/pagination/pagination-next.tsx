@@ -18,25 +18,10 @@ export type PaginationNextProps = PaginationLinkProps & {
 /**
  * Next-page button inside {@link PaginationContent}.
  */
-export function PaginationNext({
-  className,
-  text = "Next",
-  iconOnly = false,
-  ...props
-}: PaginationNextProps) {
+export function PaginationNext({ className, text = "Next", iconOnly = false, ...props }: PaginationNextProps) {
   return (
-    <PaginationLink
-      aria-label="Go to next page"
-      iconOnly={iconOnly}
-      endIcon={iconOnly ? undefined : <IconChevronRight className="rtl:rotate-180" />}
-      className={cn(!iconOnly && "pe-2.5", className)}
-      {...props}
-    >
-      {iconOnly ? (
-        <IconChevronRight className="rtl:rotate-180" />
-      ) : (
-        <span className="hidden sm:inline">{text}</span>
-      )}
+    <PaginationLink aria-label="Go to next page" iconOnly={iconOnly} endIcon={iconOnly ? undefined : <IconChevronRight className="rtl:rotate-180" />} className={cn(!iconOnly && "pe-2.5", className)} {...props}>
+      {iconOnly ? <IconChevronRight className="rtl:rotate-180" /> : <span className="sm:inline hidden">{text}</span>}
     </PaginationLink>
   )
 }

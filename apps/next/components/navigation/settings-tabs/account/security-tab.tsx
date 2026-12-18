@@ -176,7 +176,7 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
 
     setFooterContent(
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {isDirty && (
             <Badge variant="warning" className="animate-pulse">
               {t("unsavedChanges")}
@@ -184,7 +184,7 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="ghost" disabled={!isDirty || isSavingAll} onClick={handleDiscard}>
             {t("discard")}
           </Button>
@@ -200,7 +200,7 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
   }, [isDirty, isSavingAll, currentPassword, newPassword, confirmPassword, draftEmailMfa, originalEmailMfa, t])
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
+    <div className="animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
       {/* 1. Change Password */}
       <PasswordCard
         currentPassword={currentPassword}

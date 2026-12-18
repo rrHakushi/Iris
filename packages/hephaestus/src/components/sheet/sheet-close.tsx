@@ -14,11 +14,7 @@ export type SheetCloseProps = ButtonElementProps
 /**
  * Button inside {@link SheetContent} that closes the enclosing {@link Sheet}.
  */
-export function SheetClose({
-  variant = "outline",
-  onClick,
-  ...props
-}: SheetCloseProps) {
+export function SheetClose({ variant = "outline", onClick, ...props }: SheetCloseProps) {
   const { setOpen } = useSheet()
 
   return (

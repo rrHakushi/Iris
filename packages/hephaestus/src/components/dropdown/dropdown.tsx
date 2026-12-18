@@ -21,12 +21,7 @@ export interface DropdownProps {
 /**
  * Root state and dismissal coordinator for a {@link Dropdown} menu.
  */
-export function Dropdown({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: DropdownProps) {
+export function Dropdown({ open: openProp, defaultOpen = false, onOpenChange, children }: DropdownProps) {
   const isControlled = openProp !== undefined
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen)
   const open = isControlled ? openProp : internalOpen
@@ -64,12 +59,7 @@ export function Dropdown({
     }
   }, [open, setOpen])
 
-  const contextValue = React.useMemo(
-    () => ({ open, setOpen, triggerRef, contentRef }),
-    [open, setOpen]
-  )
+  const contextValue = React.useMemo(() => ({ open, setOpen, triggerRef, contentRef }), [open, setOpen])
 
-  return (
-    <DropdownContext.Provider value={contextValue}>{children}</DropdownContext.Provider>
-  )
+  return <DropdownContext.Provider value={contextValue}>{children}</DropdownContext.Provider>
 }

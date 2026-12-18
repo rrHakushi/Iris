@@ -23,33 +23,18 @@ export interface QuestionnaireProps extends React.HTMLAttributes<HTMLDivElement>
   onComplete?: (values: string[]) => void
 }
 
-export function Questionnaire({
-  className,
-  children,
-  ...props
-}: QuestionnaireProps) {
+export function Questionnaire({ className, children, ...props }: QuestionnaireProps) {
   const [step, setStep] = React.useState(0)
   const [totalSteps, setTotalSteps] = React.useState(1)
   const [selected, setSelected] = React.useState<string[]>([])
 
   const toggleChoice = React.useCallback((value: string) => {
-    setSelected((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
-    )
+    setSelected((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]))
   }, [])
 
   return (
-    <QuestionnaireContext.Provider
-      value={{ step, totalSteps, setStep, setTotalSteps, selected, toggleChoice }}
-    >
-      <div
-        data-slot="questionnaire"
-        className={cn(
-          "flex w-full flex-col gap-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5",
-          className
-        )}
-        {...props}
-      >
+    <QuestionnaireContext.Provider value={{ step, totalSteps, setStep, setTotalSteps, selected, toggleChoice }}>
+      <div data-slot="questionnaire" className={cn("gap-4 p-5 flex w-full flex-col rounded-(--radius-lg) border border-(--border) bg-(--surface)", className)} {...props}>
         {children}
       </div>
     </QuestionnaireContext.Provider>
@@ -59,43 +44,25 @@ export function Questionnaire({
 export type QuestionnaireItemProps = React.HTMLAttributes<HTMLDivElement>
 
 export function QuestionnaireItem({ className, ...props }: QuestionnaireItemProps) {
-  return <div data-slot="questionnaire-item" className={cn("flex flex-col gap-3", className)} {...props} />
+  return <div data-slot="questionnaire-item" className={cn("gap-3 flex flex-col", className)} {...props} />
 }
 
 export type QuestionnaireTitleProps = React.HTMLAttributes<HTMLHeadingElement>
 
 export function QuestionnaireTitle({ className, ...props }: QuestionnaireTitleProps) {
-  return (
-    <h3
-      data-slot="questionnaire-title"
-      className={cn("text-base font-semibold text-(--foreground)", className)}
-      {...props}
-    />
-  )
+  return <h3 data-slot="questionnaire-title" className={cn("text-base font-semibold text-(--foreground)", className)} {...props} />
 }
 
 export type QuestionnaireDescriptionProps = React.HTMLAttributes<HTMLParagraphElement>
 
 export function QuestionnaireDescription({ className, ...props }: QuestionnaireDescriptionProps) {
-  return (
-    <p
-      data-slot="questionnaire-description"
-      className={cn("text-xs text-(--color-grey-vibrant)", className)}
-      {...props}
-    />
-  )
+  return <p data-slot="questionnaire-description" className={cn("text-xs text-(--color-grey-vibrant)", className)} {...props} />
 }
 
 export type QuestionnaireChoicesProps = React.HTMLAttributes<HTMLDivElement>
 
 export function QuestionnaireChoices({ className, ...props }: QuestionnaireChoicesProps) {
-  return (
-    <div
-      data-slot="questionnaire-choices"
-      className={cn("flex flex-col gap-2", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="questionnaire-choices" className={cn("gap-2 flex flex-col", className)} {...props} />
 }
 
 export interface QuestionnaireChoiceProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -103,14 +70,7 @@ export interface QuestionnaireChoiceProps extends React.ButtonHTMLAttributes<HTM
   selected?: boolean
 }
 
-export function QuestionnaireChoice({
-  value,
-  selected: selectedProp,
-  className,
-  children,
-  onClick,
-  ...props
-}: QuestionnaireChoiceProps) {
+export function QuestionnaireChoice({ value, selected: selectedProp, className, children, onClick, ...props }: QuestionnaireChoiceProps) {
   const ctx = React.useContext(QuestionnaireContext)
   const isSelected = selectedProp ?? (value ? ctx?.selected.includes(value) : false)
 
@@ -124,15 +84,13 @@ export function QuestionnaireChoice({
         onClick?.(e)
       }}
       className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-(--radius-md) border px-3.5 py-2.5 text-start text-xs transition-colors",
-        isSelected
-          ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant)/10 text-(--foreground)"
-          : "border-(--border) bg-transparent text-(--foreground) hover:bg-(--accent)",
+        "gap-3 px-3.5 py-2.5 text-xs flex w-full items-center justify-between rounded-(--radius-md) border text-start transition-colors",
+        isSelected ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant)/10 text-(--foreground)" : "border-(--border) bg-transparent text-(--foreground) hover:bg-(--accent)",
         className
       )}
       {...props}
     >
-      <div className="flex flex-1 flex-col gap-0.5">{children}</div>
+      <div className="gap-0.5 flex flex-1 flex-col">{children}</div>
       {isSelected && <IconCheck className="size-4 shrink-0 text-(--color-primary-vibrant)" />}
     </button>
   )
@@ -140,17 +98,8 @@ export function QuestionnaireChoice({
 
 export type QuestionnaireChoiceDescriptionProps = React.HTMLAttributes<HTMLSpanElement>
 
-export function QuestionnaireChoiceDescription({
-  className,
-  ...props
-}: QuestionnaireChoiceDescriptionProps) {
-  return (
-    <span
-      data-slot="questionnaire-choice-description"
-      className={cn("text-[11px] text-(--color-grey-vibrant)", className)}
-      {...props}
-    />
-  )
+export function QuestionnaireChoiceDescription({ className, ...props }: QuestionnaireChoiceDescriptionProps) {
+  return <span data-slot="questionnaire-choice-description" className={cn("text-[11px] text-(--color-grey-vibrant)", className)} {...props} />
 }
 
 export type QuestionnaireInputProps = React.ComponentProps<typeof Input>
@@ -162,13 +111,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
 export type QuestionnaireErrorProps = React.HTMLAttributes<HTMLParagraphElement>
 
 export function QuestionnaireError({ className, ...props }: QuestionnaireErrorProps) {
-  return (
-    <p
-      data-slot="questionnaire-error"
-      className={cn("text-xs text-(--color-negative-vibrant)", className)}
-      {...props}
-    />
-  )
+  return <p data-slot="questionnaire-error" className={cn("text-xs text-(--color-negative-vibrant)", className)} {...props} />
 }
 
 export type QuestionnaireProgressProps = React.HTMLAttributes<HTMLDivElement>
@@ -177,15 +120,8 @@ export function QuestionnaireProgress({ className, ...props }: QuestionnaireProg
   const ctx = React.useContext(QuestionnaireContext)
   const pct = ctx ? Math.min(100, Math.round(((ctx.step + 1) / Math.max(1, ctx.totalSteps)) * 100)) : 0
   return (
-    <div
-      data-slot="questionnaire-progress"
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-(--accent)", className)}
-      {...props}
-    >
-      <div
-        className="h-full bg-(--color-primary-vibrant) transition-all duration-200"
-        style={{ width: `${pct}%` }}
-      />
+    <div data-slot="questionnaire-progress" className={cn("h-1.5 w-full overflow-hidden rounded-full bg-(--accent)", className)} {...props}>
+      <div className="h-full bg-(--color-primary-vibrant) transition-all duration-200" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -193,13 +129,7 @@ export function QuestionnaireProgress({ className, ...props }: QuestionnaireProg
 export type QuestionnaireActionsProps = React.HTMLAttributes<HTMLDivElement>
 
 export function QuestionnaireActions({ className, ...props }: QuestionnaireActionsProps) {
-  return (
-    <div
-      data-slot="questionnaire-actions"
-      className={cn("flex items-center justify-end gap-2 pt-2", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="questionnaire-actions" className={cn("gap-2 pt-2 flex items-center justify-end", className)} {...props} />
 }
 
 export type QuestionnairePreviousProps = ButtonElementProps

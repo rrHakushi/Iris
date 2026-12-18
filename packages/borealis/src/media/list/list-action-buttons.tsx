@@ -295,10 +295,10 @@ export function ListActionButtons({ media, className }: ListActionButtonsProps) 
 
   return (
     <>
-      <div className={`flex shrink-0 items-center gap-2 ${className || ""}`}>
+      <div className={`gap-2 flex shrink-0 items-center ${className || ""}`}>
         {/* Main Action Button: If in list, shows transformed status button; if not, shows "Add to List" */}
         {inList && statusMeta ? (
-          <Button variant="outline" size="s" onClick={() => setIsModalOpen(true)} className={`h-8 gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all ${statusMeta.btnClass}`}>
+          <Button variant="outline" size="s" onClick={() => setIsModalOpen(true)} className={`h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold shadow-2xs border transition-all ${statusMeta.btnClass}`}>
             <StatusIcon className="size-3.5" aria-hidden="true" />
             <span>
               {statusMeta.label} {formatProgressSummary()}

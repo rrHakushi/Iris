@@ -3,22 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import ePub, { type Book as EpubBook, type NavItem, type Rendition } from "epubjs"
-import {
-  Badge,
-  Button,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-  Spinner,
-  toast,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconArrowLeft,
-  IconBook,
-  IconCheck,
-  IconList,
-} from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, Dropdown, DropdownContent, DropdownItem, DropdownTrigger, Spinner, toast } from "@NamelessLiberty/hephaestus"
+import { IconArrowLeft, IconBook, IconCheck, IconList } from "@NamelessLiberty/hephaestus/icons"
 import { borealisLibraryClient, type PlaybackManifest } from "./library-client"
 
 export interface BookReaderProps {
@@ -29,9 +15,7 @@ const HIGHLIGHT_ATTR = "data-iris-active-line"
 
 export function BookReader({ manifest }: BookReaderProps) {
   const router = useRouter()
-  const isPdf =
-    (manifest.file.container ?? "").toLowerCase() === "pdf" ||
-    manifest.file.fileName.toLowerCase().endsWith(".pdf")
+  const isPdf = (manifest.file.container ?? "").toLowerCase() === "pdf" || manifest.file.fileName.toLowerCase().endsWith(".pdf")
   const streamUrl = borealisLibraryClient.getStreamUrl(manifest.file.id, { mode: "direct" })
 
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -48,9 +32,7 @@ export function BookReader({ manifest }: BookReaderProps) {
   const [loading, setLoading] = useState(!isPdf)
   const [error, setError] = useState<string | null>(null)
   const [toc, setToc] = useState<NavItem[]>([])
-  const [progressPct, setProgressPct] = useState<number>(
-    manifest.completed ? 100 : Math.round(manifest.resumePositionSec || 0)
-  )
+  const [progressPct, setProgressPct] = useState<number>(manifest.completed ? 100 : Math.round(manifest.resumePositionSec || 0))
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [totalPages, setTotalPages] = useState<number>(1)
   const [hudVisible, setHudVisible] = useState(true)
@@ -111,18 +93,8 @@ export function BookReader({ manifest }: BookReaderProps) {
 
       const current = activeLineIdxRef.current
       if (current === null) {
-        const visibleIdx =
-          delta > 0
-            ? lines.findIndex((el) => isElementVisibleInSpread(el))
-            : [...lines].reverse().findIndex((el) => isElementVisibleInSpread(el))
-        const resolved =
-          delta > 0
-            ? visibleIdx >= 0
-              ? visibleIdx
-              : 0
-            : visibleIdx >= 0
-              ? lines.length - 1 - visibleIdx
-              : lines.length - 1
+        const visibleIdx = delta > 0 ? lines.findIndex((el) => isElementVisibleInSpread(el)) : [...lines].reverse().findIndex((el) => isElementVisibleInSpread(el))
+        const resolved = delta > 0 ? (visibleIdx >= 0 ? visibleIdx : 0) : visibleIdx >= 0 ? lines.length - 1 - visibleIdx : lines.length - 1
         applyLineHighlight(resolved)
         return
       }
@@ -229,9 +201,7 @@ export function BookReader({ manifest }: BookReaderProps) {
         rendition.hooks.content.register((contents: { document: Document }) => {
           const doc = contents.document
           activeDocRef.current = doc
-          const nodes = Array.from(
-            doc.querySelectorAll<HTMLElement>("p, h1, h2, h3, h4, h5, h6, li, blockquote")
-          ).filter((el) => (el.textContent?.trim().length ?? 0) > 0)
+          const nodes = Array.from(doc.querySelectorAll<HTMLElement>("p, h1, h2, h3, h4, h5, h6, li, blockquote")).filter((el) => (el.textContent?.trim().length ?? 0) > 0)
 
           activeLinesRef.current = nodes
           activeLineIdxRef.current = null
@@ -296,10 +266,7 @@ export function BookReader({ manifest }: BookReaderProps) {
         setTotalPages(locTotal)
 
         const resumePct = manifest.completed ? 0 : manifest.resumePositionSec
-        const resumeCfi =
-          resumePct > 0 && resumePct < 100
-            ? book.locations.cfiFromPercentage(resumePct / 100)
-            : undefined
+        const resumeCfi = resumePct > 0 && resumePct < 100 ? book.locations.cfiFromPercentage(resumePct / 100) : undefined
 
         await rendition.display(resumeCfi || undefined)
         if (cancelled) return
@@ -373,16 +340,7 @@ export function BookReader({ manifest }: BookReaderProps) {
     const [rawPath, hash] = href.split("#")
     const cleanPath = rawPath ? decodeURIComponent(rawPath) : ""
     const spineItems = (book.spine as unknown as { items?: Array<{ href?: string }> })?.items ?? []
-    const spineMatch =
-      book.spine.get(href) ??
-      (cleanPath ? book.spine.get(cleanPath) : null) ??
-      spineItems.find(
-        (s) =>
-          s.href &&
-          (s.href === cleanPath ||
-            s.href.endsWith(`/${cleanPath}`) ||
-            (cleanPath && cleanPath.endsWith(`/${s.href}`)))
-      )
+    const spineMatch = book.spine.get(href) ?? (cleanPath ? book.spine.get(cleanPath) : null) ?? spineItems.find((s) => s.href && (s.href === cleanPath || s.href.endsWith(`/${cleanPath}`) || (cleanPath && cleanPath.endsWith(`/${s.href}`))))
 
     const target = spineMatch?.href ? (hash ? `${spineMatch.href}#${hash}` : spineMatch.href) : href
     void rendition.display(target).catch(() => {
@@ -421,34 +379,31 @@ export function BookReader({ manifest }: BookReaderProps) {
   }
 
   return (
-    <div
-      onMouseMove={revealHud}
-      className="fixed inset-0 z-50 flex flex-col bg-background text-foreground select-none"
-    >
+    <div onMouseMove={revealHud} className="inset-0 fixed z-50 flex flex-col bg-background text-foreground select-none">
       {/* Floating Immersive Top HUD */}
       <div
-        className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 bg-gradient-to-b from-black/85 via-black/50 to-transparent px-3 py-2.5 transition-opacity duration-300 sm:gap-3 sm:px-5 sm:py-3 ${
+        className={`inset-x-0 top-0 gap-2 from-black/85 via-black/50 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3 pointer-events-none fixed z-30 flex items-center justify-between bg-gradient-to-b to-transparent transition-opacity duration-300 ${
           hudVisible || isPdf ? "opacity-100" : "opacity-0"
         }`}
       >
-        <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-3">
-          <Button variant="ghost" onClick={goBack} className="shrink-0 px-2 text-white hover:bg-white/10 sm:px-3">
+        <div className="min-w-0 gap-2 sm:gap-3 pointer-events-auto flex flex-1 items-center overflow-hidden">
+          <Button variant="ghost" onClick={goBack} className="px-2 text-white hover:bg-white/10 sm:px-3 shrink-0">
             <IconArrowLeft className="size-4 sm:mr-1.5" />
-            <span className="hidden sm:inline">Back</span>
+            <span className="sm:inline hidden">Back</span>
           </Button>
-          <IconBook className="hidden size-4 shrink-0 text-primary sm:block" />
-          <span className="truncate text-xs font-semibold sm:text-sm">{manifest.item.title}</span>
-          <Badge variant="secondary" className="hidden shrink-0 sm:inline-flex">
+          <IconBook className="size-4 text-primary sm:block hidden shrink-0" />
+          <span className="text-xs font-semibold sm:text-sm truncate">{manifest.item.title}</span>
+          <Badge variant="secondary" className="sm:inline-flex hidden shrink-0">
             {isPdf ? "PDF" : "EPUB"}
           </Badge>
           {manifest.completed && (
-            <Badge variant="primary" className="hidden shrink-0 sm:inline-flex">
+            <Badge variant="primary" className="sm:inline-flex hidden shrink-0">
               Completed
             </Badge>
           )}
         </div>
 
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="gap-1.5 sm:gap-2 pointer-events-auto flex shrink-0 items-center">
           {!isPdf && (
             <Dropdown>
               <DropdownTrigger variant="outline" className="border-white/20 bg-black/40 text-white hover:bg-white/10">
@@ -460,10 +415,7 @@ export function BookReader({ manifest }: BookReaderProps) {
                   <DropdownItem disabled>No chapters found</DropdownItem>
                 ) : (
                   toc.map((chapter) => (
-                    <DropdownItem
-                      key={chapter.id || chapter.href}
-                      onClick={() => navigateToChapter(chapter.href)}
-                    >
+                    <DropdownItem key={chapter.id || chapter.href} onClick={() => navigateToChapter(chapter.href)}>
                       <span className="truncate">{chapter.label}</span>
                     </DropdownItem>
                   ))
@@ -479,24 +431,19 @@ export function BookReader({ manifest }: BookReaderProps) {
       </div>
 
       {/* Main Immersive Reading Surface */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center">
+      <div className="min-h-0 relative flex flex-1 items-center justify-center">
         {isPdf ? (
-          <iframe src={streamUrl} title={manifest.item.title} className="size-full border-0 bg-white pt-14" />
+          <iframe src={streamUrl} title={manifest.item.title} className="bg-white pt-14 size-full border-0" />
         ) : (
           <div className="relative size-full">
             {loading && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-background">
+              <div className="inset-0 absolute z-20 flex items-center justify-center bg-background">
                 <Spinner className="size-8" />
               </div>
             )}
-            {error && (
-              <div className="flex size-full items-center justify-center p-6 text-sm text-destructive">{error}</div>
-            )}
+            {error && <div className="p-6 text-sm text-destructive flex size-full items-center justify-center">{error}</div>}
 
-            <div
-              ref={containerRef}
-              className="size-full"
-            />
+            <div ref={containerRef} className="size-full" />
           </div>
         )}
       </div>
@@ -504,12 +451,12 @@ export function BookReader({ manifest }: BookReaderProps) {
       {/* Floating Bottom Progress Bar */}
       {!isPdf && (
         <div
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col gap-1.5 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-6 py-3 transition-opacity duration-300 ${
+          className={`inset-x-0 bottom-0 gap-1.5 from-black/85 via-black/55 px-6 py-3 pointer-events-none fixed z-30 flex flex-col bg-gradient-to-t to-transparent transition-opacity duration-300 ${
             hudVisible || bottomBarVisible ? "opacity-100" : "opacity-0"
           }`}
         >
-          <div className="pointer-events-auto mx-auto flex w-full max-w-4xl items-center gap-4">
-            <span className="shrink-0 font-mono text-xs text-white/75">
+          <div className="max-w-4xl gap-4 pointer-events-auto mx-auto flex w-full items-center">
+            <span className="text-xs text-white/75 shrink-0 font-mono">
               Page {currentPage} / {totalPages}
             </span>
 
@@ -525,18 +472,13 @@ export function BookReader({ manifest }: BookReaderProps) {
                 const ratio = (e.clientX - rect.left) / rect.width
                 jumpToPercent(ratio)
               }}
-              className="relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/15"
+              className="h-1.5 bg-white/15 relative flex-1 cursor-pointer overflow-hidden rounded-full"
             >
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-200"
-                style={{ width: `${Math.min(100, Math.max(0, (currentPage / Math.max(1, totalPages)) * 100))}%` }}
-              />
+              <div className="bg-primary h-full rounded-full transition-[width] duration-200" style={{ width: `${Math.min(100, Math.max(0, (currentPage / Math.max(1, totalPages)) * 100))}%` }} />
             </div>
 
-            <span className="shrink-0 font-mono text-xs text-white/75">{progressPct}%</span>
-            <span className="hidden shrink-0 text-[11px] text-white/45 sm:inline">
-              ←/→ Page · ↑/↓ Line
-            </span>
+            <span className="text-xs text-white/75 shrink-0 font-mono">{progressPct}%</span>
+            <span className="text-white/45 sm:inline hidden shrink-0 text-[11px]">←/→ Page · ↑/↓ Line</span>
           </div>
         </div>
       )}

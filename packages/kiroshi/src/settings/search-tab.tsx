@@ -93,20 +93,20 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
     <div className="space-y-6 text-(--foreground)">
       {/* Search History Section */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-base font-semibold">
+        <div className="gap-2 text-base font-semibold flex items-center">
           <IconHistory className="size-5 text-(--color-primary-vibrant)" />
           <span>{t("searchHistory")}</span>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="space-y-4 rounded-xl p-4 border border-(--border)/50 bg-(--surface)">
+          <div className="gap-4 flex items-center justify-between">
             <span className="text-sm font-medium">{t("recordHistory")}</span>
             <Switch checked={historyEnabled} disabled={isLoading || isUpdating} onCheckedChange={handleToggleHistory} />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-(--border)/40 pt-2">
+          <div className="gap-4 pt-2 flex items-center justify-between border-t border-(--border)/40">
             <span className="text-sm font-medium text-destructive">{t("clearHistory")}</span>
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               {confirmClear && (
                 <Button size="s" variant="ghost" onClick={() => setConfirmClear(false)} disabled={isClearing}>
                   {t("cancel")}
@@ -122,32 +122,32 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
       </div>
 
       {/* Browser Integration Section */}
-      <div className="space-y-4 border-t border-(--border)/50 pt-4">
-        <div className="flex items-center gap-2 text-base font-semibold">
+      <div className="space-y-4 pt-4 border-t border-(--border)/50">
+        <div className="gap-2 text-base font-semibold flex items-center">
           <IconBrowser className="size-5 text-(--color-primary-vibrant)" />
           <span>{t("browserSearchEngine")}</span>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-(--border)/50 bg-(--surface) p-4">
+        <div className="space-y-3 rounded-xl p-4 border border-(--border)/50 bg-(--surface)">
           <div className="space-y-1.5">
             <span className="text-xs font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{t("searchUrlTemplate")}</span>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 truncate rounded-lg border border-(--border)/30 bg-(--accent)/60 p-2.5 font-mono text-xs select-all">{searchEngineUrl}</div>
-              <Button size="s" variant="outline" onClick={() => copyToClipboard(searchEngineUrl)} className="shrink-0 gap-1.5">
+            <div className="gap-2 flex items-center">
+              <div className="p-2.5 text-xs flex-1 truncate rounded-lg border border-(--border)/30 bg-(--accent)/60 font-mono select-all">{searchEngineUrl}</div>
+              <Button size="s" variant="outline" onClick={() => copyToClipboard(searchEngineUrl)} className="gap-1.5 shrink-0">
                 {copiedUrl ? <IconCheck className="size-4 text-emerald-500" /> : <IconCopy className="size-4" />}
                 {copiedUrl ? t("copied") : t("copy")}
               </Button>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-lg bg-(--accent)/40 p-3 text-xs text-(--color-grey-vibrant)">
+          <div className="gap-2.5 p-3 text-xs flex items-start rounded-lg bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-(--color-primary-vibrant)" />
             <div>
               <span>
                 <strong>{t("authNoteLabel")}</strong> {t("authNoteBefore")}
-                <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">x-api-key</code>
+                <code className="rounded px-1 py-0.5 bg-(--accent) text-(--foreground)">x-api-key</code>
                 {t("authNoteOr")}
-                <code className="rounded bg-(--accent) px-1 py-0.5 text-(--foreground)">Authorization: Bearer &lt;key&gt;</code>
+                <code className="rounded px-1 py-0.5 bg-(--accent) text-(--foreground)">Authorization: Bearer &lt;key&gt;</code>
                 {t("authNoteAfter")}
               </span>
             </div>

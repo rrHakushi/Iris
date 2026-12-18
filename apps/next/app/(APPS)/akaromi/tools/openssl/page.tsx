@@ -53,20 +53,8 @@ function toHex(bytes: Uint8Array): string {
 }
 
 async function deriveAesKey(passphrase: string, salt: Uint8Array, iterations: number, algo: AesAlgo): Promise<CryptoKey> {
-  const keyMaterial = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(passphrase),
-    "PBKDF2",
-    false,
-    ["deriveKey"]
-  )
-  return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: salt as unknown as BufferSource, iterations, hash: "SHA-256" },
-    keyMaterial,
-    { name: algo, length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  )
+  const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"])
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt as unknown as BufferSource, iterations, hash: "SHA-256" }, keyMaterial, { name: algo, length: 256 }, false, ["encrypt", "decrypt"])
 }
 
 export default function OpenSslToolPage() {
@@ -124,11 +112,7 @@ export default function OpenSslToolPage() {
         const ivLen = algo === "AES-GCM" ? 12 : 16
         const iv = crypto.getRandomValues(new Uint8Array(ivLen))
         const key = await deriveAesKey(passphrase, salt, iterCount, algo)
-        const encrypted = await crypto.subtle.encrypt(
-          { name: algo, iv: iv as unknown as BufferSource },
-          key,
-          new TextEncoder().encode(input)
-        )
+        const encrypted = await crypto.subtle.encrypt({ name: algo, iv: iv as unknown as BufferSource }, key, new TextEncoder().encode(input))
         const cipherBytes = new Uint8Array(encrypted)
         const packed = new Uint8Array(salt.length + iv.length + cipherBytes.length)
         packed.set(salt, 0)
@@ -150,11 +134,7 @@ export default function OpenSslToolPage() {
         const iv = packed.slice(16, 16 + ivLen)
         const ciphertext = packed.slice(16 + ivLen)
         const key = await deriveAesKey(passphrase, salt, parsedIter, parsedAlgo)
-        const decrypted = await crypto.subtle.decrypt(
-          { name: parsedAlgo, iv: iv as unknown as BufferSource },
-          key,
-          ciphertext as unknown as BufferSource
-        )
+        const decrypted = await crypto.subtle.decrypt({ name: parsedAlgo, iv: iv as unknown as BufferSource }, key, ciphertext as unknown as BufferSource)
         setOutput(new TextDecoder().decode(decrypted))
         toast.success("Decrypted locally")
       }
@@ -182,26 +162,14 @@ export default function OpenSslToolPage() {
       {tab === "cipher" ? (
         <>
           <Card>
-            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <CardContent className="gap-4 sm:grid-cols-2 lg:grid-cols-4 grid grid-cols-1">
               <div className="space-y-1.5">
                 <Label size="s">{t("operation")}</Label>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    size="s"
-                    variant={mode === "encrypt" ? "primary" : "outline"}
-                    onClick={() => setMode("encrypt")}
-                    startIcon={<IconLock />}
-                  >
+                <div className="gap-2 flex">
+                  <Button type="button" size="s" variant={mode === "encrypt" ? "primary" : "outline"} onClick={() => setMode("encrypt")} startIcon={<IconLock />}>
                     Encrypt
                   </Button>
-                  <Button
-                    type="button"
-                    size="s"
-                    variant={mode === "decrypt" ? "primary" : "outline"}
-                    onClick={() => setMode("decrypt")}
-                    startIcon={<IconLockOpen />}
-                  >
+                  <Button type="button" size="s" variant={mode === "decrypt" ? "primary" : "outline"} onClick={() => setMode("decrypt")} startIcon={<IconLockOpen />}>
                     Decrypt
                   </Button>
                 </div>
@@ -236,12 +204,7 @@ export default function OpenSslToolPage() {
 
               <div className="space-y-1.5">
                 <Label size="s">{t("passphrase")}</Label>
-                <PasswordInput
-                  revealOnFocus
-                  value={passphrase}
-                  onChange={(e) => setPassphrase(e.target.value)}
-                  placeholder={t("passphrasePlaceholder")}
-                />
+                <PasswordInput revealOnFocus value={passphrase} onChange={(e) => setPassphrase(e.target.value)} placeholder={t("passphrasePlaceholder")} />
               </div>
             </CardContent>
           </Card>
@@ -257,32 +220,22 @@ export default function OpenSslToolPage() {
             </Alert>
           )}
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
             <Card>
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-                  {mode === "encrypt" ? "Plaintext" : "Encrypted Payload"}
-                </CardTitle>
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{mode === "encrypt" ? "Plaintext" : "Encrypted Payload"}</CardTitle>
                 <Button size="xs" onClick={handleRunCipher} disabled={isProcessing}>
                   {isProcessing ? "Processing..." : mode === "encrypt" ? "Encrypt" : "Decrypt"}
                 </Button>
               </CardHeader>
               <CardContent>
-                <Textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={mode === "encrypt" ? "Enter plaintext to encrypt..." : "Paste IRIS:AES-GCM:... payload..."}
-                  rows={8}
-                  className="font-mono"
-                />
+                <Textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder={mode === "encrypt" ? "Enter plaintext to encrypt..." : "Paste IRIS:AES-GCM:... payload..."} rows={8} className="font-mono" />
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-                  {mode === "encrypt" ? "Encrypted Output" : "Decrypted Text"}
-                </CardTitle>
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{mode === "encrypt" ? "Encrypted Output" : "Decrypted Text"}</CardTitle>
               </CardHeader>
               <CardContent>
                 <Textarea
@@ -304,8 +257,8 @@ export default function OpenSslToolPage() {
       ) : (
         <>
           <Card>
-            <CardContent className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex flex-wrap items-end gap-4">
+            <CardContent className="gap-4 flex flex-wrap items-end justify-between">
+              <div className="gap-4 flex flex-wrap items-end">
                 <div className="space-y-1.5">
                   <Label size="s">{t("byteLength")}</Label>
                   <Select
@@ -317,7 +270,9 @@ export default function OpenSslToolPage() {
                     disabled={randFormat === "uuid"}
                   >
                     <SelectTrigger className="w-36">
-                      <SelectValue>{randBytes} bytes ({Number(randBytes) * 8}-bit)</SelectValue>
+                      <SelectValue>
+                        {randBytes} bytes ({Number(randBytes) * 8}-bit)
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="16">16 bytes (128-bit)</SelectItem>
@@ -352,7 +307,7 @@ export default function OpenSslToolPage() {
 
                 <div className="space-y-1.5">
                   <Label size="s">{t("count")}</Label>
-                  <div className="flex gap-1.5">
+                  <div className="gap-1.5 flex">
                     {([1, 5, 10] as const).map((cnt) => (
                       <Button
                         key={cnt}
@@ -371,11 +326,7 @@ export default function OpenSslToolPage() {
                 </div>
               </div>
 
-              <Button
-                size="s"
-                onClick={() => generateRandomKeys()}
-                startIcon={<IconRefresh />}
-              >
+              <Button size="s" onClick={() => generateRandomKeys()} startIcon={<IconRefresh />}>
                 Regenerate
               </Button>
             </CardContent>
@@ -383,14 +334,12 @@ export default function OpenSslToolPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-                Generated Keys
-              </CardTitle>
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Generated Keys</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {randOutputs.map((val, idx) => (
-                <div key={idx} className="flex items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 px-3 py-2.5">
-                  <span className="min-w-0 flex-1 break-all font-mono text-xs text-(--foreground) select-all">{val}</span>
+                <div key={idx} className="gap-3 rounded-xl px-3 py-2.5 flex items-center justify-between border border-(--border)/60 bg-(--background)/40">
+                  <span className="min-w-0 text-xs flex-1 font-mono break-all text-(--foreground) select-all">{val}</span>
                   <CopyButton value={val} size="xs" onCopy={() => toast.success("Copied to clipboard")} />
                 </div>
               ))}

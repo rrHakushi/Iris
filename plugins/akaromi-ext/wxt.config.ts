@@ -15,11 +15,11 @@ export default defineConfig({
       web_accessible_resources:
         manifestVersion === 3
           ? [
-            {
-              resources: ["icons/*.png", "content/*.css"],
-              matches: ["<all_urls>"],
-            },
-          ]
+              {
+                resources: ["icons/*.png", "content/*.css"],
+                matches: ["<all_urls>"],
+              },
+            ]
           : ["icons/*.png", "content/*.css"],
       icons: {
         16: "icons/icon-16.png",

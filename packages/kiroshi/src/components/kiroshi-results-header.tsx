@@ -36,32 +36,25 @@ export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
 }: KiroshiResultsHeaderProps): React.JSX.Element {
   const t = useTranslations("kiroshi.resultsHeader")
   return (
-    <header className="w-full px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-      <Card className="mx-auto w-full max-w-[84rem] gap-3 p-4 sm:p-5">
+    <header className="px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 w-full">
+      <Card className="gap-3 p-4 sm:p-5 mx-auto w-full max-w-[84rem]">
         {/* Row 1: Centered Category Pills */}
         <KiroshiCategoryTabs activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
 
         <Separator />
 
         {/* Row 2: Logo + Search Input + Filter Dropdowns */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-1 items-center gap-3 lg:max-w-xl">
+        <div className="gap-3 lg:flex-row lg:items-center lg:justify-between flex flex-col">
+          <div className="min-w-0 gap-3 lg:max-w-xl flex flex-1 items-center">
             <Link href="/kiroshi" className="shrink-0 transition-transform duration-200 hover:scale-105" title={t("homeTitle")}>
-              <Image src="/icons/kiroshi.png" alt="Kiroshi" width={36} height={36} className="size-8 rounded-full object-contain sm:size-9" />
+              <Image src="/icons/kiroshi.png" alt="Kiroshi" width={36} height={36} className="size-8 sm:size-9 rounded-full object-contain" />
             </Link>
             <div className="min-w-0 flex-1">
               <KiroshiSearchInput initialValue={query} variant="compact" placeholder={t("searchPlaceholder")} onSubmit={onSubmitSearch} />
             </div>
           </div>
 
-          <KiroshiFilterToolbar
-            timeRange={timeRange}
-            language={language}
-            safeSearch={safeSearch}
-            responseTimeMs={responseTimeMs}
-            numberOfResults={numberOfResults}
-            onChangeFilter={onChangeFilter}
-          />
+          <KiroshiFilterToolbar timeRange={timeRange} language={language} safeSearch={safeSearch} responseTimeMs={responseTimeMs} numberOfResults={numberOfResults} onChangeFilter={onChangeFilter} />
         </div>
       </Card>
     </header>

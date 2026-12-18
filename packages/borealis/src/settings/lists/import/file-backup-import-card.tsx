@@ -335,14 +335,14 @@ export function FileBackupImportCard(): React.JSX.Element {
 
   return (
     <>
-      <div className="rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="rounded-2xl p-4 border border-border/60 bg-(--surface) transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-sm font-semibold text-foreground">{t("title")}</h4>
               <p className="text-[11px] text-(--color-grey-vibrant)">Supports IRIS JSON, MyAnimeList XML (.xml, .xml.gz), and Simkl backup files (.json, .csv).</p>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="gap-1.5 flex items-center">
               <Badge variant="secondary">JSON</Badge>
               <Badge variant="secondary">MAL XML</Badge>
               <Badge variant="secondary">SIMKL</Badge>
@@ -374,20 +374,20 @@ export function FileBackupImportCard(): React.JSX.Element {
                 if (file) handleProcessFile(file)
               }}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+              className={`rounded-xl p-6 flex cursor-pointer flex-col items-center justify-center border-2 border-dashed text-center transition-colors ${
                 isDragging ? "border-primary bg-primary-vibrant/5 text-primary-vibrant" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
               }`}
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--accent) text-(--color-grey-vibrant)">
+              <div className="h-10 w-10 rounded-xl flex items-center justify-center bg-(--accent) text-(--color-grey-vibrant)">
                 <IconUpload className="h-5 w-5" />
               </div>
               <p className="mt-2 text-xs font-medium text-foreground">{isParsing ? "Reading and analyzing file..." : "Drag & drop backup file here"}</p>
               <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">or click to browse from your computer (.json, .xml, .xml.gz, .csv)</p>
             </div>
           ) : (
-            <div className="flex items-center justify-between rounded-xl border border-border/60 bg-(--accent)/30 p-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
+            <div className="rounded-xl p-3 flex items-center justify-between border border-border/60 bg-(--accent)/30">
+              <div className="gap-3 flex items-center">
+                <div className="h-9 w-9 flex items-center justify-center rounded-lg bg-primary-vibrant/10 text-primary-vibrant">
                   {detectedFormat?.includes("XML") ? (
                     <IconFileTypeXml className="h-5 w-5" />
                   ) : detectedFormat?.includes("CSV") ? (
@@ -399,12 +399,12 @@ export function FileBackupImportCard(): React.JSX.Element {
                   )}
                 </div>
                 <div className="max-w-[280px] truncate text-start">
-                  <p className="truncate text-xs font-medium text-foreground">{selectedFile.name}</p>
+                  <p className="text-xs font-medium truncate text-foreground">{selectedFile.name}</p>
                   <p className="text-[11px] text-(--color-grey-vibrant)">{parsedSummary}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="gap-2 flex items-center">
                 <Button variant="ghost" onClick={handleClear} disabled={isImporting}>
                   <IconX className="h-3.5 w-3.5" />
                   <span>{t("clear")}</span>

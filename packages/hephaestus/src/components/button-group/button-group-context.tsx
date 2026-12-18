@@ -10,15 +10,7 @@ export type ButtonSize = "xs" | "s" | "m" | "l" | "xl"
 /**
  * Supported visual variant tokens for {@link Button}.
  */
-export type ButtonVariant =
-  | "outline"
-  | "primary"
-  | "secondary"
-  | "dim"
-  | "ghost"
-  | "link"
-  | "icon"
-  | "destructive"
+export type ButtonVariant = "outline" | "primary" | "secondary" | "dim" | "ghost" | "link" | "icon" | "destructive"
 
 /**
  * Supported visual effect tokens for {@link Button}.

@@ -25,12 +25,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
-export function getBorealisSidebarConfig(
-  session: Session | null,
-  t: (key: string) => string,
-  _connectedServarr: string[] = [],
-  accessibleLibraries: AccessibleLibrary[] = []
-): SidebarConfig {
+export function getBorealisSidebarConfig(session: Session | null, t: (key: string) => string, _connectedServarr: string[] = [], accessibleLibraries: AccessibleLibrary[] = []): SidebarConfig {
   const userId = session?.user?.id
 
   return [
@@ -238,14 +233,7 @@ export function getBorealisSidebarConfig(
                     label: lib.name,
                     dataKey: `library-${lib.id}`,
                     href: `/borealis/library/${lib.id}`,
-                    icon:
-                      lib.type === "ANIME" ? (
-                        <IconTheater className="size-4" />
-                      ) : lib.type === "MOVIE" ? (
-                        <IconMovie className="size-4" />
-                      ) : (
-                        <IconDeviceTv className="size-4" />
-                      ),
+                    icon: lib.type === "ANIME" ? <IconTheater className="size-4" /> : lib.type === "MOVIE" ? <IconMovie className="size-4" /> : <IconDeviceTv className="size-4" />,
                   })),
                 },
               ]

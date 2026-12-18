@@ -30,21 +30,8 @@ export type HephaestusIcon = React.ComponentType<HephaestusIconProps>
  * Creates a Hephaestus custom icon component with sharp mitered geometry,
  * `1.75` default stroke weight, and optional duotone accent fills.
  */
-export function createHephaestusIcon(
-  displayName: string,
-  renderPaths: () => React.ReactNode
-): HephaestusIcon {
-  function IconComponent({
-    size = 24,
-    strokeWidth,
-    stroke,
-    color = "currentColor",
-    className,
-    title,
-    children,
-    ref,
-    ...props
-  }: HephaestusIconProps) {
+export function createHephaestusIcon(displayName: string, renderPaths: () => React.ReactNode): HephaestusIcon {
+  function IconComponent({ size = 24, strokeWidth, stroke, color = "currentColor", className, title, children, ref, ...props }: HephaestusIconProps) {
     const resolvedStrokeWidth = strokeWidth ?? stroke ?? 1.75
     return (
       <svg

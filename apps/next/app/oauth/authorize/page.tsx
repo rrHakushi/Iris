@@ -145,7 +145,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
   if (authStatus === "loading" || (isLoading && !errorMessage)) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center p-4">
+      <div className="p-4 flex min-h-svh flex-col items-center justify-center">
         <Spinner className="size-8 text-primary-vibrant" />
         <p className="mt-4 text-sm text-grey-vibrant">{t("validating")}</p>
       </div>
@@ -154,12 +154,12 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
   if (errorMessage) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-surface p-6 text-center shadow-lg">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-negative-vibrant/10 text-negative-vibrant">
+      <div className="p-4 flex min-h-svh flex-col items-center justify-center">
+        <div className="max-w-md rounded-2xl border-destructive/30 p-6 w-full border bg-surface text-center shadow-lg">
+          <div className="mb-4 size-12 mx-auto flex items-center justify-center rounded-full bg-negative-vibrant/10 text-negative-vibrant">
             <IconAlertCircle className="size-6" />
           </div>
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">{t("errorTitle")}</h1>
+          <h1 className="text-xl font-semibold tracking-tight font-heading text-foreground">{t("errorTitle")}</h1>
           <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">{errorMessage}</p>
           <div className="mt-6 flex justify-center">
             <Button variant="outline" onClick={() => router.push("/")}>
@@ -172,11 +172,11 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-background px-4 py-8">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface shadow-xl transition-all">
+    <div className="px-4 py-8 flex min-h-svh flex-col items-center justify-center bg-background">
+      <div className="max-w-md rounded-2xl shadow-xl w-full overflow-hidden border border-border bg-surface transition-all">
         {/* Header Branding */}
-        <div className="border-b border-border bg-accent/40 px-6 py-5 text-center">
-          <div className="mx-auto mb-3 flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <div className="px-6 py-5 border-b border-border bg-accent/40 text-center">
+          <div className="mb-3 size-14 rounded-2xl mx-auto flex items-center justify-center overflow-hidden border border-border bg-surface shadow-sm">
             {clientData?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={clientData.logoUrl} alt={clientData.name} className="size-full object-cover" />
@@ -184,10 +184,10 @@ function OAuthAuthorizeContent(): React.JSX.Element {
               <IconShieldCheck className="size-7 text-primary-vibrant" />
             )}
           </div>
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">{clientData?.name}</h1>
-          <div className="mt-1 flex items-center justify-center gap-1.5 text-xs text-grey-vibrant">
+          <h1 className="text-xl font-semibold tracking-tight font-heading text-foreground">{clientData?.name}</h1>
+          <div className="mt-1 gap-1.5 text-xs flex items-center justify-center text-grey-vibrant">
             {clientData?.websiteUrl ? (
-              <a href={clientData.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-foreground">
+              <a href={clientData.websiteUrl} target="_blank" rel="noopener noreferrer" className="gap-1 inline-flex items-center transition-colors hover:text-foreground">
                 <span>{new URL(clientData.websiteUrl).hostname}</span>
                 <IconExternalLink className="size-3" />
               </a>
@@ -203,14 +203,14 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         </div>
 
         {/* User Account Info */}
-        <div className="flex items-center justify-between border-b border-border/70 bg-accent/20 px-6 py-3 text-xs">
+        <div className="px-6 py-3 text-xs flex items-center justify-between border-b border-border/70 bg-accent/20">
           <span className="text-grey-vibrant">{t("authorizingAs")}</span>
           <span className="font-medium text-foreground">@{authSession?.user?.username || "user"}</span>
         </div>
 
         {/* Full Account Access Notice */}
         <div className="px-6 py-5">
-          <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-accent/10 p-3.5">
+          <div className="gap-3 rounded-xl p-3.5 flex items-start border border-border/60 bg-accent/10">
             <IconShieldCheck className="mt-0.5 size-4.5 shrink-0 text-primary-vibrant" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-foreground">{t("fullAccessTitle")}</p>
@@ -218,7 +218,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-border/40 bg-accent/20 p-3 text-[11px] leading-relaxed text-grey-vibrant">
+          <div className="mt-4 rounded-xl p-3 leading-relaxed border border-border/40 bg-accent/20 text-[11px] text-grey-vibrant">
             {t.rich("consentNotice", {
               strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
             })}
@@ -226,12 +226,12 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         </div>
 
         {/* Actions Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-accent/30 px-6 py-4">
+        <div className="gap-3 px-6 py-4 flex items-center justify-end border-t border-border bg-accent/30">
           <Button type="button" variant="outline" disabled={isSubmitting} onClick={handleCancel} className="h-9 px-4">
             <IconX className="me-1.5 size-4" />
             {t("cancel")}
           </Button>
-          <Button type="button" disabled={isSubmitting} onClick={handleAuthorize} className="h-9 bg-primary-vibrant px-5 text-primary-vibrant-foreground hover:bg-primary-vibrant/90">
+          <Button type="button" disabled={isSubmitting} onClick={handleAuthorize} className="h-9 px-5 text-primary-vibrant-foreground bg-primary-vibrant hover:bg-primary-vibrant/90">
             {isSubmitting ? (
               <>
                 <Spinner className="me-2 size-4" />

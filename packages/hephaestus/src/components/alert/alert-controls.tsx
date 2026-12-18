@@ -43,12 +43,7 @@ export function AlertControls({ className, children, ref, ...props }: AlertContr
   }
 
   return (
-    <div
-      ref={ref}
-      data-slot="alert-controls"
-      className={cn("flex flex-wrap items-center justify-end gap-1.5 pt-1.5", className)}
-      {...props}
-    >
+    <div ref={ref} data-slot="alert-controls" className={cn("gap-1.5 pt-1.5 flex flex-wrap items-center justify-end", className)} {...props}>
       {children}
     </div>
   )

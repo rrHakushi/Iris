@@ -133,11 +133,11 @@ export function CharactersTab({ characters }: CharactersTabProps) {
   }, [uniqueCharacters])
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       {/* Voice Language Filter */}
       {availableLanguages.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
+        <div className="gap-1.5 flex flex-wrap items-center">
+          <div className="me-1 gap-1 text-xs flex items-center text-grey-vibrant">
             <IconWorld className="size-3.5" aria-hidden="true" />
             <span>{t("voiceLabel")}</span>
           </div>
@@ -148,7 +148,7 @@ export function CharactersTab({ characters }: CharactersTabProps) {
                 key={lang}
                 type="button"
                 onClick={() => setSelectedLanguage(lang)}
-                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none select-none ${isActive ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"}`}
+                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none select-none ${isActive ? "text-primary-vibrant-foreground shadow-xs bg-primary-vibrant" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"}`}
               >
                 {lang}
               </button>
@@ -159,9 +159,9 @@ export function CharactersTab({ characters }: CharactersTabProps) {
 
       {/* Characters Sections split by Role */}
       {groupedCharacters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noCharacters")}</div>
+        <div className="rounded-2xl p-8 text-sm border border-dashed border-border/60 text-center text-grey-vibrant">{t("noCharacters")}</div>
       ) : (
-        <div className="flex flex-col gap-8">
+        <div className="gap-8 flex flex-col">
           {groupedCharacters.map((group) => (
             <BorealisCardGroup key={group.key} title={group.title} rowCount={1} dragFree expandable variant="none">
               {group.items.map((char) => {

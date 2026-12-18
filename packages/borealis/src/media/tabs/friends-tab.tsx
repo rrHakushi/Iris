@@ -97,7 +97,7 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
     switch (s) {
       case "COMPLETED":
         return (
-          <Badge className="gap-1 rounded-lg border-emerald-500/30 bg-emerald-500/15 text-[10px] font-bold text-emerald-400">
+          <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 font-bold text-emerald-400 rounded-lg text-[10px]">
             <IconCheck className="size-3" />
             <span>{t("completed")}</span>
           </Badge>
@@ -109,27 +109,27 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
       case "PLAYING":
       case "TRACKING":
         return (
-          <Badge className="gap-1 rounded-lg border-primary/30 bg-primary-vibrant/15 text-[10px] font-bold text-primary-vibrant">
+          <Badge className="gap-1 border-primary/30 font-bold rounded-lg bg-primary-vibrant/15 text-[10px] text-primary-vibrant">
             <IconPlayerPlay className="size-3" />
             <span className="capitalize">{s === "IN_PROGRESS" ? "In Progress" : statusStr.toLowerCase()}</span>
           </Badge>
         )
       case "ON_HOLD":
         return (
-          <Badge className="gap-1 rounded-lg border-amber-500/30 bg-amber-500/15 text-[10px] font-bold text-amber-400">
+          <Badge className="gap-1 border-amber-500/30 bg-amber-500/15 font-bold text-amber-400 rounded-lg text-[10px]">
             <IconClock className="size-3" />
             <span>{t("onHold")}</span>
           </Badge>
         )
       case "DROPPED":
         return (
-          <Badge variant="destructive" className="rounded-lg text-[10px] font-bold">
+          <Badge variant="destructive" className="font-bold rounded-lg text-[10px]">
             <span>{t("dropped")}</span>
           </Badge>
         )
       case "MAYBE":
         return (
-          <Badge className="gap-1 rounded-lg border-purple-500/30 bg-purple-500/15 text-[10px] font-bold text-purple-400">
+          <Badge className="gap-1 border-purple-500/30 bg-purple-500/15 font-bold text-purple-400 rounded-lg text-[10px]">
             <span>{t("maybe")}</span>
           </Badge>
         )
@@ -137,7 +137,7 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
       case "PLANNING":
       default:
         return (
-          <Badge variant="secondary" className="rounded-lg text-[10px] font-bold">
+          <Badge variant="secondary" className="font-bold rounded-lg text-[10px]">
             <span>{t("planning")}</span>
           </Badge>
         )
@@ -156,13 +156,13 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
 
   if (!isAuthenticated) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-surface/20 p-12 text-center">
-        <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
+      <div className="rounded-2xl p-12 flex flex-col items-center justify-center border border-dashed border-border/60 bg-surface/20 text-center">
+        <div className="mb-3 size-12 rounded-2xl flex items-center justify-center bg-accent text-grey-vibrant/60">
           <IconLock className="size-6" />
         </div>
-        <h3 className="font-heading text-sm font-semibold text-foreground">{t("loginToViewFriendsTitle")}</h3>
+        <h3 className="text-sm font-semibold font-heading text-foreground">{t("loginToViewFriendsTitle")}</h3>
         <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("loginToViewFriendsDesc")}</p>
-        <Button size="s" onClick={() => signIn()} className="mt-4 cursor-pointer rounded-xl text-xs font-bold">
+        <Button size="s" onClick={() => signIn()} className="mt-4 rounded-xl text-xs font-bold cursor-pointer">
           <span>{t("logIn")}</span>
         </Button>
       </div>
@@ -171,11 +171,11 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
 
   if (friendsData.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-surface/20 p-12 text-center">
-        <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
+      <div className="rounded-2xl p-12 flex flex-col items-center justify-center border border-dashed border-border/60 bg-surface/20 text-center">
+        <div className="mb-3 size-12 rounded-2xl flex items-center justify-center bg-accent text-grey-vibrant/60">
           <IconUsers className="size-6" />
         </div>
-        <h3 className="font-heading text-sm font-semibold text-foreground">{t("noFriendsTrackingTitle")}</h3>
+        <h3 className="text-sm font-semibold font-heading text-foreground">{t("noFriendsTrackingTitle")}</h3>
         <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("noFriendsTrackingDesc")}</p>
       </div>
     )
@@ -183,14 +183,14 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between border-b border-border/60 pb-3">
-        <div className="flex items-center gap-2">
+      <div className="pb-3 flex items-center justify-between border-b border-border/60">
+        <div className="gap-2 flex items-center">
           <IconUsers className="size-4.5 text-primary-vibrant" />
-          <h3 className="font-heading text-base font-bold text-foreground">Friends Activity ({friendsData.length})</h3>
+          <h3 className="text-base font-bold font-heading text-foreground">Friends Activity ({friendsData.length})</h3>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="gap-3 sm:grid-cols-2 lg:grid-cols-3 grid grid-cols-1">
         {friendsData.map((f) => {
           const profile = getProfileCustomization(f.user.customization)
           const nameToShow = profile.displayName || f.user.username
@@ -205,14 +205,14 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
           })
 
           return (
-            <div key={f.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-surface/70 p-4 shadow-xs transition-colors hover:border-primary/40 hover:bg-surface">
+            <div key={f.id} className="gap-3 rounded-2xl p-4 shadow-xs hover:border-primary/40 flex flex-col justify-between border border-border/70 bg-surface/70 transition-colors hover:bg-surface">
               {/* Top: Avatar & User Info */}
-              <div className="flex min-w-0 items-start gap-3">
-                <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-border bg-surface">
+              <div className="min-w-0 gap-3 flex items-start">
+                <div className="size-11 relative shrink-0 overflow-hidden rounded-full border border-border bg-surface">
                   {profile.avatarUrl ? (
                     <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="44px" unoptimized className="size-full object-cover" />
                   ) : (
-                    <div className="flex size-full items-center justify-center bg-primary-vibrant/15 font-heading text-xs font-bold text-primary-vibrant uppercase">{initial}</div>
+                    <div className="text-xs font-bold flex size-full items-center justify-center bg-primary-vibrant/15 font-heading text-primary-vibrant uppercase">{initial}</div>
                   )}
                   {profile.avatarFrame && (
                     <div
@@ -229,9 +229,9 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
                   )}
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Link href={`/eleuthia/users/${f.user.id}`} className={cn("max-w-[150px] truncate font-heading text-xs font-bold text-foreground hover:underline", nameEffect)} style={nameStyle}>
+                <div className="min-w-0 space-y-0.5 flex-1">
+                  <div className="gap-1.5 flex flex-wrap items-center">
+                    <Link href={`/eleuthia/users/${f.user.id}`} className={cn("text-xs font-bold max-w-[150px] truncate font-heading text-foreground hover:underline", nameEffect)} style={nameStyle}>
                       {nameToShow}
                     </Link>
                   </div>
@@ -239,7 +239,7 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
                   <p className="font-mono text-[11px] text-grey-vibrant">@{f.user.username}</p>
 
                   {f.nickname && (
-                    <Badge variant="outline" className="h-4 gap-0.5 border-primary/30 bg-primary-vibrant/10 px-1.5 text-[9px] font-semibold text-primary-vibrant">
+                    <Badge variant="outline" className="h-4 gap-0.5 border-primary/30 px-1.5 font-semibold bg-primary-vibrant/10 text-[9px] text-primary-vibrant">
                       <IconPencil className="size-2" />
                       <span>{f.nickname}</span>
                     </Badge>
@@ -248,25 +248,25 @@ export function FriendsMediaTab({ mediaCategory, mediaId }: FriendsMediaTabProps
               </div>
 
               {/* Bottom: Status & Progress & Score */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-2.5 text-xs">
-                <div className="flex items-center gap-1.5">
+              <div className="gap-2 pt-2.5 text-xs flex flex-wrap items-center justify-between border-t border-border/40">
+                <div className="gap-1.5 flex items-center">
                   {getStatusBadge(f.status)}
 
                   {(f as any).primaryProgress !== null && (f as any).primaryProgress !== undefined ? (
-                    <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-bold">
+                    <Badge variant="secondary" className="h-5 px-1.5 font-bold text-[10px]">
                       Progress {(f as any).primaryProgress}
                       {(f as any).secondaryProgress !== null && (f as any).secondaryProgress !== undefined ? ` / Vol ${(f as any).secondaryProgress}` : ""}
                     </Badge>
                   ) : f.progress !== null && f.progress !== undefined ? (
-                    <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-bold">
+                    <Badge variant="secondary" className="h-5 px-1.5 font-bold text-[10px]">
                       Unit {f.progress}
                     </Badge>
                   ) : null}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   {f.score !== null && f.score !== undefined && (
-                    <Badge className="h-5 gap-1 bg-amber-500/15 px-1.5 text-[10px] font-bold text-amber-400">
+                    <Badge className="h-5 gap-1 bg-amber-500/15 px-1.5 font-bold text-amber-400 text-[10px]">
                       <IconStar className="size-3 fill-amber-400" />
                       <span>{f.score}</span>
                     </Badge>

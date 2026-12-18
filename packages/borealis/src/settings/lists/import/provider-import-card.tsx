@@ -83,26 +83,26 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
 
   return (
     <>
-      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
+      <div className="rounded-2xl p-4 flex flex-col justify-between border border-border/60 bg-(--surface) transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           {/* Top Row: Provider Logo, Name & Connection Status */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/40 p-2">
+          <div className="gap-3 flex items-start justify-between">
+            <div className="gap-3 flex items-center">
+              <div className="h-10 w-10 rounded-xl p-2 flex shrink-0 items-center justify-center border border-border/40 bg-(--accent)/40">
                 <img src={config.iconUrl} alt={config.name} className="h-6 w-6 object-contain" loading="lazy" />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
+                <div className="gap-1.5 flex items-center">
                   <h4 className="text-sm font-semibold text-foreground">{config.name}</h4>
                 </div>
-                <div className="mt-0.5 flex items-center gap-2">
+                <div className="mt-0.5 gap-2 flex items-center">
                   {isConnected ? (
-                    <div className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <div className="gap-1 font-medium text-emerald-600 dark:text-emerald-400 flex items-center text-[11px]">
+                      <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full" />
                       <span>{connection?.displayName || t("connected")}</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
+                    <div className="gap-1 flex items-center text-[11px] text-(--color-grey-vibrant)">
                       <span className="h-1.5 w-1.5 rounded-full bg-(--color-grey-vibrant)/40" />
                       <span>{t("notConnected")}</span>
                     </div>
@@ -132,7 +132,7 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
           </div>
 
           {/* Supported Media Categories Badges */}
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="gap-1.5 pt-1 flex flex-wrap">
             {config.availableMediaTypes.map((type) => (
               <Badge key={type.id} variant="secondary">
                 <type.icon className="h-3 w-3 text-foreground/70" />
@@ -143,7 +143,7 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
         </div>
 
         {/* Bottom Actions */}
-        <div className="mt-4 flex items-center justify-end gap-2 border-t border-border/40 pt-3">
+        <div className="mt-4 gap-2 pt-3 flex items-center justify-end border-t border-border/40">
           {isConnected && (
             <Button onClick={() => setImportDialogOpen(true)} disabled={isStartingImport}>
               {isStartingImport ? <Spinner /> : <IconCloudDownload className="h-3.5 w-3.5" />}

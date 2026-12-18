@@ -24,15 +24,7 @@ export interface AlertHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export function AlertHeader({ className, children, ref, ...props }: AlertHeaderProps) {
   return (
-    <div
-      ref={ref}
-      data-slot="alert-header"
-      className={cn(
-        "font-heading flex flex-wrap items-center gap-1.5 text-[13px] leading-snug font-semibold text-current text-start",
-        className
-      )}
-      {...props}
-    >
+    <div ref={ref} data-slot="alert-header" className={cn("gap-1.5 leading-snug font-semibold flex flex-wrap items-center text-start font-heading text-[13px] text-current", className)} {...props}>
       {children}
     </div>
   )

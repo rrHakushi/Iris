@@ -1,24 +1,9 @@
 "use client"
 
 import * as React from "react"
-import {
-  Avatar,
-  AvatarFallback,
-  Button,
-  ButtonGroup,
-  Dock,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
+import { Avatar, AvatarFallback, Button, ButtonGroup, Dock, Separator } from "@NamelessLiberty/hephaestus"
 import type { DockEffect, DockItemData } from "@NamelessLiberty/hephaestus"
-import {
-  IconCompass,
-  IconFolder,
-  IconHome,
-  IconLayoutGrid,
-  IconSearch,
-  IconSettings,
-  IconSparkles,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconCompass, IconFolder, IconHome, IconLayoutGrid, IconSearch, IconSettings, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 
 const EFFECTS: DockEffect[] = ["frost", "blur", "none"]
 const MIN_VISIBLE = 3
@@ -28,10 +13,7 @@ const DEMO_BADGE_TRENDING = 12
 const DEMO_BADGE_LIBRARY = 3
 const MAX_VISIBLE_OPTIONS = [MIN_VISIBLE, DEFAULT_VISIBLE, MAX_VISIBLE]
 
-function buildDockItems(
-  activeId: string,
-  setActiveId: (id: string) => void
-): DockItemData[] {
+function buildDockItems(activeId: string, setActiveId: (id: string) => void): DockItemData[] {
   return [
     {
       id: "home",
@@ -94,25 +76,17 @@ function DockPlayground() {
   const items = buildDockItems(activeId, setActiveId)
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <h3 className="font-heading text-base font-semibold text-start">
-        Playground
-      </h3>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
 
-      <div className="flex min-h-40 items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))] p-6">
+      <div className="min-h-40 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))]">
         <Dock
           items={items}
           effect={effect}
           maxVisible={maxVisible}
           isPreview
           leading={
-            <Button
-              variant="ghost"
-              size="s"
-              iconOnly
-              className="rounded-full"
-              aria-label="App launcher"
-            >
+            <Button variant="ghost" size="s" iconOnly className="rounded-full" aria-label="App launcher">
               <IconLayoutGrid />
             </Button>
           }
@@ -124,16 +98,12 @@ function DockPlayground() {
         />
       </div>
 
-      <div className="flex flex-wrap gap-6">
+      <div className="gap-6 flex flex-wrap">
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-(--color-grey-vibrant)">Effect</p>
           <ButtonGroup size="xs" attached>
             {EFFECTS.map((opt) => (
-              <Button
-                key={opt}
-                variant={effect === opt ? "primary" : "outline"}
-                onClick={() => setEffect(opt)}
-              >
+              <Button key={opt} variant={effect === opt ? "primary" : "outline"} onClick={() => setEffect(opt)}>
                 {opt}
               </Button>
             ))}
@@ -141,16 +111,10 @@ function DockPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-grey-vibrant)">
-            Max Visible
-          </p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Max Visible</p>
           <ButtonGroup size="xs" attached>
             {MAX_VISIBLE_OPTIONS.map((count) => (
-              <Button
-                key={count}
-                variant={maxVisible === count ? "primary" : "outline"}
-                onClick={() => setMaxVisible(count)}
-              >
+              <Button key={count} variant={maxVisible === count ? "primary" : "outline"} onClick={() => setMaxVisible(count)}>
                 {count}
               </Button>
             ))}
@@ -163,13 +127,10 @@ function DockPlayground() {
 
 export default function DockPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="max-w-4xl space-y-6 p-6 mx-auto">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">Dock</h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Floating navigation dock with glass effects, active indicators,
-          long-press sub-menus (hold Explore), and automatic overflow menu.
-        </p>
+        <h2 className="text-2xl font-bold tracking-tight font-heading">Dock</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Floating navigation dock with glass effects, active indicators, long-press sub-menus (hold Explore), and automatic overflow menu.</p>
       </header>
 
       <DockPlayground />

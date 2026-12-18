@@ -25,23 +25,7 @@ import {
   cn,
   toast,
 } from "@NamelessLiberty/hephaestus"
-import {
-  IconArrowLeft,
-  IconCheck,
-  IconCopy,
-  IconDownload,
-  IconExternalLink,
-  IconFingerprint,
-  IconLink,
-  IconPencil,
-  IconPlus,
-  IconRestore,
-  IconSparkles,
-  IconStar,
-  IconStarFilled,
-  IconTrash,
-  IconX,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconArrowLeft, IconCheck, IconCopy, IconDownload, IconExternalLink, IconFingerprint, IconLink, IconPencil, IconPlus, IconRestore, IconSparkles, IconStar, IconStarFilled, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { generateTotpCode, getTotpRemainingSeconds } from "@NamelessLiberty/akaromi/lib/pass-totp"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { BITWARDEN_MATCH_LABELS, extractDomain } from "@NamelessLiberty/akaromi/lib/pass-matching"
@@ -151,7 +135,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
   }, [item])
 
   if (!item) {
-    return <div className="hidden h-full flex-1 sm:block" />
+    return <div className="sm:block hidden h-full flex-1" />
   }
 
   const isTrash = item.deletedAt !== null
@@ -186,11 +170,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
       setShowEmailField(Boolean(loginData.username && loginData.email))
       setDraftPassword(loginData.password || "")
       setDraftAdditionalPasswords(loginData.additionalPasswords?.map((p) => ({ id: p.id, name: p.name, value: p.value })) || [])
-      setDraftUris(
-        loginData.uris && loginData.uris.length > 0
-          ? loginData.uris.map((u) => ({ uri: u.uri, match: u.match || "BASE_DOMAIN" }))
-          : [{ uri: "", match: "BASE_DOMAIN" }]
-      )
+      setDraftUris(loginData.uris && loginData.uris.length > 0 ? loginData.uris.map((u) => ({ uri: u.uri, match: u.match || "BASE_DOMAIN" })) : [{ uri: "", match: "BASE_DOMAIN" }])
       setDraftTotpSecret(loginData.totpSecret || "")
       setDraftCustomFields(loginData.customFields ? [...loginData.customFields] : [])
       setDraftNotes(loginData.notes || "")
@@ -236,9 +216,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
       let payload: DecryptedCipherData
 
       if (subtype === "login") {
-        const validUris = draftUris
-          .map((u) => ({ uri: u.uri.trim(), match: u.match || "BASE_DOMAIN" }))
-          .filter((u) => u.uri.length > 0)
+        const validUris = draftUris.map((u) => ({ uri: u.uri.trim(), match: u.match || "BASE_DOMAIN" })).filter((u) => u.uri.length > 0)
 
         const validAdditional = draftAdditionalPasswords
           .filter((p) => p.name.trim() || p.value)
@@ -314,10 +292,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
   const handleGenerateSsh = async () => {
     setIsGeneratingSsh(true)
     try {
-      const generated = await generateSshKeypair(
-        draftSshAlgorithm,
-        draftTitle ? `${draftTitle.toLowerCase().replace(/\s+/g, "-")}@iris` : "user@iris"
-      )
+      const generated = await generateSshKeypair(draftSshAlgorithm, draftTitle ? `${draftTitle.toLowerCase().replace(/\s+/g, "-")}@iris` : "user@iris")
       setDraftPublicKey(generated.publicKeyOpenSsh)
       setDraftPrivateKey(generated.privateKeyPem)
       setDraftFingerprint(generated.fingerprintSha256)
@@ -344,9 +319,9 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
   const primaryDomain = loginData?.uris?.[0]?.uri ? extractDomain(loginData.uris[0].uri) : null
 
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col overflow-y-auto">
+    <div className="min-w-0 flex h-full flex-1 flex-col overflow-y-auto">
       {onBack && (
-        <div className="flex items-center gap-2 border-b border-(--border) bg-(--surface)/60 px-4 py-2 sm:hidden">
+        <div className="gap-2 px-4 py-2 sm:hidden flex items-center border-b border-(--border) bg-(--surface)/60">
           <Button variant="ghost" size="s" onClick={onBack} startIcon={<IconArrowLeft />}>
             Back to list
           </Button>
@@ -354,44 +329,27 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
       )}
 
       {/* Detail Header */}
-      <div className="flex flex-col gap-4 border-b border-(--border) bg-(--surface)/40 p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3.5">
+      <div className="gap-4 p-5 sm:p-6 flex flex-col border-b border-(--border) bg-(--surface)/40">
+        <div className="gap-4 flex items-start justify-between">
+          <div className="min-w-0 gap-3.5 flex flex-1 items-center">
             <CipherIcon item={item} size="lg" />
 
             <div className="min-w-0 flex-1">
               {isEditing ? (
-                <Input
-                  value={draftTitle}
-                  onChange={(e) => setDraftTitle(e.target.value)}
-                  placeholder={t("titleRequired")}
-                  autoFocus
-                  className="max-w-md font-semibold"
-                />
+                <Input value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} placeholder={t("titleRequired")} autoFocus className="max-w-md font-semibold" />
               ) : (
                 <>
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate text-lg font-bold text-(--foreground)">{item.title}</h2>
+                  <div className="gap-2 flex items-center">
+                    <h2 className="text-lg font-bold truncate text-(--foreground)">{item.title}</h2>
                     {!isTrash && (
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        iconOnly
-                        onClick={() => toggleFavorite(item.id)}
-                        aria-label={item.favorite ? "Unfavorite" : "Favorite"}
-                      >
+                      <Button variant="ghost" size="xs" iconOnly onClick={() => toggleFavorite(item.id)} aria-label={item.favorite ? "Unfavorite" : "Favorite"}>
                         {item.favorite ? <IconStarFilled className="text-(--color-warning-vibrant)" /> : <IconStar />}
                       </Button>
                     )}
                   </div>
 
                   {primaryDomain && (
-                    <a
-                      href={loginData?.uris?.[0]?.uri}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-0.5 inline-flex items-center gap-1 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
-                    >
+                    <a href={loginData?.uris?.[0]?.uri} target="_blank" rel="noopener noreferrer" className="mt-0.5 gap-1 text-xs inline-flex items-center text-(--color-grey-vibrant) hover:text-(--foreground)">
                       <span className="truncate">{loginData?.uris?.[0]?.uri}</span>
                       <IconExternalLink className="size-3 shrink-0" />
                     </a>
@@ -401,7 +359,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="gap-1.5 flex shrink-0 items-center">
             {isEditing ? (
               <>
                 <Button variant="outline" size="s" onClick={() => setIsEditing(false)} disabled={isSaving} startIcon={<IconX />}>
@@ -455,7 +413,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                 {isEditing ? (
                   <>
                     {showEmailField ? (
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
                         <div className="space-y-1.5">
                           <Label size="s">{t("username")}</Label>
                           <Input value={draftUsername} onChange={(e) => setDraftUsername(e.target.value)} placeholder={t("username")} />
@@ -509,13 +467,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                         placeholder={t("password")}
                         className="font-mono"
                         endAdornment={
-                          <InputGroupButton
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => setGeneratorTarget("main")}
-                            aria-label={t("generatePassword")}
-                          >
+                          <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setGeneratorTarget("main")} aria-label={t("generatePassword")}>
                             <IconSparkles className="size-3.5" />
                           </InputGroupButton>
                         }
@@ -535,7 +487,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                     {draftAdditionalPasswords.map((ap, idx) => {
                       const apEntropy = ap.value ? calculatePasswordEntropy(ap.value) : null
                       return (
-                        <div key={ap.id} className="flex items-start gap-2 pt-1">
+                        <div key={ap.id} className="gap-2 pt-1 flex items-start">
                           <Input
                             size="s"
                             value={ap.name}
@@ -547,7 +499,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                             placeholder={t("passwordName")}
                             className="w-1/3"
                           />
-                          <div className="min-w-0 flex-1 space-y-2">
+                          <div className="min-w-0 space-y-2 flex-1">
                             <PasswordInput
                               size="s"
                               revealOnFocus
@@ -562,13 +514,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                               placeholder={t("password")}
                               className="font-mono"
                               endAdornment={
-                                <InputGroupButton
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon-xs"
-                                  onClick={() => setGeneratorTarget(ap.id)}
-                                  aria-label={t("generatePassword")}
-                                >
+                                <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={() => setGeneratorTarget(ap.id)} aria-label={t("generatePassword")}>
                                   <IconSparkles className="size-3.5" />
                                 </InputGroupButton>
                               }
@@ -584,29 +530,14 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                               />
                             )}
                           </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="xs"
-                            iconOnly
-                            onClick={() => setDraftAdditionalPasswords(draftAdditionalPasswords.filter((_, i) => i !== idx))}
-                            aria-label={t("removePassword")}
-                          >
+                          <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setDraftAdditionalPasswords(draftAdditionalPasswords.filter((_, i) => i !== idx))} aria-label={t("removePassword")}>
                             <IconTrash className="text-(--color-negative-vibrant)" />
                           </Button>
                         </div>
                       )
                     })}
 
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      onClick={() =>
-                        setDraftAdditionalPasswords([...draftAdditionalPasswords, { id: crypto.randomUUID(), name: "", value: "" }])
-                      }
-                      startIcon={<IconPlus />}
-                    >
+                    <Button type="button" variant="ghost" size="xs" onClick={() => setDraftAdditionalPasswords([...draftAdditionalPasswords, { id: crypto.randomUUID(), name: "", value: "" }])} startIcon={<IconPlus />}>
                       Add Password
                     </Button>
                   </>
@@ -614,7 +545,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   loginData && (
                     <>
                       {loginData.username && (
-                        <div className="flex items-center justify-between border-b border-(--border)/40 py-1 last:border-0">
+                        <div className="py-1 flex items-center justify-between border-b border-(--border)/40 last:border-0">
                           <div>
                             <Text size="xs" color="muted">
                               {!loginData.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginData.username) ? "Email" : "Username"}
@@ -630,7 +561,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       )}
 
                       {loginData.email && (
-                        <div className="flex items-center justify-between border-b border-(--border)/40 py-1 last:border-0">
+                        <div className="py-1 flex items-center justify-between border-b border-(--border)/40 last:border-0">
                           <div>
                             <Text size="xs" color="muted">
                               {t("email")}
@@ -647,19 +578,12 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
 
                       {loginData.password && (
                         <div className="space-y-2 py-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <div
-                              tabIndex={0}
-                              onFocus={() => setRevealPassword(true)}
-                              onBlur={() => setRevealPassword(false)}
-                              className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none"
-                            >
+                          <div className="gap-2 flex items-center justify-between">
+                            <div tabIndex={0} onFocus={() => setRevealPassword(true)} onBlur={() => setRevealPassword(false)} className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none">
                               <Text size="xs" color="muted">
                                 {t("password")}
                               </Text>
-                              <p className="font-mono text-sm font-semibold break-all text-(--foreground)">
-                                {revealPassword ? loginData.password : "••••••••••••••••"}
-                              </p>
+                              <p className="text-sm font-semibold font-mono break-all text-(--foreground)">{revealPassword ? loginData.password : "••••••••••••••••"}</p>
                             </div>
                             <Button variant="ghost" size="s" iconOnly onClick={() => copySensitiveText(loginData.password, "Password")} aria-label={t("copyPassword")}>
                               <IconCopy />
@@ -684,8 +608,8 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                         const isRevealed = Boolean(revealedAdditional[ap.id])
                         const apEntropy = ap.value ? calculatePasswordEntropy(ap.value) : null
                         return (
-                          <div key={ap.id} className="space-y-2 border-t border-(--border)/40 py-1 pt-2">
-                            <div className="flex items-center justify-between gap-2">
+                          <div key={ap.id} className="space-y-2 py-1 pt-2 border-t border-(--border)/40">
+                            <div className="gap-2 flex items-center justify-between">
                               <div
                                 tabIndex={0}
                                 onFocus={() => setRevealedAdditional((prev) => ({ ...prev, [ap.id]: true }))}
@@ -695,9 +619,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                                 <Text size="xs" color="muted">
                                   {ap.name || "Password"}
                                 </Text>
-                                <p className="font-mono text-sm font-semibold break-all text-(--foreground)">
-                                  {isRevealed ? ap.value : "••••••••••••"}
-                                </p>
+                                <p className="text-sm font-semibold font-mono break-all text-(--foreground)">{isRevealed ? ap.value : "••••••••••••"}</p>
                               </div>
                               <Button variant="ghost" size="s" iconOnly onClick={() => copySensitiveText(ap.value, ap.name || "Password")} aria-label={t("copyPassword")}>
                                 <IconCopy />
@@ -726,34 +648,24 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             {isEditing ? (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-                    2-Step Verification (TOTP)
-                  </CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">2-Step Verification (TOTP)</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <PasswordInput
-                    revealOnFocus
-                    value={draftTotpSecret}
-                    onChange={(e) => setDraftTotpSecret(e.target.value)}
-                    placeholder={t("totpSecretPlaceholder")}
-                    className="font-mono uppercase"
-                  />
+                  <PasswordInput revealOnFocus value={draftTotpSecret} onChange={(e) => setDraftTotpSecret(e.target.value)} placeholder={t("totpSecretPlaceholder")} className="font-mono uppercase" />
                 </CardContent>
               </Card>
             ) : (
               loginData?.totpSecret && (
                 <Card size="s">
-                  <CardContent className="flex items-center justify-between gap-4">
+                  <CardContent className="gap-4 flex items-center justify-between">
                     <div className="min-w-0 space-y-2">
-                      <span className="block text-xs font-bold tracking-wider text-(--color-grey-vibrant) uppercase">
-                        TOTP Code
-                      </span>
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs font-bold tracking-wider block text-(--color-grey-vibrant) uppercase">TOTP Code</span>
+                      <div className="gap-2.5 flex flex-wrap items-center">
                         <button
                           type="button"
                           onClick={() => copySensitiveText(totpCode, "2FA Code")}
                           title={t("clickToCopyCode")}
-                          className="cursor-pointer rounded-xl border border-(--border) bg-(--accent)/40 px-3.5 py-1.5 font-mono text-2xl font-bold tracking-[0.18em] text-(--foreground) tabular-nums transition-colors hover:border-(--color-primary-vibrant)/50 hover:bg-(--accent)/70 active:scale-[0.98]"
+                          className="rounded-xl px-3.5 py-1.5 text-2xl font-bold cursor-pointer border border-(--border) bg-(--accent)/40 font-mono tracking-[0.18em] text-(--foreground) tabular-nums transition-colors hover:border-(--color-primary-vibrant)/50 hover:bg-(--accent)/70 active:scale-[0.98]"
                         >
                           {totpCode.slice(0, 3)} {totpCode.slice(3)}
                         </button>
@@ -762,10 +674,10 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                             type="button"
                             onClick={() => copySensitiveText(nextTotpCode, "Next 2FA Code")}
                             title={t("clickToCopyNextCode")}
-                            className="cursor-pointer rounded-lg border border-transparent px-2 py-1 text-xs text-(--color-grey-vibrant) transition-colors hover:border-(--border) hover:bg-(--accent)/40 hover:text-(--foreground)"
+                            className="px-2 py-1 text-xs cursor-pointer rounded-lg border border-transparent text-(--color-grey-vibrant) transition-colors hover:border-(--border) hover:bg-(--accent)/40 hover:text-(--foreground)"
                           >
                             Next:{" "}
-                            <span className="font-mono font-semibold tabular-nums">
+                            <span className="font-semibold font-mono tabular-nums">
                               {nextTotpCode.slice(0, 3)} {nextTotpCode.slice(3)}
                             </span>
                           </button>
@@ -773,13 +685,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       </div>
                     </div>
 
-                    <ProgressRing
-                      value={totpSecondsRemaining}
-                      maxValue={30}
-                      size="m"
-                      variant={totpSecondsRemaining <= 5 ? "negative" : totpSecondsRemaining <= 10 ? "warning" : "primary"}
-                      label={`${totpSecondsRemaining}s`}
-                    />
+                    <ProgressRing value={totpSecondsRemaining} maxValue={30} size="m" variant={totpSecondsRemaining <= 5 ? "negative" : totpSecondsRemaining <= 10 ? "warning" : "primary"} label={`${totpSecondsRemaining}s`} />
                   </CardContent>
                 </Card>
               )
@@ -791,8 +697,8 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("passkey")}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center gap-3 rounded-xl border border-(--border) bg-(--accent)/30 p-3">
-                    <div className="flex size-9 items-center justify-center rounded-xl border border-(--border) bg-(--surface) text-(--foreground)">
+                  <div className="gap-3 rounded-xl p-3 flex items-center border border-(--border) bg-(--accent)/30">
+                    <div className="size-9 rounded-xl flex items-center justify-center border border-(--border) bg-(--surface) text-(--foreground)">
                       <IconFingerprint className="size-5" />
                     </div>
                     <div>
@@ -815,7 +721,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {draftUris.map((u, i) => (
-                    <div key={i} className="flex items-center gap-2">
+                    <div key={i} className="gap-2 flex items-center">
                       <IconLink className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                       <Input
                         value={u.uri}
@@ -851,9 +757,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                         variant="ghost"
                         size="s"
                         iconOnly
-                        onClick={() =>
-                          setDraftUris(draftUris.length === 1 ? [{ uri: "", match: "BASE_DOMAIN" }] : draftUris.filter((_, idx) => idx !== i))
-                        }
+                        onClick={() => setDraftUris(draftUris.length === 1 ? [{ uri: "", match: "BASE_DOMAIN" }] : draftUris.filter((_, idx) => idx !== i))}
                         aria-label={t("removeAddress")}
                       >
                         <IconTrash className="text-(--color-negative-vibrant)" />
@@ -874,7 +778,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   </CardHeader>
                   <CardContent className="space-y-1.5">
                     {loginData.uris.map((u, i) => (
-                      <div key={i} className="flex items-center justify-between rounded-xl border border-(--border)/60 bg-(--accent)/25 px-3 py-2 text-xs">
+                      <div key={i} className="rounded-xl px-3 py-2 text-xs flex items-center justify-between border border-(--border)/60 bg-(--accent)/25">
                         <a href={u.uri} target="_blank" rel="noopener noreferrer" className="truncate text-(--foreground) hover:underline">
                           {u.uri}
                         </a>
@@ -904,25 +808,17 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   type="button"
                   onFocus={() => setRevealNotes(true)}
                   onClick={() => setRevealNotes(true)}
-                  className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 text-start font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                  className="rounded-xl p-4 text-xs w-full cursor-pointer border border-(--border)/60 bg-(--accent)/25 text-start font-mono text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
                 >
                   ••••••••••••••••••••••••••••••••
                 </button>
               ) : isEditing ? (
-                <Textarea
-                  autoFocus
-                  value={draftNoteContent}
-                  onChange={(e) => setDraftNoteContent(e.target.value)}
-                  onBlur={() => setRevealNotes(false)}
-                  placeholder={t("notesPlaceholder")}
-                  rows={10}
-                  className="font-mono"
-                />
+                <Textarea autoFocus value={draftNoteContent} onChange={(e) => setDraftNoteContent(e.target.value)} onBlur={() => setRevealNotes(false)} placeholder={t("notesPlaceholder")} rows={10} className="font-mono" />
               ) : (
                 <div
                   tabIndex={0}
                   onBlur={() => setRevealNotes(false)}
-                  className="rounded-xl border border-(--border)/60 bg-(--background)/50 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-(--foreground) outline-none select-text"
+                  className="rounded-xl p-4 text-xs leading-relaxed border border-(--border)/60 bg-(--background)/50 font-mono whitespace-pre-wrap text-(--foreground) outline-none select-text"
                 >
                   {noteData?.notes || "(Empty note)"}
                 </div>
@@ -952,7 +848,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                     <Label size="s">{t("cardNumber")}</Label>
                     <Input value={draftCardNumber} onChange={(e) => setDraftCardNumber(e.target.value)} className="font-mono" />
                   </div>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="gap-3 sm:grid-cols-3 grid grid-cols-2">
                     <div className="space-y-1.5">
                       <Label size="s">{t("expires")}</Label>
                       <Input value={draftCardExp} onChange={(e) => setDraftCardExp(e.target.value)} maxLength={5} className="font-mono" />
@@ -961,7 +857,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       <Label size="s">{t("securityCode")}</Label>
                       <PasswordInput revealOnFocus value={draftCardCvv} onChange={(e) => setDraftCardCvv(e.target.value)} maxLength={4} className="font-mono" />
                     </div>
-                    <div className="col-span-2 space-y-1.5 sm:col-span-1">
+                    <div className="space-y-1.5 sm:col-span-1 col-span-2">
                       <Label size="s">{t("cardPin")}</Label>
                       <PasswordInput revealOnFocus value={draftCardPin} onChange={(e) => setDraftCardPin(e.target.value)} maxLength={8} className="font-mono" />
                     </div>
@@ -971,7 +867,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                 cardData && (
                   <>
                     {cardData.cardHolder && (
-                      <div className="flex items-center justify-between border-b border-(--border)/40 py-1">
+                      <div className="py-1 flex items-center justify-between border-b border-(--border)/40">
                         <div>
                           <Text size="xs" color="muted">
                             {t("cardholderName")}
@@ -987,19 +883,12 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                     )}
 
                     {cardData.cardNumber && (
-                      <div className="flex items-center justify-between border-b border-(--border)/40 py-1">
-                        <div
-                          tabIndex={0}
-                          onFocus={() => setRevealCardNumber(true)}
-                          onBlur={() => setRevealCardNumber(false)}
-                          className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none"
-                        >
+                      <div className="py-1 flex items-center justify-between border-b border-(--border)/40">
+                        <div tabIndex={0} onFocus={() => setRevealCardNumber(true)} onBlur={() => setRevealCardNumber(false)} className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none">
                           <Text size="xs" color="muted">
                             {t("cardNumber")}
                           </Text>
-                          <p className="font-mono text-sm font-semibold text-(--foreground)">
-                            {revealCardNumber ? cardData.cardNumber.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${cardData.cardNumber.slice(-4)}`}
-                          </p>
+                          <p className="text-sm font-semibold font-mono text-(--foreground)">{revealCardNumber ? cardData.cardNumber.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${cardData.cardNumber.slice(-4)}`}</p>
                         </div>
                         <Button variant="ghost" size="s" iconOnly onClick={() => copySensitiveText(cardData.cardNumber, "Card Number")} aria-label={t("copyCardNumber")}>
                           <IconCopy />
@@ -1007,25 +896,20 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       </div>
                     )}
 
-                    <div className="grid grid-cols-2 gap-3 py-1">
+                    <div className="gap-3 py-1 grid grid-cols-2">
                       <div>
                         <Text size="xs" color="muted">
                           {t("expires")}
                         </Text>
-                        <p className="font-mono text-sm font-semibold text-(--foreground)">{cardData.cardExp || "••/••"}</p>
+                        <p className="text-sm font-semibold font-mono text-(--foreground)">{cardData.cardExp || "••/••"}</p>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <div
-                          tabIndex={0}
-                          onFocus={() => setRevealCardCvv(true)}
-                          onBlur={() => setRevealCardCvv(false)}
-                          className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none"
-                        >
+                        <div tabIndex={0} onFocus={() => setRevealCardCvv(true)} onBlur={() => setRevealCardCvv(false)} className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none">
                           <Text size="xs" color="muted">
                             Security Code (CVV)
                           </Text>
-                          <p className="font-mono text-sm font-semibold text-(--foreground)">{revealCardCvv ? cardData.cardCvv : "•••"}</p>
+                          <p className="text-sm font-semibold font-mono text-(--foreground)">{revealCardCvv ? cardData.cardCvv : "•••"}</p>
                         </div>
                         <Button variant="ghost" size="s" iconOnly onClick={() => copySensitiveText(cardData.cardCvv, "CVV")} aria-label={t("copyCvv")}>
                           <IconCopy />
@@ -1034,17 +918,12 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                     </div>
 
                     {cardData.cardPin && (
-                      <div className="flex items-center justify-between border-t border-(--border)/40 pt-2">
-                        <div
-                          tabIndex={0}
-                          onFocus={() => setRevealCardPin(true)}
-                          onBlur={() => setRevealCardPin(false)}
-                          className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none"
-                        >
+                      <div className="pt-2 flex items-center justify-between border-t border-(--border)/40">
+                        <div tabIndex={0} onFocus={() => setRevealCardPin(true)} onBlur={() => setRevealCardPin(false)} className="min-w-0 flex-1 cursor-pointer rounded-lg outline-none">
                           <Text size="xs" color="muted">
                             {t("cardPin")}
                           </Text>
-                          <p className="font-mono text-sm font-semibold text-(--foreground)">{revealCardPin ? cardData.cardPin : "••••"}</p>
+                          <p className="text-sm font-semibold font-mono text-(--foreground)">{revealCardPin ? cardData.cardPin : "••••"}</p>
                         </div>
                         <Button variant="ghost" size="s" iconOnly onClick={() => copySensitiveText(cardData.cardPin!, "PIN")} aria-label={t("copyPin")}>
                           <IconCopy />
@@ -1106,12 +985,12 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
               ) : (
                 sshData && (
                   <>
-                    <div className="flex items-center justify-between border-b border-(--border)/40 py-1">
+                    <div className="py-1 flex items-center justify-between border-b border-(--border)/40">
                       <div className="min-w-0 flex-1">
                         <Text size="xs" color="muted">
                           Fingerprint
                         </Text>
-                        <p className="truncate font-mono text-xs font-semibold text-(--foreground)">{sshData.fingerprint}</p>
+                        <p className="text-xs font-semibold truncate font-mono text-(--foreground)">{sshData.fingerprint}</p>
                       </div>
                       <Button variant="ghost" size="s" iconOnly onClick={() => copySensitiveText(sshData.fingerprint, "Fingerprint")}>
                         <IconCopy />
@@ -1127,9 +1006,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                           Copy
                         </Button>
                       </div>
-                      <div className="max-h-24 overflow-y-auto rounded-xl border border-(--border)/60 bg-(--background)/50 p-3 font-mono text-[11px] text-(--foreground)">
-                        {sshData.publicKey}
-                      </div>
+                      <div className="max-h-24 rounded-xl p-3 overflow-y-auto border border-(--border)/60 bg-(--background)/50 font-mono text-[11px] text-(--foreground)">{sshData.publicKey}</div>
                     </div>
 
                     {sshData.privateKey && (
@@ -1138,7 +1015,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                           <Text size="xs" color="muted">
                             Private Key (PEM)
                           </Text>
-                          <div className="flex items-center gap-1">
+                          <div className="gap-1 flex items-center">
                             <Button variant="ghost" size="xs" onClick={() => copySensitiveText(sshData.privateKey, "Private Key")} startIcon={<IconCopy />}>
                               Copy
                             </Button>
@@ -1151,7 +1028,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                           <div
                             tabIndex={0}
                             onBlur={() => setRevealPrivateKey(false)}
-                            className="max-h-36 overflow-y-auto rounded-xl border border-(--border)/60 bg-(--background)/50 p-3 font-mono text-[10px] text-(--foreground) outline-none"
+                            className="max-h-36 rounded-xl p-3 overflow-y-auto border border-(--border)/60 bg-(--background)/50 font-mono text-[10px] text-(--foreground) outline-none"
                           >
                             {sshData.privateKey}
                           </div>
@@ -1160,7 +1037,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                             type="button"
                             onFocus={() => setRevealPrivateKey(true)}
                             onClick={() => setRevealPrivateKey(true)}
-                            className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-2.5 text-start font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                            className="rounded-xl p-2.5 text-xs w-full cursor-pointer border border-(--border)/60 bg-(--accent)/25 text-start font-mono text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
                           >
                             ••••••••••••••••••••••••••••••••••••••••
                           </button>
@@ -1182,7 +1059,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
             <CardContent className="space-y-3">
               {isEditing ? (
                 <>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
                     <div className="space-y-1.5">
                       <Label size="s">{t("fullName")}</Label>
                       <Input value={draftFullName} onChange={(e) => setDraftFullName(e.target.value)} />
@@ -1192,7 +1069,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       <Input type="email" value={draftIdentityEmail} onChange={(e) => setDraftIdentityEmail(e.target.value)} />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
                     <div className="space-y-1.5">
                       <Label size="s">{t("phoneNumber")}</Label>
                       <Input value={draftPhone} onChange={(e) => setDraftPhone(e.target.value)} />
@@ -1211,7 +1088,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                 identityData && (
                   <>
                     {identityData.fullName && (
-                      <div className="flex items-center justify-between border-b border-(--border)/40 py-1">
+                      <div className="py-1 flex items-center justify-between border-b border-(--border)/40">
                         <div>
                           <Text size="xs" color="muted">
                             {t("fullName")}
@@ -1226,7 +1103,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       </div>
                     )}
                     {identityData.email && (
-                      <div className="flex items-center justify-between border-b border-(--border)/40 py-1">
+                      <div className="py-1 flex items-center justify-between border-b border-(--border)/40">
                         <div>
                           <Text size="xs" color="muted">
                             {t("email")}
@@ -1241,7 +1118,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       </div>
                     )}
                     {identityData.phone && (
-                      <div className="flex items-center justify-between border-b border-(--border)/40 py-1">
+                      <div className="py-1 flex items-center justify-between border-b border-(--border)/40">
                         <div>
                           <Text size="xs" color="muted">
                             Phone
@@ -1256,7 +1133,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                       </div>
                     )}
                     {identityData.address && (
-                      <div className="flex items-center justify-between py-1">
+                      <div className="py-1 flex items-center justify-between">
                         <div>
                           <Text size="xs" color="muted">
                             {t("address")}
@@ -1278,10 +1155,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
         )}
 
         {/* Custom Fields */}
-        {(isEditing && (subtype === "login" || subtype === "other")) ||
-        (!isEditing &&
-          ((subtype === "login" && loginData?.customFields?.length) ||
-            (subtype === "other" && otherData?.customFields?.length))) ? (
+        {(isEditing && (subtype === "login" || subtype === "other")) || (!isEditing && ((subtype === "login" && loginData?.customFields?.length) || (subtype === "other" && otherData?.customFields?.length))) ? (
           <Card>
             <CardHeader>
               <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("customFields")}</CardTitle>
@@ -1290,7 +1164,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
               {isEditing ? (
                 <>
                   {draftCustomFields.map((cf, i) => (
-                    <div key={i} className="flex items-center gap-2">
+                    <div key={i} className="gap-2 flex items-center">
                       <Input
                         size="s"
                         value={cf.name}
@@ -1314,25 +1188,12 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                         placeholder={t("fieldValue")}
                         className="flex-1"
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        iconOnly
-                        onClick={() => setDraftCustomFields(draftCustomFields.filter((_, idx) => idx !== i))}
-                        aria-label={t("removeCustomField")}
-                      >
+                      <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setDraftCustomFields(draftCustomFields.filter((_, idx) => idx !== i))} aria-label={t("removeCustomField")}>
                         <IconTrash className="text-(--color-negative-vibrant)" />
                       </Button>
                     </div>
                   ))}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => setDraftCustomFields([...draftCustomFields, { name: "", value: "", isHidden: false }])}
-                    startIcon={<IconPlus />}
-                  >
+                  <Button type="button" variant="ghost" size="xs" onClick={() => setDraftCustomFields([...draftCustomFields, { name: "", value: "", isHidden: false }])} startIcon={<IconPlus />}>
                     Add Custom Field
                   </Button>
                 </>
@@ -1340,7 +1201,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                 ((subtype === "login" ? loginData?.customFields : otherData?.customFields) ?? []).map((cf, idx) => {
                   const isRevealed = Boolean(revealedCustom[idx])
                   return (
-                    <div key={idx} className="flex items-center justify-between border-b border-(--border)/40 py-1 last:border-0">
+                    <div key={idx} className="py-1 flex items-center justify-between border-b border-(--border)/40 last:border-0">
                       <div
                         tabIndex={cf.isHidden ? 0 : undefined}
                         onFocus={cf.isHidden ? () => setRevealedCustom((prev) => ({ ...prev, [idx]: true })) : undefined}
@@ -1382,25 +1243,14 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
                   type="button"
                   onFocus={() => setRevealNotes(true)}
                   onClick={() => setRevealNotes(true)}
-                  className="w-full cursor-pointer rounded-xl border border-(--border)/60 bg-(--accent)/25 p-3 text-start font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                  className="rounded-xl p-3 text-xs w-full cursor-pointer border border-(--border)/60 bg-(--accent)/25 text-start font-mono text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
                 >
                   ••••••••••••••••••••••••••••••••
                 </button>
               ) : isEditing ? (
-                <Textarea
-                  autoFocus
-                  value={draftNotes}
-                  onChange={(e) => setDraftNotes(e.target.value)}
-                  onBlur={() => setRevealNotes(false)}
-                  placeholder={t("optionalNotes")}
-                  rows={3}
-                />
+                <Textarea autoFocus value={draftNotes} onChange={(e) => setDraftNotes(e.target.value)} onBlur={() => setRevealNotes(false)} placeholder={t("optionalNotes")} rows={3} />
               ) : (
-                <div
-                  tabIndex={0}
-                  onBlur={() => setRevealNotes(false)}
-                  className="rounded-xl border border-(--border)/60 bg-(--accent)/25 p-3 text-xs leading-relaxed whitespace-pre-wrap text-(--foreground) outline-none select-text"
-                >
+                <div tabIndex={0} onBlur={() => setRevealNotes(false)} className="rounded-xl p-3 text-xs leading-relaxed border border-(--border)/60 bg-(--accent)/25 whitespace-pre-wrap text-(--foreground) outline-none select-text">
                   {(item.data as any).notes}
                 </div>
               )}
@@ -1435,9 +1285,7 @@ export function PassCipherDetail({ onEditCipher: _onEditCipher, onBack }: { onEd
           if (generatorTarget === "main") {
             setDraftPassword(gen)
           } else if (generatorTarget) {
-            setDraftAdditionalPasswords((prev) =>
-              prev.map((ap) => (ap.id === generatorTarget ? { ...ap, value: gen } : ap))
-            )
+            setDraftAdditionalPasswords((prev) => prev.map((ap) => (ap.id === generatorTarget ? { ...ap, value: gen } : ap)))
           }
           setGeneratorTarget(null)
         }}

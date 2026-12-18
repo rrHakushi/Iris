@@ -22,20 +22,7 @@ import {
   IconCategory,
   IconCheck,
 } from "@NamelessLiberty/hephaestus/icons"
-import {
-  Button,
-  Card,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  Separator,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, Dropdown, DropdownContent, DropdownItem, DropdownTrigger, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Separator, cn } from "@NamelessLiberty/hephaestus"
 import { MultiSelectFilterPopover } from "@NamelessLiberty/borealis"
 import { type DiscoverCategory, type DiscoverSortByOption, type DiscoverSortOrderOption, type DiscoverFilterFacets, DISCOVER_MEDIA_METAS } from "./discover-types"
 
@@ -78,14 +65,7 @@ const CATEGORY_ICON_MAP: Record<DiscoverCategory, React.ReactNode> = {
   studios: <IconBuildingSkyscraper className="size-3.5 shrink-0" />,
 }
 
-const SORT_KEYS: DiscoverSortByOption[] = [
-  "popularity",
-  "score",
-  "favorites",
-  "title",
-  "releaseDate",
-  "updatedAt",
-]
+const SORT_KEYS: DiscoverSortByOption[] = ["popularity", "score", "favorites", "title", "releaseDate", "updatedAt"]
 
 export function DiscoverStatusCard({
   category,
@@ -267,8 +247,8 @@ export function DiscoverStatusCard({
     <Card variant="primary" size="m" className={cn("gap-3 p-4 sm:p-5", className)}>
       {/* 1. TOP ROW: Centered Media & Entity Type Selection Pills */}
       <nav aria-label={t("categoriesLabel")} className="relative flex items-center justify-center overflow-hidden">
-        <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
-          <div className="mx-auto flex w-max items-center gap-1.5">
+        <div className="no-scrollbar py-0.5 flex w-full items-center overflow-x-auto">
+          <div className="gap-1.5 mx-auto flex w-max items-center">
             {DISCOVER_MEDIA_METAS.map((item) => {
               const isActive = item.key === category
 
@@ -280,10 +260,7 @@ export function DiscoverStatusCard({
                   size="s"
                   startIcon={CATEGORY_ICON_MAP[item.key]}
                   aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "shrink-0 rounded-full text-xs",
-                    !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
-                  )}
+                  className={cn("text-xs shrink-0 rounded-full", !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)")}
                 >
                   {t(`categories.${item.key}`)}
                 </Button>
@@ -296,33 +273,15 @@ export function DiscoverStatusCard({
       <Separator />
 
       {/* 2. BOTTOM ROW: Search Bar & Multi-Select Filter Controls */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="gap-3 lg:flex-row lg:items-center lg:justify-between flex flex-col">
         {/* Left: Search input */}
-        <div className="w-full lg:max-w-md lg:flex-1">
+        <div className="lg:max-w-md lg:flex-1 w-full">
           <InputGroup size="m" className="h-9 bg-(--background)/70">
-            <InputGroupAddon align="inline-start">
-              {isSearching ? (
-                <IconLoader2 className="size-4 animate-spin text-primary-vibrant" aria-hidden="true" />
-              ) : (
-                <IconSearch className="size-4" aria-hidden="true" />
-              )}
-            </InputGroupAddon>
-            <InputGroupInput
-              type="text"
-              placeholder={t("searchPlaceholder", { category: t(`categories.${category}`) })}
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="text-xs sm:text-sm"
-            />
+            <InputGroupAddon align="inline-start">{isSearching ? <IconLoader2 className="size-4 animate-spin text-primary-vibrant" aria-hidden="true" /> : <IconSearch className="size-4" aria-hidden="true" />}</InputGroupAddon>
+            <InputGroupInput type="text" placeholder={t("searchPlaceholder", { category: t(`categories.${category}`) })} value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} className="text-xs sm:text-sm" />
             {searchQuery && (
               <InputGroupAddon align="inline-end">
-                <InputGroupButton
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onSearchChange("")}
-                  aria-label={tCommon("clearSearch")}
-                >
+                <InputGroupButton type="button" variant="ghost" size="xs" onClick={() => onSearchChange("")} aria-label={tCommon("clearSearch")}>
                   <IconX className="size-3.5" aria-hidden="true" />
                 </InputGroupButton>
               </InputGroupAddon>
@@ -331,50 +290,29 @@ export function DiscoverStatusCard({
         </div>
 
         {/* Right: Multi-select dropdowns & Sort controls */}
-        <div className="no-scrollbar flex flex-wrap items-center gap-2 overflow-x-auto">
-          {statusOptions.length > 0 && (
-            <MultiSelectFilterPopover label={t("filterLabels.status")} options={statusOptions} selected={selectedStatuses} onChange={onStatusesChange} />
-          )}
+        <div className="no-scrollbar gap-2 flex flex-wrap items-center overflow-x-auto">
+          {statusOptions.length > 0 && <MultiSelectFilterPopover label={t("filterLabels.status")} options={statusOptions} selected={selectedStatuses} onChange={onStatusesChange} />}
 
-          {formatOptions.length > 0 && (
-            <MultiSelectFilterPopover label={formatsLabel} options={formatOptions} selected={selectedFormats} onChange={onFormatsChange} />
-          )}
+          {formatOptions.length > 0 && <MultiSelectFilterPopover label={formatsLabel} options={formatOptions} selected={selectedFormats} onChange={onFormatsChange} />}
 
-          {genreOptions.length > 0 && (
-            <MultiSelectFilterPopover label={genresLabel} options={genreOptions} selected={selectedGenres} onChange={onGenresChange} />
-          )}
+          {genreOptions.length > 0 && <MultiSelectFilterPopover label={genresLabel} options={genreOptions} selected={selectedGenres} onChange={onGenresChange} />}
 
-          {category === "anime" && onSeasonsChange && (
-            <MultiSelectFilterPopover label={t("filterLabels.season")} options={seasonOptions} selected={selectedSeasons || []} onChange={onSeasonsChange} />
-          )}
+          {category === "anime" && onSeasonsChange && <MultiSelectFilterPopover label={t("filterLabels.season")} options={seasonOptions} selected={selectedSeasons || []} onChange={onSeasonsChange} />}
 
-          {yearOptions.length > 0 && (
-            <MultiSelectFilterPopover label={yearsLabel} options={yearOptions} selected={selectedYears} onChange={onYearsChange} />
-          )}
+          {yearOptions.length > 0 && <MultiSelectFilterPopover label={yearsLabel} options={yearOptions} selected={selectedYears} onChange={onYearsChange} />}
 
-          {(category === "music" || artistOptions.length > 0) && onArtistsChange && (
-            <MultiSelectFilterPopover label={t("filterLabels.artists")} options={artistOptions} selected={selectedArtists || []} onChange={onArtistsChange} />
-          )}
+          {(category === "music" || artistOptions.length > 0) && onArtistsChange && <MultiSelectFilterPopover label={t("filterLabels.artists")} options={artistOptions} selected={selectedArtists || []} onChange={onArtistsChange} />}
 
           {/* Sort Dropdown */}
           <Dropdown>
-            <DropdownTrigger
-              variant="outline"
-              size="s"
-              endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-              className="rounded-full bg-(--background)/60 text-xs font-medium text-grey-vibrant hover:text-(--foreground)"
-            >
+            <DropdownTrigger variant="outline" size="s" endIcon={<IconChevronDown className="size-3.5 opacity-60" />} className="text-xs font-medium rounded-full bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)">
               <span>{currentSortLabel}</span>
             </DropdownTrigger>
             <DropdownContent side="bottom" align="end" className="w-48">
               {SORT_KEYS.map((key) => {
                 const isSelected = key === sortBy
                 return (
-                  <DropdownItem
-                    key={key}
-                    onClick={() => onSortByChange(key)}
-                    className={cn("justify-between text-xs", isSelected && "bg-primary-vibrant/10 font-semibold text-primary-vibrant")}
-                  >
+                  <DropdownItem key={key} onClick={() => onSortByChange(key)} className={cn("text-xs justify-between", isSelected && "font-semibold bg-primary-vibrant/10 text-primary-vibrant")}>
                     <span>{t(`sort.${key}`)}</span>
                     {isSelected && <IconCheck className="size-3.5 text-primary-vibrant" />}
                   </DropdownItem>

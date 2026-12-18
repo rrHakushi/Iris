@@ -257,13 +257,7 @@ export default defineBackground(() => {
     const run = async () => {
       if (action === "GET_STATUS") {
         await ensureVaultActive()
-        const s = await browser.storage.local.get([
-          "user",
-          "lastSyncTimestamp",
-          "autoLockMinutes",
-          "pinUnlockEnabled",
-          "pinUnlockData",
-        ])
+        const s = await browser.storage.local.get(["user", "lastSyncTimestamp", "autoLockMinutes", "pinUnlockEnabled", "pinUnlockData"])
         const serverUrl = await Api.getServerUrl()
         let user = (s.user as any) || null
         const pinUnlockEnabled = Boolean(s.pinUnlockEnabled && s.pinUnlockData)
@@ -430,11 +424,7 @@ export default defineBackground(() => {
           await browser.storage.local.set({
             akaromi_pin_lockout: { failedAttempts: pinFailedAttempts, lockoutUntil: pinLockoutUntil },
           })
-          throw new Error(
-            pinFailedAttempts >= 3
-              ? `Incorrect PIN (${pinFailedAttempts}/5 attempts). Please wait 5 seconds.`
-              : `Incorrect PIN (${pinFailedAttempts}/5 attempts)`
-          )
+          throw new Error(pinFailedAttempts >= 3 ? `Incorrect PIN (${pinFailedAttempts}/5 attempts). Please wait 5 seconds.` : `Incorrect PIN (${pinFailedAttempts}/5 attempts)`)
         }
 
         pinFailedAttempts = 0
@@ -501,20 +491,14 @@ export default defineBackground(() => {
       if (action === "SEARCH_LOGINS_FOR_INLINE_FILL") {
         await ensureVaultActive()
         if (!inMemoryVaultKey) return { ciphers: [], isUnlocked: false }
-        const query = String(payload?.query || "").trim().toLowerCase()
+        const query = String(payload?.query || "")
+          .trim()
+          .toLowerCase()
         if (!query) return { ciphers: [], isUnlocked: true }
 
         const matched = inMemoryCiphers.filter((c) => {
           if (!isLoginCipher(c)) return false
-          const hay = [
-            c.title,
-            c.data?.username,
-            c.data?.email,
-            ...(Array.isArray(c.data?.uris) ? c.data.uris.map((u: any) => (typeof u === "string" ? u : u?.uri || "")) : []),
-          ]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase()
+          const hay = [c.title, c.data?.username, c.data?.email, ...(Array.isArray(c.data?.uris) ? c.data.uris.map((u: any) => (typeof u === "string" ? u : u?.uri || "")) : [])].filter(Boolean).join(" ").toLowerCase()
           return hay.includes(query)
         })
 
@@ -699,10 +683,7 @@ export default defineBackground(() => {
           return { success: false, isUnlocked: true, credentials: [], passkeys: [], error: rpCheck.error }
         }
 
-        const rawAllowed =
-          Array.isArray(payload?.allowCredentials) && payload.allowCredentials.length > 0
-            ? payload.allowCredentials.map((c: any) => (typeof c === "string" ? c : c?.id))
-            : null
+        const rawAllowed = Array.isArray(payload?.allowCredentials) && payload.allowCredentials.length > 0 ? payload.allowCredentials.map((c: any) => (typeof c === "string" ? c : c?.id)) : null
         const allowedIds = rawAllowed ? rawAllowed.map(Passkey.normalizeB64) : null
 
         const matched: any[] = []
@@ -753,23 +734,10 @@ export default defineBackground(() => {
         const credIdBytes = crypto.getRandomValues(new Uint8Array(32))
         const credIdB64 = Passkey.bufferToBase64Url(credIdBytes)
 
-        const clientDataJSON = new TextEncoder().encode(
-          JSON.stringify({ type: "webauthn.create", challenge, origin: rpCheck.callerOrigin, crossOrigin: false })
-        )
+        const clientDataJSON = new TextEncoder().encode(JSON.stringify({ type: "webauthn.create", challenge, origin: rpCheck.callerOrigin, crossOrigin: false }))
         const rpIdHash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rpCheck.validatedRpId)))
         const credIdLen = new Uint8Array([(credIdBytes.length >> 8) & 0xff, credIdBytes.length & 0xff])
-        const authData = new Uint8Array([
-          ...rpIdHash,
-          0x45,
-          0,
-          0,
-          0,
-          0,
-          ...new Uint8Array(16),
-          ...credIdLen,
-          ...credIdBytes,
-          ...coseKey,
-        ])
+        const authData = new Uint8Array([...rpIdHash, 0x45, 0, 0, 0, 0, ...new Uint8Array(16), ...credIdLen, ...credIdBytes, ...coseKey])
         const attestationObject = Passkey.encodeCborAttestation(authData)
 
         const passkeyData = {
@@ -860,22 +828,13 @@ export default defineBackground(() => {
         }
 
         const enc = new TextEncoder()
-        const clientDataJSON = enc.encode(
-          JSON.stringify({ type: "webauthn.get", challenge, origin: rpCheck.callerOrigin, crossOrigin: false })
-        )
+        const clientDataJSON = enc.encode(JSON.stringify({ type: "webauthn.get", challenge, origin: rpCheck.callerOrigin, crossOrigin: false }))
         const clientDataHash = new Uint8Array(await crypto.subtle.digest("SHA-256", clientDataJSON))
         const rpIdHash = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(rpCheck.validatedRpId)))
 
         matchedPasskey.signCount = (matchedPasskey.signCount || 0) + 1
         const signCount = matchedPasskey.signCount
-        const authData = new Uint8Array([
-          ...rpIdHash,
-          0x1d,
-          (signCount >>> 24) & 0xff,
-          (signCount >>> 16) & 0xff,
-          (signCount >>> 8) & 0xff,
-          signCount & 0xff,
-        ])
+        const authData = new Uint8Array([...rpIdHash, 0x1d, (signCount >>> 24) & 0xff, (signCount >>> 16) & 0xff, (signCount >>> 8) & 0xff, signCount & 0xff])
 
         const signData = new Uint8Array([...authData, ...clientDataHash])
         const privKey = await crypto.subtle.importKey("jwk", matchedPasskey.privateKey, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"])

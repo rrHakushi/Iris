@@ -16,18 +16,9 @@ export interface AuthHeaderProps {
 /**
  * Header for authentication cards and pages.
  */
-export function AuthHeader({
-  title,
-  description,
-  badgeText,
-  badgeIcon,
-  badgeProps,
-  className,
-  titleClassName,
-  descriptionClassName,
-}: AuthHeaderProps) {
+export function AuthHeader({ title, description, badgeText, badgeIcon, badgeProps, className, titleClassName, descriptionClassName }: AuthHeaderProps) {
   return (
-    <div className={cn("flex flex-col items-start gap-2 text-start", className)}>
+    <div className={cn("gap-2 flex flex-col items-start text-start", className)}>
       {badgeText && (
         <Badge variant="outline" {...badgeProps}>
           {badgeIcon ?? <IconShieldLock />}
@@ -35,17 +26,8 @@ export function AuthHeader({
         </Badge>
       )}
       <div className="space-y-1">
-        <h1 className={cn("text-2xl font-semibold tracking-tight text-(--foreground) sm:text-3xl", titleClassName)}>
-          {title}
-        </h1>
-        <p
-          className={cn(
-            "text-xs leading-relaxed text-balance text-(--color-grey-vibrant) sm:text-sm",
-            descriptionClassName
-          )}
-        >
-          {description}
-        </p>
+        <h1 className={cn("text-2xl font-semibold tracking-tight sm:text-3xl text-(--foreground)", titleClassName)}>{title}</h1>
+        <p className={cn("text-xs leading-relaxed sm:text-sm text-balance text-(--color-grey-vibrant)", descriptionClassName)}>{description}</p>
       </div>
     </div>
   )

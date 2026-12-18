@@ -29,17 +29,7 @@ function normalize(val: string | string[] | undefined): string[] {
   return Array.isArray(val) ? val : [val]
 }
 
-export function ToggleGroup({
-  type = "single",
-  value,
-  defaultValue,
-  onValueChange,
-  variant = "outline",
-  size = "s",
-  className,
-  children,
-  ...props
-}: ToggleGroupProps) {
+export function ToggleGroup({ type = "single", value, defaultValue, onValueChange, variant = "outline", size = "s", className, children, ...props }: ToggleGroupProps) {
   const [internal, setInternal] = React.useState<string[]>(() => normalize(defaultValue))
   const isControlled = value !== undefined
   const values = isControlled ? normalize(value) : internal
@@ -47,14 +37,7 @@ export function ToggleGroup({
   const toggle = React.useCallback(
     (itemValue: string) => {
       const active = values.includes(itemValue)
-      const next =
-        type === "single"
-          ? active
-            ? []
-            : [itemValue]
-          : active
-            ? values.filter((v) => v !== itemValue)
-            : [...values, itemValue]
+      const next = type === "single" ? (active ? [] : [itemValue]) : active ? values.filter((v) => v !== itemValue) : [...values, itemValue]
 
       if (!isControlled) setInternal(next)
       onValueChange?.(type === "single" ? (next[0] ?? "") : next)
@@ -64,34 +47,20 @@ export function ToggleGroup({
 
   return (
     <ToggleGroupContext.Provider value={{ values, toggle, variant, size }}>
-      <div
-        role="group"
-        data-slot="toggle-group"
-        className={cn("inline-flex items-center gap-1", className)}
-        {...props}
-      >
+      <div role="group" data-slot="toggle-group" className={cn("gap-1 inline-flex items-center", className)} {...props}>
         {children}
       </div>
     </ToggleGroupContext.Provider>
   )
 }
 
-export interface ToggleGroupItemProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
+export interface ToggleGroupItemProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
   value: string
   variant?: ToggleVariant
   size?: ToggleSize
 }
 
-export function ToggleGroupItem({
-  value,
-  variant,
-  size,
-  className,
-  children,
-  onClick,
-  ...props
-}: ToggleGroupItemProps) {
+export function ToggleGroupItem({ value, variant, size, className, children, onClick, ...props }: ToggleGroupItemProps) {
   const ctx = React.useContext(ToggleGroupContext)
   const pressed = ctx?.values.includes(value) ?? false
 

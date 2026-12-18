@@ -81,7 +81,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
 
   if (loading) {
     return (
-      <div className="flex h-48 items-center justify-center">
+      <div className="h-48 flex items-center justify-center">
         <Spinner className="size-6" />
       </div>
     )
@@ -90,9 +90,9 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
   return (
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <CardHeader className="gap-2 flex flex-row flex-wrap items-center justify-between">
           <CardTitle className="text-sm text-zinc-200">{t("customFormats")}</CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <Button size="xs" variant="outline" onClick={() => setImportOpen(true)} className="gap-1">
               <IconFileImport className="size-3.5" />
               Import JSON
@@ -113,14 +113,14 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <CardContent className="gap-2 sm:grid-cols-2 grid grid-cols-1">
           {formats.map((cf) => (
-            <div key={cf.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+            <div key={cf.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
               <div>
                 <div className="font-semibold text-zinc-100">{cf.name}</div>
                 <div className="text-zinc-400">{cf.specifications?.length ?? 0} conditions</div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Button size="xs" variant="ghost" onClick={() => navigator.clipboard?.writeText(JSON.stringify(cf, null, 2))} aria-label={t("copyJson")}>
                   <IconCopy className="size-3.5" />
                 </Button>
@@ -154,14 +154,14 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {autoTags.map((at) => (
-            <div key={at.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+            <div key={at.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
               <div>
                 <div className="font-semibold text-zinc-100">{at.name}</div>
                 <div className="text-zinc-400">
                   {at.specifications?.length ?? 0} specs · {at.removeTagsAutomatically ? "Auto-removes" : "Keep tags"}
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Button size="xs" variant="ghost" onClick={() => setAtModalItem(at)}>
                   <IconEdit className="size-3.5" />
                 </Button>
@@ -187,13 +187,13 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
           <DialogTitle className="text-start">{editingCf?.id ? `Edit ${editingCf.name}` : "New Custom Format"}</DialogTitle>
         </DialogHeader>
         {editingCf && (
-          <ScrollContainer className="max-h-[65vh] pe-2">
+          <ScrollContainer className="pe-2 max-h-[65vh]">
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("name")}</Label>
                 <Input value={editingCf.name ?? ""} onChange={(e) => setEditingCf((p: any) => ({ ...p, name: e.target.value }))} className="border-zinc-800 bg-zinc-900" />
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
+              <div className="rounded-xl border-zinc-800 bg-zinc-900/40 p-3 flex items-center justify-between border">
                 <Label className="text-xs">{t("includeWhenRenaming")}</Label>
                 <Switch
                   checked={Boolean(editingCf.includeCustomFormatWhenRenaming)}
@@ -209,7 +209,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs">{t("conditions")}</Label>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="gap-1 flex flex-wrap">
                     {cfSchema.map((spec) => (
                       <Button
                         key={spec.implementation}
@@ -237,7 +237,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                 </div>
 
                 {(editingCf.specifications ?? []).map((spec: any, idx: number) => (
-                  <div key={idx} className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3">
+                  <div key={idx} className="space-y-3 rounded-xl border-zinc-800 bg-zinc-900/50 p-3 border">
                     <div className="flex items-center justify-between">
                       <Badge>{spec.implementationName || spec.implementation}</Badge>
                       <Button
@@ -264,8 +264,8 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                       placeholder={t("conditionNamePlaceholder")}
                       className="border-zinc-800 bg-zinc-950"
                     />
-                    <div className="flex gap-4">
-                      <div className="flex items-center gap-2">
+                    <div className="gap-4 flex">
+                      <div className="gap-2 flex items-center">
                         <Switch
                           checked={Boolean(spec.negate)}
                           onChange={(v) =>
@@ -277,7 +277,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
                         />
                         <Label className="text-xs">{t("negate")}</Label>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="gap-2 flex items-center">
                         <Switch
                           checked={Boolean(spec.required)}
                           onChange={(v) =>
@@ -327,7 +327,7 @@ export function ServarrSettingsFormats({ app }: { app: ServarrApp }) {
         <DialogHeader>
           <DialogTitle className="text-start">Import Custom Format JSON (TRaSH Guides compatible)</DialogTitle>
         </DialogHeader>
-        <Textarea rows={10} value={importJson} onChange={(e) => setImportJson(e.target.value)} placeholder='{"name": "WEB Tier 01", "specifications": [...]}' className="border-zinc-800 bg-zinc-900 font-mono text-xs" />
+        <Textarea rows={10} value={importJson} onChange={(e) => setImportJson(e.target.value)} placeholder='{"name": "WEB Tier 01", "specifications": [...]}' className="border-zinc-800 bg-zinc-900 text-xs font-mono" />
         {importErr && <p className="text-xs text-red-400">{importErr}</p>}
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => setImportOpen(false)}>

@@ -70,49 +70,47 @@ export function AddPageDialog({ open, onOpenChange, doc, onDocUpdated }: AddPage
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-      <DialogHeader>
-        <DialogTitle>{t("title")}</DialogTitle>
-      </DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("title")}</DialogTitle>
+        </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("pageTitle")}</label>
-          <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} placeholder={t("pageTitlePlaceholder")} required />
-        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">{t("pageTitle")}</label>
+            <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} placeholder={t("pageTitlePlaceholder")} required />
+          </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("parentNode")}</label>
-          <Select value={parentNodeId} onValueChange={(k) => setParentNodeId(String(k))}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={t("rootLevel")} />
-            </SelectTrigger>
-            <SelectContent className="w-72">
-              <SelectItem value={ROOT_VALUE}>
-                {t("rootLevel")}
-              </SelectItem>
-              {parentOptions.map((opt) => (
-                <SelectItem key={opt.id} value={opt.id}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">{t("parentNode")}</label>
+            <Select value={parentNodeId} onValueChange={(k) => setParentNodeId(String(k))}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={t("rootLevel")} />
+              </SelectTrigger>
+              <SelectContent className="w-72">
+                <SelectItem value={ROOT_VALUE}>{t("rootLevel")}</SelectItem>
+                {parentOptions.map((opt) => (
+                  <SelectItem key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("icon")}</label>
-          <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
-        </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">{t("icon")}</label>
+            <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
+          </div>
 
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={submitting || !title.trim()}>
-            {t("create")}
-          </Button>
-        </DialogFooter>
-      </form>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {t("cancel")}
+            </Button>
+            <Button type="submit" disabled={submitting || !title.trim()}>
+              {t("create")}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

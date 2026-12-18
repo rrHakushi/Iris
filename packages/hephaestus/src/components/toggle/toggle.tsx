@@ -37,18 +37,15 @@ export const toggleVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
+        default: "bg-(--toggle-bg) text-(--color-grey-vibrant) [--toggle-bg:transparent] hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
         outline:
-          "[--toggle-bg:transparent] border-(--border) bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:border-(--color-primary-vibrant) data-[state=on]:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)] data-[state=on]:text-(--foreground)",
+          "border-(--border) bg-(--toggle-bg) text-(--color-grey-vibrant) [--toggle-bg:transparent] hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:border-(--color-primary-vibrant) data-[state=on]:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)] data-[state=on]:text-(--foreground)",
         primary:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-primary-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-white",
+          "data-[state=on]:text-white bg-(--toggle-bg) text-(--color-grey-vibrant) [--toggle-bg:transparent] hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--toggle-bg) data-[state=on]:[--toggle-bg:var(--color-primary-vibrant)]",
         secondary:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-secondary-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-[#09090b]",
-        dim:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-dim-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-(--foreground)",
-        ghost:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent)/70 hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
+          "bg-(--toggle-bg) text-(--color-grey-vibrant) [--toggle-bg:transparent] hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-[#09090b] data-[state=on]:[--toggle-bg:var(--color-secondary-vibrant)]",
+        dim: "bg-(--toggle-bg) text-(--color-grey-vibrant) [--toggle-bg:transparent] hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-dim-vibrant)]",
+        ghost: "bg-(--toggle-bg) text-(--color-grey-vibrant) [--toggle-bg:transparent] hover:bg-(--accent)/70 hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
       },
       size: {
         xs: "h-6 min-w-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
@@ -60,7 +57,7 @@ export const toggleVariants = cva(
       effect: {
         none: "",
         frost:
-          "border border-(--frost-border) bg-(--frost-bg)! text-(--foreground)! data-[state=on]:bg-(--frost-bg)! data-[state=on]:text-(--foreground)! shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+          "border border-(--frost-border) bg-(--frost-bg)! text-(--foreground)! shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] data-[state=on]:bg-(--frost-bg)! data-[state=on]:text-(--foreground)!",
         blur: "bg-[color-mix(in_srgb,var(--toggle-bg)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
       },
       iconOnly: {
@@ -87,9 +84,7 @@ export const toggleVariants = cva(
 /**
  * Props accepted by {@link Toggle}.
  */
-export interface ToggleProps
-  extends React.ComponentPropsWithoutRef<"button">,
-    VariantProps<typeof toggleVariants> {
+export interface ToggleProps extends React.ComponentPropsWithoutRef<"button">, VariantProps<typeof toggleVariants> {
   /** Controlled pressed state. */
   pressed?: boolean
   /** Initial uncontrolled pressed state. Defaults to `false`. */
@@ -109,18 +104,7 @@ export interface ToggleProps
 /**
  * Two-state pressable toggle button with controlled and uncontrolled modes.
  */
-export function Toggle({
-  className,
-  variant = "default",
-  size = "m",
-  effect = "none",
-  iconOnly = false,
-  pressed,
-  defaultPressed = false,
-  onPressedChange,
-  onClick,
-  ...props
-}: ToggleProps) {
+export function Toggle({ className, variant = "default", size = "m", effect = "none", iconOnly = false, pressed, defaultPressed = false, onPressedChange, onClick, ...props }: ToggleProps) {
   const isControlled = pressed !== undefined
   const [internalPressed, setInternalPressed] = React.useState(defaultPressed)
   const isPressed = isControlled ? pressed : internalPressed
@@ -137,18 +121,5 @@ export function Toggle({
     onPressedChange?.(next)
   }
 
-  return (
-    <button
-      type="button"
-      data-slot="toggle"
-      aria-pressed={isPressed}
-      data-state={isPressed ? "on" : "off"}
-      onClick={handleClick}
-      className={cn(
-        toggleVariants({ variant, size, effect, iconOnly }),
-        className
-      )}
-      {...props}
-    />
-  )
+  return <button type="button" data-slot="toggle" aria-pressed={isPressed} data-state={isPressed ? "on" : "off"} onClick={handleClick} className={cn(toggleVariants({ variant, size, effect, iconOnly }), className)} {...props} />
 }

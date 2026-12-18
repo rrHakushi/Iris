@@ -16,24 +16,12 @@ export type FieldSeparatorProps = React.ComponentPropsWithoutRef<"div"> & {
 /**
  * Horizontal divider separating sections within a {@link FieldGroup}, with optional centered text.
  */
-export function FieldSeparator({
-  children,
-  className,
-  ...props
-}: FieldSeparatorProps) {
+export function FieldSeparator({ children, className, ...props }: FieldSeparatorProps) {
   return (
-    <div
-      data-slot="field-separator"
-      data-content={children !== undefined ? "true" : undefined}
-      className={cn("relative -my-1 flex h-5 items-center text-xs", className)}
-      {...props}
-    >
+    <div data-slot="field-separator" data-content={children !== undefined ? "true" : undefined} className={cn("-my-1 h-5 text-xs relative flex items-center", className)} {...props}>
       <Separator className="w-full" />
       {children !== undefined && children !== null ? (
-        <span
-          data-slot="field-separator-content"
-          className="absolute start-1/2 -translate-x-1/2 rtl:translate-x-1/2 bg-(--surface) px-2 text-(--color-grey-vibrant)"
-        >
+        <span data-slot="field-separator-content" className="px-2 absolute start-1/2 -translate-x-1/2 bg-(--surface) text-(--color-grey-vibrant) rtl:translate-x-1/2">
           {children}
         </span>
       ) : null}

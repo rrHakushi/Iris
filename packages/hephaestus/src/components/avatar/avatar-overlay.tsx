@@ -17,20 +17,13 @@ export interface AvatarOverlayProps extends React.ComponentPropsWithoutRef<"div"
  * Frosted interactive or informational overlay rendered inside an {@link Avatar}
  * beneath {@link AvatarFrame} and {@link AvatarBadge}. Defaults to a camera icon when `children` is omitted.
  */
-export function AvatarOverlay({
-  className,
-  visibleOnHover = true,
-  children,
-  ...props
-}: AvatarOverlayProps) {
+export function AvatarOverlay({ className, visibleOnHover = true, children, ...props }: AvatarOverlayProps) {
   return (
     <div
       data-slot="avatar-overlay"
       className={cn(
-        "absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] transition-opacity duration-150",
-        visibleOnHover
-          ? "opacity-0 group-hover/avatar:opacity-100 group-focus-within/avatar:opacity-100"
-          : "opacity-100",
+        "inset-0 absolute z-10 flex items-center justify-center rounded-[inherit] bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] transition-opacity duration-150",
+        visibleOnHover ? "opacity-0 group-focus-within/avatar:opacity-100 group-hover/avatar:opacity-100" : "opacity-100",
         "[&_svg:not([class*='size-'])]:size-4",
         className
       )}

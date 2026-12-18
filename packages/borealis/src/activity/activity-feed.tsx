@@ -25,16 +25,7 @@ export interface ActivityFeedProps {
   className?: string
 }
 
-export function ActivityFeed({
-  fetchPage,
-  resetKey,
-  limit = 20,
-  renderComposer,
-  emptyTitle,
-  emptyDescription,
-  showRetentionNote = true,
-  className,
-}: ActivityFeedProps): React.JSX.Element {
+export function ActivityFeed({ fetchPage, resetKey, limit = 20, renderComposer, emptyTitle, emptyDescription, showRetentionNote = true, className }: ActivityFeedProps): React.JSX.Element {
   const t = useTranslations("borealis.activity")
   const tCommon = useTranslations("borealis.common")
   const resolvedEmptyTitle = emptyTitle ?? t("emptyTitle")
@@ -132,17 +123,17 @@ export function ActivityFeed({
   }, [])
 
   return (
-    <div className={cn("w-full space-y-4", className)}>
+    <div className={cn("space-y-4 w-full", className)}>
       {renderComposer?.(prependItem)}
 
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-24 w-full rounded-2xl" />
+            <Skeleton key={index} className="h-24 rounded-2xl w-full" />
           ))}
         </div>
       ) : error && items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-surface/30 px-4 py-12 text-center">
+        <div className="gap-3 rounded-2xl px-4 py-12 flex flex-col items-center justify-center border border-border/60 bg-surface/30 text-center">
           <p className="text-sm text-grey-vibrant">{error}</p>
           <Button type="button" variant="outline" size="s" onClick={() => void loadPage(1, false)} className="gap-1.5">
             <IconRefresh className="size-3.5" />
@@ -150,9 +141,9 @@ export function ActivityFeed({
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 px-4 py-14 text-center">
+        <div className="gap-2 rounded-2xl px-4 py-14 flex flex-col items-center justify-center border border-dashed border-border/60 bg-surface/20 text-center">
           <IconActivity className="size-8 text-grey-vibrant/45" />
-          <h4 className="font-heading text-sm font-semibold text-foreground">{resolvedEmptyTitle}</h4>
+          <h4 className="text-sm font-semibold font-heading text-foreground">{resolvedEmptyTitle}</h4>
           <p className="max-w-sm text-xs text-grey-vibrant">{resolvedEmptyDescription}</p>
         </div>
       ) : (
@@ -162,9 +153,9 @@ export function ActivityFeed({
           ))}
 
           {hasMore && (
-            <div ref={sentinelRef} className="flex items-center justify-center py-4">
+            <div ref={sentinelRef} className="py-4 flex items-center justify-center">
               {loadingMore ? (
-                <div className="inline-flex items-center gap-2 text-xs text-grey-vibrant">
+                <div className="gap-2 text-xs inline-flex items-center text-grey-vibrant">
                   <IconLoader2 className="size-4 animate-spin" />
                   <span>{t("loadingOlder")}</span>
                 </div>

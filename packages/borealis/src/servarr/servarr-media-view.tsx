@@ -474,11 +474,11 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
   const allSelected = processedItems.length > 0 && processedItems.every((i) => selectedIds.has(Number(i.id)))
 
   return (
-    <div className="flex w-full flex-1 flex-col overflow-x-hidden p-4 md:p-6">
+    <div className="p-4 md:p-6 flex w-full flex-1 flex-col overflow-x-hidden">
       {/* Top Servarr Toolbar Header */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-border/60 pb-3.5">
+      <div className="mb-4 gap-2.5 pb-3.5 flex flex-wrap items-center justify-between border-b border-border/60">
         {/* Left Action Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="gap-1.5 flex flex-wrap items-center">
           <Button variant="primary" size="s" onClick={() => setIsAddDialogOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
             <IconPlus className="size-3.5" />
             <span>Add {provider === "RADARR" ? "Movie" : "Series"}</span>
@@ -519,13 +519,13 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
         </div>
 
         {/* Right Toolbar Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-40 sm:w-52">
-            <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+        <div className="gap-2 flex flex-wrap items-center">
+          <div className="w-40 sm:w-52 relative">
+            <IconSearch className="start-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
             <Input type="text" placeholder={`Filter ${provider === "RADARR" ? "movies" : "series"}...`} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-xl ps-8 text-xs" />
           </div>
 
-          <div className="flex items-center rounded-xl border border-border/60 bg-accent/40 p-0.5">
+          <div className="rounded-xl p-0.5 flex items-center border border-border/60 bg-accent/40">
             {(
               [
                 { id: "all", label: "All" },
@@ -538,19 +538,16 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={cn(
-                  "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                  filter === f.id ? "bg-background font-semibold text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"
-                )}
+                className={cn("px-2.5 py-1 text-xs font-medium cursor-pointer rounded-lg transition-all select-none", filter === f.id ? "font-semibold shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
               >
                 {f.label}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-border/60 bg-accent/40 px-2 py-0.5 text-xs text-grey-vibrant">
+          <div className="gap-1 rounded-xl px-2 py-0.5 text-xs flex items-center border border-border/60 bg-accent/40 text-grey-vibrant">
             <IconArrowsSort className="size-3.5 shrink-0" />
-            <select value={sortField} onChange={(e) => setSortField(e.target.value as ServarrSortField)} className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden">
+            <select value={sortField} onChange={(e) => setSortField(e.target.value as ServarrSortField)} className="text-xs font-medium cursor-pointer bg-transparent text-foreground outline-hidden">
               <option value="added" className="bg-surface text-foreground">
                 {t("addedDate")}
               </option>
@@ -570,13 +567,13 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                 {t("size")}
               </option>
             </select>
-            <button type="button" onClick={() => setSortAsc(!sortAsc)} className="cursor-pointer rounded p-0.5 hover:text-foreground" title={sortAsc ? "Sort Ascending" : "Sort Descending"}>
+            <button type="button" onClick={() => setSortAsc(!sortAsc)} className="rounded p-0.5 cursor-pointer hover:text-foreground" title={sortAsc ? "Sort Ascending" : "Sort Descending"}>
               {sortAsc ? "↑" : "↓"}
             </button>
           </div>
 
           {/* View Mode Toggle: Poster / Overview / Banner / Table */}
-          <div className="flex items-center rounded-xl border border-border/60 bg-accent/40 p-0.5">
+          <div className="rounded-xl p-0.5 flex items-center border border-border/60 bg-accent/40">
             {(
               [
                 { id: "poster", icon: IconLayoutGrid, title: "Poster Grid" },
@@ -595,7 +592,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                   key={mode.id}
                   type="button"
                   onClick={() => setViewMode(mode.id)}
-                  className={cn("cursor-pointer rounded-lg p-1 transition-all", viewMode === mode.id ? "bg-background text-primary-vibrant shadow-xs" : "text-grey-vibrant hover:text-foreground")}
+                  className={cn("p-1 cursor-pointer rounded-lg transition-all", viewMode === mode.id ? "shadow-xs bg-background text-primary-vibrant" : "text-grey-vibrant hover:text-foreground")}
                   title={mode.title}
                 >
                   <Icon className="size-4" />
@@ -609,7 +606,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
               href={hostUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-8 items-center justify-center rounded-xl border border-border/60 bg-accent/40 text-grey-vibrant transition-colors hover:border-border hover:bg-accent hover:text-foreground"
+              className="size-8 rounded-xl flex items-center justify-center border border-border/60 bg-accent/40 text-grey-vibrant transition-colors hover:border-border hover:bg-accent hover:text-foreground"
               title={`Open ${pageTitle} Web UI (${hostUrl})`}
               aria-label={`Open ${pageTitle} Web UI`}
             >
@@ -620,8 +617,8 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
       </div>
 
       {/* Custom Filters Bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        <span className="me-1 flex items-center gap-1 text-[11px] font-medium text-grey-vibrant">
+      <div className="mb-4 gap-1.5 flex flex-wrap items-center">
+        <span className="me-1 gap-1 font-medium flex items-center text-[11px] text-grey-vibrant">
           <IconFilter className="size-3.5" />
           Custom Filters:
         </span>
@@ -631,11 +628,11 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
             <div
               key={cf.id ?? cf.label}
               className={cn(
-                "flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs transition-colors",
+                "gap-1 px-2 py-0.5 text-xs flex items-center rounded-lg border transition-colors",
                 isActive ? "border-primary/40 bg-primary-vibrant/10 text-primary-vibrant" : "border-border/60 bg-accent/30 text-grey-vibrant hover:text-foreground"
               )}
             >
-              <button type="button" className="cursor-pointer font-medium" onClick={() => setActiveCustomFilterId(isActive ? null : (cf.id ?? null))}>
+              <button type="button" className="font-medium cursor-pointer" onClick={() => setActiveCustomFilterId(isActive ? null : (cf.id ?? null))}>
                 {cf.label}
               </button>
               <button
@@ -660,7 +657,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
         <Button
           variant="ghost"
           size="s"
-          className="h-6 gap-1 rounded-lg px-2 text-xs text-grey-vibrant hover:text-foreground"
+          className="h-6 gap-1 px-2 text-xs rounded-lg text-grey-vibrant hover:text-foreground"
           onClick={() => {
             setEditingCustomFilter(null)
             setIsCustomFilterDialogOpen(true)
@@ -673,8 +670,8 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
 
       {/* Inline Mass Editor Action Bar */}
       {isSelectMode && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-primary-vibrant/5 px-3.5 py-2.5">
-          <div className="flex items-center gap-2.5">
+        <div className="mb-4 gap-2 rounded-2xl border-primary/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between border bg-primary-vibrant/5">
+          <div className="gap-2.5 flex items-center">
             <Checkbox
               checked={allSelected}
               onChange={(checked) => {
@@ -690,57 +687,57 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="s" variant="outline" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ monitored: true })} className="h-7 gap-1 rounded-lg text-xs">
+          <div className="gap-2 flex flex-wrap items-center">
+            <Button size="s" variant="outline" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ monitored: true })} className="h-7 gap-1 text-xs rounded-lg">
               <IconEye className="size-3.5" />
               Monitor
             </Button>
-            <Button size="s" variant="outline" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ monitored: false })} className="h-7 gap-1 rounded-lg text-xs">
+            <Button size="s" variant="outline" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ monitored: false })} className="h-7 gap-1 text-xs rounded-lg">
               <IconEyeOff className="size-3.5" />
               Unmonitor
             </Button>
 
             {qualityProfiles.length > 0 && (
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Select value={bulkQualityId || null} onValueChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder={t("qualityProfile")}>
-                  <SelectTrigger className="h-7 w-36 rounded-lg text-xs">
+                  <SelectTrigger className="h-7 w-36 text-xs rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                      {qualityProfiles.map((qp) => (
-                        <SelectItem key={qp.id} id={String(qp.id)}>
-                          {qp.name}
-                        </SelectItem>
-                      ))}
+                    {qualityProfiles.map((qp) => (
+                      <SelectItem key={qp.id} id={String(qp.id)}>
+                        {qp.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
-                <Button size="s" variant="outline" disabled={!bulkQualityId || selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ qualityProfileId: Number(bulkQualityId) })} className="h-7 rounded-lg text-xs">
+                <Button size="s" variant="outline" disabled={!bulkQualityId || selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ qualityProfileId: Number(bulkQualityId) })} className="h-7 text-xs rounded-lg">
                   Apply
                 </Button>
               </div>
             )}
 
             {rootFolders.length > 0 && (
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Select value={bulkRootFolder || null} onValueChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder={t("rootFolder")}>
-                  <SelectTrigger className="h-7 w-40 rounded-lg text-xs">
+                  <SelectTrigger className="h-7 w-40 text-xs rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                      {rootFolders.map((rf) => (
-                        <SelectItem key={rf.id} id={rf.path}>
-                          {rf.path}
-                        </SelectItem>
-                      ))}
+                    {rootFolders.map((rf) => (
+                      <SelectItem key={rf.id} id={rf.path}>
+                        {rf.path}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
-                <Button size="s" variant="outline" disabled={!bulkRootFolder || selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ rootFolderPath: bulkRootFolder })} className="h-7 rounded-lg text-xs">
+                <Button size="s" variant="outline" disabled={!bulkRootFolder || selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ rootFolderPath: bulkRootFolder })} className="h-7 text-xs rounded-lg">
                   Move
                 </Button>
               </div>
             )}
 
-            <Button size="s" variant="destructive" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ deleteFiles: false })} className="h-7 gap-1 rounded-lg text-xs">
+            <Button size="s" variant="destructive" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ deleteFiles: false })} className="h-7 gap-1 text-xs rounded-lg">
               <IconTrash className="size-3.5" />
               Remove
             </Button>
@@ -750,40 +747,43 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className="flex flex-1 flex-col items-center justify-center py-24">
+        <div className="py-24 flex flex-1 flex-col items-center justify-center">
           <Spinner className="size-8 text-primary-vibrant" />
           <p className="mt-3 text-xs font-medium text-grey-vibrant">Loading {pageTitle} library...</p>
         </div>
       ) : !isConnected ? (
-        <Card className="mx-auto max-w-lg rounded-3xl border border-border/40 bg-surface p-8 text-center text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
+        <Card className="max-w-lg rounded-3xl p-8 shadow-xs mx-auto border border-border/40 bg-surface text-center text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
           <CardContent className="space-y-4 pt-2">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-border/50 bg-accent/50 text-grey-vibrant">
+            <div className="size-14 rounded-2xl mx-auto flex items-center justify-center border border-border/50 bg-accent/50 text-grey-vibrant">
               <IconLink className="size-7" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="font-heading text-base font-semibold text-foreground">{pageTitle} Not Connected</h3>
+              <h3 className="text-base font-semibold font-heading text-foreground">{pageTitle} Not Connected</h3>
               <p className="text-xs leading-relaxed text-grey-vibrant">Connect your {pageTitle} instance using your Host URL and API Key in Account Connections to browse and manage your media library.</p>
             </div>
             <div className="pt-2">
-              <Link href="/settings/connections" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary-vibrant px-4 text-xs font-semibold text-primary-vibrant-foreground shadow-xs transition-colors hover:bg-primary-vibrant/90">
+              <Link
+                href="/settings/connections"
+                className="h-9 rounded-xl px-4 text-xs font-semibold text-primary-vibrant-foreground shadow-xs inline-flex items-center justify-center bg-primary-vibrant transition-colors hover:bg-primary-vibrant/90"
+              >
                 Configure Connections
               </Link>
             </div>
           </CardContent>
         </Card>
       ) : processedItems.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 py-20 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent/60 text-grey-vibrant">{provider === "RADARR" ? <IconMovie className="size-6" /> : <IconDeviceTv className="size-6" />}</div>
+        <div className="rounded-3xl py-20 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 text-center">
+          <div className="mb-3 size-12 rounded-2xl flex items-center justify-center bg-accent/60 text-grey-vibrant">{provider === "RADARR" ? <IconMovie className="size-6" /> : <IconDeviceTv className="size-6" />}</div>
           <p className="text-sm font-medium text-foreground">No {provider === "RADARR" ? "movies" : "series"} found</p>
           <p className="mt-1 text-xs text-grey-vibrant">Try adjusting your search, filters, or add new media to {pageTitle}.</p>
         </div>
       ) : viewMode !== "table" ? (
         <div
           className={cn(
-            "grid gap-3",
-            viewMode === "poster" && "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7",
-            viewMode === "overview" && "grid-cols-1 lg:grid-cols-2",
-            viewMode === "banner" && "grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
+            "gap-3 grid",
+            viewMode === "poster" && "sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 grid-cols-2",
+            viewMode === "overview" && "lg:grid-cols-2 grid-cols-1",
+            viewMode === "banner" && "md:grid-cols-2 xl:grid-cols-3 grid-cols-1"
           )}
         >
           {processedItems.map((item) => {
@@ -806,10 +806,10 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
           })}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border/40 bg-surface text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
-          <table className="w-full border-collapse text-start text-xs">
+        <div className="rounded-2xl shadow-xs overflow-x-auto border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
+          <table className="text-xs w-full border-collapse text-start">
             <thead>
-              <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
+              <tr className="font-semibold border-b border-border/40 bg-accent/40 text-grey-vibrant">
                 {isSelectMode && <th className="w-10 p-3.5 text-start" />}
                 <th className="p-3.5 text-start">{t("title")}</th>
                 <th className="p-3.5 text-start">{t("year")}</th>
@@ -831,13 +831,13 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                       </td>
                     )}
                     <td className="p-3.5 font-medium text-foreground">
-                      <Link href={`/borealis/servarr/${providerLower}/${item.id}`} className="flex items-center gap-3 transition-colors hover:text-primary-vibrant">
+                      <Link href={`/borealis/servarr/${providerLower}/${item.id}`} className="gap-3 flex items-center transition-colors hover:text-primary-vibrant">
                         {item.posterUrl ? (
                           <img src={item.posterUrl} alt={item.title} className="size-8 rounded-lg object-cover" />
                         ) : (
-                          <div className="flex size-8 items-center justify-center rounded-lg bg-accent/60 text-grey-vibrant">{provider === "RADARR" ? <IconMovie className="size-4" /> : <IconDeviceTv className="size-4" />}</div>
+                          <div className="size-8 flex items-center justify-center rounded-lg bg-accent/60 text-grey-vibrant">{provider === "RADARR" ? <IconMovie className="size-4" /> : <IconDeviceTv className="size-4" />}</div>
                         )}
-                        <span className="font-heading text-xs font-semibold">{item.title}</span>
+                        <span className="text-xs font-semibold font-heading">{item.title}</span>
                       </Link>
                     </td>
                     <td className="p-3.5 font-mono text-grey-vibrant">{item.year || "—"}</td>
@@ -845,7 +845,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                       <Badge
                         variant="outline"
                         className={cn(
-                          "py-0 text-[10px] font-semibold",
+                          "py-0 font-semibold text-[10px]",
                           item.hasFile ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500" : item.monitored ? "border-primary/20 bg-primary-vibrant/10 text-primary-vibrant" : "bg-accent text-grey-vibrant"
                         )}
                       >
@@ -856,7 +856,7 @@ export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps)
                     <td className="p-3.5 font-mono text-grey-vibrant">{formatBytes(item.sizeOnDisk)}</td>
                     <td className="p-3.5 text-grey-vibrant">{formatDate(item.added)}</td>
                     <td className="p-3.5 text-end">
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="gap-1 flex items-center justify-end">
                         <Button variant="ghost" size="s" className="size-7" aria-label={item.monitored ? "Unmonitor" : "Monitor"} onClick={() => handleToggleMonitor(item)}>
                           {item.monitored ? <IconEye className="size-3.5 text-primary-vibrant" /> : <IconEyeOff className="size-3.5 text-grey-vibrant" />}
                         </Button>

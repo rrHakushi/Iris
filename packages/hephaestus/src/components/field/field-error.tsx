@@ -25,12 +25,7 @@ const SINGLE_ERROR_COUNT = 1
 /**
  * Accessible validation error message or deduplicated error list for a {@link Field}.
  */
-export function FieldError({
-  className,
-  children,
-  errors,
-  ...props
-}: FieldErrorProps) {
+export function FieldError({ className, children, errors, ...props }: FieldErrorProps) {
   const content = React.useMemo(() => {
     if (children !== undefined && children !== null) {
       return children
@@ -40,13 +35,7 @@ export function FieldError({
       return null
     }
 
-    const uniqueMessages = Array.from(
-      new Set(
-        errors
-          .map((item) => item?.message)
-          .filter((msg): msg is string => Boolean(msg))
-      )
-    )
+    const uniqueMessages = Array.from(new Set(errors.map((item) => item?.message).filter((msg): msg is string => Boolean(msg))))
 
     if (uniqueMessages.length === 0) {
       return null
@@ -57,7 +46,7 @@ export function FieldError({
     }
 
     return (
-      <ul className="ms-4 flex list-disc flex-col gap-1">
+      <ul className="ms-4 gap-1 flex list-disc flex-col">
         {uniqueMessages.map((msg) => (
           <li key={msg}>{msg}</li>
         ))}
@@ -70,15 +59,7 @@ export function FieldError({
   }
 
   return (
-    <div
-      role="alert"
-      data-slot="field-error"
-      className={cn(
-        "text-xs font-normal text-start text-(--color-negative-vibrant)",
-        className
-      )}
-      {...props}
-    >
+    <div role="alert" data-slot="field-error" className={cn("text-xs font-normal text-start text-(--color-negative-vibrant)", className)} {...props}>
       {content}
     </div>
   )

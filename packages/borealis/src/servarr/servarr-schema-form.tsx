@@ -46,7 +46,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
 
         if (field.type === "checkbox") {
           return (
-            <div key={field.name} className="flex items-start justify-between gap-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+            <div key={field.name} className="gap-4 rounded-xl border-zinc-800/80 bg-zinc-900/40 p-3 flex items-start justify-between border">
               <div className="space-y-0.5 text-start">
                 <Label className="text-sm font-medium text-zinc-100">{field.label || field.name}</Label>
                 {field.helpText && <p className="text-xs text-zinc-400">{field.helpText}</p>}
@@ -63,7 +63,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
           const stringVal = val !== undefined && val !== null ? String(val) : ""
           return (
             <div key={field.name} className="space-y-1.5 text-start">
-              <div className="flex items-center justify-between gap-2">
+              <div className="gap-2 flex items-center justify-between">
                 <Label className="text-xs font-medium text-zinc-200">{field.label || field.name}</Label>
                 {field.selectOptionsProviderAction && onRunAction && (
                   <Button
@@ -96,11 +96,11 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    {options.map((opt) => (
-                      <SelectItem key={String(opt.value)} id={String(opt.value)}>
-                        {opt.name}
-                      </SelectItem>
-                    ))}
+                  {options.map((opt) => (
+                    <SelectItem key={String(opt.value)} id={String(opt.value)}>
+                      {opt.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               {field.helpText && <p className="text-xs text-zinc-400">{field.helpText}</p>}
@@ -139,8 +139,8 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
           return (
             <div key={field.name} className="space-y-1.5 text-start">
               <Label className="text-xs font-medium text-zinc-200">{field.label || field.name}</Label>
-              <div className="flex items-center gap-2">
-                <Input type={show ? "text" : "password"} value={val ?? ""} placeholder={field.placeholder || ""} onChange={(e) => onChange(field.name, e.target.value)} className="flex-1 border-zinc-800 bg-zinc-900 text-zinc-100" />
+              <div className="gap-2 flex items-center">
+                <Input type={show ? "text" : "password"} value={val ?? ""} placeholder={field.placeholder || ""} onChange={(e) => onChange(field.name, e.target.value)} className="border-zinc-800 bg-zinc-900 text-zinc-100 flex-1" />
                 <Button
                   type="button"
                   size="s"
@@ -164,7 +164,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
         const isArrayVal = Array.isArray(val)
         return (
           <div key={field.name} className="space-y-1.5 text-start">
-            <div className="flex items-center justify-between gap-2">
+            <div className="gap-2 flex items-center justify-between">
               <Label className="text-xs font-medium text-zinc-200">{field.label || field.name}</Label>
               {field.unit && (
                 <Badge variant="outline" className="text-[10px]">
@@ -172,7 +172,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                 </Badge>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               {field.type === "textbox" && String(val ?? "").length > 100 ? (
                 <Textarea
                   value={isArrayVal ? val.join(",") : (val ?? "")}
@@ -212,7 +212,7 @@ export function ServarrSchemaFields({ app, fields, onChange, onRunAction, valida
                       onChange(field.name, raw)
                     }
                   }}
-                  className="flex-1 border-zinc-800 bg-zinc-900 text-zinc-100"
+                  className="border-zinc-800 bg-zinc-900 text-zinc-100 flex-1"
                 />
               )}
               {isPath && (
@@ -341,9 +341,9 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
         <DialogTitle className="text-start">{title}</DialogTitle>
       </DialogHeader>
 
-      <ScrollContainer className="max-h-[65vh] pe-2">
+      <ScrollContainer className="pe-2 max-h-[65vh]">
         {!draft ? (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
             {schemas.map((schema, idx) => (
               <button
                 key={`${schema.implementation}-${idx}`}
@@ -354,7 +354,7 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
                     name: schema.implementationName || schema.implementation,
                   })
                 }
-                className="flex flex-col items-start gap-1 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-start transition-colors hover:border-zinc-700 hover:bg-zinc-900"
+                className="gap-1 rounded-xl border-zinc-800 bg-zinc-900/60 p-3 hover:border-zinc-700 hover:bg-zinc-900 flex flex-col items-start border text-start transition-colors"
               >
                 <span className="text-sm font-semibold text-zinc-100">{schema.implementationName || schema.implementation}</span>
                 {schema.protocol && (
@@ -373,21 +373,21 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
             </div>
 
             {"enable" in draft && (
-              <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+              <div className="rounded-xl border-zinc-800/80 bg-zinc-900/40 p-3 flex items-center justify-between border">
                 <Label className="text-sm text-zinc-100">{t("enable")}</Label>
                 <Switch checked={Boolean(draft.enable)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enable: v }))} />
               </div>
             )}
 
             {"enabled" in draft && (
-              <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+              <div className="rounded-xl border-zinc-800/80 bg-zinc-900/40 p-3 flex items-center justify-between border">
                 <Label className="text-sm text-zinc-100">{t("enabled")}</Label>
                 <Switch checked={Boolean(draft.enabled)} onChange={(v) => setDraft((prev: any) => ({ ...prev, enabled: v }))} />
               </div>
             )}
 
             {"enableRss" in draft && (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="gap-2 sm:grid-cols-3 grid grid-cols-1">
                 {(
                   [
                     ["enableRss", "Enable RSS"],
@@ -395,7 +395,7 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
                     ["enableInteractiveSearch", "Interactive Search"],
                   ] as const
                 ).map(([key, label]) => (
-                  <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5">
+                  <div key={key} className="rounded-xl border-zinc-800/80 bg-zinc-900/40 p-2.5 flex items-center justify-between border">
                     <Label className="text-xs text-zinc-200">{label}</Label>
                     <Switch checked={Boolean(draft[key])} onChange={(v) => setDraft((prev: any) => ({ ...prev, [key]: v }))} />
                   </div>
@@ -426,7 +426,7 @@ export function ServarrProviderModal({ isOpen, onClose, app, resource, title, in
       </ScrollContainer>
 
       {statusMsg && (
-        <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${statusMsg.ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-red-500/40 bg-red-500/10 text-red-300"}`}>
+        <div className={`gap-2 px-3 py-2 text-xs flex items-center rounded-lg border ${statusMsg.ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-red-500/40 bg-red-500/10 text-red-300"}`}>
           {statusMsg.ok ? <IconCheck className="size-4 shrink-0" /> : <IconAlertTriangle className="size-4 shrink-0" />}
           <span>{statusMsg.text}</span>
         </div>

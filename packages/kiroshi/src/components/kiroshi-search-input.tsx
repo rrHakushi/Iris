@@ -2,15 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, memo } from "react"
 import { useTranslations } from "next-intl"
-import {
-  Button,
-  Card,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, cn } from "@NamelessLiberty/hephaestus"
 import { IconSearch, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 
@@ -23,14 +15,7 @@ export interface KiroshiSearchInputProps {
   className?: string
 }
 
-export const KiroshiSearchInput = memo(function KiroshiSearchInput({
-  initialValue = "",
-  variant = "compact",
-  placeholder,
-  autoFocus = false,
-  onSubmit,
-  className,
-}: KiroshiSearchInputProps): React.JSX.Element {
+export const KiroshiSearchInput = memo(function KiroshiSearchInput({ initialValue = "", variant = "compact", placeholder, autoFocus = false, onSubmit, className }: KiroshiSearchInputProps): React.JSX.Element {
   const t = useTranslations("kiroshi.searchInput")
   const resolvedPlaceholder = placeholder ?? t("placeholder")
   const [query, setQuery] = useState(initialValue)
@@ -162,13 +147,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
           handleSubmit(query)
         }}
       >
-        <InputGroup
-          size={isHero ? "l" : "m"}
-          className={cn(
-            "bg-(--background)/70 transition-all",
-            isHero ? "h-12 sm:h-14" : "h-9"
-          )}
-        >
+        <InputGroup size={isHero ? "l" : "m"} className={cn("bg-(--background)/70 transition-all", isHero ? "h-12 sm:h-14" : "h-9")}>
           {!isHero && (
             <InputGroupAddon align="inline-start">
               <IconSearch className="size-4" aria-hidden="true" />
@@ -227,14 +206,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
       {/* Autocomplete Suggestions Dropdown */}
       {showSuggestions && suggestions.length > 0 && (
-        <Card
-          role="listbox"
-          effect="frost"
-          className={cn(
-            "absolute top-full z-50 w-full gap-0.5 p-1 text-start shadow-xl",
-            isHero ? "mt-2" : "mt-1.5"
-          )}
-        >
+        <Card role="listbox" effect="frost" className={cn("gap-0.5 p-1 shadow-xl absolute top-full z-50 w-full text-start", isHero ? "mt-2" : "mt-1.5")}>
           {suggestions.map((sug, idx) => {
             const isItemFocused = focusedIndex === idx
             return (
@@ -246,10 +218,8 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                 onClick={() => handleSubmit(sug)}
                 onMouseEnter={() => setFocusedIndex(idx)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
-                  isItemFocused
-                    ? "bg-(--accent) font-medium text-(--foreground)"
-                    : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-(--foreground)"
+                  "gap-2.5 px-3 py-2 text-sm flex w-full cursor-pointer items-center rounded-lg text-start transition-colors",
+                  isItemFocused ? "font-medium bg-(--accent) text-(--foreground)" : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-(--foreground)"
                 )}
               >
                 <IconSearch className="size-3.5 shrink-0 text-(--color-grey-vibrant)" />

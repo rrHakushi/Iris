@@ -28,9 +28,7 @@ export type PopoverContextValue = {
   contentId: string
 }
 
-export const PopoverContext = React.createContext<PopoverContextValue | null>(
-  null
-)
+export const PopoverContext = React.createContext<PopoverContextValue | null>(null)
 
 /**
  * Returns the nearest {@link PopoverContextValue}, throwing if called outside a {@link Popover}.

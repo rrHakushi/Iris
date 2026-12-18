@@ -19,16 +19,7 @@ export type HeaderElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 /**
  * Supported color variants for {@link Header}.
  */
-export type HeaderVariant =
-  | "default"
-  | "muted"
-  | "dim"
-  | "primary"
-  | "secondary"
-  | "positive"
-  | "warning"
-  | "destructive"
-  | "info"
+export type HeaderVariant = "default" | "muted" | "dim" | "primary" | "secondary" | "positive" | "warning" | "destructive" | "info"
 
 /**
  * Supported logical text alignments for {@link Header}.
@@ -99,26 +90,8 @@ export type HeaderProps = React.HTMLAttributes<HTMLHeadingElement> &
 /**
  * Theme-aware semantic heading primitive (`h1`–`h6`) with consistent typography and color tokens.
  */
-export function Header({
-  size = 1,
-  as,
-  variant = "default",
-  align = "start",
-  truncate = false,
-  className,
-  ref,
-  ...props
-}: HeaderProps) {
+export function Header({ size = 1, as, variant = "default", align = "start", truncate = false, className, ref, ...props }: HeaderProps) {
   const Component: HeaderElement = as ?? (`h${size}` as HeaderElement)
 
-  return (
-    <Component
-      ref={ref}
-      data-slot="header"
-      data-size={size}
-      data-variant={variant}
-      className={cn(headerVariants({ size, variant, align, truncate }), className)}
-      {...props}
-    />
-  )
+  return <Component ref={ref} data-slot="header" data-size={size} data-variant={variant} className={cn(headerVariants({ size, variant, align, truncate }), className)} {...props} />
 }

@@ -19,8 +19,8 @@ export default function VaultFilterPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-1 items-center justify-center p-8">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="p-8 flex flex-1 items-center justify-center">
+          <div className="gap-2 text-xs text-muted-foreground flex items-center">
             <Image src="/icons/akaromi.png" alt={t("akaromiAlt")} width={16} height={16} className="animate-pulse object-contain" />
             <span>{t("loading")}</span>
           </div>

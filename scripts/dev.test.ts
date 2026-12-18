@@ -16,7 +16,7 @@ describe("buildDevCommandPlan", () => {
           plugins: { "akaromi-ext": false },
         },
       },
-      ["--", "--concurrency=4"],
+      ["--", "--concurrency=4"]
     )
 
     expect(plan.emptySelection).toBe(false)
@@ -47,7 +47,7 @@ describe("buildDevCommandPlan", () => {
           packages: {},
         },
       },
-      [],
+      []
     )
 
     expect(plan.emptySelection).toBe(true)
@@ -61,7 +61,7 @@ describe("buildDevCommandPlan", () => {
           apps: { elysia: { enabled: true, infisical: "dev" } },
         },
       },
-      ["--filter=@NamelessLiberty/lynx"],
+      ["--filter=@NamelessLiberty/lynx"]
     )
 
     expect(plan.emptySelection).toBe(false)

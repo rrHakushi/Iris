@@ -2,31 +2,10 @@
 
 import * as React from "react"
 import { Button, ButtonGroup, Separator } from "@NamelessLiberty/hephaestus"
-import type {
-  ButtonEffect,
-  ButtonSize,
-  ButtonVariant,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconArrowRight,
-  IconBolt,
-  IconCheck,
-  IconExternalLink,
-  IconPlus,
-  IconSparkles,
-  IconTrash,
-} from "@NamelessLiberty/hephaestus/icons"
+import type { ButtonEffect, ButtonSize, ButtonVariant } from "@NamelessLiberty/hephaestus"
+import { IconArrowRight, IconBolt, IconCheck, IconExternalLink, IconPlus, IconSparkles, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 
-const VARIANTS: ButtonVariant[] = [
-  "primary",
-  "secondary",
-  "outline",
-  "dim",
-  "ghost",
-  "link",
-  "icon",
-  "destructive",
-]
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "dim", "ghost", "link", "icon", "destructive"]
 
 const SIZES: ButtonSize[] = ["xs", "s", "m", "l", "xl"]
 const EFFECTS: ButtonEffect[] = ["none", "frost", "blur", "shimmer"]
@@ -42,10 +21,10 @@ function ButtonPlayground() {
   const [fullWidth, setFullWidth] = React.useState(false)
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
 
-      <div className="relative flex min-h-36 items-center justify-center overflow-hidden rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_24%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_20%,var(--background))] p-6">
+      <div className="min-h-36 p-6 relative flex items-center justify-center overflow-hidden rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_24%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_20%,var(--background))]">
         <Button
           variant={variant}
           size={size}
@@ -63,10 +42,10 @@ function ButtonPlayground() {
         </Button>
       </div>
 
-      <div className="grid gap-4 text-start md:grid-cols-2">
+      <div className="gap-4 md:grid-cols-2 grid text-start">
         <div className="space-y-1.5">
           <span className="text-xs font-medium text-(--color-grey-vibrant)">Variant</span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="gap-1.5 flex flex-wrap">
             {VARIANTS.map((v) => (
               <Button key={v} size="xs" variant={variant === v ? "primary" : "outline"} onClick={() => setVariant(v)}>
                 {v}
@@ -102,7 +81,7 @@ function ButtonPlayground() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 pt-1">
+      <div className="gap-2 pt-1 flex flex-wrap">
         <Button size="xs" variant={loading ? "primary" : "outline"} onClick={() => setLoading((v) => !v)}>
           loading: {String(loading)}
         </Button>
@@ -127,11 +106,8 @@ export default function ButtonShowcasePage() {
   return (
     <div className="space-y-8">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-semibold">Button</h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Interactive action trigger supporting 8 variants, 5 sizes, 5 border-radius tokens,
-          surface/animation effects, loading states, icon slots, and anchor links.
-        </p>
+        <h2 className="text-2xl font-semibold font-heading">Button</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Interactive action trigger supporting 8 variants, 5 sizes, 5 border-radius tokens, surface/animation effects, loading states, icon slots, and anchor links.</p>
       </header>
 
       <ButtonPlayground />
@@ -140,15 +116,10 @@ export default function ButtonShowcasePage() {
 
       {/* Variants */}
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Variants</h3>
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+        <h3 className="text-lg font-semibold font-heading">Variants</h3>
+        <div className="gap-3 p-5 flex flex-wrap items-center rounded-(--radius-lg) border border-(--border) bg-(--surface)">
           {VARIANTS.map((v) => (
-            <Button
-              key={v}
-              variant={v}
-              aria-label={v === "icon" ? "Icon button" : undefined}
-              startIcon={v === "destructive" ? <IconTrash /> : undefined}
-            >
+            <Button key={v} variant={v} aria-label={v === "icon" ? "Icon button" : undefined} startIcon={v === "destructive" ? <IconTrash /> : undefined}>
               {v === "icon" ? <IconBolt /> : v}
             </Button>
           ))}
@@ -157,9 +128,9 @@ export default function ButtonShowcasePage() {
 
       {/* Sizes */}
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Sizes &amp; Icon-Only</h3>
-        <div className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-          <div className="flex flex-wrap items-center gap-3">
+        <h3 className="text-lg font-semibold font-heading">Sizes &amp; Icon-Only</h3>
+        <div className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+          <div className="gap-3 flex flex-wrap items-center">
             {SIZES.map((s) => (
               <Button key={s} size={s} startIcon={<IconPlus />}>
                 Size {s}
@@ -167,7 +138,7 @@ export default function ButtonShowcasePage() {
             ))}
           </div>
           <Separator lineStyle="dashed" />
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="gap-3 flex flex-wrap items-center">
             {SIZES.map((s) => (
               <Button key={s} size={s} variant="outline" iconOnly aria-label={`Icon ${s}`}>
                 <IconPlus />
@@ -179,16 +150,12 @@ export default function ButtonShowcasePage() {
 
       {/* Effects */}
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Effects</h3>
-        <div className="grid gap-4 rounded-(--radius-lg) border border-(--border) bg-gradient-to-r from-[color-mix(in_srgb,var(--color-primary-vibrant)_30%,var(--surface))] via-(--surface) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_25%,var(--surface))] p-6 sm:grid-cols-2 lg:grid-cols-4">
+        <h3 className="text-lg font-semibold font-heading">Effects</h3>
+        <div className="gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4 grid rounded-(--radius-lg) border border-(--border) bg-gradient-to-r from-[color-mix(in_srgb,var(--color-primary-vibrant)_30%,var(--surface))] via-(--surface) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_25%,var(--surface))]">
           {EFFECTS.map((ef) => (
-            <div key={ef} className="flex flex-col items-start gap-2">
-              <span className="font-mono text-xs text-(--color-grey-vibrant)">effect=&quot;{ef}&quot;</span>
-              <Button
-                effect={ef}
-                variant={ef === "frost" || ef === "blur" ? "outline" : "primary"}
-                startIcon={<IconSparkles />}
-              >
+            <div key={ef} className="gap-2 flex flex-col items-start">
+              <span className="text-xs font-mono text-(--color-grey-vibrant)">effect=&quot;{ef}&quot;</span>
+              <Button effect={ef} variant={ef === "frost" || ef === "blur" ? "outline" : "primary"} startIcon={<IconSparkles />}>
                 {ef}
               </Button>
             </div>
@@ -198,8 +165,8 @@ export default function ButtonShowcasePage() {
 
       {/* States & Links */}
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">States, Icon Slots &amp; Links</h3>
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+        <h3 className="text-lg font-semibold font-heading">States, Icon Slots &amp; Links</h3>
+        <div className="gap-3 p-5 flex flex-wrap items-center rounded-(--radius-lg) border border-(--border) bg-(--surface)">
           <Button startIcon={<IconCheck />} endIcon={<IconArrowRight />}>
             Start &amp; End Icons
           </Button>

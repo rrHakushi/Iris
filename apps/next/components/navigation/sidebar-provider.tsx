@@ -233,12 +233,7 @@ export function IrisSidebarProvider({ children, initialConfig = [], defaultPosit
 
   return (
     <SidebarNavigationContext.Provider value={contextValue}>
-      <BaseSidebarProvider
-        defaultOpen={defaultOpen}
-        position={position}
-        onPositionChange={setPosition}
-        {...sidebarProps}
-      >
+      <BaseSidebarProvider defaultOpen={defaultOpen} position={position} onPositionChange={setPosition} {...sidebarProps}>
         {children}
       </BaseSidebarProvider>
     </SidebarNavigationContext.Provider>

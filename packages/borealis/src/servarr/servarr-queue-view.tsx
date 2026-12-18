@@ -218,11 +218,11 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
   }, [items, filter])
 
   return (
-    <div className="flex w-full flex-1 flex-col overflow-x-hidden p-4 md:p-6">
+    <div className="p-4 md:p-6 flex w-full flex-1 flex-col overflow-x-hidden">
       {/* Header Toolbar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 border-b border-border/60 pb-3.5">
+      <div className="mb-5 gap-2.5 pb-3.5 flex flex-wrap items-center justify-between border-b border-border/60">
         {/* Left Action Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="gap-1.5 flex flex-wrap items-center">
           <Button variant="outline" size="s" disabled={isRefreshing} onClick={() => loadQueue(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             {isRefreshing ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5 text-primary-vibrant" />}
             <span>{t("refreshQueue")}</span>
@@ -230,9 +230,9 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
         </div>
 
         {/* Right Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-2 flex flex-wrap items-center">
           {/* Status Filter */}
-          <div className="flex items-center rounded-xl border border-border/60 bg-accent/40 p-0.5">
+          <div className="rounded-xl p-0.5 flex items-center border border-border/60 bg-accent/40">
             {(
               [
                 { id: "all", label: "All" },
@@ -245,7 +245,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={cn("cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none", filter === f.id ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground")}
+                className={cn("px-2.5 py-1 text-xs font-medium cursor-pointer rounded-lg transition-all select-none", filter === f.id ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
               >
                 {f.label}
               </button>
@@ -253,9 +253,9 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
           </div>
 
           {/* Auto Refresh Toggle */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-2 py-0.5 text-xs text-grey-vibrant">
+          <div className="gap-1.5 rounded-xl px-2 py-0.5 text-xs flex items-center border border-border/60 bg-accent/40 text-grey-vibrant">
             <IconClock className="size-3.5 shrink-0" />
-            <select value={autoRefresh} onChange={(e) => setAutoRefresh(Number(e.target.value))} className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden">
+            <select value={autoRefresh} onChange={(e) => setAutoRefresh(Number(e.target.value))} className="text-xs font-medium cursor-pointer bg-transparent text-foreground outline-hidden">
               <option value="5" className="bg-surface text-foreground">
                 5s Auto
               </option>
@@ -275,24 +275,24 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className="flex flex-1 flex-col items-center justify-center py-24">
+        <div className="py-24 flex flex-1 flex-col items-center justify-center">
           <Spinner className="size-8 text-primary-vibrant" />
           <p className="mt-3 text-xs font-medium text-grey-vibrant">{t("loadingQueue")}</p>
         </div>
       ) : processedItems.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-border/50 bg-accent/40 text-grey-vibrant">
+        <div className="py-24 flex flex-1 flex-col items-center justify-center text-center">
+          <div className="size-14 rounded-2xl flex items-center justify-center border border-border/50 bg-accent/40 text-grey-vibrant">
             <IconCloudDownload className="size-7" />
           </div>
-          <h3 className="mt-3 font-heading text-sm font-semibold text-foreground">{t("queueEmpty")}</h3>
+          <h3 className="mt-3 text-sm font-semibold font-heading text-foreground">{t("queueEmpty")}</h3>
           <p className="mt-1 max-w-sm text-xs leading-relaxed text-grey-vibrant">{t("queueEmptyDesc")}</p>
         </div>
       ) : (
         /* IRIS Native Queue Table */
-        <div className="overflow-x-auto rounded-2xl border border-border/40 bg-surface text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
-          <table className="w-full border-collapse text-start text-xs">
+        <div className="rounded-2xl shadow-xs overflow-x-auto border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
+          <table className="text-xs w-full border-collapse text-start">
             <thead>
-              <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
+              <tr className="font-semibold border-b border-border/40 bg-accent/40 text-grey-vibrant">
                 <th className="p-3.5 text-start">{t("mediaReleaseTitle")}</th>
                 <th className="p-3.5 text-start">{t("progressSize")}</th>
                 <th className="p-3.5 text-start">{t("client")}</th>
@@ -314,21 +314,21 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                 return (
                   <tr key={item.id} className="transition-colors hover:bg-accent/30">
                     <td className="max-w-sm p-3.5 font-medium text-foreground">
-                      <div className="truncate font-heading font-semibold text-foreground">{title}</div>
+                      <div className="font-semibold truncate font-heading text-foreground">{title}</div>
                       {item.episode && (
                         <div className="mt-0.5 truncate font-mono text-[11px] text-grey-vibrant">
                           S{String(item.episode.seasonNumber).padStart(2, "0")}E{String(item.episode.episodeNumber).padStart(2, "0")} — {item.episode.title}
                         </div>
                       )}
                       {hasWarnings && (
-                        <div className="mt-1 flex items-center gap-1 text-[10.5px] text-amber-500">
+                        <div className="mt-1 gap-1 text-amber-500 flex items-center text-[10.5px]">
                           <IconAlertTriangle className="size-3.5 shrink-0" />
                           <span className="truncate">{item.statusMessages.map((m: any) => m.messages?.join(", ") || m.title).join("; ")}</span>
                         </div>
                       )}
                     </td>
 
-                    <td className="min-w-[180px] p-3.5">
+                    <td className="p-3.5 min-w-[180px]">
                       <div className="mb-1 flex items-center justify-between font-mono text-[10.5px] text-grey-vibrant">
                         <span>{percent}%</span>
                         <span>
@@ -349,7 +349,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                       <Badge
                         variant="outline"
                         className={cn(
-                          "py-0 text-[10px] font-semibold capitalize",
+                          "py-0 font-semibold text-[10px] capitalize",
                           item.status === "downloading"
                             ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
                             : item.status === "failed"
@@ -362,7 +362,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                     </td>
 
                     <td className="p-3.5 text-end">
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="gap-1 flex items-center justify-end">
                         <Button
                           variant="ghost"
                           size="s"

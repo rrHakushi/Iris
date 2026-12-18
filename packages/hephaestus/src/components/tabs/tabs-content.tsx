@@ -18,12 +18,7 @@ export interface TabsContentProps extends React.ComponentPropsWithoutRef<"div"> 
 /**
  * Content panel displayed when its matching {@link TabsTrigger} is active.
  */
-export function TabsContent({
-  className,
-  value,
-  forceMount = false,
-  ...props
-}: TabsContentProps) {
+export function TabsContent({ className, value, forceMount = false, ...props }: TabsContentProps) {
   const { value: activeValue, baseId } = useTabs()
   const isActive = activeValue === value
 
@@ -40,7 +35,7 @@ export function TabsContent({
       tabIndex={0}
       data-slot="tabs-content"
       data-state={isActive ? "active" : "inactive"}
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn("text-sm flex-1 outline-none", className)}
       {...props}
     />
   )

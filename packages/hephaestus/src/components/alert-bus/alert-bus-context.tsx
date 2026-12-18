@@ -7,16 +7,7 @@ import type { PriorityColor } from "../../types"
 /**
  * Viewport or container anchor positions supported by {@link AlertBus}.
  */
-export type AlertBusPosition =
-  | "top-left"
-  | "top-center"
-  | "top-right"
-  | "middle-left"
-  | "middle-center"
-  | "middle-right"
-  | "bottom-left"
-  | "bottom-center"
-  | "bottom-right"
+export type AlertBusPosition = "top-left" | "top-center" | "top-right" | "middle-left" | "middle-center" | "middle-right" | "bottom-left" | "bottom-center" | "bottom-right"
 
 /**
  * Input payload accepted when pushing a new alert to {@link AlertBus}.
@@ -96,10 +87,7 @@ export function sortAlertBusItems(items: AlertBusRecord[]): AlertBusRecord[] {
  */
 export const AlertBusContext = React.createContext<AlertBusContextValue | null>(null)
 
-export type AlertBusBridgeHandlers = Pick<
-  AlertBusContextValue,
-  "addAlert" | "removeAlert" | "updateAlert" | "clearAlerts"
->
+export type AlertBusBridgeHandlers = Pick<AlertBusContextValue, "addAlert" | "removeAlert" | "updateAlert" | "clearAlerts">
 
 let activeBridgeHandlers: AlertBusBridgeHandlers | null = null
 
@@ -148,9 +136,7 @@ export function AlertBusProvider({ children }: AlertBusProviderProps) {
     setItems((prev) => {
       const existing = prev.find((item) => item.id === id)
       if (existing) {
-        const next = prev.map((item) =>
-          item.id === id ? { ...record, sequence: existing.sequence } : item
-        )
+        const next = prev.map((item) => (item.id === id ? { ...record, sequence: existing.sequence } : item))
         return sortAlertBusItems(next)
       }
       return sortAlertBusItems([...prev, record])

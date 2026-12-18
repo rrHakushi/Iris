@@ -2,39 +2,8 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconCalendar,
-  IconSearch,
-  IconX,
-  IconBookmark,
-  IconSparkles,
-  IconTheater,
-  IconBook,
-  IconDeviceTv,
-  IconMovie,
-  IconDeviceGamepad,
-  IconBook2,
-  IconMusic,
-} from "@NamelessLiberty/hephaestus/icons"
-import {
-  Button,
-  ButtonGroup,
-  Card,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  Separator,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { IconChevronLeft, IconChevronRight, IconCalendar, IconSearch, IconX, IconBookmark, IconSparkles, IconTheater, IconBook, IconDeviceTv, IconMovie, IconDeviceGamepad, IconBook2, IconMusic } from "@NamelessLiberty/hephaestus/icons"
+import { Button, ButtonGroup, Card, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, Separator, Tabs, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import type { CalendarViewMode, CalendarMediaTypeFilter } from "./calendar-types"
 
 interface CalendarHeaderProps {
@@ -68,22 +37,7 @@ const MEDIA_FILTERS: {
   { key: "music", icon: <IconMusic className="size-3.5 shrink-0" aria-hidden="true" /> },
 ]
 
-export function CalendarHeader({
-  currentDate,
-  viewMode,
-  onViewModeChange,
-  onPrev,
-  onNext,
-  onToday,
-  activeType,
-  onTypeChange,
-  onlyInLists,
-  onOnlyInListsChange,
-  searchQuery,
-  onSearchChange,
-  counts,
-  isAuthenticated,
-}: CalendarHeaderProps) {
+export function CalendarHeader({ currentDate, viewMode, onViewModeChange, onPrev, onNext, onToday, activeType, onTypeChange, onlyInLists, onOnlyInListsChange, searchQuery, onSearchChange, counts, isAuthenticated }: CalendarHeaderProps) {
   const t = useTranslations("borealis.calendar")
   const monthTitle = currentDate.toLocaleDateString(undefined, {
     month: "long",
@@ -96,8 +50,8 @@ export function CalendarHeader({
     <Card className="gap-3 p-4 sm:p-5">
       {/* 1. TOP ROW: Centered Media Type Filter Pills (matching Browse/Discover header) */}
       <nav aria-label={t("filtersLabel")} className="relative flex items-center justify-center overflow-hidden">
-        <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
-          <div className="mx-auto flex w-max items-center gap-1.5">
+        <div className="no-scrollbar py-0.5 flex w-full items-center overflow-x-auto">
+          <div className="gap-1.5 mx-auto flex w-max items-center">
             {MEDIA_FILTERS.map((f) => {
               const count = f.key === "all" ? totalCount : (counts[f.key] ?? 0)
               const isSelected = activeType === f.key
@@ -111,22 +65,10 @@ export function CalendarHeader({
                   startIcon={f.icon}
                   aria-pressed={isSelected}
                   onClick={() => onTypeChange(f.key)}
-                  className={cn(
-                    "shrink-0 rounded-full text-xs",
-                    !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
-                  )}
+                  className={cn("text-xs shrink-0 rounded-full", !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)")}
                 >
                   <span>{t(`filters.${f.key}`)}</span>
-                  {count > 0 && (
-                    <span
-                      className={cn(
-                        "ms-0.5 rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold",
-                        isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-grey-vibrant)"
-                      )}
-                    >
-                      {count}
-                    </span>
-                  )}
+                  {count > 0 && <span className={cn("ms-0.5 px-1.5 py-0.5 font-semibold rounded-full text-[10px] leading-none", isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-grey-vibrant)")}>{count}</span>}
                 </Button>
               )
             })}
@@ -137,29 +79,17 @@ export function CalendarHeader({
       <Separator />
 
       {/* 2. BOTTOM ROW: Search Input + Date Navigation, View Switcher & List Filter */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="gap-3 lg:flex-row lg:items-center lg:justify-between flex flex-col">
         {/* Left: Real-time search filter */}
-        <div className="w-full lg:max-w-md lg:flex-1">
+        <div className="lg:max-w-md lg:flex-1 w-full">
           <InputGroup className="h-9 bg-(--background)/70">
             <InputGroupAddon align="inline-start">
               <IconSearch className="size-4" aria-hidden="true" />
             </InputGroupAddon>
-            <InputGroupInput
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={t("filterPlaceholder")}
-              className="text-xs sm:text-sm"
-            />
+            <InputGroupInput type="text" value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} placeholder={t("filterPlaceholder")} className="text-xs sm:text-sm" />
             {searchQuery && (
               <InputGroupAddon align="inline-end">
-                <InputGroupButton
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onSearchChange("")}
-                  aria-label={t("clearSearch")}
-                >
+                <InputGroupButton type="button" variant="ghost" size="xs" onClick={() => onSearchChange("")} aria-label={t("clearSearch")}>
                   <IconX className="size-3.5" aria-hidden="true" />
                 </InputGroupButton>
               </InputGroupAddon>
@@ -168,10 +98,10 @@ export function CalendarHeader({
         </div>
 
         {/* Right: Month Title, Date Nav, View Mode Tabs, Only in Lists */}
-        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
+        <div className="gap-2 lg:justify-end flex flex-wrap items-center justify-between">
           {/* Date Heading + Prev/Next/Today */}
-          <div className="flex items-center gap-2">
-            <h2 suppressHydrationWarning className="text-sm font-bold tracking-tight text-(--foreground) sm:text-base">
+          <div className="gap-2 flex items-center">
+            <h2 suppressHydrationWarning className="text-sm font-bold tracking-tight sm:text-base text-(--foreground)">
               {monthTitle}
             </h2>
 
@@ -188,7 +118,7 @@ export function CalendarHeader({
             </ButtonGroup>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             {/* View Mode Tabs */}
             <Tabs value={viewMode} onValueChange={(v) => onViewModeChange(v as CalendarViewMode)}>
               <TabsList size="s">
@@ -208,25 +138,15 @@ export function CalendarHeader({
                 aria-pressed={onlyInLists}
                 aria-label={t("onlyInMyLists")}
                 onClick={() => onOnlyInListsChange(!onlyInLists)}
-                className={cn(
-                  "rounded-full text-xs",
-                  !onlyInLists && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
-                )}
+                className={cn("text-xs rounded-full", !onlyInLists && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)")}
               >
-                <span className="hidden sm:inline">{t("onlyInLists")}</span>
+                <span className="sm:inline hidden">{t("onlyInLists")}</span>
               </Button>
             ) : (
               <Tooltip>
                 <TooltipTrigger>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="s"
-                    disabled
-                    startIcon={<IconBookmark className="size-3.5" />}
-                    className="rounded-full bg-(--background)/60 text-xs"
-                  >
-                    <span className="hidden sm:inline">{t("onlyInLists")}</span>
+                  <Button type="button" variant="outline" size="s" disabled startIcon={<IconBookmark className="size-3.5" />} className="text-xs rounded-full bg-(--background)/60">
+                    <span className="sm:inline hidden">{t("onlyInLists")}</span>
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>{t("signInToFilter")}</TooltipContent>

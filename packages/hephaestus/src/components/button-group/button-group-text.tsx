@@ -12,7 +12,7 @@ import type { ButtonSize } from "./button-group-context"
  * Class-variance-authority definition for {@link ButtonGroupText}.
  */
 export const buttonGroupTextVariants = cva(
-  "inline-flex shrink-0 items-center gap-2 rounded-(--radius-md) border border-(--border) bg-(--surface) font-medium text-(--surface-foreground) select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "gap-2 font-medium inline-flex shrink-0 items-center rounded-(--radius-md) border border-(--border) bg-(--surface) text-(--surface-foreground) select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {
@@ -32,9 +32,7 @@ export const buttonGroupTextVariants = cva(
 /**
  * Props for {@link ButtonGroupText}.
  */
-export interface ButtonGroupTextProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof buttonGroupTextVariants> {
+export interface ButtonGroupTextProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof buttonGroupTextVariants> {
   /** Size token matching sibling buttons (inherits from {@link ButtonGroup} by default). */
   size?: ButtonSize
   /** Ref forwarded to the `<div>` element. */
@@ -52,25 +50,9 @@ export interface ButtonGroupTextProps
  * </ButtonGroup>
  * ```
  */
-export function ButtonGroupText({
-  className,
-  size,
-  ref,
-  ...props
-}: ButtonGroupTextProps) {
+export function ButtonGroupText({ className, size, ref, ...props }: ButtonGroupTextProps) {
   const group = useButtonGroup()
   const resolvedSize = size ?? group?.size ?? "m"
 
-  return (
-    <div
-      ref={ref}
-      data-slot="button-group-text"
-      data-size={resolvedSize}
-      className={cn(
-        buttonGroupTextVariants({ size: resolvedSize }),
-        className
-      )}
-      {...props}
-    />
-  )
+  return <div ref={ref} data-slot="button-group-text" data-size={resolvedSize} className={cn(buttonGroupTextVariants({ size: resolvedSize }), className)} {...props} />
 }

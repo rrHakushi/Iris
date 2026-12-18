@@ -40,13 +40,13 @@ export function PasswordChecklist({ criteria, strengthScore, rules: customRules 
   const strengthLabel = strengthScore >= 5 ? t("passwordStrengthStrong") : strengthScore >= 4 ? t("passwordStrengthGood") : strengthScore >= 3 ? t("passwordStrengthFair") : t("passwordStrengthWeak")
 
   return (
-    <div className="mt-1.5 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-accent/35 p-3.5 text-xs">
+    <div className="mt-1.5 gap-2.5 rounded-xl p-3.5 text-xs flex flex-col border border-border/70 bg-accent/35">
       <div className="flex items-center justify-between text-[11px]">
         <span className="font-medium text-grey-vibrant">{t("passwordStrengthLabel")}</span>
         <span className={cn("font-semibold", strengthScore >= 4 ? "text-emerald-500" : strengthScore >= 3 ? "text-amber-500" : "text-grey-vibrant")}>{strengthLabel}</span>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="gap-1.5 flex items-center">
         {[1, 2, 3, 4, 5].map((level) => (
           <div
             key={level}
@@ -55,12 +55,12 @@ export function PasswordChecklist({ criteria, strengthScore, rules: customRules 
         ))}
       </div>
 
-      <ul className="grid grid-cols-1 gap-1.5 pt-0.5 text-[11px] sm:grid-cols-2">
+      <ul className="gap-1.5 pt-0.5 sm:grid-cols-2 grid grid-cols-1 text-[11px]">
         {rules.map((rule) => {
           const passed = criteria[rule.key]
           return (
-            <li key={rule.key} className={cn("flex items-center gap-1.5 transition-colors", passed ? "font-medium text-foreground" : "text-grey-vibrant")}>
-              {passed ? <IconCheck className="size-3.5 shrink-0 text-emerald-500" /> : <IconCircle className="size-3 shrink-0 text-grey-vibrant/50" />}
+            <li key={rule.key} className={cn("gap-1.5 flex items-center transition-colors", passed ? "font-medium text-foreground" : "text-grey-vibrant")}>
+              {passed ? <IconCheck className="size-3.5 text-emerald-500 shrink-0" /> : <IconCircle className="size-3 shrink-0 text-grey-vibrant/50" />}
               <span>{rule.label}</span>
             </li>
           )

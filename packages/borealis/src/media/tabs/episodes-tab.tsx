@@ -228,12 +228,12 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
   }, [selectedSeason, mergedEpisodes.length, availableSeasons, episodesBySeason])
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       {/* Next Airing Banner (for ongoing / releasing series) */}
       {nextAiringInfo && nextAiringInfo.countdown && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-vibrant/10 p-3.5 backdrop-blur-md sm:px-5">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/20 text-primary-vibrant">
+        <div className="gap-3 rounded-2xl border-primary/30 p-3.5 backdrop-blur-md sm:px-5 flex flex-wrap items-center justify-between border bg-primary-vibrant/10">
+          <div className="gap-3 flex items-center">
+            <div className="size-8 rounded-xl flex shrink-0 items-center justify-center bg-primary-vibrant/20 text-primary-vibrant">
               <IconClock className="size-4.5" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
@@ -241,7 +241,7 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
               <span className="text-[11px] text-grey-vibrant">{nextAiringInfo.formattedDate}</span>
             </div>
           </div>
-          <Badge variant="primary" className="px-2.5 py-1 font-mono text-xs font-bold tracking-wide uppercase">
+          <Badge variant="primary" className="px-2.5 py-1 text-xs font-bold tracking-wide font-mono uppercase">
             In {nextAiringInfo.countdown}
           </Badge>
         </div>
@@ -251,18 +251,18 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
       {hasMultipleSeasons && (
         <div className="flex items-center">
           <Dropdown>
-            <DropdownTrigger variant="outline" size="s" className="h-8 cursor-pointer gap-2 rounded-xl border-border/60 bg-surface/60 px-3 text-xs font-semibold backdrop-blur-md transition-colors hover:bg-accent">
+            <DropdownTrigger variant="outline" size="s" className="h-8 gap-2 rounded-xl px-3 text-xs font-semibold backdrop-blur-md cursor-pointer border-border/60 bg-surface/60 transition-colors hover:bg-accent">
               <span>{currentSeasonInfo.label}</span>
-              <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{currentSeasonInfo.count}</span>
+              <span className="py-0.2 px-1.5 font-bold rounded-full bg-accent/80 font-mono text-[10px] text-grey-vibrant">{currentSeasonInfo.count}</span>
               <IconChevronDown className="size-3.5 shrink-0 text-grey-vibrant" aria-hidden="true" />
             </DropdownTrigger>
             <DropdownContent align="start" className="w-52 rounded-2xl p-1 backdrop-blur-xl">
-              <DropdownItem onClick={() => setSelectedSeason("all")} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
-                <div className="flex items-center gap-2">
+              <DropdownItem onClick={() => setSelectedSeason("all")} className="gap-2 rounded-xl px-2.5 py-1.5 flex cursor-pointer items-center justify-between">
+                <div className="gap-2 flex items-center">
                   {selectedSeason === "all" ? <IconCheck className="size-3.5 shrink-0 text-primary-vibrant" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
                   <span className={cn("text-xs", selectedSeason === "all" ? "font-bold text-foreground" : "font-medium text-grey-vibrant")}>{t("allSeasons")}</span>
                 </div>
-                <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{mergedEpisodes.length}</span>
+                <span className="py-0.2 px-1.5 font-bold rounded-full bg-accent/80 font-mono text-[10px] text-grey-vibrant">{mergedEpisodes.length}</span>
               </DropdownItem>
 
               {availableSeasons.map((season) => {
@@ -270,12 +270,12 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
                 if (count === 0) return null
                 const isSelected = selectedSeason === season.seasonNumber
                 return (
-                  <DropdownItem key={season.seasonNumber} onClick={() => setSelectedSeason(season.seasonNumber)} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
-                    <div className="flex items-center gap-2">
+                  <DropdownItem key={season.seasonNumber} onClick={() => setSelectedSeason(season.seasonNumber)} className="gap-2 rounded-xl px-2.5 py-1.5 flex cursor-pointer items-center justify-between">
+                    <div className="gap-2 flex items-center">
                       {isSelected ? <IconCheck className="size-3.5 shrink-0 text-primary-vibrant" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
                       <span className={cn("text-xs", isSelected ? "font-bold text-foreground" : "font-medium text-grey-vibrant")}>{season.title}</span>
                     </div>
-                    <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{count}</span>
+                    <span className="py-0.2 px-1.5 font-bold rounded-full bg-accent/80 font-mono text-[10px] text-grey-vibrant">{count}</span>
                   </DropdownItem>
                 )
               })}
@@ -286,9 +286,9 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
 
       {/* Episodes Grid Grouped by Season */}
       {totalDisplayEpisodes === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-grey-vibrant">{t("noEpisodesForSeason")}</div>
+        <div className="rounded-2xl p-12 text-sm border border-dashed border-border/60 text-center text-grey-vibrant">{t("noEpisodesForSeason")}</div>
       ) : (
-        <div className="flex flex-col gap-8">
+        <div className="gap-8 flex flex-col">
           {seasonsToDisplay.map((season) => {
             const seasonEpisodes = episodesBySeason.get(season.seasonNumber) ?? []
             if (seasonEpisodes.length === 0) return null

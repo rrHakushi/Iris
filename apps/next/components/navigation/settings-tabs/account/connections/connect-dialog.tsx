@@ -94,8 +94,8 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
       <DialogContent>
         <form onSubmit={handleManualConnect} className="w-full">
           <DialogHeader>
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/40 p-2">
+            <div className="gap-3 flex items-center">
+              <div className="h-10 w-10 rounded-xl p-2 flex items-center justify-center border border-border/40 bg-(--accent)/40">
                 <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="h-6 w-6" />
               </div>
               <div>
@@ -125,7 +125,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
           <div className="space-y-4 py-4">
             {error && (
-              <div className="flex animate-in items-center gap-2 rounded-lg border border-destructive/20 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant fade-in-50">
+              <div className="animate-in gap-2 border-destructive/20 p-3 text-xs fade-in-50 flex items-center rounded-lg border bg-negative-vibrant/10 text-negative-vibrant">
                 <IconAlertCircle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -133,7 +133,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
             {isServarr && (
               <div className="space-y-1.5">
-                <Label htmlFor="hostUrl" className="flex items-center gap-1.5 text-xs font-medium">
+                <Label htmlFor="hostUrl" className="gap-1.5 text-xs font-medium flex items-center">
                   <IconServer className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   {tUi("serverHostUrl")}
                 </Label>
@@ -144,7 +144,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
             {isRiot && (
               <div className="space-y-1.5">
-                <Label htmlFor="riotUsername" className="flex items-center gap-1.5 text-xs font-medium">
+                <Label htmlFor="riotUsername" className="gap-1.5 text-xs font-medium flex items-center">
                   <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   Riot ID (GameName#TagLine)
                 </Label>
@@ -155,7 +155,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
             {isLastFm && (
               <div className="space-y-1.5">
-                <Label htmlFor="lastFmUsername" className="flex items-center gap-1.5 text-xs font-medium">
+                <Label htmlFor="lastFmUsername" className="gap-1.5 text-xs font-medium flex items-center">
                   <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   {tUi("lastfmUsernameLabel")}
                 </Label>
@@ -166,14 +166,14 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
             {isMangaUpdates && (
               <>
                 <div className="space-y-1.5">
-                  <Label htmlFor="credUsername" className="flex items-center gap-1.5 text-xs font-medium">
+                  <Label htmlFor="credUsername" className="gap-1.5 text-xs font-medium flex items-center">
                     <IconUser className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                     {t("username")}
                   </Label>
                   <Input id="credUsername" placeholder={t("username")} value={username} onChange={(e) => setUsername(e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="credPassword" className="flex items-center gap-1.5 text-xs font-medium">
+                  <Label htmlFor="credPassword" className="gap-1.5 text-xs font-medium flex items-center">
                     <IconKey className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                     {t("password")}
                   </Label>
@@ -184,7 +184,7 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
 
             {(isServarr || isBangumi || isRiot || isLastFm || isHikka || isMangaBaka || isTrakt || isMangaUpdates) && (
               <div className="space-y-1.5">
-                <Label htmlFor="apiKey" className="flex items-center gap-1.5 text-xs font-medium">
+                <Label htmlFor="apiKey" className="gap-1.5 text-xs font-medium flex items-center">
                   <IconKey className="h-3.5 w-3.5 text-(--color-grey-vibrant)" />
                   {isBangumi
                     ? "Personal Access Token"
@@ -230,8 +230,8 @@ export function ConnectDialog({ provider, open, onOpenChange, onConnected }: Con
               </div>
             )}
 
-            <div className="flex items-center justify-end pt-2 text-[11px] text-(--color-grey-vibrant)">
-              <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary-vibrant">
+            <div className="pt-2 flex items-center justify-end text-[11px] text-(--color-grey-vibrant)">
+              <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="gap-1 flex items-center transition-colors hover:text-primary-vibrant">
                 {tUi("website")} <IconExternalLink className="h-3 w-3" />
               </a>
             </div>

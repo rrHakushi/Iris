@@ -1,46 +1,19 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  ButtonGroup,
-  Checkbox,
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldLabel,
-  FieldTitle,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  CheckboxSize,
-  CheckboxVariant,
-} from "@NamelessLiberty/hephaestus"
+import { Button, ButtonGroup, Checkbox, Field, FieldContent, FieldDescription, FieldLabel, FieldTitle, Separator } from "@NamelessLiberty/hephaestus"
+import type { CheckboxSize, CheckboxVariant } from "@NamelessLiberty/hephaestus"
 
 const VARIANTS: CheckboxVariant[] = ["primary", "secondary", "dim"]
 const SIZES: CheckboxSize[] = ["s", "m", "l"]
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -58,12 +31,10 @@ function CheckboxPlayground() {
   const [disabled, setDisabled] = React.useState(false)
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <h3 className="font-heading text-base font-semibold text-start">
-        Playground
-      </h3>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
 
-      <div className="flex min-h-24 items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--background) p-6">
+      <div className="min-h-24 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--background)">
         <FieldLabel className="gap-2.5">
           <Checkbox
             variant={variant}
@@ -77,46 +48,23 @@ function CheckboxPlayground() {
               setChecked(next)
             }}
           />
-          <span>
-            Accept terms (
-            {indeterminate ? "indeterminate" : checked ? "checked" : "unchecked"}
-            )
-          </span>
+          <span>Accept terms ({indeterminate ? "indeterminate" : checked ? "checked" : "unchecked"})</span>
         </FieldLabel>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <OptionRow
-          label="Variant"
-          options={VARIANTS}
-          value={variant}
-          onChange={setVariant}
-        />
+      <div className="gap-3 md:grid-cols-2 grid">
+        <OptionRow label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-grey-vibrant)">
-            States
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="xs"
-              variant={indeterminate ? "primary" : "outline"}
-              onClick={() => setIndeterminate((p) => !p)}
-            >
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">States</p>
+          <div className="gap-2 flex flex-wrap">
+            <Button size="xs" variant={indeterminate ? "primary" : "outline"} onClick={() => setIndeterminate((p) => !p)}>
               Indeterminate
             </Button>
-            <Button
-              size="xs"
-              variant={invalid ? "destructive" : "outline"}
-              onClick={() => setInvalid((p) => !p)}
-            >
+            <Button size="xs" variant={invalid ? "destructive" : "outline"} onClick={() => setInvalid((p) => !p)}>
               Invalid
             </Button>
-            <Button
-              size="xs"
-              variant={disabled ? "secondary" : "outline"}
-              onClick={() => setDisabled((p) => !p)}
-            >
+            <Button size="xs" variant={disabled ? "secondary" : "outline"} onClick={() => setDisabled((p) => !p)}>
               Disabled
             </Button>
           </div>
@@ -128,34 +76,25 @@ function CheckboxPlayground() {
 
 export default function CheckboxPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="max-w-4xl space-y-6 p-6 mx-auto">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">
-          Checkbox
-        </h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Accessible checkbox control supporting checked, unchecked, and
-          indeterminate states.
-        </p>
+        <h2 className="text-2xl font-bold tracking-tight font-heading">Checkbox</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Accessible checkbox control supporting checked, unchecked, and indeterminate states.</p>
       </header>
 
       <CheckboxPlayground />
 
       <Separator />
 
-      <section className="space-y-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-        <h3 className="font-heading text-base font-semibold text-start">
-          With Field Composition
-        </h3>
+      <section className="space-y-3 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+        <h3 className="text-base font-semibold text-start font-heading">With Field Composition</h3>
         <Field orientation="horizontal">
           <Checkbox id="notify-updates" defaultChecked />
           <FieldContent>
             <FieldLabel htmlFor="notify-updates">
               <FieldTitle>Release notifications</FieldTitle>
             </FieldLabel>
-            <FieldDescription>
-              Receive an alert whenever a new Hephaestus component ships.
-            </FieldDescription>
+            <FieldDescription>Receive an alert whenever a new Hephaestus component ships.</FieldDescription>
           </FieldContent>
         </Field>
       </section>

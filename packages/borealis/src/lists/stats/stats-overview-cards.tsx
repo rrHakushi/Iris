@@ -95,19 +95,19 @@ export function StatsOverviewCards({ mediaType, overview }: StatsOverviewCardsPr
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="gap-3 sm:grid-cols-3 lg:grid-cols-6 grid grid-cols-2">
       {cards.map((card) => {
         const IconComp = card.icon
         return (
-          <Card key={card.label} className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface)/70 flex flex-col justify-between rounded-2xl border p-4 shadow-xs backdrop-blur-xl transition-all">
+          <Card key={card.label} className="rounded-2xl p-4 shadow-xs backdrop-blur-xl flex flex-col justify-between border border-(--border) bg-(--surface) transition-all hover:border-(--border) hover:bg-(--surface)/70">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{card.label}</span>
+              <span className="font-semibold tracking-wider text-[11px] text-(--color-grey-vibrant) uppercase">{card.label}</span>
               <IconComp className={`size-4 shrink-0 ${card.iconColor}`} />
             </div>
 
             <div className="mt-3">
-              <span className="font-heading text-2xl font-bold tracking-tight text-(--foreground) sm:text-3xl">{card.value}</span>
-              <p className="mt-0.5 truncate text-xs text-(--color-grey-vibrant)">{card.subtext}</p>
+              <span className="text-2xl font-bold tracking-tight sm:text-3xl font-heading text-(--foreground)">{card.value}</span>
+              <p className="mt-0.5 text-xs truncate text-(--color-grey-vibrant)">{card.subtext}</p>
             </div>
           </Card>
         )

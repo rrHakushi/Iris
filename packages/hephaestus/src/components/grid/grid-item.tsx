@@ -5,20 +5,8 @@ import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
-import {
-  BREAKPOINT_COL_SPAN_CLASSES,
-  BREAKPOINT_COL_START_CLASSES,
-  BREAKPOINT_ROW_SPAN_CLASSES,
-  resolveResponsiveClasses,
-} from "./grid-types"
-import type {
-  GridItemElement,
-  GridRowSpan,
-  GridSelfAlign,
-  GridSpan,
-  GridTrack,
-  ResponsiveGridValue,
-} from "./grid-types"
+import { BREAKPOINT_COL_SPAN_CLASSES, BREAKPOINT_COL_START_CLASSES, BREAKPOINT_ROW_SPAN_CLASSES, resolveResponsiveClasses } from "./grid-types"
+import type { GridItemElement, GridRowSpan, GridSelfAlign, GridSpan, GridTrack, ResponsiveGridValue } from "./grid-types"
 
 /**
  * Class-variance-authority definition for {@link GridItem}.
@@ -49,9 +37,7 @@ export const gridItemVariants = cva("min-w-0", {
 /**
  * Props accepted by {@link GridItem}.
  */
-export interface GridItemProps
-  extends React.HTMLAttributes<HTMLElement>,
-    VariantProps<typeof gridItemVariants> {
+export interface GridItemProps extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof gridItemVariants> {
   /** Semantic element rendered for the cell. Defaults to `"div"`. */
   as?: GridItemElement
   /** Number of columns spanned (`1..12` or `"full"`), or a responsive breakpoint map. */
@@ -80,46 +66,15 @@ export interface GridItemProps
  * </Grid>
  * ```
  */
-export function GridItem({
-  as = "div",
-  colSpan,
-  rowSpan,
-  colStart,
-  alignSelf = "auto",
-  justifySelf = "auto",
-  className,
-  children,
-  ref,
-  ...props
-}: GridItemProps) {
-  const spanClasses = resolveResponsiveClasses(
-    colSpan,
-    BREAKPOINT_COL_SPAN_CLASSES
-  )
-  const rowClasses = resolveResponsiveClasses(
-    rowSpan,
-    BREAKPOINT_ROW_SPAN_CLASSES
-  )
-  const startClasses = resolveResponsiveClasses(
-    colStart,
-    BREAKPOINT_COL_START_CLASSES
-  )
+export function GridItem({ as = "div", colSpan, rowSpan, colStart, alignSelf = "auto", justifySelf = "auto", className, children, ref, ...props }: GridItemProps) {
+  const spanClasses = resolveResponsiveClasses(colSpan, BREAKPOINT_COL_SPAN_CLASSES)
+  const rowClasses = resolveResponsiveClasses(rowSpan, BREAKPOINT_ROW_SPAN_CLASSES)
+  const startClasses = resolveResponsiveClasses(colStart, BREAKPOINT_COL_START_CLASSES)
 
   const Component = as as React.ElementType
 
   return (
-    <Component
-      ref={ref}
-      data-slot="grid-item"
-      className={cn(
-        gridItemVariants({ alignSelf, justifySelf }),
-        spanClasses,
-        rowClasses,
-        startClasses,
-        className
-      )}
-      {...props}
-    >
+    <Component ref={ref} data-slot="grid-item" className={cn(gridItemVariants({ alignSelf, justifySelf }), spanClasses, rowClasses, startClasses, className)} {...props}>
       {children}
     </Component>
   )

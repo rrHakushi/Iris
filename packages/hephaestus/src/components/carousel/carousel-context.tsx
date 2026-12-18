@@ -74,8 +74,7 @@ export type CarouselContextValue = {
   api: CarouselApi
 }
 
-export const CarouselContext =
-  React.createContext<CarouselContextValue | null>(null)
+export const CarouselContext = React.createContext<CarouselContextValue | null>(null)
 
 /**
  * Returns the nearest {@link CarouselContextValue}, throwing if called outside a {@link Carousel}.

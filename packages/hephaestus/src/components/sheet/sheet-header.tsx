@@ -13,11 +13,5 @@ export type SheetHeaderProps = React.ComponentPropsWithoutRef<"div">
  * Header container inside {@link SheetContent} housing {@link SheetTitle} and {@link SheetDescription}.
  */
 export function SheetHeader({ className, ...props }: SheetHeaderProps) {
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-6 text-start", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="sheet-header" className={cn("gap-1.5 p-6 flex flex-col text-start", className)} {...props} />
 }

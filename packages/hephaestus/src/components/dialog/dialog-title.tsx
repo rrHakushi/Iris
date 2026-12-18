@@ -27,16 +27,7 @@ export function DialogTitle({ className, children, ref, ...props }: DialogTitleP
   const { titleId } = useDialog()
 
   return (
-    <h2
-      ref={ref}
-      id={titleId}
-      data-slot="dialog-title"
-      className={cn(
-        "font-heading text-lg leading-snug font-semibold text-foreground text-start",
-        className
-      )}
-      {...props}
-    >
+    <h2 ref={ref} id={titleId} data-slot="dialog-title" className={cn("text-lg leading-snug font-semibold text-start font-heading text-foreground", className)} {...props}>
       {children}
     </h2>
   )

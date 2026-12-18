@@ -26,16 +26,7 @@ function toArray(val: string | string[] | undefined): string[] {
   return Array.isArray(val) ? val : [val]
 }
 
-export function Accordion({
-  type = "single",
-  value,
-  defaultValue,
-  onValueChange,
-  collapsible = true,
-  className,
-  children,
-  ...props
-}: AccordionProps) {
+export function Accordion({ type = "single", value, defaultValue, onValueChange, collapsible = true, className, children, ...props }: AccordionProps) {
   const [internal, setInternal] = React.useState<string[]>(() => toArray(defaultValue))
   const isControlled = value !== undefined
   const openValues = isControlled ? toArray(value) : internal
@@ -61,11 +52,7 @@ export function Accordion({
 
   return (
     <AccordionContext.Provider value={{ openValues, toggleValue }}>
-      <div
-        data-slot="accordion"
-        className={cn("flex w-full flex-col divide-y divide-(--border)", className)}
-        {...props}
-      >
+      <div data-slot="accordion" className={cn("flex w-full flex-col divide-y divide-(--border)", className)} {...props}>
         {children}
       </div>
     </AccordionContext.Provider>
@@ -81,12 +68,7 @@ export function AccordionItem({ value, className, children, ...props }: Accordio
   const isOpen = ctx?.openValues.includes(value) ?? false
   return (
     <AccordionItemContext.Provider value={{ value, isOpen }}>
-      <div
-        data-slot="accordion-item"
-        data-state={isOpen ? "open" : "closed"}
-        className={cn("py-1", className)}
-        {...props}
-      >
+      <div data-slot="accordion-item" data-state={isOpen ? "open" : "closed"} className={cn("py-1", className)} {...props}>
         {children}
       </div>
     </AccordionItemContext.Provider>
@@ -95,12 +77,7 @@ export function AccordionItem({ value, className, children, ...props }: Accordio
 
 export type AccordionTriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement>
 
-export function AccordionTrigger({
-  className,
-  children,
-  onClick,
-  ...props
-}: AccordionTriggerProps) {
+export function AccordionTrigger({ className, children, onClick, ...props }: AccordionTriggerProps) {
   const ctx = React.useContext(AccordionContext)
   const item = React.useContext(AccordionItemContext)
 
@@ -114,18 +91,13 @@ export function AccordionTrigger({
         onClick?.(e)
       }}
       className={cn(
-        "flex w-full items-center justify-between gap-3 py-2.5 text-start text-sm font-medium text-(--foreground) transition-colors hover:text-(--color-primary-vibrant) focus-visible:outline-none focus-visible:shadow-(--focus-ring)",
+        "gap-3 py-2.5 text-sm font-medium flex w-full items-center justify-between text-start text-(--foreground) transition-colors hover:text-(--color-primary-vibrant) focus-visible:shadow-(--focus-ring) focus-visible:outline-none",
         className
       )}
       {...props}
     >
       <span className="flex-1">{children}</span>
-      <IconChevronDown
-        className={cn(
-          "size-4 shrink-0 text-(--color-grey-vibrant) transition-transform duration-150",
-          item?.isOpen && "rotate-180"
-        )}
-      />
+      <IconChevronDown className={cn("size-4 shrink-0 text-(--color-grey-vibrant) transition-transform duration-150", item?.isOpen && "rotate-180")} />
     </button>
   )
 }
@@ -136,11 +108,7 @@ export function AccordionContent({ className, children, ...props }: AccordionCon
   const item = React.useContext(AccordionItemContext)
   if (!item?.isOpen) return null
   return (
-    <div
-      data-slot="accordion-content"
-      className={cn("pb-3 text-xs leading-relaxed text-(--color-grey-vibrant)", className)}
-      {...props}
-    >
+    <div data-slot="accordion-content" className={cn("pb-3 text-xs leading-relaxed text-(--color-grey-vibrant)", className)} {...props}>
       {children}
     </div>
   )

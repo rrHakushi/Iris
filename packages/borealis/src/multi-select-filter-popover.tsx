@@ -2,14 +2,7 @@
 
 import React, { useMemo } from "react"
 import { useTranslations } from "next-intl"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, cn } from "@NamelessLiberty/hephaestus"
 
 export interface MultiSelectOption {
   value: string
@@ -27,21 +20,13 @@ export interface MultiSelectFilterPopoverProps {
   className?: string
 }
 
-export function MultiSelectFilterPopover({
-  label,
-  options,
-  selected,
-  onChange,
-  className,
-}: MultiSelectFilterPopoverProps): React.JSX.Element {
+export function MultiSelectFilterPopover({ label, options, selected, onChange, className }: MultiSelectFilterPopoverProps): React.JSX.Element {
   const t = useTranslations("borealis.common")
   const hasSelection = selected.length > 0
 
   const selectedText = useMemo(() => {
     if (!hasSelection) return label
-    return selected
-      .map((val) => options.find((o) => o.value === val)?.label ?? val)
-      .join(", ")
+    return selected.map((val) => options.find((o) => o.value === val)?.label ?? val).join(", ")
   }, [hasSelection, label, options, selected])
 
   return (
@@ -52,40 +37,28 @@ export function MultiSelectFilterPopover({
         aria-label={label}
         title={hasSelection ? selectedText : undefined}
         className={cn(
-          "w-auto min-w-0 shrink-0 rounded-full text-xs",
-          hasSelection
-            ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant hover:bg-primary-vibrant/20"
-            : "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)",
+          "min-w-0 text-xs w-auto shrink-0 rounded-full",
+          hasSelection ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant hover:bg-primary-vibrant/20" : "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)",
           className
         )}
       >
-        <span className="relative inline-flex min-w-0 items-center">
-          <span aria-hidden="true" className={cn("invisible font-medium whitespace-nowrap", hasSelection && "pe-6")}>
+        <span className="min-w-0 relative inline-flex items-center">
+          <span aria-hidden="true" className={cn("font-medium invisible whitespace-nowrap", hasSelection && "pe-6")}>
             {label}
           </span>
-          <SelectValue className={cn("absolute inset-0 truncate font-medium", hasSelection ? "text-primary-vibrant" : "text-inherit")}>
-            {selectedText}
-          </SelectValue>
+          <SelectValue className={cn("inset-0 font-medium absolute truncate", hasSelection ? "text-primary-vibrant" : "text-inherit")}>{selectedText}</SelectValue>
         </span>
       </SelectTrigger>
 
       <SelectContent className="min-w-48">
         {options.length === 0 ? (
-          <div className="p-3 text-center text-xs text-grey-vibrant">{t("noOptions")}</div>
+          <div className="p-3 text-xs text-center text-grey-vibrant">{t("noOptions")}</div>
         ) : (
           options.map((opt) => (
-            <SelectItem
-              key={opt.value}
-              value={opt.value}
-              textValue={opt.label}
-              showCheck={false}
-              className="text-xs data-[selected=true]:bg-primary-vibrant/15! data-[selected=true]:font-semibold data-[selected=true]:text-primary-vibrant!"
-            >
-              <span className="flex items-center justify-between gap-3">
+            <SelectItem key={opt.value} value={opt.value} textValue={opt.label} showCheck={false} className="text-xs data-[selected=true]:font-semibold data-[selected=true]:bg-primary-vibrant/15! data-[selected=true]:text-primary-vibrant!">
+              <span className="gap-3 flex items-center justify-between">
                 <span className="truncate">{opt.label}</span>
-                {opt.count !== undefined && (
-                  <span className="font-mono text-[11px] opacity-70 tabular-nums">{opt.count}</span>
-                )}
+                {opt.count !== undefined && <span className="font-mono text-[11px] tabular-nums opacity-70">{opt.count}</span>}
               </span>
             </SelectItem>
           ))

@@ -9,17 +9,7 @@ import { AlertControls } from "../components/alert/alert-controls"
 import { AlertHeader } from "../components/alert/alert-header"
 import { AlertIcon } from "../components/alert/alert-icon"
 import { AspectRatio } from "../components/aspect-ratio/aspect-ratio"
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentTitle,
-  AttachmentTrigger,
-} from "../components/attachment/attachment"
+import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentGroup, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "../components/attachment/attachment"
 import { Avatar } from "../components/avatar/avatar"
 import { AvatarBadge } from "../components/avatar/avatar-badge"
 import { AvatarFallback } from "../components/avatar/avatar-fallback"
@@ -29,15 +19,7 @@ import { AvatarGroupCount } from "../components/avatar/avatar-group-count"
 import { AvatarImage } from "../components/avatar/avatar-image"
 import { AvatarOverlay } from "../components/avatar/avatar-overlay"
 import { Badge } from "../components/badge/badge"
-import {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "../components/breadcrumb/breadcrumb"
+import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "../components/breadcrumb/breadcrumb"
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "../components/bubble/bubble"
 import { Button } from "../components/button/button"
 import { ButtonGroup } from "../components/button-group/button-group"
@@ -108,16 +90,7 @@ import { DialogTitle } from "../components/dialog/dialog-title"
 import { DialogTrigger } from "../components/dialog/dialog-trigger"
 import { Dock } from "../components/dock/dock"
 import { DockItem } from "../components/dock/dock-item"
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "../components/drawer/drawer"
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "../components/drawer/drawer"
 import { Dropdown } from "../components/dropdown/dropdown"
 import { DropdownCheckboxItem } from "../components/dropdown/dropdown-checkbox-item"
 import { DropdownContent } from "../components/dropdown/dropdown-content"
@@ -132,14 +105,7 @@ import { DropdownSub } from "../components/dropdown/dropdown-sub"
 import { DropdownSubContent } from "../components/dropdown/dropdown-sub-content"
 import { DropdownSubTrigger } from "../components/dropdown/dropdown-sub-trigger"
 import { DropdownTrigger } from "../components/dropdown/dropdown-trigger"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../components/empty/empty"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../components/empty/empty"
 import { Field } from "../components/field/field"
 import { FieldContent } from "../components/field/field-content"
 import { FieldDescription } from "../components/field/field-description"
@@ -167,42 +133,14 @@ import { InputGroupButton } from "../components/input-group/input-group-button"
 import { InputGroupInput } from "../components/input-group/input-group-input"
 import { InputGroupText } from "../components/input-group/input-group-text"
 import { InputGroupTextarea } from "../components/input-group/input-group-textarea"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemGroup,
-  ItemHeader,
-  ItemMedia,
-  ItemSeparator,
-  ItemTitle,
-} from "../components/item/item"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, ItemHeader, ItemMedia, ItemSeparator, ItemTitle } from "../components/item/item"
 import { Kbd, KbdGroup } from "../components/kbd/kbd"
 import { Label } from "../components/label/label"
 import { Markdown } from "../components/markdown/markdown"
 import { Marker, MarkerContent, MarkerIcon } from "../components/marker/marker"
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageGroup,
-  MessageHeader,
-} from "../components/message/message"
-import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerViewport,
-} from "../components/message-scroller/message-scroller"
-import {
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-} from "../components/native-select/native-select"
+import { Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader } from "../components/message/message"
+import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerViewport } from "../components/message-scroller/message-scroller"
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "../components/native-select/native-select"
 import { Pagination } from "../components/pagination/pagination"
 import { PaginationContent } from "../components/pagination/pagination-content"
 import { PaginationEllipsis } from "../components/pagination/pagination-ellipsis"
@@ -320,27 +258,9 @@ const ResizablePanelGroup = React.lazy(() => import("../components/resizable/res
 const ResizablePanel = React.lazy(() => import("../components/resizable/resizable").then((m) => ({ default: m.ResizablePanel })))
 const ResizableHandle = React.lazy(() => import("../components/resizable/resizable").then((m) => ({ default: m.ResizableHandle })))
 
-export type ComponentCategory =
-  | "layout"
-  | "typography"
-  | "display"
-  | "feedback"
-  | "navigation"
-  | "inputs"
-  | "overlays"
-  | "media"
-  | "data"
-  | "messaging"
+export type ComponentCategory = "layout" | "typography" | "display" | "feedback" | "navigation" | "inputs" | "overlays" | "media" | "data" | "messaging"
 
-export type ComponentPropKind =
-  | "string"
-  | "number"
-  | "boolean"
-  | "enum"
-  | "color"
-  | "icon"
-  | "slot"
-  | "json"
+export type ComponentPropKind = "string" | "number" | "boolean" | "enum" | "color" | "icon" | "slot" | "json"
 
 export interface ComponentPropSchema {
   name: string
@@ -565,9 +485,7 @@ export const COMPONENT_REGISTRY: readonly ComponentRegistryEntry[] = [
     icon: "IconBoxPadding",
     component: ScrollContainer,
     acceptsChildren: true,
-    props: [
-      { name: "orientation", label: "Orientation", kind: "enum", options: ["vertical", "horizontal", "both"], defaultValue: "vertical" },
-    ],
+    props: [{ name: "orientation", label: "Orientation", kind: "enum", options: ["vertical", "horizontal", "both"], defaultValue: "vertical" }],
   },
   {
     name: "AspectRatio",
@@ -766,15 +684,7 @@ export const COMPONENT_REGISTRY: readonly ComponentRegistryEntry[] = [
     icon: "IconCode",
     component: CodeBlock,
     acceptsChildren: true,
-    subcomponents: [
-      "CodeBlockHeader",
-      "CodeBlockTitle",
-      "CodeBlockActions",
-      "CodeBlockCopyButton",
-      "CodeBlockContent",
-      "CodeBlockLine",
-      "CodeBlockFooter",
-    ],
+    subcomponents: ["CodeBlockHeader", "CodeBlockTitle", "CodeBlockActions", "CodeBlockCopyButton", "CodeBlockContent", "CodeBlockLine", "CodeBlockFooter"],
     props: [
       { name: "variant", label: "Variant", kind: "enum", options: ["default", "outline", "filled", "destructive"], defaultValue: "default" },
       { name: "size", label: "Size", kind: "enum", options: SIZES_SML, defaultValue: "m" },
@@ -1812,20 +1722,7 @@ export const COMPONENT_REGISTRY: readonly ComponentRegistryEntry[] = [
     icon: "IconLayoutSidebar",
     component: Sidebar,
     acceptsChildren: true,
-    subcomponents: [
-      "SidebarHeader",
-      "SidebarContent",
-      "SidebarFooter",
-      "SidebarInset",
-      "SidebarTrigger",
-      "SidebarRail",
-      "SidebarGroup",
-      "SidebarGroupLabel",
-      "SidebarMenu",
-      "SidebarMenuItem",
-      "SidebarMenuButton",
-      "SidebarNav",
-    ],
+    subcomponents: ["SidebarHeader", "SidebarContent", "SidebarFooter", "SidebarInset", "SidebarTrigger", "SidebarRail", "SidebarGroup", "SidebarGroupLabel", "SidebarMenu", "SidebarMenuItem", "SidebarMenuButton", "SidebarNav"],
     props: [],
   },
   simpleSubcomponent("SidebarHeader", "Sidebar Header", "navigation", "Sidebar", SidebarHeader),
@@ -2020,9 +1917,7 @@ export const COMPONENT_REGISTRY: readonly ComponentRegistryEntry[] = [
   simpleSubcomponent("MessageScrollerButton", "MessageScroller Button", "messaging", "MessageScroller", MessageScrollerButton),
 ]
 
-export const COMPONENT_REGISTRY_MAP: Record<string, ComponentRegistryEntry> = Object.fromEntries(
-  COMPONENT_REGISTRY.map((entry) => [entry.name, entry])
-)
+export const COMPONENT_REGISTRY_MAP: Record<string, ComponentRegistryEntry> = Object.fromEntries(COMPONENT_REGISTRY.map((entry) => [entry.name, entry]))
 
 export function getComponentEntry(name: string): ComponentRegistryEntry | undefined {
   return COMPONENT_REGISTRY_MAP[name]

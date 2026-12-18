@@ -66,9 +66,9 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border/60 bg-(--accent)/20 p-5">
-      <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+    <div className="space-y-4 rounded-2xl p-5 border border-border/60 bg-(--accent)/20">
+      <div className="gap-3 flex items-center">
+        <div className="size-9 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
           <IconShieldCheck className="size-4.5" />
         </div>
         <div>
@@ -78,15 +78,15 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-5">
+        <div className="py-5 flex items-center justify-center">
           <Spinner className="size-5 text-primary-vibrant" />
         </div>
       ) : (
         <div className="space-y-2.5">
           {accounts.map((item) => (
-            <div key={item.provider} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/60 p-3.5">
+            <div key={item.provider} className="gap-3 rounded-xl p-3.5 flex flex-wrap items-center justify-between border border-border/60 bg-background/60">
               <div className="min-w-0 space-y-0.5">
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   <span className="text-xs font-semibold text-foreground">{item.name}</span>
                   {item.linked ? (
                     <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
@@ -113,7 +113,7 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                   variant="outline"
                   disabled={unlinkingProvider === item.provider}
                   onClick={() => void handleUnlink(item.provider, item.name)}
-                  className="text-negative-vibrant hover:border-destructive/40 hover:bg-negative-vibrant/10"
+                  className="hover:border-destructive/40 text-negative-vibrant hover:bg-negative-vibrant/10"
                 >
                   {unlinkingProvider === item.provider ? <Spinner className="size-3.5" /> : <IconUnlink className="size-3.5" />}
                   <span>{t("unlink")}</span>

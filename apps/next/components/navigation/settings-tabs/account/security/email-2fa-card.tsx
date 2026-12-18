@@ -18,14 +18,14 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
   const isDirty = enabled !== originalEnabled
 
   return (
-    <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+    <div className="space-y-3.5 rounded-2xl p-4 shadow-2xs sm:space-y-4 sm:p-5 border border-border/60 bg-(--accent)/20">
+      <div className="gap-3 flex items-center justify-between">
+        <div className="min-w-0 gap-2.5 flex items-center">
+          <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconMail className="size-4" />
           </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="gap-2 flex flex-wrap items-center">
               <h4 className="text-sm font-semibold text-foreground">{t("emailTwoFactor")}</h4>
               {enabled ? (
                 <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
@@ -36,7 +36,7 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
                   {t("disabled")}
                 </Badge>
               )}
-              {isDirty && <span className="animate-pulse rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-400">{t("pendingSave")}</span>}
+              {isDirty && <span className="animate-pulse border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-400 rounded-full border text-[10px]">{t("pendingSave")}</span>}
             </div>
           </div>
         </div>
@@ -44,12 +44,12 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
         <Switch checked={enabled} onCheckedChange={onChange} disabled={disabled} aria-label={t("toggleEmail2faAria")} />
       </div>
 
-      <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
+      <div className="gap-2 rounded-xl p-3 sm:flex-row sm:items-center flex flex-col justify-between border border-border/50 bg-background/50">
+        <div className="gap-2 text-xs flex items-center text-(--color-grey-vibrant)">
           <IconMailCheck className="size-4 shrink-0 text-primary-vibrant" />
           <span>{t("codesDeliveredTo")}</span>
         </div>
-        <span className="truncate rounded-lg border border-border/60 bg-(--accent)/60 px-2.5 py-1 font-mono text-xs font-medium text-foreground">{email || t("noEmailLinked")}</span>
+        <span className="px-2.5 py-1 text-xs font-medium truncate rounded-lg border border-border/60 bg-(--accent)/60 font-mono text-foreground">{email || t("noEmailLinked")}</span>
       </div>
     </div>
   )

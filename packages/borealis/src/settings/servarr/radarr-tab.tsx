@@ -22,12 +22,12 @@ const RADARR_LINKS = [
 
 export function RadarrSettingsTab({}: SettingsTabProps): React.JSX.Element {
   return (
-    <div className="w-full flex-1 animate-in space-y-5 pb-6 duration-200 fade-in-50">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/50 pb-3">
+    <div className="animate-in space-y-5 pb-6 fade-in-50 w-full flex-1 duration-200">
+      <div className="gap-2 pb-3 flex flex-wrap items-center border-b border-border/50">
         {RADARR_LINKS.map((item) => {
           const Icon = item.icon
           return (
-            <Link key={item.href} href={item.href} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border/60 bg-(--accent)/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-(--accent)">
+            <Link key={item.href} href={item.href} className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium inline-flex items-center border border-border/60 bg-(--accent)/40 text-foreground transition-colors hover:bg-(--accent)">
               <Icon className="size-3.5 text-primary-vibrant" />
               <span>{item.label}</span>
             </Link>

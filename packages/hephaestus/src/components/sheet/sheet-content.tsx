@@ -15,62 +15,55 @@ import type { SheetEffect, SheetSide, SheetSize } from "./sheet-context"
 /**
  * Class-variance-authority definition for {@link SheetContent}.
  */
-export const sheetContentVariants = cva(
-  [
-    "fixed z-50 flex flex-col border-(--border) bg-(--surface) text-sm text-(--foreground) shadow-(--shadow-lg) outline-none",
-    "transition-transform duration-200 ease-out alert-enter",
-  ].join(" "),
-  {
-    variants: {
-      side: {
-        right: "inset-y-0 end-0 h-full border-s",
-        left: "inset-y-0 start-0 h-full border-e",
-        top: "inset-x-0 top-0 w-full border-b",
-        bottom: "inset-x-0 bottom-0 w-full border-t",
-      },
-      size: {
-        s: "",
-        m: "",
-        l: "",
-        xl: "",
-        full: "",
-      },
-      effect: {
-        none: "",
-        frost:
-          "border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
+export const sheetContentVariants = cva(["fixed z-50 flex flex-col border-(--border) bg-(--surface) text-sm text-(--foreground) shadow-(--shadow-lg) outline-none", "transition-transform duration-200 ease-out alert-enter"].join(" "), {
+  variants: {
+    side: {
+      right: "inset-y-0 end-0 h-full border-s",
+      left: "inset-y-0 start-0 h-full border-e",
+      top: "inset-x-0 top-0 w-full border-b",
+      bottom: "inset-x-0 bottom-0 w-full border-t",
     },
-    compoundVariants: [
-      { side: "right", size: "s", className: "w-3/4 sm:max-w-xs" },
-      { side: "right", size: "m", className: "w-3/4 sm:max-w-sm" },
-      { side: "right", size: "l", className: "w-3/4 sm:max-w-md" },
-      { side: "right", size: "xl", className: "w-3/4 sm:max-w-lg" },
-      { side: "right", size: "full", className: "w-full" },
-      { side: "left", size: "s", className: "w-3/4 sm:max-w-xs" },
-      { side: "left", size: "m", className: "w-3/4 sm:max-w-sm" },
-      { side: "left", size: "l", className: "w-3/4 sm:max-w-md" },
-      { side: "left", size: "xl", className: "w-3/4 sm:max-w-lg" },
-      { side: "left", size: "full", className: "w-full" },
-      { side: "top", size: "s", className: "max-h-[30vh]" },
-      { side: "top", size: "m", className: "max-h-[45vh]" },
-      { side: "top", size: "l", className: "max-h-[65vh]" },
-      { side: "top", size: "xl", className: "max-h-[85vh]" },
-      { side: "top", size: "full", className: "h-full" },
-      { side: "bottom", size: "s", className: "max-h-[30vh]" },
-      { side: "bottom", size: "m", className: "max-h-[45vh]" },
-      { side: "bottom", size: "l", className: "max-h-[65vh]" },
-      { side: "bottom", size: "xl", className: "max-h-[85vh]" },
-      { side: "bottom", size: "full", className: "h-full" },
-    ],
-    defaultVariants: {
-      side: "right",
-      size: "m",
-      effect: "none",
+    size: {
+      s: "",
+      m: "",
+      l: "",
+      xl: "",
+      full: "",
     },
-  }
-)
+    effect: {
+      none: "",
+      frost: "border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+      blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
+    },
+  },
+  compoundVariants: [
+    { side: "right", size: "s", className: "sm:max-w-xs w-3/4" },
+    { side: "right", size: "m", className: "sm:max-w-sm w-3/4" },
+    { side: "right", size: "l", className: "sm:max-w-md w-3/4" },
+    { side: "right", size: "xl", className: "sm:max-w-lg w-3/4" },
+    { side: "right", size: "full", className: "w-full" },
+    { side: "left", size: "s", className: "sm:max-w-xs w-3/4" },
+    { side: "left", size: "m", className: "sm:max-w-sm w-3/4" },
+    { side: "left", size: "l", className: "sm:max-w-md w-3/4" },
+    { side: "left", size: "xl", className: "sm:max-w-lg w-3/4" },
+    { side: "left", size: "full", className: "w-full" },
+    { side: "top", size: "s", className: "max-h-[30vh]" },
+    { side: "top", size: "m", className: "max-h-[45vh]" },
+    { side: "top", size: "l", className: "max-h-[65vh]" },
+    { side: "top", size: "xl", className: "max-h-[85vh]" },
+    { side: "top", size: "full", className: "h-full" },
+    { side: "bottom", size: "s", className: "max-h-[30vh]" },
+    { side: "bottom", size: "m", className: "max-h-[45vh]" },
+    { side: "bottom", size: "l", className: "max-h-[65vh]" },
+    { side: "bottom", size: "xl", className: "max-h-[85vh]" },
+    { side: "bottom", size: "full", className: "h-full" },
+  ],
+  defaultVariants: {
+    side: "right",
+    size: "m",
+    effect: "none",
+  },
+})
 
 /**
  * Props accepted by {@link SheetContent}.
@@ -96,18 +89,7 @@ export type SheetContentProps = React.ComponentPropsWithoutRef<"div"> &
 /**
  * Portal-rendered slide-over panel with backdrop blur, keyboard Escape handling, and body scroll lock.
  */
-export function SheetContent({
-  className,
-  side = "right",
-  size = "m",
-  effect = "none",
-  showCloseButton = true,
-  closeOnBackdropClick = true,
-  closeOnEscape = true,
-  overlayClassName,
-  children,
-  ...props
-}: SheetContentProps) {
+export function SheetContent({ className, side = "right", size = "m", effect = "none", showCloseButton = true, closeOnBackdropClick = true, closeOnEscape = true, overlayClassName, children, ...props }: SheetContentProps) {
   const { open, setOpen, titleId, descriptionId } = useSheet()
 
   React.useEffect(() => {
@@ -136,20 +118,8 @@ export function SheetContent({
   }
 
   return createPortal(
-    <div
-      data-slot="sheet-portal"
-      data-theme={getNearestTheme()}
-      className="fixed inset-0 z-50"
-    >
-      <div
-        aria-hidden="true"
-        data-slot="sheet-overlay"
-        onClick={closeOnBackdropClick ? () => setOpen(false) : undefined}
-        className={cn(
-          "fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-150",
-          overlayClassName
-        )}
-      />
+    <div data-slot="sheet-portal" data-theme={getNearestTheme()} className="inset-0 fixed z-50">
+      <div aria-hidden="true" data-slot="sheet-overlay" onClick={closeOnBackdropClick ? () => setOpen(false) : undefined} className={cn("inset-0 bg-black/50 backdrop-blur-xs fixed transition-opacity duration-150", overlayClassName)} />
 
       <div
         role="dialog"
@@ -159,22 +129,12 @@ export function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         data-size={size}
-        className={cn(
-          sheetContentVariants({ side, size, effect }),
-          className
-        )}
+        className={cn(sheetContentVariants({ side, size, effect }), className)}
         {...props}
       >
         {children}
         {showCloseButton ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            iconOnly
-            aria-label="Close sheet"
-            onClick={() => setOpen(false)}
-            className="absolute end-4 top-4 text-(--color-grey-vibrant) hover:text-(--foreground)"
-          >
+          <Button variant="ghost" size="xs" iconOnly aria-label="Close sheet" onClick={() => setOpen(false)} className="end-4 top-4 absolute text-(--color-grey-vibrant) hover:text-(--foreground)">
             <IconX aria-hidden="true" />
           </Button>
         ) : null}

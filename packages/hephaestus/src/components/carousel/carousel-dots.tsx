@@ -21,13 +21,7 @@ export function CarouselDots({ className, ...props }: CarouselDotsProps) {
   }
 
   return (
-    <div
-      data-slot="carousel-dots"
-      role="tablist"
-      aria-label="Slide pagination"
-      className={cn("mt-3 flex items-center justify-center gap-1.5", className)}
-      {...props}
-    >
+    <div data-slot="carousel-dots" role="tablist" aria-label="Slide pagination" className={cn("mt-3 gap-1.5 flex items-center justify-center", className)} {...props}>
       {Array.from({ length: snapCount }, (_, index) => {
         const isActive = index === selectedIndex
         return (
@@ -39,12 +33,7 @@ export function CarouselDots({ className, ...props }: CarouselDotsProps) {
             aria-label={`Go to slide ${index + 1}`}
             data-active={isActive ? "true" : undefined}
             onClick={() => scrollTo(index)}
-            className={cn(
-              "h-2 cursor-pointer rounded-full transition-all duration-150 outline-none focus-visible:shadow-(--focus-ring)",
-              isActive
-                ? "w-5 bg-(--color-primary-vibrant)"
-                : "w-2 bg-(--accent) hover:bg-(--color-grey-vibrant)"
-            )}
+            className={cn("h-2 cursor-pointer rounded-full transition-all duration-150 outline-none focus-visible:shadow-(--focus-ring)", isActive ? "w-5 bg-(--color-primary-vibrant)" : "w-2 bg-(--accent) hover:bg-(--color-grey-vibrant)")}
           />
         )
       })}

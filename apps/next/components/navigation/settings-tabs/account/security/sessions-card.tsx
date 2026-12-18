@@ -67,7 +67,16 @@ function getDeviceKind(item: SessionItem, displayName: string): { kind: DeviceKi
   if (item.clientType === "api") return { kind: "api", label: "API" }
 
   const haystack = `${displayName} ${item.userAgent ?? ""}`.toLowerCase()
-  if (haystack.includes("android tv") || haystack.includes("apple tv") || haystack.includes("samsung tv") || haystack.includes("lg tv") || haystack.includes("roku") || haystack.includes("tizen") || haystack.includes("webos") || haystack.includes("bravia")) {
+  if (
+    haystack.includes("android tv") ||
+    haystack.includes("apple tv") ||
+    haystack.includes("samsung tv") ||
+    haystack.includes("lg tv") ||
+    haystack.includes("roku") ||
+    haystack.includes("tizen") ||
+    haystack.includes("webos") ||
+    haystack.includes("bravia")
+  ) {
     return { kind: "tv", label: "TV" }
   }
   if (haystack.includes("android") || haystack.includes("iphone") || haystack.includes("ipad") || haystack.includes("ipod") || haystack.includes("ios") || haystack.includes("mobile")) {
@@ -209,10 +218,10 @@ export function SessionsCard(): React.JSX.Element {
   const otherSessionsCount = sessions.filter((s) => !s.isCurrent).length
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border/60 bg-(--accent)/20 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+    <div className="space-y-4 rounded-2xl p-5 border border-border/60 bg-(--accent)/20">
+      <div className="gap-3 flex flex-wrap items-center justify-between">
+        <div className="gap-3 flex items-center">
+          <div className="size-9 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconDevices className="size-4.5" />
           </div>
           <div>
@@ -221,18 +230,12 @@ export function SessionsCard(): React.JSX.Element {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="outline" iconOnly onClick={() => void loadSessions()} disabled={isLoading} aria-label={t("refresh")}>
             <IconRefresh className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </Button>
           {otherSessionsCount > 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isRevokingOthers}
-              onClick={() => void handleRevokeOthers()}
-              className="text-negative-vibrant hover:border-destructive/40 hover:bg-negative-vibrant/10"
-            >
+            <Button type="button" variant="outline" disabled={isRevokingOthers} onClick={() => void handleRevokeOthers()} className="hover:border-destructive/40 text-negative-vibrant hover:bg-negative-vibrant/10">
               {isRevokingOthers ? <Spinner className="size-3.5" /> : <IconLogout className="size-3.5" />}
               <span>{t("signOutOthers")}</span>
             </Button>
@@ -241,11 +244,11 @@ export function SessionsCard(): React.JSX.Element {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-6">
+        <div className="py-6 flex items-center justify-center">
           <Spinner className="size-5 text-primary-vibrant" />
         </div>
       ) : sessions.length === 0 ? (
-        <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noSessions")}</p>
+        <p className="py-4 text-xs text-center text-(--color-grey-vibrant)">{t("noSessions")}</p>
       ) : (
         <div className="space-y-2.5">
           {sessions.map((item) => {
@@ -254,27 +257,19 @@ export function SessionsCard(): React.JSX.Element {
             const device = getDeviceKind(item, displayName)
             const isEditing = editingId === item.id
             return (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/60 p-3.5">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-(--accent)/40">{getClientIcon(device.kind)}</div>
-                  <div className="min-w-0 flex-1 space-y-1">
+              <div key={item.id} className="gap-3 rounded-xl p-3.5 flex flex-wrap items-center justify-between border border-border/60 bg-background/60">
+                <div className="min-w-0 gap-3 flex flex-1 items-start">
+                  <div className="mt-0.5 size-8 flex shrink-0 items-center justify-center rounded-lg border border-border/60 bg-(--accent)/40">{getClientIcon(device.kind)}</div>
+                  <div className="min-w-0 space-y-1 flex-1">
                     {isEditing ? (
                       <form
                         onSubmit={(e) => {
                           e.preventDefault()
                           void handleSaveRename(item.id)
                         }}
-                        className="flex flex-wrap items-center gap-2"
+                        className="gap-2 flex flex-wrap items-center"
                       >
-                        <Input
-                          value={editingName}
-                          onChange={(e) => setEditingName(e.target.value)}
-                          maxLength={120}
-                          autoFocus
-                          disabled={renamingId === item.id}
-                          placeholder={t("namePlaceholder")}
-                          className="h-7 max-w-xs text-xs"
-                        />
+                        <Input value={editingName} onChange={(e) => setEditingName(e.target.value)} maxLength={120} autoFocus disabled={renamingId === item.id} placeholder={t("namePlaceholder")} className="h-7 max-w-xs text-xs" />
                         <Button type="submit" size="xs" disabled={renamingId === item.id} aria-label={t("saveName")}>
                           {renamingId === item.id ? <Spinner className="size-3" /> : <IconCheck className="size-3" />}
                           <span>{t("save")}</span>
@@ -284,8 +279,8 @@ export function SessionsCard(): React.JSX.Element {
                         </Button>
                       </form>
                     ) : (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-xs font-semibold text-foreground">{displayName}</span>
+                      <div className="gap-2 flex flex-wrap items-center">
+                        <span className="text-xs font-semibold truncate text-foreground">{displayName}</span>
                         {item.isCurrent && (
                           <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                             {tUi("current")}
@@ -299,7 +294,7 @@ export function SessionsCard(): React.JSX.Element {
                         </Badge>
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-(--color-grey-vibrant)">
+                    <div className="gap-x-3 gap-y-1 flex flex-wrap items-center text-[11px] text-(--color-grey-vibrant)">
                       {displayIp && <span>IP: {displayIp}</span>}
                       <span>Last active: {formatTimestamp(item.lastActiveAt)}</span>
                       <span>Signed in: {formatTimestamp(item.createdAt)}</span>
@@ -307,7 +302,7 @@ export function SessionsCard(): React.JSX.Element {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="gap-1.5 flex items-center">
                   {!isEditing && (
                     <Button type="button" variant="ghost" size="xs" onClick={() => handleStartRename(item)} aria-label={`Rename ${displayName}`}>
                       <IconPencil className="size-3.5" />

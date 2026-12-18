@@ -24,10 +24,9 @@ export type TooltipProviderContextValue = {
   delayDuration: number
 }
 
-export const TooltipProviderContext =
-  React.createContext<TooltipProviderContextValue>({
-    delayDuration: DEFAULT_DELAY_MS,
-  })
+export const TooltipProviderContext = React.createContext<TooltipProviderContextValue>({
+  delayDuration: DEFAULT_DELAY_MS,
+})
 
 /**
  * Props accepted by {@link TooltipProvider}.
@@ -42,16 +41,9 @@ export type TooltipProviderProps = {
 /**
  * Optional configuration provider for descendant {@link Tooltip} instances.
  */
-export function TooltipProvider({
-  delayDuration = DEFAULT_DELAY_MS,
-  children,
-}: TooltipProviderProps) {
+export function TooltipProvider({ delayDuration = DEFAULT_DELAY_MS, children }: TooltipProviderProps) {
   const value = React.useMemo(() => ({ delayDuration }), [delayDuration])
-  return (
-    <TooltipProviderContext.Provider value={value}>
-      {children}
-    </TooltipProviderContext.Provider>
-  )
+  return <TooltipProviderContext.Provider value={value}>{children}</TooltipProviderContext.Provider>
 }
 
 /**
@@ -72,9 +64,7 @@ export type TooltipContextValue = {
   tooltipId: string
 }
 
-export const TooltipContext = React.createContext<TooltipContextValue | null>(
-  null
-)
+export const TooltipContext = React.createContext<TooltipContextValue | null>(null)
 
 /**
  * Returns the nearest {@link TooltipContextValue}, throwing if called outside a {@link Tooltip}.

@@ -12,16 +12,8 @@ interface ExtEncryptionContextValue {
 
 const ExtEncryptionContext = createContext<ExtEncryptionContextValue | null>(null)
 
-export function ExtensionEncryptionProvider({
-  initialVaultKeyHex,
-  children,
-}: {
-  initialVaultKeyHex?: string | null
-  children: React.ReactNode
-}) {
-  const [secretKey, setSecretKey] = useState<Uint8Array | null>(() =>
-    initialVaultKeyHex ? hexToBytes(initialVaultKeyHex) : null
-  )
+export function ExtensionEncryptionProvider({ initialVaultKeyHex, children }: { initialVaultKeyHex?: string | null; children: React.ReactNode }) {
+  const [secretKey, setSecretKey] = useState<Uint8Array | null>(() => (initialVaultKeyHex ? hexToBytes(initialVaultKeyHex) : null))
   const [isActive, setIsActive] = useState<boolean>(() => Boolean(initialVaultKeyHex))
   const [isLoading, setIsLoading] = useState(false)
 

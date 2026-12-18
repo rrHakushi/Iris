@@ -29,17 +29,17 @@ export function TotpCard({ secret }: { secret: string }) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-2.5">
-      <div className="flex flex-col gap-1">
-        <Text size="xs" className="font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="gap-3 p-2.5 flex items-center justify-between rounded-lg border border-border bg-surface">
+      <div className="gap-1 flex flex-col">
+        <Text size="xs" className="font-semibold tracking-wider text-muted-foreground uppercase">
           TOTP Code
         </Text>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-2 flex flex-wrap items-center">
           <button
             type="button"
             onClick={() => copyCode(currentCode, "TOTP code copied")}
             title="Click to copy TOTP code"
-            className="rounded-md border border-primary/40 bg-primary/15 px-2.5 py-1 font-mono text-base font-bold tracking-widest text-foreground transition hover:border-primary"
+            className="border-primary/40 bg-primary/15 px-2.5 py-1 text-base font-bold tracking-widest hover:border-primary rounded-md border font-mono text-foreground transition"
           >
             {currentCode ? `${currentCode.slice(0, 3)} ${currentCode.slice(3)}` : "--- ---"}
           </button>
@@ -48,7 +48,7 @@ export function TotpCard({ secret }: { secret: string }) {
               type="button"
               onClick={() => copyCode(nextCode, "Next TOTP code copied")}
               title="Click to copy next TOTP code"
-              className="rounded-md border border-border bg-surface-elevated px-2 py-1 font-mono text-xs font-semibold tracking-wider text-muted-foreground transition hover:text-foreground"
+              className="bg-surface-elevated px-2 py-1 text-xs font-semibold tracking-wider text-muted-foreground rounded-md border border-border font-mono transition hover:text-foreground"
             >
               Next: {nextCode.slice(0, 3)} {nextCode.slice(3)}
             </button>
@@ -56,7 +56,7 @@ export function TotpCard({ secret }: { secret: string }) {
         </div>
       </div>
 
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center" title={`${remaining}s remaining`}>
+      <div className="h-9 w-9 relative flex shrink-0 items-center justify-center" title={`${remaining}s remaining`}>
         <svg className="h-9 w-9 -rotate-90" viewBox="0 0 36 36">
           <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" strokeWidth="3" />
           <circle
@@ -72,7 +72,7 @@ export function TotpCard({ secret }: { secret: string }) {
             style={{ transition: "stroke-dashoffset 0.3s linear" }}
           />
         </svg>
-        <span className="absolute font-mono text-[10px] font-bold">{remaining}</span>
+        <span className="font-bold absolute font-mono text-[10px]">{remaining}</span>
       </div>
     </div>
   )

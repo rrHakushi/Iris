@@ -8,7 +8,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@NamelessLiberty/hepha
 import { Progress } from "@NamelessLiberty/hephaestus"
 import { Spinner } from "@NamelessLiberty/hephaestus"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
-import { IconActivity, IconAlertTriangle, IconArchive, IconClock, IconCloudDownload, IconDatabase, IconDownload, IconFileText, IconPlayerPlay, IconPower, IconRefresh, IconRestore, IconTrash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
+import {
+  IconActivity,
+  IconAlertTriangle,
+  IconArchive,
+  IconClock,
+  IconCloudDownload,
+  IconDatabase,
+  IconDownload,
+  IconFileText,
+  IconPlayerPlay,
+  IconPower,
+  IconRefresh,
+  IconRestore,
+  IconTrash,
+  IconUpload,
+} from "@NamelessLiberty/hephaestus/icons"
 import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
 import { useTranslations } from "next-intl"
@@ -88,7 +103,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
   if (loading) {
     return (
-      <div className="flex h-72 items-center justify-center">
+      <div className="h-72 flex items-center justify-center">
         <Spinner className="size-8" />
       </div>
     )
@@ -104,15 +119,15 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-start">
+      <div className="gap-3 flex flex-wrap items-center justify-between">
+        <div className="gap-2.5 flex items-center text-start">
           <IconActivity className="size-6 text-zinc-300" />
           <div>
             <h1 className="text-xl font-bold text-zinc-100">{app === "radarr" ? "Radarr System" : "Sonarr v5 System"}</h1>
             <p className="text-xs text-zinc-400">{t("systemSubtitle")}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {busyMsg && <Badge variant="secondary">{busyMsg}</Badge>}
           <Button variant="outline" size="s" onClick={loadAll} className="gap-1.5">
             <IconRefresh className="size-4" />
@@ -143,14 +158,14 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
           {health.length > 0 && (
             <Card className="border-amber-500/30 bg-amber-500/5">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm text-amber-300">
+                <CardTitle className="gap-2 text-sm text-amber-300 flex items-center">
                   <IconAlertTriangle className="size-4" />
                   Health Checks ({health.length})
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-start">
                 {health.map((h, i) => (
-                  <div key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs">
+                  <div key={i} className="gap-2 border-zinc-800 bg-zinc-950/60 p-2.5 text-xs flex flex-wrap items-center justify-between rounded-lg border">
                     <div>
                       <Badge variant="outline" className="me-2 uppercase">
                         {h.type}
@@ -164,10 +179,10 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
             </Card>
           )}
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
             <Card className="border-zinc-800 bg-zinc-900/50">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm text-zinc-200">
+                <CardTitle className="gap-2 text-sm text-zinc-200 flex items-center">
                   <IconDatabase className="size-4" />
                   Disk Space
                 </CardTitle>
@@ -178,7 +193,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                   const pct = d.totalSpace ? Math.round((used / d.totalSpace) * 100) : 0
                   return (
                     <div key={d.path} className="space-y-1">
-                      <div className="flex justify-between text-xs">
+                      <div className="text-xs flex justify-between">
                         <span className="font-medium text-zinc-200">{d.label || d.path}</span>
                         <span className="text-zinc-400">
                           {formatBytes(d.freeSpace)} free / {formatBytes(d.totalSpace)}
@@ -195,7 +210,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
               <CardHeader>
                 <CardTitle className="text-sm text-zinc-200">{t("about")}</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-2 text-start text-xs">
+              <CardContent className="gap-2 text-xs grid grid-cols-2 text-start">
                 {[
                   ["App", status?.appName],
                   ["Version", status?.version],
@@ -206,9 +221,9 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                   ["AppData", status?.appData],
                   ["Startup", status?.startupPath],
                 ].map(([k, v]) => (
-                  <div key={String(k)} className="rounded-lg bg-zinc-950/60 p-2">
+                  <div key={String(k)} className="bg-zinc-950/60 p-2 rounded-lg">
                     <div className="text-zinc-500">{k}</div>
-                    <div className="truncate font-medium text-zinc-200">{v || "—"}</div>
+                    <div className="font-medium text-zinc-200 truncate">{v || "—"}</div>
                   </div>
                 ))}
               </CardContent>
@@ -220,7 +235,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
               <CardHeader>
                 <CardTitle className="text-sm text-zinc-200">{t("libraryStats")}</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-3 text-start sm:grid-cols-4">
+              <CardContent className="gap-3 sm:grid-cols-4 grid grid-cols-2 text-start">
                 {[
                   ["Series", stats.seriesCount],
                   ["Monitored", stats.monitoredSeriesCount],
@@ -231,7 +246,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                   ["Ended", stats.endedSeriesCount],
                   ["Anime Series", stats.animeSeriesCount],
                 ].map(([label, val]) => (
-                  <div key={String(label)} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+                  <div key={String(label)} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 border">
                     <div className="text-xs text-zinc-400">{label}</div>
                     <div className="text-lg font-bold text-zinc-100">{val ?? 0}</div>
                   </div>
@@ -244,14 +259,14 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
         <TabsContent id="tasks" className="mt-4 space-y-4">
           <Card className="border-zinc-800 bg-zinc-900/50">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-sm text-zinc-200">
+              <CardTitle className="gap-2 text-sm text-zinc-200 flex items-center">
                 <IconClock className="size-4" />
                 Scheduled Tasks
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-start">
               {tasks.map((task) => (
-                <div key={task.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+                <div key={task.id} className="gap-2 border-zinc-800 bg-zinc-950/60 p-3 text-xs flex flex-wrap items-center justify-between rounded-lg border">
                   <div>
                     <div className="font-semibold text-zinc-100">{task.name}</div>
                     <div className="text-zinc-400">
@@ -273,12 +288,12 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
             </CardHeader>
             <CardContent className="space-y-2 text-start">
               {commands.slice(0, 20).map((cmd) => (
-                <div key={cmd.id} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs">
+                <div key={cmd.id} className="gap-2 border-zinc-800 bg-zinc-950/60 p-2.5 text-xs flex items-center justify-between rounded-lg border">
                   <div className="space-y-0.5">
                     <div className="font-medium text-zinc-200">{cmd.name}</div>
                     <div className="text-zinc-500">{cmd.message || cmd.status}</div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="gap-2 flex items-center">
                     <Badge variant="outline">{cmd.status}</Badge>
                     {(cmd.status === "queued" || cmd.status === "started") && (
                       <Button
@@ -301,7 +316,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
         </TabsContent>
 
         <TabsContent id="backups" className="mt-4 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="gap-2 flex flex-wrap items-center">
             <Button size="s" onClick={() => runCommand("Backup")} className="gap-1.5">
               <IconArchive className="size-4" />
               Backup Now
@@ -315,15 +330,15 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
           <div className="space-y-2">
             {backups.map((b) => (
-              <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-start text-xs">
+              <div key={b.id} className="gap-2 rounded-xl border-zinc-800 bg-zinc-900/50 p-3 text-xs flex flex-wrap items-center justify-between border text-start">
                 <div>
                   <div className="font-semibold text-zinc-100">{b.name}</div>
                   <div className="text-zinc-400">
                     {b.type} · {formatBytes(b.size)} · {new Date(b.time).toLocaleString()}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <a href={`/elysia/servarr/${app}/system/backups/${b.id}/download`} className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-700 px-2.5 text-xs text-zinc-200 hover:bg-zinc-800">
+                <div className="gap-1.5 flex items-center">
+                  <a href={`/elysia/servarr/${app}/system/backups/${b.id}/download`} className="h-7 gap-1 border-zinc-700 px-2.5 text-xs text-zinc-200 hover:bg-zinc-800 inline-flex items-center rounded-md border">
                     <IconDownload className="size-3.5" />
                     Download
                   </a>
@@ -362,7 +377,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                 <CardTitle className="text-sm text-zinc-100">
                   v{u.version} ({u.branch})
                 </CardTitle>
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   {u.installed && <Badge variant="secondary">{t("installed")}</Badge>}
                   {u.installable && !u.installed && (
                     <Button size="xs" onClick={() => runCommand("ApplicationUpdate")} className="gap-1">
@@ -395,10 +410,10 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="all">{t("allLevels")}</SelectItem>
-                  <SelectItem id="info">{t("levelInfo")}</SelectItem>
-                  <SelectItem id="warn">{t("levelWarn")}</SelectItem>
-                  <SelectItem id="error">{t("levelError")}</SelectItem>
+                <SelectItem id="all">{t("allLevels")}</SelectItem>
+                <SelectItem id="info">{t("levelInfo")}</SelectItem>
+                <SelectItem id="warn">{t("levelWarn")}</SelectItem>
+                <SelectItem id="error">{t("levelError")}</SelectItem>
               </SelectContent>
             </Select>
             <Button size="s" variant="outline" onClick={loadLogs}>
@@ -407,11 +422,11 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
           </div>
           <div className="space-y-1.5">
             {(logs.records ?? []).map((entry: any) => (
-              <div key={entry.id} className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-2.5 text-start text-xs">
-                <div className="flex items-center gap-2">
+              <div key={entry.id} className="border-zinc-800 bg-zinc-900/50 p-2.5 text-xs rounded-lg border text-start">
+                <div className="gap-2 flex items-center">
                   <Badge variant="outline">{entry.level}</Badge>
                   <span className="font-medium text-zinc-200">{entry.logger}</span>
-                  <span className="ms-auto text-zinc-500">{new Date(entry.time).toLocaleString()}</span>
+                  <span className="text-zinc-500 ms-auto">{new Date(entry.time).toLocaleString()}</span>
                 </div>
                 <p className="mt-1 text-zinc-300">{entry.message}</p>
               </div>
@@ -421,8 +436,8 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
         <TabsContent id="logs" className="mt-4 space-y-2">
           {logFiles.map((lf) => (
-            <div key={lf.filename} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-start text-xs">
-              <div className="flex items-center gap-2">
+            <div key={lf.filename} className="rounded-xl border-zinc-800 bg-zinc-900/50 p-3 text-xs flex items-center justify-between border text-start">
+              <div className="gap-2 flex items-center">
                 <IconFileText className="size-4 text-zinc-400" />
                 <span className="font-medium text-zinc-100">{lf.filename}</span>
               </div>
@@ -430,7 +445,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                 href={`/elysia/servarr/${app}/log/file/${encodeURIComponent(lf.filename)}/download`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-700 px-2.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                className="h-7 gap-1 border-zinc-700 px-2.5 text-xs text-zinc-200 hover:bg-zinc-800 inline-flex items-center rounded-md border"
               >
                 <IconDownload className="size-3.5" />
                 Open / Download

@@ -15,10 +15,7 @@ export type ChartConfig = Record<
   {
     label?: React.ReactNode
     icon?: React.ComponentType
-  } & (
-    | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
-  )
+  } & ({ color?: string; theme?: never } | { color?: never; theme: Record<keyof typeof THEMES, string> })
 >
 
 interface ChartContextProps {
@@ -56,15 +53,13 @@ export function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-(--color-grey-vibrant) [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--border)/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--border) [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--border) [&_.recharts-radial-bar-background-sector]:fill-(--accent) [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-(--accent) [&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--border) [&_.recharts-sector]:outline-none [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-none",
+          "aspect-video text-xs flex justify-center [&_.recharts-cartesian-axis-tick_text]:fill-(--color-grey-vibrant) [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--border)/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--border) [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--border) [&_.recharts-radial-bar-background-sector]:fill-(--accent) [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-(--accent) [&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--border) [&_.recharts-sector]:outline-none [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-none",
           className
         )}
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
-          {children}
-        </RechartsPrimitive.ResponsiveContainer>
+        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>{children}</RechartsPrimitive.ResponsiveContainer>
       </div>
     </ChartContext.Provider>
   )
@@ -83,8 +78,7 @@ export function ChartStyle({ id, config }: { id: string; config: ChartConfig }) 
 ${prefix} [data-chart=${id}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
-    const color =
-      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ?? itemConfig.color
+    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ?? itemConfig.color
     return color ? `  --color-${key}: ${color};` : null
   })
   .filter(Boolean)
@@ -121,10 +115,7 @@ export function ChartTooltipContent({
     indicator?: "line" | "dot" | "dashed"
     nameKey?: string
     labelKey?: string
-  } & Omit<
-    RechartsPrimitive.DefaultTooltipContentProps<TooltipValueType, TooltipNameType>,
-    "accessibilityLayer"
-  >) {
+  } & Omit<RechartsPrimitive.DefaultTooltipContentProps<TooltipValueType, TooltipNameType>, "accessibilityLayer">) {
   const { config } = useChart()
 
   const tooltipLabel = React.useMemo(() => {
@@ -132,16 +123,9 @@ export function ChartTooltipContent({
     const [item] = payload
     const key = `${labelKey ?? item?.dataKey ?? item?.name ?? "value"}`
     const itemConfig = getPayloadConfigFromPayload(config, item, key)
-    const value =
-      !labelKey && typeof label === "string"
-        ? (config[label]?.label ?? label)
-        : itemConfig?.label
+    const value = !labelKey && typeof label === "string" ? (config[label]?.label ?? label) : itemConfig?.label
     if (labelFormatter) {
-      return (
-        <div className={cn("font-medium", labelClassName)}>
-          {labelFormatter(value, payload)}
-        </div>
-      )
+      return <div className={cn("font-medium", labelClassName)}>{labelFormatter(value, payload)}</div>
     }
     if (!value) return null
     return <div className={cn("font-medium", labelClassName)}>{value}</div>
@@ -152,30 +136,18 @@ export function ChartTooltipContent({
   const nestLabel = payload.length === 1 && indicator !== "dot"
 
   return (
-    <div
-      className={cn(
-        "grid min-w-32 items-start gap-1.5 rounded-(--radius-md) border border-(--border) bg-(--surface) px-2.5 py-1.5 text-xs text-(--foreground) shadow-(--shadow-md)",
-        className
-      )}
-    >
+    <div className={cn("min-w-32 gap-1.5 px-2.5 py-1.5 text-xs grid items-start rounded-(--radius-md) border border-(--border) bg-(--surface) text-(--foreground) shadow-(--shadow-md)", className)}>
       {!nestLabel ? tooltipLabel : null}
-      <div className="grid gap-1.5">
+      <div className="gap-1.5 grid">
         {payload
           .filter((item) => item.type !== "none")
           .map((item, index) => {
             const key = `${nameKey ?? item.name ?? item.dataKey ?? "value"}`
             const itemConfig = getPayloadConfigFromPayload(config, item, key)
-            const indicatorColor =
-              color ?? (item.payload as Record<string, string> | undefined)?.fill ?? item.color
+            const indicatorColor = color ?? (item.payload as Record<string, string> | undefined)?.fill ?? item.color
 
             return (
-              <div
-                key={String(item.dataKey ?? index)}
-                className={cn(
-                  "flex w-full flex-wrap items-stretch gap-2 [&>svg]:size-2.5 [&>svg]:text-(--color-grey-vibrant)",
-                  indicator === "dot" && "items-center"
-                )}
-              >
+              <div key={String(item.dataKey ?? index)} className={cn("gap-2 [&>svg]:size-2.5 flex w-full flex-wrap items-stretch [&>svg]:text-(--color-grey-vibrant)", indicator === "dot" && "items-center")}>
                 {formatter && item?.value !== undefined && item.name ? (
                   formatter(item.value, item.name, item, index, item.payload)
                 ) : (
@@ -185,16 +157,12 @@ export function ChartTooltipContent({
                     ) : (
                       !hideIndicator && (
                         <div
-                          className={cn(
-                            "shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)",
-                            {
-                              "size-2.5": indicator === "dot",
-                              "w-1": indicator === "line",
-                              "w-0 border-[1.5px] border-dashed bg-transparent":
-                                indicator === "dashed",
-                              "my-0.5": nestLabel && indicator === "dashed",
-                            }
-                          )}
+                          className={cn("shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)", {
+                            "size-2.5": indicator === "dot",
+                            "w-1": indicator === "line",
+                            "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
+                            "my-0.5": nestLabel && indicator === "dashed",
+                          })}
                           style={
                             {
                               "--color-bg": indicatorColor,
@@ -204,23 +172,12 @@ export function ChartTooltipContent({
                         />
                       )
                     )}
-                    <div
-                      className={cn(
-                        "flex flex-1 justify-between leading-none",
-                        nestLabel ? "items-end" : "items-center"
-                      )}
-                    >
-                      <div className="grid gap-1.5">
+                    <div className={cn("flex flex-1 justify-between leading-none", nestLabel ? "items-end" : "items-center")}>
+                      <div className="gap-1.5 grid">
                         {nestLabel ? tooltipLabel : null}
-                        <span className="text-(--color-grey-vibrant)">
-                          {itemConfig?.label ?? item.name}
-                        </span>
+                        <span className="text-(--color-grey-vibrant)">{itemConfig?.label ?? item.name}</span>
                       </div>
-                      {item.value !== undefined && (
-                        <span className="font-mono font-medium text-(--foreground) tabular-nums">
-                          {item.value.toLocaleString()}
-                        </span>
-                      )}
+                      {item.value !== undefined && <span className="font-medium font-mono text-(--foreground) tabular-nums">{item.value.toLocaleString()}</span>}
                     </div>
                   </>
                 )}
@@ -248,13 +205,7 @@ export function ChartLegendContent({
   if (!payload?.length) return null
 
   return (
-    <div
-      className={cn(
-        "flex items-center justify-center gap-4",
-        verticalAlign === "top" ? "pb-3" : "pt-3",
-        className
-      )}
-    >
+    <div className={cn("gap-4 flex items-center justify-center", verticalAlign === "top" ? "pb-3" : "pt-3", className)}>
       {payload
         .filter((item) => item.type !== "none")
         .map((item) => {
@@ -262,18 +213,8 @@ export function ChartLegendContent({
           const itemConfig = getPayloadConfigFromPayload(config, item, key)
 
           return (
-            <div
-              key={String(item.value)}
-              className="flex items-center gap-1.5 [&>svg]:size-3 [&>svg]:text-(--color-grey-vibrant)"
-            >
-              {itemConfig?.icon && !hideIcon ? (
-                <itemConfig.icon />
-              ) : (
-                <div
-                  className="size-2 shrink-0 rounded-[2px]"
-                  style={{ backgroundColor: item.color }}
-                />
-              )}
+            <div key={String(item.value)} className="gap-1.5 [&>svg]:size-3 flex items-center [&>svg]:text-(--color-grey-vibrant)">
+              {itemConfig?.icon && !hideIcon ? <itemConfig.icon /> : <div className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />}
               {itemConfig?.label}
             </div>
           )
@@ -282,27 +223,14 @@ export function ChartLegendContent({
   )
 }
 
-function getPayloadConfigFromPayload(
-  config: ChartConfig,
-  payload: unknown,
-  key: string
-) {
+function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key: string) {
   if (typeof payload !== "object" || payload === null) return undefined
-  const payloadPayload =
-    "payload" in payload &&
-    typeof payload.payload === "object" &&
-    payload.payload !== null
-      ? payload.payload
-      : undefined
+  const payloadPayload = "payload" in payload && typeof payload.payload === "object" && payload.payload !== null ? payload.payload : undefined
 
   let configLabelKey: string = key
   if (key in payload && typeof (payload as Record<string, unknown>)[key] === "string") {
     configLabelKey = (payload as Record<string, string>)[key] ?? key
-  } else if (
-    payloadPayload &&
-    key in payloadPayload &&
-    typeof (payloadPayload as Record<string, unknown>)[key] === "string"
-  ) {
+  } else if (payloadPayload && key in payloadPayload && typeof (payloadPayload as Record<string, unknown>)[key] === "string") {
     configLabelKey = (payloadPayload as Record<string, string>)[key] ?? key
   }
 

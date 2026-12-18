@@ -209,12 +209,7 @@ export class Html5VideoAdapter implements PlayerAdapter {
     }
     const onError = () => {
       const code = this.video.error?.code
-      const msg =
-        code === 3
-          ? "Video decode error: codec may not be supported on this device."
-          : code === 4
-            ? "Media format or stream source is not supported."
-            : "Playback error occurred."
+      const msg = code === 3 ? "Video decode error: codec may not be supported on this device." : code === 4 ? "Media format or stream source is not supported." : "Playback error occurred."
       this.lastError = msg
       this.buffering = false
       for (const fn of this.listeners.error) fn(msg)

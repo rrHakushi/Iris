@@ -1,7 +1,23 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { IconAlertTriangle, IconBook, IconBooks, IconCheck, IconClock, IconDeviceGamepad2, IconDeviceTv, IconMovie, IconPlayerPlay, IconPlayerStop, IconRefresh, IconServer, IconSparkles, IconTerminal2, IconX } from "@NamelessLiberty/hephaestus/icons"
+import {
+  IconAlertTriangle,
+  IconBook,
+  IconBooks,
+  IconCheck,
+  IconClock,
+  IconDeviceGamepad2,
+  IconDeviceTv,
+  IconMovie,
+  IconPlayerPlay,
+  IconPlayerStop,
+  IconRefresh,
+  IconServer,
+  IconSparkles,
+  IconTerminal2,
+  IconX,
+} from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { Badge, Button, cn, Progress, ProgressLabel, ProgressValue, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
@@ -267,7 +283,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
   if (!isAdmin) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+      <div className="gap-2 py-12 flex flex-col items-center justify-center text-center">
         <IconAlertTriangle className="size-8 text-amber-500" />
         <p className="text-sm font-medium text-foreground">{tUi("adminRequiredTitle")}</p>
         <p className="text-xs text-(--color-grey-vibrant)">{tUi("adminRequiredDesc")}</p>
@@ -281,30 +297,30 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
+      <div className="gap-4 flex items-start justify-between">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <IconServer className="size-4.5 text-primary-vibrant" />
             <h3 className="text-base font-semibold text-foreground">{tUi("title")}</h3>
-            <Badge variant="outline" className="h-5 border-primary/30 bg-primary-vibrant/10 px-1.5 text-[10px] font-semibold text-primary-vibrant">
+            <Badge variant="outline" className="h-5 border-primary/30 px-1.5 font-semibold bg-primary-vibrant/10 text-[10px] text-primary-vibrant">
               Admin
             </Badge>
           </div>
           <p className="mt-1 text-xs text-(--color-grey-vibrant)">{tUi("description")}</p>
         </div>
-        <Button variant="outline" className="shrink-0 gap-1.5 rounded-xl text-xs" onClick={() => void fetchStatus(false)} disabled={isLoading}>
+        <Button variant="outline" className="gap-1.5 rounded-xl text-xs shrink-0" onClick={() => void fetchStatus(false)} disabled={isLoading}>
           <IconRefresh className="size-3.5" />
           <span>{tUi("refresh")}</span>
         </Button>
       </div>
 
       {/* Full Media Update Card */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-(--surface)/60 p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="gap-4 rounded-2xl p-4 sm:p-5 flex flex-col border border-border/60 bg-(--surface)/60">
+        <div className="gap-3 flex flex-wrap items-start justify-between">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="gap-2 flex flex-wrap items-center">
               <h4 className="text-sm font-semibold text-foreground">{tUi("fullMediaUpdate")}</h4>
               {progress && getStatusBadge(progress.status, tUi)}
             </div>
@@ -313,7 +329,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="gap-2 flex shrink-0 items-center">
             {isActive ? (
               <Button variant="destructive" className="gap-1.5 rounded-xl text-xs" onClick={() => void handleCancel()} disabled={isCancelling || progress?.status === "stopping"}>
                 <IconPlayerStop className="size-3.5" />
@@ -329,7 +345,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
         </div>
 
         {/* Media Type Filter Pills (selectable when idle) */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="gap-1.5 flex flex-wrap items-center">
           {ALL_STAGES.map((stage) => {
             const Icon = stage.icon
             const isSelected = selectedStages.includes(stage.key)
@@ -340,7 +356,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                 disabled={isActive}
                 onClick={() => toggleStage(stage.key)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  "gap-1.5 px-2.5 py-1 font-medium inline-flex items-center rounded-lg border text-[11px] transition-colors",
                   isActive && "cursor-not-allowed opacity-70",
                   !isActive && "cursor-pointer",
                   isSelected ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant" : "border-border/60 bg-(--accent)/30 text-(--color-grey-vibrant) hover:bg-(--accent)/60"
@@ -355,14 +371,14 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
         {/* Overall Progress Bar */}
         {isLoading ? (
-          <div className="flex items-center gap-2 py-4 text-xs text-(--color-grey-vibrant)">
+          <div className="gap-2 py-4 text-xs flex items-center text-(--color-grey-vibrant)">
             <Spinner className="size-4" />
             <span>Loading server sync status…</span>
           </div>
         ) : (
           progress &&
           progress.status !== "idle" && (
-            <div className="flex flex-col gap-3 rounded-xl border border-border/50 bg-background/60 p-3.5">
+            <div className="gap-3 rounded-xl p-3.5 flex flex-col border border-border/50 bg-background/60">
               <Progress value={progress.totals.percent} aria-label={tUi("overallProgress")} className="gap-2">
                 <ProgressLabel className="text-xs font-medium text-foreground">
                   Overall Progress ({progress.totals.processed.toLocaleString()} / {progress.totals.total.toLocaleString()})
@@ -371,7 +387,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
               </Progress>
 
               {/* Summary Counters */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-(--color-grey-vibrant) tabular-nums">
+              <div className="gap-x-4 gap-y-1 flex flex-wrap items-center text-[11px] text-(--color-grey-vibrant) tabular-nums">
                 <span>
                   Synced: <strong className="text-emerald-400">{progress.totals.synced.toLocaleString()}</strong>
                 </span>
@@ -390,18 +406,18 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
               {/* Active Item Banner */}
               {progress.currentItem && (
-                <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary-vibrant/5 px-3 py-2 text-xs">
+                <div className="gap-2 border-primary/20 px-3 py-2 text-xs flex items-center rounded-lg border bg-primary-vibrant/5">
                   <Spinner className="size-3.5 shrink-0 text-primary-vibrant" />
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-primary-vibrant">
+                  <span className="font-semibold shrink-0 font-mono text-[11px] text-primary-vibrant">
                     [{progress.currentItem.mediaType} {progress.currentItem.index}/{progress.currentItem.stageTotal}]
                   </span>
-                  <span className="truncate font-medium text-foreground">{progress.currentItem.title}</span>
+                  <span className="font-medium truncate text-foreground">{progress.currentItem.title}</span>
                   <span className="ms-auto shrink-0 font-mono text-[10px] text-(--color-grey-vibrant)">#{progress.currentItem.id}</span>
                 </div>
               )}
 
               {progress.error && (
-                <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+                <div className="gap-2 border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400 flex items-start rounded-lg border">
                   <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
                   <span className="break-words">{progress.error}</span>
                 </div>
@@ -412,7 +428,7 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
         {/* Per-Stage Sequential Breakdown */}
         {progress && progress.status !== "idle" && (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="gap-2 sm:grid-cols-2 lg:grid-cols-3 grid grid-cols-1">
             {ALL_STAGES.map((meta, idx) => {
               const Icon = meta.icon
               const stage = stagesByKey.get(meta.key)
@@ -423,21 +439,24 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
                 <div
                   key={meta.key}
                   className={cn(
-                    "flex flex-col gap-2 rounded-xl border p-3 transition-colors",
+                    "gap-2 rounded-xl p-3 flex flex-col border transition-colors",
                     stage.status === "running" ? "border-primary/40 bg-primary-vibrant/5" : stage.status === "completed" ? "border-emerald-500/25 bg-emerald-500/5" : "border-border/50 bg-background/40"
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5">
+                  <div className="gap-2 flex items-center justify-between">
+                    <div className="min-w-0 gap-1.5 flex items-center">
                       <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{idx + 1}.</span>
                       <Icon className="size-3.5 shrink-0 text-primary-vibrant" />
-                      <span className="truncate text-xs font-semibold text-foreground">{meta.label}</span>
+                      <span className="text-xs font-semibold truncate text-foreground">{meta.label}</span>
                     </div>
                     <span className="shrink-0 font-mono text-[10px] text-(--color-grey-vibrant) uppercase">{stage.status}</span>
                   </div>
 
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--accent)">
-                    <div className={cn("h-full rounded-full transition-all duration-300", stage.status === "completed" ? "bg-emerald-500" : stage.status === "cancelled" ? "bg-amber-500" : "bg-primary-vibrant")} style={{ width: `${pct}%` }} />
+                    <div
+                      className={cn("h-full rounded-full transition-all duration-300", stage.status === "completed" ? "bg-emerald-500" : stage.status === "cancelled" ? "bg-amber-500" : "bg-primary-vibrant")}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
 
                   <div className="flex items-center justify-between text-[10px] text-(--color-grey-vibrant) tabular-nums">
@@ -457,15 +476,15 @@ export function ServerSettingsTab({ setFooterContent }: SettingsTabProps): React
 
         {/* Recent Server Logs */}
         {progress && progress.recentLogs.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">
+          <div className="gap-1.5 flex flex-col">
+            <div className="gap-1.5 font-semibold tracking-wider flex items-center text-[11px] text-(--color-grey-vibrant) uppercase">
               <IconTerminal2 className="size-3.5" />
               <span>{tUi("recentActivity")}</span>
             </div>
-            <div className="max-h-44 overflow-y-auto rounded-xl border border-border/50 bg-zinc-950/80 p-3 font-mono text-[11px] leading-relaxed">
+            <div className="max-h-44 rounded-xl bg-zinc-950/80 p-3 leading-relaxed overflow-y-auto border border-border/50 font-mono text-[11px]">
               {[...progress.recentLogs].reverse().map((entry, idx) => (
-                <div key={`${entry.timestamp}-${idx}`} className={cn("flex items-start gap-2 py-0.5", entry.level === "error" ? "text-red-400" : entry.level === "warn" ? "text-amber-400" : "text-zinc-300")}>
-                  <span className="shrink-0 text-zinc-500">{new Date(entry.timestamp).toLocaleTimeString()}</span>
+                <div key={`${entry.timestamp}-${idx}`} className={cn("gap-2 py-0.5 flex items-start", entry.level === "error" ? "text-red-400" : entry.level === "warn" ? "text-amber-400" : "text-zinc-300")}>
+                  <span className="text-zinc-500 shrink-0">{new Date(entry.timestamp).toLocaleTimeString()}</span>
                   <span className="break-words">{entry.message}</span>
                 </div>
               ))}

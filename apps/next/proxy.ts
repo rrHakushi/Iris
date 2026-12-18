@@ -34,10 +34,7 @@ function upsertCookieInHeader(cookieHeader: string | null, name: string, value: 
   return parts.join("; ")
 }
 
-type RefreshProxyResult =
-  | { status: "ok"; setCookies: string[]; newSessionVal: string | null }
-  | { status: "unauthorized" }
-  | { status: "error" }
+type RefreshProxyResult = { status: "ok"; setCookies: string[]; newSessionVal: string | null } | { status: "unauthorized" } | { status: "error" }
 
 const inFlightProxyRefreshes = new Map<string, Promise<RefreshProxyResult>>()
 

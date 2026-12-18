@@ -208,13 +208,13 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
   })
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <div className="flex items-center gap-2">
+    <div className="animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
+      <div className="gap-3 flex flex-wrap items-center justify-end">
+        <div className="gap-2 flex items-center">
           {/* Search filter if there are multiple keys */}
           {apiKeys.length > 3 && (
-            <div className="relative w-36 sm:w-48">
-              <IconSearch className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+            <div className="w-36 sm:w-48 relative">
+              <IconSearch className="left-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant)" />
               <Input type="text" placeholder={t("searchKeysPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-8" />
             </div>
           )}
@@ -234,13 +234,13 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
       <div className="space-y-3.5">
         {/* Loading State */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-(--accent)/10 p-10">
+          <div className="gap-3 rounded-2xl p-10 flex flex-col items-center justify-center border border-border/60 bg-(--accent)/10">
             <Spinner />
             <p className="text-xs text-(--color-grey-vibrant)">{t("loadingApiKeys")}</p>
           </div>
         ) : error ? (
           /* Error State */
-          <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-destructive/30 bg-negative-vibrant/10 p-6 text-center">
+          <div className="gap-2.5 rounded-2xl border-destructive/30 p-6 flex flex-col items-center justify-center border bg-negative-vibrant/10 text-center">
             <IconAlertCircle className="size-6 text-negative-vibrant" />
             <p className="text-xs font-medium text-negative-vibrant">{error}</p>
             <Button type="button" variant="outline" onClick={() => fetchApiKeys()} className="mt-1">
@@ -249,8 +249,8 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
           </div>
         ) : apiKeys.length === 0 ? (
           /* Empty State */
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/80 bg-(--accent)/10 p-8 text-center sm:p-10">
-            <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+          <div className="gap-3 rounded-2xl p-8 sm:p-10 flex flex-col items-center justify-center border border-dashed border-border/80 bg-(--accent)/10 text-center">
+            <div className="size-12 rounded-2xl border-primary/20 flex items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
               <IconShieldLock className="size-6" />
             </div>
             <div className="max-w-sm space-y-1">
@@ -264,7 +264,7 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
           </div>
         ) : filteredKeys.length === 0 ? (
           /* Search Empty State */
-          <div className="space-y-2 rounded-2xl border border-border/60 bg-(--accent)/10 p-8 text-center">
+          <div className="space-y-2 rounded-2xl p-8 border border-border/60 bg-(--accent)/10 text-center">
             <p className="text-xs text-(--color-grey-vibrant)">{t("noKeysMatching", { query: searchQuery })}</p>
             <Button type="button" variant="ghost" onClick={() => setSearchQuery("")}>
               {t("clearSearch")}

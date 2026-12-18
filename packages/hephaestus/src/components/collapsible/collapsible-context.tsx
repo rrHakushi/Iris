@@ -16,8 +16,7 @@ export type CollapsibleContextValue = {
   contentId: string
 }
 
-export const CollapsibleContext =
-  React.createContext<CollapsibleContextValue | null>(null)
+export const CollapsibleContext = React.createContext<CollapsibleContextValue | null>(null)
 
 /**
  * Returns the nearest {@link CollapsibleContextValue}, throwing if called outside a {@link Collapsible}.

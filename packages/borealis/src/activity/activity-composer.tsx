@@ -142,7 +142,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
   const trimmedLength = content.trim().length
 
   return (
-    <div className={cn("rounded-2xl border border-border/60 bg-surface/50 p-4 shadow-xs transition-colors focus-within:border-border", className)}>
+    <div className={cn("rounded-2xl p-4 shadow-xs border border-border/60 bg-surface/50 transition-colors focus-within:border-border", className)}>
       <Textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -155,16 +155,16 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
         placeholder={t("placeholder")}
         maxLength={2000}
         rows={3}
-        className="min-h-[78px] resize-none border-border/50 bg-background/60 text-sm text-foreground placeholder:text-grey-vibrant/70 focus-visible:ring-1"
+        className="text-sm min-h-[78px] resize-none border-border/50 bg-background/60 text-foreground placeholder:text-grey-vibrant/70 focus-visible:ring-1"
       />
 
       {/* Selected media preview */}
       {selectedMedia && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-accent/40 px-2.5 py-1.5">
-          <div className="flex min-w-0 items-center gap-2">
-            {resolveCoverUrl(selectedMedia.coverImage, API_URL) ? <img src={resolveCoverUrl(selectedMedia.coverImage, API_URL)!} alt={selectedMedia.titlePrimary} className="h-8 w-6 shrink-0 rounded object-cover" /> : null}
+        <div className="mt-2.5 gap-2 rounded-xl px-2.5 py-1.5 flex items-center justify-between border border-border/60 bg-accent/40">
+          <div className="min-w-0 gap-2 flex items-center">
+            {resolveCoverUrl(selectedMedia.coverImage, API_URL) ? <img src={resolveCoverUrl(selectedMedia.coverImage, API_URL)!} alt={selectedMedia.titlePrimary} className="h-8 w-6 rounded shrink-0 object-cover" /> : null}
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">{selectedMedia.titlePrimary}</p>
+              <p className="text-xs font-medium truncate text-foreground">{selectedMedia.titlePrimary}</p>
               <p className="text-[11px] text-grey-vibrant">{formatMediaTypeBadge(selectedMedia.mediaType)}</p>
             </div>
           </div>
@@ -176,12 +176,12 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
 
       {/* Tag media inline search popover */}
       {tagOpen && (
-        <div ref={searchContainerRef} className="mt-2.5 rounded-xl border border-border/60 bg-surface p-2.5 shadow-md">
+        <div ref={searchContainerRef} className="mt-2.5 rounded-xl p-2.5 border border-border/60 bg-surface shadow-md">
           <div className="relative flex items-center">
-            <IconSearch className="pointer-events-none absolute start-2.5 size-3.5 text-grey-vibrant" />
+            <IconSearch className="start-2.5 size-3.5 pointer-events-none absolute text-grey-vibrant" />
             <Input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t("searchPlaceholder")} className="h-8 ps-8 pe-7 text-xs" />
             {searching ? (
-              <IconLoader2 className="absolute end-2.5 size-3.5 animate-spin text-grey-vibrant" />
+              <IconLoader2 className="end-2.5 size-3.5 animate-spin absolute text-grey-vibrant" />
             ) : (
               searchQuery && (
                 <button
@@ -191,7 +191,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
                     setSearchResults([])
                   }}
                   aria-label={tCommon("clearSearch")}
-                  className="absolute end-2 text-grey-vibrant hover:text-foreground"
+                  className="end-2 absolute text-grey-vibrant hover:text-foreground"
                 >
                   <IconX className="size-3.5" />
                 </button>
@@ -202,7 +202,7 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
           {searchQuery.trim().length >= 2 && (
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {searchResults.length === 0 && !searching ? (
-                <p className="py-3 text-center text-xs text-grey-vibrant">{t("noMatchingMedia")}</p>
+                <p className="py-3 text-xs text-center text-grey-vibrant">{t("noMatchingMedia")}</p>
               ) : (
                 searchResults.map((item) => {
                   const thumb = resolveCoverUrl(item.coverImage, API_URL)
@@ -216,18 +216,18 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
                         setSearchQuery("")
                         setSearchResults([])
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-accent/70"
+                      className="gap-2.5 px-2 py-1.5 flex w-full items-center rounded-lg text-start transition-colors hover:bg-accent/70"
                     >
                       {thumb ? (
-                        <img src={thumb} alt={item.titlePrimary} className="h-9 w-6.5 shrink-0 rounded object-cover" />
+                        <img src={thumb} alt={item.titlePrimary} className="h-9 w-6.5 rounded shrink-0 object-cover" />
                       ) : (
-                        <div className="flex h-9 w-6.5 shrink-0 items-center justify-center rounded bg-accent text-[10px] font-medium text-grey-vibrant">{item.mediaType.slice(0, 2)}</div>
+                        <div className="h-9 w-6.5 rounded font-medium flex shrink-0 items-center justify-center bg-accent text-[10px] text-grey-vibrant">{item.mediaType.slice(0, 2)}</div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium text-foreground">{item.titlePrimary}</p>
+                        <p className="text-xs font-medium truncate text-foreground">{item.titlePrimary}</p>
                         {item.titleSecondary && <p className="truncate text-[11px] text-grey-vibrant">{item.titleSecondary}</p>}
                       </div>
-                      <Badge variant="secondary" className="shrink-0 text-[10px] font-medium">
+                      <Badge variant="secondary" className="font-medium shrink-0 text-[10px]">
                         {formatMediaTypeBadge(item.mediaType)}
                       </Badge>
                     </button>
@@ -240,33 +240,33 @@ export function ActivityPostComposer({ onCreated, className }: ActivityPostCompo
       )}
 
       {/* Footer action controls */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant={tagOpen || selectedMedia ? "secondary" : "ghost"} size="s" onClick={() => setTagOpen((prev) => !prev)} className="h-7 gap-1.5 rounded-lg px-2.5 text-xs">
+      <div className="mt-3 gap-2.5 flex flex-wrap items-center justify-between">
+        <div className="gap-3 flex flex-wrap items-center">
+          <Button type="button" variant={tagOpen || selectedMedia ? "secondary" : "ghost"} size="s" onClick={() => setTagOpen((prev) => !prev)} className="h-7 gap-1.5 px-2.5 text-xs rounded-lg">
             <IconTag className="size-3.5" />
             <span>{selectedMedia ? t("changeMedia") : t("tagMedia")}</span>
           </Button>
 
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-grey-vibrant select-none">
+          <label className="gap-1.5 text-xs flex cursor-pointer items-center text-grey-vibrant select-none">
             <Switch checked={isSpoiler} onChange={setIsSpoiler} aria-label={t("markSpoiler")} />
-            <span className="inline-flex items-center gap-1">
+            <span className="gap-1 inline-flex items-center">
               <IconEyeOff className="size-3.5" />
               {t("spoiler")}
             </span>
           </label>
 
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-grey-vibrant select-none">
+          <label className="gap-1.5 text-xs flex cursor-pointer items-center text-grey-vibrant select-none">
             <Switch checked={isPrivate} onChange={setIsPrivate} aria-label={t("makePrivate")} />
-            <span className="inline-flex items-center gap-1">
+            <span className="gap-1 inline-flex items-center">
               <IconLock className="size-3.5" />
               {t("private")}
             </span>
           </label>
         </div>
 
-        <div className="ms-auto flex items-center gap-2.5">
+        <div className="gap-2.5 ms-auto flex items-center">
           {content.length > 0 && <span className={cn("text-[11px] tabular-nums", content.length > 1850 ? "text-amber-500" : "text-grey-vibrant/70")}>{content.length}/2000</span>}
-          <Button type="button" size="s" disabled={submitting || trimmedLength === 0} onClick={() => void handleSubmit()} className="h-7 gap-1.5 rounded-lg px-3 text-xs font-medium">
+          <Button type="button" size="s" disabled={submitting || trimmedLength === 0} onClick={() => void handleSubmit()} className="h-7 gap-1.5 px-3 text-xs font-medium rounded-lg">
             {submitting ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconSend className="size-3.5" />}
             <span>{t("post")}</span>
           </Button>

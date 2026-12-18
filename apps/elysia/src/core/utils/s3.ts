@@ -149,7 +149,10 @@ export function buildLibraryBucketName(slug: string, id: string): string {
     .replace(/[^a-z0-9-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 32)
-  const shortId = id.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 12)
+  const shortId = id
+    .replace(/[^a-z0-9]/gi, "")
+    .toLowerCase()
+    .slice(0, 12)
   return `borealis-${cleanSlug || "lib"}-${shortId}`.slice(0, 63)
 }
 
@@ -234,12 +237,7 @@ export async function listBucketObjects(bucket: string, prefix?: string): Promis
 
 const MULTIPART_CHUNK_SIZE = 16 * 1024 * 1024 // 16 MB parts
 
-async function uploadMultipartStream(params: {
-  bucket: string
-  key: string
-  contentType: string
-  stream: ReadableStream<Uint8Array>
-}): Promise<void> {
+async function uploadMultipartStream(params: { bucket: string; key: string; contentType: string; stream: ReadableStream<Uint8Array> }): Promise<void> {
   const created = await s3Client.send(
     new CreateMultipartUploadCommand({
       Bucket: params.bucket,
@@ -318,13 +316,7 @@ async function uploadMultipartStream(params: {
   }
 }
 
-export async function putBucketObject(params: {
-  bucket: string
-  key: string
-  body: Uint8Array | Buffer | ReadableStream
-  contentType: string
-  contentLength?: number
-}): Promise<void> {
+export async function putBucketObject(params: { bucket: string; key: string; body: Uint8Array | Buffer | ReadableStream; contentType: string; contentLength?: number }): Promise<void> {
   await ensurePrivateBucketExists(params.bucket)
 
   if (params.body instanceof ReadableStream && (params.contentLength === undefined || params.contentLength > MULTIPART_CHUNK_SIZE)) {
@@ -337,10 +329,7 @@ export async function putBucketObject(params: {
     return
   }
 
-  const payload =
-    params.body instanceof ReadableStream
-      ? await Bun.readableStreamToBytes(params.body)
-      : params.body
+  const payload = params.body instanceof ReadableStream ? await Bun.readableStreamToBytes(params.body) : params.body
 
   if (payload.byteLength > MULTIPART_CHUNK_SIZE) {
     const stream = new ReadableStream<Uint8Array>({
@@ -385,7 +374,10 @@ export async function moveBucketObject(bucket: string, oldKey: string, newKey: s
   await s3Client.send(new DeleteObjectCommand({ Bucket: bucket, Key: oldKey }))
 }
 
-export async function headBucketObject(bucket: string, key: string): Promise<{
+export async function headBucketObject(
+  bucket: string,
+  key: string
+): Promise<{
   contentType: string
   contentLength: number
   lastModifiedMs: number
@@ -402,11 +394,7 @@ export async function headBucketObject(bucket: string, key: string): Promise<{
   }
 }
 
-export async function getBucketObject(params: {
-  bucket: string
-  key: string
-  range?: string
-}): Promise<{
+export async function getBucketObject(params: { bucket: string; key: string; range?: string }): Promise<{
   body: GetObjectCommandOutput["Body"]
   contentType: string
   contentLength?: number
@@ -433,14 +421,7 @@ export async function getBucketObject(params: {
   }
 }
 
-export function getPresignedBucketUrl(params: {
-  bucket: string
-  key: string
-  expiresInSec?: number
-  forBrowser?: boolean
-  method?: "GET" | "PUT"
-  contentType?: string
-}): string {
+export function getPresignedBucketUrl(params: { bucket: string; key: string; expiresInSec?: number; forBrowser?: boolean; method?: "GET" | "PUT"; contentType?: string }): string {
   const endpoint = params.forBrowser && RUSTFS_PUBLIC_URL ? RUSTFS_PUBLIC_URL : RUSTFS_URL!
   const client = new Bun.S3Client({
     endpoint,

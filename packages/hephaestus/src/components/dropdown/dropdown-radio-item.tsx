@@ -20,14 +20,7 @@ export interface DropdownRadioItemProps extends React.ComponentPropsWithoutRef<"
 /**
  * Radio option rendered inside {@link DropdownRadioGroup}.
  */
-export function DropdownRadioItem({
-  className,
-  value,
-  keepOpen = false,
-  onClick,
-  children,
-  ...props
-}: DropdownRadioItemProps) {
+export function DropdownRadioItem({ className, value, keepOpen = false, onClick, children, ...props }: DropdownRadioItemProps) {
   const { setOpen } = useDropdown()
   const radio = useDropdownRadio()
   const isSelected = radio?.value === value
@@ -48,11 +41,7 @@ export function DropdownRadioItem({
       className={cn(dropdownItemVariants({ variant: "default" }), "ps-7", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
-        {isSelected ? (
-          <IconCircleFilled className="size-2 text-(--color-primary-vibrant)" />
-        ) : null}
-      </span>
+      <span className="start-2 size-4 pointer-events-none absolute flex items-center justify-center">{isSelected ? <IconCircleFilled className="size-2 text-(--color-primary-vibrant)" /> : null}</span>
       {children}
     </button>
   )

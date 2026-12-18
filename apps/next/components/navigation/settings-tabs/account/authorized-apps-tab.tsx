@@ -40,34 +40,37 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
     setFooterContent?.(null)
   }, [setFooterContent])
 
-  const fetchAuthorizations = useCallback(async (isManualRefresh = false) => {
-    if (isManualRefresh) setIsRefreshing(true)
-    else setIsLoading(true)
-    setError(null)
+  const fetchAuthorizations = useCallback(
+    async (isManualRefresh = false) => {
+      if (isManualRefresh) setIsRefreshing(true)
+      else setIsLoading(true)
+      setError(null)
 
-    try {
-      const res = await elysia.eleuthia.oauth.authorizations.get({
-        fetch: { credentials: "include" },
-      })
+      try {
+        const res = await elysia.eleuthia.oauth.authorizations.get({
+          fetch: { credentials: "include" },
+        })
 
-      if (res.error) {
-        const errorData = res.error.value as { message?: string } | undefined
-        throw new Error(errorData?.message || t("failedLoad"))
+        if (res.error) {
+          const errorData = res.error.value as { message?: string } | undefined
+          throw new Error(errorData?.message || t("failedLoad"))
+        }
+
+        if (res.data?.authorizations) {
+          setAuthorizations(res.data.authorizations as unknown as AuthorizationItem[])
+        }
+      } catch (err: any) {
+        console.error("[AuthorizedAppsTab] Fetch error:", err)
+        const msg = err.message || t("failedLoad")
+        setError(msg)
+        if (isManualRefresh) toast.error(msg)
+      } finally {
+        setIsLoading(false)
+        setIsRefreshing(false)
       }
-
-      if (res.data?.authorizations) {
-        setAuthorizations(res.data.authorizations as unknown as AuthorizationItem[])
-      }
-    } catch (err: any) {
-      console.error("[AuthorizedAppsTab] Fetch error:", err)
-      const msg = err.message || t("failedLoad")
-      setError(msg)
-      if (isManualRefresh) toast.error(msg)
-    } finally {
-      setIsLoading(false)
-      setIsRefreshing(false)
-    }
-  }, [t])
+    },
+    [t]
+  )
 
   useEffect(() => {
     if (!hasFetchedRef.current) {
@@ -105,12 +108,12 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
     <div className="space-y-6">
       {/* Content Area */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="py-16 flex flex-col items-center justify-center text-center">
           <Spinner />
           <p className="mt-3 text-xs text-(--color-grey-vibrant)">{t("loading")}</p>
         </div>
       ) : error ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-negative-vibrant/5 p-8 text-center">
+        <div className="rounded-2xl border-destructive/20 p-8 flex flex-col items-center justify-center border bg-negative-vibrant/5 text-center">
           <IconAlertCircle className="mb-2 size-8 text-negative-vibrant" />
           <p className="text-sm font-medium text-foreground">{error}</p>
           <Button type="button" variant="outline" onClick={() => fetchAuthorizations(true)} className="mt-4">
@@ -118,11 +121,11 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
           </Button>
         </div>
       ) : authorizations.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
+        <div className="rounded-2xl p-12 flex flex-col items-center justify-center border border-dashed border-border/80 text-center">
+          <div className="mb-3 size-12 rounded-2xl flex items-center justify-center border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconApps className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">{t("emptyTitle")}</h3>
+          <h3 className="text-sm font-semibold font-heading text-foreground">{t("emptyTitle")}</h3>
           <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">{t("emptyDesc")}</p>
         </div>
       ) : (
@@ -156,10 +159,10 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
             }
 
             return (
-              <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-(--surface)/60 p-4 transition-all hover:border-border hover:bg-(--surface)">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-(--accent)/30">
+              <div key={item.id} className="gap-3 rounded-2xl p-4 flex flex-col border border-border/80 bg-(--surface)/60 transition-all hover:border-border hover:bg-(--surface)">
+                <div className="gap-3 flex items-start justify-between">
+                  <div className="min-w-0 gap-3 flex items-center">
+                    <div className="size-10 rounded-xl flex shrink-0 items-center justify-center overflow-hidden border border-border bg-(--accent)/30">
                       {appLogo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={appLogo} alt={appName} className="size-full object-cover" />
@@ -168,16 +171,12 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="truncate font-heading text-sm font-semibold text-foreground">{appName}</h3>
-                        {isTrusted && (
-                          <Badge variant="secondary">
-                            {tUi("verified")}
-                          </Badge>
-                        )}
+                      <div className="gap-2 flex items-center">
+                        <h3 className="text-sm font-semibold truncate font-heading text-foreground">{appName}</h3>
+                        {isTrusted && <Badge variant="secondary">{tUi("verified")}</Badge>}
                       </div>
                       {websiteUrl && (
-                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-(--color-grey-vibrant) transition-colors hover:text-foreground">
+                        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="gap-1 inline-flex items-center text-[11px] text-(--color-grey-vibrant) transition-colors hover:text-foreground">
                           <span>{hostname}</span>
                           <IconExternalLink className="size-3" />
                         </a>
@@ -191,7 +190,7 @@ export function AuthorizedAppsSettingsTab({ setFooterContent }: SettingsTabProps
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/40 pt-1 text-[11px] text-(--color-grey-vibrant)">
+                <div className="pt-1 flex items-center justify-between border-t border-border/40 text-[11px] text-(--color-grey-vibrant)">
                   <span>
                     Authorized on {formattedDate}
                     {lastUsedFormatted && ` • Last active: ${lastUsedFormatted}`}

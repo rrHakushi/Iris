@@ -36,7 +36,7 @@ export const checkboxVariants = cva(
     variants: {
       variant: {
         primary:
-          "data-checked:border-(--color-primary-vibrant) data-checked:bg-(--color-primary-vibrant) data-checked:text-white data-[state=indeterminate]:border-(--color-primary-vibrant) data-[state=indeterminate]:bg-(--color-primary-vibrant) data-[state=indeterminate]:text-white",
+          "data-checked:text-white data-[state=indeterminate]:text-white data-checked:border-(--color-primary-vibrant) data-checked:bg-(--color-primary-vibrant) data-[state=indeterminate]:border-(--color-primary-vibrant) data-[state=indeterminate]:bg-(--color-primary-vibrant)",
         secondary:
           "data-checked:border-(--color-secondary-vibrant) data-checked:bg-(--color-secondary-vibrant) data-checked:text-[#09090b] data-[state=indeterminate]:border-(--color-secondary-vibrant) data-[state=indeterminate]:bg-(--color-secondary-vibrant) data-[state=indeterminate]:text-[#09090b]",
         dim: "data-checked:border-(--color-dim-vibrant) data-checked:bg-(--color-dim-vibrant) data-checked:text-(--foreground) data-[state=indeterminate]:border-(--color-dim-vibrant) data-[state=indeterminate]:bg-(--color-dim-vibrant) data-[state=indeterminate]:text-(--foreground)",
@@ -57,10 +57,7 @@ export const checkboxVariants = cva(
 /**
  * Props accepted by {@link Checkbox}.
  */
-export type CheckboxProps = Omit<
-  React.ComponentPropsWithoutRef<"button">,
-  "onChange"
-> &
+export type CheckboxProps = Omit<React.ComponentPropsWithoutRef<"button">, "onChange"> &
   VariantProps<typeof checkboxVariants> & {
     /** Controlled checked state. */
     checked?: boolean
@@ -85,30 +82,11 @@ export type CheckboxProps = Omit<
 /**
  * Accessible checkbox control supporting controlled, uncontrolled, and indeterminate states.
  */
-export function Checkbox({
-  className,
-  variant = "primary",
-  size = "m",
-  checked,
-  defaultChecked = false,
-  indeterminate = false,
-  onCheckedChange,
-  disabled = false,
-  invalid = false,
-  name,
-  value = "on",
-  onClick,
-  ...props
-}: CheckboxProps) {
-  const [uncontrolledChecked, setUncontrolledChecked] =
-    React.useState(defaultChecked)
+export function Checkbox({ className, variant = "primary", size = "m", checked, defaultChecked = false, indeterminate = false, onCheckedChange, disabled = false, invalid = false, name, value = "on", onClick, ...props }: CheckboxProps) {
+  const [uncontrolledChecked, setUncontrolledChecked] = React.useState(defaultChecked)
   const isControlled = checked !== undefined
   const isChecked = isControlled ? checked : uncontrolledChecked
-  const state = indeterminate
-    ? "indeterminate"
-    : isChecked
-      ? "checked"
-      : "unchecked"
+  const state = indeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked"
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)
@@ -134,37 +112,15 @@ export function Checkbox({
         data-state={state}
         data-checked={isChecked ? "true" : undefined}
         data-disabled={disabled ? "true" : undefined}
-        className={cn(
-          checkboxVariants({ variant, size }),
-          className
-        )}
+        className={cn(checkboxVariants({ variant, size }), className)}
         onClick={handleClick}
         {...props}
       >
-        <span
-          data-slot="checkbox-indicator"
-          className="grid place-content-center text-current transition-none"
-        >
-          {indeterminate ? (
-            <IconMinus stroke={2.5} aria-hidden="true" />
-          ) : isChecked ? (
-            <IconCheck stroke={2.5} aria-hidden="true" />
-          ) : null}
+        <span data-slot="checkbox-indicator" className="grid place-content-center text-current transition-none">
+          {indeterminate ? <IconMinus stroke={2.5} aria-hidden="true" /> : isChecked ? <IconCheck stroke={2.5} aria-hidden="true" /> : null}
         </span>
       </button>
-      {name !== undefined ? (
-        <input
-          type="checkbox"
-          name={name}
-          value={value}
-          checked={isChecked}
-          disabled={disabled}
-          onChange={() => undefined}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="sr-only"
-        />
-      ) : null}
+      {name !== undefined ? <input type="checkbox" name={name} value={value} checked={isChecked} disabled={disabled} onChange={() => undefined} tabIndex={-1} aria-hidden="true" className="sr-only" /> : null}
     </>
   )
 }

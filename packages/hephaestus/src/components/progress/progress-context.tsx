@@ -10,13 +10,7 @@ export type ProgressSize = "s" | "m" | "l"
 /**
  * Supported semantic color variants for {@link Progress}.
  */
-export type ProgressVariant =
-  | "primary"
-  | "secondary"
-  | "positive"
-  | "warning"
-  | "negative"
-  | "dim"
+export type ProgressVariant = "primary" | "secondary" | "positive" | "warning" | "negative" | "dim"
 
 /**
  * Context value shared by {@link Progress} with its track, indicator, label, and value descendants.

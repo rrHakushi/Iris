@@ -1,29 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Badge,
-  Button,
-  cn,
-  getComponentEntry,
-  ScrollContainer,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconChevronDown,
-  IconChevronRight,
-  IconCopy,
-  IconLayoutGrid,
-  IconMaximize,
-  IconMinimize,
-  IconPlus,
-  IconSettings,
-  IconTrash,
-  IconX,
-} from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, cn, getComponentEntry, ScrollContainer, Tabs, TabsContent, TabsList, TabsTrigger } from "@NamelessLiberty/hephaestus"
+import { IconChevronDown, IconChevronRight, IconCopy, IconLayoutGrid, IconMaximize, IconMinimize, IconPlus, IconSettings, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { getNodeByPath, getTextChildren } from "../ast-utils"
 import type { NodePath, ReliquaryNode } from "../types"
 import { NodeInspectorFields } from "./node-popover-inspector"
@@ -91,16 +70,7 @@ function LayerTreeItem({
   const [expanded, setExpanded] = React.useState(depth < 3)
   const entry = getComponentEntry(node.type)
   const acceptsChildren = entry?.acceptsChildren ?? true
-  const childNodes = React.useMemo(
-    () =>
-      (node.children ?? [])
-        .map((child, idx) => ({ child, idx }))
-        .filter(
-          (item): item is { child: ReliquaryNode; idx: number } =>
-            typeof item.child === "object" && item.child !== null
-        ),
-    [node.children]
-  )
+  const childNodes = React.useMemo(() => (node.children ?? []).map((child, idx) => ({ child, idx })).filter((item): item is { child: ReliquaryNode; idx: number } => typeof item.child === "object" && item.child !== null), [node.children])
   const hasChildren = childNodes.length > 0
   const isSelected = pathsEqual(selectedPath, path)
   const isRoot = path.length === 0
@@ -115,13 +85,11 @@ function LayerTreeItem({
         }}
         style={{ paddingInlineStart: `${depth * 12 + 6}px` }}
         className={cn(
-          "group flex cursor-pointer items-center justify-between gap-1 rounded-(--radius-sm) py-1 pe-1.5 text-xs transition-colors",
-          isSelected
-            ? "bg-(--color-primary-vibrant)/15 text-(--foreground) ring-1 ring-(--color-primary-vibrant)/50"
-            : "text-(--color-grey-vibrant) hover:bg-(--accent)/50 hover:text-(--foreground)"
+          "group gap-1 py-1 pe-1.5 text-xs flex cursor-pointer items-center justify-between rounded-(--radius-sm) transition-colors",
+          isSelected ? "bg-(--color-primary-vibrant)/15 text-(--foreground) ring-1 ring-(--color-primary-vibrant)/50" : "text-(--color-grey-vibrant) hover:bg-(--accent)/50 hover:text-(--foreground)"
         )}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1">
+        <div className="min-w-0 gap-1 flex flex-1 items-center">
           {hasChildren ? (
             <button
               type="button"
@@ -129,27 +97,19 @@ function LayerTreeItem({
                 e.stopPropagation()
                 setExpanded((prev) => !prev)
               }}
-              className="flex size-4 shrink-0 items-center justify-center rounded hover:bg-(--accent)"
+              className="size-4 rounded flex shrink-0 items-center justify-center hover:bg-(--accent)"
               aria-label={expanded ? tUi("collapse") : tUi("expand")}
             >
-              {expanded ? (
-                <IconChevronDown className="size-3" />
-              ) : (
-                <IconChevronRight className="size-3" />
-              )}
+              {expanded ? <IconChevronDown className="size-3" /> : <IconChevronRight className="size-3" />}
             </button>
           ) : (
             <span className="size-4 shrink-0" />
           )}
-          <span className="truncate font-medium text-(--foreground)">{node.type}</span>
-          {previewText && (
-            <span className="truncate text-[11px] text-(--color-grey-vibrant)">
-              {previewText}
-            </span>
-          )}
+          <span className="font-medium truncate text-(--foreground)">{node.type}</span>
+          {previewText && <span className="truncate text-[11px] text-(--color-grey-vibrant)">{previewText}</span>}
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="gap-0.5 flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100">
           {acceptsChildren && (
             <button
               type="button"
@@ -158,7 +118,7 @@ function LayerTreeItem({
                 e.stopPropagation()
                 onRequestAdd(path, "inside")
               }}
-              className="flex size-5 items-center justify-center rounded hover:bg-(--accent)"
+              className="size-5 rounded flex items-center justify-center hover:bg-(--accent)"
             >
               <IconPlus className="size-3" />
             </button>
@@ -170,7 +130,7 @@ function LayerTreeItem({
               e.stopPropagation()
               onCopyNode(node)
             }}
-            className="flex size-5 items-center justify-center rounded hover:bg-(--accent)"
+            className="size-5 rounded flex items-center justify-center hover:bg-(--accent)"
           >
             <IconCopy className="size-3" />
           </button>
@@ -182,7 +142,7 @@ function LayerTreeItem({
                 e.stopPropagation()
                 onDelete(path)
               }}
-              className="flex size-5 items-center justify-center rounded text-(--color-negative-vibrant) hover:bg-(--accent)"
+              className="size-5 rounded flex items-center justify-center text-(--color-negative-vibrant) hover:bg-(--accent)"
             >
               <IconTrash className="size-3" />
             </button>
@@ -216,20 +176,7 @@ function LayerTreeItem({
  * Draggable floating builder window (similar to IRIS DevTools) providing a Layers tree
  * and live Property Inspector for the selected Reliquary node.
  */
-export function FloatingBuilderWindow({
-  open,
-  onOpenChange,
-  root,
-  selectedPath,
-  onSelect,
-  onChangeNode,
-  onRequestAdd,
-  onDuplicate,
-  onDelete,
-  copiedNode,
-  onCopyNode,
-  onPasteChild,
-}: FloatingBuilderWindowProps) {
+export function FloatingBuilderWindow({ open, onOpenChange, root, selectedPath, onSelect, onChangeNode, onRequestAdd, onDuplicate, onDelete, copiedNode, onCopyNode, onPasteChild }: FloatingBuilderWindowProps) {
   const tUi = useTranslations("reliquary.editor")
   const t = useTranslations("reliquary.editor")
   const [minimized, setMinimized] = React.useState(false)
@@ -267,16 +214,8 @@ export function FloatingBuilderWindow({
   React.useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       if (!dragRef.current) return
-      const nextX = clamp(
-        dragRef.current.origX + (e.clientX - dragRef.current.startX),
-        8,
-        Math.max(8, window.innerWidth - WIN_WIDTH - 8)
-      )
-      const nextY = clamp(
-        dragRef.current.origY + (e.clientY - dragRef.current.startY),
-        8,
-        Math.max(8, window.innerHeight - 64)
-      )
+      const nextX = clamp(dragRef.current.origX + (e.clientX - dragRef.current.startX), 8, Math.max(8, window.innerWidth - WIN_WIDTH - 8))
+      const nextY = clamp(dragRef.current.origY + (e.clientY - dragRef.current.startY), 8, Math.max(8, window.innerHeight - 64))
       setPos({ x: nextX, y: nextY })
     }
 
@@ -314,7 +253,7 @@ export function FloatingBuilderWindow({
         width: `${WIN_WIDTH}px`,
         height: minimized ? "auto" : `${WIN_HEIGHT}px`,
       }}
-      className="fixed z-50 flex flex-col overflow-hidden rounded-2xl border border-(--border) bg-(--surface)/95 text-(--foreground) shadow-2xl backdrop-blur-md"
+      className="rounded-2xl shadow-2xl backdrop-blur-md fixed z-50 flex flex-col overflow-hidden border border-(--border) bg-(--surface)/95 text-(--foreground)"
     >
       {/* Draggable Header */}
       <div
@@ -327,9 +266,9 @@ export function FloatingBuilderWindow({
             origY: pos.y,
           }
         }}
-        className="flex cursor-grab items-center justify-between gap-2 border-b border-(--border) bg-(--surface) px-3 py-2 select-none active:cursor-grabbing"
+        className="gap-2 px-3 py-2 flex cursor-grab items-center justify-between border-b border-(--border) bg-(--surface) select-none active:cursor-grabbing"
       >
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <IconLayoutGrid className="size-4 text-(--color-primary-vibrant)" />
           <span className="text-xs font-semibold tracking-wide">{t("pageBuilder")}</span>
           {selectedNode && (
@@ -338,41 +277,19 @@ export function FloatingBuilderWindow({
             </Badge>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            onClick={() => setMinimized((m) => !m)}
-            aria-label={minimized ? tUi("restoreBuilderWindow") : tUi("minimizeBuilderWindow")}
-            className="size-6 p-0"
-          >
-            {minimized ? (
-              <IconMaximize className="size-3.5" />
-            ) : (
-              <IconMinimize className="size-3.5" />
-            )}
+        <div className="gap-1 flex items-center">
+          <Button type="button" size="xs" variant="ghost" onClick={() => setMinimized((m) => !m)} aria-label={minimized ? tUi("restoreBuilderWindow") : tUi("minimizeBuilderWindow")} className="size-6 p-0">
+            {minimized ? <IconMaximize className="size-3.5" /> : <IconMinimize className="size-3.5" />}
           </Button>
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            onClick={() => onOpenChange(false)}
-            aria-label={t("closeBuilderWindow")}
-            className="size-6 p-0"
-          >
+          <Button type="button" size="xs" variant="ghost" onClick={() => onOpenChange(false)} aria-label={t("closeBuilderWindow")} className="size-6 p-0">
             <IconX className="size-3.5" />
           </Button>
         </div>
       </div>
 
       {!minimized && (
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="flex min-h-0 flex-1 flex-col"
-        >
-          <div className="border-b border-(--border) px-3 py-1.5">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 flex flex-1 flex-col">
+          <div className="px-3 py-1.5 border-b border-(--border)">
             <TabsList variant="pill" size="s" fullWidth>
               <TabsTrigger value="inspector" startIcon="IconSettings" className="flex-1">
                 {tUi("inspector")}
@@ -384,91 +301,49 @@ export function FloatingBuilderWindow({
           </div>
 
           <TabsContent value="inspector" className="mt-0 min-h-0 flex-1 overflow-hidden">
-            <ScrollContainer className="h-full p-3">
+            <ScrollContainer className="p-3 h-full">
               {!selectedNode || !selectedPath ? (
-                <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-xs text-(--color-grey-vibrant)">
+                <div className="gap-2 py-12 text-xs flex flex-col items-center justify-center text-center text-(--color-grey-vibrant)">
                   <IconSettings className="size-6 opacity-50" />
                   <p>{t("selectComponentHint")}</p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="gap-3 flex flex-col">
+                  <div className="gap-1.5 flex flex-wrap items-center">
                     {selectedAcceptsChildren && (
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        startIcon="IconPlus"
-                        onClick={() => onRequestAdd(selectedPath, "inside")}
-                      >
+                      <Button type="button" size="xs" variant="outline" startIcon="IconPlus" onClick={() => onRequestAdd(selectedPath, "inside")}>
                         {tUi("addChild")}
                       </Button>
                     )}
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      startIcon="IconCopy"
-                      onClick={() => onCopyNode(selectedNode)}
-                    >
+                    <Button type="button" size="xs" variant="outline" startIcon="IconCopy" onClick={() => onCopyNode(selectedNode)}>
                       {tUi("copy")}
                     </Button>
                     {selectedAcceptsChildren && copiedNode && (
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        onClick={() => onPasteChild(selectedPath)}
-                      >
+                      <Button type="button" size="xs" variant="outline" onClick={() => onPasteChild(selectedPath)}>
                         Paste ({copiedNode.type})
                       </Button>
                     )}
                     {!isRootSelected && (
                       <>
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="outline"
-                          onClick={() => onDuplicate(selectedPath)}
-                        >
+                        <Button type="button" size="xs" variant="outline" onClick={() => onDuplicate(selectedPath)}>
                           {tUi("duplicate")}
                         </Button>
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="ghost"
-                          startIcon="IconTrash"
-                          onClick={() => onDelete(selectedPath)}
-                          className="text-(--color-negative-vibrant)"
-                        >
+                        <Button type="button" size="xs" variant="ghost" startIcon="IconTrash" onClick={() => onDelete(selectedPath)} className="text-(--color-negative-vibrant)">
                           {tUi("delete")}
                         </Button>
                       </>
                     )}
                   </div>
 
-                  <NodeInspectorFields
-                    node={selectedNode}
-                    onChangeNode={(updater) => onChangeNode(selectedPath, updater)}
-                  />
+                  <NodeInspectorFields node={selectedNode} onChangeNode={(updater) => onChangeNode(selectedPath, updater)} />
                 </div>
               )}
             </ScrollContainer>
           </TabsContent>
 
           <TabsContent value="layers" className="mt-0 min-h-0 flex-1 overflow-hidden">
-            <ScrollContainer className="h-full p-2">
-              <LayerTreeItem
-                node={root}
-                path={[]}
-                depth={0}
-                selectedPath={selectedPath}
-                onSelect={onSelect}
-                onRequestAdd={onRequestAdd}
-                onCopyNode={onCopyNode}
-                onDuplicate={onDuplicate}
-                onDelete={onDelete}
-              />
+            <ScrollContainer className="p-2 h-full">
+              <LayerTreeItem node={root} path={[]} depth={0} selectedPath={selectedPath} onSelect={onSelect} onRequestAdd={onRequestAdd} onCopyNode={onCopyNode} onDuplicate={onDuplicate} onDelete={onDelete} />
             </ScrollContainer>
           </TabsContent>
         </Tabs>

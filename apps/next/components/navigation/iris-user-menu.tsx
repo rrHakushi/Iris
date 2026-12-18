@@ -754,7 +754,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     return (
       <Button
         variant="ghost"
-        className={cn("h-10 w-full cursor-pointer justify-start gap-2.5 rounded-2xl px-3 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0", className)}
+        className={cn("h-10 gap-2.5 rounded-2xl px-3 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0 w-full cursor-pointer justify-start group-data-[collapsible=icon]:justify-center", className)}
         onClick={() => {
           setMenuOpen(false)
           signIn()
@@ -773,49 +773,41 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     return (
       <div
         key={bm.id}
-        className={cn(
-          "group relative flex h-12 items-center gap-2 rounded-xl border border-(--border) bg-(--surface)/80 px-2.5 py-1.5 transition-all hover:bg-(--surface) hover:shadow-xs",
-          isBmActive && "border-primary-vibrant/60"
-        )}
+        className={cn("group h-12 gap-2 rounded-xl px-2.5 py-1.5 hover:shadow-xs relative flex items-center border border-(--border) bg-(--surface)/80 transition-all hover:bg-(--surface)", isBmActive && "border-primary-vibrant/60")}
       >
-        <Link
-          href={bm.url}
-          onClick={() => setMenuOpen(false)}
-          className="flex min-w-0 flex-1 items-center gap-2 pe-7 select-none"
-          title={bm.title}
-        >
+        <Link href={bm.url} onClick={() => setMenuOpen(false)} className="min-w-0 gap-2 pe-7 flex flex-1 items-center select-none" title={bm.title}>
           {/* Bookmark icon: direct icon with color, NO background card */}
-          <div className="flex size-7 shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-110" style={{ color }}>
+          <div className="size-7 flex shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-110" style={{ color }}>
             {renderBookmarkIcon(bm.icon, "size-5")}
           </div>
 
           {/* Title only (shows full title on hover via title prop) */}
-          <span className="truncate text-xs leading-normal font-semibold text-foreground" title={bm.title}>
+          <span className="text-xs leading-normal font-semibold truncate text-foreground" title={bm.title}>
             {bm.title}
           </span>
         </Link>
 
         {/* Subtle indicator when pinned and not hovered */}
         {bm.pinned && (
-          <div className="pointer-events-none absolute end-2 top-1/2 flex -translate-y-1/2 items-center group-hover:hidden">
+          <div className="end-2 pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center group-hover:hidden">
             <IconPinFilled className="size-3 text-primary-vibrant/70" />
           </div>
         )}
 
         {/* 3-dot options menu */}
-        <div className="absolute end-1.5 top-1/2 z-10 flex -translate-y-1/2 items-center">
+        <div className="end-1.5 absolute top-1/2 z-10 flex -translate-y-1/2 items-center">
           <Dropdown>
             <DropdownTrigger
               variant="ghost"
               size="xs"
               iconOnly
-              className="size-6 cursor-pointer rounded-lg p-0 text-grey-vibrant opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground"
+              className="size-6 p-0 cursor-pointer rounded-lg text-grey-vibrant opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground"
               aria-label={tApp("options") || "Options"}
             >
               <IconDotsVertical className="size-3.5" />
             </DropdownTrigger>
-            <DropdownContent side="bottom" align="end" offset={4} className="z-[80]! min-w-32 rounded-xl p-1 shadow-xl">
-              <DropdownItem onClick={() => handleTogglePin(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+            <DropdownContent side="bottom" align="end" offset={4} className="min-w-32 rounded-xl p-1 shadow-xl z-[80]!">
+              <DropdownItem onClick={() => handleTogglePin(bm)} className="gap-2 px-2.5 py-1.5 text-xs font-medium flex cursor-pointer items-center rounded-lg">
                 {bm.pinned ? (
                   <>
                     <IconPinFilled className="size-3.5 text-primary-vibrant" />
@@ -828,14 +820,14 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   </>
                 )}
               </DropdownItem>
-              <DropdownItem onClick={() => handleOpenEditDialog(bm)} className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              <DropdownItem onClick={() => handleOpenEditDialog(bm)} className="gap-2 px-2.5 py-1.5 text-xs font-medium flex cursor-pointer items-center rounded-lg">
                 <IconEdit className="size-3.5 text-grey-vibrant" />
                 <span>{tApp("edit") || "Edit"}</span>
               </DropdownItem>
               <DropdownSeparator />
               <DropdownItem
                 onClick={() => handleDeleteBookmark(bm.id)}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-negative-vibrant hover:bg-negative-vibrant/10 hover:text-negative-vibrant focus:bg-negative-vibrant/10 focus:text-negative-vibrant"
+                className="gap-2 px-2.5 py-1.5 text-xs font-medium flex cursor-pointer items-center rounded-lg text-negative-vibrant hover:bg-negative-vibrant/10 hover:text-negative-vibrant focus:bg-negative-vibrant/10 focus:text-negative-vibrant"
               >
                 <IconTrash className="size-3.5" />
                 <span>{tApp("delete") || "Delete"}</span>
@@ -852,7 +844,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
     <Link
       href={userId ? `/eleuthia/users/${userId}` : `/eleuthia`}
       onClick={() => setMenuOpen(false)}
-      className={cn("group transition-all", isCompact ? "flex max-w-[200px] min-w-0 flex-1 items-center rounded-xl sm:max-w-[220px]" : "block w-full rounded-2xl")}
+      className={cn("group transition-all", isCompact ? "min-w-0 rounded-xl sm:max-w-[220px] flex max-w-[200px] flex-1 items-center" : "rounded-2xl block w-full")}
       title={t("viewProfile") || "View Profile"}
     >
       <IrisSidebarUserCard
@@ -866,7 +858,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         email={userEmail}
         unreadCount={unreadCount}
         showChevrons={!isCompact}
-        className={cn("w-full transition-colors", isCompact ? "border-0 bg-transparent px-2 py-1 shadow-none backdrop-blur-none hover:bg-(--accent)/60" : "border-(--border) bg-(--surface)/80 px-3.5 py-2.5 shadow-xs hover:bg-(--accent)/60")}
+        className={cn("w-full transition-colors", isCompact ? "px-2 py-1 border-0 bg-transparent shadow-none backdrop-blur-none hover:bg-(--accent)/60" : "px-3.5 py-2.5 shadow-xs border-(--border) bg-(--surface)/80 hover:bg-(--accent)/60")}
       />
     </Link>
   )
@@ -874,12 +866,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
   // Icon-only Tab Switcher placed inside the toolbar
   const renderTabSwitcher = (isCompact = false) => {
     const triggerClass = cn(
-      "relative cursor-pointer rounded-xl border border-border/40 bg-background/50 p-0 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant data-[state=active]:border-primary/40 data-[state=active]:bg-primary-vibrant/15 data-[state=active]:text-primary-vibrant",
+      "rounded-xl p-0 shadow-2xs data-[state=active]:border-primary/40 relative cursor-pointer border border-border/40 bg-background/50 transition-all hover:bg-background hover:text-primary-vibrant data-[state=active]:bg-primary-vibrant/15 data-[state=active]:text-primary-vibrant",
       isCompact ? "size-8" : "size-9"
     )
 
     return (
-      <TabsList className="gap-1 border-0 bg-transparent p-0">
+      <TabsList className="gap-1 p-0 border-0 bg-transparent">
         <Tooltip delayDuration={150}>
           <TooltipTrigger>
             <TabsTrigger value="bookmarks" className={triggerClass} aria-label={tApp("bookmarks")}>
@@ -894,9 +886,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             <TabsTrigger value="notifications" className={triggerClass} aria-label={t("notifications")}>
               <IconBell className="size-4" />
               {unreadCount > 0 && (
-                <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary-vibrant text-[8px] font-bold text-primary-vibrant-foreground shadow-xs">
-                  {NumberUtils.formatBadge(unreadCount, 2)}
-                </span>
+                <span className="-end-1 -top-1 size-4 font-bold text-primary-vibrant-foreground shadow-xs absolute flex items-center justify-center rounded-full bg-primary-vibrant text-[8px]">{NumberUtils.formatBadge(unreadCount, 2)}</span>
               )}
             </TabsTrigger>
           </TooltipTrigger>
@@ -908,7 +898,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             <TabsTrigger value="friends" className={triggerClass} aria-label={t("friends")}>
               <IconUsers className="size-4" />
               {incomingRequests.length > 0 && (
-                <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary-vibrant text-[8px] font-bold text-primary-vibrant-foreground shadow-xs">
+                <span className="-end-1 -top-1 size-4 font-bold text-primary-vibrant-foreground shadow-xs absolute flex items-center justify-center rounded-full bg-primary-vibrant text-[8px]">
                   {NumberUtils.formatBadge(incomingRequests.length, 2)}
                 </span>
               )}
@@ -922,7 +912,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
   // Quick Action Toolbar: Icon-only Tabs + Merged (Vault + Theme + Language) Dropdown, Settings, Logout
   const renderToolbar = (isCompact = false) => (
-    <div className={cn("flex items-center", isCompact ? "shrink-0 gap-1" : "w-full shrink-0 justify-around gap-1 rounded-2xl border border-(--border) bg-(--surface)/80 p-2 shadow-xs")}>
+    <div className={cn("flex items-center", isCompact ? "gap-1 shrink-0" : "gap-1 rounded-2xl p-2 shadow-xs w-full shrink-0 justify-around border border-(--border) bg-(--surface)/80")}>
       {renderTabSwitcher(isCompact)}
 
       <div className="mx-0.5 h-5 w-px shrink-0 bg-border/60" />
@@ -935,24 +925,17 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               variant="ghost"
               size="xs"
               iconOnly
-              className={cn("relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
+              className={cn("rounded-xl shadow-2xs relative cursor-pointer border border-border/40 bg-background/50 transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
               aria-label={t("preferences")}
             >
               <IconAdjustmentsHorizontal className="size-4" />
-              {status === "authenticated" && (
-                <span
-                  className={cn(
-                    "absolute end-1 top-1 size-1.5 rounded-full",
-                    isEncryptionActive ? "bg-emerald-500" : "bg-amber-500"
-                  )}
-                />
-              )}
+              {status === "authenticated" && <span className={cn("end-1 top-1 size-1.5 absolute rounded-full", isEncryptionActive ? "bg-emerald-500" : "bg-amber-500")} />}
             </DropdownTrigger>
           </TooltipTrigger>
           <TooltipContent>{t("vaultThemeLanguage")}</TooltipContent>
         </Tooltip>
 
-        <DropdownContent side={isCompact ? "bottom" : "top"} align="end" offset={6} className="z-[80]! min-w-52 rounded-2xl p-1.5">
+        <DropdownContent side={isCompact ? "bottom" : "top"} align="end" offset={6} className="min-w-52 rounded-2xl p-1.5 z-[80]!">
           {status === "authenticated" && (
             <>
               <DropdownItem
@@ -964,25 +947,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                     setUnlockVaultOpen(true)
                   }
                 }}
-                className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs"
+                className="rounded-xl px-2.5 py-2 text-xs flex cursor-pointer items-center justify-between"
               >
-                <span className="flex items-center gap-2">
-                  {isEncryptionActive ? (
-                    <IconLockOpen className="size-3.5 text-emerald-500" />
-                  ) : (
-                    <IconLock className="size-3.5 text-amber-500" />
-                  )}
-                  <span className="font-medium">
-                    {isEncryptionActive ? t("lockVault") : t("unlockVault")}
-                  </span>
+                <span className="gap-2 flex items-center">
+                  {isEncryptionActive ? <IconLockOpen className="size-3.5 text-emerald-500" /> : <IconLock className="size-3.5 text-amber-500" />}
+                  <span className="font-medium">{isEncryptionActive ? t("lockVault") : t("unlockVault")}</span>
                 </span>
-                <Badge
-                  variant={isEncryptionActive ? "secondary" : "outline"}
-                  className={cn(
-                    "h-4 px-1.5 py-0 text-[10px]",
-                    isEncryptionActive ? "text-emerald-500" : "border-amber-500/40 text-amber-500"
-                  )}
-                >
+                <Badge variant={isEncryptionActive ? "secondary" : "outline"} className={cn("h-4 px-1.5 py-0 text-[10px]", isEncryptionActive ? "text-emerald-500" : "border-amber-500/40 text-amber-500")}>
                   {isEncryptionActive ? t("vaultUnlocked") : t("vaultLocked")}
                 </Badge>
               </DropdownItem>
@@ -992,22 +963,14 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
           {/* Theme Submenu */}
           <DropdownSub>
-            <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-              <span className="flex items-center gap-2">
-                {activeTheme === "light" ? (
-                  <IconSun className="size-3.5" />
-                ) : activeTheme === "amoled" ? (
-                  <IconMoonStars className="size-3.5" />
-                ) : (
-                  <IconMoon className="size-3.5" />
-                )}
+            <DropdownSubTrigger className="rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between">
+              <span className="gap-2 flex items-center">
+                {activeTheme === "light" ? <IconSun className="size-3.5" /> : activeTheme === "amoled" ? <IconMoonStars className="size-3.5" /> : <IconMoon className="size-3.5" />}
                 <span>{t("theme")}</span>
               </span>
-              <span className="mr-1 text-[10px] text-grey-vibrant">
-                {activeTheme === "light" ? t("themeLight") : activeTheme === "amoled" ? t("themeAmoled") : t("themeDark")}
-              </span>
+              <span className="mr-1 text-[10px] text-grey-vibrant">{activeTheme === "light" ? t("themeLight") : activeTheme === "amoled" ? t("themeAmoled") : t("themeDark")}</span>
             </DropdownSubTrigger>
-            <DropdownSubContent className="z-[90]! min-w-36 rounded-2xl p-1.5">
+            <DropdownSubContent className="min-w-36 rounded-2xl p-1.5 z-[90]!">
               {[
                 { id: "dark", label: t("themeDark"), icon: <IconMoon className="size-3.5" /> },
                 { id: "light", label: t("themeLight"), icon: <IconSun className="size-3.5" /> },
@@ -1018,9 +981,9 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   <DropdownItem
                     key={themeOption.id}
                     onClick={() => setTheme(themeOption.id)}
-                    className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary-vibrant")}
+                    className={cn("rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between", isCurrent && "font-semibold text-primary-vibrant")}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="gap-2 flex items-center">
                       {themeOption.icon}
                       <span>{themeOption.label}</span>
                     </span>
@@ -1033,20 +996,20 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
           {/* Language Submenu */}
           <DropdownSub>
-            <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-              <span className="flex items-center gap-2">
+            <DropdownSubTrigger className="rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between">
+              <span className="gap-2 flex items-center">
                 <IconLanguage className="size-3.5" />
                 <span>{t("language")}</span>
               </span>
               <span className="mr-1 text-xs">{localeMeta.flag}</span>
             </DropdownSubTrigger>
-            <DropdownSubContent className="z-[90]! min-w-40 rounded-2xl p-1.5">
+            <DropdownSubContent className="min-w-40 rounded-2xl p-1.5 z-[90]!">
               {locales.map((loc) => {
                 const meta = localeNames[loc]
                 const isCurrent = loc === currentLocale
                 return (
-                  <DropdownItem key={loc} onClick={() => handleSelectLanguage(loc)} className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary-vibrant")}>
-                    <span className="flex items-center gap-2">
+                  <DropdownItem key={loc} onClick={() => handleSelectLanguage(loc)} className={cn("rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between", isCurrent && "font-semibold text-primary-vibrant")}>
+                    <span className="gap-2 flex items-center">
                       <span>{meta.flag}</span>
                       <span>{meta.nativeName}</span>
                     </span>
@@ -1066,7 +1029,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             variant="ghost"
             size="xs"
             iconOnly
-            className={cn("cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
+            className={cn("rounded-xl shadow-2xs cursor-pointer border border-border/40 bg-background/50 transition-all hover:bg-background hover:text-primary-vibrant", isCompact ? "size-8" : "size-9")}
             onClick={() => {
               setMenuOpen(false)
               if (onOpenSettings) {
@@ -1091,7 +1054,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             variant="ghost"
             size="xs"
             iconOnly
-            className={cn("cursor-pointer rounded-xl border border-rose-500/30 bg-background/50 text-rose-500 shadow-2xs transition-all hover:bg-rose-500/10 hover:text-rose-600", isCompact ? "size-8" : "size-9")}
+            className={cn("rounded-xl border-rose-500/30 text-rose-500 shadow-2xs hover:bg-rose-500/10 hover:text-rose-600 cursor-pointer border bg-background/50 transition-all", isCompact ? "size-8" : "size-9")}
             onClick={() => {
               setMenuOpen(false)
               signOut()
@@ -1108,14 +1071,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
   // Bookmarks Section
   const renderBookmarks = (isMobileSheet = false) => (
-    <div className={cn("flex flex-col gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 p-3 shadow-xs", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
+    <div className={cn("gap-2 rounded-2xl p-3 shadow-xs flex flex-col border border-(--border) bg-(--surface)/80", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
       {/* Bookmarks Section Header */}
-      <div className="flex shrink-0 items-center justify-between gap-3 px-1">
-        <div className="flex shrink-0 items-center gap-1.5">
+      <div className="gap-3 px-1 flex shrink-0 items-center justify-between">
+        <div className="gap-1.5 flex shrink-0 items-center">
           <IconBookmark className="size-3.5 text-grey-vibrant" />
-          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">
-            {bookmarkDialogOpen ? (editingBookmark ? tApp("editBookmark") : tApp("newBookmark")) : tApp("bookmarks")}
-          </span>
+          <span className="font-bold tracking-wider text-[11px] text-grey-vibrant uppercase">{bookmarkDialogOpen ? (editingBookmark ? tApp("editBookmark") : tApp("newBookmark")) : tApp("bookmarks")}</span>
         </div>
 
         {/* Search Input in Bookmarks Header */}
@@ -1126,10 +1087,10 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tApp("searchBookmarks")}
-              className="h-7 w-full rounded-lg border border-border/50 bg-background/60 px-2.5 pe-6 text-[11px] font-normal text-foreground transition-all placeholder:text-grey-vibrant/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
+              className="h-7 px-2.5 pe-6 font-normal w-full rounded-lg border border-border/50 bg-background/60 text-[11px] text-foreground transition-all placeholder:text-grey-vibrant/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
             />
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-1.5 flex size-4 cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground" title={tApp("cancel")}>
+              <button type="button" onClick={() => setSearchQuery("")} className="end-1.5 size-4 absolute flex cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground" title={tApp("cancel")}>
                 <IconX className="size-3" />
               </button>
             )}
@@ -1137,7 +1098,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         )}
 
         {isAuthenticated && (
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="gap-1 flex shrink-0 items-center">
             {!bookmarkDialogOpen && (bookmarks.length > 0 || searchQuery) && (
               <Dropdown>
                 <Tooltip delayDuration={150}>
@@ -1147,14 +1108,14 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       size="xs"
                       iconOnly
                       className={cn(
-                        "relative size-7 cursor-pointer rounded-lg border border-border/50 bg-background/50 p-0 text-grey-vibrant transition-all hover:bg-background hover:text-foreground",
+                        "size-7 p-0 relative cursor-pointer rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:bg-background hover:text-foreground",
                         (filterAppIds.length > 0 || filterGroups.length > 0) && "border-primary/40 text-primary-vibrant"
                       )}
                       aria-label={tApp("filterBookmarks")}
                     >
                       <IconFilter className="size-3.5" />
                       {(filterAppIds.length > 0 || filterGroups.length > 0) && (
-                        <span className="absolute -end-1 -top-1 flex size-3.5 items-center justify-center rounded-full bg-primary-vibrant text-[8px] font-bold text-primary-vibrant-foreground">
+                        <span className="-end-1 -top-1 size-3.5 font-bold text-primary-vibrant-foreground absolute flex items-center justify-center rounded-full bg-primary-vibrant text-[8px]">
                           {filterAppIds.length + filterGroups.length}
                         </span>
                       )}
@@ -1162,32 +1123,26 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   </TooltipTrigger>
                   <TooltipContent>{t("filterAppsAndGroups")}</TooltipContent>
                 </Tooltip>
-                <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-44 rounded-2xl p-1.5">
+                <DropdownContent side="bottom" align="end" offset={6} className="min-w-44 rounded-2xl p-1.5 z-[80]!">
                   <DropdownSub>
-                    <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-                      <span className="flex items-center gap-2">
+                    <DropdownSubTrigger className="rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between">
+                      <span className="gap-2 flex items-center">
                         <IconBookmark className="size-3.5" />
                         <span>{tApp("allApps")}</span>
                       </span>
-                      {filterAppIds.length > 0 && (
-                        <span className="mr-1 rounded-full bg-primary-vibrant/15 px-1.5 text-[10px] font-bold text-primary-vibrant">
-                          {filterAppIds.length}
-                        </span>
-                      )}
+                      {filterAppIds.length > 0 && <span className="mr-1 px-1.5 font-bold rounded-full bg-primary-vibrant/15 text-[10px] text-primary-vibrant">{filterAppIds.length}</span>}
                     </DropdownSubTrigger>
-                    <DropdownSubContent className="z-[90]! max-h-64 min-w-44 overflow-y-auto rounded-2xl p-1.5">
+                    <DropdownSubContent className="max-h-64 min-w-44 rounded-2xl p-1.5 z-[90]! overflow-y-auto">
                       {visibleApps.map((app) => {
                         const checked = filterAppIds.includes(app.id)
                         return (
                           <DropdownCheckboxItem
                             key={app.id}
                             checked={checked}
-                            onCheckedChange={() =>
-                              setFilterAppIds((prev) => (prev.includes(app.id) ? prev.filter((id) => id !== app.id) : [...prev, app.id]))
-                            }
+                            onCheckedChange={() => setFilterAppIds((prev) => (prev.includes(app.id) ? prev.filter((id) => id !== app.id) : [...prev, app.id]))}
                             className="rounded-xl py-1.5 text-xs"
                           >
-                            <span className="flex items-center gap-2">
+                            <span className="gap-2 flex items-center">
                               <span className="size-3.5 shrink-0">{renderIrisAppIcon(app, "size-3.5")}</span>
                               <span>{app.name}</span>
                             </span>
@@ -1198,23 +1153,17 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   </DropdownSub>
 
                   <DropdownSub>
-                    <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-                      <span className="flex items-center gap-2">
+                    <DropdownSubTrigger className="rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between">
+                      <span className="gap-2 flex items-center">
                         <IconFolder className="size-3.5" />
                         <span>{tApp("allGroups")}</span>
                       </span>
-                      {filterGroups.length > 0 && (
-                        <span className="mr-1 rounded-full bg-primary-vibrant/15 px-1.5 text-[10px] font-bold text-primary-vibrant">
-                          {filterGroups.length}
-                        </span>
-                      )}
+                      {filterGroups.length > 0 && <span className="mr-1 px-1.5 font-bold rounded-full bg-primary-vibrant/15 text-[10px] text-primary-vibrant">{filterGroups.length}</span>}
                     </DropdownSubTrigger>
-                    <DropdownSubContent className="z-[90]! max-h-64 min-w-44 overflow-y-auto rounded-2xl p-1.5">
+                    <DropdownSubContent className="max-h-64 min-w-44 rounded-2xl p-1.5 z-[90]! overflow-y-auto">
                       <DropdownCheckboxItem
                         checked={filterGroups.includes("ungrouped")}
-                        onCheckedChange={() =>
-                          setFilterGroups((prev) => (prev.includes("ungrouped") ? prev.filter((g) => g !== "ungrouped") : [...prev, "ungrouped"]))
-                        }
+                        onCheckedChange={() => setFilterGroups((prev) => (prev.includes("ungrouped") ? prev.filter((g) => g !== "ungrouped") : [...prev, "ungrouped"]))}
                         className="rounded-xl py-1.5 text-xs"
                       >
                         <span>{tApp("ungrouped")}</span>
@@ -1225,16 +1174,10 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                           <DropdownCheckboxItem
                             key={grp}
                             checked={checked}
-                            onCheckedChange={() =>
-                              setFilterGroups((prev) =>
-                                prev.some((g) => g.toLowerCase() === grp.toLowerCase())
-                                  ? prev.filter((g) => g.toLowerCase() !== grp.toLowerCase())
-                                  : [...prev, grp]
-                              )
-                            }
+                            onCheckedChange={() => setFilterGroups((prev) => (prev.some((g) => g.toLowerCase() === grp.toLowerCase()) ? prev.filter((g) => g.toLowerCase() !== grp.toLowerCase()) : [...prev, grp]))}
                             className="rounded-xl py-1.5 text-xs"
                           >
-                            <span className="flex items-center gap-2">
+                            <span className="gap-2 flex items-center">
                               <IconFolder className="size-3.5 text-grey-vibrant" />
                               <span>{grp}</span>
                             </span>
@@ -1252,7 +1195,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                           setFilterAppIds([])
                           setFilterGroups([])
                         }}
-                        className="flex cursor-pointer items-center justify-center rounded-xl py-1.5 text-xs font-medium text-grey-vibrant hover:text-foreground"
+                        className="rounded-xl py-1.5 text-xs font-medium flex cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground"
                       >
                         {tApp("clearFilters")}
                       </DropdownItem>
@@ -1268,7 +1211,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   type="button"
                   onClick={(e) => (bookmarkDialogOpen ? setBookmarkDialogOpen(false) : handleOpenAddDialog(e))}
                   className={cn(
-                    "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:scale-105 hover:bg-background hover:text-foreground",
+                    "size-7 flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:scale-105 hover:bg-background hover:text-foreground",
                     bookmarkDialogOpen && "border-primary-vibrant/50 text-primary-vibrant"
                   )}
                   aria-label={bookmarkDialogOpen ? tApp("cancel") : tApp("addBookmark")}
@@ -1284,31 +1227,23 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
       {/* Inline Add / Edit Bookmark Form (Minimal) */}
       {isAuthenticated && bookmarkDialogOpen ? (
-        <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-3 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
-          <form onSubmit={handleSubmitBookmarkForm} className="flex min-h-0 flex-1 flex-col justify-between gap-2.5">
+        <div className={cn("rounded-xl p-3 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
+          <form onSubmit={handleSubmitBookmarkForm} className="min-h-0 gap-2.5 flex flex-1 flex-col justify-between">
             <div className="space-y-2.5">
               {/* Live Card Preview + Pin Toggle */}
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/50 px-3 py-2">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex size-7 shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor) }}>
+              <div className="gap-2 rounded-xl px-3 py-2 flex items-center justify-between border border-border/60 bg-background/50">
+                <div className="min-w-0 gap-2.5 flex items-center">
+                  <div className="size-7 flex shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor) }}>
                     {renderBookmarkIcon(bmIcon, "size-5", { color: resolveColorValue(bmColor) })}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-foreground">{bmTitle || tApp("bookmarkTitlePlaceholder")}</div>
+                    <div className="text-xs font-semibold truncate text-foreground">{bmTitle || tApp("bookmarkTitlePlaceholder")}</div>
                     <div className="truncate text-[10px] text-grey-vibrant">{bmUrl || tApp("bookmarkUrlPlaceholder")}</div>
                   </div>
                 </div>
                 <Tooltip delayDuration={150}>
                   <TooltipTrigger>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      iconOnly
-                      onClick={() => setBmPinned(!bmPinned)}
-                      aria-label={tApp("pinToTop")}
-                      className={cn(bmPinned && "text-primary-vibrant")}
-                    >
+                    <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => setBmPinned(!bmPinned)} aria-label={tApp("pinToTop")} className={cn(bmPinned && "text-primary-vibrant")}>
                       {bmPinned ? <IconPinFilled className="size-4" /> : <IconPin className="size-4 text-grey-vibrant" />}
                     </Button>
                   </TooltipTrigger>
@@ -1316,27 +1251,28 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 </Tooltip>
               </div>
 
-              {bmError && <div className="rounded-lg border border-destructive/40 bg-negative-vibrant/10 px-2.5 py-1 text-[11px] text-negative-vibrant">{bmError}</div>}
+              {bmError && <div className="border-destructive/40 px-2.5 py-1 rounded-lg border bg-negative-vibrant/10 text-[11px] text-negative-vibrant">{bmError}</div>}
 
               {/* Title & URL */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
                 <Input size="s" value={bmTitle} onChange={(e) => setBmTitle(e.target.value)} placeholder={tApp("bookmarkTitlePlaceholder")} required />
                 <Input size="s" value={bmUrl} onChange={(e) => setBmUrl(e.target.value)} placeholder={tApp("bookmarkUrlPlaceholder")} required />
               </div>
 
               {/* 2x2 Minimal Pickers: App, Group, Icon, Color */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="gap-2 grid grid-cols-2">
                 {/* App Dropdown */}
                 <Dropdown>
-                  <DropdownTrigger
-                    variant="outline"
-                    size="s"
-                    className="h-8 w-full justify-between rounded-xl px-2.5 text-xs font-normal"
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
+                  <DropdownTrigger variant="outline" size="s" className="h-8 rounded-xl px-2.5 text-xs font-normal w-full justify-between">
+                    <span className="min-w-0 gap-1.5 flex items-center">
                       {bmAppId && visibleApps.find((a) => a.id === bmAppId) ? (
                         <>
-                          <span className="size-3.5 shrink-0">{renderIrisAppIcon(visibleApps.find((a) => a.id === bmAppId)!, "size-3.5")}</span>
+                          <span className="size-3.5 shrink-0">
+                            {renderIrisAppIcon(
+                              visibleApps.find((a) => a.id === bmAppId)!,
+                              "size-3.5"
+                            )}
+                          </span>
                           <span className="truncate">{visibleApps.find((a) => a.id === bmAppId)!.name}</span>
                         </>
                       ) : (
@@ -1344,8 +1280,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       )}
                     </span>
                   </DropdownTrigger>
-                  <DropdownContent side="bottom" align="start" offset={4} className="z-[90]! min-w-44 rounded-2xl p-1.5">
-                    <DropdownItem onClick={() => setBmAppId("")} className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
+                  <DropdownContent side="bottom" align="start" offset={4} className="min-w-44 rounded-2xl p-1.5 z-[90]!">
+                    <DropdownItem onClick={() => setBmAppId("")} className="rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between">
                       <span className="text-grey-vibrant">{tApp("noApp")}</span>
                       {!bmAppId && <IconCheck className="size-3.5 text-primary-vibrant" />}
                     </DropdownItem>
@@ -1354,9 +1290,9 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                       <DropdownItem
                         key={app.id}
                         onClick={() => setBmAppId(app.id)}
-                        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", bmAppId === app.id && "font-semibold text-primary-vibrant")}
+                        className={cn("rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between", bmAppId === app.id && "font-semibold text-primary-vibrant")}
                       >
-                        <span className="flex items-center gap-2">
+                        <span className="gap-2 flex items-center">
                           <span className="size-3.5 shrink-0">{renderIrisAppIcon(app, "size-3.5")}</span>
                           <span>{app.name}</span>
                         </span>
@@ -1368,25 +1304,19 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
                 {/* Group Dropdown */}
                 <Dropdown>
-                  <DropdownTrigger
-                    variant="outline"
-                    size="s"
-                    className="h-8 w-full justify-between rounded-xl px-2.5 text-xs font-normal"
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
+                  <DropdownTrigger variant="outline" size="s" className="h-8 rounded-xl px-2.5 text-xs font-normal w-full justify-between">
+                    <span className="min-w-0 gap-1.5 flex items-center">
                       <IconFolder className="size-3.5 shrink-0 text-grey-vibrant" />
-                      <span className={cn("truncate", !bmGroup && !bmCreatingNewGroup && "text-grey-vibrant")}>
-                        {bmCreatingNewGroup ? (bmGroup || (tApp("newGroup") || "New group")) : (bmGroup || tApp("ungrouped"))}
-                      </span>
+                      <span className={cn("truncate", !bmGroup && !bmCreatingNewGroup && "text-grey-vibrant")}>{bmCreatingNewGroup ? bmGroup || tApp("newGroup") || "New group" : bmGroup || tApp("ungrouped")}</span>
                     </span>
                   </DropdownTrigger>
-                  <DropdownContent side="bottom" align="end" offset={4} className="z-[90]! min-w-44 rounded-2xl p-1.5">
+                  <DropdownContent side="bottom" align="end" offset={4} className="min-w-44 rounded-2xl p-1.5 z-[90]!">
                     <DropdownItem
                       onClick={() => {
                         setBmCreatingNewGroup(false)
                         setBmGroup("")
                       }}
-                      className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs"
+                      className="rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between"
                     >
                       <span className="text-grey-vibrant">{tApp("ungrouped")}</span>
                       {!bmGroup && !bmCreatingNewGroup && <IconCheck className="size-3.5 text-primary-vibrant" />}
@@ -1399,9 +1329,9 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                           setBmCreatingNewGroup(false)
                           setBmGroup(grp)
                         }}
-                        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", !bmCreatingNewGroup && bmGroup === grp && "font-semibold text-primary-vibrant")}
+                        className={cn("rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between", !bmCreatingNewGroup && bmGroup === grp && "font-semibold text-primary-vibrant")}
                       >
-                        <span className="flex items-center gap-2">
+                        <span className="gap-2 flex items-center">
                           <IconFolder className="size-3.5 text-grey-vibrant" />
                           <span>{grp}</span>
                         </span>
@@ -1414,7 +1344,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                         setBmCreatingNewGroup(true)
                         setBmGroup("")
                       }}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-primary-vibrant"
+                      className="gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium flex cursor-pointer items-center text-primary-vibrant"
                     >
                       <IconPlus className="size-3.5" />
                       <span>{tApp("newGroup") || "New group"}</span>
@@ -1424,17 +1354,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
                 {/* Icon Picker Popover */}
                 <Popover>
-                  <PopoverTrigger
-                    variant="outline"
-                    size="s"
-                    className="h-8 w-full justify-start gap-2 rounded-xl px-2.5 text-xs font-normal"
-                  >
-                    <span className="flex size-4 shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor) }}>
+                  <PopoverTrigger variant="outline" size="s" className="h-8 gap-2 rounded-xl px-2.5 text-xs font-normal w-full justify-start">
+                    <span className="size-4 flex shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor) }}>
                       {renderBookmarkIcon(bmIcon, "size-4", { color: resolveColorValue(bmColor) })}
                     </span>
                     <span className="truncate text-grey-vibrant">{tApp("bookmarkIcon")}</span>
                   </PopoverTrigger>
-                  <PopoverContent side="top" align="start" offset={6} className="z-[90]! w-72 rounded-2xl p-2.5 shadow-xl">
+                  <PopoverContent side="top" align="start" offset={6} className="w-72 rounded-2xl p-2.5 shadow-xl z-[90]!">
                     <IconSelector
                       value={bmIcon}
                       onValueChange={setBmIcon}
@@ -1450,30 +1376,21 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
                 {/* Color Picker Popover */}
                 <Popover>
-                  <PopoverTrigger
-                    variant="outline"
-                    size="s"
-                    className="h-8 w-full justify-start gap-2 rounded-xl px-2.5 text-xs font-normal"
-                  >
-                    <span
-                      className="size-3.5 shrink-0 rounded-full border border-border/60"
-                      style={{ backgroundColor: resolveColorValue(bmColor) }}
-                    />
+                  <PopoverTrigger variant="outline" size="s" className="h-8 gap-2 rounded-xl px-2.5 text-xs font-normal w-full justify-start">
+                    <span className="size-3.5 shrink-0 rounded-full border border-border/60" style={{ backgroundColor: resolveColorValue(bmColor) }} />
                     <span className="truncate text-grey-vibrant">{tApp("bookmarkColor")}</span>
                   </PopoverTrigger>
-                  <PopoverContent side="top" align="end" offset={6} className="z-[90]! w-64 rounded-2xl p-2.5 shadow-xl">
+                  <PopoverContent side="top" align="end" offset={6} className="w-64 rounded-2xl p-2.5 shadow-xl z-[90]!">
                     <ColorSelector value={bmColor} onValueChange={setBmColor} allowCustom />
                   </PopoverContent>
                 </Popover>
               </div>
 
-              {bmCreatingNewGroup && (
-                <Input size="s" value={bmGroup} onChange={(e) => setBmGroup(e.target.value)} placeholder={tApp("groupPlaceholder") || "New group name..."} autoFocus />
-              )}
+              {bmCreatingNewGroup && <Input size="s" value={bmGroup} onChange={(e) => setBmGroup(e.target.value)} placeholder={tApp("groupPlaceholder") || "New group name..."} autoFocus />}
             </div>
 
             {/* Footer Actions */}
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="gap-2 pt-1 flex items-center justify-between">
               <div>
                 {editingBookmark && (
                   <Button
@@ -1493,7 +1410,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   </Button>
                 )}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="gap-1.5 flex items-center">
                 <Button type="button" size="xs" variant="outline" disabled={bmSubmitting || bmDeleting} onClick={() => setBookmarkDialogOpen(false)}>
                   {tApp("cancel")}
                 </Button>
@@ -1505,25 +1422,25 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           </form>
         </div>
       ) : !isAuthenticated ? (
-        <Button href="/auth/login" variant="ghost" className="h-auto w-full cursor-pointer justify-center gap-2 rounded-2xl border border-dashed border-border/70 py-3 text-xs font-medium text-grey-vibrant hover:text-foreground">
+        <Button href="/auth/login" variant="ghost" className="gap-2 rounded-2xl py-3 text-xs font-medium h-auto w-full cursor-pointer justify-center border border-dashed border-border/70 text-grey-vibrant hover:text-foreground">
           <IconLogin className="size-4 shrink-0" />
           <span>{tApp("loginToUseBookmarks")}</span>
         </Button>
       ) : sortedBookmarks.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
+        <div className="rounded-2xl py-6 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 bg-background/40 text-center">
           <IconBookmark className="mb-1.5 size-7 text-grey-vibrant/40" />
           <p className="text-xs font-medium text-grey-vibrant/70">{tApp("noSavedBookmarks")}</p>
           <button
             type="button"
             onClick={handleOpenAddDialog}
-            className="mt-2.5 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all hover:bg-accent"
+            className="mt-2.5 gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium flex cursor-pointer items-center border border-border/60 bg-accent/40 text-foreground transition-all hover:bg-accent"
           >
             <IconPlus className="size-3.5" />
             <span>{tApp("addBookmark")}</span>
           </button>
         </div>
       ) : filteredBookmarks.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-5 text-center">
+        <div className="rounded-2xl py-5 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 bg-background/40 text-center">
           <IconBookmark className="mb-1.5 size-6 text-grey-vibrant/40" />
           <p className="text-xs font-medium text-grey-vibrant/70">{tApp("noMatchingBookmarks")}</p>
           <button
@@ -1533,7 +1450,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               setFilterAppIds([])
               setFilterGroups([])
             }}
-            className="mt-2 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-3 py-1 text-xs font-medium text-foreground transition-all hover:bg-accent"
+            className="mt-2 gap-1.5 rounded-xl px-3 py-1 text-xs font-medium flex cursor-pointer items-center border border-border/60 bg-accent/40 text-foreground transition-all hover:bg-accent"
           >
             <IconX className="size-3.5" />
             <span>{tApp("clearFilters")}</span>
@@ -1541,33 +1458,33 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         </div>
       ) : (
         /* Bookmarks Scrollable Card Box */
-        <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
+        <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
           <div className={cn("no-scrollbar space-y-2.5 pr-0.5", isMobileSheet ? "" : "min-h-0 flex-1 overflow-y-auto")}>
             {pinnedFilteredBookmarks.length > 0 ? (
               <>
                 {/* Pinned Bookmarks Section */}
                 <div>
-                  <div className="mb-1 flex items-center gap-1 px-1">
+                  <div className="mb-1 gap-1 px-1 flex items-center">
                     <IconPinFilled className="size-3 text-primary-vibrant" />
-                    <span className="text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">{tApp("pinned") || "Pinned"}</span>
+                    <span className="font-bold tracking-wider text-[10px] text-grey-vibrant uppercase">{tApp("pinned") || "Pinned"}</span>
                   </div>
-                  <div className={cn("grid auto-rows-max content-start gap-2", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{pinnedFilteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
+                  <div className={cn("gap-2 grid auto-rows-max content-start", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{pinnedFilteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
                 </div>
 
                 {/* Other Bookmarks Section */}
                 {otherFilteredBookmarks.length > 0 && (
                   <div>
-                    <div className="mb-1 flex items-center gap-1 px-1">
+                    <div className="mb-1 gap-1 px-1 flex items-center">
                       <IconBookmark className="size-3 text-grey-vibrant" />
-                      <span className="text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">{tApp("allBookmarks") || "Bookmarks"}</span>
+                      <span className="font-bold tracking-wider text-[10px] text-grey-vibrant uppercase">{tApp("allBookmarks") || "Bookmarks"}</span>
                     </div>
-                    <div className={cn("grid auto-rows-max content-start gap-2", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{otherFilteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
+                    <div className={cn("gap-2 grid auto-rows-max content-start", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{otherFilteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
                   </div>
                 )}
               </>
             ) : (
               /* All Bookmarks Grid */
-              <div className={cn("grid auto-rows-max content-start gap-2", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{filteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
+              <div className={cn("gap-2 grid auto-rows-max content-start", isMobileSheet ? "grid-cols-2" : "grid-cols-3")}>{filteredBookmarks.map((bm) => renderBookmarkCard(bm))}</div>
             )}
           </div>
         </div>
@@ -1691,13 +1608,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
   // Notifications Tab Content
   const renderNotifications = (isMobileSheet = false) => (
-    <div className={cn("flex flex-col gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 p-3 shadow-xs", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
-      <div className="flex shrink-0 items-center justify-between gap-2 px-1">
-        <div className="flex shrink-0 items-center gap-1.5">
+    <div className={cn("gap-2 rounded-2xl p-3 shadow-xs flex flex-col border border-(--border) bg-(--surface)/80", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
+      <div className="gap-2 px-1 flex shrink-0 items-center justify-between">
+        <div className="gap-1.5 flex shrink-0 items-center">
           <IconBell className="size-3.5 text-grey-vibrant" />
-          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">{tNotif("title")}</span>
+          <span className="font-bold tracking-wider text-[11px] text-grey-vibrant uppercase">{tNotif("title")}</span>
           {unreadCount > 0 && (
-            <Badge variant="primary" className="h-4 px-1.5 py-0 text-[10px] font-bold">
+            <Badge variant="primary" className="h-4 px-1.5 py-0 font-bold text-[10px]">
               {NumberUtils.formatBadge(unreadCount, 2)}
             </Badge>
           )}
@@ -1705,47 +1622,24 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
         {(notifications.length > 0 || filters.search) && (
           <div className="relative flex max-w-[180px] flex-1 items-center">
-            <IconSearch className="pointer-events-none absolute start-2 size-3 text-grey-vibrant" />
-            <Input
-              type="text"
-              size="s"
-              value={filters.search}
-              onChange={(e) => updateFilter("search", e.target.value)}
-              placeholder={t("searchNotifications")}
-              className="h-7 ps-6 pe-6 text-[11px]"
-            />
+            <IconSearch className="start-2 size-3 pointer-events-none absolute text-grey-vibrant" />
+            <Input type="text" size="s" value={filters.search} onChange={(e) => updateFilter("search", e.target.value)} placeholder={t("searchNotifications")} className="h-7 ps-6 pe-6 text-[11px]" />
             {filters.search && (
-              <button
-                type="button"
-                onClick={() => updateFilter("search", "")}
-                className="absolute end-1.5 flex size-4 cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground"
-              >
+              <button type="button" onClick={() => updateFilter("search", "")} className="end-1.5 size-4 absolute flex cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground">
                 <IconX className="size-3" />
               </button>
             )}
           </div>
         )}
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="gap-1 flex shrink-0 items-center">
           {unreadCount > 0 && (
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => void markAllAsRead()}
-              startIcon={<IconChecks className="size-3.5" />}
-            >
+            <Button variant="ghost" size="xs" onClick={() => void markAllAsRead()} startIcon={<IconChecks className="size-3.5" />}>
               {tNotif("markAllRead")}
             </Button>
           )}
           {notifications.length > 0 && (
-            <Button
-              variant="ghost"
-              size="xs"
-              iconOnly
-              onClick={() => void deleteAllNotifications()}
-              aria-label={tNotif("clearAll")}
-              title={tNotif("clearAll")}
-            >
+            <Button variant="ghost" size="xs" iconOnly onClick={() => void deleteAllNotifications()} aria-label={tNotif("clearAll")} title={tNotif("clearAll")}>
               <IconTrash className="size-3.5 text-grey-vibrant hover:text-negative-vibrant" />
             </Button>
           )}
@@ -1753,24 +1647,19 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       </div>
 
       {remotePlayback && (
-        <div className="mb-2 rounded-xl border border-primary/40 bg-(--surface)/80 p-3 shadow-xs">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
+        <div className="mb-2 rounded-xl border-primary/40 p-3 shadow-xs border bg-(--surface)/80">
+          <div className="gap-2 flex items-start justify-between">
+            <div className="min-w-0 gap-2 flex items-center">
               <IconBroadcast className="size-4 shrink-0 text-primary-vibrant" />
               <div className="min-w-0">
-                <div className="truncate text-xs font-semibold">{remotePlayback.title}</div>
+                <div className="text-xs font-semibold truncate">{remotePlayback.title}</div>
                 <div className="truncate text-[11px] text-grey-vibrant">
                   Playing on {remotePlayback.deviceName}
                   {remotePlayback.subtitle ? ` · ${remotePlayback.subtitle}` : ""}
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={dismissRemotePlayback}
-              aria-label="Dismiss playback notification"
-              className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
-            >
+            <button type="button" onClick={dismissRemotePlayback} aria-label="Dismiss playback notification" className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground">
               <IconX className="size-3.5" />
             </button>
           </div>
@@ -1790,7 +1679,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
                   sendRemoteCommand("seek", ratio * remotePlayback.durationSec)
                 }}
-                className="group relative h-1.5 w-full cursor-pointer overflow-hidden rounded-full bg-(--accent)"
+                className="group h-1.5 relative w-full cursor-pointer overflow-hidden rounded-full bg-(--accent)"
               >
                 <div
                   className="h-full rounded-full bg-primary-vibrant transition-[width] duration-300"
@@ -1803,51 +1692,32 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 <span>
                   {formatMediaTime(remotePlayback.positionSec)} / {formatMediaTime(remotePlayback.durationSec)}
                 </span>
-                <span>
-                  Ends at{" "}
-                  {new Date(
-                    Date.now() + Math.max(0, remotePlayback.durationSec - remotePlayback.positionSec) * 1000
-                  ).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-                </span>
+                <span>Ends at {new Date(Date.now() + Math.max(0, remotePlayback.durationSec - remotePlayback.positionSec) * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
               </div>
             </div>
           )}
 
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => sendRemoteCommand("seek", Math.max(0, remotePlayback.positionSec - 10))}
-                className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
-                aria-label="Seek back 10s"
-              >
+          <div className="mt-2 gap-2 flex items-center justify-between">
+            <div className="gap-1 flex items-center">
+              <button type="button" onClick={() => sendRemoteCommand("seek", Math.max(0, remotePlayback.positionSec - 10))} className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground" aria-label="Seek back 10s">
                 <IconChevronLeft className="size-4" />
               </button>
               <button
                 type="button"
                 onClick={() => sendRemoteCommand(remotePlayback.playing ? "pause" : "play")}
-                className="inline-flex size-7 items-center justify-center rounded-lg bg-(--accent) text-foreground hover:bg-(--accent)/80"
+                className="size-7 inline-flex items-center justify-center rounded-lg bg-(--accent) text-foreground hover:bg-(--accent)/80"
                 aria-label={remotePlayback.playing ? "Pause" : "Play"}
               >
                 {remotePlayback.playing ? <IconPlayerPause className="size-3.5" /> : <IconPlayerPlay className="size-3.5" />}
               </button>
-              <button
-                type="button"
-                onClick={() => sendRemoteCommand("seek", remotePlayback.positionSec + 10)}
-                className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground"
-                aria-label="Seek forward 10s"
-              >
+              <button type="button" onClick={() => sendRemoteCommand("seek", remotePlayback.positionSec + 10)} className="rounded p-1 text-grey-vibrant hover:bg-(--accent) hover:text-foreground" aria-label="Seek forward 10s">
                 <IconChevronRight className="size-4" />
               </button>
-              {remotePlayback.durationSec <= 0 && (
-                <span className="ml-1 font-mono text-[11px] text-grey-vibrant">
-                  {formatMediaTime(remotePlayback.positionSec)}
-                </span>
-              )}
+              {remotePlayback.durationSec <= 0 && <span className="ml-1 font-mono text-[11px] text-grey-vibrant">{formatMediaTime(remotePlayback.positionSec)}</span>}
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1">
+            <div className="gap-2 flex items-center">
+              <div className="gap-1 flex items-center">
                 <button
                   type="button"
                   onClick={() => sendRemoteCommand("volume", remotePlayback.volume > 0 ? 0 : 1)}
@@ -1884,142 +1754,120 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       )}
 
       {filteredNotifications.length === 0 && !remotePlayback ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
+        <div className="rounded-2xl py-6 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 bg-background/40 text-center">
           <IconBell className="mb-1.5 size-7 text-grey-vibrant/40" />
           <p className="text-xs font-medium text-grey-vibrant/70">{tNotif("noNotifications")}</p>
         </div>
       ) : filteredNotifications.length === 0 ? null : (
-        <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
+        <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
           <div className={cn("no-scrollbar space-y-2 pr-0.5", isMobileSheet ? "max-h-[40vh] overflow-y-auto" : "min-h-0 flex-1 overflow-y-auto")}>
-          {filteredNotifications.map((item) => {
-            const isSubmitting = Boolean(notifSubmittingIds[item.id])
-            const isPending = item.actionStatus === "PENDING"
+            {filteredNotifications.map((item) => {
+              const isSubmitting = Boolean(notifSubmittingIds[item.id])
+              const isPending = item.actionStatus === "PENDING"
 
-            return (
-              <div
-                key={item.id}
-                className={cn(
-                  "group relative rounded-xl border p-2.5 transition-all",
-                  item.isRead
-                    ? "border-border/50 bg-background/40 hover:border-border"
-                    : "border-primary/40 bg-background/80 ring-1 ring-primary/15"
-                )}
-              >
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    {!item.isRead && <span className="size-1.5 shrink-0 rounded-full bg-primary-vibrant" />}
-                    <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
-                      {item.app}
-                    </Badge>
-                    <span className="truncate font-mono text-[10px] text-grey-vibrant/75">{formatNotificationTimeAgo(item.createdAt)}</span>
-                  </div>
+              return (
+                <div key={item.id} className={cn("group rounded-xl p-2.5 relative border transition-all", item.isRead ? "border-border/50 bg-background/40 hover:border-border" : "border-primary/40 ring-primary/15 bg-background/80 ring-1")}>
+                  <div className="mb-1 gap-2 flex items-center justify-between">
+                    <div className="min-w-0 gap-1.5 flex items-center">
+                      {!item.isRead && <span className="size-1.5 shrink-0 rounded-full bg-primary-vibrant" />}
+                      <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
+                        {item.app}
+                      </Badge>
+                      <span className="truncate font-mono text-[10px] text-grey-vibrant/75">{formatNotificationTimeAgo(item.createdAt)}</span>
+                    </div>
 
-                  <div className="flex shrink-0 items-center gap-0.5 opacity-80 transition-opacity group-hover:opacity-100">
-                    {!item.isRead && (
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        iconOnly
-                        onClick={() => void markAsRead(item.id)}
-                        aria-label={tNotif("markAllRead")}
-                      >
-                        <IconCheck className="size-3.5 text-primary-vibrant" />
+                    <div className="gap-0.5 flex shrink-0 items-center opacity-80 transition-opacity group-hover:opacity-100">
+                      {!item.isRead && (
+                        <Button variant="ghost" size="xs" iconOnly onClick={() => void markAsRead(item.id)} aria-label={tNotif("markAllRead")}>
+                          <IconCheck className="size-3.5 text-primary-vibrant" />
+                        </Button>
+                      )}
+                      <Button variant="ghost" size="xs" iconOnly onClick={() => void deleteNotification(item.id)} aria-label={tNotif("clearAll")}>
+                        <IconTrash className="size-3.5 text-grey-vibrant hover:text-negative-vibrant" />
                       </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      iconOnly
-                      onClick={() => void deleteNotification(item.id)}
-                      aria-label={tNotif("clearAll")}
-                    >
-                      <IconTrash className="size-3.5 text-grey-vibrant hover:text-negative-vibrant" />
-                    </Button>
+                    </div>
                   </div>
-                </div>
 
-                {item.isDecrypted && item.content ? (
-                  <div className="space-y-1.5">
-                    <div className="text-xs leading-snug font-semibold text-foreground">{item.content.title}</div>
-                    {item.content.body && (
-                      <p className="line-clamp-2 text-[11px] leading-relaxed text-grey-vibrant">{item.content.body}</p>
-                    )}
+                  {item.isDecrypted && item.content ? (
+                    <div className="space-y-1.5">
+                      <div className="text-xs leading-snug font-semibold text-foreground">{item.content.title}</div>
+                      {item.content.body && <p className="leading-relaxed line-clamp-2 text-[11px] text-grey-vibrant">{item.content.body}</p>}
 
-                    {item.type === "ACTION_CONFIRM" && isPending && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <Button
-                          size="xs"
-                          variant={mapNotificationActionVariant(item.content.actionConfirm?.confirmVariant)}
-                          disabled={isSubmitting}
-                          onClick={async () => {
-                            setNotifSubmittingIds((prev) => ({ ...prev, [item.id]: true }))
-                            await submitAction(item.id, "CONFIRM")
-                          }}
-                          startIcon={<IconCheck className="size-3" />}
-                        >
-                          {item.content.actionConfirm?.confirmLabel || tNotif("confirm")}
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant={mapNotificationActionVariant(item.content.actionConfirm?.rejectVariant) ?? "outline"}
-                          disabled={isSubmitting}
-                          onClick={async () => {
-                            setNotifSubmittingIds((prev) => ({ ...prev, [item.id]: true }))
-                            await submitAction(item.id, "REJECT")
-                          }}
-                          startIcon={<IconX className="size-3" />}
-                        >
-                          {item.content.actionConfirm?.rejectLabel || tNotif("reject")}
-                        </Button>
-                      </div>
-                    )}
-
-                    {item.type === "ACTION_INPUT" && isPending && item.content.actionInputs && (
-                      <form
-                        onSubmit={async (e) => {
-                          e.preventDefault()
-                          setNotifSubmittingIds((prev) => ({ ...prev, [item.id]: true }))
-                          await submitAction(item.id, "SUBMIT", notifActionInputs[item.id] || {})
-                        }}
-                        className="space-y-1.5 pt-1"
-                      >
-                        {item.content.actionInputs.map((inputDef) => (
-                          <Input
-                            key={inputDef.id}
-                            size="s"
-                            type={inputDef.type || "text"}
-                            placeholder={inputDef.placeholder || inputDef.label}
-                            required={inputDef.required}
-                            value={notifActionInputs[item.id]?.[inputDef.id] || ""}
-                            onChange={(e) => {
-                              const val = e.target.value
-                              setNotifActionInputs((prev) => ({
-                                ...prev,
-                                [item.id]: { ...(prev[item.id] || {}), [inputDef.id]: val },
-                              }))
+                      {item.type === "ACTION_CONFIRM" && isPending && (
+                        <div className="gap-1.5 pt-1 flex flex-wrap items-center">
+                          <Button
+                            size="xs"
+                            variant={mapNotificationActionVariant(item.content.actionConfirm?.confirmVariant)}
+                            disabled={isSubmitting}
+                            onClick={async () => {
+                              setNotifSubmittingIds((prev) => ({ ...prev, [item.id]: true }))
+                              await submitAction(item.id, "CONFIRM")
                             }}
-                          />
-                        ))}
-                        <Button type="submit" size="xs" disabled={isSubmitting} startIcon={<IconSend className="size-3" />}>
-                          {tNotif("submit")}
-                        </Button>
-                      </form>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-2 py-0.5">
-                    <span className="flex items-center gap-1.5 text-[11px] text-amber-500">
-                      <IconLock className="size-3.5 shrink-0" />
-                      <span>{tNotif("postQuantumEncrypted")}</span>
-                    </span>
-                    <Button variant="outline" size="xs" onClick={() => setUnlockVaultOpen(true)}>
-                      Unlock
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+                            startIcon={<IconCheck className="size-3" />}
+                          >
+                            {item.content.actionConfirm?.confirmLabel || tNotif("confirm")}
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant={mapNotificationActionVariant(item.content.actionConfirm?.rejectVariant) ?? "outline"}
+                            disabled={isSubmitting}
+                            onClick={async () => {
+                              setNotifSubmittingIds((prev) => ({ ...prev, [item.id]: true }))
+                              await submitAction(item.id, "REJECT")
+                            }}
+                            startIcon={<IconX className="size-3" />}
+                          >
+                            {item.content.actionConfirm?.rejectLabel || tNotif("reject")}
+                          </Button>
+                        </div>
+                      )}
+
+                      {item.type === "ACTION_INPUT" && isPending && item.content.actionInputs && (
+                        <form
+                          onSubmit={async (e) => {
+                            e.preventDefault()
+                            setNotifSubmittingIds((prev) => ({ ...prev, [item.id]: true }))
+                            await submitAction(item.id, "SUBMIT", notifActionInputs[item.id] || {})
+                          }}
+                          className="space-y-1.5 pt-1"
+                        >
+                          {item.content.actionInputs.map((inputDef) => (
+                            <Input
+                              key={inputDef.id}
+                              size="s"
+                              type={inputDef.type || "text"}
+                              placeholder={inputDef.placeholder || inputDef.label}
+                              required={inputDef.required}
+                              value={notifActionInputs[item.id]?.[inputDef.id] || ""}
+                              onChange={(e) => {
+                                const val = e.target.value
+                                setNotifActionInputs((prev) => ({
+                                  ...prev,
+                                  [item.id]: { ...(prev[item.id] || {}), [inputDef.id]: val },
+                                }))
+                              }}
+                            />
+                          ))}
+                          <Button type="submit" size="xs" disabled={isSubmitting} startIcon={<IconSend className="size-3" />}>
+                            {tNotif("submit")}
+                          </Button>
+                        </form>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="gap-2 py-0.5 flex items-center justify-between">
+                      <span className="gap-1.5 text-amber-500 flex items-center text-[11px]">
+                        <IconLock className="size-3.5 shrink-0" />
+                        <span>{tNotif("postQuantumEncrypted")}</span>
+                      </span>
+                      <Button variant="outline" size="xs" onClick={() => setUnlockVaultOpen(true)}>
+                        Unlock
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
@@ -2028,12 +1876,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
   // Friends Tab Content
   const renderFriends = (isMobileSheet = false) => (
-    <div className={cn("flex flex-col gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 p-3 shadow-xs", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
+    <div className={cn("gap-2 rounded-2xl p-3 shadow-xs flex flex-col border border-(--border) bg-(--surface)/80", isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden")}>
       {/* Friends Section Header */}
-      <div className="flex shrink-0 items-center justify-between gap-3 px-1">
-        <div className="flex shrink-0 items-center gap-1.5">
+      <div className="gap-3 px-1 flex shrink-0 items-center justify-between">
+        <div className="gap-1.5 flex shrink-0 items-center">
           <IconUsers className="size-3.5 text-grey-vibrant" />
-          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">
+          <span className="font-bold tracking-wider text-[11px] text-grey-vibrant uppercase">
             {friendsSubTab === "friends" ? t("friends") : friendsSubTab === "requests" ? t("friendsRequests") : friendsSubTab === "add" ? t("addFriend") : t("friendsBlocked")}
           </span>
         </div>
@@ -2046,14 +1894,10 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               value={friendsSearchQuery}
               onChange={(e) => setFriendsSearchQuery(e.target.value)}
               placeholder={t("searchFriendsPlaceholder")}
-              className="h-7 w-full rounded-lg border border-border/50 bg-background/60 px-2.5 pe-6 text-[11px] font-normal text-foreground transition-all placeholder:text-grey-vibrant/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
+              className="h-7 px-2.5 pe-6 font-normal w-full rounded-lg border border-border/50 bg-background/60 text-[11px] text-foreground transition-all placeholder:text-grey-vibrant/60 focus:border-border focus:bg-background focus:ring-1 focus:ring-ring focus:outline-hidden"
             />
             {friendsSearchQuery && (
-              <button
-                type="button"
-                onClick={() => setFriendsSearchQuery("")}
-                className="absolute end-1.5 flex size-4 cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground"
-              >
+              <button type="button" onClick={() => setFriendsSearchQuery("")} className="end-1.5 size-4 absolute flex cursor-pointer items-center justify-center text-grey-vibrant hover:text-foreground">
                 <IconX className="size-3" />
               </button>
             )}
@@ -2061,7 +1905,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         )}
 
         {/* Right Actions: View Filter Dropdown + Add Friend Button */}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="gap-1 flex shrink-0 items-center">
           <Dropdown>
             <Tooltip delayDuration={150}>
               <TooltipTrigger>
@@ -2070,14 +1914,14 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                   size="xs"
                   iconOnly
                   className={cn(
-                    "relative size-7 cursor-pointer rounded-lg border border-border/50 bg-background/50 p-0 text-grey-vibrant transition-all hover:bg-background hover:text-foreground",
+                    "size-7 p-0 relative cursor-pointer rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:bg-background hover:text-foreground",
                     friendsSubTab !== "friends" && friendsSubTab !== "add" && "border-primary-vibrant/50 text-primary-vibrant"
                   )}
                   aria-label={t("friendsView")}
                 >
                   <IconFilter className="size-3.5" />
                   {(incomingRequests.length > 0 || outgoingRequests.length > 0) && (
-                    <span className="absolute -end-1 -top-1 flex size-3.5 items-center justify-center rounded-full bg-primary-vibrant text-[8px] font-bold text-primary-vibrant-foreground">
+                    <span className="-end-1 -top-1 size-3.5 font-bold text-primary-vibrant-foreground absolute flex items-center justify-center rounded-full bg-primary-vibrant text-[8px]">
                       {incomingRequests.length + outgoingRequests.length}
                     </span>
                   )}
@@ -2085,7 +1929,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               </TooltipTrigger>
               <TooltipContent>{t("friendsFilterTooltip")}</TooltipContent>
             </Tooltip>
-            <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-44 rounded-2xl p-1.5">
+            <DropdownContent side="bottom" align="end" offset={6} className="min-w-44 rounded-2xl p-1.5 z-[80]!">
               {[
                 { id: "friends" as const, label: t("friends"), count: friendsList.length, icon: <IconUsers className="size-3.5" /> },
                 { id: "requests" as const, label: t("friendsRequests"), count: incomingRequests.length + outgoingRequests.length, icon: <IconUserPlus className="size-3.5" /> },
@@ -2093,16 +1937,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               ].map((opt) => {
                 const isCurrent = friendsSubTab === opt.id
                 return (
-                  <DropdownItem
-                    key={opt.id}
-                    onClick={() => setFriendsSubTab(opt.id)}
-                    className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary-vibrant")}
-                  >
-                    <span className="flex items-center gap-2">
+                  <DropdownItem key={opt.id} onClick={() => setFriendsSubTab(opt.id)} className={cn("rounded-xl px-2.5 py-1.5 text-xs flex cursor-pointer items-center justify-between", isCurrent && "font-semibold text-primary-vibrant")}>
+                    <span className="gap-2 flex items-center">
                       {opt.icon}
                       <span>{opt.label}</span>
                     </span>
-                    <span className="flex items-center gap-1.5">
+                    <span className="gap-1.5 flex items-center">
                       {opt.count > 0 && <span className="text-[10px] text-grey-vibrant">{opt.count}</span>}
                       {isCurrent && <IconCheck className="size-3.5" />}
                     </span>
@@ -2118,7 +1958,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 type="button"
                 onClick={() => setFriendsSubTab(friendsSubTab === "add" ? "friends" : "add")}
                 className={cn(
-                  "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:scale-105 hover:bg-background hover:text-foreground",
+                  "size-7 flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-grey-vibrant transition-all hover:scale-105 hover:bg-background hover:text-foreground",
                   friendsSubTab === "add" && "border-primary-vibrant/50 text-primary-vibrant"
                 )}
                 aria-label={t("addFriend")}
@@ -2132,34 +1972,26 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
       </div>
 
       {/* Body */}
-      {friendsSubTab === "friends" && (
-        friendsLoading && friendsList.length === 0 ? (
-          <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {friendsSubTab === "friends" &&
+        (friendsLoading && friendsList.length === 0 ? (
+          <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
+            <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-12 animate-pulse rounded-xl border border-border/40 bg-background/40" />
               ))}
             </div>
           </div>
         ) : filteredFriendsList.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
+          <div className="rounded-2xl py-6 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 bg-background/40 text-center">
             <IconUsers className="mb-1.5 size-7 text-grey-vibrant/40" />
-            <p className="text-xs font-medium text-grey-vibrant/70">
-              {friendsSearchQuery ? t("noFriendsMatch") : t("noFriendsYet")}
-            </p>
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => setFriendsSubTab("add")}
-              startIcon={<IconUserPlus className="size-3.5" />}
-              className="mt-2"
-            >
+            <p className="text-xs font-medium text-grey-vibrant/70">{friendsSearchQuery ? t("noFriendsMatch") : t("noFriendsYet")}</p>
+            <Button variant="outline" size="xs" onClick={() => setFriendsSubTab("add")} startIcon={<IconUserPlus className="size-3.5" />} className="mt-2">
               {t("addFriends")}
             </Button>
           </div>
         ) : (
-          <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
-            <div className={cn("no-scrollbar grid grid-cols-1 content-start gap-1.5 pr-0.5 sm:grid-cols-2", isMobileSheet ? "max-h-[40vh] overflow-y-auto" : "min-h-0 flex-1 overflow-y-auto")}>
+          <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
+            <div className={cn("no-scrollbar gap-1.5 pr-0.5 sm:grid-cols-2 grid grid-cols-1 content-start", isMobileSheet ? "max-h-[40vh] overflow-y-auto" : "min-h-0 flex-1 overflow-y-auto")}>
               {filteredFriendsList.map((f) => {
                 const profile = getProfileCustomization(f.user.customization)
                 const nameToShow = f.nickname || profile.displayName || f.user.username
@@ -2168,38 +2000,21 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 const isBusy = Boolean(friendActionLoadingIds[f.id])
 
                 return (
-                  <div
-                    key={f.id}
-                    className="group flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/50 px-2.5 py-2 transition-colors hover:bg-accent/60"
-                  >
-                    <Link
-                      href={`/eleuthia/users/${f.friendId}`}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex min-w-0 flex-1 items-center gap-2.5"
-                    >
+                  <div key={f.id} className="group gap-2 rounded-xl px-2.5 py-2 flex items-center justify-between border border-border/60 bg-background/50 transition-colors hover:bg-accent/60">
+                    <Link href={`/eleuthia/users/${f.friendId}`} onClick={() => setMenuOpen(false)} className="min-w-0 gap-2.5 flex flex-1 items-center">
                       <Avatar className="size-8 shrink-0">
                         {profile.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={nameToShow} /> : null}
                         <AvatarFallback className="text-xs font-bold uppercase">{nameToShow.charAt(0)}</AvatarFallback>
-                        {profile.avatarFrame && profile.avatarFrame !== "none" ? (
-                          <AvatarFrame src={profile.avatarFrame} alt={t("avatarFrameAlt")} />
-                        ) : null}
+                        {profile.avatarFrame && profile.avatarFrame !== "none" ? <AvatarFrame src={profile.avatarFrame} alt={t("avatarFrameAlt")} /> : null}
                       </Avatar>
                       <div className="min-w-0 flex-1">
-                        <div className={cn("truncate text-xs font-semibold text-foreground", effectClasses)} style={customStyle}>
+                        <div className={cn("text-xs font-semibold truncate text-foreground", effectClasses)} style={customStyle}>
                           {nameToShow}
                         </div>
                         <div className="truncate text-[10px] text-grey-vibrant">@{f.user.username}</div>
                       </div>
                     </Link>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      iconOnly
-                      disabled={isBusy}
-                      onClick={() => void handleRemoveFriend(f)}
-                      aria-label={t("removeFriend")}
-                      className="opacity-0 transition-opacity group-hover:opacity-100"
-                    >
+                    <Button variant="ghost" size="xs" iconOnly disabled={isBusy} onClick={() => void handleRemoveFriend(f)} aria-label={t("removeFriend")} className="opacity-0 transition-opacity group-hover:opacity-100">
                       <IconTrash className="size-3.5 text-grey-vibrant hover:text-negative-vibrant" />
                     </Button>
                   </div>
@@ -2207,38 +2022,34 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               })}
             </div>
           </div>
-        )
-      )}
+        ))}
 
-      {friendsSubTab === "requests" && (
-        incomingRequests.length === 0 && outgoingRequests.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
+      {friendsSubTab === "requests" &&
+        (incomingRequests.length === 0 && outgoingRequests.length === 0 ? (
+          <div className="rounded-2xl py-6 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 bg-background/40 text-center">
             <IconUserPlus className="mb-1.5 size-7 text-grey-vibrant/40" />
             <p className="text-xs font-medium text-grey-vibrant/70">{t("noPendingRequests")}</p>
           </div>
         ) : (
-          <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
+          <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
             <div className={cn("no-scrollbar space-y-2 pr-0.5", isMobileSheet ? "max-h-[40vh] overflow-y-auto" : "min-h-0 flex-1 overflow-y-auto")}>
               {incomingRequests.map((req) => {
                 const profile = getProfileCustomization(req.sender.customization)
                 const nameToShow = profile.displayName || req.sender.username
                 const isBusy = Boolean(friendActionLoadingIds[req.id])
                 return (
-                  <div
-                    key={req.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary-vibrant/5 px-2.5 py-2"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
+                  <div key={req.id} className="gap-2 rounded-xl border-primary/30 px-2.5 py-2 flex items-center justify-between border bg-primary-vibrant/5">
+                    <div className="min-w-0 gap-2 flex items-center">
                       <Avatar className="size-7 shrink-0">
                         {profile.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={nameToShow} /> : null}
-                        <AvatarFallback className="text-[10px] font-bold uppercase">{nameToShow.charAt(0)}</AvatarFallback>
+                        <AvatarFallback className="font-bold text-[10px] uppercase">{nameToShow.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold text-foreground">{nameToShow}</div>
+                        <div className="text-xs font-semibold truncate text-foreground">{nameToShow}</div>
                         <div className="truncate text-[10px] text-grey-vibrant">@{req.sender.username}</div>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="gap-1 flex shrink-0 items-center">
                       <Button size="xs" iconOnly disabled={isBusy} onClick={() => void handleRespondFriendRequest(req.id, "ACCEPT")} aria-label={t("accept")}>
                         <IconCheck className="size-3.5" />
                       </Button>
@@ -2255,17 +2066,14 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
                 const nameToShow = profile.displayName || req.receiver.username
                 const isBusy = Boolean(friendActionLoadingIds[req.id])
                 return (
-                  <div
-                    key={req.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-background/40 px-2.5 py-2"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
+                  <div key={req.id} className="gap-2 rounded-xl px-2.5 py-2 flex items-center justify-between border border-border/50 bg-background/40">
+                    <div className="min-w-0 gap-2 flex items-center">
                       <Avatar className="size-7 shrink-0">
                         {profile.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={nameToShow} /> : null}
-                        <AvatarFallback className="text-[10px] font-bold uppercase">{nameToShow.charAt(0)}</AvatarFallback>
+                        <AvatarFallback className="font-bold text-[10px] uppercase">{nameToShow.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold text-foreground">{nameToShow}</div>
+                        <div className="text-xs font-semibold truncate text-foreground">{nameToShow}</div>
                         <div className="truncate text-[10px] text-grey-vibrant">{t("sentToUser", { username: req.receiver.username })}</div>
                       </div>
                     </div>
@@ -2277,25 +2085,13 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               })}
             </div>
           </div>
-        )
-      )}
+        ))}
 
       {friendsSubTab === "add" && (
-        <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
+        <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
           <form onSubmit={handleSendFriendRequest} className="space-y-2.5 p-1">
-            <Input
-              size="s"
-              value={addFriendUsername}
-              onChange={(e) => setAddFriendUsername(e.target.value)}
-              placeholder={t("usernamePlaceholder")}
-              required
-            />
-            <Input
-              size="s"
-              value={addFriendMessage}
-              onChange={(e) => setAddFriendMessage(e.target.value)}
-              placeholder={t("optionalMessagePlaceholder")}
-            />
+            <Input size="s" value={addFriendUsername} onChange={(e) => setAddFriendUsername(e.target.value)} placeholder={t("usernamePlaceholder")} required />
+            <Input size="s" value={addFriendMessage} onChange={(e) => setAddFriendMessage(e.target.value)} placeholder={t("optionalMessagePlaceholder")} />
             <div className="flex justify-end">
               <Button type="submit" size="xs" disabled={isSendingFriendRequest || !addFriendUsername.trim()} startIcon={<IconSend className="size-3.5" />}>
                 {t("sendRequest")}
@@ -2305,26 +2101,23 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
         </div>
       )}
 
-      {friendsSubTab === "blocked" && (
-        blockedUsers.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
+      {friendsSubTab === "blocked" &&
+        (blockedUsers.length === 0 ? (
+          <div className="rounded-2xl py-6 flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 bg-background/40 text-center">
             <IconShieldLock className="mb-1.5 size-7 text-grey-vibrant/40" />
             <p className="text-xs font-medium text-grey-vibrant/70">{t("noBlockedUsers")}</p>
           </div>
         ) : (
-          <div className={cn("rounded-xl border border-(--border) bg-(--surface)/50 p-2 shadow-2xs", isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col")}>
+          <div className={cn("rounded-xl p-2 shadow-2xs border border-(--border) bg-(--surface)/50", isMobileSheet ? "min-h-0" : "min-h-0 flex flex-1 flex-col")}>
             <div className={cn("no-scrollbar space-y-1.5 pr-0.5", isMobileSheet ? "max-h-[40vh] overflow-y-auto" : "min-h-0 flex-1 overflow-y-auto")}>
               {blockedUsers.map((b) => {
                 const profile = getProfileCustomization(b.blocked.customization)
                 const nameToShow = profile.displayName || b.blocked.username
                 const isBusy = Boolean(friendActionLoadingIds[b.id])
                 return (
-                  <div
-                    key={b.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-background/40 px-2.5 py-2"
-                  >
+                  <div key={b.id} className="gap-2 rounded-xl px-2.5 py-2 flex items-center justify-between border border-border/50 bg-background/40">
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-foreground">{nameToShow}</div>
+                      <div className="text-xs font-semibold truncate text-foreground">{nameToShow}</div>
                       <div className="truncate text-[10px] text-grey-vibrant">@{b.blocked.username}</div>
                     </div>
                     <Button size="xs" variant="outline" disabled={isBusy} onClick={() => void handleUnblockUser(b.id, b.blocked.username)}>
@@ -2335,8 +2128,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
               })}
             </div>
           </div>
-        )
-      )}
+        ))}
     </div>
   )
 
@@ -2373,8 +2165,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           onClick={() => setMenuOpen(true)}
           className={cn(
             triggerVariant === "avatar" || triggerVariant === "responsive"
-              ? "size-9 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0"
-              : "h-12 w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0",
+              ? "size-9 p-0 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent hover:bg-transparent focus-visible:ring-0"
+              : "h-12 p-0 w-full cursor-pointer overflow-hidden border-0 bg-transparent hover:bg-transparent focus-visible:ring-0",
             className
           )}
         >
@@ -2396,14 +2188,9 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
 
         {/* Mobile Sheet: 1. Tabs, 2. Toolbar, 3. User card */}
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetContent
-            side="bottom"
-            showCloseButton={false}
-            effect="frost"
-            className="z-[70] flex max-h-[65vh] flex-col overflow-hidden rounded-t-[2rem] border-t border-border/80 p-0 shadow-2xl md:hidden"
-          >
+          <SheetContent side="bottom" showCloseButton={false} effect="frost" className="p-0 shadow-2xl md:hidden z-[70] flex max-h-[65vh] flex-col overflow-hidden rounded-t-[2rem] border-t border-border/80">
             {/* Top Grab Handle */}
-            <div className="flex shrink-0 justify-center pt-3 pb-2">
+            <div className="pt-3 pb-2 flex shrink-0 justify-center">
               <div className="h-1.5 w-10 rounded-full bg-accent-foreground/30" />
             </div>
 
@@ -2412,7 +2199,7 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             </SheetHeader>
 
             {/* Scrollable Content */}
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="no-scrollbar min-h-0 flex-1 gap-3 overflow-y-auto px-4 py-2">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="no-scrollbar min-h-0 gap-3 px-4 py-2 flex-1 overflow-y-auto">
               {/* 1. Active Tab Content */}
               {renderTabPanels(true)}
 
@@ -2440,8 +2227,8 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
           variant="ghost"
           className={cn(
             triggerVariant === "avatar"
-              ? "size-9 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0 sm:size-10"
-              : "h-12 w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0",
+              ? "size-9 p-0 sm:size-10 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent hover:bg-transparent focus-visible:ring-0"
+              : "h-12 p-0 w-full cursor-pointer overflow-hidden border-0 bg-transparent hover:bg-transparent focus-visible:ring-0",
             className
           )}
         >
@@ -2472,14 +2259,12 @@ export function IrisUserMenu({ onOpenSettings, placement, className, triggerVari
             height: "min(475px, calc(100vh - 32px))",
             maxHeight: "calc(100vh - 32px)",
           }}
-          className="z-[70]! hidden h-[475px]! max-h-[calc(100vh-32px)]! w-[540px]! max-w-[calc(100vw-32px)]! flex-col gap-2.5 overflow-hidden rounded-3xl p-3 shadow-2xl md:flex"
+          className="gap-2.5 rounded-3xl p-3 shadow-2xl md:flex z-[70]! hidden h-[475px]! max-h-[calc(100vh-32px)]! w-[540px]! max-w-[calc(100vw-32px)]! flex-col overflow-hidden"
         >
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 flex-1 gap-2.5 overflow-hidden">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 gap-2.5 flex-1 overflow-hidden">
             {/* Desktop Top Bar: User Card on Left + Icon-only Tabs & Toolbar on Right */}
-            <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-(--border) bg-(--surface)/80 px-3 py-2 shadow-xs">
-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                {renderUserCard(true)}
-              </div>
+            <div className="gap-2 rounded-2xl px-3 py-2 shadow-xs flex shrink-0 items-center justify-between border border-(--border) bg-(--surface)/80">
+              <div className="min-w-0 gap-1.5 flex flex-1 items-center">{renderUserCard(true)}</div>
               {renderToolbar(true)}
             </div>
 

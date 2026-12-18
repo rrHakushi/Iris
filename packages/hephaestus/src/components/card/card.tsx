@@ -25,11 +25,7 @@ export type CardEffect = "none" | "frost" | "blur"
  * Class-variance-authority definition for {@link Card}.
  */
 export const cardVariants = cva(
-  [
-    "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--radius-md) py-(--card-spacing)",
-    "text-sm text-(--foreground) transition-colors duration-150",
-    "has-[>img:first-child]:pt-0",
-  ].join(" "),
+  ["group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--radius-md) py-(--card-spacing)", "text-sm text-(--foreground) transition-colors duration-150", "has-[>img:first-child]:pt-0"].join(" "),
   {
     variants: {
       variant: {
@@ -45,8 +41,7 @@ export const cardVariants = cva(
       },
       effect: {
         none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+        frost: "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
         blur: "bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
       },
     },
@@ -74,23 +69,6 @@ export type CardProps = React.ComponentPropsWithoutRef<"div"> &
 /**
  * Container card with configurable surface variant, spacing preset, and glass effect.
  */
-export function Card({
-  className,
-  variant = "default",
-  size = "m",
-  effect = "none",
-  ...props
-}: CardProps) {
-  return (
-    <div
-      data-slot="card"
-      data-size={size}
-      data-variant={variant}
-      className={cn(
-        cardVariants({ variant, size, effect }),
-        className
-      )}
-      {...props}
-    />
-  )
+export function Card({ className, variant = "default", size = "m", effect = "none", ...props }: CardProps) {
+  return <div data-slot="card" data-size={size} data-variant={variant} className={cn(cardVariants({ variant, size, effect }), className)} {...props} />
 }

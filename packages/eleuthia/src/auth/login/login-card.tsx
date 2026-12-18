@@ -81,29 +81,9 @@ export function LoginCard({
 }: LoginCardProps) {
   const t = useTranslations("auth.login")
 
-  const resolvedHeader = header ?? (
-    <AuthHeader
-      title={title ?? t("welcomeBack")}
-      description={description ?? t("loginToIris")}
-      badgeText={badgeText}
-      {...headerProps}
-    />
-  )
+  const resolvedHeader = header ?? <AuthHeader title={title ?? t("welcomeBack")} description={description ?? t("loginToIris")} badgeText={badgeText} {...headerProps} />
 
-  const resolvedFooter = !showFooter
-    ? undefined
-    : footer !== undefined
-      ? footer
-      : allowRegistration
-        ? (
-            <AuthFooterLink
-              promptText={t("dontHaveAccount")}
-              linkText={t("signUp")}
-              href={registerHref}
-              {...footerProps}
-            />
-          )
-        : undefined
+  const resolvedFooter = !showFooter ? undefined : footer !== undefined ? footer : allowRegistration ? <AuthFooterLink promptText={t("dontHaveAccount")} linkText={t("signUp")} href={registerHref} {...footerProps} /> : undefined
 
   return (
     <AuthCard {...props}>

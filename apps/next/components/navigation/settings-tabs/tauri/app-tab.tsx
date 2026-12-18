@@ -98,22 +98,22 @@ export function AppSettingsTab(): React.JSX.Element {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       <div>
         <h3 className="text-base font-semibold text-foreground">{t("title")}</h3>
         <p className="text-xs text-(--color-grey-vibrant)">{t("description")}</p>
       </div>
 
       {/* Server Connection */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--surface)/50 p-4">
-        <div className="flex items-center gap-2">
+      <div className="gap-3 rounded-xl p-4 flex flex-col border border-border bg-(--surface)/50">
+        <div className="gap-2 flex items-center">
           <IconServer className="size-4 text-primary-vibrant" />
           <span className="text-sm font-medium text-foreground">{t("serverConnection")}</span>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="gap-2 sm:flex-row sm:items-center sm:justify-between flex flex-col">
           <div className="min-w-0">
             <p className="text-xs text-(--color-grey-vibrant)">{t("connectedServer")}</p>
-            <p className="truncate font-mono text-xs text-foreground">{loading ? "Loading..." : serverUrl || (typeof window !== "undefined" ? window.location.origin : "Not configured")}</p>
+            <p className="text-xs truncate font-mono text-foreground">{loading ? "Loading..." : serverUrl || (typeof window !== "undefined" ? window.location.origin : "Not configured")}</p>
           </div>
           <Button type="button" variant="destructive" onClick={() => setConfirmOpen(true)} className="shrink-0">
             {tUi("changeServer")}
@@ -122,18 +122,27 @@ export function AppSettingsTab(): React.JSX.Element {
       </div>
 
       {/* UI Zoom */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--surface)/50 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+      <div className="gap-3 rounded-xl p-4 flex flex-col border border-border bg-(--surface)/50">
+        <div className="gap-2 flex items-center justify-between">
+          <div className="gap-2 flex items-center">
             <IconZoomIn className="size-4 text-primary-vibrant" />
             <span className="text-sm font-medium text-foreground">{t("uiZoom")}</span>
           </div>
-          <span className="font-mono text-xs font-semibold text-primary-vibrant">{Math.round(zoom * 100)}%</span>
+          <span className="text-xs font-semibold font-mono text-primary-vibrant">{Math.round(zoom * 100)}%</span>
         </div>
 
-        <input type="range" min={50} max={200} step={5} value={Math.round(zoom * 100)} onChange={(e) => void handleZoomChange(Number(e.target.value) / 100)} className="w-full cursor-pointer accent-primary" aria-label={t("uiZoomPercentage")} />
+        <input
+          type="range"
+          min={50}
+          max={200}
+          step={5}
+          value={Math.round(zoom * 100)}
+          onChange={(e) => void handleZoomChange(Number(e.target.value) / 100)}
+          className="accent-primary w-full cursor-pointer"
+          aria-label={t("uiZoomPercentage")}
+        />
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="gap-1.5 flex flex-wrap">
           {ZOOM_PRESETS.map((preset) => {
             const active = Math.abs(zoom - preset) < 0.01
             return (
@@ -147,8 +156,8 @@ export function AppSettingsTab(): React.JSX.Element {
 
       {/* Desktop Window */}
       {!isMobilePlatform && (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-(--surface)/50 p-4">
-          <div className="flex items-center gap-2.5">
+        <div className="gap-4 rounded-xl p-4 flex items-center justify-between border border-border bg-(--surface)/50">
+          <div className="gap-2.5 flex items-center">
             <IconMaximize className="size-4 shrink-0 text-primary-vibrant" />
             <div>
               <p className="text-sm font-medium text-foreground">{t("windowLayout")}</p>
@@ -164,20 +173,18 @@ export function AppSettingsTab(): React.JSX.Element {
       {/* Change Server Warning Dialog */}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="max-w-md">
-          <div className="flex flex-col gap-4 p-1">
-            <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-negative-vibrant/15 text-negative-vibrant">
+          <div className="gap-4 p-1 flex flex-col">
+            <div className="gap-3 flex items-start">
+              <div className="size-10 flex shrink-0 items-center justify-center rounded-full bg-negative-vibrant/15 text-negative-vibrant">
                 <IconAlertTriangle className="size-5" />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="gap-1 flex flex-col">
                 <DialogTitle className="text-base font-semibold">Change Server &amp; Log Out?</DialogTitle>
-                <DialogDescription className="text-xs text-(--color-grey-vibrant)">
-                  {tUi("switchServerWarning")}
-                </DialogDescription>
+                <DialogDescription className="text-xs text-(--color-grey-vibrant)">{tUi("switchServerWarning")}</DialogDescription>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="gap-2 flex justify-end">
               <Button type="button" variant="outline" disabled={switching} onClick={() => setConfirmOpen(false)}>
                 {tUi("cancel")}
               </Button>

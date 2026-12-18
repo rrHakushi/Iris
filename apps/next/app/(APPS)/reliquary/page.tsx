@@ -58,9 +58,9 @@ export default function ReliquaryHomePage() {
 
   if (status === "loading") {
     return (
-      <div className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="gap-6 px-4 py-6 sm:px-6 lg:px-8 flex w-full flex-1 flex-col">
         <div className="h-10 w-64 animate-pulse rounded-xl bg-accent/60" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <div className="gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid grid-cols-1">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-36 animate-pulse rounded-xl bg-accent/50" />
           ))}
@@ -71,16 +71,16 @@ export default function ReliquaryHomePage() {
 
   if (!session?.user) {
     return (
-      <div className="flex min-h-full w-full items-center justify-center p-6">
-        <div className="flex w-full max-w-lg flex-col items-center gap-5 rounded-2xl border border-border/70 bg-surface p-8 text-center shadow-sm">
-          <div className="flex size-12 items-center justify-center rounded-xl border border-border/70 bg-accent/60 text-foreground">
+      <div className="p-6 flex min-h-full w-full items-center justify-center">
+        <div className="max-w-lg gap-5 rounded-2xl p-8 flex w-full flex-col items-center border border-border/70 bg-surface text-center shadow-sm">
+          <div className="size-12 rounded-xl flex items-center justify-center border border-border/70 bg-accent/60 text-foreground">
             <IconBook className="size-6" />
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("signInTitle")}</h1>
             <p className="text-sm leading-relaxed text-grey-vibrant">{t("signInDescription")}</p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="gap-3 pt-1 flex flex-wrap items-center justify-center">
             <Button onClick={() => router.push("/eleuthia/auth/login")} className="gap-2">
               <IconLogin className="size-4" />
               <span>{t("signInButton")}</span>
@@ -96,9 +96,9 @@ export default function ReliquaryHomePage() {
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-lg font-semibold text-foreground">
+    <div className="gap-6 px-4 py-6 sm:px-6 lg:px-8 flex w-full flex-1 flex-col">
+      <div className="gap-4 flex flex-wrap items-center justify-between">
+        <div className="gap-2 text-lg font-semibold flex items-center text-foreground">
           <IconFolder className="size-5 text-grey-vibrant" />
           <h1>{t("myDocuments")}</h1>
         </div>
@@ -110,18 +110,18 @@ export default function ReliquaryHomePage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <div className="gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid grid-cols-1">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-36 animate-pulse rounded-xl bg-accent/50" />
           ))}
         </div>
       ) : myDocs.length === 0 ? (
-        <div className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/70 p-12 text-center">
+        <div className="gap-2 rounded-2xl p-12 flex w-full flex-col items-center justify-center border border-dashed border-border/70 text-center">
           <IconFolder className="size-8 text-grey-vibrant" />
           <p className="text-sm text-grey-vibrant">{t("emptyMyDocs")}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <div className="gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 grid grid-cols-1">
           {myDocs.map((doc) => (
             <DocSummaryCard key={doc.id} doc={doc} showVisibilityBadge />
           ))}

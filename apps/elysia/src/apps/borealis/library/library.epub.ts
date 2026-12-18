@@ -201,9 +201,7 @@ export function extractEpubMetadata(buf: Buffer): ExtractedEpubMetadata {
 
   // 2. EPUB 2: <meta name="cover" content="cover-id" />
   if (!coverEntry) {
-    const metaCover =
-      opfXml.match(/<meta\b[^>]*name=["']cover["'][^>]*content=["']([^"']+)["'][^>]*>/i)?.[1] ??
-      opfXml.match(/<meta\b[^>]*content=["']([^"']+)["'][^>]*name=["']cover["'][^>]*>/i)?.[1]
+    const metaCover = opfXml.match(/<meta\b[^>]*name=["']cover["'][^>]*content=["']([^"']+)["'][^>]*>/i)?.[1] ?? opfXml.match(/<meta\b[^>]*content=["']([^"']+)["'][^>]*name=["']cover["'][^>]*>/i)?.[1]
     if (metaCover) {
       for (const m of itemMatches) {
         const attrs = m[1] ?? ""
@@ -230,9 +228,7 @@ export function extractEpubMetadata(buf: Buffer): ExtractedEpubMetadata {
         const xhtmlEntry = entries.get(xhtmlPath)
         if (xhtmlEntry) {
           const xhtml = readZipEntry(buf, xhtmlEntry).toString("utf8")
-          const imgSrc =
-            xhtml.match(/<img\b[^>]*src=["']([^"']+)["']/i)?.[1] ??
-            xhtml.match(/<image\b[^>]*xlink:href=["']([^"']+)["']/i)?.[1]
+          const imgSrc = xhtml.match(/<img\b[^>]*src=["']([^"']+)["']/i)?.[1] ?? xhtml.match(/<image\b[^>]*xlink:href=["']([^"']+)["']/i)?.[1]
           if (imgSrc) {
             coverEntry = entries.get(resolveRel(path.posix.dirname(xhtmlPath), imgSrc))
             if (coverEntry) break

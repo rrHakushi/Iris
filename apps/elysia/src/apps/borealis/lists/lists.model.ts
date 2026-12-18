@@ -819,16 +819,7 @@ export const BorealisListsModel = {
   ),
 
   insightsQuery: t.Object({
-    mediaType: t.Union([
-      t.Literal("anime"),
-      t.Literal("manga"),
-      t.Literal("movie"),
-      t.Literal("tv"),
-      t.Literal("game"),
-      t.Literal("book"),
-      t.Literal("music"),
-      t.Literal("other"),
-    ]),
+    mediaType: t.Union([t.Literal("anime"), t.Literal("manga"), t.Literal("movie"), t.Literal("tv"), t.Literal("game"), t.Literal("book"), t.Literal("music"), t.Literal("other")]),
   }),
 
   insightsResponse: t.Object({

@@ -44,14 +44,7 @@ export interface DialogProps {
  * </Dialog>
  * ```
  */
-export function Dialog({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  closeOnBackdropClick = true,
-  closeOnEscape = true,
-  children,
-}: DialogProps) {
+export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, closeOnBackdropClick = true, closeOnEscape = true, children }: DialogProps) {
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen)
   const isControlled = openProp !== undefined
   const open = isControlled ? openProp : internalOpen

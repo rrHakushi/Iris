@@ -74,7 +74,26 @@ const ServerSettingsTab = dynamic(() => import("./settings-tabs/server/server-ta
 import { useDevice } from "@NamelessLiberty/hephaestus"
 
 export type IrisSettingsCategory =
-  "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "library" | "import" | "export" | "accounts" | "search" | "app" | "server"
+  | "profile"
+  | "info"
+  | "security"
+  | "pass"
+  | "apiKeys"
+  | "connections"
+  | "privacy"
+  | "oauthApps"
+  | "authorizedApps"
+  | "appearance"
+  | "sidebar"
+  | "dock"
+  | "mediaPreferences"
+  | "library"
+  | "import"
+  | "export"
+  | "accounts"
+  | "search"
+  | "app"
+  | "server"
 
 export interface SettingItemMeta {
   id: IrisSettingsCategory
@@ -333,133 +352,39 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
   }, [navItems])
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      closeOnBackdropClick={false}
-      closeOnEscape={false}
-    >
-      <DialogContent className="inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden">
+    <Dialog open={open} onOpenChange={onOpenChange} closeOnBackdropClick={false} closeOnEscape={false}>
+      <DialogContent className="inset-0 top-0 left-0 translate-x-0 translate-y-0 gap-0 p-0 sm:fixed sm:inset-auto sm:start-1/2 sm:top-1/2 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl [&>[data-slot=dialog]]:min-h-0 h-full max-h-none w-full max-w-none overflow-hidden rounded-none [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden">
         <DialogTitle className="sr-only">{t("title")}</DialogTitle>
         <DialogDescription className="sr-only">{t("description")}</DialogDescription>
 
-      {/* ========================================================================= */}
-      {/* 1. DESKTOP VIEW (md:flex) -> Left Sidebar + Right Tab Content            */}
-      {/* ========================================================================= */}
-      <div className="relative hidden h-full min-h-0 w-full flex-row overflow-hidden rounded-3xl border border-border bg-background md:flex">
-        {/* Left Sidebar */}
-        <aside className="flex h-full min-h-0 w-60 min-w-56 shrink-0 flex-col border-r border-border/60 bg-(--surface)/60">
-          <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-3">
-            {groupedNavItems.map((group) => (
-              <div key={group.group} className="space-y-0.5">
-                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
-                <div className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const Icon = item.icon
-                    const isSelected = desktopCategory === item.id
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setDesktopCategory(item.id)
-                        }}
-                        className={cn(
-                          "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-xs font-medium transition-all",
-                          isSelected ? "border-primary/30 bg-primary-vibrant/15 font-semibold text-primary-vibrant shadow-2xs" : "border-transparent text-(--color-grey-vibrant) hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
-                        )}
-                      >
-                        <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary-vibrant" : "text-primary-vibrant/75 group-hover:text-primary-vibrant")} />
-                        <span className="truncate">{item.name}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </aside>
-
-        {/* Right Main Content Area */}
-        <main className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
-          {/* Active Tab Scrollable Content */}
-          <div className="no-scrollbar flex-1 overflow-y-auto p-6">
-            <div className="h-full w-full">{!isMobile && renderTabContent(desktopCategory, onOpenChange, setFooterContent)}</div>
-          </div>
-
-          {/* Desktop Pinned Footer */}
-          <footer className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-border/60 bg-(--surface)/40 px-6 py-3">
-            <div className="flex min-w-0 flex-1 items-center justify-between">
-              {footerContent ? (
-                footerContent
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline">
-                    IRIS
-                  </Badge>
-                </div>
-              )}
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
-                {t("close")}
-              </Button>
-            </div>
-          </footer>
-        </main>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 2. MOBILE VIEW (md:hidden) -> Discord Mobile Drilldown Navigation         */}
-      {/* ========================================================================= */}
-      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-none border-0 bg-background md:hidden">
-        {/* Mobile Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-(--accent)/10 px-4">
-          {activeMobileItem ? (
-            <div className="flex min-w-0 items-center gap-2">
-              <Button variant="ghost" onClick={() => setMobileCategory(null)}>
-                <IconChevronLeft className="size-4" />
-                <span className="font-medium">{t("back")}</span>
-              </Button>
-              <div className="mx-1 h-4 w-px shrink-0 bg-border/60" />
-              <div className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-foreground">
-                <activeMobileItem.icon className="size-4 shrink-0 text-primary-vibrant" />
-                <span className="truncate">{activeMobileItem.name}</span>
-              </div>
-            </div>
-          ) : (
-            <h2 className="text-sm font-bold tracking-tight text-foreground">{t("title")}</h2>
-          )}
-        </header>
-
-        {/* Mobile Content Area */}
-        <main className="no-scrollbar min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
-          {isMobile && mobileCategory ? (
-            /* Sub-View: Active Tab Content */
-            <div className="animate-in p-4 duration-200 fade-in slide-in-from-right-4">{renderTabContent(mobileCategory, onOpenChange, setFooterContent)}</div>
-          ) : (
-            /* Root View: Grouped List */
-            <div className="animate-in space-y-5 p-4 duration-200 fade-in slide-in-from-left-4">
+        {/* ========================================================================= */}
+        {/* 1. DESKTOP VIEW (md:flex) -> Left Sidebar + Right Tab Content            */}
+        {/* ========================================================================= */}
+        <div className="min-h-0 rounded-3xl md:flex relative hidden h-full w-full flex-row overflow-hidden border border-border bg-background">
+          {/* Left Sidebar */}
+          <aside className="min-h-0 w-60 min-w-56 flex h-full shrink-0 flex-col border-r border-border/60 bg-(--surface)/60">
+            <div className="no-scrollbar space-y-3 p-3 flex-1 overflow-y-auto">
               {groupedNavItems.map((group) => (
-                <div key={group.group} className="space-y-2">
-                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
-                  <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-(--surface)/60 shadow-2xs">
+                <div key={group.group} className="space-y-0.5">
+                  <div className="px-3 py-1 font-bold tracking-wider text-[10px] text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
+                  <div className="space-y-0.5">
                     {group.items.map((item) => {
                       const Icon = item.icon
+                      const isSelected = desktopCategory === item.id
                       return (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => {
-                            setMobileCategory(item.id)
+                            setDesktopCategory(item.id)
                           }}
-                          className="group flex w-full cursor-pointer items-center justify-between px-4 py-3 text-start text-xs font-medium text-foreground transition-all hover:bg-primary-vibrant/10 hover:text-primary-vibrant active:bg-primary-vibrant/15"
+                          className={cn(
+                            "group gap-2.5 rounded-xl px-3 py-2 text-xs font-medium flex w-full cursor-pointer items-center border text-start transition-all",
+                            isSelected ? "border-primary/30 font-semibold shadow-2xs bg-primary-vibrant/15 text-primary-vibrant" : "border-transparent text-(--color-grey-vibrant) hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
+                          )}
                         >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <Icon className="size-4.5 shrink-0 text-primary-vibrant/75 transition-colors group-hover:text-primary-vibrant" />
-                            <span className="truncate">{item.name}</span>
-                          </div>
-                          <IconChevronRight className="size-4 shrink-0 text-(--color-grey-vibrant)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary-vibrant" />
+                          <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary-vibrant" : "text-primary-vibrant/75 group-hover:text-primary-vibrant")} />
+                          <span className="truncate">{item.name}</span>
                         </button>
                       )
                     })}
@@ -467,34 +392,113 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                 </div>
               ))}
             </div>
-          )}
-        </main>
+          </aside>
 
-        {/* Mobile Pinned Footer */}
-        {isMobile && (
-          <footer className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-(--surface)/40 px-4 py-3">
-            <div className="flex min-w-0 flex-1 items-center justify-between">
-              {footerContent ? (
-                footerContent
-              ) : (
-                <Badge variant="outline">
-                  IRIS
-                </Badge>
-              )}
+          {/* Right Main Content Area */}
+          <main className="min-h-0 flex h-full flex-1 flex-col overflow-hidden bg-background">
+            {/* Active Tab Scrollable Content */}
+            <div className="no-scrollbar p-6 flex-1 overflow-y-auto">
+              <div className="h-full w-full">{!isMobile && renderTabContent(desktopCategory, onOpenChange, setFooterContent)}</div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {mobileCategory && !footerContent && (
-                <Button variant="ghost" onClick={() => setMobileCategory(null)}>
-                  {t("back")}
+
+            {/* Desktop Pinned Footer */}
+            <footer className="gap-3 px-6 py-3 flex w-full shrink-0 items-center justify-between border-t border-border/60 bg-(--surface)/40">
+              <div className="min-w-0 flex flex-1 items-center justify-between">
+                {footerContent ? (
+                  footerContent
+                ) : (
+                  <div className="gap-2 flex items-center">
+                    <Badge variant="outline">IRIS</Badge>
+                  </div>
+                )}
+              </div>
+              <div className="gap-2 flex shrink-0 items-center">
+                <Button variant="outline" onClick={() => onOpenChange(false)}>
+                  {t("close")}
                 </Button>
-              )}
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
-                {t("close")}
-              </Button>
-            </div>
-          </footer>
-        )}
-      </div>
+              </div>
+            </footer>
+          </main>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* 2. MOBILE VIEW (md:hidden) -> Discord Mobile Drilldown Navigation         */}
+        {/* ========================================================================= */}
+        <div className="min-h-0 md:hidden flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-background">
+          {/* Mobile Header */}
+          <header className="h-14 px-4 flex shrink-0 items-center justify-between border-b border-border/60 bg-(--accent)/10">
+            {activeMobileItem ? (
+              <div className="min-w-0 gap-2 flex items-center">
+                <Button variant="ghost" onClick={() => setMobileCategory(null)}>
+                  <IconChevronLeft className="size-4" />
+                  <span className="font-medium">{t("back")}</span>
+                </Button>
+                <div className="mx-1 h-4 w-px shrink-0 bg-border/60" />
+                <div className="min-w-0 gap-1.5 text-xs font-semibold flex items-center truncate text-foreground">
+                  <activeMobileItem.icon className="size-4 shrink-0 text-primary-vibrant" />
+                  <span className="truncate">{activeMobileItem.name}</span>
+                </div>
+              </div>
+            ) : (
+              <h2 className="text-sm font-bold tracking-tight text-foreground">{t("title")}</h2>
+            )}
+          </header>
+
+          {/* Mobile Content Area */}
+          <main className="no-scrollbar min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
+            {isMobile && mobileCategory ? (
+              /* Sub-View: Active Tab Content */
+              <div className="animate-in p-4 fade-in slide-in-from-right-4 duration-200">{renderTabContent(mobileCategory, onOpenChange, setFooterContent)}</div>
+            ) : (
+              /* Root View: Grouped List */
+              <div className="animate-in space-y-5 p-4 fade-in slide-in-from-left-4 duration-200">
+                {groupedNavItems.map((group) => (
+                  <div key={group.group} className="space-y-2">
+                    <div className="px-2 font-bold tracking-wider text-[10px] text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
+                    <div className="rounded-2xl shadow-2xs divide-y divide-border/40 overflow-hidden border border-border/60 bg-(--surface)/60">
+                      {group.items.map((item) => {
+                        const Icon = item.icon
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              setMobileCategory(item.id)
+                            }}
+                            className="group px-4 py-3 text-xs font-medium flex w-full cursor-pointer items-center justify-between text-start text-foreground transition-all hover:bg-primary-vibrant/10 hover:text-primary-vibrant active:bg-primary-vibrant/15"
+                          >
+                            <div className="min-w-0 gap-3 flex items-center">
+                              <Icon className="size-4.5 shrink-0 text-primary-vibrant/75 transition-colors group-hover:text-primary-vibrant" />
+                              <span className="truncate">{item.name}</span>
+                            </div>
+                            <IconChevronRight className="size-4 group-hover:translate-x-0.5 shrink-0 text-(--color-grey-vibrant)/40 transition-all group-hover:text-primary-vibrant" />
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </main>
+
+          {/* Mobile Pinned Footer */}
+          {isMobile && (
+            <footer className="gap-2 px-4 py-3 flex w-full shrink-0 items-center justify-between border-t border-border/60 bg-(--surface)/40">
+              <div className="min-w-0 flex flex-1 items-center justify-between">{footerContent ? footerContent : <Badge variant="outline">IRIS</Badge>}</div>
+              <div className="gap-2 flex shrink-0 items-center">
+                {mobileCategory && !footerContent && (
+                  <Button variant="ghost" onClick={() => setMobileCategory(null)}>
+                    {t("back")}
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => onOpenChange(false)}>
+                  {t("close")}
+                </Button>
+              </div>
+            </footer>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )

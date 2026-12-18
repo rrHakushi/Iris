@@ -1,24 +1,7 @@
 "use client"
 
 import React, { useState, useMemo, useRef } from "react"
-import {
-  Alert,
-  AlertBody,
-  AlertIcon,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  Label,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  Text,
-  Textarea,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Alert, AlertBody, AlertIcon, Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Label, Tabs, TabsList, TabsTrigger, Text, Textarea, toast } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconArrowsExchange, IconCode, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
 import { useTranslations } from "next-intl"
@@ -125,32 +108,26 @@ export default function Base64ToolPage() {
     >
       {/* Options Card */}
       <Card>
-        <CardContent className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
+        <CardContent className="gap-4 flex flex-wrap items-center justify-between">
+          <div className="gap-4 flex flex-wrap items-center">
             {mode === "encode" && (
               <>
-                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                <label className="gap-2 text-xs flex cursor-pointer items-center">
                   <Checkbox size="s" checked={urlSafe} onCheckedChange={setUrlSafe} />
                   <span>URL-Safe (- / _)</span>
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                <label className="gap-2 text-xs flex cursor-pointer items-center">
                   <Checkbox size="s" checked={stripPadding} onCheckedChange={setStripPadding} />
                   <span>Strip Padding (=)</span>
                 </label>
 
-                <div className="flex items-center gap-1.5">
+                <div className="gap-1.5 flex items-center">
                   <Label size="s" className="text-(--color-grey-vibrant)">
                     Wrap:
                   </Label>
                   {(["none", "64", "76"] as const).map((w) => (
-                    <Button
-                      key={w}
-                      type="button"
-                      size="xs"
-                      variant={wrapLength === w ? "primary" : "outline"}
-                      onClick={() => setWrapLength(w)}
-                    >
+                    <Button key={w} type="button" size="xs" variant={wrapLength === w ? "primary" : "outline"} onClick={() => setWrapLength(w)}>
                       {w === "none" ? "None" : `${w}c`}
                     </Button>
                   ))}
@@ -159,7 +136,7 @@ export default function Base64ToolPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <input ref={fileInputRef} type="file" onChange={handleFileUpload} className="hidden" />
             <Button variant="outline" size="xs" onClick={() => fileInputRef.current?.click()} startIcon={<IconUpload />}>
               Encode File
@@ -183,34 +160,31 @@ export default function Base64ToolPage() {
       )}
 
       {/* Dual Panes */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-              {mode === "encode" ? "Plaintext Input" : "Base64 Input"}
-            </CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{mode === "encode" ? "Plaintext Input" : "Base64 Input"}</CardTitle>
             {input && (
-              <Button variant="ghost" size="xs" onClick={() => { setInput(""); setFileDataUri(null) }}>
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={() => {
+                  setInput("")
+                  setFileDataUri(null)
+                }}
+              >
                 Clear
               </Button>
             )}
           </CardHeader>
           <CardContent>
-            <Textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={mode === "encode" ? "Enter text to encode..." : "Paste Base64 or Base64URL string..."}
-              rows={10}
-              className="font-mono"
-            />
+            <Textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder={mode === "encode" ? "Enter text to encode..." : "Paste Base64 or Base64URL string..."} rows={10} className="font-mono" />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-              {mode === "encode" ? "Base64 Output" : "Decoded Text"}
-            </CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{mode === "encode" ? "Base64 Output" : "Decoded Text"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <Textarea
@@ -231,7 +205,7 @@ export default function Base64ToolPage() {
                   navigator.clipboard.writeText(fileDataUri)
                   toast.success("Data URI copied")
                 }}
-                className="cursor-pointer rounded-xl border border-(--border) bg-(--accent)/25 px-3 py-2 transition-colors hover:bg-(--accent)/40"
+                className="rounded-xl px-3 py-2 cursor-pointer border border-(--border) bg-(--accent)/25 transition-colors hover:bg-(--accent)/40"
               >
                 <Text size="xs" color="muted" truncate>
                   Click to copy Data URI
