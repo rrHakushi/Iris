@@ -1,8 +1,9 @@
-import { Elysia } from "elysia"
+import { Elysia, t } from "elysia"
 import { prisma } from "@NamelessLiberty/db"
 import { session } from "../../../core/plugins/session"
 import { wsHub } from "../../../core/ws/ws.serv"
 import { Forbidden, NotFound } from "../../../core/errors/http-errors"
+import { getBucketObject } from "../../../core/utils/s3"
 import { BorealisLibraryModel } from "./library.model"
 import { BorealisLibraryServ, canManageLibraries } from "./library.serv"
 import { serveDirectPlay, serveLosslessRemux, serveSubtitleTrack } from "./library.streamer"
@@ -173,6 +174,119 @@ const userRoutes = new Elysia()
       return await BorealisLibraryServ.fixItemMatch(libraryId, itemId, body)
     }
   )
+  .patch(
+    "/:libraryId/items/:itemId/folder",
+    {
+      params: BorealisLibraryModel.itemParams,
+      body: t.Object({
+        folder: t.Nullable(t.String()),
+      }),
+      detail: { summary: "Move a library item into or out of a folder in RustFS", tags: ["Borealis Library"] },
+    },
+    async ({ params: { libraryId, itemId }, body, session: s }) => {
+      const user = s.requireUser()
+      return await BorealisLibraryServ.moveItemToFolder(libraryId, itemId, body.folder, user.id, user.permissions)
+    }
+  )
+  .delete(
+    "/:libraryId/items/:itemId",
+    {
+      params: BorealisLibraryModel.itemParams,
+      detail: { summary: "Delete a library item and its files from RustFS", tags: ["Borealis Library"] },
+    },
+    async ({ params: { libraryId, itemId }, session: s }) => {
+      const user = s.requireUser()
+      return await BorealisLibraryServ.deleteLibraryItem(libraryId, itemId, user.id, user.permissions)
+    }
+  )
+  .post(
+    "/:libraryId/upload/presign",
+    {
+      params: BorealisLibraryModel.libraryIdParam,
+      body: t.Object({
+        fileName: t.String({ minLength: 1 }),
+        folder: t.Optional(t.String()),
+        contentType: t.Optional(t.String()),
+      }),
+      detail: { summary: "Get presigned RustFS PUT URL or direct upload endpoint", tags: ["Borealis Library"] },
+    },
+    async ({ params: { libraryId }, body, session: s }) => {
+      const user = s.requireUser()
+      return await BorealisLibraryServ.getUploadPresign(
+        libraryId,
+        user.id,
+        user.permissions,
+        body.fileName,
+        body.folder,
+        body.contentType
+      )
+    }
+  )
+  .post(
+    "/:libraryId/upload/complete",
+    {
+      params: BorealisLibraryModel.libraryIdParam,
+      detail: { summary: "Trigger library scan after direct presigned upload", tags: ["Borealis Library"] },
+    },
+    async ({ params: { libraryId }, session: s }) => {
+      const user = s.requireUser()
+      return await BorealisLibraryServ.completeUploadScan(libraryId, user.id, user.permissions)
+    }
+  )
+  .put(
+    "/:libraryId/upload-raw",
+    {
+      params: BorealisLibraryModel.libraryIdParam,
+      query: t.Object({
+        fileName: t.String({ minLength: 1 }),
+        folder: t.Optional(t.String()),
+      }),
+      parse: "none",
+      detail: { summary: "Stream raw file body directly into RustFS", tags: ["Borealis Library"] },
+    },
+    async ({ params: { libraryId }, query, request, session: s }) => {
+      const user = s.requireUser()
+      if (!request.body) {
+        return new Response("Missing request body", { status: 400 })
+      }
+      const lenHeader = request.headers.get("content-length")
+      const contentLength = lenHeader ? Number(lenHeader) : undefined
+      return await BorealisLibraryServ.uploadRawStreamToLibrary(
+        libraryId,
+        user.id,
+        user.permissions,
+        query.fileName,
+        query.folder,
+        request.headers.get("content-type") ?? undefined,
+        Number.isFinite(contentLength) ? contentLength : undefined,
+        request.body
+      )
+    }
+  )
+  .post(
+    "/:libraryId/upload",
+    {
+      params: BorealisLibraryModel.libraryIdParam,
+      parse: "none",
+      detail: { summary: "Upload a media or book file to the library's RustFS bucket", tags: ["Borealis Library"] },
+    },
+    async ({ params: { libraryId }, request, session: s }) => {
+      const user = s.requireUser()
+      const form = await request.formData()
+      const file = form.get("file")
+      const folder = form.get("folder")
+      if (!(file instanceof File)) {
+        return new Response("Missing file field", { status: 400 })
+      }
+      return await BorealisLibraryServ.uploadFileToLibrary(
+        libraryId,
+        user.id,
+        user.permissions,
+        file,
+        typeof folder === "string" ? folder : undefined
+      )
+    }
+  )
 
 const playbackRoutes = new Elysia()
   .use(session())
@@ -196,13 +310,14 @@ const playbackRoutes = new Elysia()
     },
     async ({ params: { fileId }, query, request, session: s }) => {
       const user = s.requireUser()
-      const file = await BorealisLibraryServ.getAuthorizedFile(fileId, user.id, user.permissions)
+      const { file, bucketName } = await BorealisLibraryServ.getAuthorizedFile(fileId, user.id, user.permissions)
 
       if (query.mode === "remux") {
         const audioTracks = (file.audioTracks as ProbedAudioTrack[] | null) ?? []
         const trackIdx = query.audioTrack ?? 0
         const chosenAudio = audioTracks[trackIdx] ?? audioTracks[0]
         return serveLosslessRemux(
+          bucketName,
           file.filePath,
           {
             startSec: query.start,
@@ -213,7 +328,30 @@ const playbackRoutes = new Elysia()
         )
       }
 
-      return await serveDirectPlay(file.filePath, request)
+      return await serveDirectPlay(bucketName, file.filePath, request)
+    }
+  )
+  .get(
+    "/covers/:fileId",
+    {
+      params: BorealisLibraryModel.fileIdParam,
+      detail: { summary: "Serve extracted cover image for a library file", tags: ["Borealis Library - Playback"] },
+    },
+    async ({ params: { fileId }, session: s }) => {
+      const user = s.requireUser()
+      const { file, bucketName } = await BorealisLibraryServ.getAuthorizedFile(fileId, user.id, user.permissions)
+      const ch = file.chapters as { epubMeta?: { coverKey?: string; coverMimeType?: string } } | null
+      const coverKey = ch?.epubMeta?.coverKey
+      if (!coverKey) throw new NotFound("Cover image not found")
+      const obj = await getBucketObject({ bucket: bucketName, key: coverKey })
+      if (!obj?.body) throw new NotFound("Cover image not found in RustFS")
+      return new Response(obj.body as BodyInit, {
+        status: 200,
+        headers: {
+          "Content-Type": ch?.epubMeta?.coverMimeType || obj.contentType || "image/jpeg",
+          "Cache-Control": "private, max-age=86400",
+        },
+      })
     }
   )
   .get(
@@ -224,12 +362,12 @@ const playbackRoutes = new Elysia()
     },
     async ({ params: { fileId, trackIndex }, session: s }) => {
       const user = s.requireUser()
-      const file = await BorealisLibraryServ.getAuthorizedFile(fileId, user.id, user.permissions)
+      const { file, bucketName } = await BorealisLibraryServ.getAuthorizedFile(fileId, user.id, user.permissions)
       const tracks = (file.subtitleTracks as ProbedSubtitleTrack[] | null) ?? []
       const idx = Number(trackIndex)
       const track = tracks.find((t) => t.index === idx) ?? tracks[idx]
       if (!track) throw new NotFound("Subtitle track not found")
-      return await serveSubtitleTrack(file.filePath, track)
+      return await serveSubtitleTrack(bucketName, file.filePath, track)
     }
   )
   .post(

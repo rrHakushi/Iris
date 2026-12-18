@@ -1,9 +1,16 @@
-import fs from "node:fs/promises"
 import path from "node:path"
 import { prisma } from "@NamelessLiberty/db"
-import { assertAllowedMediaPath } from "./library.constants"
-import { defaultMediaParser, discoverSidecarSubtitles, isVideoFile, type LibraryMediaKind } from "./library.parser"
-import { probeMediaFile, type ProbedSubtitleTrack } from "./library.prober"
+import {
+  buildLibraryBucketName,
+  ensurePrivateBucketExists,
+  getBucketObject,
+  getPresignedBucketUrl,
+  listBucketObjects,
+  putBucketObject,
+} from "../../../core/utils/s3"
+import { extractEpubMetadata } from "./library.epub"
+import { defaultMediaParser, discoverSidecarSubtitles, isBookFile, isVideoFile, type LibraryMediaKind } from "./library.parser"
+import { probeBookFile, probeMediaFile, type ProbedSubtitleTrack } from "./library.prober"
 import { defaultBorealisMatcher } from "./library.matcher"
 import { wsHub } from "../../../core/ws/ws.serv"
 
@@ -16,47 +23,16 @@ export interface LibraryScanResult {
   errors: string[]
 }
 
-async function walkDirectory(dir: string, collector: { videos: string[]; filesByDir: Map<string, string[]> }): Promise<void> {
-  let entries
-  try {
-    entries = await fs.readdir(dir, { withFileTypes: true })
-  } catch {
-    return
+function resolveItemFolderPath(objectKey: string, libraryType: LibraryMediaKind): string {
+  if (libraryType === "BOOK") {
+    // Each book file (.epub/.pdf) is its own item; folder prefix is preserved in objectKey
+    return objectKey
   }
-
-  const siblingFiles: string[] = []
-  const subdirs: string[] = []
-
-  for (const entry of entries) {
-    if (entry.name.startsWith(".")) continue
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      subdirs.push(full)
-    } else if (entry.isFile()) {
-      siblingFiles.push(full)
-      if (isVideoFile(full)) {
-        collector.videos.push(full)
-      }
-    }
-  }
-
-  collector.filesByDir.set(dir, siblingFiles)
-
-  for (const sub of subdirs) {
-    await walkDirectory(sub, collector)
-  }
-}
-
-function resolveItemFolderPath(filePath: string, rootPath: string, libraryType: LibraryMediaKind): string {
-  const rel = path.relative(path.resolve(rootPath), path.resolve(filePath))
-  const segments = rel.split(path.sep).filter(Boolean)
-
+  const segments = objectKey.split("/").filter(Boolean)
   if (libraryType === "MOVIE") {
-    return segments.length >= 2 && segments[0] ? path.join(path.resolve(rootPath), segments[0]) : path.resolve(filePath)
+    return segments.length >= 2 && segments[0] ? segments[0] : objectKey
   }
-
-  // For TV / ANIME: top-level show folder (or file itself if placed directly in root)
-  return segments.length >= 2 && segments[0] ? path.join(path.resolve(rootPath), segments[0]) : path.resolve(filePath)
+  return segments.length >= 2 && segments[0] ? segments[0] : objectKey
 }
 
 export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanResult> {
@@ -66,7 +42,13 @@ export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanRe
     throw new Error(`MediaLibrary ${libraryId} not found`)
   }
 
-  console.info(`[BorealisLibrary:Scan] Starting scan for "${library.name}" (${library.type}, id=${libraryId}) roots=${JSON.stringify(library.paths)}`)
+  const bucketName = library.bucketName || buildLibraryBucketName(library.slug, library.id)
+  if (!library.bucketName) {
+    await ensurePrivateBucketExists(bucketName)
+    await prisma.orm.public.MediaLibrary.where({ id: libraryId }).update({ bucketName })
+  }
+
+  console.info(`[BorealisLibrary:Scan] Starting RustFS scan for "${library.name}" (${library.type}, id=${libraryId}) bucket="${bucketName}"`)
 
   await prisma.orm.public.MediaLibrary.where({ id: libraryId }).update({
     scanStatus: "SCANNING",
@@ -91,104 +73,164 @@ export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanRe
       .all()
     const existingByPath = new Map(existingFiles.map((f) => [f.filePath, f]))
 
-    for (const rawRoot of library.paths) {
-      let rootPath: string
-      try {
-        rootPath = assertAllowedMediaPath(rawRoot)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        console.warn(`[BorealisLibrary:Scan] Skipping disallowed root "${rawRoot}": ${msg}`)
-        result.errors.push(msg)
-        continue
+    const objects = await listBucketObjects(bucketName)
+    const filesByDir = new Map<string, string[]>()
+    const mediaObjects: typeof objects = []
+
+    for (const obj of objects) {
+      if (obj.key.startsWith(".iris-covers/")) continue
+      const dir = path.posix.dirname(obj.key)
+      const list = filesByDir.get(dir) ?? []
+      list.push(obj.key)
+      filesByDir.set(dir, list)
+
+      if (library.type === "BOOK" ? isBookFile(obj.key) : isVideoFile(obj.key)) {
+        mediaObjects.push(obj)
       }
+    }
 
-      const collector = { videos: [] as string[], filesByDir: new Map<string, string[]>() }
-      await walkDirectory(rootPath, collector)
-      console.info(`[BorealisLibrary:Scan] Root "${rootPath}": found ${collector.videos.length} video file(s)`)
+    console.info(`[BorealisLibrary:Scan] Bucket "${bucketName}": found ${mediaObjects.length} media object(s) out of ${objects.length} total`)
 
-      for (const videoPath of collector.videos) {
-        result.scannedFiles++
-        seenFilePaths.add(videoPath)
+    for (const obj of mediaObjects) {
+      const objectKey = obj.key
+      result.scannedFiles++
+      seenFilePaths.add(objectKey)
 
-        try {
-          const stat = await fs.stat(videoPath)
-          const fileSize = BigInt(stat.size)
-          const mtimeMs = BigInt(Math.trunc(stat.mtimeMs))
-          const existing = existingByPath.get(videoPath)
+      try {
+        const fileSize = BigInt(obj.size)
+        const mtimeMs = BigInt(Math.trunc(obj.lastModifiedMs))
+        const existing = existingByPath.get(objectKey)
 
-          const parsed = defaultMediaParser.parseFile(videoPath, rootPath, library.type)
-          const folderPath = resolveItemFolderPath(videoPath, rootPath, library.type)
+        const parsed = defaultMediaParser.parseFile(`/${objectKey}`, "/", library.type)
+        const folderPath = resolveItemFolderPath(objectKey, library.type)
 
-          // Ensure MediaLibraryItem exists
-          let item = await prisma.orm.public.MediaLibraryItem.where({
+        // Ensure MediaLibraryItem exists
+        let item = await prisma.orm.public.MediaLibraryItem.where({
+          libraryId,
+          folderPath,
+        }).first()
+
+        if (!item) {
+          const match =
+            library.type === "BOOK"
+              ? null
+              : await defaultBorealisMatcher.match({
+                  title: parsed.title,
+                  year: parsed.year,
+                  externalIds: parsed.externalIds,
+                  libraryType: library.type,
+                })
+          console.info(
+            `[BorealisLibrary:Scan] Created item "${parsed.title}" (${parsed.year ?? "?"}) -> ${
+              match
+                ? `matched ${match.mediaType}#${match.animeId ?? match.tvId ?? match.movieId ?? match.bookId} ("${match.title}", score=${match.score.toFixed(2)})`
+                : library.type === "BOOK"
+                  ? "book (manual match only)"
+                  : "unmatched"
+            }`
+          )
+
+          item = await prisma.orm.public.MediaLibraryItem.create({
             libraryId,
+            title: match?.title ?? parsed.title,
+            sortTitle: parsed.sortTitle,
+            year: match?.year ?? parsed.year ?? null,
             folderPath,
-          }).first()
+            mediaType: library.type,
+            animeId: match?.animeId ?? null,
+            tvId: match?.tvId ?? null,
+            movieId: match?.movieId ?? null,
+            bookId: match?.bookId ?? null,
+            matchLocked: false,
+          })
+        } else if (!item.matchLocked && library.type !== "BOOK") {
+          const match = await defaultBorealisMatcher.match({
+            title: parsed.title,
+            year: parsed.year,
+            externalIds: parsed.externalIds,
+            libraryType: library.type,
+          })
+          await prisma.orm.public.MediaLibraryItem.where({ id: item.id }).update({
+            title: match?.title ?? parsed.title,
+            sortTitle: parsed.sortTitle,
+            year: match?.year ?? parsed.year ?? null,
+            animeId: match?.animeId ?? null,
+            tvId: match?.tvId ?? null,
+            movieId: match?.movieId ?? null,
+            bookId: match?.bookId ?? null,
+          })
+        }
 
-          if (!item) {
-            const match = await defaultBorealisMatcher.match({
-              title: parsed.title,
-              year: parsed.year,
-              externalIds: parsed.externalIds,
-              libraryType: library.type,
-            })
-            console.info(
-              `[BorealisLibrary:Scan] Created item "${parsed.title}" (${parsed.year ?? "?"}) -> ${
-                match ? `matched ${match.mediaType}#${match.animeId ?? match.tvId ?? match.movieId} ("${match.title}", score=${match.score.toFixed(2)})` : "unmatched"
-              }`
-            )
+        // Skip ffprobe if file size & mtime unchanged, but keep parsed episode/title metadata fresh
+        if (existing && existing.fileSize === fileSize && existing.mtimeMs === mtimeMs) {
+          await prisma.orm.public.MediaFile.where({ id: existing.id }).update({
+            itemId: item.id,
+            seasonNumber: parsed.seasonNumber ?? null,
+            episodeNumber: parsed.episodeNumber ?? null,
+            episodeEndNumber: parsed.episodeEndNumber ?? null,
+            episodeTitle: parsed.episodeTitle ?? null,
+          })
+          continue
+        }
 
-            item = await prisma.orm.public.MediaLibraryItem.create({
-              libraryId,
-              title: match?.title ?? parsed.title,
-              sortTitle: parsed.sortTitle,
-              year: match?.year ?? parsed.year ?? null,
-              folderPath,
-              mediaType: library.type,
-              animeId: match?.animeId ?? null,
-              tvId: match?.tvId ?? null,
-              movieId: match?.movieId ?? null,
-              matchLocked: false,
-            })
-          } else if (!item.matchLocked) {
-            const match = await defaultBorealisMatcher.match({
-              title: parsed.title,
-              year: parsed.year,
-              externalIds: parsed.externalIds,
-              libraryType: library.type,
-            })
-            console.info(
-              `[BorealisLibrary:Scan] Created item "${parsed.title}" (${parsed.year ?? "?"}) -> ${
-                match ? `matched ${match.mediaType}#${match.animeId ?? match.tvId ?? match.movieId} ("${match.title}", score=${match.score.toFixed(2)})` : "unmatched"
-              }`
-            )
-            await prisma.orm.public.MediaLibraryItem.where({ id: item.id }).update({
-              title: match?.title ?? parsed.title,
-              sortTitle: parsed.sortTitle,
-              year: match?.year ?? parsed.year ?? null,
-              animeId: match?.animeId ?? null,
-              tvId: match?.tvId ?? null,
-              movieId: match?.movieId ?? null,
-            })
+        let probed
+        let epubMetaPayload: Record<string, unknown> | null = null
+        if (library.type === "BOOK") {
+          probed = probeBookFile(objectKey)
+          if (objectKey.toLowerCase().endsWith(".epub")) {
+            try {
+              const epubObj = await getBucketObject({ bucket: bucketName, key: objectKey })
+              if (epubObj?.body) {
+                const epubBuf = Buffer.from(await new Response(epubObj.body as BodyInit).arrayBuffer())
+                const extracted = extractEpubMetadata(epubBuf)
+                let coverKey: string | undefined
+                if (extracted.coverBuffer && extracted.coverExt) {
+                  coverKey = `.iris-covers/${Buffer.from(objectKey).toString("base64url")}.${extracted.coverExt}`
+                  await putBucketObject({
+                    bucket: bucketName,
+                    key: coverKey,
+                    body: extracted.coverBuffer,
+                    contentType: extracted.coverMimeType || "image/jpeg",
+                    contentLength: extracted.coverBuffer.byteLength,
+                  })
+                }
+                epubMetaPayload = {
+                  epubMeta: {
+                    title: extracted.title,
+                    author: extracted.author,
+                    publisher: extracted.publisher,
+                    description: extracted.description,
+                    year: extracted.year,
+                    totalChapters: extracted.totalChapters,
+                    totalPages: extracted.totalPages,
+                    coverKey,
+                    coverMimeType: extracted.coverMimeType,
+                  },
+                }
+                if (!item.matchLocked && (extracted.title || extracted.year)) {
+                  await prisma.orm.public.MediaLibraryItem.where({ id: item.id }).update({
+                    ...(extracted.title ? { title: extracted.title } : {}),
+                    ...(extracted.year ? { year: extracted.year } : {}),
+                  })
+                }
+              }
+            } catch (epubErr) {
+              console.warn(`[BorealisLibrary:Scan] EPUB metadata extraction failed for ${objectKey}:`, epubErr)
+            }
           }
-
-          // Skip ffprobe if file size & mtime unchanged, but keep parsed episode/title metadata fresh
-          if (existing && existing.fileSize === fileSize && existing.mtimeMs === mtimeMs) {
-            await prisma.orm.public.MediaFile.where({ id: existing.id }).update({
-              itemId: item.id,
-              seasonNumber: parsed.seasonNumber ?? null,
-              episodeNumber: parsed.episodeNumber ?? null,
-              episodeEndNumber: parsed.episodeEndNumber ?? null,
-              episodeTitle: parsed.episodeTitle ?? null,
-            })
-            continue
-          }
-
-          let probed
+        } else {
           try {
-            probed = await probeMediaFile(videoPath)
+            const presignedUrl = getPresignedBucketUrl({
+              bucket: bucketName,
+              key: objectKey,
+              expiresInSec: 600,
+              forBrowser: false,
+            })
+            probed = await probeMediaFile(presignedUrl)
           } catch (probeErr) {
-            result.errors.push(`Probe error for ${path.basename(videoPath)}: ${probeErr instanceof Error ? probeErr.message : String(probeErr)}`)
+            result.errors.push(
+              `Probe error for ${path.posix.basename(objectKey)}: ${probeErr instanceof Error ? probeErr.message : String(probeErr)}`
+            )
             probed = {
               isHdr: false,
               audioTracks: [],
@@ -196,60 +238,60 @@ export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanRe
               chapters: [],
             }
           }
-
-          const siblings = collector.filesByDir.get(path.dirname(videoPath)) ?? []
-          const sidecars = discoverSidecarSubtitles(videoPath, siblings)
-          const baseSubIndex = probed.subtitleTracks.length
-          const mergedSubtitles: ProbedSubtitleTrack[] = [
-            ...probed.subtitleTracks,
-            ...sidecars.map((sc, idx) => ({
-              index: baseSubIndex + idx,
-              codec: sc.format,
-              language: sc.language,
-              title: sc.title,
-              isDefault: sc.isDefault,
-              isForced: sc.isForced,
-              isExternal: true,
-              externalPath: sc.filePath,
-            })),
-          ]
-
-          const payload = {
-            itemId: item.id,
-            libraryId,
-            filePath: videoPath,
-            fileName: path.basename(videoPath),
-            fileSize,
-            mtimeMs,
-            seasonNumber: parsed.seasonNumber ?? null,
-            episodeNumber: parsed.episodeNumber ?? null,
-            episodeEndNumber: parsed.episodeEndNumber ?? null,
-            episodeTitle: parsed.episodeTitle ?? null,
-            durationSec: probed.durationSec ?? null,
-            container: probed.container ?? path.extname(videoPath).slice(1).toLowerCase(),
-            videoCodec: probed.videoCodec ?? null,
-            videoProfile: probed.videoProfile ?? null,
-            width: probed.width ?? null,
-            height: probed.height ?? null,
-            bitrate: probed.bitrate ?? null,
-            isHdr: probed.isHdr,
-            audioTracks: JSON.parse(JSON.stringify(probed.audioTracks)),
-            subtitleTracks: JSON.parse(JSON.stringify(mergedSubtitles)),
-            chapters: JSON.parse(JSON.stringify(probed.chapters)),
-          }
-
-          if (existing) {
-            await prisma.orm.public.MediaFile.where({ id: existing.id }).update(payload)
-            result.updatedFiles++
-          } else {
-            await prisma.orm.public.MediaFile.create(payload)
-            result.addedFiles++
-          }
-        } catch (fileErr) {
-          const msg = `${videoPath}: ${fileErr instanceof Error ? fileErr.message : String(fileErr)}`
-          console.warn(`[BorealisLibrary:Scan] Error processing file: ${msg}`)
-          result.errors.push(msg)
         }
+
+        const siblings = filesByDir.get(path.posix.dirname(objectKey)) ?? []
+        const sidecars = library.type === "BOOK" ? [] : discoverSidecarSubtitles(objectKey, siblings)
+        const baseSubIndex = probed.subtitleTracks.length
+        const mergedSubtitles: ProbedSubtitleTrack[] = [
+          ...probed.subtitleTracks,
+          ...sidecars.map((sc, idx) => ({
+            index: baseSubIndex + idx,
+            codec: sc.format,
+            language: sc.language,
+            title: sc.title,
+            isDefault: sc.isDefault,
+            isForced: sc.isForced,
+            isExternal: true,
+            externalPath: sc.filePath,
+          })),
+        ]
+
+        const payload = {
+          itemId: item.id,
+          libraryId,
+          filePath: objectKey,
+          fileName: path.posix.basename(objectKey),
+          fileSize,
+          mtimeMs,
+          seasonNumber: parsed.seasonNumber ?? null,
+          episodeNumber: parsed.episodeNumber ?? null,
+          episodeEndNumber: parsed.episodeEndNumber ?? null,
+          episodeTitle: parsed.episodeTitle ?? null,
+          durationSec: probed.durationSec ?? null,
+          container: probed.container ?? path.posix.extname(objectKey).slice(1).toLowerCase(),
+          videoCodec: probed.videoCodec ?? null,
+          videoProfile: probed.videoProfile ?? null,
+          width: probed.width ?? null,
+          height: probed.height ?? null,
+          bitrate: probed.bitrate ?? null,
+          isHdr: probed.isHdr,
+          audioTracks: JSON.parse(JSON.stringify(probed.audioTracks)),
+          subtitleTracks: JSON.parse(JSON.stringify(mergedSubtitles)),
+          chapters: JSON.parse(JSON.stringify(epubMetaPayload ?? probed.chapters)),
+        }
+
+        if (existing) {
+          await prisma.orm.public.MediaFile.where({ id: existing.id }).update(payload)
+          result.updatedFiles++
+        } else {
+          await prisma.orm.public.MediaFile.create(payload)
+          result.addedFiles++
+        }
+      } catch (fileErr) {
+        const msg = `${objectKey}: ${fileErr instanceof Error ? fileErr.message : String(fileErr)}`
+        console.warn(`[BorealisLibrary:Scan] Error processing object: ${msg}`)
+        result.errors.push(msg)
       }
     }
 

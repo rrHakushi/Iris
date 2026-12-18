@@ -1055,6 +1055,10 @@
               {
                 "name": "MOVIE",
                 "value": "MOVIE"
+              },
+              {
+                "name": "BOOK",
+                "value": "BOOK"
               }
             ]
           },
@@ -4153,6 +4157,21 @@
                 },
                 "to": {
                   "model": "BookGenre",
+                  "namespace": "public"
+                }
+              },
+              "libraryItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookId"
+                  ]
+                },
+                "to": {
+                  "model": "MediaLibraryItem",
                   "namespace": "public"
                 }
               },
@@ -11138,6 +11157,13 @@
                   "kind": "scalar"
                 }
               },
+              "bucketName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -11296,6 +11322,9 @@
                 "autoWatch": {
                   "column": "autoWatch"
                 },
+                "bucketName": {
+                  "column": "bucketName"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -11439,6 +11468,13 @@
                   "kind": "scalar"
                 }
               },
+              "bookId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -11554,6 +11590,22 @@
                   "namespace": "public"
                 }
               },
+              "book": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "bookId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Book",
+                  "namespace": "public"
+                }
+              },
               "files": {
                 "cardinality": "1:N",
                 "on": {
@@ -11622,6 +11674,9 @@
               "fields": {
                 "animeId": {
                   "column": "animeId"
+                },
+                "bookId": {
+                  "column": "bookId"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -32130,6 +32185,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "libraryId",
                     "filePath"
                   ]
                 }
@@ -32148,8 +32204,8 @@
                   "prefix": "MediaLibrary_scanStatus_check"
                 },
                 {
-                  "expression": "\"type\" IN ('ANIME', 'TV', 'MOVIE')",
-                  "name": "MediaLibrary_type_check_b8a9c6fe",
+                  "expression": "\"type\" IN ('ANIME', 'TV', 'MOVIE', 'BOOK')",
+                  "name": "MediaLibrary_type_check_ddba87a5",
                   "prefix": "MediaLibrary_type_check"
                 }
               ],
@@ -32162,6 +32218,11 @@
                     "value": true
                   },
                   "nullable": false
+                },
+                "bucketName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -32301,6 +32362,11 @@
               "uniques": [
                 {
                   "columns": [
+                    "bucketName"
+                  ]
+                },
+                {
+                  "columns": [
                     "slug"
                   ]
                 }
@@ -32421,6 +32487,11 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "bookId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -32524,6 +32595,26 @@
                 },
                 {
                   "index": {
+                    "name": "MediaLibraryItem_bookId_idx_3eec38a3"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "bookId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MediaLibraryItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Book"
+                  }
+                },
+                {
+                  "index": {
                     "name": "MediaLibraryItem_libraryId_idx_fe5bc3c2"
                   },
                   "onDelete": "cascade",
@@ -32590,6 +32681,14 @@
                   ],
                   "name": "MediaLibraryItem_animeId_idx_46bb9889",
                   "prefix": "MediaLibraryItem_animeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "bookId"
+                  ],
+                  "name": "MediaLibraryItem_bookId_idx_3eec38a3",
+                  "prefix": "MediaLibraryItem_bookId_idx",
                   "unique": false
                 },
                 {
@@ -43843,7 +43942,8 @@
               "values": [
                 "ANIME",
                 "TV",
-                "MOVIE"
+                "MOVIE",
+                "BOOK"
               ]
             },
             "MediaStatus": {
@@ -44010,7 +44110,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "92b440c7f0f8d7acf84cc54739e7068d283c1248a67310c7334f47e2422660b1"
+    "storageHash": "d44c5a2f24d4331ad1c78ade021a111052d657a7d44c02714e02f9c3ce921226"
   },
   "execution": {
     "executionHash": "18034e07dbe1a225779db420596e56ffdac874cb128cec9f84e4ab2b0df79d00",

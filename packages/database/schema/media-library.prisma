@@ -4,6 +4,7 @@ enum MediaLibraryType {
     ANIME
     TV
     MOVIE
+    BOOK
 }
 
 enum LibraryScanStatus {
@@ -17,6 +18,7 @@ model MediaLibrary {
     name                String
     slug                String            @unique
     type                MediaLibraryType
+    bucketName          String?           @unique
     paths               String[]          @default([])
     icon                String?
     order               Int               @default(0)
@@ -65,11 +67,13 @@ model MediaLibraryItem {
     animeId     Int?
     tvId        Int?
     movieId     Int?
+    bookId      Int?
     matchLocked Boolean   @default(false)
 
     anime Anime? @relation(fields: [animeId], references: [id], onDelete: SetNull)
     tv    Tv?    @relation(fields: [tvId], references: [id], onDelete: SetNull)
     movie Movie? @relation(fields: [movieId], references: [id], onDelete: SetNull)
+    book  Book?  @relation(fields: [bookId], references: [id], onDelete: SetNull)
 
     files MediaFile[]
 
@@ -81,6 +85,7 @@ model MediaLibraryItem {
     @@index([animeId])
     @@index([tvId])
     @@index([movieId])
+    @@index([bookId])
     @@index([sortTitle])
 }
 
@@ -89,7 +94,7 @@ model MediaFile {
     itemId           String
     item             MediaLibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
     libraryId        String
-    filePath         String           @unique
+    filePath         String
     fileName         String
     fileSize         BigInt
     mtimeMs          BigInt
@@ -115,6 +120,7 @@ model MediaFile {
     createdAt DateTime @default(now())
     updatedAt DateTime @onCreate(now()) @onUpdate(now())
 
+    @@unique([libraryId, filePath])
     @@index([itemId])
     @@index([libraryId])
     @@index([seasonNumber, episodeNumber])

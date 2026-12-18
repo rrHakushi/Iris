@@ -9,58 +9,15 @@ class LibraryWatcherService {
 
   public async startAll(): Promise<void> {
     await this.stopAll()
-
-    try {
-      const libraries = await prisma.orm.public.MediaLibrary.where({ autoWatch: true })
-        .select("id", "paths")
-        .all()
-
-      for (const lib of libraries) {
-        this.watchLibrary(lib.id, lib.paths)
-      }
-      if (libraries.length > 0) {
-        console.info(`[BorealisLibrary] Watching ${libraries.length} media library(ies)`)
-      }
-    } catch (err) {
-      console.warn(`[BorealisLibrary] Failed to initialize library watchers:`, err instanceof Error ? err.message : err)
-    }
+    // Libraries are backed by RustFS object storage; scans are triggered on upload, schedule, or manual request.
   }
 
-  public async refreshLibrary(libraryId: string): Promise<void> {
-    this.unwatchLibrary(libraryId)
-    const lib = await prisma.orm.public.MediaLibrary.where({ id: libraryId })
-      .select("id", "autoWatch", "paths")
-      .first()
-    if (lib && lib.autoWatch) {
-      this.watchLibrary(lib.id, lib.paths)
-    }
+  public async refreshLibrary(_libraryId: string): Promise<void> {
+    // No-op for RustFS-backed libraries
   }
 
-  public watchLibrary(libraryId: string, paths: readonly string[]): void {
-    this.unwatchLibrary(libraryId)
-    const active: FSWatcher[] = []
-
-    for (const rawPath of paths) {
-      try {
-        const safePath = assertAllowedMediaPath(rawPath)
-        const watcher = fs.watch(safePath, { recursive: true }, (_event, filename) => {
-          if (filename && filename.toString().startsWith(".")) return
-          this.scheduleScan(libraryId)
-        })
-        if ("on" in watcher && typeof watcher.on === "function") {
-          watcher.on("error", (err: Error) => {
-            console.warn(`[BorealisLibrary] Watcher error for ${safePath}:`, err.message)
-          })
-        }
-        active.push(watcher)
-      } catch (err) {
-        console.warn(`[BorealisLibrary] Cannot watch "${rawPath}":`, err instanceof Error ? err.message : err)
-      }
-    }
-
-    if (active.length > 0) {
-      this.watchers.set(libraryId, active)
-    }
+  public watchLibrary(_libraryId: string, _paths: readonly string[]): void {
+    // No-op for RustFS-backed libraries
   }
 
   public unwatchLibrary(libraryId: string): void {

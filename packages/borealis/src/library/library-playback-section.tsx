@@ -10,7 +10,7 @@ import { borealisLibraryClient, type LibraryFileDetail } from "./library-client"
 import { FixMatchDialog } from "./fix-match-dialog"
 
 export interface LibraryPlaybackSectionProps {
-  mediaType: "anime" | "tv" | "movie"
+  mediaType: "anime" | "tv" | "movie" | "book"
   mediaId: number
   title: string
 }
@@ -166,7 +166,7 @@ export function LibraryPlaybackSection({ mediaType, mediaId, title }: LibraryPla
           onOpenChange={setFixOpen}
           libraryId={match.libraryId}
           itemId={match.itemId}
-          mediaType={mediaType === "anime" ? "ANIME" : mediaType === "tv" ? "TV" : "MOVIE"}
+          mediaType={mediaType === "anime" ? "ANIME" : mediaType === "tv" ? "TV" : mediaType === "book" ? "BOOK" : "MOVIE"}
           initialQuery={title}
           onMatched={() => void load()}
         />

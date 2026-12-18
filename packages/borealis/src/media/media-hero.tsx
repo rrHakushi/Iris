@@ -316,7 +316,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
               )}
             </GlassCard>
 
-            {isAuthenticated && (canonicalCategory === "anime" || canonicalCategory === "tv" || canonicalCategory === "movie") && (
+            {isAuthenticated && (canonicalCategory === "anime" || canonicalCategory === "tv" || canonicalCategory === "movie" || canonicalCategory === "book") && (
               <WatchInLibraryButton mediaType={canonicalCategory} mediaId={Number(media.id)} />
             )}
           </div>

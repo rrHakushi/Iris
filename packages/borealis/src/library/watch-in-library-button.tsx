@@ -7,7 +7,7 @@ import { IconPlayerPlay } from "@NamelessLiberty/hephaestus/icons"
 import { borealisLibraryClient, type LibraryFileDetail } from "./library-client"
 
 export interface WatchInLibraryButtonProps {
-  mediaType: "anime" | "tv" | "movie"
+  mediaType: "anime" | "tv" | "movie" | "book"
   mediaId: number
   className?: string
 }
@@ -61,9 +61,13 @@ export function WatchInLibraryButton({ mediaType, mediaId, className }: WatchInL
   const btn = (
     <Button onClick={() => router.push(`/borealis/watch/${resumeFile.id}`)} className={className}>
       <IconPlayerPlay className="mr-1.5 size-4" />
-      {pos > 5
-        ? `Resume${resumeFile.episodeNumber ? ` E${resumeFile.episodeNumber}` : ""} (${formatMediaTime(pos)})`
-        : `Play${resumeFile.episodeNumber ? ` E${resumeFile.episodeNumber}` : ""}`}
+      {mediaType === "book"
+        ? pos > 0
+          ? `Resume (${Math.round(pos)}%)`
+          : "Read"
+        : pos > 5
+          ? `Resume${resumeFile.episodeNumber ? ` E${resumeFile.episodeNumber}` : ""} (${formatMediaTime(pos)})`
+          : `Play${resumeFile.episodeNumber ? ` E${resumeFile.episodeNumber}` : ""}`}
     </Button>
   )
 

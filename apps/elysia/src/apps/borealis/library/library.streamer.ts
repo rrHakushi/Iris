@@ -1,6 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import crypto from "node:crypto"
+import { getBucketObject, getPresignedBucketUrl, hasPublicRustFsUrl, headBucketObject } from "../../../core/utils/s3"
 import { MIME_BY_EXT } from "./library.constants"
 import type { ProbedSubtitleTrack } from "./library.prober"
 
@@ -36,22 +37,33 @@ function parseRangeHeader(rangeHeader: string | null, fileSize: number): { start
 }
 
 /**
- * Zero-copy HTTP Range Direct Play streamer.
+ * Direct Play streamer from RustFS.
+ * If RUSTFS_PUBLIC_URL is configured, redirects directly to a presigned RustFS URL;
+ * otherwise streams HTTP Range requests directly from RustFS without buffering.
  */
-export async function serveDirectPlay(filePath: string, request: Request): Promise<Response> {
-  const file = Bun.file(filePath)
-  const exists = await file.exists()
-  if (!exists) {
-    return new Response("Media file not found on disk", { status: 404 })
+export async function serveDirectPlay(bucket: string, objectKey: string, request: Request): Promise<Response> {
+  if (hasPublicRustFsUrl()) {
+    const presigned = getPresignedBucketUrl({ bucket, key: objectKey, expiresInSec: 3600, forBrowser: true })
+    return Response.redirect(presigned, 302)
   }
 
-  const fileSize = file.size
-  const ext = path.extname(filePath).toLowerCase()
-  const contentType = MIME_BY_EXT[ext] ?? "application/octet-stream"
-  const range = parseRangeHeader(request.headers.get("range"), fileSize)
+  const head = await headBucketObject(bucket, objectKey)
+  if (!head) {
+    return new Response("Media object not found in RustFS", { status: 404 })
+  }
+
+  const fileSize = head.contentLength
+  const ext = path.posix.extname(objectKey).toLowerCase()
+  const contentType = MIME_BY_EXT[ext] ?? head.contentType ?? "application/octet-stream"
+  const rangeHeader = request.headers.get("range")
+  const range = parseRangeHeader(rangeHeader, fileSize)
 
   if (!range) {
-    return new Response(file, {
+    const obj = await getBucketObject({ bucket, key: objectKey })
+    if (!obj?.body) {
+      return new Response("Media object not found in RustFS", { status: 404 })
+    }
+    return new Response(obj.body as BodyInit, {
       status: 200,
       headers: {
         "Content-Type": contentType,
@@ -62,13 +74,22 @@ export async function serveDirectPlay(filePath: string, request: Request): Promi
     })
   }
 
+  const obj = await getBucketObject({
+    bucket,
+    key: objectKey,
+    range: `bytes=${range.start}-${range.end}`,
+  })
+  if (!obj?.body) {
+    return new Response("Media object not found in RustFS", { status: 404 })
+  }
+
   const chunkSize = range.end - range.start + 1
-  return new Response(file.slice(range.start, range.end + 1), {
+  return new Response(obj.body as BodyInit, {
     status: 206,
     headers: {
       "Content-Type": contentType,
-      "Content-Range": `bytes ${range.start}-${range.end}/${fileSize}`,
-      "Content-Length": String(chunkSize),
+      "Content-Range": obj.contentRange || `bytes ${range.start}-${range.end}/${fileSize}`,
+      "Content-Length": String(obj.contentLength ?? chunkSize),
       "Accept-Ranges": "bytes",
       "Cache-Control": "private, max-age=3600",
     },
@@ -76,12 +97,11 @@ export async function serveDirectPlay(filePath: string, request: Request): Promi
 }
 
 /**
- * Lossless container remuxer (`-c:v copy` strictly, zero video transcoding).
- * Supports seeking via `-ss` and optional audio-only AAC fallback when the browser
- * cannot decode AC3/EAC3/DTS/TrueHD.
+ * Lossless container remuxer (`-c:v copy` strictly, zero video transcoding) reading from RustFS presigned URL.
  */
 export function serveLosslessRemux(
-  filePath: string,
+  bucket: string,
+  objectKey: string,
   options: {
     startSec?: number
     audioStreamIndex?: number
@@ -89,6 +109,12 @@ export function serveLosslessRemux(
   },
   signal: AbortSignal
 ): Response {
+  const presignedUrl = getPresignedBucketUrl({
+    bucket,
+    key: objectKey,
+    expiresInSec: 7200,
+    forBrowser: false,
+  })
   const startSec = options.startSec && options.startSec > 0 ? options.startSec : 0
   const audioMap = options.audioStreamIndex !== undefined ? `0:${options.audioStreamIndex}` : "0:a:0?"
   const audioCodecArgs = options.audioFallback === "aac" ? ["-c:a", "aac", "-b:a", "192k", "-ac", "2"] : ["-c:a", "copy"]
@@ -100,7 +126,7 @@ export function serveLosslessRemux(
     "error",
     ...(startSec > 0 ? ["-ss", String(startSec)] : []),
     "-i",
-    filePath,
+    presignedUrl,
     "-map",
     "0:v:0",
     "-map",
@@ -179,13 +205,17 @@ function convertSrtToVtt(srt: string): string {
 /**
  * Serves sidecar or embedded subtitles as WebVTT (for SRT/VTT/mov_text) or raw ASS/SSA (for jassub).
  */
-export async function serveSubtitleTrack(filePath: string, track: ProbedSubtitleTrack): Promise<Response> {
+export async function serveSubtitleTrack(bucket: string, objectKey: string, track: ProbedSubtitleTrack): Promise<Response> {
   const codec = track.codec.toLowerCase()
   const isAss = codec === "ass" || codec === "ssa"
   const contentType = isAss ? "text/x-ssa; charset=utf-8" : "text/vtt; charset=utf-8"
 
   if (track.isExternal && track.externalPath) {
-    const raw = await fs.readFile(track.externalPath, "utf8")
+    const obj = await getBucketObject({ bucket, key: track.externalPath })
+    if (!obj?.body) {
+      return new Response("External subtitle not found in RustFS", { status: 404 })
+    }
+    const raw = await new Response(obj.body as BodyInit).text()
     const body = codec === "srt" ? convertSrtToVtt(raw) : raw
     return new Response(body, {
       status: 200,
@@ -203,7 +233,7 @@ export async function serveSubtitleTrack(filePath: string, track: ProbedSubtitle
   await fs.mkdir(SUBTITLE_CACHE_DIR, { recursive: true })
   const cacheKey = crypto
     .createHash("sha256")
-    .update(`${filePath}:${track.streamIndex}:${isAss ? "ass" : "vtt"}`)
+    .update(`${bucket}:${objectKey}:${track.streamIndex}:${isAss ? "ass" : "vtt"}`)
     .digest("hex")
   const cachePath = path.join(SUBTITLE_CACHE_DIR, `${cacheKey}.${isAss ? "ass" : "vtt"}`)
 
@@ -220,9 +250,15 @@ export async function serveSubtitleTrack(filePath: string, track: ProbedSubtitle
     /* cache miss */
   }
 
+  const presignedUrl = getPresignedBucketUrl({
+    bucket,
+    key: objectKey,
+    expiresInSec: 600,
+    forBrowser: false,
+  })
   const outFormat = isAss ? "ass" : "webvtt"
   const proc = Bun.spawn(
-    ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", filePath, "-map", `0:${track.streamIndex}`, "-f", outFormat, "pipe:1"],
+    ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", presignedUrl, "-map", `0:${track.streamIndex}`, "-f", outFormat, "pipe:1"],
     {
       stdout: "pipe",
       stderr: "pipe",

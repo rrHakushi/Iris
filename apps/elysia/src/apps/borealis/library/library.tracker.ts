@@ -67,9 +67,12 @@ export async function recordPlaybackProgress(
     }
   }
 
-  const completed = Boolean((existing?.completed && positionSec >= durationSec * 0.5) || thresholdMet)
+  const isBook = file.item.mediaType === "BOOK"
+  const completed = isBook
+    ? Boolean(existing?.completed || thresholdMet)
+    : Boolean((existing?.completed && positionSec >= durationSec * 0.5) || thresholdMet)
   const scrobbledAt = scrobbled ? now : completed ? existing?.scrobbledAt ?? null : null
-  const storedPositionSec = completed || scrobbled ? 0 : positionSec
+  const storedPositionSec = completed || scrobbled ? (isBook && existing?.completed && positionSec === 0 ? 0 : 0) : positionSec
 
   if (existing) {
     await prisma.orm.public.MediaPlaybackProgress.where({ id: existing.id }).update({
@@ -104,7 +107,7 @@ export async function recordPlaybackProgress(
 
 async function syncProgressToBorealisList(
   userId: string,
-  item: { mediaType: string; animeId: number | null; tvId: number | null; movieId: number | null; title: string },
+  item: { mediaType: string; animeId: number | null; tvId: number | null; movieId: number | null; bookId: number | null; title: string },
   episodeNumber: number
 ): Promise<{ updated: boolean; message?: string; hasScore?: boolean }> {
   try {
@@ -148,6 +151,17 @@ async function syncProgressToBorealisList(
       const hasScore = typeof current.entry?.score === "number" && current.entry.score > 0
       await BorealisListsServ.upsertMovieEntry(userId, item.movieId, {
         progress: 1,
+        status: "COMPLETED",
+      })
+      return { updated: true, message: `Marked ${item.title} as Completed`, hasScore }
+    }
+
+    if (item.bookId) {
+      const current = await BorealisListsServ.getBookEntry(userId, item.bookId)
+      const hasScore = typeof current.entry?.score === "number" && current.entry.score > 0
+      const pages = current.media?.pageCount ?? 1
+      await BorealisListsServ.upsertBookEntry(userId, item.bookId, {
+        progressPages: pages,
         status: "COMPLETED",
       })
       return { updated: true, message: `Marked ${item.title} as Completed`, hasScore }

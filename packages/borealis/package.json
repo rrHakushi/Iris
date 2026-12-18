@@ -27,6 +27,7 @@
     "@NamelessLiberty/shared": "workspace:*",
     "@elysia/eden": "^2.0.0-rc.2",
     "@internationalized/date": "^3.12.4",
+    "epubjs": "^0.3.93",
     "jassub": "^2.5.38",
     "react-aria-components": "^1.23.0",
     "recharts": "3.11.3"

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'92b440c7f0f8d7acf84cc54739e7068d283c1248a67310c7334f47e2422660b1'>;
+  StorageHashBase<'d44c5a2f24d4331ad1c78ade021a111052d657a7d44c02714e02f9c3ce921226'>;
 export type ExecutionHash =
   ExecutionHashBase<'18034e07dbe1a225779db420596e56ffdac874cb128cec9f84e4ab2b0df79d00'>;
 export type ProfileHash =
@@ -675,8 +675,8 @@ type FieldTypeOverrides = {
           readonly input: 'IDLE' | 'SCANNING' | 'ERROR';
         };
         readonly type: {
-          readonly output: 'ANIME' | 'TV' | 'MOVIE';
-          readonly input: 'ANIME' | 'TV' | 'MOVIE';
+          readonly output: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
+          readonly input: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
         };
       };
       readonly MediaLibraryItem: {
@@ -1625,8 +1625,8 @@ type ColumnTypeOverrides = {
         readonly input: 'IDLE' | 'SCANNING' | 'ERROR';
       };
       readonly type: {
-        readonly output: 'ANIME' | 'TV' | 'MOVIE';
-        readonly input: 'ANIME' | 'TV' | 'MOVIE';
+        readonly output: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
+        readonly input: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
       };
     };
     readonly MediaLibraryItem: {
@@ -2458,6 +2458,7 @@ export namespace Models {
     characters: public_MediaCharacter[];
     customListEntries: public_CustomListEntry[];
     genres: public_BookGenre[];
+    libraryItems: public_MediaLibraryItem[];
     reviews: public_BookReview[];
     staff: public_MediaStaff[];
     studios: public_MediaStudio[];
@@ -2467,6 +2468,7 @@ export namespace Models {
       | 'characters'
       | 'customListEntries'
       | 'genres'
+      | 'libraryItems'
       | 'reviews'
       | 'staff'
       | 'studios'
@@ -3154,6 +3156,7 @@ export namespace Models {
   };
   export type public_MediaLibrary = {
     autoWatch: FieldOutputTypes['public']['MediaLibrary']['autoWatch'];
+    bucketName: FieldOutputTypes['public']['MediaLibrary']['bucketName'];
     createdAt: FieldOutputTypes['public']['MediaLibrary']['createdAt'];
     icon: FieldOutputTypes['public']['MediaLibrary']['icon'];
     id: FieldOutputTypes['public']['MediaLibrary']['id'];
@@ -3184,6 +3187,7 @@ export namespace Models {
   };
   export type public_MediaLibraryItem = {
     animeId: FieldOutputTypes['public']['MediaLibraryItem']['animeId'];
+    bookId: FieldOutputTypes['public']['MediaLibraryItem']['bookId'];
     createdAt: FieldOutputTypes['public']['MediaLibraryItem']['createdAt'];
     folderPath: FieldOutputTypes['public']['MediaLibraryItem']['folderPath'];
     id: FieldOutputTypes['public']['MediaLibraryItem']['id'];
@@ -3198,11 +3202,12 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['MediaLibraryItem']['updatedAt'];
     year: FieldOutputTypes['public']['MediaLibraryItem']['year'];
     anime: public_Anime | null;
+    book: public_Book | null;
     files: public_MediaFile[];
     library: public_MediaLibrary;
     movie: public_Movie | null;
     tv: public_Tv | null;
-    readonly [RelationKeys]?: 'anime' | 'files' | 'library' | 'movie' | 'tv';
+    readonly [RelationKeys]?: 'anime' | 'book' | 'files' | 'library' | 'movie' | 'tv';
   };
   export type public_MediaPlaybackProgress = {
     completed: FieldOutputTypes['public']['MediaPlaybackProgress']['completed'];
@@ -11227,7 +11232,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['filePath'] }];
+              uniques: readonly [{ readonly columns: readonly ['libraryId', 'filePath'] }];
               indexes: readonly [
                 {
                   readonly name: 'MediaFile_itemId_idx_41357140';
@@ -11273,6 +11278,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
                   };
+                  readonly many: false;
+                };
+                readonly bucketName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -11392,7 +11403,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['slug'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['bucketName'] },
+                { readonly columns: readonly ['slug'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'MediaLibrary_order_idx_0202ea31';
@@ -11477,6 +11491,12 @@ type ContractBase = Omit<
             readonly MediaLibraryItem: {
               columns: {
                 readonly animeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly bookId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
@@ -11576,6 +11596,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'MediaLibraryItem_bookId_idx_3eec38a3';
+                  readonly prefix: 'MediaLibraryItem_bookId_idx';
+                  readonly columns: readonly ['bookId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'MediaLibraryItem_libraryId_idx_fe5bc3c2';
                   readonly prefix: 'MediaLibraryItem_libraryId_idx';
                   readonly columns: readonly ['libraryId'];
@@ -11610,6 +11636,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Anime';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['bookId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -20828,7 +20866,7 @@ type ContractBase = Omit<
             };
             readonly MediaLibraryType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['ANIME', 'TV', 'MOVIE'];
+              readonly values: readonly ['ANIME', 'TV', 'MOVIE', 'BOOK'];
             };
             readonly MediaStatus: {
               readonly kind: 'valueSet';
@@ -22880,6 +22918,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'BookGenre';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookId'];
+                };
+              };
+              readonly libraryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -26949,6 +26998,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly bucketName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -27049,6 +27102,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly autoWatch: { readonly column: 'autoWatch' };
+                readonly bucketName: { readonly column: 'bucketName' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly icon: { readonly column: 'icon' };
                 readonly id: { readonly column: 'id' };
@@ -27129,6 +27183,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly bookId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -27201,6 +27259,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly book: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Book' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['bookId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly files: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -27251,6 +27318,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly animeId: { readonly column: 'animeId' };
+                readonly bookId: { readonly column: 'bookId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly folderPath: { readonly column: 'folderPath' };
                 readonly id: { readonly column: 'id' };
@@ -35199,6 +35267,7 @@ type ContractBase = Omit<
               { readonly name: 'ANIME'; readonly value: 'ANIME' },
               { readonly name: 'TV'; readonly value: 'TV' },
               { readonly name: 'MOVIE'; readonly value: 'MOVIE' },
+              { readonly name: 'BOOK'; readonly value: 'BOOK' },
             ];
           };
           readonly MediaStatus: {
@@ -35529,6 +35598,7 @@ type ContractBase = Omit<
             { readonly name: 'ANIME'; readonly value: 'ANIME' },
             { readonly name: 'TV'; readonly value: 'TV' },
             { readonly name: 'MOVIE'; readonly value: 'MOVIE' },
+            { readonly name: 'BOOK'; readonly value: 'BOOK' },
           ];
           readonly MediaStatus: readonly [
             { readonly name: 'RELEASED'; readonly value: 'RELEASED' },

@@ -79,6 +79,18 @@ interface FfprobeOutput {
 
 const TEXT_SUB_CODECS = new Set(["subrip", "srt", "ass", "ssa", "webvtt", "mov_text", "text"])
 
+export function probeBookFile(fileName: string): ProbedMediaInfo {
+  const lower = fileName.toLowerCase()
+  const container = lower.endsWith(".pdf") ? "pdf" : "epub"
+  return {
+    container,
+    isHdr: false,
+    audioTracks: [],
+    subtitleTracks: [],
+    chapters: [],
+  }
+}
+
 export async function probeMediaFile(filePath: string): Promise<ProbedMediaInfo> {
   const proc = Bun.spawn(
     ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", "-show_chapters", filePath],

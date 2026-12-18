@@ -4,6 +4,8 @@ import path from "node:path"
 
 export const VIDEO_EXTENSIONS = new Set([".mkv", ".mp4", ".m4v", ".webm", ".mov", ".ts", ".m2ts", ".avi"])
 
+export const BOOK_EXTENSIONS = new Set([".epub", ".pdf"])
+
 export const SUBTITLE_EXTENSIONS = new Set([".srt", ".vtt", ".ass", ".ssa"])
 
 export const DEFAULT_SCROBBLE_THRESHOLD = 90
@@ -24,6 +26,12 @@ export const MIME_BY_EXT: Record<string, string> = {
   ".ts": "video/mp2t",
   ".m2ts": "video/mp2t",
   ".avi": "video/x-msvideo",
+  ".epub": "application/epub+zip",
+  ".pdf": "application/pdf",
+  ".srt": "application/x-subrip",
+  ".vtt": "text/vtt",
+  ".ass": "text/x-ssa",
+  ".ssa": "text/x-ssa",
 }
 
 /**

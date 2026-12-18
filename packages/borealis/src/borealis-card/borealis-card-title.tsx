@@ -20,7 +20,7 @@ export function BorealisCardTitle({ className, showSubtitle: overrideShowSubtitl
   const descriptionText = data.description || data.hoverDetails?.description
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-0.5 px-1 py-1.5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-0.5 px-2.5 py-2", className)}>
       {data.href && data.href !== "#" ? (
         <Link href={data.href} title={data.title} className={cn("block truncate font-mono text-xs font-bold text-foreground transition-colors hover:text-primary-vibrant hover:underline sm:text-sm", titleClassName)}>
           {data.title}

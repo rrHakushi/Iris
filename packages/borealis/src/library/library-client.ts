@@ -2,7 +2,7 @@ export interface AccessibleLibrary {
   id: string
   name: string
   slug: string
-  type: "ANIME" | "TV" | "MOVIE"
+  type: "ANIME" | "TV" | "MOVIE" | "BOOK"
   icon?: string | null
   scrobbleThreshold: number
   scanStatus: "IDLE" | "SCANNING" | "ERROR"
@@ -10,6 +10,7 @@ export interface AccessibleLibrary {
 }
 
 export interface AdminLibraryRecord extends AccessibleLibrary {
+  bucketName?: string | null
   paths: string[]
   order: number
   autoWatch: boolean
@@ -23,11 +24,12 @@ export interface AdminLibraryRecord extends AccessibleLibrary {
 export interface LibraryGridItem {
   id: string
   libraryId: string
+  folder?: string | null
   title: string
   titleSecondary?: string | null
   titleNative?: string | null
   year?: number | null
-  mediaType: "ANIME" | "TV" | "MOVIE"
+  mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"
   borealisId: number | null
   coverImage?: string | null
   bannerImage?: string | null
@@ -40,6 +42,14 @@ export interface LibraryGridItem {
   genres?: string[]
   fileCount: number
   firstFileId: string | null
+  bookMeta?: {
+    author?: string | null
+    totalPages?: number | null
+    totalChapters?: number | null
+    currentPage?: number | null
+    currentChapter?: number | null
+    progressPct?: number | null
+  } | null
 }
 
 export interface ContinueWatchingItem {
@@ -114,7 +124,7 @@ export interface LibraryItemDetailResponse {
   library: {
     id: string
     name: string
-    type: "ANIME" | "TV" | "MOVIE"
+    type: "ANIME" | "TV" | "MOVIE" | "BOOK"
     scrobbleThreshold: number
   }
   item: {
@@ -123,7 +133,7 @@ export interface LibraryItemDetailResponse {
     subtitle?: string | null
     year?: number | null
     folderPath: string
-    mediaType: "ANIME" | "TV" | "MOVIE"
+    mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"
     animeId?: number | null
     tvId?: number | null
     movieId?: number | null
@@ -190,7 +200,7 @@ export interface PlaybackManifest {
     title: string
     coverImage?: string | null
     bannerImage?: string | null
-    mediaType: "ANIME" | "TV" | "MOVIE"
+    mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"
     borealisId: number | null
     scrobbleThreshold: number
   }
@@ -261,13 +271,27 @@ export const borealisLibraryClient = {
   getLibraryItemDetail: (libraryId: string, itemId: string) =>
     apiFetch<LibraryItemDetailResponse>(`/borealis/library/${libraryId}/items/${itemId}`),
 
-  fixItemMatch: (libraryId: string, itemId: string, body: { mediaType: "ANIME" | "TV" | "MOVIE"; mediaId: number; seasonNumber?: number | null; lockMatch?: boolean }) =>
+  fixItemMatch: (libraryId: string, itemId: string, body: { mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"; mediaId: number; seasonNumber?: number | null; lockMatch?: boolean }) =>
     apiFetch(`/borealis/library/${libraryId}/items/${itemId}/match`, {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
-  findPlayableForMedia: (mediaType: "anime" | "tv" | "movie", mediaId: number) =>
+  moveItemToFolder: (libraryId: string, itemId: string, folder: string | null) =>
+    apiFetch<{ success: boolean; folder: string | null; folderPath: string }>(
+      `/borealis/library/${libraryId}/items/${itemId}/folder`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ folder }),
+      }
+    ),
+
+  deleteItem: (libraryId: string, itemId: string) =>
+    apiFetch<{ success: boolean }>(`/borealis/library/${libraryId}/items/${itemId}`, {
+      method: "DELETE",
+    }),
+
+  findPlayableForMedia: (mediaType: "anime" | "tv" | "movie" | "book", mediaId: number) =>
     apiFetch<{
       available: boolean
       matches: Array<{
@@ -382,10 +406,72 @@ export const borealisLibraryClient = {
   listAdminLibraries: () =>
     apiFetch<{ allowedRoots: string[]; libraries: AdminLibraryRecord[] }>("/borealis/library/admin/libraries"),
 
+  uploadFile: async (
+    libraryId: string,
+    file: File,
+    folder?: string,
+    onProgress?: (progress: { loaded: number; total: number; percent: number }) => void
+  ) => {
+    const presign = await apiFetch<{
+      mode: "presigned" | "direct"
+      uploadUrl: string
+      bucketName: string
+      objectKey: string
+      contentType: string
+    }>(`/borealis/library/${libraryId}/upload/presign`, {
+      method: "POST",
+      body: JSON.stringify({
+        fileName: file.name,
+        folder: folder?.trim() || undefined,
+        contentType: file.type || undefined,
+      }),
+    })
+
+    const targetUrl =
+      presign.mode === "presigned"
+        ? presign.uploadUrl
+        : typeof window !== "undefined" &&
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+          ? `http://${window.location.hostname}:4000${presign.uploadUrl}`
+          : `${getBorealisApiBase()}${presign.uploadUrl}`
+
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open("PUT", targetUrl)
+      if (presign.mode === "direct") {
+        xhr.withCredentials = true
+      }
+      if (presign.contentType) {
+        xhr.setRequestHeader("Content-Type", presign.contentType)
+      }
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && onProgress) {
+          onProgress({
+            loaded: ev.loaded,
+            total: ev.total,
+            percent: Math.min(100, Math.round((ev.loaded / ev.total) * 100)),
+          })
+        }
+      }
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve()
+        else reject(new Error(xhr.responseText || `Upload failed (${xhr.status})`))
+      }
+      xhr.onerror = () => reject(new Error("Network error during upload"))
+      xhr.send(file)
+    })
+
+    if (presign.mode === "presigned") {
+      await apiFetch(`/borealis/library/${libraryId}/upload/complete`, { method: "POST" })
+    }
+
+    return { success: true, bucketName: presign.bucketName, key: presign.objectKey, size: file.size }
+  },
+
   createLibrary: (body: {
     name: string
-    type: "ANIME" | "TV" | "MOVIE"
-    paths: string[]
+    type: "ANIME" | "TV" | "MOVIE" | "BOOK"
+    paths?: string[]
     scrobbleThreshold?: number
     autoWatch?: boolean
     isPublic?: boolean
@@ -400,8 +486,8 @@ export const borealisLibraryClient = {
     libraryId: string,
     body: Partial<{
       name: string
-      type: "ANIME" | "TV" | "MOVIE"
-      paths: string[]
+      type: "ANIME" | "TV" | "MOVIE" | "BOOK"
+      paths?: string[]
       scrobbleThreshold: number
       autoWatch: boolean
       isPublic: boolean

@@ -1,7 +1,7 @@
 import path from "node:path"
-import { SUBTITLE_EXTENSIONS, VIDEO_EXTENSIONS } from "./library.constants"
+import { BOOK_EXTENSIONS, SUBTITLE_EXTENSIONS, VIDEO_EXTENSIONS } from "./library.constants"
 
-export type LibraryMediaKind = "ANIME" | "TV" | "MOVIE"
+export type LibraryMediaKind = "ANIME" | "TV" | "MOVIE" | "BOOK"
 
 export interface ExternalIdHints {
   tmdbId?: number
@@ -168,8 +168,8 @@ export class DefaultJellyfinMediaParser implements IMediaParser {
     // Combine folder + filename for external ID tags
     const externalIds = extractExternalIds(rel)
 
-    if (libraryType === "MOVIE") {
-      // Movie (Year)/Movie (Year).mkv or flat Movie (Year).mkv
+    if (libraryType === "MOVIE" || libraryType === "BOOK") {
+      // Movie (Year)/Movie (Year).mkv or Book Title (Year)/Book.epub or flat Title.pdf
       const parentDir = segments.length >= 2 ? segments[segments.length - 2] : ""
       const sourceText = parentDir || stem
       const year = extractYear(sourceText) ?? extractYear(stem)
@@ -234,6 +234,10 @@ export const defaultMediaParser = new DefaultJellyfinMediaParser()
 
 export function isVideoFile(filePath: string): boolean {
   return VIDEO_EXTENSIONS.has(path.extname(filePath).toLowerCase())
+}
+
+export function isBookFile(filePath: string): boolean {
+  return BOOK_EXTENSIONS.has(path.extname(filePath).toLowerCase())
 }
 
 /**

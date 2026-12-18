@@ -20,14 +20,23 @@ export const BorealisLibraryModel = {
   }),
 
   byMediaParams: t.Object({
-    mediaType: t.Union([t.Literal("anime"), t.Literal("tv"), t.Literal("movie"), t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE")]),
+    mediaType: t.Union([
+      t.Literal("anime"),
+      t.Literal("tv"),
+      t.Literal("movie"),
+      t.Literal("book"),
+      t.Literal("ANIME"),
+      t.Literal("TV"),
+      t.Literal("MOVIE"),
+      t.Literal("BOOK"),
+    ]),
     mediaId: t.Numeric({ minimum: 1 }),
   }),
 
   createLibraryBody: t.Object({
     name: t.String({ minLength: 1, maxLength: 80 }),
-    type: t.Union([t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE")]),
-    paths: t.Array(t.String({ minLength: 1 }), { minItems: 1 }),
+    type: t.Union([t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE"), t.Literal("BOOK")]),
+    paths: t.Optional(t.Array(t.String())),
     icon: t.Optional(t.Nullable(t.String())),
     scrobbleThreshold: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
     autoWatch: t.Optional(t.Boolean()),
@@ -38,8 +47,8 @@ export const BorealisLibraryModel = {
 
   updateLibraryBody: t.Object({
     name: t.Optional(t.String({ minLength: 1, maxLength: 80 })),
-    type: t.Optional(t.Union([t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE")])),
-    paths: t.Optional(t.Array(t.String({ minLength: 1 }), { minItems: 1 })),
+    type: t.Optional(t.Union([t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE"), t.Literal("BOOK")])),
+    paths: t.Optional(t.Array(t.String())),
     icon: t.Optional(t.Nullable(t.String())),
     order: t.Optional(t.Integer({ minimum: 0 })),
     scrobbleThreshold: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
@@ -61,7 +70,7 @@ export const BorealisLibraryModel = {
   }),
 
   fixMatchBody: t.Object({
-    mediaType: t.Union([t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE")]),
+    mediaType: t.Union([t.Literal("ANIME"), t.Literal("TV"), t.Literal("MOVIE"), t.Literal("BOOK")]),
     mediaId: t.Integer({ minimum: 1 }),
     seasonNumber: t.Optional(t.Nullable(t.Integer({ minimum: 0 }))),
     lockMatch: t.Optional(t.Boolean()),

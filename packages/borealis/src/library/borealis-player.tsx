@@ -29,6 +29,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { borealisLibraryClient } from "./library-client"
 import { useGlobalMediaPlayer } from "./global-media-player-provider"
+import { BookReader } from "./book-reader"
 
 export interface BorealisPlayerProps {
   fileId: string
@@ -210,6 +211,10 @@ export function BorealisPlayer({ fileId }: BorealisPlayerProps) {
         </Button>
       </div>
     )
+  }
+
+  if (manifest && (manifest.item.mediaType === "BOOK" || manifest.file.container === "pdf" || manifest.file.container === "epub")) {
+    return <BookReader manifest={manifest} />
   }
 
   return (

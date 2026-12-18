@@ -132,8 +132,8 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
   const manifestRef = useRef<PlaybackManifest | null>(null)
   manifestRef.current = manifest
   const closePlayerRef = useRef<() => void>(() => {})
-  const pendingScoreRef = useRef<{ mediaType: "ANIME" | "TV" | "MOVIE"; borealisId: number; title: string } | null>(null)
-  const [scorePrompt, setScorePrompt] = useState<{ mediaType: "ANIME" | "TV" | "MOVIE"; borealisId: number; title: string } | null>(null)
+  const pendingScoreRef = useRef<{ mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"; borealisId: number; title: string } | null>(null)
+  const [scorePrompt, setScorePrompt] = useState<{ mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"; borealisId: number; title: string } | null>(null)
   const [selectedScore, setSelectedScore] = useState<number>(8)
   const [savingScore, setSavingScore] = useState(false)
   const [remotePlayback, setRemotePlayback] = useState<RemotePlaybackState | null>(null)
@@ -444,6 +444,11 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
       try {
         const m = await borealisLibraryClient.getPlaybackManifest(fileId)
         setManifest(m)
+
+        if (m.item.mediaType === "BOOK" || m.file.container === "pdf" || m.file.container === "epub") {
+          setLoading(false)
+          return
+        }
 
         const cap = await probeVideoCodecSupport(m.file.videoMimeCodec, m.file.width, m.file.height)
         setCapability(cap)
@@ -864,7 +869,13 @@ export function GlobalMediaPlayerProvider({ children }: { children: React.ReactN
                 setSavingScore(true)
                 try {
                   const cat =
-                    scorePrompt.mediaType === "ANIME" ? "anime" : scorePrompt.mediaType === "TV" ? "tv" : "movies"
+                    scorePrompt.mediaType === "ANIME"
+                      ? "anime"
+                      : scorePrompt.mediaType === "TV"
+                        ? "tv"
+                        : scorePrompt.mediaType === "BOOK"
+                          ? "books"
+                          : "movies"
                   const res = await fetch(`${getBorealisApiBase()}/borealis/lists/${cat}/${scorePrompt.borealisId}`, {
                     method: "POST",
                     credentials: "include",

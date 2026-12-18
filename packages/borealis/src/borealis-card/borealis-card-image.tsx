@@ -36,7 +36,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
   const effectiveOnScoreChange = onScoreChange ?? config.onScoreChange
 
   const containerClassName = cn(
-    "relative block w-full overflow-hidden rounded-(--radius-lg) bg-(--accent) outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
+    "relative block w-full overflow-hidden bg-(--accent) outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
     effectiveRatio === "square" && "aspect-square",
     (effectiveRatio === "poster" || !effectiveRatio) && "aspect-2/3 aspect-[2/3]",
     effectiveRatio === "video" && "aspect-video",
@@ -46,7 +46,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
   const content = (
     <>
       {data.image && !imageError ? (
-        <img src={data.image} alt={data.title} loading="lazy" onError={() => setImageError(true)} className="size-full rounded-xl object-cover" />
+        <img src={data.image} alt={data.title} loading="lazy" onError={() => setImageError(true)} className="size-full object-cover" />
       ) : (
         <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-grey-vibrant/60">
           {getEntityFallbackIcon(data.type)}

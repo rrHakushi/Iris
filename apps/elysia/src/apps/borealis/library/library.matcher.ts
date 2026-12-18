@@ -1,14 +1,15 @@
 import { prisma } from "@NamelessLiberty/db"
-import { searchAnimeRaw, searchMovieRaw, searchTvRaw } from "../search/search-query.helper"
+import { searchAnimeRaw, searchBookRaw, searchMovieRaw, searchTvRaw } from "../search/search-query.helper"
 import { BorealisExternalSearchServ } from "../search/external-search.serv"
 import { MediaQueueManager } from "../sync/media.queue"
 import type { ExternalIdHints, LibraryMediaKind } from "./library.parser"
 
 export interface MatchCandidate {
-  mediaType: "ANIME" | "TV" | "MOVIE"
+  mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"
   animeId?: number
   tvId?: number
   movieId?: number
+  bookId?: number
   title: string
   year?: number | null
   score: number
@@ -206,6 +207,37 @@ export class DefaultBorealisMatcher implements IMetadataMatcher {
       return best
     }
 
+    if (libraryType === "BOOK") {
+      let { items } = await searchBookRaw(title, 10, 0)
+      const pickBestBook = (list: typeof items): MatchCandidate | null => {
+        let best: MatchCandidate | null = null
+        for (const item of list as Array<{
+          id: number
+          titlePrimary: string
+          titleSecondary?: string | null
+          subtitle?: string | null
+          releaseDateYear?: number | null
+        }>) {
+          const score = scoreTitleMatch(title, [item.titlePrimary, item.titleSecondary, item.subtitle], year, item.releaseDateYear)
+          if (score >= 0.7 && (!best || score > best.score)) {
+            best = { mediaType: "BOOK", bookId: item.id, title: item.titlePrimary, year: item.releaseDateYear, score }
+          }
+        }
+        return best
+      }
+      let best = pickBestBook(items)
+      if (!best || best.score < 0.85) {
+        await BorealisExternalSearchServ.enqueueSearchFetch("books", title, 10).catch(() => [])
+        ;({ items } = await searchBookRaw(title, 10, 0))
+        const extBest = pickBestBook(items)
+        if (extBest && (!best || extBest.score > best.score)) best = extBest
+      }
+      if (best?.bookId) {
+        await ensureSyncedMetadata("BOOK", best.bookId)
+      }
+      return best
+    }
+
     let { items } = await searchMovieRaw(title, 10, 0)
     const pickBestMovie = (list: typeof items): MatchCandidate | null => {
       let best: MatchCandidate | null = null
@@ -237,7 +269,7 @@ export class DefaultBorealisMatcher implements IMetadataMatcher {
   }
 }
 
-async function ensureSyncedMetadata(mediaType: "ANIME" | "TV" | "MOVIE", id: number): Promise<void> {
+async function ensureSyncedMetadata(mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK", id: number): Promise<void> {
   try {
     if (mediaType === "ANIME") {
       const row = await prisma.orm.public.Anime.where({ id }).select("id", "anilistId", "alUpdatedAt", "updatedAt", "status").first()
@@ -248,6 +280,11 @@ async function ensureSyncedMetadata(mediaType: "ANIME" | "TV" | "MOVIE", id: num
       const row = await prisma.orm.public.Tv.where({ id }).select("id", "tvDBId", "tvdbUpdatedAt", "updatedAt", "status").first()
       if (row) {
         MediaQueueManager.queueIfStale("TV", id, { updatedAt: row.updatedAt, status: row.status, tvdbUpdatedAt: row.tvdbUpdatedAt }, row.tvDBId)
+      }
+    } else if (mediaType === "BOOK") {
+      const row = await prisma.orm.public.Book.where({ id }).select("id", "googleBookId", "googleBooksUpdatedAt", "updatedAt", "status").first()
+      if (row) {
+        MediaQueueManager.queueIfStale("BOOK", id, { updatedAt: row.updatedAt, status: row.status, googleBooksUpdatedAt: row.googleBooksUpdatedAt }, row.googleBookId)
       }
     } else {
       const row = await prisma.orm.public.Movie.where({ id }).select("id", "tvDBId", "tvdbUpdatedAt", "updatedAt", "status").first()

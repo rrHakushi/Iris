@@ -18,7 +18,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
-import { IconFolderOpen, IconPlus, IconRefresh, IconTrash } from "@NamelessLiberty/hephaestus/icons"
+import { IconPlus, IconRefresh, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { borealisLibraryClient, type AdminLibraryRecord } from "../../library/library-client"
 
 export interface LibrarySettingsTabProps {
@@ -41,24 +41,15 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
 
   // Admin Library Management
   const [libraries, setLibraries] = useState<AdminLibraryRecord[]>([])
-  const [allowedRoots, setAllowedRoots] = useState<string[]>([])
   const [loadingLibs, setLoadingLibs] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
 
   // Create form
   const [name, setName] = useState("")
-  const [type, setType] = useState<"ANIME" | "TV" | "MOVIE">("ANIME")
-  const [pathsText, setPathsText] = useState("")
+  const [type, setType] = useState<"ANIME" | "TV" | "MOVIE" | "BOOK">("ANIME")
   const [threshold, setThreshold] = useState(90)
-  const [autoWatch, setAutoWatch] = useState(true)
   const [isPublic, setIsPublic] = useState(true)
   const [creating, setCreating] = useState(false)
-
-  // Directory browser modal
-  const [browseOpen, setBrowseOpen] = useState(false)
-  const [browseCurrent, setBrowseCurrent] = useState<string | null>(null)
-  const [browseParent, setBrowseParent] = useState<string | null>(null)
-  const [browseDirs, setBrowseDirs] = useState<Array<{ name: string; path: string }>>([])
 
   const loadData = useCallback(async () => {
     try {
@@ -76,11 +67,6 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
     try {
       const res = await borealisLibraryClient.listAdminLibraries()
       setLibraries(res.libraries)
-      setAllowedRoots(res.allowedRoots)
-      const firstRoot = res.allowedRoots[0]
-      if (!pathsText && firstRoot) {
-        setPathsText(firstRoot)
-      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load libraries")
     } finally {
@@ -109,26 +95,10 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
     }
   }
 
-  const openBrowser = async (dirPath?: string) => {
-    try {
-      const res = await borealisLibraryClient.browseFs(dirPath)
-      setBrowseCurrent(res.currentPath)
-      setBrowseParent(res.parentPath)
-      setBrowseDirs(res.directories)
-      setBrowseOpen(true)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to browse server folders")
-    }
-  }
-
   const handleCreateLibrary = async (e: React.FormEvent) => {
     e.preventDefault()
-    const paths = pathsText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean)
-    if (!name.trim() || paths.length === 0) {
-      toast.error("Name and at least one folder path are required")
+    if (!name.trim()) {
+      toast.error("Library name is required")
       return
     }
     setCreating(true)
@@ -136,12 +106,11 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
       await borealisLibraryClient.createLibrary({
         name: name.trim(),
         type,
-        paths,
         scrobbleThreshold: threshold,
-        autoWatch,
+        autoWatch: true,
         isPublic,
       })
-      toast.success(`Library "${name.trim()}" created`)
+      toast.success(`Library "${name.trim()}" created with private RustFS bucket`)
       setCreateOpen(false)
       setName("")
       await loadData()
@@ -214,8 +183,7 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
             <div>
               <h3 className="text-sm font-semibold">Media Libraries</h3>
               <p className="text-xs text-muted-foreground">
-                Map server folders to Borealis libraries. Allowed roots:{" "}
-                <span className="font-mono">{allowedRoots.join(", ") || "/media"}</span>
+                Each library gets its own private RustFS bucket for media or book uploads.
               </p>
             </div>
             <Button onClick={() => setCreateOpen(true)}>
@@ -248,7 +216,9 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
                         {lib.itemCount} items · {lib.scrobbleThreshold}% scrobble
                       </span>
                     </div>
-                    <div className="truncate font-mono text-xs text-muted-foreground">{lib.paths.join(", ")}</div>
+                    <div className="truncate font-mono text-xs text-muted-foreground">
+                      RustFS bucket: {lib.bucketName || "(pending)"}
+                    </div>
                     {lib.lastScanError && <div className="text-xs text-destructive">{lib.lastScanError}</div>}
                   </div>
 
@@ -296,13 +266,13 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Add Media Library</DialogTitle>
-            <DialogDescription>Configure a watched folder and Borealis metadata type.</DialogDescription>
+            <DialogDescription>Creates a private RustFS bucket for this library and configures Borealis metadata matching.</DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateLibrary} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="lib-name">Library Name</Label>
-              <Input id="lib-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Anime" required />
+              <Input id="lib-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Books / Anime / Movies" required />
             </div>
 
             <div className="space-y-1.5">
@@ -310,32 +280,18 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
               <select
                 id="lib-type"
                 value={type}
-                onChange={(e) => setType(e.target.value as "ANIME" | "TV" | "MOVIE")}
+                onChange={(e) => setType(e.target.value as "ANIME" | "TV" | "MOVIE" | "BOOK")}
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
               >
                 <option value="ANIME">Anime</option>
                 <option value="TV">TV Shows</option>
                 <option value="MOVIE">Movies</option>
+                <option value="BOOK">Books (EPUB / PDF)</option>
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="lib-paths">Folder Paths (one per line)</Label>
-                <Button type="button" variant="outline" onClick={() => void openBrowser()}>
-                  <IconFolderOpen className="mr-1.5 size-3.5" />
-                  Browse
-                </Button>
-              </div>
-              <textarea
-                id="lib-paths"
-                rows={3}
-                value={pathsText}
-                onChange={(e) => setPathsText(e.target.value)}
-                placeholder="/media/anime"
-                className="w-full rounded-md border border-input bg-background p-2 font-mono text-xs"
-                required
-              />
+            <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              A private RustFS bucket will be created automatically for this library. Upload files directly from the library page.
             </div>
 
             <div className="space-y-1.5">
@@ -349,11 +305,6 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
                 onChange={(e) => setThreshold(Number(e.target.value))}
                 className="w-full accent-primary"
               />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Label>Watch folders automatically</Label>
-              <Switch checked={autoWatch} onCheckedChange={setAutoWatch} />
             </div>
 
             <div className="flex items-center justify-between">
@@ -373,53 +324,6 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Server Directory Browser Dialog */}
-      <Dialog open={browseOpen} onOpenChange={setBrowseOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Select Server Folder</DialogTitle>
-            <DialogDescription className="truncate font-mono text-xs">{browseCurrent ?? "Allowed Roots"}</DialogDescription>
-          </DialogHeader>
-
-          <div className="max-h-72 space-y-1 overflow-y-auto">
-            {browseParent && (
-              <button
-                type="button"
-                onClick={() => void openBrowser(browseParent)}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-accent"
-              >
-                <span>.. (Parent Directory)</span>
-              </button>
-            )}
-            {browseDirs.map((dir) => (
-              <div key={dir.path} className="flex items-center justify-between gap-2 rounded-md px-2 py-1 hover:bg-accent">
-                <button
-                  type="button"
-                  onClick={() => void openBrowser(dir.path)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs"
-                >
-                  <IconFolderOpen className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{dir.name}</span>
-                </button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="h-6 px-2 text-[11px]"
-                  onClick={() => {
-                    setPathsText((prev) => {
-                      const lines = prev.split("\n").map((s) => s.trim()).filter(Boolean)
-                      return lines.includes(dir.path) ? prev : [...lines, dir.path].join("\n")
-                    })
-                    setBrowseOpen(false)
-                  }}
-                >
-                  Add
-                </Button>
-              </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

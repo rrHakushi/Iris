@@ -20,7 +20,7 @@ export interface FixMatchDialogProps {
   onOpenChange: (open: boolean) => void
   libraryId: string
   itemId: string
-  mediaType: "ANIME" | "TV" | "MOVIE"
+  mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"
   initialQuery: string
   onMatched: () => void
 }
@@ -53,7 +53,7 @@ export function FixMatchDialog({
     if (!q.trim()) return
     setSearching(true)
     try {
-      const cat = mediaType === "ANIME" ? "anime" : mediaType === "TV" ? "tv" : "movies"
+      const cat = mediaType === "ANIME" ? "anime" : mediaType === "TV" ? "tv" : mediaType === "BOOK" ? "books" : "movies"
       const res = await fetch(
         `${getBorealisApiBase()}/borealis/search?q=${encodeURIComponent(q.trim())}&category=${cat}&limit=15&external=true`,
         { credentials: "include" }

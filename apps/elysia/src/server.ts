@@ -391,6 +391,7 @@ export function startServer(port?: number) {
     {
       port: resolvedPort,
       idleTimeout: 255,
+      maxRequestBodySize: 10 * 1024 * 1024 * 1024,
     },
     ({ hostname, port }) => {
       console.info(`Server ${process.pid} listening on http://${hostname}:${port}`)

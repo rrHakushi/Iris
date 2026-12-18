@@ -307,9 +307,9 @@ export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDeta
 
       {/* Main Tab Content Pane */}
       <main className="w-full flex-1 px-4 pt-4 pb-8 sm:px-6 lg:px-8">
-        {validActiveTab === "watch" && (media.category === "anime" || media.category === "tv" || media.category === "movies") && (
+        {validActiveTab === "watch" && (media.category === "anime" || media.category === "tv" || media.category === "movies" || media.category === "books") && (
           <LibraryPlaybackSection
-            mediaType={media.category === "anime" ? "anime" : media.category === "tv" ? "tv" : "movie"}
+            mediaType={media.category === "anime" ? "anime" : media.category === "tv" ? "tv" : media.category === "books" ? "book" : "movie"}
             mediaId={Number(media.id)}
             title={media.titlePrimary}
           />
