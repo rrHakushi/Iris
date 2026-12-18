@@ -98,6 +98,11 @@ model User {
     reliquaryBookmarks      ReliquaryBookmark[]     @relation("ReliquaryBookmarks")
     reliquaryRecentVisits   ReliquaryRecentVisit[]  @relation("ReliquaryRecentVisits")
 
+    // BOREALIS MEDIA LIBRARY RELATIONS
+    mediaLibraryAccess   MediaLibraryAccess[]    @relation("UserMediaLibraryAccess")
+    mediaPlaybackProgress MediaPlaybackProgress[] @relation("UserMediaPlaybackProgress")
+    mediaUserPreference  MediaUserPreference?    @relation("UserMediaPreference")
+
     createdAt DateTime @default(now())
     updatedAt DateTime @onCreate(now()) @onUpdate(now())
 

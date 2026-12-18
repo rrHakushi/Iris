@@ -8,11 +8,6 @@ import * as React from "react"
 export type InputCodeSize = "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link InputCode} slots.
- */
-export type InputCodeBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * State for a single character slot in {@link InputCode}.
  */
 export interface InputCodeSlotState {
@@ -32,8 +27,6 @@ export interface InputCodeContextValue {
   slots: InputCodeSlotState[]
   /** Slot size token. */
   size: InputCodeSize
-  /** Slot border radius token. */
-  borderRadius: InputCodeBorderRadius
   /** Whether the code input is in an invalid state. */
   invalid: boolean
   /** Whether the code input is disabled. */

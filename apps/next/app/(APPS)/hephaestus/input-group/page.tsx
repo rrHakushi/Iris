@@ -13,7 +13,6 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  InputGroupBorderRadius,
   InputGroupEffect,
   InputGroupSize,
 } from "@NamelessLiberty/hephaestus"
@@ -27,7 +26,6 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 
 const SIZES: InputGroupSize[] = ["s", "m", "l"]
-const RADII: InputGroupBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: InputGroupEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
@@ -43,7 +41,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -61,7 +59,6 @@ function OptionRow<T extends string>({
 
 function InputGroupPlayground() {
   const [size, setSize] = React.useState<InputGroupSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<InputGroupBorderRadius>("m")
   const [effect, setEffect] = React.useState<InputGroupEffect>("none")
   const [invalid, setInvalid] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
@@ -75,7 +72,6 @@ function InputGroupPlayground() {
         <div className="w-full max-w-md">
           <InputGroup
             size={size}
-            borderRadius={borderRadius}
             effect={effect}
             invalid={invalid}
             disabled={disabled}
@@ -86,7 +82,7 @@ function InputGroupPlayground() {
             <InputGroupInput placeholder="namelessliberty.dev" />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
-                size="icon-xs"
+                size="xs"
                 aria-label="Copy URL"
                 onClick={() => setCopied((prev) => !prev)}
               >
@@ -99,15 +95,9 @@ function InputGroupPlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
         <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">States</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">States</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="xs"
@@ -137,7 +127,7 @@ export default function InputGroupShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Input Group</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Composite input container supporting inline and block addons, text labels, action buttons, and textareas.
         </p>
       </header>
@@ -168,7 +158,7 @@ export default function InputGroupShowcasePage() {
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
-                size="icon-xs"
+                size="xs"
                 aria-label="Toggle visibility"
                 onClick={() => setShowPassword((prev) => !prev)}
               >

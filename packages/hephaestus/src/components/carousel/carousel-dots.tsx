@@ -43,7 +43,7 @@ export function CarouselDots({ className, ...props }: CarouselDotsProps) {
               "h-2 cursor-pointer rounded-full transition-all duration-150 outline-none focus-visible:shadow-(--focus-ring)",
               isActive
                 ? "w-5 bg-(--color-primary-vibrant)"
-                : "w-2 bg-(--accent) hover:bg-(--color-dim-pastel)"
+                : "w-2 bg-(--accent) hover:bg-(--color-grey-vibrant)"
             )}
           />
         )

@@ -6,7 +6,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "dev": "infisical run --env=dev -- bun --watch src/index.ts --dev",
+    "dev": "bun -e \"const cmd = ['bun', '--watch', 'src/index.ts', '--dev']; const args = process.env.IRIS_INFISICAL_MANAGED ? cmd : ['infisical', 'run', '--env=' + (process.env.INFISICAL_ENV || 'dev'), '--', ...cmd]; process.exit(Bun.spawnSync(args, { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\"",
     "build": "bun run typecheck",
     "typecheck": "tsc --noEmit",
     "start": "bun src/index.ts",

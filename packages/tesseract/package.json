@@ -21,8 +21,7 @@
   "dependencies": {
     "@NamelessLiberty/shared": "workspace:*",
     "@NamelessLiberty/hephaestus": "workspace:*",
-    "fflate": "^0.8.3",
-    "sonner": "^2.0.8"
+    "fflate": "^0.8.4"
   },
   "peerDependencies": {
     "next": "^16.0.0",
@@ -34,8 +33,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@workspace/typescript-config": "workspace:*",
-    "next": "^16.5.0",
-    "next-intl": "^4.16.3",
+    "next": "^16.5.1",
+    "next-intl": "^4.17.2",
     "typescript": "^7.0.2"
   }
 }

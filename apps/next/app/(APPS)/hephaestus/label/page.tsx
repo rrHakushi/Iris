@@ -24,7 +24,7 @@ export default function LabelPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Label
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible form label with size presets, required indicator, and peer
           disabled state awareness.
         </p>
@@ -49,7 +49,7 @@ export default function LabelPage() {
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-(--color-dim-pastel)">Size</p>
+            <p className="text-xs font-medium text-(--color-grey-vibrant)">Size</p>
             <ButtonGroup size="xs" attached>
               {SIZES.map((opt) => (
                 <Button
@@ -64,7 +64,7 @@ export default function LabelPage() {
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-(--color-dim-pastel)">
+            <p className="text-xs font-medium text-(--color-grey-vibrant)">
               Options
             </p>
             <div className="flex gap-2">

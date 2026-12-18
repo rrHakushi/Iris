@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useMemo, useEffect } from "react"
+import { useTranslations } from "next-intl"
 import { IconCalendar, IconCalendarEvent, IconChevronLeft, IconChevronRight } from "@NamelessLiberty/hephaestus/icons"
 import { Badge, Button, ButtonGroup, Card, cn } from "@NamelessLiberty/hephaestus"
 import { CalendarItemCard } from "./calendar-item-card"
@@ -14,9 +15,10 @@ interface CalendarMobileMonthViewProps {
   onSelectDay?: (date: Date, items: CalendarItem[]) => void
 }
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
 
 export function CalendarMobileMonthView({ currentDate, items, titlePreference, onSelectDay }: CalendarMobileMonthViewProps) {
+  const t = useTranslations("borealis.calendar")
   const today = useMemo(() => new Date(), [])
   const days = useMemo(() => getMonthGridDays(currentDate), [currentDate])
 
@@ -93,11 +95,11 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
   return (
     <div className="flex flex-col gap-4">
       {/* 1. Mini Month Interactive Matrix */}
-      <Card borderRadius="xl" className="gap-0 p-3 shadow-2xs">
+      <Card className="gap-0 p-3 shadow-2xs">
         {/* Weekday Row Header */}
-        <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-(--color-dim-pastel)">
-          {WEEKDAYS.map((day) => (
-            <div key={day}>{day}</div>
+        <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-(--color-grey-vibrant)">
+          {WEEKDAY_KEYS.map((day) => (
+            <div key={day}>{t(`weekdays.${day}`)}</div>
           ))}
         </div>
 
@@ -124,9 +126,13 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
                       ? "border border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/10 font-bold text-(--color-primary-vibrant)"
                       : day.isCurrentMonth
                         ? "text-(--foreground) hover:bg-(--accent)/60"
-                        : "text-(--color-dim-pastel)/40 hover:bg-(--accent)/30"
+                        : "text-(--color-grey-vibrant)/40 hover:bg-(--accent)/30"
                 )}
-                aria-label={`${day.date.toDateString()}${hasReleases ? `, ${dayItems.length} releases` : ""}`}
+                aria-label={
+                  hasReleases
+                    ? t("dayWithReleasesAriaLabel", { date: day.date.toDateString(), count: dayItems.length })
+                    : day.date.toDateString()
+                }
               >
                 {/* Day Number */}
                 <span className="text-xs leading-none">{day.date.getDate()}</span>
@@ -151,10 +157,10 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
       {/* 2. Selected Day Schedule Section */}
       <div className="flex flex-col gap-3">
         {/* Day Schedule Header */}
-        <Card borderRadius="xl" className="flex-row items-center justify-between gap-2 px-3.5 py-2.5 shadow-2xs">
+        <Card className="flex-row items-center justify-between gap-2 px-3.5 py-2.5 shadow-2xs">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-(--foreground)">{isSelectedToday ? "Today" : selectedFormattedDate}</h3>
-            {isSelectedToday && <span className="text-xs font-normal text-(--color-dim-pastel)">({selectedFormattedDate})</span>}
+            <h3 className="text-sm font-bold text-(--foreground)">{isSelectedToday ? t("today") : selectedFormattedDate}</h3>
+            {isSelectedToday && <span className="text-xs font-normal text-(--color-grey-vibrant)">({selectedFormattedDate})</span>}
             <Badge variant={selectedDayItems.length > 0 ? "primary" : "secondary"} size="xs" className="font-mono">
               {selectedDayItems.length}
             </Badge>
@@ -170,14 +176,14 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
                 startIcon={<IconCalendar className="size-3" />}
                 className="text-(--color-primary-vibrant) hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
               >
-                Today
+                {t("today")}
               </Button>
             )}
             <ButtonGroup size="s" attached>
-              <Button type="button" variant="outline" iconOnly onClick={handlePrevDay} aria-label="Previous day">
+              <Button type="button" variant="outline" iconOnly onClick={handlePrevDay} aria-label={t("prevDay")}>
                 <IconChevronLeft className="size-3.5" />
               </Button>
-              <Button type="button" variant="outline" iconOnly onClick={handleNextDay} aria-label="Next day">
+              <Button type="button" variant="outline" iconOnly onClick={handleNextDay} aria-label={t("nextDay")}>
                 <IconChevronRight className="size-3.5" />
               </Button>
             </ButtonGroup>
@@ -193,12 +199,12 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-(--border) bg-(--surface)/40 p-8 text-center">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-dim-pastel)">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-grey-vibrant)">
               <IconCalendarEvent className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-(--foreground)">No releases on this day</p>
-              <p className="text-[11px] text-(--color-dim-pastel)">Select a highlighted date with indicator dots above to view its releases.</p>
+              <p className="text-xs font-semibold text-(--foreground)">{t("noReleasesOnDay")}</p>
+              <p className="text-[11px] text-(--color-grey-vibrant)">{t("noReleasesOnDayDesc")}</p>
             </div>
           </div>
         )}

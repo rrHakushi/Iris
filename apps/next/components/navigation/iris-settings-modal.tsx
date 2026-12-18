@@ -29,9 +29,10 @@ import {
   IconSearch,
   IconDeviceDesktop,
   IconServer,
+  IconFolders,
 } from "@NamelessLiberty/hephaestus/icons"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 
 // Account Tabs (lazy-loaded on demand)
 const ProfileSettingsTab = dynamic(() => import("./settings-tabs/account/profile-tab").then((m) => m.ProfileSettingsTab), { ssr: false })
@@ -52,6 +53,7 @@ const SidebarSettingsTab = dynamic(() => import("./settings-tabs/customization/s
 const DockSettingsTab = dynamic(() => import("./settings-tabs/customization/dock-tab").then((m) => m.DockSettingsTab), { ssr: false })
 // @app:borealis:start
 const MediaPreferencesSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/media-preferences-tab").then((m) => m.MediaPreferencesSettingsTab), { ssr: false })
+const LibrarySettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/library/library-settings-tab").then((m) => m.LibrarySettingsTab), { ssr: false })
 const ListsImportSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then((m) => m.ListsImportSettingsTab), { ssr: false })
 const ListsExportSettingsTab = dynamic(() => import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then((m) => m.ListsExportSettingsTab), { ssr: false })
 // @app:borealis:end
@@ -72,7 +74,7 @@ const ServerSettingsTab = dynamic(() => import("./settings-tabs/server/server-ta
 import { useDevice } from "@NamelessLiberty/hephaestus"
 
 export type IrisSettingsCategory =
-  "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "import" | "export" | "accounts" | "search" | "app" | "server"
+  "profile" | "info" | "security" | "pass" | "apiKeys" | "connections" | "privacy" | "oauthApps" | "authorizedApps" | "appearance" | "sidebar" | "dock" | "mediaPreferences" | "library" | "import" | "export" | "accounts" | "search" | "app" | "server"
 
 export interface SettingItemMeta {
   id: IrisSettingsCategory
@@ -112,6 +114,8 @@ function renderTabContent(category: IrisSettingsCategory, onOpenChange: (open: b
     // @app:borealis:start
     case "mediaPreferences":
       return <MediaPreferencesSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
+    case "library":
+      return <LibrarySettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "import":
       return <ListsImportSettingsTab onOpenChange={onOpenChange} setFooterContent={setFooterContent} />
     case "export":
@@ -226,11 +230,18 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
         icon: IconDeviceMobile,
         group: t("groups.customization"),
       },
+      // Borealis
+      {
+        id: "library",
+        name: "Library",
+        icon: IconFolders,
+        group: "Borealis",
+      },
       {
         id: "mediaPreferences",
         name: t("tabs.media"),
         icon: IconMovie,
-        group: t("groups.customization"),
+        group: "Borealis",
       },
 
       // Lists
@@ -341,7 +352,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
           <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-3">
             {groupedNavItems.map((group) => (
               <div key={group.group} className="space-y-0.5">
-                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
+                <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon
@@ -355,10 +366,10 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                         }}
                         className={cn(
                           "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-xs font-medium transition-all",
-                          isSelected ? "border-primary/30 bg-primary/15 font-semibold text-primary shadow-2xs" : "border-transparent text-(--color-dim-pastel) hover:bg-primary/10 hover:text-primary"
+                          isSelected ? "border-primary/30 bg-primary-vibrant/15 font-semibold text-primary-vibrant shadow-2xs" : "border-transparent text-(--color-grey-vibrant) hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
                         )}
                       >
-                        <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary" : "text-primary/75 group-hover:text-primary")} />
+                        <Icon className={cn("size-4 shrink-0 transition-colors", isSelected ? "text-primary-vibrant" : "text-primary-vibrant/75 group-hover:text-primary-vibrant")} />
                         <span className="truncate">{item.name}</span>
                       </button>
                     )
@@ -412,7 +423,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
               </Button>
               <div className="mx-1 h-4 w-px shrink-0 bg-border/60" />
               <div className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-foreground">
-                <activeMobileItem.icon className="size-4 shrink-0 text-primary" />
+                <activeMobileItem.icon className="size-4 shrink-0 text-primary-vibrant" />
                 <span className="truncate">{activeMobileItem.name}</span>
               </div>
             </div>
@@ -431,7 +442,7 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
             <div className="animate-in space-y-5 p-4 duration-200 fade-in slide-in-from-left-4">
               {groupedNavItems.map((group) => (
                 <div key={group.group} className="space-y-2">
-                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-dim-pastel)/75 uppercase">{group.group}</div>
+                  <div className="px-2 text-[10px] font-bold tracking-wider text-(--color-grey-vibrant)/75 uppercase">{group.group}</div>
                   <div className="divide-y divide-border/40 overflow-hidden rounded-2xl border border-border/60 bg-(--surface)/60 shadow-2xs">
                     {group.items.map((item) => {
                       const Icon = item.icon
@@ -442,13 +453,13 @@ export function IrisSettingsModal({ open, onOpenChange, defaultCategory = "profi
                           onClick={() => {
                             setMobileCategory(item.id)
                           }}
-                          className="group flex w-full cursor-pointer items-center justify-between px-4 py-3 text-start text-xs font-medium text-foreground transition-all hover:bg-primary/10 hover:text-primary active:bg-primary/15"
+                          className="group flex w-full cursor-pointer items-center justify-between px-4 py-3 text-start text-xs font-medium text-foreground transition-all hover:bg-primary-vibrant/10 hover:text-primary-vibrant active:bg-primary-vibrant/15"
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <Icon className="size-4.5 shrink-0 text-primary/75 transition-colors group-hover:text-primary" />
+                            <Icon className="size-4.5 shrink-0 text-primary-vibrant/75 transition-colors group-hover:text-primary-vibrant" />
                             <span className="truncate">{item.name}</span>
                           </div>
-                          <IconChevronRight className="size-4 shrink-0 text-(--color-dim-pastel)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
+                          <IconChevronRight className="size-4 shrink-0 text-(--color-grey-vibrant)/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary-vibrant" />
                         </button>
                       )
                     })}

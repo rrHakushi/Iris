@@ -13,10 +13,11 @@ import {
   CardTitle,
   PasswordInput,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock, IconLockOpen } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { usePass } from "@NamelessLiberty/akaromi/context/pass-context"
+import { useTranslations } from "next-intl"
 
 export interface AkaromiUnlockCardProps {
   description?: string
@@ -25,6 +26,7 @@ export interface AkaromiUnlockCardProps {
 export function AkaromiUnlockCard({
   description = "Unlock your encrypted vault to access your credentials, notes, and cards.",
 }: AkaromiUnlockCardProps): React.JSX.Element {
+  const t = useTranslations("akaromi.unlock")
   const { unlockVault, unlockWithPin, isPinUnlockAvailable } = usePass()
 
   const [unlockMode, setUnlockMode] = useState<"pin" | "password">(isPinUnlockAvailable ? "pin" : "password")
@@ -73,18 +75,18 @@ export function AkaromiUnlockCard({
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center p-4">
-      <Card size="l" borderRadius="xl" className="w-full max-w-sm">
+      <Card size="l" className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
           <div className="mb-1 flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--accent)/50">
-            <IconLock className="size-7 text-(--color-dim-pastel)" />
+            <IconLock className="size-7 text-(--color-grey-vibrant)" />
           </div>
-          <CardTitle className="text-xl">Akaromi Vault</CardTitle>
+          <CardTitle className="text-xl">{t("vaultTitle")}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           {unlockError && (
-            <Alert priority="extreme">
+            <Alert priority="ultra">
               <AlertIcon>
                 <IconAlertCircle />
               </AlertIcon>
@@ -98,16 +100,15 @@ export function AkaromiUnlockCard({
             <form onSubmit={handleUnlockPin} className="space-y-4">
               <PasswordInput
                 size="l"
-                borderRadius="l"
                 inputMode="numeric"
-                placeholder="Enter PIN..."
+                placeholder={t("enterPin")}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 autoFocus
                 className="text-center text-lg tracking-widest"
               />
 
-              <Button type="submit" fullWidth size="l" borderRadius="l" disabled={isUnlocking || !pin.trim()} startIcon={<IconLockOpen />}>
+              <Button type="submit" fullWidth size="l" disabled={isUnlocking || !pin.trim()} startIcon={<IconLockOpen />}>
                 {isUnlocking ? "Decrypting..." : "Unlock with PIN"}
               </Button>
 
@@ -129,14 +130,13 @@ export function AkaromiUnlockCard({
             <form onSubmit={handleUnlockPassword} className="space-y-4">
               <PasswordInput
                 size="l"
-                borderRadius="l"
-                placeholder="Account password..."
+                placeholder={t("accountPasswordPlaceholder")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoFocus
               />
 
-              <Button type="submit" fullWidth size="l" borderRadius="l" disabled={isUnlocking || !password.trim()} startIcon={<IconLockOpen />}>
+              <Button type="submit" fullWidth size="l" disabled={isUnlocking || !password.trim()} startIcon={<IconLockOpen />}>
                 {isUnlocking ? "Decrypting..." : "Unlock Vault"}
               </Button>
 

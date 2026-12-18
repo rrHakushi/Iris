@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Card, CardHeader, CardTitle, CardContent, Button, Input, cn } from "@NamelessLiberty/hephaestus"
 import { IconLink, IconPlus, IconTrash, IconWorld, IconExternalLink } from "@NamelessLiberty/hephaestus/icons"
 import type { SocialLink } from "@NamelessLiberty/shared"
+import { useTranslations } from "next-intl"
 
 export interface SocialLinksCardProps {
   socialLinks: SocialLink[]
@@ -31,13 +32,15 @@ export function SocialFaviconIcon({ url, alt = "icon", className = "size-3.5" }:
   const favicon = getFaviconUrl(url)
 
   if (error || !url) {
-    return <IconWorld className={cn(className, "text-(--color-dim-pastel)")} />
+    return <IconWorld className={cn(className, "text-(--color-grey-vibrant)")} />
   }
 
   return <img src={favicon} alt={alt} className={cn(className, "rounded-xs object-contain")} onError={() => setError(true)} loading="lazy" />
 }
 
 export function SocialLinksCard({ socialLinks, onChange, disabled = false }: SocialLinksCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.profile")
+  const t = useTranslations("navigation.settings.account.profile")
   const [urlInput, setUrlInput] = useState("")
   const [labelInput, setLabelInput] = useState("")
 
@@ -69,8 +72,8 @@ export function SocialLinksCard({ socialLinks, onChange, disabled = false }: Soc
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-bold">
-          <IconLink className="size-4 text-primary" />
-          Social & External Links
+          <IconLink className="size-4 text-primary-vibrant" />
+          {tUi("socialLinksTitle")}
         </CardTitle>
       </CardHeader>
 
@@ -82,15 +85,15 @@ export function SocialLinksCard({ socialLinks, onChange, disabled = false }: Soc
               <div key={idx} className="group flex items-center gap-2 rounded-xl border border-border/70 bg-(--accent)/40 px-3 py-1.5 text-xs font-medium text-foreground transition-all hover:border-border hover:bg-(--accent)/70">
                 <SocialFaviconIcon url={link.url} className="size-3.5" />
                 <span className="max-w-[160px] truncate">{link.label || getDomainFromUrl(link.url)}</span>
-                <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-(--color-dim-pastel) transition-colors hover:text-foreground" title="Open link">
+                <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-(--color-grey-vibrant) transition-colors hover:text-foreground" title={t("openLink")}>
                   <IconExternalLink className="size-3" />
                 </a>
                 <button
                   type="button"
                   disabled={disabled}
                   onClick={() => handleRemoveLink(idx)}
-                  className="cursor-pointer text-(--color-dim-pastel) opacity-60 transition-opacity hover:text-destructive hover:opacity-100 disabled:pointer-events-none"
-                  title="Remove link"
+                  className="cursor-pointer text-(--color-grey-vibrant) opacity-60 transition-opacity hover:text-negative-vibrant hover:opacity-100 disabled:pointer-events-none"
+                  title={t("removeLink")}
                 >
                   <IconTrash className="size-3" />
                 </button>
@@ -98,15 +101,15 @@ export function SocialLinksCard({ socialLinks, onChange, disabled = false }: Soc
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border/60 p-3 text-center text-xs text-(--color-dim-pastel)/70">No links added yet. Enter a website, social profile, or portfolio URL below.</div>
+          <div className="rounded-xl border border-dashed border-border/60 p-3 text-center text-xs text-(--color-grey-vibrant)/70">{t("noLinks")}</div>
         )}
 
         {/* Add link form: URL + Label only */}
         <div className="space-y-3 rounded-xl border border-border/40 bg-(--accent)/20 p-3">
           <div className="flex items-center justify-between">
-            <div className="text-[11px] font-semibold text-(--color-dim-pastel) uppercase">Add Link</div>
+            <div className="text-[11px] font-semibold text-(--color-grey-vibrant) uppercase">{t("addLinkTitle")}</div>
             {urlInput.trim() && (
-              <div className="flex items-center gap-1.5 text-[11px] text-(--color-dim-pastel)">
+              <div className="flex items-center gap-1.5 text-[11px] text-(--color-grey-vibrant)">
                 <SocialFaviconIcon url={urlInput} className="size-3" />
                 <span className="font-mono">{getDomainFromUrl(urlInput)}</span>
               </div>
@@ -121,7 +124,7 @@ export function SocialLinksCard({ socialLinks, onChange, disabled = false }: Soc
               <Input placeholder={urlInput.trim() ? `Label (e.g. ${getDomainFromUrl(urlInput)})` : "Label (optional)"} value={labelInput} onChange={(e) => setLabelInput(e.target.value)} disabled={disabled} className="flex-1" />
               <Button type="button" disabled={disabled || !urlInput.trim()} onClick={() => handleAddLink()} className="shrink-0">
                 <IconPlus className="size-3.5" />
-                <span>Add</span>
+                <span>{t("addLink")}</span>
               </Button>
             </div>
           </div>

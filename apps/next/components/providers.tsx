@@ -4,19 +4,46 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { ThemeProvider } from "next-themes"
 import { RouterProvider } from "react-aria-components"
-import { SessionProvider } from "@/context/session-context"
-import { DirectionProvider } from "@workspace/ui/components/direction"
+import { SessionProvider, useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { IrisSidebarProvider } from "@/components/navigation/sidebar-provider"
-import { UserProvider } from "@/context/user-context"
-import { EncryptionProvider } from "@/context/encryption-context"
-import { WebSocketProvider } from "@/context/websocket-context"
-import { NotificationProvider } from "@/context/notification-context"
-import { Toaster } from "@/components/ui/sonner"
+import { UserProvider, useUser } from "@NamelessLiberty/eleuthia/context/user-context"
+import { EncryptionProvider } from "@NamelessLiberty/akaromi/context/encryption-context"
+import { WebSocketProvider, useWebSocket } from "@NamelessLiberty/iris/context/websocket-context"
+import { NotificationProvider } from "@NamelessLiberty/eleuthia/context/notification-context"
+import { GlobalMediaPlayerProvider } from "@NamelessLiberty/borealis/library/global-media-player-provider"
+import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
 import { LastAppTracker } from "@/components/navigation/last-app-tracker"
+import { applyLockZoom, getLockZoomEnabled } from "@/lib/viewport-zoom-lock"
 
 import dynamic from "next/dynamic"
 
-const IrisDevTools = process.env.NODE_ENV === "development" ? dynamic(() => import("@/components/dev/iris-dev-tools").then((m) => m.IrisDevTools), { ssr: false }) : () => null
+const IrisDevTools = process.env.NODE_ENV === "development" ? dynamic(() => import("@NamelessLiberty/iris").then((m) => m.IrisDevTools), { ssr: false }) : () => null
+
+function IrisDevToolsBridge() {
+  const { data: session, status: authStatus, update: updateSession } = useSession()
+  const { user, refetchUser } = useUser()
+  const ws = useWebSocket()
+
+  if (process.env.NODE_ENV !== "development") return null
+
+  return (
+    <IrisDevTools
+      appState={{
+        session,
+        authStatus,
+        onRefreshSession: () => {
+          void updateSession()
+        },
+        user,
+        onRefreshUser: () => {
+          void refetchUser()
+        },
+        wsConnected: ws.isConnected,
+        onReconnectWs: () => ws.reconnect(),
+      }}
+    />
+  )
+}
 
 declare module "react-aria-components" {
   interface RouterConfig {
@@ -47,6 +74,10 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
 export function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
+  React.useEffect(() => {
+    applyLockZoom(getLockZoomEnabled())
+  }, [])
+
   return (
     <ThemeProvider
       attribute="class"
@@ -61,13 +92,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <UserProvider>
           <EncryptionProvider>
             <WebSocketProvider>
-              <NotificationProvider>
-                <DirectionProvider direction="ltr">
-                  <IrisSidebarProvider>{children}</IrisSidebarProvider>
-                  <Toaster closeButton position="top-center" />
-                  {process.env.NODE_ENV === "development" && <IrisDevTools />}
-                </DirectionProvider>
-              </NotificationProvider>
+              <AlertBusProvider>
+                <NotificationProvider>
+                  <GlobalMediaPlayerProvider>
+                    <IrisSidebarProvider>{children}</IrisSidebarProvider>
+                  </GlobalMediaPlayerProvider>
+                  <AlertBus />
+                  {process.env.NODE_ENV === "development" && <IrisDevToolsBridge />}
+                </NotificationProvider>
+              </AlertBusProvider>
             </WebSocketProvider>
           </EncryptionProvider>
         </UserProvider>

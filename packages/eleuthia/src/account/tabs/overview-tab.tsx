@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import {
   Badge,
@@ -9,12 +10,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Markdown,
 } from "@NamelessLiberty/hephaestus"
 import Image from "next/image"
 import { IconInfoCircle, IconLink, IconExternalLink, IconUser, IconSparkles, IconQuote, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconHeadphones, IconBuildingCommunity } from "@NamelessLiberty/hephaestus/icons"
 import { UserProfileComments } from "../user-profile-comments"
 import { ProviderIcon } from "@/components/navigation/settings-tabs/account/connections/icons"
-import { MarkdownRenderer } from "@/components/markdown"
 import type { UserProfileCustomization } from "@NamelessLiberty/shared"
 
 export interface OverviewTabProps {
@@ -24,21 +25,22 @@ export interface OverviewTabProps {
   isOwner: boolean
 }
 
-const SPOTLIGHT_CATEGORIES: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
-  ANIME: { label: "Anime", icon: IconDeviceTv },
-  MANGA: { label: "Manga", icon: IconBook },
-  MOVIE: { label: "Movie", icon: IconMovie },
-  TV: { label: "TV Series", icon: IconDeviceTv },
-  GAME: { label: "Game", icon: IconDeviceGamepad },
-  BOOK: { label: "Book", icon: IconBook },
-  MUSIC: { label: "Music", icon: IconHeadphones },
-  CHARACTER: { label: "Character", icon: IconSparkles },
-  PERSON: { label: "Staff & Cast", icon: IconUser },
-  STUDIO: { label: "Studio", icon: IconBuildingCommunity },
-  CUSTOM: { label: "Spotlight", icon: IconSparkles },
+const SPOTLIGHT_CATEGORIES: Record<string, { icon: React.ComponentType<{ className?: string }> }> = {
+  ANIME: { icon: IconDeviceTv },
+  MANGA: { icon: IconBook },
+  MOVIE: { icon: IconMovie },
+  TV: { icon: IconDeviceTv },
+  GAME: { icon: IconDeviceGamepad },
+  BOOK: { icon: IconBook },
+  MUSIC: { icon: IconHeadphones },
+  CHARACTER: { icon: IconSparkles },
+  PERSON: { icon: IconUser },
+  STUDIO: { icon: IconBuildingCommunity },
+  CUSTOM: { icon: IconSparkles },
 }
 
 export function OverviewTab({ username, profile, connections = [], isOwner }: OverviewTabProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.overview")
   const spotlight = profile.pinnedSpotlight
   const hasSpotlight = Boolean(spotlight && (spotlight.title || spotlight.customNote))
   const categoryConfig = spotlight?.mediaType ? SPOTLIGHT_CATEGORIES[spotlight.mediaType.toUpperCase()] : null
@@ -53,15 +55,15 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
               <IconUser className="size-4 text-(--color-primary-vibrant)" />
-              About Me
+              {t("aboutMe")}
             </CardTitle>
           </CardHeader>
 
           <CardContent>
             {profile.bio ? (
-              <MarkdownRenderer content={profile.bio} size="xs" className="text-(--foreground)" />
+              <Markdown content={profile.bio} size="xs" className="text-(--foreground)" />
             ) : (
-              <div className="rounded-xl border border-dashed border-(--border)/60 py-8 text-center text-xs text-(--color-dim-pastel)">@{username} has not written a bio yet.</div>
+              <div className="rounded-xl border border-dashed border-(--border)/60 py-8 text-center text-xs text-(--color-grey-vibrant)">{t("noBio", { username })}</div>
             )}
           </CardContent>
         </Card>
@@ -73,7 +75,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-sm font-bold text-(--foreground)">
                   <IconSparkles className="size-4 animate-pulse text-(--color-primary-vibrant)" />
-                  Spotlight
+                  {t("spotlight")}
                 </CardTitle>
               </div>
             </CardHeader>
@@ -82,14 +84,14 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 {spotlight.imageUrl && (
                   <div className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-xl border border-(--border)/50 bg-(--accent)/40 shadow-sm sm:w-28">
-                    <Image src={spotlight.imageUrl} alt={spotlight.title || "Spotlight artwork"} fill sizes="(max-width: 640px) 96px, 112px" className="object-cover transition-transform duration-300 hover:scale-105" unoptimized />
+                    <Image src={spotlight.imageUrl} alt={spotlight.title || t("spotlightArtworkAlt")} fill sizes="(max-width: 640px) 96px, 112px" className="object-cover transition-transform duration-300 hover:scale-105" unoptimized />
                   </div>
                 )}
 
                 <div className="flex min-w-0 flex-1 flex-col justify-between space-y-2.5">
                   <div className="space-y-1">
                     {spotlight.title && <h4 className="truncate text-base font-bold text-(--foreground) sm:text-lg">{spotlight.title}</h4>}
-                    {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-dim-pastel)">{spotlight.subtitle}</p>}
+                    {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
                   </div>
 
                   {spotlight.customNote && (
@@ -109,7 +111,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                           className="inline-flex items-center gap-1.5 rounded-lg border border-(--border)/60 bg-(--accent)/40 px-3 py-1.5 text-xs font-semibold text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
                         >
                           <IconExternalLink className="size-3.5" />
-                          Explore Entry
+                          {t("exploreEntry")}
                         </a>
                       ) : (
                         <Link
@@ -117,7 +119,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                           className="inline-flex items-center gap-1.5 rounded-lg border border-(--border)/60 bg-(--accent)/40 px-3 py-1.5 text-xs font-semibold text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
                         >
                           <IconExternalLink className="size-3.5" />
-                          Explore Entry
+                          {t("exploreEntry")}
                         </Link>
                       )}
                     </div>
@@ -138,13 +140,13 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
               <IconLink className="size-4 text-(--color-primary-vibrant)" />
-              Connected Services
+              {t("connectedServices")}
             </CardTitle>
           </CardHeader>
 
           <CardContent className="space-y-2.5">
             {connections.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-(--border)/60 py-6 text-center text-xs text-(--color-dim-pastel)">No connected services.</div>
+              <div className="rounded-xl border border-dashed border-(--border)/60 py-6 text-center text-xs text-(--color-grey-vibrant)">{t("noConnectedServices")}</div>
             ) : (
               connections.map((conn) => (
                 <div key={conn.id} className="flex items-center justify-between rounded-xl border border-(--border)/50 bg-(--accent)/30 p-2.5 shadow-2xs">
@@ -155,9 +157,9 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-xs font-bold text-(--foreground) capitalize">{conn.provider.toLowerCase()}</span>
-                        <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">Linked</Badge>
+                        <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">{t("linkedBadge")}</Badge>
                       </div>
-                      <span className="block truncate text-[10px] text-(--color-dim-pastel)">{conn.displayName || "Account"}</span>
+                      <span className="block truncate text-[10px] text-(--color-grey-vibrant)">{conn.displayName || t("accountFallback")}</span>
                     </div>
                   </div>
 
@@ -166,7 +168,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                       href={conn.profileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
                     >
                       <IconExternalLink className="size-3" />
                     </a>

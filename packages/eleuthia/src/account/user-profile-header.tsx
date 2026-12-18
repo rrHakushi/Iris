@@ -1,9 +1,10 @@
 "use client"
 
 import React, { useState } from "react"
+import { useTranslations } from "next-intl"
 import Image from "next/image"
 import Link from "next/link"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import {
   Avatar,
   AvatarFallback,
@@ -21,14 +22,14 @@ import {
   DropdownSeparator,
   DropdownTrigger,
   Input,
+  ProfileBanner,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
   cn,
+  toast,
 } from "@NamelessLiberty/hephaestus"
-import { BannerImage } from "@NamelessLiberty/borealis"
 import { IconCake, IconMapPin, IconClock, IconWorld, IconSparkles, IconPencil, IconShare, IconCheck, IconCopy, IconLink, IconUserPlus, IconUserCheck, IconTrash, IconSend, IconX } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, type UserProfileCustomization } from "@NamelessLiberty/shared"
@@ -53,6 +54,7 @@ function isValidFrameUrl(url?: string | null): url is string {
 }
 
 export function UserProfileHeader({ username, userId, profile, createdAt, isOwner, connections = [], onEditProfile }: UserProfileHeaderProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.header")
   const { data: session } = useSession()
   const [copied, setCopied] = useState(false)
 
@@ -113,7 +115,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
   const handleSendFriendRequest = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!session?.user) {
-      toast.error("Please log in to send a friend request.")
+      toast.error(t("loginToAddFriend"))
       return
     }
     setIsSendingRequest(true)
@@ -125,16 +127,16 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
         message: addFriendMessage.trim() || undefined,
       })
       if (!res.error && res.data?.success) {
-        toast.success(res.data.message || `Friend request sent to @${username}!`)
+        toast.success(res.data.message || t("friendRequestSent", { username }))
         setAddFriendDialogOpen(false)
         setAddFriendMessage("")
         fetchFriendStatus()
       } else {
-        const errorMsg = (res.error as any)?.value?.message || "Failed to send friend request."
+        const errorMsg = (res.error as any)?.value?.message || t("friendRequestFailed")
         toast.error(errorMsg)
       }
     } catch {
-      toast.error("Failed to send friend request.")
+      toast.error(t("friendRequestFailed"))
     } finally {
       setIsSendingRequest(false)
     }
@@ -146,13 +148,13 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
     try {
       const res = await elysia.eleuthia.friends.requests({ requestId: friendStatus.requestId }).decline.post()
       if (!res.error) {
-        toast.success("Friend request cancelled.")
+        toast.success(t("friendRequestCancelled"))
         fetchFriendStatus()
       } else {
-        toast.error("Failed to cancel request.")
+        toast.error(t("friendRequestCancelFailed"))
       }
     } catch {
-      toast.error("Failed to cancel request.")
+      toast.error(t("friendRequestCancelFailed"))
     } finally {
       setIsFriendActionLoading(false)
     }
@@ -164,13 +166,13 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
     try {
       const res = await elysia.eleuthia.friends.requests({ requestId: friendStatus.requestId }).accept.post()
       if (!res.error) {
-        toast.success(res.data?.message || "Friend request accepted!")
+        toast.success(res.data?.message || t("friendRequestAccepted"))
         fetchFriendStatus()
       } else {
-        toast.error("Failed to accept request.")
+        toast.error(t("friendRequestAcceptFailed"))
       }
     } catch {
-      toast.error("Failed to accept request.")
+      toast.error(t("friendRequestAcceptFailed"))
     } finally {
       setIsFriendActionLoading(false)
     }
@@ -183,13 +185,13 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
     try {
       const res = await elysia.eleuthia.friends({ friendId: targetId }).delete()
       if (!res.error) {
-        toast.success(`Removed @${username} from friends.`)
+        toast.success(t("friendRemoved", { username }))
         fetchFriendStatus()
       } else {
-        toast.error("Failed to remove friend.")
+        toast.error(t("friendRemoveFailed"))
       }
     } catch {
-      toast.error("Failed to remove friend.")
+      toast.error(t("friendRemoveFailed"))
     } finally {
       setIsFriendActionLoading(false)
     }
@@ -197,7 +199,7 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
   const handleSaveNickname = async () => {
     setNicknameDialogOpen(false)
-    toast.success("Nickname updated.")
+    toast.success(t("nicknameUpdated"))
   }
 
   const nameToShow = profile.displayName || username
@@ -247,357 +249,277 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       if (typeof window !== "undefined") {
         await navigator.clipboard.writeText(window.location.href)
         setCopied(true)
-        toast.success("Profile link copied to clipboard")
+        toast.success(t("profileLinkCopied"))
         setTimeout(() => setCopied(false), 2000)
       }
     } catch {
-      toast.error("Failed to copy profile link")
+      toast.error(t("profileLinkCopyFailed"))
     }
   }
 
   return (
-    <div className="relative w-full border-b border-(--border)/60 bg-(--surface)/20">
-      {/* Full-width Container */}
-      <div className="w-full px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-        {/* 1. Hero Banner */}
-        <div className="relative h-36 w-full overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-md sm:h-48 sm:rounded-3xl md:aspect-[6/1] md:h-auto">
-          {profile.bannerUrl ? (
-            <BannerImage src={profile.bannerUrl} alt="Profile Banner" />
-          ) : (
-            <div className="flex size-full items-center justify-end bg-gradient-to-br from-(--surface) via-(--background) to-(--accent)/30 pr-8 select-none">
-              <span className="font-heading text-7xl font-black tracking-tighter opacity-15 md:text-8xl">IRIS</span>
-            </div>
-          )}
-
-          {/* Custom Transparent Banner Overlay Asset */}
-          {profile.bannerOverlayUrl && (
-            <div className="pointer-events-none absolute inset-0 z-1 select-none">
-              <Image src={profile.bannerOverlayUrl} alt="Banner Overlay" fill sizes="100vw" priority unoptimized className="object-cover object-center" />
-            </div>
-          )}
-
-          {/* Dynamic bottom gradient fade */}
-          <div className="pointer-events-none absolute inset-0 z-2 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-        </div>
-
-        {/* 2. Profile Details Bar */}
-        <div className="relative z-10 w-full px-1 pb-6 sm:px-2">
-          {/* Top Floating Row: Avatar on Left, Action Toolbar on Right */}
-          <div className="-mt-10 flex flex-wrap items-end justify-between gap-4 pb-4 sm:-mt-12">
-            {/* Avatar + Frame + Status Speech Bubble */}
-            <div className="flex items-end gap-3 sm:gap-4">
-              <div className="relative size-20 shrink-0 sm:size-24">
-                {/* Avatar Circle Container */}
-                <div className="relative size-full overflow-hidden rounded-full border-3 border-background bg-(--surface) shadow-2xl ring-1 ring-border/50">
-                  {profile.avatarUrl ? (
-                    <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="(max-width: 640px) 80px, 96px" priority unoptimized className="size-full object-cover" />
-                  ) : (
-                    <div className="flex size-full items-center justify-center bg-(--color-primary-vibrant)/15 font-heading text-xl font-black text-(--color-primary-vibrant) uppercase select-none sm:text-2xl">{initial}</div>
-                  )}
-                </div>
-
-                {/* Avatar Decoration Frame */}
-                {hasValidFrame && (
-                  <div
-                    className="pointer-events-none absolute z-20 select-none"
-                    style={{
-                      width: "130%",
-                      height: "130%",
-                      top: "-15%",
-                      left: "-15%",
-                    }}
-                  >
-                    <Image src={profile.avatarFrame!} alt="Avatar Frame" fill sizes="(max-width: 640px) 104px, 125px" unoptimized priority className="size-full object-contain" />
-                  </div>
-                )}
-              </div>
-
-              {/* Status text speech bubble */}
-              {profile.statusText && (
-                <div className="mb-1.5 hidden max-w-sm items-center sm:flex">
-                  <div className="flex shrink-0 items-center gap-0.5 pe-1.5 select-none">
-                    <span className="size-1 rounded-full bg-border" />
-                    <span className="size-1.5 rounded-full bg-border/90" />
-                  </div>
-                  <div className="rounded-2xl border border-(--border)/70 bg-(--surface)/90 px-3 py-1.5 text-xs font-semibold text-(--foreground) shadow-xs backdrop-blur-md">{profile.statusText}</div>
-                </div>
-              )}
-            </div>
-
-            {/* Action Toolbar on Right */}
-            <div className="flex items-center gap-2 pb-1">
-              {isOwner ? (
-                onEditProfile && (
-                  <Button size="s" onClick={onEditProfile} className="cursor-pointer gap-1.5 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02]">
-                    <IconPencil className="size-4" />
-                    <span>Edit Profile</span>
-                  </Button>
-                )
-              ) : (
-                /* Non-owner: Friend Action Button */
-                <>
-                  {friendStatus?.isFriend ? (
-                    <Dropdown>
-                      <DropdownTrigger
-                        size="s"
-                        variant="secondary"
-                        startIcon={<IconUserCheck className="size-4" />}
+    <div className="relative w-full">
+      <ProfileBanner
+        bannerUrl={profile.bannerUrl}
+        bannerOverlayUrl={profile.bannerOverlayUrl}
+        avatarUrl={profile.avatarUrl}
+        avatarFrame={profile.avatarFrame}
+        displayName={nameToShow}
+        username={username}
+        nameStyle={nameStyle}
+        nameClassName={nameEffect}
+        pronouns={profile.pronouns}
+        statusText={profile.statusText}
+        actions={
+          <>
+            {isOwner ? (
+              onEditProfile && (
+                <Button
+                  size="s"
+                  iconOnly
+                  onClick={onEditProfile}
+                  aria-label={t("editProfile")}
+                  title={t("editProfile")}
+                  className="cursor-pointer rounded-xl shadow-md backdrop-blur-md"
+                >
+                  <IconPencil className="size-4" />
+                </Button>
+              )
+            ) : (
+              /* Non-owner: Friend Action Button */
+              <>
+                {friendStatus?.isFriend ? (
+                  <Dropdown>
+                    <DropdownTrigger
+                      size="s"
+                      variant="secondary"
+                      startIcon={<IconUserCheck className="size-4" />}
+                    >
+                      {friendStatus.nickname ? t("friendsWithNickname", { nickname: friendStatus.nickname }) : t("friends")}
+                    </DropdownTrigger>
+                    <DropdownContent side="bottom" align="end" className="w-44">
+                      <DropdownItem
+                        onSelect={() => {
+                          setNicknameInput(friendStatus.nickname || "")
+                          setNicknameDialogOpen(true)
+                        }}
+                        className="gap-2"
                       >
-                        {friendStatus.nickname ? `Friends (${friendStatus.nickname})` : "Friends"}
-                      </DropdownTrigger>
-                      <DropdownContent side="bottom" align="end" effect="frost" className="w-44">
-                        <DropdownItem
-                          onSelect={() => {
-                            setNicknameInput(friendStatus.nickname || "")
-                            setNicknameDialogOpen(true)
-                          }}
-                          className="gap-2"
-                        >
-                          <IconPencil className="size-3.5" />
-                          <span>{friendStatus.nickname ? "Edit Nickname" : "Add Nickname"}</span>
-                        </DropdownItem>
-                        <DropdownSeparator />
-                        <DropdownItem variant="destructive" onSelect={handleRemoveFriend} className="gap-2">
-                          <IconTrash className="size-3.5" />
-                          <span>Remove Friend</span>
-                        </DropdownItem>
-                      </DropdownContent>
-                    </Dropdown>
-                  ) : friendStatus?.isPendingOutgoing ? (
-                    <Button
-                      size="s"
-                      variant="outline"
-                      disabled={isFriendActionLoading}
-                      onClick={handleCancelRequest}
-                      startIcon={<IconClock className="size-4" />}
-                      className="border-amber-500/30 bg-amber-500/10 font-semibold text-amber-500 hover:bg-amber-500/20"
-                    >
-                      Request Sent
+                        <IconPencil className="size-3.5" />
+                        <span>{friendStatus.nickname ? t("editNickname") : t("addNickname")}</span>
+                      </DropdownItem>
+                      <DropdownSeparator />
+                      <DropdownItem variant="destructive" onSelect={handleRemoveFriend} className="gap-2">
+                        <IconTrash className="size-3.5" />
+                        <span>{t("removeFriend")}</span>
+                      </DropdownItem>
+                    </DropdownContent>
+                  </Dropdown>
+                ) : friendStatus?.isPendingOutgoing ? (
+                  <Button
+                    size="s"
+                    variant="outline"
+                    disabled={isFriendActionLoading}
+                    onClick={handleCancelRequest}
+                    startIcon={<IconClock className="size-4" />}
+                    className="border-amber-500/30 bg-amber-500/10 font-semibold text-amber-500 hover:bg-amber-500/20"
+                  >
+                    {t("requestSent")}
+                  </Button>
+                ) : friendStatus?.isPendingIncoming ? (
+                  <div className="flex items-center gap-1.5">
+                    <Button size="s" disabled={isFriendActionLoading} onClick={handleAcceptRequest} startIcon={<IconCheck className="size-4" />}>
+                      {t("acceptRequest")}
                     </Button>
-                  ) : friendStatus?.isPendingIncoming ? (
-                    <div className="flex items-center gap-1.5">
-                      <Button size="s" disabled={isFriendActionLoading} onClick={handleAcceptRequest} startIcon={<IconCheck className="size-4" />}>
-                        Accept Request
-                      </Button>
-                    </div>
-                  ) : friendStatus?.isBlocked ? (
-                    <Badge variant="destructive">Blocked</Badge>
-                  ) : (
-                    <Button
-                      size="s"
-                      onClick={() => {
-                        if (!session?.user) {
-                          toast.error("Please log in to send friend requests.")
-                          return
-                        }
-                        setAddFriendDialogOpen(true)
-                      }}
-                      className="cursor-pointer gap-1.5 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02]"
-                    >
-                      <IconUserPlus className="size-4" />
-                      <span>Add Friend</span>
-                    </Button>
-                  )}
-                </>
-              )}
-
-              <Button size="s" variant="outline" onClick={handleShare} className="cursor-pointer gap-1.5 rounded-xl border-(--border)/70 bg-(--surface)/60 shadow-2xs backdrop-blur-xs transition-all hover:bg-(--accent)/80">
-                {copied ? (
-                  <>
-                    <IconCheck className="size-4 text-emerald-400" />
-                    <span className="text-emerald-400">Copied</span>
-                  </>
+                  </div>
+                ) : friendStatus?.isBlocked ? (
+                  <Badge variant="destructive">{t("blocked")}</Badge>
                 ) : (
-                  <>
-                    <IconShare className="size-4" />
-                    <span>Share</span>
-                  </>
+                  <Button
+                    size="s"
+                    onClick={() => {
+                      if (!session?.user) {
+                        toast.error(t("loginToAddFriend"))
+                        return
+                      }
+                      setAddFriendDialogOpen(true)
+                    }}
+                    className="cursor-pointer gap-1.5 rounded-xl font-bold shadow-xs transition-all hover:scale-[1.02]"
+                  >
+                    <IconUserPlus className="size-4" />
+                    <span>{t("addFriend")}</span>
+                  </Button>
                 )}
-              </Button>
-            </div>
-          </div>
+              </>
+            )}
 
-          {/* Mobile Status Text */}
-          {profile.statusText && (
-            <div className="mb-3 sm:hidden">
-              <div className="inline-block rounded-xl border border-(--border)/70 bg-(--surface)/90 px-3 py-1 text-xs font-semibold text-(--foreground) shadow-xs backdrop-blur-md">{profile.statusText}</div>
-            </div>
-          )}
-
-          {/* 2-Column Responsive Information Row */}
-          <div className="flex flex-col gap-4 pt-1 lg:flex-row lg:items-end lg:justify-between">
-            {/* Left Column: Identity & Metadata Badges */}
-            <div className="min-w-0 space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className={cn("font-heading text-2xl font-bold tracking-tight sm:text-3xl", nameEffect)} style={nameStyle}>
-                  {nameToShow}
-                </h1>
-
-                {profile.pronouns && (
-                  <Badge variant="secondary" className="rounded-xl px-2.5 py-0.5 text-xs font-medium">
-                    {profile.pronouns}
-                  </Badge>
-                )}
-
-                <span className="font-mono text-sm font-medium text-(--color-dim-pastel)">@{username}</span>
-              </div>
-
-              {/* Quick Metadata Chips */}
-              <div className="flex flex-wrap items-center gap-2 text-xs text-(--color-dim-pastel)">
-                {isLocationVisible && (
-                  <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
-                    <IconMapPin className="size-3.5 text-emerald-400" />
-                    <span>{profile.location}</span>
-                  </div>
-                )}
-
-                {isBirthdayVisible && (
-                  <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
-                    <IconCake className="size-3.5 text-rose-400" />
-                    <span>{formattedBirthday}</span>
-                  </div>
-                )}
-
-                {profile.timezone && (
-                  <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
-                    <IconClock className="size-3.5 text-indigo-400" />
-                    <span>{profile.timezone}</span>
-                  </div>
-                )}
-
-                {formattedJoinDate && (
-                  <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
-                    <span className="size-1.5 rounded-full bg-(--color-primary-vibrant)/70" />
-                    <span>Joined {formattedJoinDate}</span>
-                  </div>
-                )}
-
-                {profile.website && (
+            <Button
+              size="s"
+              variant="outline"
+              iconOnly
+              onClick={handleShare}
+              aria-label={t("shareProfile")}
+              title={t("shareProfile")}
+              className="cursor-pointer rounded-xl border-(--border)/70 bg-(--surface)/75 shadow-md backdrop-blur-md hover:bg-(--accent)/85"
+            >
+              {copied ? <IconCheck className="size-4 text-emerald-400" /> : <IconShare className="size-4" />}
+            </Button>
+          </>
+        }
+        rightContent={
+          <div className="flex flex-col items-start gap-2.5 lg:items-end">
+            {/* Social Links Pill Bar */}
+            {profile.socialLinks && profile.socialLinks.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                {profile.socialLinks.map((link, idx) => (
                   <a
-                    href={profile.website}
+                    key={idx}
+                    href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-lg border border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 px-2.5 py-1 font-medium text-(--color-primary-vibrant) transition-colors hover:bg-(--color-primary-vibrant)/10"
+                    className="flex items-center gap-1.5 rounded-xl border border-(--border)/60 bg-(--surface)/80 px-3 py-1.5 text-xs font-semibold text-(--foreground) shadow-2xs backdrop-blur-xs transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/5 hover:text-(--color-primary-vibrant)"
                   >
-                    <IconWorld className="size-3.5" />
-                    <span className="max-w-[180px] truncate">{profile.website.replace(/^https?:\/\//, "")}</span>
+                    <SocialFaviconIcon url={link.url} className="size-3.5" />
+                    <span className="max-w-[130px] truncate">{link.label || getDomainFromUrl(link.url)}</span>
                   </a>
-                )}
+                ))}
               </div>
+            )}
 
-              {/* Showcased Badges Strip (Up to 10 badges) */}
-              {profile.showcaseBadgeIds && profile.showcaseBadgeIds.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  {profile.showcaseBadgeIds.slice(0, 10).map((id) => {
-                    const badge = getBadgeById(id)
-                    if (!badge) return null
-                    return (
-                      <Tooltip key={badge.id} delayDuration={150}>
-                        <TooltipTrigger>
-                          <button
-                            type="button"
-                            tabIndex={0}
-                            aria-label={badge.name}
-                            className="group relative flex size-7.5 shrink-0 cursor-help items-center justify-center rounded-xl border bg-(--surface)/80 shadow-2xs backdrop-blur-xs transition-all duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-(--color-primary-vibrant)/50 focus-visible:outline-none"
-                            style={{
-                              borderColor: `${badge.color}60`,
-                              backgroundColor: `${badge.color}15`,
-                              color: badge.color,
-                            }}
-                          >
-                            {renderBadgeIcon(badge.icon, "size-4")}
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent effect="frost" className="flex flex-col items-start gap-0.5 px-2.5 py-1.5 text-start">
-                          <div className="flex items-center gap-1.5">
-                            <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
-                            <span className="text-xs font-bold text-(--foreground)">{badge.name}</span>
-                          </div>
-                          <span className="text-[11px] text-(--color-dim-pastel)">{badge.description}</span>
-                        </TooltipContent>
-                      </Tooltip>
+            {/* Connected Services Quick Preview */}
+            {connections && connections.length > 0 && (
+              <div className="flex items-center gap-1.5 rounded-xl border border-(--border)/40 bg-(--accent)/20 px-2.5 py-1 text-xs text-(--color-grey-vibrant)">
+                <span className="me-1 shrink-0 text-[11px] font-medium">{t("connectedLabel")}</span>
+                <div className="flex max-w-[270px] scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5">
+                  {connections.map((conn) => {
+                    const content = (
+                      <div
+                        title={`${conn.provider}: ${conn.displayName || t("accountFallback")}`}
+                        className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface) p-0.5 shadow-2xs transition-all hover:scale-110 hover:border-(--color-primary-vibrant)/50"
+                      >
+                        <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-3.5" />
+                      </div>
+                    )
+
+                    return conn.profileUrl ? (
+                      <a key={conn.id} href={conn.profileUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 cursor-pointer">
+                        {content}
+                      </a>
+                    ) : (
+                      <div key={conn.id} className="shrink-0">
+                        {content}
+                      </div>
                     )
                   })}
                 </div>
-              )}
-            </div>
-
-            {/* Right Column: Social Links & Connected Services */}
-            <div className="flex flex-col items-start gap-2.5 lg:items-end">
-              {/* Social Links Pill Bar */}
-              {profile.socialLinks && profile.socialLinks.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                  {profile.socialLinks.map((link, idx) => (
-                    <a
-                      key={idx}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 rounded-xl border border-(--border)/60 bg-(--surface)/80 px-3 py-1.5 text-xs font-semibold text-(--foreground) shadow-2xs backdrop-blur-xs transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/5 hover:text-(--color-primary-vibrant)"
-                    >
-                      <SocialFaviconIcon url={link.url} className="size-3.5" />
-                      <span className="max-w-[130px] truncate">{link.label || getDomainFromUrl(link.url)}</span>
-                    </a>
-                  ))}
-                </div>
-              )}
-
-              {/* Connected Services Quick Preview */}
-              {connections && connections.length > 0 && (
-                <div className="flex items-center gap-1.5 rounded-xl border border-(--border)/40 bg-(--accent)/20 px-2.5 py-1 text-xs text-(--color-dim-pastel)">
-                  <span className="me-1 shrink-0 text-[11px] font-medium">Connected:</span>
-                  <div className="flex max-w-[270px] scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5">
-                    {connections.map((conn) => {
-                      const content = (
-                        <div
-                          title={`${conn.provider}: ${conn.displayName || "Account"}`}
-                          className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface) p-0.5 shadow-2xs transition-all hover:scale-110 hover:border-(--color-primary-vibrant)/50"
-                        >
-                          <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-3.5" />
-                        </div>
-                      )
-
-                      return conn.profileUrl ? (
-                        <a key={conn.id} href={conn.profileUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 cursor-pointer">
-                          {content}
-                        </a>
-                      ) : (
-                        <div key={conn.id} className="shrink-0">
-                          {content}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
+        }
+      >
+        {/* Quick Metadata Chips */}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-(--color-grey-vibrant)">
+          {isLocationVisible && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+              <IconMapPin className="size-3.5 text-emerald-400" />
+              <span>{profile.location}</span>
+            </div>
+          )}
+
+          {isBirthdayVisible && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+              <IconCake className="size-3.5 text-rose-400" />
+              <span>{formattedBirthday}</span>
+            </div>
+          )}
+
+          {profile.timezone && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+              <IconClock className="size-3.5 text-indigo-400" />
+              <span>{profile.timezone}</span>
+            </div>
+          )}
+
+          {formattedJoinDate && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-(--border)/50 bg-(--accent)/30 px-2.5 py-1 font-medium">
+              <span className="size-1.5 rounded-full bg-(--color-primary-vibrant)/70" />
+              <span>{t("joinedDate", { date: formattedJoinDate })}</span>
+            </div>
+          )}
+
+          {profile.website && (
+            <a
+              href={profile.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-lg border border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 px-2.5 py-1 font-medium text-(--color-primary-vibrant) transition-colors hover:bg-(--color-primary-vibrant)/10"
+            >
+              <IconWorld className="size-3.5" />
+              <span className="max-w-[180px] truncate">{profile.website.replace(/^https?:\/\//, "")}</span>
+            </a>
+          )}
         </div>
-      </div>
+
+        {/* Showcased Badges Strip (Up to 10 badges) */}
+        {profile.showcaseBadgeIds && profile.showcaseBadgeIds.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {profile.showcaseBadgeIds.slice(0, 10).map((id) => {
+              const badge = getBadgeById(id)
+              if (!badge) return null
+              return (
+                <Tooltip key={badge.id} delayDuration={150}>
+                  <TooltipTrigger>
+                    <button
+                      type="button"
+                      tabIndex={0}
+                      aria-label={badge.name}
+                      className="group relative flex size-7.5 shrink-0 cursor-help items-center justify-center rounded-xl border bg-(--surface)/80 shadow-2xs backdrop-blur-xs transition-all duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-(--color-primary-vibrant)/50 focus-visible:outline-none"
+                      style={{
+                        borderColor: `${badge.color}60`,
+                        backgroundColor: `${badge.color}15`,
+                        color: badge.color,
+                      }}
+                    >
+                      {renderBadgeIcon(badge.icon, "size-4")}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent className="flex flex-col items-start gap-0.5 px-2.5 py-1.5 text-start">
+                    <div className="flex items-center gap-1.5">
+                      <span className="size-2 rounded-full" style={{ backgroundColor: badge.color }} />
+                      <span className="text-xs font-bold text-(--foreground)">{badge.name}</span>
+                    </div>
+                    <span className="text-[11px] text-(--color-grey-vibrant)">{badge.description}</span>
+                  </TooltipContent>
+                </Tooltip>
+              )
+            })}
+          </div>
+        )}
+      </ProfileBanner>
 
       {/* ========================================================================= */}
       {/* 3. ADD FRIEND DIALOG                                                      */}
       {/* ========================================================================= */}
       <Dialog open={addFriendDialogOpen} onOpenChange={setAddFriendDialogOpen}>
-        <DialogContent size="m" borderRadius="xl" className="p-6">
+        <DialogContent size="m" className="p-6">
           <DialogHeader>
-            <DialogTitle>Add Friend</DialogTitle>
+            <DialogTitle>{t("addFriendDialogTitle")}</DialogTitle>
             <DialogDescription>
-              Send a friend request to @{username} ({nameToShow}).
+              {t("addFriendDialogDesc", { username, displayName: nameToShow })}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSendFriendRequest} className="space-y-4 py-2">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label className="font-semibold text-(--foreground)">Optional Message</label>
-                <span className="font-mono text-[10px] text-(--color-dim-pastel)">{addFriendMessage.length}/50</span>
+                <label className="font-semibold text-(--foreground)">{t("optionalMessage")}</label>
+                <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{addFriendMessage.length}/50</span>
               </div>
               <Input
                 type="text"
-                aria-label="Optional Message"
+                aria-label={t("optionalMessage")}
                 maxLength={50}
-                placeholder="Say hello (max 50 chars)..."
+                placeholder={t("optionalMessagePlaceholder")}
                 value={addFriendMessage}
                 onChange={(e) => setAddFriendMessage(e.target.value.slice(0, 50))}
                 className="text-xs"
@@ -606,10 +528,10 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="outline" size="s" onClick={() => setAddFriendDialogOpen(false)}>
-                Cancel
+                {t("cancel")}
               </Button>
-              <Button type="submit" size="s" loading={isSendingRequest} loadingText="Sending..." startIcon={<IconSend className="size-3.5" />}>
-                Send Request
+              <Button type="submit" size="s" loading={isSendingRequest} loadingText={t("sending")} startIcon={<IconSend className="size-3.5" />}>
+                {t("sendRequest")}
               </Button>
             </div>
           </form>
@@ -620,21 +542,21 @@ export function UserProfileHeader({ username, userId, profile, createdAt, isOwne
       {/* 4. EDIT NICKNAME DIALOG                                                   */}
       {/* ========================================================================= */}
       <Dialog open={nicknameDialogOpen} onOpenChange={setNicknameDialogOpen}>
-        <DialogContent size="m" borderRadius="xl" className="p-6">
+        <DialogContent size="m" className="p-6">
           <DialogHeader>
-            <DialogTitle>Friend Nickname</DialogTitle>
-            <DialogDescription>Assign a private custom nickname for @{username}. Only you will see this.</DialogDescription>
+            <DialogTitle>{t("nicknameDialogTitle")}</DialogTitle>
+            <DialogDescription>{t("nicknameDialogDesc", { username })}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <Input type="text" aria-label="Friend Nickname" maxLength={30} placeholder="e.g. Bestie, Anime Buddy" value={nicknameInput} onChange={(e) => setNicknameInput(e.target.value)} className="text-xs" />
+            <Input type="text" aria-label={t("nicknameDialogTitle")} maxLength={30} placeholder={t("nicknamePlaceholder")} value={nicknameInput} onChange={(e) => setNicknameInput(e.target.value)} className="text-xs" />
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="outline" size="s" onClick={() => setNicknameDialogOpen(false)}>
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="button" size="s" loading={isSavingNickname} onClick={handleSaveNickname}>
-                Save Nickname
+                {t("saveNickname")}
               </Button>
             </div>
           </div>

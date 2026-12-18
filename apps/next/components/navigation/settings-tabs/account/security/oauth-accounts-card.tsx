@@ -1,11 +1,10 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { Button, Badge, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Badge, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconLink, IconUnlink, IconShieldCheck } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
+import { useTranslations } from "next-intl"
 interface OAuthAccountItem {
   provider: string
   name: string
@@ -19,6 +18,7 @@ interface OAuthAccountItem {
 }
 
 export function OAuthAccountsCard(): React.JSX.Element | null {
+  const t = useTranslations("navigation.settings.account.oauthAccounts")
   const [accounts, setAccounts] = useState<OAuthAccountItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [unlinkingProvider, setUnlinkingProvider] = useState<string | null>(null)
@@ -68,18 +68,18 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
   return (
     <div className="space-y-4 rounded-2xl border border-border/60 bg-(--accent)/20 p-5">
       <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
           <IconShieldCheck className="size-4.5" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-foreground">External OAuth Login</h3>
-          <p className="text-xs text-(--color-dim-pastel)">Link external identity providers to sign in to your account.</p>
+          <h3 className="text-sm font-semibold text-foreground">{t("title")}</h3>
+          <p className="text-xs text-(--color-grey-vibrant)">{t("description")}</p>
         </div>
       </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center py-5">
-          <Spinner className="size-5 text-primary" />
+          <Spinner className="size-5 text-primary-vibrant" />
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -90,16 +90,16 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                   <span className="text-xs font-semibold text-foreground">{item.name}</span>
                   {item.linked ? (
                     <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-                      Linked
+                      {t("linked")}
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-(--color-dim-pastel)">
-                      Not linked
+                    <Badge variant="outline" className="text-(--color-grey-vibrant)">
+                      {t("notLinked")}
                     </Badge>
                   )}
                 </div>
                 {item.linked && (item.displayName || item.email) && (
-                  <p className="truncate text-[11px] text-(--color-dim-pastel)">
+                  <p className="truncate text-[11px] text-(--color-grey-vibrant)">
                     {item.displayName}
                     {item.displayName && item.email ? " • " : ""}
                     {item.email}
@@ -113,15 +113,15 @@ export function OAuthAccountsCard(): React.JSX.Element | null {
                   variant="outline"
                   disabled={unlinkingProvider === item.provider}
                   onClick={() => void handleUnlink(item.provider, item.name)}
-                  className="text-destructive hover:border-destructive/40 hover:bg-destructive/10"
+                  className="text-negative-vibrant hover:border-destructive/40 hover:bg-negative-vibrant/10"
                 >
                   {unlinkingProvider === item.provider ? <Spinner className="size-3.5" /> : <IconUnlink className="size-3.5" />}
-                  <span>Unlink</span>
+                  <span>{t("unlink")}</span>
                 </Button>
               ) : (
                 <Button type="button" variant="outline" onClick={() => handleLink(item.provider)}>
                   <IconLink className="size-3.5" />
-                  <span>Link</span>
+                  <span>{t("link")}</span>
                 </Button>
               )}
             </div>

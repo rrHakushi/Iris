@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState, useRef, useEffect } from "react"
-import { useSession } from "@/context/session-context"
-import { useEncryption } from "@/context/encryption-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { elysia } from "@/lib/elysia"
 import {
   decryptVaultData,
@@ -32,15 +32,17 @@ import {
   SelectTrigger,
   SelectValue,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconDownload, IconKey, IconShieldLock, IconUpload } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
+import { useTranslations } from "next-intl"
 
 const AUTO_LOCK_KEY = "iris:akaromi:autoLockTimeout"
 const CLIPBOARD_TIMEOUT_KEY = "iris:akaromi:clipboardTimeout"
 
 export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
+  const t = useTranslations("akaromi.settings")
   const { data: session } = useSession()
   const userId = session?.user?.id || "default_user"
   const encryption = useEncryption()
@@ -269,12 +271,12 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   return (
     <div className="space-y-6">
       {/* Security & Vault Preferences */}
-      <Card borderRadius="l">
+      <Card>
         <CardHeader className="border-b border-(--border)/60">
           <div className="flex items-center gap-2">
             <IconShieldLock className="size-5 text-(--foreground)" />
             <div>
-              <CardTitle className="text-sm">Security & Vault Preferences</CardTitle>
+              <CardTitle className="text-sm">{t("securityVaultPrefs")}</CardTitle>
               <CardDescription className="text-xs">
                 Configure auto-lock timers, clipboard protection, and device PIN unlock.
               </CardDescription>
@@ -401,7 +403,7 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
                   </div>
 
                   <div className="space-y-1">
-                    <Label size="s">Confirm PIN</Label>
+                    <Label size="s">{t("confirmPin")}</Label>
                     <PasswordInput
                       size="s"
                       revealed={showPinValue}
@@ -431,11 +433,11 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
       {/* Import / Export Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Card borderRadius="l" className="justify-between">
+        <Card className="justify-between">
           <CardHeader>
             <div className="flex items-center gap-2">
               <IconUpload className="size-4 text-(--foreground)" />
-              <CardTitle className="text-xs">Import Passwords</CardTitle>
+              <CardTitle className="text-xs">{t("importPasswords")}</CardTitle>
             </div>
             <CardDescription className="text-xs">
               Import credentials from Bitwarden JSON or Akaromi backup. Credentials are encrypted client-side before syncing.
@@ -456,11 +458,11 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
           </CardContent>
         </Card>
 
-        <Card borderRadius="l" className="justify-between">
+        <Card className="justify-between">
           <CardHeader>
             <div className="flex items-center gap-2">
               <IconDownload className="size-4 text-(--foreground)" />
-              <CardTitle className="text-xs">Export Passwords</CardTitle>
+              <CardTitle className="text-xs">{t("exportPasswords")}</CardTitle>
             </div>
             <CardDescription className="text-xs">
               Export an unencrypted JSON backup of all logins and credentials. Store this file in a secure encrypted volume.

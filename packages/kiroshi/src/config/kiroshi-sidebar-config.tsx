@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import type { SidebarConfig } from "@/types/sidebar-config"
 import {
   IconSearch,
@@ -16,7 +17,7 @@ import {
   IconFolder,
   IconUsers,
 } from "@NamelessLiberty/hephaestus/icons"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
 export function getKiroshiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {
   const tr = (key: string, fallback: string) => {
@@ -83,7 +84,7 @@ export function getKiroshiSidebarConfig(session: Session | null, t?: (key: strin
           position: 1,
         },
         {
-          label: tr("history", "Search History"),
+          label: tr("searchHistory", "Search History"),
           dataKey: "search-history",
           href: "/kiroshi?view=history",
           icon: <IconHistory className="size-4" />,
@@ -175,7 +176,8 @@ export function getKiroshiSidebarConfig(session: Session | null, t?: (key: strin
 }
 
 export function useKiroshiSidebarConfig(session: Session | null): SidebarConfig {
-  return useMemo(() => getKiroshiSidebarConfig(session), [session])
+  const t = useTranslations("kiroshi.sidebar")
+  return useMemo(() => getKiroshiSidebarConfig(session, t), [session, t])
 }
 
 // Aliases for backwards compatibility

@@ -32,7 +32,7 @@ export function FieldSeparator({
       {children !== undefined && children !== null ? (
         <span
           data-slot="field-separator-content"
-          className="absolute start-1/2 -translate-x-1/2 rtl:translate-x-1/2 bg-(--surface) px-2 text-(--color-dim-pastel)"
+          className="absolute start-1/2 -translate-x-1/2 rtl:translate-x-1/2 bg-(--surface) px-2 text-(--color-grey-vibrant)"
         >
           {children}
         </span>

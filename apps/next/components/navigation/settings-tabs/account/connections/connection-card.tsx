@@ -5,6 +5,7 @@ import { Badge, Button } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconAlertTriangle, IconExternalLink, IconSettings, IconClock, IconEye, IconEyeOff, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import type { ProviderMetadata, UserConnectionItem } from "./types"
 import { ProviderIcon } from "./icons"
+import { useTranslations } from "next-intl"
 
 interface ConnectionCardProps {
   provider: ProviderMetadata
@@ -33,6 +34,8 @@ function formatRelativeTime(dateStr?: string | null): string {
 }
 
 export function ConnectionCard({ provider, connection, onOpenSettings }: ConnectionCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.connectionCard")
+  const t = useTranslations("navigation.settings.account.connectionCard")
   const isConnected = connection.status === "CONNECTED"
   const isError = connection.status === "ERROR"
   const isExpired = connection.status === "EXPIRED"
@@ -54,12 +57,12 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               <div className="flex items-center gap-1.5">
                 <h4 className="text-xs font-bold text-foreground">{provider.name}</h4>
                 {provider.websiteUrl && (
-                  <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-dim-pastel)/60 transition-colors hover:text-(--color-dim-pastel)" title="Official website">
+                  <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title={t("officialWebsite")}>
                     <IconExternalLink className="size-3" />
                   </a>
                 )}
               </div>
-              <p className="text-[10px] font-medium text-(--color-dim-pastel) capitalize">{provider.category.toLowerCase()}</p>
+              <p className="text-[10px] font-medium text-(--color-grey-vibrant) capitalize">{provider.category.toLowerCase()}</p>
             </div>
           </div>
 
@@ -67,17 +70,17 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
           {isConnected ? (
             <Badge variant="positive">
               <IconCheck className="size-3" />
-              Connected
+              {tUi("connected")}
             </Badge>
           ) : isExpired ? (
             <Badge variant="warning">
               <IconAlertTriangle className="size-3" />
-              Expired
+              {tUi("expired")}
             </Badge>
           ) : isError ? (
             <Badge variant="destructive">
               <IconAlertTriangle className="size-3" />
-              Error
+              {tUi("error")}
             </Badge>
           ) : null}
         </div>
@@ -88,11 +91,11 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
             {connection.avatarUrl ? (
               <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-8 shrink-0 rounded-full border border-border/50 object-cover shadow-2xs" />
             ) : (
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-vibrant/15 text-xs font-bold text-primary-vibrant">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
             )}
             <div className="min-w-0">
               <span className="block truncate text-xs font-bold text-foreground">{connection.displayName || connection.externalId || "Linked User"}</span>
-              {connection.externalId && connection.displayName && <span className="block truncate font-mono text-[10px] text-(--color-dim-pastel)">{connection.externalId}</span>}
+              {connection.externalId && connection.displayName && <span className="block truncate font-mono text-[10px] text-(--color-grey-vibrant)">{connection.externalId}</span>}
             </div>
           </div>
 
@@ -101,8 +104,8 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               href={connection.profileUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
-              title="Open external profile"
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
+              title={t("openExternalProfile")}
             >
               <IconExternalLink className="size-3.5" />
             </a>
@@ -114,19 +117,19 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
           {isPrivate ? (
             <Badge variant="warning">
               <IconEyeOff className="size-2.5" />
-              Private
+              {tUi("private")}
             </Badge>
           ) : (
             <Badge variant="positive">
               <IconEye className="size-2.5" />
-              Public
+              {tUi("public")}
             </Badge>
           )}
 
           {isLibrarySyncSupported && (
             <Badge variant={librarySyncEnabled ? "info" : "outline"}>
               <IconRefresh className="size-2.5" />
-              {librarySyncEnabled ? "Sync On" : "Sync Off"}
+              {librarySyncEnabled ? tUi("syncOn") : tUi("syncOff")}
             </Badge>
           )}
         </div>
@@ -134,14 +137,14 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
 
       {/* Action Footer: Last Synced Time & Settings Trigger */}
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/40 pt-3">
-        <div className="flex items-center gap-1 text-[11px] text-(--color-dim-pastel)">
-          <IconClock className="size-3 text-(--color-dim-pastel)/70" />
+        <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
+          <IconClock className="size-3 text-(--color-grey-vibrant)/70" />
           <span className="truncate">{formatRelativeTime(connection.lastSyncedAt)}</span>
         </div>
 
         <Button variant="secondary" onClick={() => onOpenSettings(provider, connection)}>
           <IconSettings className="size-3.5" />
-          <span>Settings</span>
+          <span>{t("settings")}</span>
         </Button>
       </div>
     </div>

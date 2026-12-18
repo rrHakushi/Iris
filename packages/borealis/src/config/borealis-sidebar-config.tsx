@@ -1,8 +1,9 @@
 "use client"
 
-import React, { useMemo } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
 import { useTranslations } from "next-intl"
+import { borealisLibraryClient, type AccessibleLibrary } from "../library/library-client"
 import {
   IconHome,
   IconSearch,
@@ -22,9 +23,14 @@ import {
   IconCompass,
   IconFolders,
 } from "@NamelessLiberty/hephaestus/icons"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
-export function getBorealisSidebarConfig(session: Session | null, t: (key: string) => string, _connectedServarr: string[] = []): SidebarConfig {
+export function getBorealisSidebarConfig(
+  session: Session | null,
+  t: (key: string) => string,
+  _connectedServarr: string[] = [],
+  accessibleLibraries: AccessibleLibrary[] = []
+): SidebarConfig {
   const userId = session?.user?.id
 
   return [
@@ -164,8 +170,8 @@ export function getBorealisSidebarConfig(session: Session | null, t: (key: strin
     ...(userId
       ? [
           {
-            section: t("library"),
-            dataKey: "library",
+            section: t("lists"),
+            dataKey: "lists",
             items: [
               {
                 label: t("anime"),
@@ -223,6 +229,27 @@ export function getBorealisSidebarConfig(session: Session | null, t: (key: strin
               },
             ],
           },
+          ...(accessibleLibraries.length > 0
+            ? [
+                {
+                  section: t("library"),
+                  dataKey: "media-library",
+                  items: accessibleLibraries.map((lib) => ({
+                    label: lib.name,
+                    dataKey: `library-${lib.id}`,
+                    href: `/borealis/library/${lib.id}`,
+                    icon:
+                      lib.type === "ANIME" ? (
+                        <IconTheater className="size-4" />
+                      ) : lib.type === "MOVIE" ? (
+                        <IconMovie className="size-4" />
+                      ) : (
+                        <IconDeviceTv className="size-4" />
+                      ),
+                  })),
+                },
+              ]
+            : []),
         ]
       : []),
   ]
@@ -230,8 +257,27 @@ export function getBorealisSidebarConfig(session: Session | null, t: (key: strin
 
 export function useBorealisSidebarConfig(session: Session | null, _initialConnectedServarr?: string[]): SidebarConfig {
   const t = useTranslations("navigation.listSidebar")
+  const [libraries, setLibraries] = useState<AccessibleLibrary[]>([])
+  const userId = session?.user?.id
 
-  return useMemo(() => getBorealisSidebarConfig(session, t), [session, t])
+  useEffect(() => {
+    if (!userId) {
+      setLibraries([])
+      return
+    }
+    let cancelled = false
+    void borealisLibraryClient
+      .getAccessibleLibraries()
+      .then((libs) => {
+        if (!cancelled) setLibraries(libs)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  return useMemo(() => getBorealisSidebarConfig(session, t, [], libraries), [session, t, libraries])
 }
 
 // Aliases for backwards compatibility

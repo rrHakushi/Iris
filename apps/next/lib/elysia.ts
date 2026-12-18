@@ -16,7 +16,52 @@ export const API_URL = typeof window !== "undefined" ? `${window.location.origin
 
 const AUTH_NO_REFRESH_PATHS = ["/eleuthia/auth/login", "/eleuthia/auth/refresh", "/eleuthia/auth/logout", "/eleuthia/auth/twofactor/"]
 
+const LAST_REFRESH_AT_KEY = "iris-last-auth-refresh-at"
+const CROSS_TAB_REFRESH_GRACE_MS = 5_000
+
 let inFlightRefreshPromise: Promise<boolean> | null = null
+
+async function executeRefreshRequest(): Promise<boolean> {
+  try {
+    // Check if another tab already refreshed the browser cookies moments ago
+    try {
+      const lastRefreshAt = Number(window.localStorage.getItem(LAST_REFRESH_AT_KEY) || "0")
+      if (lastRefreshAt > 0 && Date.now() - lastRefreshAt < CROSS_TAB_REFRESH_GRACE_MS) {
+        return true
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    }
+    applyClientDeviceHeaders(headers)
+
+    const res = await globalThis.fetch(`${window.location.origin}/elysia/eleuthia/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: "{}",
+    })
+
+    if (!res.ok) {
+      if (res.status === 401) {
+        window.dispatchEvent(new Event("iris-session-expired"))
+      }
+      return false
+    }
+
+    try {
+      window.localStorage.setItem(LAST_REFRESH_AT_KEY, String(Date.now()))
+    } catch {
+      // Ignore storage access errors
+    }
+    return true
+  } catch {
+    return false
+  }
+}
 
 async function refreshBrowserSession(): Promise<boolean> {
   if (inFlightRefreshPromise) {
@@ -25,25 +70,10 @@ async function refreshBrowserSession(): Promise<boolean> {
 
   inFlightRefreshPromise = (async () => {
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
+      if (typeof navigator !== "undefined" && navigator.locks?.request) {
+        return await navigator.locks.request("iris-auth-refresh", () => executeRefreshRequest())
       }
-      applyClientDeviceHeaders(headers)
-
-      const res = await globalThis.fetch(`${window.location.origin}/elysia/eleuthia/auth/refresh`, {
-        method: "POST",
-        credentials: "include",
-        headers,
-        body: "{}",
-      })
-
-      if (!res.ok) {
-        window.dispatchEvent(new Event("iris-session-expired"))
-        return false
-      }
-      return true
-    } catch {
-      return false
+      return await executeRefreshRequest()
     } finally {
       inFlightRefreshPromise = null
     }

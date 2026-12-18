@@ -44,8 +44,6 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
             {thumb && (
               <a
                 href={res.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() =>
                   trackKiroshiClick({
                     url: res.url,
@@ -68,12 +66,10 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
 
             <div className="flex min-w-0 flex-1 flex-col justify-between space-y-1.5">
               <div className="space-y-1">
-                <div className="font-mono text-[11px] break-all text-(--color-dim-pastel)/80">{formatBreadcrumb(res.url)}</div>
+                <div className="font-mono text-[11px] break-all text-(--color-grey-vibrant)/80">{formatBreadcrumb(res.url)}</div>
                 <h3 className="text-base leading-snug font-semibold">
                   <a
                     href={res.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={() =>
                       trackKiroshiClick({
                         url: res.url,
@@ -89,10 +85,10 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({ results, quer
                     <IconExternalLink className="size-3.5 opacity-0 transition-opacity group-hover:opacity-70" />
                   </a>
                 </h3>
-                {res.content && <p className="line-clamp-2 text-xs leading-relaxed text-(--color-dim-pastel)">{res.content}</p>}
+                {res.content && <p className="line-clamp-2 text-xs leading-relaxed text-(--color-grey-vibrant)">{res.content}</p>}
               </div>
 
-              <div className="flex items-center gap-2 pt-1 text-[11px] text-(--color-dim-pastel)">
+              <div className="flex items-center gap-2 pt-1 text-[11px] text-(--color-grey-vibrant)">
                 {res.engine && (
                   <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
                     {res.engine}

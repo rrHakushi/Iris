@@ -15,7 +15,7 @@ export interface AuthFooterLinkProps {
  */
 export function AuthFooterLink({ promptText, linkText, href, className, linkClassName }: AuthFooterLinkProps) {
   return (
-    <FieldDescription className={cn("border-t border-(--border)/50 pt-3.5 text-center text-xs text-(--color-dim-pastel) sm:text-sm", className)}>
+    <FieldDescription className={cn("border-t border-(--border)/50 pt-3.5 text-center text-xs text-(--color-grey-vibrant) sm:text-sm", className)}>
       <span className="inline-block">{promptText}</span>{" "}
       <Link
         href={href}

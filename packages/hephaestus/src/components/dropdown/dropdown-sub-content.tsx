@@ -6,7 +6,6 @@ import { createPortal } from "react-dom"
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useDropdownSub } from "./dropdown-context"
-import type { DropdownBorderRadius, DropdownEffect } from "./dropdown-context"
 import { dropdownContentVariants } from "./dropdown-content"
 
 const SUBMENU_GAP = 4
@@ -15,25 +14,18 @@ const VIEWPORT_PADDING = 8
 /**
  * Props accepted by {@link DropdownSubContent}.
  */
-export interface DropdownSubContentProps extends React.ComponentPropsWithoutRef<"div"> {
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: DropdownBorderRadius
-  /** Surface effect. Defaults to `"none"`. */
-  effect?: DropdownEffect
-}
+export type DropdownSubContentProps = React.ComponentPropsWithoutRef<"div">
 
 /**
  * Portal-rendered submenu panel anchored beside {@link DropdownSubTrigger}.
  */
 export function DropdownSubContent({
   className,
-  borderRadius = "m",
-  effect = "none",
   style,
   children,
   ...props
 }: DropdownSubContentProps) {
-  const { open, setOpen, subTriggerRef } = useDropdownSub()
+  const { open, setOpen, cancelClose, scheduleClose, subTriggerRef } = useDropdownSub()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null)
 
@@ -63,15 +55,15 @@ export function DropdownSubContent({
       role="menu"
       data-slot="dropdown-sub-content"
       data-theme={getNearestTheme(subTriggerRef.current)}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => (cancelClose ? cancelClose() : setOpen(true))}
+      onMouseLeave={() => (scheduleClose ? scheduleClose() : setOpen(false))}
       style={{
         top: coords?.top ?? 0,
         left: coords?.left ?? 0,
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(dropdownContentVariants({ borderRadius, effect }), className)}
+      className={cn(dropdownContentVariants(), className)}
       {...props}
     >
       {children}

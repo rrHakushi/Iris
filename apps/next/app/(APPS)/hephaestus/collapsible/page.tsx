@@ -20,7 +20,7 @@ export default function CollapsiblePage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Collapsible
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Expandable disclosure panel composed from <code>Collapsible</code>,{" "}
           <code>CollapsibleTrigger</code>, and <code>CollapsibleContent</code>.
         </p>
@@ -52,7 +52,7 @@ export default function CollapsiblePage() {
                 3 files
               </Badge>
             </div>
-            <CollapsibleTrigger className="inline-flex size-7 items-center justify-center rounded-(--radius-sm) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground)">
+            <CollapsibleTrigger className="inline-flex size-7 items-center justify-center rounded-(--radius-sm) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground)">
               <IconChevronsDown
                 className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
               />
@@ -89,7 +89,7 @@ export default function CollapsiblePage() {
             <IconChevronsDown className="size-4" />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <p className="px-4 py-2 text-xs text-(--color-dim-pastel)">
+            <p className="px-4 py-2 text-xs text-(--color-grey-vibrant)">
               This content cannot be expanded while disabled.
             </p>
           </CollapsibleContent>

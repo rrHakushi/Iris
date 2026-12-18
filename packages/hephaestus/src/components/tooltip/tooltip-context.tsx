@@ -17,16 +17,6 @@ export type TooltipAlign = "start" | "center" | "end"
  */
 export type TooltipVariant = "inverted" | "default"
 
-/**
- * Supported border radius tokens for {@link TooltipContent}.
- */
-export type TooltipBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
- * Supported surface effects for {@link TooltipContent}.
- */
-export type TooltipEffect = "none" | "frost" | "blur"
-
 const DEFAULT_DELAY_MS = 200
 
 export type TooltipProviderContextValue = {

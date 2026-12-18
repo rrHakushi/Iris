@@ -17,7 +17,7 @@ export function DropdownShortcut({ className, ...props }: DropdownShortcutProps)
     <span
       data-slot="dropdown-shortcut"
       className={cn(
-        "ms-auto font-mono text-[11px] tracking-widest text-(--color-dim-pastel)",
+        "ms-auto font-mono text-[11px] tracking-widest text-(--color-grey-vibrant)",
         className
       )}
       {...props}

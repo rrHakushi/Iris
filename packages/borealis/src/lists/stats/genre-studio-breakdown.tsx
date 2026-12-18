@@ -4,6 +4,7 @@ import React from "react"
 import { Card } from "@NamelessLiberty/hephaestus"
 import { IconStar, IconClock } from "@NamelessLiberty/hephaestus/icons"
 import { Badge } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface TopGenreData {
   genre: string
@@ -25,6 +26,7 @@ interface GenreStudioBreakdownProps {
 }
 
 export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudioBreakdownProps): React.JSX.Element {
+  const t = useTranslations("borealis.stats")
   const getCreatorTitle = () => {
     switch (mediaType) {
       case "anime":
@@ -48,19 +50,19 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* Top Genres Card */}
       <Card className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface) flex h-[380px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
-        <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">Top Genres</h3>
+        <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{t("topGenres")}</h3>
 
         <div className="flex-1 space-y-2 overflow-y-auto pe-1.5">
           {genres.length === 0 ? (
-            <p className="text-xs text-(--color-dim-pastel)">No genres recorded</p>
+            <p className="text-xs text-(--color-grey-vibrant)">{t("noGenresRecorded")}</p>
           ) : (
             genres.slice(0, 30).map((g, idx) => (
               <div key={g.genre} className="border-(--border)/50 bg-(--surface)/30 hover:border-(--border) hover:bg-(--surface) flex items-center justify-between rounded-xl border p-2.5 transition-colors">
                 <div className="flex items-center gap-3">
-                  <span className="w-4 font-mono text-xs font-semibold text-(--color-dim-pastel)">#{idx + 1}</span>
+                  <span className="w-4 font-mono text-xs font-semibold text-(--color-grey-vibrant)">#{idx + 1}</span>
                   <div>
                     <span className="text-xs font-semibold text-(--foreground)">{g.genre}</span>
-                    <div className="flex items-center gap-2 text-[11px] text-(--color-dim-pastel)">
+                    <div className="flex items-center gap-2 text-[11px] text-(--color-grey-vibrant)">
                       <span>{g.count.toLocaleString()} titles</span>
                       {g.hours > 0 && (
                         <span className="flex items-center gap-0.5">
@@ -77,7 +79,7 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
                     {g.meanScore.toFixed(1)}
                   </Badge>
                 ) : (
-                  <span className="text-xs text-(--color-dim-pastel)">—</span>
+                  <span className="text-xs text-(--color-grey-vibrant)">—</span>
                 )}
               </div>
             ))
@@ -91,15 +93,15 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
 
         <div className="flex-1 space-y-2 overflow-y-auto pe-1.5">
           {creators.length === 0 ? (
-            <p className="text-xs text-(--color-dim-pastel)">No creator data available</p>
+            <p className="text-xs text-(--color-grey-vibrant)">{t("noCreatorData")}</p>
           ) : (
             creators.slice(0, 30).map((c, idx) => (
               <div key={c.name} className="border-(--border)/50 bg-(--surface)/30 hover:border-(--border) hover:bg-(--surface) flex items-center justify-between rounded-xl border p-2.5 transition-colors">
                 <div className="flex items-center gap-3">
-                  <span className="w-4 font-mono text-xs font-semibold text-(--color-dim-pastel)">#{idx + 1}</span>
+                  <span className="w-4 font-mono text-xs font-semibold text-(--color-grey-vibrant)">#{idx + 1}</span>
                   <div>
                     <span className="line-clamp-1 text-xs font-semibold text-(--foreground)">{c.name}</span>
-                    <span className="text-[11px] text-(--color-dim-pastel)">
+                    <span className="text-[11px] text-(--color-grey-vibrant)">
                       {c.count.toLocaleString()} {c.count === 1 ? "title" : "titles"}
                     </span>
                   </div>
@@ -111,7 +113,7 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
                     {c.meanScore.toFixed(1)}
                   </Badge>
                 ) : (
-                  <span className="text-xs text-(--color-dim-pastel)">—</span>
+                  <span className="text-xs text-(--color-grey-vibrant)">—</span>
                 )}
               </div>
             ))

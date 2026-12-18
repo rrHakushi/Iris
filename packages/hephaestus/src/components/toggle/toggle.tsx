@@ -17,11 +17,6 @@ export type ToggleVariant = "default" | "outline" | "primary" | "secondary" | "d
 export type ToggleSize = "xs" | "s" | "m" | "l" | "xl"
 
 /**
- * Supported border radius tokens for {@link Toggle}.
- */
-export type ToggleBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link Toggle}.
  */
 export type ToggleEffect = "none" | "frost" | "blur"
@@ -31,7 +26,7 @@ export type ToggleEffect = "none" | "frost" | "blur"
  */
 export const toggleVariants = cva(
   [
-    "group/toggle relative inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent",
+    "group/toggle relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-(--radius-md) border border-transparent",
     "bg-clip-padding font-medium whitespace-nowrap select-none transition-all duration-150",
     "focus-visible:outline-none focus-visible:shadow-(--focus-ring)",
     "active:translate-y-px",
@@ -43,17 +38,17 @@ export const toggleVariants = cva(
     variants: {
       variant: {
         default:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
+          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
         outline:
-          "[--toggle-bg:transparent] border-(--border) bg-(--toggle-bg) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:border-(--color-primary-vibrant) data-[state=on]:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)] data-[state=on]:text-(--foreground)",
+          "[--toggle-bg:transparent] border-(--border) bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:border-(--color-primary-vibrant) data-[state=on]:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_14%,transparent)] data-[state=on]:text-(--foreground)",
         primary:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-primary-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-white",
+          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-primary-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-white",
         secondary:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-secondary-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-[#09090b]",
+          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-secondary-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-[#09090b]",
         dim:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-dim-pastel) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-dim-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-(--foreground)",
+          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground) data-[state=on]:[--toggle-bg:var(--color-dim-vibrant)] data-[state=on]:bg-(--toggle-bg) data-[state=on]:text-(--foreground)",
         ghost:
-          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-dim-pastel) hover:bg-(--accent)/70 hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
+          "[--toggle-bg:transparent] bg-(--toggle-bg) text-(--color-grey-vibrant) hover:bg-(--accent)/70 hover:text-(--foreground) data-[state=on]:bg-(--accent) data-[state=on]:text-(--foreground)",
       },
       size: {
         xs: "h-6 min-w-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
@@ -61,13 +56,6 @@ export const toggleVariants = cva(
         m: "h-8 min-w-8 gap-1.5 px-3 text-sm [&_svg:not([class*='size-'])]:size-4",
         l: "h-10 min-w-10 gap-2 px-3.5 text-sm [&_svg:not([class*='size-'])]:size-4",
         xl: "h-12 min-w-12 gap-2.5 px-4 text-base [&_svg:not([class*='size-'])]:size-5",
-      },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
       },
       effect: {
         none: "",
@@ -90,7 +78,6 @@ export const toggleVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "m",
-      borderRadius: "m",
       effect: "none",
       iconOnly: false,
     },
@@ -113,8 +100,6 @@ export interface ToggleProps
   variant?: ToggleVariant
   /** Button size. Defaults to `"m"`. */
   size?: ToggleSize
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: ToggleBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: ToggleEffect
   /** Renders as a square icon-only toggle button. */
@@ -128,7 +113,6 @@ export function Toggle({
   className,
   variant = "default",
   size = "m",
-  borderRadius = "m",
   effect = "none",
   iconOnly = false,
   pressed,
@@ -161,7 +145,7 @@ export function Toggle({
       data-state={isPressed ? "on" : "off"}
       onClick={handleClick}
       className={cn(
-        toggleVariants({ variant, size, borderRadius, effect, iconOnly }),
+        toggleVariants({ variant, size, effect, iconOnly }),
         className
       )}
       {...props}

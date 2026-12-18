@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 import type { SidebarConfig } from "@/types/sidebar-config"
 // @app:borealis:start
 import { useBorealisSidebarConfig, getBorealisSidebarConfig } from "@NamelessLiberty/borealis/config/borealis-sidebar-config"

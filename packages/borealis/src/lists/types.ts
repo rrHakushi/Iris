@@ -114,7 +114,7 @@ export interface ListEntryData {
   entry: {
     id: number
     status: string
-    priority?: "LOW" | "MEDIUM" | "HIGH" | "HIGHER" | "ULTRA" | "EXTREME" | string
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "ULTRA" | string
     progress?: number
     playCount?: number
     chaptersProgress?: number

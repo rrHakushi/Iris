@@ -1,18 +1,20 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
-import { Progress } from "@workspace/ui/components/progress"
-import { Spinner } from "@workspace/ui/components/spinner"
-import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hephaestus"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@NamelessLiberty/hephaestus"
+import { Progress } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
 import { IconActivity, IconAlertTriangle, IconArchive, IconClock, IconCloudDownload, IconDatabase, IconDownload, IconFileText, IconPlayerPlay, IconPower, IconRefresh, IconRestore, IconTrash, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
+import { useTranslations } from "next-intl"
 
 export function ServarrSystemView({ app }: { app: ServarrApp }) {
+  const t = useTranslations("borealis.servarr")
   const [tab, setTab] = useState("status")
   const [overview, setOverview] = useState<any>(null)
   const [backups, setBackups] = useState<any[]>([])
@@ -107,34 +109,34 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
           <IconActivity className="size-6 text-zinc-300" />
           <div>
             <h1 className="text-xl font-bold text-zinc-100">{app === "radarr" ? "Radarr System" : "Sonarr v5 System"}</h1>
-            <p className="text-xs text-zinc-400">Status, health checks, disk usage, tasks, backups, updates & logs</p>
+            <p className="text-xs text-zinc-400">{t("systemSubtitle")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {busyMsg && <Badge variant="secondary">{busyMsg}</Badge>}
-          <Button variant="outline" size="sm" onPress={loadAll} className="gap-1.5">
+          <Button variant="outline" size="s" onClick={loadAll} className="gap-1.5">
             <IconRefresh className="size-4" />
             Refresh
           </Button>
-          <Button variant="outline" size="sm" onPress={() => servarrRequest(app, "system/restart", { method: "POST" })} className="gap-1.5">
+          <Button variant="outline" size="s" onClick={() => servarrRequest(app, "system/restart", { method: "POST" })} className="gap-1.5">
             <IconRestore className="size-4" />
             Restart
           </Button>
-          <Button variant="destructive" size="sm" onPress={() => servarrRequest(app, "system/shutdown", { method: "POST" })} className="gap-1.5">
+          <Button variant="destructive" size="s" onClick={() => servarrRequest(app, "system/shutdown", { method: "POST" })} className="gap-1.5">
             <IconPower className="size-4" />
             Shutdown
           </Button>
         </div>
       </div>
 
-      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
+      <Tabs value={tab} onValueChange={(k) => setTab(String(k))}>
         <TabsList className="flex flex-wrap">
-          <TabsTrigger id="status">Status</TabsTrigger>
-          <TabsTrigger id="tasks">Tasks & Commands</TabsTrigger>
-          <TabsTrigger id="backups">Backups</TabsTrigger>
-          <TabsTrigger id="updates">Updates</TabsTrigger>
-          <TabsTrigger id="events">Events</TabsTrigger>
-          <TabsTrigger id="logs">Log Files</TabsTrigger>
+          <TabsTrigger id="status">{t("tabStatus")}</TabsTrigger>
+          <TabsTrigger id="tasks">{t("tabTasks")}</TabsTrigger>
+          <TabsTrigger id="backups">{t("tabBackups")}</TabsTrigger>
+          <TabsTrigger id="updates">{t("tabUpdates")}</TabsTrigger>
+          <TabsTrigger id="events">{t("tabEvents")}</TabsTrigger>
+          <TabsTrigger id="logs">{t("tabLogs")}</TabsTrigger>
         </TabsList>
 
         <TabsContent id="status" className="mt-4 space-y-4">
@@ -191,7 +193,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
             <Card className="border-zinc-800 bg-zinc-900/50">
               <CardHeader>
-                <CardTitle className="text-sm text-zinc-200">About</CardTitle>
+                <CardTitle className="text-sm text-zinc-200">{t("about")}</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-2 text-start text-xs">
                 {[
@@ -216,7 +218,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
           {app === "sonarr" && stats && (
             <Card className="border-zinc-800 bg-zinc-900/50">
               <CardHeader>
-                <CardTitle className="text-sm text-zinc-200">Sonarr v5 Library Statistics</CardTitle>
+                <CardTitle className="text-sm text-zinc-200">{t("libraryStats")}</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-3 text-start sm:grid-cols-4">
                 {[
@@ -256,7 +258,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                       Interval: {task.interval}m · Last: {task.lastDuration || "—"}
                     </div>
                   </div>
-                  <Button size="xs" variant="outline" onPress={() => runCommand(task.taskName)} className="gap-1">
+                  <Button size="xs" variant="outline" onClick={() => runCommand(task.taskName)} className="gap-1">
                     <IconPlayerPlay className="size-3.5" />
                     Run
                   </Button>
@@ -267,7 +269,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
           <Card className="border-zinc-800 bg-zinc-900/50">
             <CardHeader>
-              <CardTitle className="text-sm text-zinc-200">Command History & Active Jobs</CardTitle>
+              <CardTitle className="text-sm text-zinc-200">{t("commandHistory")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-start">
               {commands.slice(0, 20).map((cmd) => (
@@ -280,9 +282,9 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                     <Badge variant="outline">{cmd.status}</Badge>
                     {(cmd.status === "queued" || cmd.status === "started") && (
                       <Button
-                        size="icon-xs"
+                        size="xs"
                         variant="ghost"
-                        onPress={() =>
+                        onClick={() =>
                           servarrRequest(app, `system/commands/${cmd.id}`, {
                             method: "DELETE",
                           }).then(loadAll)
@@ -300,12 +302,12 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
         <TabsContent id="backups" className="mt-4 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" onPress={() => runCommand("Backup")} className="gap-1.5">
+            <Button size="s" onClick={() => runCommand("Backup")} className="gap-1.5">
               <IconArchive className="size-4" />
               Backup Now
             </Button>
             <input ref={fileInputRef} type="file" accept=".zip" className="hidden" onChange={handleUploadBackup} />
-            <Button size="sm" variant="outline" onPress={() => fileInputRef.current?.click()} className="gap-1.5">
+            <Button size="s" variant="outline" onClick={() => fileInputRef.current?.click()} className="gap-1.5">
               <IconUpload className="size-4" />
               Upload & Restore
             </Button>
@@ -328,7 +330,7 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                   <Button
                     size="xs"
                     variant="outline"
-                    onPress={() =>
+                    onClick={() =>
                       servarrRequest(app, `system/backups/restore/${b.id}`, {
                         method: "POST",
                       })
@@ -337,9 +339,9 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                     Restore
                   </Button>
                   <Button
-                    size="icon-xs"
+                    size="xs"
                     variant="ghost"
-                    onPress={() =>
+                    onClick={() =>
                       servarrRequest(app, `system/backups/${b.id}`, {
                         method: "DELETE",
                       }).then(loadAll)
@@ -361,9 +363,9 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
                   v{u.version} ({u.branch})
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                  {u.installed && <Badge variant="secondary">Installed</Badge>}
+                  {u.installed && <Badge variant="secondary">{t("installed")}</Badge>}
                   {u.installable && !u.installed && (
-                    <Button size="xs" onPress={() => runCommand("ApplicationUpdate")} className="gap-1">
+                    <Button size="xs" onClick={() => runCommand("ApplicationUpdate")} className="gap-1">
                       <IconCloudDownload className="size-3.5" />
                       Install
                     </Button>
@@ -388,20 +390,18 @@ export function ServarrSystemView({ app }: { app: ServarrApp }) {
 
         <TabsContent id="events" className="mt-4 space-y-3">
           <div className="flex items-center justify-between">
-            <Select selectedKey={logLevel} onSelectionChange={(k) => setLogLevel(String(k ?? "all"))}>
+            <Select value={logLevel} onValueChange={(k) => setLogLevel(String(k ?? "all"))}>
               <SelectTrigger className="w-40 border-zinc-800 bg-zinc-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectList>
-                  <SelectItem id="all">All Levels</SelectItem>
-                  <SelectItem id="info">Info</SelectItem>
-                  <SelectItem id="warn">Warn</SelectItem>
-                  <SelectItem id="error">Error</SelectItem>
-                </SelectList>
+                  <SelectItem id="all">{t("allLevels")}</SelectItem>
+                  <SelectItem id="info">{t("levelInfo")}</SelectItem>
+                  <SelectItem id="warn">{t("levelWarn")}</SelectItem>
+                  <SelectItem id="error">{t("levelError")}</SelectItem>
               </SelectContent>
             </Select>
-            <Button size="sm" variant="outline" onPress={loadLogs}>
+            <Button size="s" variant="outline" onClick={loadLogs}>
               Refresh Events
             </Button>
           </div>

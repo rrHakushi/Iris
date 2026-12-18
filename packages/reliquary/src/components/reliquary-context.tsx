@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useCallback, useContext, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { AddPageDialog } from "./add-page-dialog"
 import { BookStructureDialog } from "./book-structure-dialog"

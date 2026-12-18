@@ -19,7 +19,7 @@ import {
   IconLink,
   IconRefresh,
 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import {
   Avatar,
   AvatarFallback,
@@ -145,6 +145,50 @@ export function SharedByOthersPanel() {
     }
   }
 
+  const getPeerSelectableKeys = (peerId: string): string[] => {
+    const items = remoteShelves[peerId] || []
+    const keys: string[] = []
+    for (const item of items) {
+      if (item.kind === "file") {
+        keys.push(makeSelectionKey(peerId, item.id))
+      } else if (item.kind === "folder") {
+        for (const entry of item.files) {
+          keys.push(makeSelectionKey(peerId, entry.id))
+        }
+      }
+    }
+    return keys
+  }
+
+  const getPeerSelectionState = (peerId: string) => {
+    const keys = getPeerSelectableKeys(peerId)
+    if (keys.length === 0) {
+      return { total: 0, allSelected: false, indeterminate: false }
+    }
+    let count = 0
+    for (const key of keys) {
+      if (selectedKeys.has(key)) count += 1
+    }
+    return {
+      total: keys.length,
+      allSelected: count === keys.length,
+      indeterminate: count > 0 && count < keys.length,
+    }
+  }
+
+  const togglePeerAll = (peerId: string, next: boolean) => {
+    const keys = getPeerSelectableKeys(peerId)
+    if (keys.length === 0) return
+    setSelectedKeys((prev) => {
+      const copy = new Set(prev)
+      for (const key of keys) {
+        if (next) copy.add(key)
+        else copy.delete(key)
+      }
+      return copy
+    })
+  }
+
   const handleCopyText = async (id: string, text: string) => {
     const ok = await copyTextToClipboard(text)
     if (ok) {
@@ -250,7 +294,7 @@ export function SharedByOthersPanel() {
         {filteredPeers.length === 0 ? (
           <div className="flex h-full min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-(--accent)/15 px-4 py-12 text-center">
             <p className="text-xs font-medium text-foreground">{t("sharedByOthers.noPeersTitle")}</p>
-            <p className="mt-1 max-w-sm text-[11px] text-(--color-dim-pastel)">{t("sharedByOthers.noPeersHint")}</p>
+            <p className="mt-1 max-w-sm text-[11px] text-(--color-grey-vibrant)">{t("sharedByOthers.noPeersHint")}</p>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -258,13 +302,22 @@ export function SharedByOthersPanel() {
               const items: RemoteShelfItem[] = remoteShelves[peer.peerId] || []
               const diag = peerDiagnostics[peer.peerId] ?? { state: "idle" }
               const isSameAccount = Boolean(currentUserId && peer.user?.id === currentUserId)
+              const peerSel = getPeerSelectionState(peer.peerId)
 
               return (
                 <div key={peer.peerId} className="rounded-xl border border-border/60 bg-background/60 p-3">
                   {/* Peer header row */}
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <DeviceTypeIcon deviceType={peer.deviceType} className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                      {peerSel.total > 0 && (
+                        <Checkbox
+                          checked={peerSel.allSelected}
+                          indeterminate={peerSel.indeterminate}
+                          onCheckedChange={(val) => togglePeerAll(peer.peerId, val)}
+                          aria-label={`Select all files from ${peer.alias}`}
+                        />
+                      )}
+                      <DeviceTypeIcon deviceType={peer.deviceType} className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                       <span className="truncate text-xs font-semibold text-foreground">{peer.alias}</span>
 
                       {peer.user ? (
@@ -330,7 +383,7 @@ export function SharedByOthersPanel() {
                   </div>
 
                   {items.length === 0 ? (
-                    <p className="py-2 text-center text-[11px] text-(--color-dim-pastel)">{t("sharedByOthers.shelfEmpty")}</p>
+                    <p className="py-2 text-center text-[11px] text-(--color-grey-vibrant)">{t("sharedByOthers.shelfEmpty")}</p>
                   ) : (
                     <ul className="flex flex-col gap-2">
                       {items.map((item) => {
@@ -340,10 +393,10 @@ export function SharedByOthersPanel() {
                             <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-(--surface)/70 p-2.5">
                               <div className="flex min-w-0 flex-1 items-center gap-2.5">
                                 <Checkbox checked={selectedKeys.has(key)} onCheckedChange={(val) => toggleKey(key, val)} aria-label={item.name} />
-                                <IconFile className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                                <IconFile className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                                 <div className="min-w-0">
                                   <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
-                                  <p className="text-[11px] text-(--color-dim-pastel)">{formatBytes(item.size)}</p>
+                                  <p className="text-[11px] text-(--color-grey-vibrant)">{formatBytes(item.size)}</p>
                                 </div>
                               </div>
 
@@ -392,11 +445,11 @@ export function SharedByOthersPanel() {
                                   <div className="flex min-w-0 flex-1 items-center gap-2">
                                     <Checkbox checked={allSelected} indeterminate={indeterminate} onCheckedChange={(val) => toggleFolderWhole(peer.peerId, item, val)} aria-label={item.name} />
                                     <CollapsibleTrigger className="inline-flex min-w-0 items-center gap-1.5 text-start">
-                                      {isExpanded ? <IconChevronDown className="size-3.5 shrink-0 text-(--color-dim-pastel)" /> : <IconChevronRight className="size-3.5 shrink-0 text-(--color-dim-pastel) rtl:rotate-180" />}
+                                      {isExpanded ? <IconChevronDown className="size-3.5 shrink-0 text-(--color-grey-vibrant)" /> : <IconChevronRight className="size-3.5 shrink-0 text-(--color-grey-vibrant) rtl:rotate-180" />}
                                       <IconFolder className="size-4 shrink-0 text-lime-500" />
                                       <div className="min-w-0">
                                         <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
-                                        <p className="text-[11px] text-(--color-dim-pastel)">
+                                        <p className="text-[11px] text-(--color-grey-vibrant)">
                                           {t("common.folderSummary", {
                                             count: item.fileCount,
                                             size: formatBytes(item.totalSize),
@@ -431,7 +484,7 @@ export function SharedByOthersPanel() {
                                             <span className="truncate text-[11px] text-foreground">{entry.relativePath}</span>
                                           </div>
                                           <div className="flex shrink-0 items-center gap-2">
-                                            <span className="text-[11px] text-(--color-dim-pastel)">{formatBytes(entry.size)}</span>
+                                            <span className="text-[11px] text-(--color-grey-vibrant)">{formatBytes(entry.size)}</span>
                                             <Button
                                               type="button"
                                               iconOnly
@@ -471,7 +524,7 @@ export function SharedByOthersPanel() {
                               </div>
                               <div className="min-w-0 flex-1">
                                 {item.title && <p className="truncate text-xs font-medium text-foreground">{item.title}</p>}
-                                <p className="line-clamp-3 text-xs break-all text-(--color-dim-pastel)">{item.content}</p>
+                                <p className="line-clamp-3 text-xs break-all text-(--color-grey-vibrant)">{item.content}</p>
                               </div>
                             </div>
 

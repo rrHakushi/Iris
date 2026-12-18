@@ -95,6 +95,7 @@ export const ReliquaryDocDetailSchema = t.Object({
   sidebarConfig: t.Array(ReliquarySidebarNodeSchema),
   pageIds: t.Array(t.String()),
   schema: t.Any(),
+  aiGuideMarkdown: t.Nullable(t.String()),
   lock: ReliquaryLockStatusSchema,
   isBookmarked: t.Boolean(),
   canEdit: t.Boolean(),
@@ -184,6 +185,10 @@ export const ReliquaryModel = {
   updateDocSchemaBody: t.Object({
     schema: t.Record(t.String(), t.Any()),
     releaseLock: t.Optional(t.Boolean()),
+  }),
+
+  updateAiGuideBody: t.Object({
+    markdown: t.Nullable(t.String({ maxLength: 200_000 })),
   }),
 
   updateSidebarBody: t.Object({

@@ -166,7 +166,6 @@ function CardGroupControls({ orientation, className, isFloating = false }: CardG
               size="s"
               iconOnly
               effect="frost"
-              borderRadius="l"
               onClick={scrollPrev}
               aria-label="Scroll previous"
               className={cn("pointer-events-auto size-9 shadow-lg", className)}
@@ -189,7 +188,6 @@ function CardGroupControls({ orientation, className, isFloating = false }: CardG
               size="s"
               iconOnly
               effect="frost"
-              borderRadius="l"
               onClick={scrollNext}
               aria-label="Scroll next"
               className={cn("pointer-events-auto size-9 shadow-lg", className)}
@@ -210,7 +208,6 @@ function CardGroupControls({ orientation, className, isFloating = false }: CardG
         size="s"
         iconOnly
         effect="frost"
-        borderRadius="l"
         disabled={!canScrollPrev}
         onClick={scrollPrev}
         aria-label="Scroll previous"
@@ -225,7 +222,6 @@ function CardGroupControls({ orientation, className, isFloating = false }: CardG
         size="s"
         iconOnly
         effect="frost"
-        borderRadius="l"
         disabled={!canScrollNext}
         onClick={scrollNext}
         aria-label="Scroll next"
@@ -278,7 +274,6 @@ function CardGroupHeader({
       variant="outline"
       size="xs"
       effect="frost"
-      borderRadius="l"
       onClick={onToggleExpand}
       className="gap-1.5 text-xs"
     >
@@ -496,7 +491,7 @@ export function CardGroup({
   const wrapWithContainer = (content: React.ReactNode) => {
     if (variant === "card") {
       return (
-        <Card variant="default" size="m" borderRadius="l" className={cn("w-full", className)} {...props}>
+        <Card variant="default" size="m" className={cn("w-full", className)} {...props}>
           {content}
         </Card>
       )

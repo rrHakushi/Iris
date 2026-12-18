@@ -18,11 +18,6 @@ export type InputVariant = "default" | "outline" | "filled" | "ghost"
 export type InputSize = "xs" | "s" | "m" | "l" | "xl"
 
 /**
- * Supported border radius tokens for {@link Input}.
- */
-export type InputBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link Input}.
  */
 export type InputEffect = "none" | "frost" | "blur"
@@ -32,8 +27,8 @@ export type InputEffect = "none" | "frost" | "blur"
  */
 export const inputVariants = cva(
   [
-    "w-full min-w-0 border bg-clip-padding text-(--foreground) transition-[color,background-color,border-color,box-shadow] duration-150 outline-none",
-    "placeholder:text-(--color-dim-pastel)",
+    "w-full min-w-0 rounded-(--radius-md) border bg-clip-padding text-(--foreground) transition-[color,background-color,border-color,box-shadow] duration-150 outline-none",
+    "placeholder:text-(--color-grey-vibrant)",
     "file:inline-flex file:border-0 file:bg-transparent file:font-medium file:text-(--foreground) file:me-2",
     "focus:border-(--color-primary-vibrant) data-[keyboard-focus=true]:ring-2 data-[keyboard-focus=true]:ring-[color-mix(in_srgb,var(--color-primary-vibrant)_25%,transparent)]",
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
@@ -58,13 +53,6 @@ export const inputVariants = cva(
         l: "h-10 px-3.5 text-sm file:h-7 file:text-sm",
         xl: "h-12 px-4 text-base file:h-8 file:text-base",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -75,7 +63,6 @@ export const inputVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "m",
-      borderRadius: "m",
       effect: "none",
     },
   }
@@ -128,8 +115,6 @@ export interface InputProps
   variant?: InputVariant
   /** Input height and typography size. Defaults to `"m"`. */
   size?: InputSize
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: InputBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: InputEffect
   /** Marks the field as invalid and applies `aria-invalid`. */
@@ -174,7 +159,6 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
     type = "text",
     variant = "default",
     size = "m",
-    borderRadius = "m",
     effect = "none",
     invalid,
     validate = true,
@@ -232,7 +216,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         evaluate(e.currentTarget)
         onBlur?.(e)
       }}
-      className={cn(inputVariants({ variant, size, borderRadius, effect }), className)}
+      className={cn(inputVariants({ variant, size, effect }), className)}
       {...props}
     />
   )

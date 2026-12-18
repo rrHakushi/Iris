@@ -1,16 +1,17 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { useSession } from "@/context/session-context"
-import { useUser } from "@/context/user-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { IconFolderPlus, IconLock, IconWorld, IconCheck, IconLoader2, IconListDetails } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Switch } from "@workspace/ui/components/switch"
-import { toast } from "sonner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import type { CanonicalMediaCategory } from "./types"
 import { toBackendMediaType } from "./types"
+import { useTranslations } from "next-intl"
 
 interface WatchlistSummaryItem {
   id: string
@@ -28,6 +29,7 @@ interface MediaListWatchlistsTabProps {
 }
 
 export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: MediaListWatchlistsTabProps) {
+  const t = useTranslations("borealis.mediaList")
   const { data: session } = useSession()
   const { user } = useUser()
   const userId = user?.id || (session?.user as any)?.id
@@ -174,9 +176,9 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
 
   if (loading) {
     return (
-      <div className="flex h-48 flex-col items-center justify-center gap-2 text-muted-foreground">
-        <IconLoader2 className="size-5 animate-spin text-primary" />
-        <span className="text-xs">Loading custom lists...</span>
+      <div className="flex h-48 flex-col items-center justify-center gap-2 text-grey-vibrant">
+        <IconLoader2 className="size-5 animate-spin text-primary-vibrant" />
+        <span className="text-xs">{t("loadingCustomLists")}</span>
       </div>
     )
   }
@@ -185,41 +187,41 @@ export function MediaListWatchlistsTab({ mediaId, category, titlePrimary }: Medi
     <div className="space-y-4">
       {/* New Custom List Inline Creator */}
       <form onSubmit={handleCreateWatchlist} className="flex items-center gap-2">
-        <Input type="text" placeholder="New list name..." value={newWatchlistName} onChange={(e) => setNewWatchlistName(e.target.value)} className="h-8.5 rounded-xl text-xs" />
-        <Button type="submit" size="sm" isDisabled={!newWatchlistName.trim() || creating} className="h-8.5 shrink-0 gap-1.5 rounded-xl px-3 text-xs">
+        <Input type="text" placeholder={t("newListNamePlaceholder")} value={newWatchlistName} onChange={(e) => setNewWatchlistName(e.target.value)} className="h-8.5 rounded-xl text-xs" />
+        <Button type="submit" size="s" disabled={!newWatchlistName.trim() || creating} className="h-8.5 shrink-0 gap-1.5 rounded-xl px-3 text-xs">
           {creating ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconFolderPlus className="size-3.5" />}
-          <span>Create</span>
+          <span>{t("create")}</span>
         </Button>
       </form>
 
       {/* Custom Lists */}
       {watchlists.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-muted-foreground">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-grey-vibrant">
           <IconListDetails className="size-8 opacity-40" />
-          <p className="mt-2 text-xs font-medium">No custom lists yet</p>
-          <p className="text-[11px] text-muted-foreground/75">Type a name above to create your first collection.</p>
+          <p className="mt-2 text-xs font-medium">{t("noCustomListsYet")}</p>
+          <p className="text-[11px] text-grey-vibrant/75">{t("noCustomListsDesc")}</p>
         </div>
       ) : (
-        <div className="divide-y divide-border/30 rounded-2xl border border-border/50 bg-card/40">
+        <div className="divide-y divide-border/30 rounded-2xl border border-border/50 bg-surface/40">
           {watchlists.map((wl) => {
             const isChecked = Boolean(wl.containsMedia)
             const isPending = pendingIds.has(wl.id)
 
             return (
-              <div key={wl.id} className="flex items-center justify-between gap-3 p-3 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-muted/30">
+              <div key={wl.id} className="flex items-center justify-between gap-3 p-3 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-accent/30">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-xs font-semibold text-foreground">{wl.name}</span>
-                    {wl.isPrivate ? <IconLock className="size-3 shrink-0 text-muted-foreground" aria-label="Private" /> : <IconWorld className="size-3 shrink-0 text-muted-foreground/60" aria-label="Public" />}
+                    {wl.isPrivate ? <IconLock className="size-3 shrink-0 text-grey-vibrant" aria-label={t("private")} /> : <IconWorld className="size-3 shrink-0 text-grey-vibrant/60" aria-label={t("public")} />}
                   </div>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-[11px] text-grey-vibrant">
                     {wl.entriesCount} {wl.entriesCount === 1 ? "item" : "items"}
                   </span>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                  {isPending && <IconLoader2 className="size-3.5 animate-spin text-muted-foreground" />}
-                  <Switch isSelected={isChecked} isDisabled={isPending} onChange={(checked: boolean) => handleToggleWatchlist(wl, checked)} aria-label={`Include in ${wl.name}`} />
+                  {isPending && <IconLoader2 className="size-3.5 animate-spin text-grey-vibrant" />}
+                  <Switch checked={isChecked} disabled={isPending} onChange={(checked: boolean) => handleToggleWatchlist(wl, checked)} aria-label={`Include in ${wl.name}`} />
                 </div>
               </div>
             )

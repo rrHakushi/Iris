@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { signIn, useSession } from "@/context/session-context"
+import { signIn, useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import { useTranslations } from "next-intl"
 import { startAuthentication } from "@simplewebauthn/browser"
 import { elysia } from "@/lib/elysia"
-import { useEncryption } from "@/context/encryption-context"
+import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { LoginCredentials } from "./login-credentials"
 import { LoginQuickConnect } from "./login-quick-connect"
 import { LoginMfa, type MfaType } from "./login-mfa"
@@ -457,12 +457,12 @@ export function LoginForm({
         <div className="flex items-center justify-between gap-3 rounded-(--radius-lg) border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10 p-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-medium text-(--foreground)">
-              Already signed in as <span className="font-semibold text-(--color-primary-vibrant)">{session.user.username || session.user.name || session.user.email}</span>
+              {t("alreadySignedInAs", { user: session.user.username || session.user.name || session.user.email || "" })}
             </p>
-            <p className="text-[11px] text-(--color-dim-pastel)">Continue to your last visited app</p>
+            <p className="text-[11px] text-(--color-grey-vibrant)">{t("continueLastApp")}</p>
           </div>
           <Button type="button" size="s" onClick={handleContinueToLastApp} className="shrink-0">
-            <span>Continue</span>
+            <span>{t("continue")}</span>
             <IconArrowRight className="size-3.5" />
           </Button>
         </div>

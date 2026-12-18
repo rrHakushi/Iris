@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { Card } from "@NamelessLiberty/hephaestus"
 import { cn } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface MonthlyActivityData {
   year: number
@@ -44,6 +45,7 @@ const ORDERED_DAYS = [
 ]
 
 export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData = [], dayOfWeekData = [] }: ActivityHeatmapProps): React.JSX.Element | null {
+  const t = useTranslations("borealis.stats")
   const monthlyData = propMonthlyData ?? data ?? []
   const [activeTab, setActiveTab] = useState<"monthly" | "weekly" | "days">("monthly")
 
@@ -75,21 +77,21 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
           <button
             type="button"
             onClick={() => setActiveTab("monthly")}
-            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "monthly" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-dim-pastel) hover:text-(--foreground)")}
+            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "monthly" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
           >
             Monthly
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("weekly")}
-            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "weekly" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-dim-pastel) hover:text-(--foreground)")}
+            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "weekly" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
           >
             Weekly
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("days")}
-            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "days" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-dim-pastel) hover:text-(--foreground)")}
+            className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold transition-all", activeTab === "days" ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:text-(--foreground)")}
           >
             Days of Week
           </button>
@@ -112,7 +114,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
               <div key={year} className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span className="font-heading text-(--foreground)">{year}</span>
-                  <span className="text-(--color-dim-pastel)">{yearTotal.toLocaleString()} titles</span>
+                  <span className="text-(--color-grey-vibrant)">{yearTotal.toLocaleString()} titles</span>
                 </div>
 
                 <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
@@ -121,7 +123,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                     const count = monthMap[monthNum] || 0
                     const ratio = count / maxMonthlyCount
 
-                    let intensityClass = "bg-(--accent)/30 text-(--color-dim-pastel) border-(--border)/30"
+                    let intensityClass = "bg-(--accent)/30 text-(--color-grey-vibrant) border-(--border)/30"
                     if (count > 0) {
                       if (ratio > 0.75) {
                         intensityClass = "bg-(--color-primary-vibrant) text-white border-primary shadow-xs font-bold"
@@ -152,7 +154,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
       {activeTab === "weekly" && (
         <div className="space-y-6">
           {currentWeeklyYears.length === 0 ? (
-            <p className="py-4 text-center text-xs text-(--color-dim-pastel)">No weekly activity data available.</p>
+            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noWeeklyActivity")}</p>
           ) : (
             currentWeeklyYears.map((year) => {
               const yearData = weeklyData.filter((d) => d.year === year)
@@ -174,7 +176,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                 <div key={year} className="space-y-3">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="font-heading text-(--foreground)">{year}</span>
-                    <span className="text-(--color-dim-pastel)">{yearTotal.toLocaleString()} titles</span>
+                    <span className="text-(--color-grey-vibrant)">{yearTotal.toLocaleString()} titles</span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -188,7 +190,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
 
                       return (
                         <div key={q.label} className="space-y-2 rounded-xl border border-(--border)/40 bg-(--background)/30 p-3">
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-(--color-dim-pastel)">
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-(--color-grey-vibrant)">
                             <span>
                               {q.label} <span className="text-[10px] font-normal">({q.range})</span>
                             </span>
@@ -200,7 +202,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                               const count = weekMap[weekNum] || 0
                               const ratio = count / maxWeeklyCount
 
-                              let intensityClass = "bg-(--accent)/20 border-(--border)/20 text-(--color-dim-pastel)/60"
+                              let intensityClass = "bg-(--accent)/20 border-(--border)/20 text-(--color-grey-vibrant)/60"
                               if (count > 0) {
                                 if (ratio > 0.75) {
                                   intensityClass = "bg-(--color-primary-vibrant) text-white border-primary shadow-xs font-bold"
@@ -240,7 +242,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
       {activeTab === "days" && (
         <div className="space-y-2.5">
           {dayOfWeekData.length === 0 ? (
-            <p className="py-4 text-center text-xs text-(--color-dim-pastel)">No daily activity data available.</p>
+            <p className="py-4 text-center text-xs text-(--color-grey-vibrant)">{t("noDailyActivity")}</p>
           ) : (
             ORDERED_DAYS.map((od) => {
               const item = dayOfWeekData.find((d) => d.day === od.day)
@@ -264,7 +266,7 @@ export function ActivityHeatmap({ data, monthlyData: propMonthlyData, weeklyData
                       <span className="font-heading font-semibold text-(--foreground) tabular-nums">
                         {count.toLocaleString()} {count === 1 ? "title" : "titles"}
                       </span>
-                      <span className="w-12 text-end text-(--color-dim-pastel) tabular-nums">{percentage.toFixed(1)}%</span>
+                      <span className="w-12 text-end text-(--color-grey-vibrant) tabular-nums">{percentage.toFixed(1)}%</span>
                     </div>
                   </div>
 

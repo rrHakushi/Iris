@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import {
   Select,
   SelectContent,
@@ -33,6 +34,7 @@ export function MultiSelectFilterPopover({
   onChange,
   className,
 }: MultiSelectFilterPopoverProps): React.JSX.Element {
+  const t = useTranslations("borealis.common")
   const hasSelection = selected.length > 0
 
   const selectedText = useMemo(() => {
@@ -46,15 +48,14 @@ export function MultiSelectFilterPopover({
     <Select multiple value={selected} onValueChange={onChange}>
       <SelectTrigger
         size="s"
-        borderRadius="xl"
         showIcon={!hasSelection}
         aria-label={label}
         title={hasSelection ? selectedText : undefined}
         className={cn(
           "w-auto min-w-0 shrink-0 rounded-full text-xs",
           hasSelection
-            ? "border-primary/40 bg-primary/15 text-primary hover:bg-primary/20"
-            : "bg-(--background)/60 text-muted-foreground hover:text-(--foreground)",
+            ? "border-primary/40 bg-primary-vibrant/15 text-primary-vibrant hover:bg-primary-vibrant/20"
+            : "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)",
           className
         )}
       >
@@ -62,15 +63,15 @@ export function MultiSelectFilterPopover({
           <span aria-hidden="true" className={cn("invisible font-medium whitespace-nowrap", hasSelection && "pe-6")}>
             {label}
           </span>
-          <SelectValue className={cn("absolute inset-0 truncate font-medium", hasSelection ? "text-primary" : "text-inherit")}>
+          <SelectValue className={cn("absolute inset-0 truncate font-medium", hasSelection ? "text-primary-vibrant" : "text-inherit")}>
             {selectedText}
           </SelectValue>
         </span>
       </SelectTrigger>
 
-      <SelectContent effect="frost" borderRadius="l" className="min-w-48">
+      <SelectContent className="min-w-48">
         {options.length === 0 ? (
-          <div className="p-3 text-center text-xs text-muted-foreground">No options</div>
+          <div className="p-3 text-center text-xs text-grey-vibrant">{t("noOptions")}</div>
         ) : (
           options.map((opt) => (
             <SelectItem
@@ -78,7 +79,7 @@ export function MultiSelectFilterPopover({
               value={opt.value}
               textValue={opt.label}
               showCheck={false}
-              className="text-xs data-[selected=true]:bg-primary/15! data-[selected=true]:font-semibold data-[selected=true]:text-primary!"
+              className="text-xs data-[selected=true]:bg-primary-vibrant/15! data-[selected=true]:font-semibold data-[selected=true]:text-primary-vibrant!"
             >
               <span className="flex items-center justify-between gap-3">
                 <span className="truncate">{opt.label}</span>

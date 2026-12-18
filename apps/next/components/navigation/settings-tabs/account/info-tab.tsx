@@ -2,12 +2,10 @@
 
 import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { type UserProfileCustomization, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Spinner, Switch } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Spinner, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { IconInfoCircle, IconCake, IconMapPin, IconClock, IconWorld, IconCheck, IconRotate2 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export interface InfoTabProps {
   onOpenChange?: (open: boolean) => void
   setFooterContent?: (content: React.ReactNode) => void
@@ -259,19 +257,19 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
         <div className="flex items-center gap-2">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
-            Reset
+            {t("reset")}
           </Button>
 
           <Button type="button" disabled={!isDirty || isSaving} onClick={handleSave}>
             {isSaving ? (
               <>
                 <Spinner />
-                <span>Saving...</span>
+                <span>{t("saving")}</span>
               </>
             ) : (
               <>
                 <IconCheck data-icon="inline-start" className="size-3.5" />
-                <span>Save Changes</span>
+                <span>{t("saveChanges")}</span>
               </>
             )}
           </Button>
@@ -291,8 +289,8 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
-              <IconInfoCircle className="size-4 text-primary" />
-              Personal Details
+              <IconInfoCircle className="size-4 text-primary-vibrant" />
+              {t("personalDetails")}
             </CardTitle>
           </CardHeader>
 
@@ -302,10 +300,10 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconCake className="size-3.5 text-rose-400" />
-                  <span>Birthday</span>
+                  <span>{t("birthday")}</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-dim-pastel) select-none">
-                  <span>Show birth year</span>
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-grey-vibrant) select-none">
+                  <span>{t("showBirthYear")}</span>
                   <Switch
                     checked={draftProfile.showBirthdayYear ?? true}
                     onCheckedChange={(checked) =>
@@ -337,13 +335,13 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="space-y-1.5">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconWorld className="size-3.5 text-emerald-400" />
-                  <span>Country</span>
+                  <span>{t("country")}</span>
                 </label>
                 <div className="relative">
                   <input
                     list="countries-list"
                     type="text"
-                    placeholder="Select or search country..."
+                    placeholder={t("countryPlaceholder")}
                     value={selectedCountry}
                     onChange={(e) => {
                       const val = e.target.value
@@ -351,7 +349,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                       updateLocation(val, regionInput)
                     }}
                     disabled={isLoading || isSaving}
-                    className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-dim-pastel)/60 focus:border-ring focus:outline-hidden"
+                    className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
                   />
                   <datalist id="countries-list">
                     {allCountries.map((c) => (
@@ -367,11 +365,11 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="space-y-1.5">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconMapPin className="size-3.5 text-emerald-400" />
-                  <span>Region / City / State</span>
+                  <span>{t("region")}</span>
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g., Tokyo, California, London"
+                  placeholder={t("regionPlaceholder")}
                   value={regionInput}
                   onChange={(e) => {
                     const val = e.target.value
@@ -389,17 +387,17 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconClock className="size-3.5 text-indigo-400" />
-                  <span>Timezone</span>
+                  <span>{t("timezone")}</span>
                 </label>
-                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary hover:underline">
-                  Auto-detect
+                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary-vibrant hover:underline">
+                  {t("autoDetect")}
                 </button>
               </div>
               <div className="relative">
                 <input
                   list="timezones-list"
                   type="text"
-                  placeholder="Select or search timezone (e.g. Asia/Tokyo)..."
+                  placeholder={t("timezonePlaceholder")}
                   value={draftProfile.timezone || ""}
                   onChange={(e) => {
                     const rawVal = e.target.value
@@ -411,7 +409,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                     }))
                   }}
                   disabled={isLoading || isSaving}
-                  className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-dim-pastel)/60 focus:border-ring focus:outline-hidden"
+                  className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
                 />
                 <datalist id="timezones-list">
                   {allTimezones.map((tz) => (
@@ -427,7 +425,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
             <div className="space-y-1.5">
               <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 <IconWorld className="size-3.5 text-sky-400" />
-                <span>Website / Portfolio</span>
+                <span>{t("website")}</span>
               </label>
               <Input
                 type="url"

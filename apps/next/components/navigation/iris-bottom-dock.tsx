@@ -1,26 +1,29 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import {
   DockItem,
+  RadialMenu,
   ScrollContainer,
   dockVariants,
 } from "@NamelessLiberty/hephaestus"
-import type { DockItemData as HephaestusDockItemData } from "@NamelessLiberty/hephaestus"
+import type { DockItemData as HephaestusDockItemData, RadialMenuItem } from "@NamelessLiberty/hephaestus"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { isRouteActive } from "@/lib/navigation"
 import type { SidebarConfig, SidebarItem, SidebarItemChild, DockItemData } from "@/types/sidebar-config"
 import { IconLayoutGrid, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { IrisMobileLauncher } from "./iris-mobile-launcher"
-import { useUser } from "@/context/user-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getDockCustomization, type CustomDockGroup } from "@NamelessLiberty/shared"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { hasPermission } from "@NamelessLiberty/permissions"
+import { useDevice } from "@NamelessLiberty/hephaestus"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { renderDockGroupIcon } from "@/config/dock-group-icons"
-import { useIrisApps, renderIrisAppIcon } from "@/config/irisApps"
+import { useIrisApps, renderIrisAppIcon, type IrisApp } from "@/config/irisApps"
 
 export interface IrisBottomDockProps {
   pathname: string
@@ -68,15 +71,40 @@ export function IrisBottomDock({
   customGroups: customGroupsProp,
 }: IrisBottomDockProps): React.JSX.Element | null {
   const t = useTranslations("navigation.dock")
+  const { data: session } = useSession()
   const { user } = useUser()
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const hookSearchParams = useSearchParams()
   const searchParams = searchParamsProp ?? hookSearchParams
   const [launcherOpen, setLauncherOpen] = useState(false)
+  const [appWheelOpen, setAppWheelOpen] = useState(false)
+  const [appOrder, setAppOrder] = useState<string[]>([])
+  const middleButtonRef = useRef<HTMLButtonElement | null>(null)
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const longPressTriggeredRef = useRef(false)
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null)
   const resolvedEmptyLabel = emptySlotLabel || t("empty")
 
   const allAppConfigs = useAllAppSidebarConfigs(null)
   const irisApps = useIrisApps()
+  const userPermissions = (session?.user as { permissions?: Parameters<typeof hasPermission>[0] } | undefined)?.permissions ?? null
+  const visibleApps = useMemo((): IrisApp[] => {
+    return irisApps.filter((app: IrisApp): boolean => {
+      if (!app.permissions) return true
+      return hasPermission(userPermissions, app.permissions, "any")
+    })
+  }, [irisApps, userPermissions])
+  const sortedApps = useMemo((): IrisApp[] => {
+    if (appOrder.length === 0) return visibleApps
+    return [...visibleApps].sort((a, b) => {
+      const idxA = appOrder.indexOf(a.name)
+      const idxB = appOrder.indexOf(b.name)
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB
+      if (idxA !== -1) return -1
+      if (idxB !== -1) return 1
+      return 0
+    })
+  }, [visibleApps, appOrder])
   const activeApp = useMemo(() => {
     if (appIdProp) {
       const found = irisApps.find((app) => app.id === appIdProp)
@@ -86,6 +114,37 @@ export function IrisBottomDock({
     return current || irisApps[0]
   }, [pathname, irisApps, appIdProp])
   const activeAppId = appIdProp || activeApp?.id || "default"
+  const appWheelItems = useMemo<RadialMenuItem[]>(
+    () =>
+      sortedApps.map((app) => ({
+        id: app.id,
+        label: app.name,
+        href: app.href,
+        icon: renderIrisAppIcon(app, "size-8"),
+        isActive: activeApp?.id === app.id,
+      })),
+    [sortedApps, activeApp?.id]
+  )
+
+  useEffect(() => {
+    const loadAppOrder = () => {
+      try {
+        const saved = localStorage.getItem("iris_app_order")
+        setAppOrder(saved ? JSON.parse(saved) : [])
+      } catch {
+        // ignore
+      }
+    }
+    loadAppOrder()
+    window.addEventListener("iris-app-order-changed", loadAppOrder)
+    return () => window.removeEventListener("iris-app-order-changed", loadAppOrder)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current)
+    }
+  }, [])
 
   const [localMap, setLocalMap] = useState<Record<string, string | null> | null>(() => {
     if (typeof window !== "undefined") {
@@ -249,10 +308,10 @@ export function IrisBottomDock({
             className={cn(
               "relative flex min-h-12 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-all duration-200 outline-none select-none",
               isFocused
-                ? "z-10 border border-primary bg-primary/15 font-semibold text-foreground shadow-xs"
+                ? "z-10 border border-primary bg-primary-vibrant/15 font-semibold text-foreground shadow-xs"
                 : isAssigned
-                  ? "border border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                  : "border border-dashed border-border/80 text-muted-foreground/60 hover:border-border hover:bg-muted/30"
+                  ? "border border-transparent text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
+                  : "border border-dashed border-border/80 text-grey-vibrant/60 hover:border-border hover:bg-accent/30"
             )}
           >
             {isAssigned ? (
@@ -276,7 +335,7 @@ export function IrisBottomDock({
                 onClearSlot(pos)
               }}
               className={cn(
-                "text-destructive-foreground absolute -top-1 -right-1 z-20 flex size-4 cursor-pointer items-center justify-center rounded-full bg-destructive shadow-xs transition-all duration-150 hover:bg-destructive/90",
+                "text-negative-vibrant-foreground absolute -top-1 -right-1 z-20 flex size-4 cursor-pointer items-center justify-center rounded-full bg-negative-vibrant shadow-xs transition-all duration-150 hover:bg-negative-vibrant/90",
                 isFocused ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover/slot:scale-100 group-hover/slot:opacity-100"
               )}
               aria-label={t("clearPosition", { pos })}
@@ -302,7 +361,7 @@ export function IrisBottomDock({
           {activeApp ? (
             renderIrisAppIcon(activeApp, "size-10")
           ) : (
-            <div className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+            <div className="flex size-10 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs">
               <IconLayoutGrid className="size-5" />
             </div>
           )}
@@ -468,17 +527,62 @@ export function IrisBottomDock({
         {mapItem(item2)}
       </div>
 
-      {/* Middle Mobile Launcher Button */}
+      {/* Middle Mobile Launcher Button (tap: launcher, hold down: rotating app semi-circle orbit) */}
       <button
+        ref={middleButtonRef}
         type="button"
-        onClick={() => setLauncherOpen(true)}
-        className="mx-1 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105 active:scale-95"
+        onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return
+          longPressTriggeredRef.current = false
+          pointerStartRef.current = { x: e.clientX, y: e.clientY }
+          if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current)
+          longPressTimerRef.current = setTimeout(() => {
+            longPressTriggeredRef.current = true
+            setAppWheelOpen(true)
+          }, 400)
+        }}
+        onPointerMove={(e) => {
+          if (!pointerStartRef.current || !longPressTimerRef.current) return
+          const dist = Math.hypot(e.clientX - pointerStartRef.current.x, e.clientY - pointerStartRef.current.y)
+          if (dist > 10) {
+            clearTimeout(longPressTimerRef.current)
+            longPressTimerRef.current = null
+          }
+        }}
+        onPointerUp={() => {
+          if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current)
+            longPressTimerRef.current = null
+          }
+          pointerStartRef.current = null
+        }}
+        onPointerCancel={() => {
+          if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current)
+            longPressTimerRef.current = null
+          }
+          pointerStartRef.current = null
+        }}
+        onClick={() => {
+          if (longPressTriggeredRef.current) {
+            longPressTriggeredRef.current = false
+            return
+          }
+          if (appWheelOpen) {
+            setAppWheelOpen(false)
+            return
+          }
+          setLauncherOpen(true)
+        }}
+        className="mx-1 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform select-none hover:scale-105 active:scale-95"
         aria-label={t("toggleLauncher")}
+        aria-expanded={appWheelOpen || launcherOpen}
       >
         {activeApp ? (
           renderIrisAppIcon(activeApp, "size-10")
         ) : (
-          <div className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+          <div className="flex size-10 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs">
             <IconLayoutGrid className="size-5" />
           </div>
         )}
@@ -489,6 +593,14 @@ export function IrisBottomDock({
         {mapItem(item3)}
         {mapItem(item4)}
       </div>
+
+      {/* Rotating Semi-Circle App Switcher */}
+      <RadialMenu
+        open={appWheelOpen}
+        onOpenChange={setAppWheelOpen}
+        items={appWheelItems}
+        anchorRef={middleButtonRef}
+      />
 
       {/* Dedicated Mobile Launcher Bottom Sheet */}
       <IrisMobileLauncher open={launcherOpen} onOpenChange={setLauncherOpen} navConfig={navConfig} onOpenSettings={onOpenSettings} />

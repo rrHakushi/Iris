@@ -2,10 +2,10 @@
 
 import React, { useMemo, useState } from "react"
 import { IconCheck, IconCopy, IconDownload } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
-import { toast } from "sonner"
-
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
+import { toast } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 interface ImagesTabProps {
   coverImage: string | null
   bannerImage: string | null
@@ -175,6 +175,7 @@ export function extractMediaImages(
 }
 
 export function ImagesTab({ coverImage, bannerImage, images, characters, staff, seasons, episodes }: ImagesTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [activeCategory, setActiveCategory] = useState<ImageCategoryKey>("all")
 
@@ -232,7 +233,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
   const displayedImages = categorizedImages[activeCategory] || categorizedImages.all
 
   if (categorizedImages.all.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No images available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noImages")}</div>
   }
 
   return (
@@ -248,7 +249,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors outline-none select-none ${
-                  isActive ? "bg-primary text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  isActive ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
                 }`}
               >
                 {cat.label}
@@ -266,7 +267,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
             <button
               type="button"
               onClick={() => setSelectedImage(url)}
-              className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border/40 bg-card/60 p-1 text-start transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-border/80 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border/40 bg-surface/60 p-1 text-start transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-border/80 hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring"
             >
               <img src={url} alt={`Artwork ${idx + 1}`} loading="lazy" className="block h-auto w-full rounded-xl object-contain" />
             </button>
@@ -281,6 +282,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
 }
 
 function ImagePreviewDialog({ imageUrl, onClose }: { imageUrl: string; onClose: () => void }) {
+  const t = useTranslations("borealis.mediaTabs")
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
 
@@ -320,26 +322,26 @@ function ImagePreviewDialog({ imageUrl, onClose }: { imageUrl: string; onClose: 
 
   return (
     <Dialog
-      isOpen={true}
+      open={true}
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose()
       }}
       className="w-max max-w-[95vw] gap-2.5 p-3 sm:max-w-[95vw]"
     >
       <DialogHeader className="border-b border-border/40 pb-2">
-        <DialogTitle className="text-sm font-semibold">Artwork Preview</DialogTitle>
+        <DialogTitle className="text-sm font-semibold">{t("artworkPreview")}</DialogTitle>
       </DialogHeader>
 
       <div className="relative flex min-h-0 min-w-0 items-center justify-center rounded-xl bg-black/40">
-        <img src={imageUrl} alt="Artwork preview" className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain" />
+        <img src={imageUrl} alt={t("artworkPreviewAlt")} className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain" />
       </div>
 
       <DialogFooter className="flex-row justify-end gap-2 border-t border-border/40 pt-2.5">
-        <Button type="button" variant="outline" size="sm" onClick={() => void handleCopy()} className="cursor-pointer gap-1.5">
+        <Button type="button" variant="outline" size="s" onClick={() => void handleCopy()} className="cursor-pointer gap-1.5">
           {copied ? <IconCheck className="size-3.5 text-emerald-400" /> : <IconCopy className="size-3.5" />}
           <span>{copied ? "Copied" : "Copy Link"}</span>
         </Button>
-        <Button type="button" variant="default" size="sm" isDisabled={downloading} onClick={() => void handleDownload()} className="cursor-pointer gap-1.5">
+        <Button type="button" variant="primary" size="s" disabled={downloading} onClick={() => void handleDownload()} className="cursor-pointer gap-1.5">
           <IconDownload className="size-3.5" />
           <span>{downloading ? "Downloading..." : "Download"}</span>
         </Button>

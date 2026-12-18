@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
-import { useSession } from "@/context/session-context"
-import { useUser } from "@/context/user-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import {
   IconX,
   IconHeart,
@@ -32,12 +32,12 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { ModalOverlay as AriaModalOverlay, Modal as AriaModal, Dialog as AriaDialog, Heading as AriaHeading } from "react-aria-components"
 import { fetchFavoriteStatusDeduplicated, updateFavoriteCache } from "../favorite-button"
-import { Button } from "@workspace/ui/components/button"
-import { Badge } from "@workspace/ui/components/badge"
-import { Switch } from "@workspace/ui/components/switch"
-import { cn } from "@workspace/ui/lib/utils"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { toast } from "sonner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { useDevice } from "@NamelessLiberty/hephaestus"
+import { toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import type { NormalizedMediaData } from "../media-types"
 import type { CanonicalMediaCategory, MediaListStatus, MediaListEntryData } from "./types"
@@ -46,6 +46,7 @@ import { MediaListWatchlistsTab } from "./media-list-watchlists-tab"
 import { MediaListTvTab, type TvSeasonItem, type WatchedEpisodeItem } from "./media-list-tv-tab"
 import { MediaListConnectionsTab, type ConnectionItem } from "./media-list-connections-tab"
 import { DatePicker } from "../../date-picker"
+import { useTranslations } from "next-intl"
 
 function getRepeatLabel(category: CanonicalMediaCategory): {
   singular: string
@@ -92,15 +93,15 @@ export interface MediaListModalProps {
 type TabType = "general" | "repeats" | "watchlists" | "episodes" | "connections"
 
 export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEntryUpdated }: MediaListModalProps) {
-  const isMobile = useIsMobile()
+  const t = useTranslations("borealis.mediaList")
+  const { isMobile } = useDevice()
   const { data: session } = useSession()
   const { user } = useUser()
   const username = user?.username || (session?.user as { username?: string })?.username
 
   const category = toCanonicalCategory(media.category)
   const backendMediaType = toBackendMediaType(category)
-  const isReleasingMedia = String(media.status ?? "").toUpperCase() === "RELEASING"
-  const availableStatuses = useMemo(() => getAvailableStatuses(category).filter((s) => !(isReleasingMedia && s.value === "COMPLETED")), [category, isReleasingMedia])
+  const availableStatuses = useMemo(() => getAvailableStatuses(category), [category])
   const inProgressStatus = useMemo(() => getInProgressStatus(category), [category])
   const isOngoing = category === "anime" && (media.status === "RELEASING" || !media.episodeCount)
 
@@ -1056,8 +1057,8 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
   const content = (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground">
       {/* Top Banner Header with Backdrop Image and Overlay Vignette */}
-      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-muted sm:h-52">
-        {bannerImg ? <img src={bannerImg} alt="" aria-hidden="true" className="size-full object-cover object-center brightness-60" /> : <div className="size-full bg-muted" />}
+      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-accent sm:h-52">
+        {bannerImg ? <img src={bannerImg} alt="" aria-hidden="true" className="size-full object-cover object-center brightness-60" /> : <div className="size-full bg-accent" />}
         {/* Dark Vignette Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
 
@@ -1066,7 +1067,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
           type="button"
           onClick={() => onOpenChange(false)}
           className="absolute top-3.5 right-3.5 z-30 flex size-8 cursor-pointer items-center justify-center rounded-full border border-border/40 bg-background/60 text-foreground backdrop-blur-md transition-colors hover:bg-background/90"
-          aria-label="Close"
+          aria-label={t("close")}
         >
           <IconX className="size-4" />
         </button>
@@ -1075,11 +1076,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
         <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between p-4 sm:p-5">
           <div className="flex min-w-0 items-end gap-3 sm:gap-4">
             {/* Poster thumbnail */}
-            <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-border bg-muted shadow-2xl sm:w-24">
+            <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-border bg-accent shadow-2xl sm:w-24">
               {media.coverImage ? (
                 <img src={media.coverImage} alt={media.titlePrimary} className="size-full object-cover" />
               ) : (
-                <div className="flex size-full items-center justify-center bg-muted text-xs text-muted-foreground">No Image</div>
+                <div className="flex size-full items-center justify-center bg-accent text-xs text-grey-vibrant">{t("noImage")}</div>
               )}
             </div>
 
@@ -1098,19 +1099,19 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
               onClick={handleToggleFavorite}
               disabled={isTogglingFavorite}
               className={`flex size-9 cursor-pointer items-center justify-center rounded-2xl border backdrop-blur-md transition-all ${
-                isFavorited ? "border-primary/60 bg-primary/20 text-primary" : "border-border/40 bg-background/60 text-foreground/80 hover:border-border hover:text-foreground"
+                isFavorited ? "border-primary/60 bg-primary-vibrant/20 text-primary-vibrant" : "border-border/40 bg-background/60 text-foreground/80 hover:border-border hover:text-foreground"
               }`}
               aria-label={isFavorited ? "Remove from favorites" : "Add to favorites"}
             >
-              <IconHeart className={`size-4.5 ${isFavorited ? "fill-primary text-primary" : ""}`} />
+              <IconHeart className={`size-4.5 ${isFavorited ? "fill-primary text-primary-vibrant" : ""}`} />
             </button>
             <Button
               type="button"
-              variant="default"
-              size="sm"
+              variant="primary"
+              size="s"
               isDisabled={isSaveDisabled}
               onPress={handleSave}
-              className="h-9 cursor-pointer rounded-2xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-lg transition-all hover:bg-primary/90"
+              className="h-9 cursor-pointer rounded-2xl bg-primary-vibrant px-5 text-xs font-semibold text-primary-vibrant-foreground shadow-lg transition-all hover:bg-primary-vibrant/90"
             >
               {isSaving ? <IconLoader2 className="size-3.5 animate-spin" /> : "Save"}
             </Button>
@@ -1121,11 +1122,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
       {/* Main Body Area */}
       <div className="flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
         {/* Navigation Tabs Pill Bar */}
-        <div className="inline-flex w-fit items-center gap-1 rounded-full border border-border bg-muted/60 p-1 backdrop-blur-md">
+        <div className="inline-flex w-fit items-center gap-1 rounded-full border border-border bg-accent/60 p-1 backdrop-blur-md">
           <button
             type="button"
             onClick={() => setActiveTab("general")}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "general" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "general" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
           >
             General
           </button>
@@ -1133,7 +1134,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
             <button
               type="button"
               onClick={() => setActiveTab("episodes")}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "episodes" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "episodes" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
             >
               Episodes ({currentWatchedEpisodesCount}/{totalEpisodesCount ?? "?"})
             </button>
@@ -1142,7 +1143,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
             <button
               type="button"
               onClick={() => setActiveTab("repeats")}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "repeats" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "repeats" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
             >
               {repeatLabel.plural}
               {effectiveRepeatCount > 0 && <span className="ms-1.5 font-mono text-[11px] opacity-70">({effectiveRepeatCount})</span>}
@@ -1152,7 +1153,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
             <button
               type="button"
               onClick={() => setActiveTab("connections")}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "connections" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "connections" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
             >
               Connections
             </button>
@@ -1160,7 +1161,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
           <button
             type="button"
             onClick={() => setActiveTab("watchlists")}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "watchlists" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "watchlists" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
           >
             Custom Lists
           </button>
@@ -1170,12 +1171,12 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
         {activeTab === "general" && (
           <div className="space-y-3.5">
             {/* Card 1: Status, Score, Rewatches, Start Date, Finish Date */}
-            <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-xs">
+            <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 shadow-xs">
               {/* Row 1: STATUS, SCORE (0-10), TOTAL REWATCHES */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {/* 1. STATUS */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
                     <IconActivity className="size-3" />
                     STATUS
                   </label>
@@ -1183,17 +1184,17 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                     <button
                       type="button"
                       onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-border/80"
+                      className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-border/80"
                     >
                       <div className="flex items-center gap-1.5 truncate">
-                        <StatusIcon className="size-3.5 text-primary" />
+                        <StatusIcon className="size-3.5 text-primary-vibrant" />
                         <span className="truncate">{currentStatusConfig.label}</span>
                       </div>
-                      <IconChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                      <IconChevronDown className="size-3.5 shrink-0 text-grey-vibrant" />
                     </button>
 
                     {statusDropdownOpen && (
-                      <div className="absolute top-full left-0 z-50 mt-1 w-full rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-xl">
+                      <div className="absolute top-full left-0 z-50 mt-1 w-full rounded-xl border border-border bg-surface p-1 text-surface-foreground shadow-xl">
                         {availableStatuses.map((st) => {
                           const IconComp = getStatusIcon(st.value)
                           return (
@@ -1205,14 +1206,14 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                                 setStatusDropdownOpen(false)
                               }}
                               className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium transition-colors ${
-                                status === st.value ? "bg-primary/15 font-semibold text-primary" : "text-foreground hover:bg-muted/40"
+                                status === st.value ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-foreground hover:bg-accent/40"
                               }`}
                             >
                               <div className="flex items-center gap-2">
-                                <IconComp className="size-3 text-muted-foreground" />
+                                <IconComp className="size-3 text-grey-vibrant" />
                                 <span>{st.label}</span>
                               </div>
-                              {status === st.value && <IconCheck className="size-3 text-primary" />}
+                              {status === st.value && <IconCheck className="size-3 text-primary-vibrant" />}
                             </button>
                           )
                         })}
@@ -1223,13 +1224,13 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
 
                 {/* 2. SCORE (0 - 10) */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                    <IconStar className="size-3 text-muted-foreground" />
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                    <IconStar className="size-3 text-grey-vibrant" />
                     SCORE (0 - 10)
-                    {status === "COMPLETED" && <span className="font-bold text-destructive">*</span>}
+                    {status === "COMPLETED" && <span className="font-bold text-negative-vibrant">*</span>}
                   </label>
                   <div
-                    className={`flex items-center justify-between rounded-xl border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors ${
+                    className={`flex items-center justify-between rounded-xl border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors ${
                       isCompletedWithoutScore ? "border-destructive focus-within:ring-1 focus-within:ring-destructive" : "border-border hover:border-border/80"
                     }`}
                   >
@@ -1247,7 +1248,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       }}
                       className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
-                    <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
+                    <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
                       <button
                         type="button"
                         onClick={() => {
@@ -1276,11 +1277,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
 
                 {/* 3. REPEAT COUNT (REWATCHES / REREADS / REPLAYS) */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                    <IconRotate2 className="size-3 text-muted-foreground" />
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                    <IconRotate2 className="size-3 text-grey-vibrant" />
                     {repeatLabel.plural.toUpperCase()}
                   </label>
-                  <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                  <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                     <input
                       type="number"
                       min={0}
@@ -1288,7 +1289,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       onChange={(e) => handleRewatchedChange(Number(e.target.value))}
                       className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
-                    <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
+                    <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
                       <button type="button" onClick={() => handleRewatchedChange(rewatched + 1)} className="cursor-pointer hover:text-foreground">
                         <IconChevronUp className="size-2.5" />
                       </button>
@@ -1305,11 +1306,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {/* CHAPTERS PROGRESS */}
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                      <IconBook className="size-3 text-muted-foreground" />
+                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                      <IconBook className="size-3 text-grey-vibrant" />
                       CHAPTERS PROGRESS
                     </label>
-                    <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                       <input
                         type="number"
                         min={0}
@@ -1323,8 +1324,8 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         }}
                         className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
-                      {Boolean(maxChapters && maxChapters > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">/ {maxChapters}</span>}
-                      <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
+                      {Boolean(maxChapters && maxChapters > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">/ {maxChapters}</span>}
+                      <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
                         <button
                           type="button"
                           onClick={() => {
@@ -1332,11 +1333,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                             setChaptersProgress(maxChapters && maxChapters > 0 ? Math.min(maxChapters, next) : next)
                           }}
                           className="cursor-pointer hover:text-foreground"
-                          aria-label="Increment chapters"
+                          aria-label={t("incChapters")}
                         >
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => setChaptersProgress(Math.max(0, chaptersProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label="Decrement chapters">
+                        <button type="button" onClick={() => setChaptersProgress(Math.max(0, chaptersProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label={t("decChapters")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1345,11 +1346,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
 
                   {/* VOLUMES PROGRESS */}
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                      <IconBook2 className="size-3 text-muted-foreground" />
+                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                      <IconBook2 className="size-3 text-grey-vibrant" />
                       VOLUMES PROGRESS
                     </label>
-                    <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                       <input
                         type="number"
                         min={0}
@@ -1363,8 +1364,8 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         }}
                         className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
-                      {Boolean(maxVolumes && maxVolumes > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">/ {maxVolumes}</span>}
-                      <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
+                      {Boolean(maxVolumes && maxVolumes > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">/ {maxVolumes}</span>}
+                      <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
                         <button
                           type="button"
                           onClick={() => {
@@ -1372,11 +1373,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                             setVolumesProgress(maxVolumes && maxVolumes > 0 ? Math.min(maxVolumes, next) : next)
                           }}
                           className="cursor-pointer hover:text-foreground"
-                          aria-label="Increment volumes"
+                          aria-label={t("incVolumes")}
                         >
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => setVolumesProgress(Math.max(0, volumesProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label="Decrement volumes">
+                        <button type="button" onClick={() => setVolumesProgress(Math.max(0, volumesProgress - 1))} className="cursor-pointer hover:text-foreground" aria-label={t("decVolumes")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1389,11 +1390,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
               {category === "game" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                      <IconClock className="size-3 text-muted-foreground" />
+                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                      <IconClock className="size-3 text-grey-vibrant" />
                       PLAYTIME (HOURS)
                     </label>
-                    <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                       <input
                         type="number"
                         min={0}
@@ -1402,12 +1403,12 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         onChange={(e) => setProgress(Math.max(0, Number(e.target.value)))}
                         className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
-                      <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">hrs</span>
-                      <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
-                        <button type="button" onClick={() => setProgress(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label="Increment playtime">
+                      <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">hrs</span>
+                      <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
+                        <button type="button" onClick={() => setProgress(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label={t("incPlaytime")}>
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => setProgress(Math.max(0, progress - 1))} className="cursor-pointer hover:text-foreground" aria-label="Decrement playtime">
+                        <button type="button" onClick={() => setProgress(Math.max(0, progress - 1))} className="cursor-pointer hover:text-foreground" aria-label={t("decPlaytime")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1420,11 +1421,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
               {(category === "anime" || category === "tv") && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                      <IconDeviceTv className="size-3 text-muted-foreground" />
+                    <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                      <IconDeviceTv className="size-3 text-grey-vibrant" />
                       EPISODE PROGRESS
                     </label>
-                    <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                       <input
                         type="number"
                         min={0}
@@ -1442,12 +1443,12 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         }}
                         className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
-                      {Boolean(typeof media.episodeCount === "number" && media.episodeCount > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">/ {media.episodeCount}</span>}
-                      <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
-                        <button type="button" onClick={() => handleProgressDirectChange(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label="Increment episode">
+                      {Boolean(typeof media.episodeCount === "number" && media.episodeCount > 0) && <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">/ {media.episodeCount}</span>}
+                      <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
+                        <button type="button" onClick={() => handleProgressDirectChange(progress + 1)} className="cursor-pointer hover:text-foreground" aria-label={t("incEpisode")}>
                           <IconChevronUp className="size-2.5" />
                         </button>
-                        <button type="button" onClick={() => handleProgressDirectChange(progress - 1)} className="cursor-pointer hover:text-foreground" aria-label="Decrement episode">
+                        <button type="button" onClick={() => handleProgressDirectChange(progress - 1)} className="cursor-pointer hover:text-foreground" aria-label={t("decEpisode")}>
                           <IconChevronDown className="size-2.5" />
                         </button>
                       </div>
@@ -1466,11 +1467,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         const maxVal = typeof f.max === "number" && f.max > 0 ? f.max : undefined
                         return (
                           <div key={f.key} className="space-y-1.5">
-                            <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                              <IconActivity className="size-3 text-muted-foreground" />
+                            <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                              <IconActivity className="size-3 text-grey-vibrant" />
                               {f.label.toUpperCase()}
                             </label>
-                            <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                            <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                               <input
                                 type="number"
                                 min={0}
@@ -1491,11 +1492,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                                 className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                               />
                               {(Boolean(maxVal) || Boolean(f.unit)) && (
-                                <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">
+                                <span className="shrink-0 pe-1.5 text-[11px] font-medium text-grey-vibrant">
                                   {maxVal ? `/ ${maxVal}` : ""} {f.unit || ""}
                                 </span>
                               )}
-                              <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
+                              <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -1540,11 +1541,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                   ) : (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                          <IconActivity className="size-3 text-muted-foreground" />
+                        <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                          <IconActivity className="size-3 text-grey-vibrant" />
                           PROGRESS
                         </label>
-                        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
+                        <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-border/80">
                           <input
                             type="number"
                             min={0}
@@ -1560,7 +1561,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                             }}
                             className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                           />
-                          <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
+                          <div className="flex flex-col gap-0.5 ps-2 text-grey-vibrant">
                             <button
                               type="button"
                               onClick={() => {
@@ -1572,7 +1573,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                                 }))
                               }}
                               className="cursor-pointer hover:text-foreground"
-                              aria-label="Increment progress"
+                              aria-label={t("incProgress")}
                             >
                               <IconChevronUp className="size-2.5" />
                             </button>
@@ -1587,7 +1588,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                                 }))
                               }}
                               className="cursor-pointer hover:text-foreground"
-                              aria-label="Decrement progress"
+                              aria-label={t("decProgress")}
                             >
                               <IconChevronDown className="size-2.5" />
                             </button>
@@ -1603,8 +1604,8 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* START DATE */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                    <IconCalendar className="size-3 text-muted-foreground" />
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                    <IconCalendar className="size-3 text-grey-vibrant" />
                     START DATE
                   </label>
                   <DatePicker
@@ -1618,15 +1619,15 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         setCompletedAt(newDate)
                       }
                     }}
-                    placeholder="Pick date"
+                    placeholder={t("pickDate")}
                     ariaLabel="Start date"
                   />
                 </div>
 
                 {/* FINISH DATE */}
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                    <IconCalendar className="size-3 text-muted-foreground" />
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                    <IconCalendar className="size-3 text-grey-vibrant" />
                     FINISH DATE
                   </label>
                   <DatePicker
@@ -1642,7 +1643,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         setStartedAt(newDate)
                       }
                     }}
-                    placeholder="Pick date"
+                    placeholder={t("pickDate")}
                     ariaLabel="Finish date"
                     align="end"
                   />
@@ -1651,43 +1652,43 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
             </div>
 
             {/* Card 2: NOTES */}
-            <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
-              <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                <IconFileText className="size-3 text-muted-foreground" />
+            <div className="space-y-2 rounded-2xl border border-border bg-surface p-4">
+              <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                <IconFileText className="size-3 text-grey-vibrant" />
                 NOTES
               </label>
               <textarea
-                placeholder="Your thoughts or private notes..."
+                placeholder={t("notesPlaceholder")}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
-                className="w-full resize-none bg-transparent text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
+                className="w-full resize-none bg-transparent text-xs text-foreground placeholder:text-grey-vibrant/40 focus:outline-none"
               />
             </div>
 
             {/* Card 3: PRIVACY TOGGLE */}
-            <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between rounded-2xl border border-border bg-surface p-4">
               <div className="space-y-0.5">
                 <label htmlFor="media-list-private-toggle" className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-foreground">
-                  <IconLock className="size-3.5 text-muted-foreground" />
+                  <IconLock className="size-3.5 text-grey-vibrant" />
                   Private Entry
                 </label>
-                <p className="text-[11px] text-muted-foreground">Hide this entry and its progress from your public profile.</p>
+                <p className="text-[11px] text-grey-vibrant">{t("privateEntryDesc")}</p>
               </div>
-              <Switch id="media-list-private-toggle" isSelected={isPrivate} onChange={setIsPrivate} aria-label="Private entry" />
+              <Switch id="media-list-private-toggle" isSelected={isPrivate} onChange={setIsPrivate} aria-label={t("privateEntryAria")} />
             </div>
 
             {/* Card 3b: PRIORITY SELECTOR */}
-            <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
+            <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                  <IconFlag className="size-3.5 text-muted-foreground" />
-                  <span>Priority</span>
+                  <IconFlag className="size-3.5 text-grey-vibrant" />
+                  <span>{t("priority")}</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground">Default: Low</span>
+                <span className="text-[11px] text-grey-vibrant">{t("defaultLow")}</span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-muted/60 p-1 sm:grid-cols-6">
-                {(["LOW", "MEDIUM", "HIGH", "HIGHER", "ULTRA", "EXTREME"] as const).map((p) => {
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-accent/60 p-1">
+                {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
                   const isSelected = (priority || "LOW").toUpperCase() === p
                   return (
                     <button
@@ -1697,18 +1698,14 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       className={cn(
                         "cursor-pointer rounded-lg py-1.5 text-center text-xs font-semibold transition-all select-none",
                         isSelected
-                          ? p === "EXTREME"
-                            ? "border border-(--color-priority-extreme-vibrant)/40 bg-(--color-priority-extreme-vibrant)/20 text-(--color-priority-extreme-vibrant) shadow-xs"
-                            : p === "ULTRA"
-                              ? "border border-(--color-priority-ultra-vibrant)/40 bg-(--color-priority-ultra-vibrant)/20 text-(--color-priority-ultra-vibrant) shadow-xs"
-                              : p === "HIGHER"
-                                ? "border border-(--color-priority-higher-vibrant)/40 bg-(--color-priority-higher-vibrant)/20 text-(--color-priority-higher-vibrant) shadow-xs"
-                                : p === "HIGH"
-                                  ? "border border-(--color-priority-high-vibrant)/40 bg-(--color-priority-high-vibrant)/20 text-(--color-priority-high-vibrant) shadow-xs"
-                                  : p === "MEDIUM"
-                                    ? "border border-(--color-priority-medium-vibrant)/40 bg-(--color-priority-medium-vibrant)/20 text-(--color-priority-medium-vibrant) shadow-xs"
-                                    : "border border-(--color-priority-low-vibrant)/40 bg-(--color-priority-low-vibrant)/20 text-(--color-priority-low-vibrant) shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
+                          ? p === "ULTRA"
+                            ? "border border-(--color-priority-ultra-vibrant)/40 bg-(--color-priority-ultra-vibrant)/20 text-(--color-priority-ultra-vibrant) shadow-xs"
+                            : p === "HIGH"
+                              ? "border border-(--color-priority-high-vibrant)/40 bg-(--color-priority-high-vibrant)/20 text-(--color-priority-high-vibrant) shadow-xs"
+                              : p === "MEDIUM"
+                                ? "border border-(--color-priority-medium-vibrant)/40 bg-(--color-priority-medium-vibrant)/20 text-(--color-priority-medium-vibrant) shadow-xs"
+                                : "border border-(--color-priority-low-vibrant)/40 bg-(--color-priority-low-vibrant)/20 text-(--color-priority-low-vibrant) shadow-xs"
+                          : "text-grey-vibrant hover:text-foreground"
                       )}
                     >
                       {p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()}
@@ -1720,16 +1717,16 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
 
             {/* Bottom Row: Error Alongside Delete Button */}
             <div className="flex min-h-[32px] items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-negative-vibrant">
                 {isCompletedWithoutScore ? (
                   <>
-                    <IconAlertCircle className="size-4 shrink-0 text-destructive" />
-                    <span>A score is required to mark as Completed.</span>
+                    <IconAlertCircle className="size-4 shrink-0 text-negative-vibrant" />
+                    <span>{t("scoreRequiredForCompleted")}</span>
                   </>
                 ) : isInvalidDates ? (
                   <>
-                    <IconAlertCircle className="size-4 shrink-0 text-destructive" />
-                    <span>Finish date cannot be earlier than start date.</span>
+                    <IconAlertCircle className="size-4 shrink-0 text-negative-vibrant" />
+                    <span>{t("finishBeforeStartError")}</span>
                   </>
                 ) : null}
               </div>
@@ -1739,7 +1736,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                   type="button"
                   disabled={isDeleting}
                   onClick={handleDelete}
-                  className="cursor-pointer rounded-xl border border-border bg-secondary px-4 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                  className="cursor-pointer rounded-xl border border-border bg-secondary px-4 py-1.5 text-xs font-medium text-secondary-foreground transition-colors hover:border-destructive/40 hover:bg-negative-vibrant/10 hover:text-negative-vibrant disabled:opacity-50"
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </button>
@@ -1752,12 +1749,12 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
         {category !== "music" && activeTab === "repeats" && (
           <div className="space-y-4">
             {effectiveRepeatCount === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/10 p-8 text-center">
-                <div className="flex size-10 items-center justify-center rounded-full bg-muted/40 text-muted-foreground">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-accent/10 p-8 text-center">
+                <div className="flex size-10 items-center justify-center rounded-full bg-accent/40 text-grey-vibrant">
                   <IconRotate2 className="size-5" />
                 </div>
                 <p className="mt-3 text-xs font-medium text-foreground">No {repeatLabel.plural.toLowerCase()} recorded yet</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">Keep track of each {repeatLabel.singular.toLowerCase()} with start and finish dates.</p>
+                <p className="mt-1 text-[11px] text-grey-vibrant">Keep track of each {repeatLabel.singular.toLowerCase()} with start and finish dates.</p>
               </div>
             ) : (
               <div className="max-h-[385px] space-y-3 overflow-y-auto overscroll-contain pe-1 sm:max-h-[390px]">
@@ -1768,14 +1765,14 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                   const isItemInvalidDate = Boolean(itemStartedAt && itemCompletedAt && itemCompletedAt < itemStartedAt)
 
                   return (
-                    <div key={idx} className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors">
+                    <div key={idx} className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-xs transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-foreground">
                             {repeatLabel.singular} #{idx + 1}
                           </span>
                           {idx === effectiveRepeatCount - 1 && (
-                            <Badge variant="secondary" className="border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                            <Badge variant="secondary" className="border-primary/20 bg-primary-vibrant/10 px-1.5 py-0.5 text-[10px] font-medium text-primary-vibrant">
                               Latest
                             </Badge>
                           )}
@@ -1783,7 +1780,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                         <button
                           type="button"
                           onClick={() => handleRemoveRewatch(idx)}
-                          className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-grey-vibrant transition-colors hover:bg-negative-vibrant/10 hover:text-negative-vibrant"
                           aria-label={`Remove ${repeatLabel.singular.toLowerCase()} ${idx + 1}`}
                           title={`Remove ${repeatLabel.singular} #${idx + 1}`}
                         >
@@ -1794,7 +1791,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         {/* Repeat Start Date */}
                         <div className="space-y-1">
-                          <span className="text-[10px] tracking-wider text-muted-foreground uppercase">Start Date</span>
+                          <span className="text-[10px] tracking-wider text-grey-vibrant uppercase">{t("startDate")}</span>
                           <DatePicker
                             value={itemStartedAt}
                             onChange={(val) => {
@@ -1809,14 +1806,14 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                               }
                               setRewatchHistory(updated)
                             }}
-                            placeholder="Pick date"
+                            placeholder={t("pickDate")}
                             ariaLabel={`${repeatLabel.singular} ${idx + 1} start date`}
                           />
                         </div>
 
                         {/* Repeat Finish Date */}
                         <div className="space-y-1">
-                          <span className="text-[10px] tracking-wider text-muted-foreground uppercase">Finish Date</span>
+                          <span className="text-[10px] tracking-wider text-grey-vibrant uppercase">{t("finishDate")}</span>
                           <DatePicker
                             value={itemCompletedAt}
                             minValue={itemStartedAt || undefined}
@@ -1832,7 +1829,7 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                               }
                               setRewatchHistory(updated)
                             }}
-                            placeholder="Pick date"
+                            placeholder={t("pickDate")}
                             ariaLabel={`${repeatLabel.singular} ${idx + 1} finish date`}
                             align="end"
                           />
@@ -1840,9 +1837,9 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
                       </div>
 
                       {isItemInvalidDate && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-destructive">
-                          <IconAlertCircle className="size-3.5 shrink-0 text-destructive" />
-                          <span>Finish date cannot be earlier than start date.</span>
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-negative-vibrant">
+                          <IconAlertCircle className="size-3.5 shrink-0 text-negative-vibrant" />
+                          <span>{t("finishBeforeStartError")}</span>
                         </div>
                       )}
                     </div>
@@ -1853,11 +1850,11 @@ export function MediaListModal({ isOpen, onOpenChange, media, initialEntry, onEn
 
             {/* Bottom Row: Error Alongside Add Button */}
             <div className="flex min-h-[32px] items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-negative-vibrant">
                 {isInvalidDates && (
                   <>
-                    <IconAlertCircle className="size-4 shrink-0 text-destructive" />
-                    <span>Finish date cannot be earlier than start date.</span>
+                    <IconAlertCircle className="size-4 shrink-0 text-negative-vibrant" />
+                    <span>{t("finishBeforeStartError")}</span>
                   </>
                 )}
               </div>

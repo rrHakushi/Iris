@@ -40,7 +40,7 @@ export function LanguageSelector({ variant = "floating", className }: LanguageSe
           <SelectValue>
             <span className="flex items-center gap-1.5">
               <span className="text-sm">{currentMeta.flag}</span>
-              <span className="hidden font-mono text-[11px] text-(--color-dim-pastel) uppercase sm:inline">{currentLocale}</span>
+              <span className="hidden font-mono text-[11px] text-(--color-grey-vibrant) uppercase sm:inline">{currentLocale}</span>
               <span>{currentMeta.nativeName}</span>
             </span>
           </SelectValue>

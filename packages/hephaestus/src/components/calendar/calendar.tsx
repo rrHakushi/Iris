@@ -41,26 +41,14 @@ export type CalendarMode = "single" | "range" | "multiple"
 export type CalendarCaptionLayout = "label" | "dropdown"
 
 /**
- * Supported border radius tokens for {@link Calendar}.
- */
-export type CalendarBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link Calendar}.
  */
 export type CalendarEffect = "none" | "frost" | "blur"
 
 const calendarVariants = cva(
-  "w-fit border border-(--border) bg-(--surface) p-3 text-(--foreground) shadow-(--shadow-sm) select-none",
+  "w-fit rounded-(--radius-md) border border-(--border) bg-(--surface) p-3 text-(--foreground) shadow-(--shadow-sm) select-none",
   {
     variants: {
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -69,7 +57,6 @@ const calendarVariants = cva(
       },
     },
     defaultVariants: {
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -195,8 +182,6 @@ export interface CalendarProps
   disabled?: (date: Date) => boolean
   /** BCP 47 locale tag for weekday and month names. */
   locale?: string
-  /** Border radius token. Defaults to `"l"`. */
-  borderRadius?: CalendarBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: CalendarEffect
 }
@@ -259,7 +244,7 @@ function CalendarDayCell({
         "relative flex size-8 cursor-pointer items-center justify-center rounded-(--radius-sm) text-xs font-medium transition-colors outline-none",
         "hover:bg-(--accent) hover:text-(--accent-foreground) focus-visible:shadow-(--focus-ring)",
         "disabled:pointer-events-none disabled:opacity-35",
-        isOutside && "text-(--color-dim-pastel) opacity-55",
+        isOutside && "text-(--color-grey-vibrant) opacity-55",
         isToday && !isSelected && "border border-(--color-primary-vibrant)/60 text-(--foreground)",
         isInRange && "rounded-none bg-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,transparent)]",
         isRangeStart && "rounded-s-(--radius-sm) rounded-e-none",
@@ -404,7 +389,7 @@ function CalendarMonthPanel({
         {weekdays.map((wd) => (
           <div
             key={wd}
-            className="flex size-8 items-center justify-center text-[11px] font-medium text-(--color-dim-pastel)"
+            className="flex size-8 items-center justify-center text-[11px] font-medium text-(--color-grey-vibrant)"
           >
             {wd}
           </div>
@@ -448,7 +433,6 @@ export function Calendar({
   maxDate,
   disabled,
   locale,
-  borderRadius = "l",
   effect = "none",
   ...props
 }: CalendarProps) {
@@ -492,7 +476,7 @@ export function Calendar({
   return (
     <div
       data-slot="calendar"
-      className={cn(calendarVariants({ borderRadius, effect }), className)}
+      className={cn(calendarVariants({ effect }), className)}
       {...props}
     >
       <div className="flex flex-wrap gap-6">

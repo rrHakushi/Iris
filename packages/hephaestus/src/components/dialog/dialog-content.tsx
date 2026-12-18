@@ -7,7 +7,6 @@ import type { VariantProps } from "class-variance-authority"
 
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
-import type { ButtonBorderRadius } from "../button-group/button-group-context"
 import { useDialog } from "./dialog-context"
 import type { DialogEffect, DialogSize } from "./dialog-context"
 
@@ -15,7 +14,7 @@ import type { DialogEffect, DialogSize } from "./dialog-context"
  * Class-variance-authority definition for {@link DialogContent} surface styling.
  */
 export const dialogContentVariants = cva(
-  "alert-enter relative z-10 flex w-full flex-col gap-3 border border-(--border) bg-(--surface) p-4 text-(--surface-foreground) shadow-(--shadow-lg) outline-none",
+  "alert-enter relative z-10 flex w-full flex-col gap-3 rounded-(--radius-md) border border-(--border) bg-(--surface) p-4 text-(--surface-foreground) shadow-(--shadow-lg) outline-none",
   {
     variants: {
       size: {
@@ -24,13 +23,6 @@ export const dialogContentVariants = cva(
         m: "max-w-[24rem]",
         l: "max-w-[30rem]",
         xl: "max-w-[38rem]",
-      },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
       },
       effect: {
         none: "",
@@ -41,7 +33,6 @@ export const dialogContentVariants = cva(
     },
     defaultVariants: {
       size: "m",
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -55,8 +46,6 @@ export interface DialogContentProps
     VariantProps<typeof dialogContentVariants> {
   /** Maximum width preset of the dialog panel. Defaults to `"m"`. */
   size?: DialogSize
-  /** Corner radius token. Defaults to `"l"`. */
-  borderRadius?: ButtonBorderRadius
   /** Optional surface glass/blur effect. Defaults to `"none"`. */
   effect?: DialogEffect
   /** Optional class names applied to the backdrop overlay. */
@@ -112,7 +101,6 @@ export function DialogContent({
   className,
   overlayClassName,
   size = "m",
-  borderRadius = "l",
   effect = "none",
   children,
   ref,
@@ -162,7 +150,7 @@ export function DialogContent({
                 aria-describedby={descriptionId}
                 data-slot="dialog-content"
                 data-size={size}
-                className={cn(dialogContentVariants({ size, borderRadius, effect }), className)}
+                className={cn(dialogContentVariants({ size, effect }), className)}
                 {...props}
               >
                 {children}

@@ -13,6 +13,7 @@ import { FormatCountryDistribution } from "./format-country-distribution"
 import { LengthDistributionChart } from "./length-distribution-chart"
 import { GenreStudioBreakdown } from "./genre-studio-breakdown"
 import { ActivityHeatmap } from "./activity-heatmap"
+import { useTranslations } from "next-intl"
 
 interface MediaStatsTabProps {
   username: string
@@ -33,6 +34,7 @@ export function invalidateClientStats(username?: string, mediaType?: string) {
 }
 
 export function MediaStatsTab({ username, userId, mediaType }: MediaStatsTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.stats")
   const cacheKey = `${username}:${mediaType}`
   const cached = statsClientCache.get(cacheKey)
   const isFresh = Boolean(cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS)
@@ -161,11 +163,11 @@ export function MediaStatsTab({ username, userId, mediaType }: MediaStatsTabProp
   if (hasError || !stats || stats?.overview?.totalCount === 0) {
     return (
       <div className="border-(--border) bg-(--surface)/40 flex min-h-[360px] flex-col items-center justify-center rounded-2xl border p-8 text-center backdrop-blur-xl">
-        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-(--accent)/50 text-(--color-dim-pastel)">
+        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-(--accent)/50 text-(--color-grey-vibrant)">
           <IconChartBarOff className="size-7" />
         </div>
-        <h3 className="font-heading text-base font-semibold text-(--foreground)">No Statistics Yet</h3>
-        <p className="mt-1 max-w-sm text-xs text-(--color-dim-pastel)">
+        <h3 className="font-heading text-base font-semibold text-(--foreground)">{t("noStatsYet")}</h3>
+        <p className="mt-1 max-w-sm text-xs text-(--color-grey-vibrant)">
           {stats?.overview?.totalCount === 0 ? `There are no ${mediaType} entries in this list yet. Once titles are added, detailed statistics and graphs will appear here.` : "Could not load statistics at this time."}
         </p>
       </div>

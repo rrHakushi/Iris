@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
-import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
+import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { PasswordCard } from "./security/password-card"
 import { PasskeysCard } from "./security/passkeys-card"
 import { Email2faCard } from "./security/email-2fa-card"
@@ -12,7 +12,6 @@ import { QuickConnectCard } from "./security/quick-connect-card"
 import { SessionsCard } from "./security/sessions-card"
 import { OAuthAccountsCard } from "./security/oauth-accounts-card"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
 export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {

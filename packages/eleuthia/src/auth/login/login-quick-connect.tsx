@@ -38,7 +38,7 @@ export function LoginQuickConnect({ code, loading, errorMessage, initialIdentifi
     <div className="flex flex-col justify-center gap-6">
       <div className="flex flex-col items-start gap-1 text-start">
         <h1 className="text-2xl font-semibold tracking-tight text-(--foreground) sm:text-3xl">{t("loginWithCode")}</h1>
-        <p className="text-xs leading-relaxed text-balance text-(--color-dim-pastel) sm:text-sm">{t("toLogInOpenSettings")}</p>
+        <p className="text-xs leading-relaxed text-balance text-(--color-grey-vibrant) sm:text-sm">{t("toLogInOpenSettings")}</p>
       </div>
 
       <FieldGroup className="gap-4">
@@ -52,7 +52,7 @@ export function LoginQuickConnect({ code, loading, errorMessage, initialIdentifi
         {loading ? (
           <div className="flex flex-col items-center gap-3 rounded-(--radius-lg) border border-(--border) bg-(--accent)/30 py-8">
             <Spinner size="l" />
-            <span className="text-xs text-(--color-dim-pastel)">{t("generatingCode")}</span>
+            <span className="text-xs text-(--color-grey-vibrant)">{t("generatingCode")}</span>
           </div>
         ) : (
           <div className="flex items-center justify-center rounded-(--radius-lg) border border-(--border) bg-(--accent)/40 px-5 py-4">
@@ -60,7 +60,7 @@ export function LoginQuickConnect({ code, loading, errorMessage, initialIdentifi
           </div>
         )}
 
-        <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+        <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
           <span className="size-2 animate-pulse rounded-full bg-(--color-positive-vibrant)" />
           <span>{t("waitingForAuth")}</span>
         </div>
@@ -68,7 +68,7 @@ export function LoginQuickConnect({ code, loading, errorMessage, initialIdentifi
         {/* Send Prompt to Account Device */}
         {onSendNotification && (
           <form onSubmit={handleSendPrompt} className="space-y-2 border-t border-(--border)/50 pt-4">
-            <span className="block text-start text-xs font-medium text-(--color-dim-pastel)">{t("sendPromptToDevice")}</span>
+            <span className="block text-start text-xs font-medium text-(--color-grey-vibrant)">{t("sendPromptToDevice")}</span>
             <div className="flex items-center gap-2">
               <Input
                 type="text"

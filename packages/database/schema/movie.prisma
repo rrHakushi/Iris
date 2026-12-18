@@ -59,9 +59,10 @@ model Movie {
     characters       MediaCharacter[]
     studios          MediaStudio[]
     staff            MediaStaff[]
-    userLists        MovieList[]
-    reviews          MovieReview[]
+    userLists         MovieList[]
+    reviews           MovieReview[]
     customListEntries CustomListEntry[]
+    mediaLibraryItems MediaLibraryItem[]
 
     @@index([titlePrimary])
     @@index([status])

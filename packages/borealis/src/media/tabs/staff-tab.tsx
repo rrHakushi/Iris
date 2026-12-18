@@ -3,9 +3,10 @@
 import React, { useMemo } from "react"
 import Link from "next/link"
 import { IconPhotoOff } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
 import type { StaffMemberItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface StaffTabProps {
   staff: StaffMemberItem[]
@@ -128,6 +129,7 @@ function getStaffRoleTitle(member: StaffMemberItem): string {
 }
 
 export function StaffTab({ staff }: StaffTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   // Group staff members by their effective role (customRole prioritized over role enum)
   const groupedStaff = useMemo(() => {
     const map = new Map<
@@ -170,7 +172,7 @@ export function StaffTab({ staff }: StaffTabProps) {
   }, [staff])
 
   if (staff.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No staff information available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noStaff")}</div>
   }
 
   return (

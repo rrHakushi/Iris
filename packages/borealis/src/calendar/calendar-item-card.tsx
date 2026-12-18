@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Image from "next/image"
 import { IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconBook2, IconMusic, IconTheater, IconClock, IconBookmark } from "@NamelessLiberty/hephaestus/icons"
@@ -37,6 +38,7 @@ interface CalendarItemCardProps {
 }
 
 export function CalendarItemCard({ item, variant = "compact", titlePreference = "primary", showHoverCard = true, onClick }: CalendarItemCardProps) {
+  const t = useTranslations("borealis.calendar")
   const href = getMediaHref(item.mediaType, item.mediaId)
   const color = getMediaTypeColor(item.mediaType)
   const time = formatReleaseTime(item.releaseDate)
@@ -174,7 +176,7 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
               <h4 className="line-clamp-2 text-xs leading-snug font-semibold text-(--foreground) group-hover/item:text-(--color-primary-vibrant)">{displayTitle}</h4>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-(--color-dim-pastel)">
+            <div className="flex items-center justify-between text-[11px] text-(--color-grey-vibrant)">
               <span className={cn("font-medium", color.text)}>{item.detail || item.format || ""}</span>
               {time && (
                 <span className="flex items-center gap-0.5 font-mono text-[10px]">
@@ -230,15 +232,15 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
             {item.inUserList && (
               <Badge variant="outline" size="xs" className="text-(--color-primary-vibrant)">
                 <IconBookmark className="size-2.5 fill-(--color-primary-vibrant)" />
-                Tracked
+                {t("tracked")}
               </Badge>
             )}
           </div>
 
           <h4 className="line-clamp-2 text-sm leading-snug font-semibold break-words text-(--foreground) group-hover/item:text-(--color-primary-vibrant)">{displayTitle}</h4>
-          {altTitle && <p className="line-clamp-1 text-xs break-words text-(--color-dim-pastel)">{altTitle}</p>}
+          {altTitle && <p className="line-clamp-1 text-xs break-words text-(--color-grey-vibrant)">{altTitle}</p>}
 
-          <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+          <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
             {item.detail && <span className={cn("font-medium", color.text)}>{item.detail}</span>}
             {item.episodeTitle && (
               <>
@@ -252,7 +254,7 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
 
       {/* Time Badge */}
       {time && (
-        <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-(--border) bg-(--background)/70 px-2.5 py-1 text-xs font-medium text-(--color-dim-pastel)">
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-(--border) bg-(--background)/70 px-2.5 py-1 text-xs font-medium text-(--color-grey-vibrant)">
           <IconClock className="size-3.5 text-(--color-primary-vibrant)" />
           <span className="font-mono">{time}</span>
         </div>

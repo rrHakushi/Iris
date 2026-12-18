@@ -1,9 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
-import { Badge, Button, Checkbox, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Checkbox, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import {
   IconDeviceTv,
   IconBook,
@@ -24,9 +24,9 @@ import {
   IconFileCode,
   IconFileTypeXml,
 } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { elysia, API_URL } from "@/lib/elysia"
 import { ServarrFeedsCard } from "./servarr-feeds-card"
+import { useTranslations } from "next-intl"
 
 interface MediaTypeOption {
   id: string
@@ -62,6 +62,7 @@ interface ExportShareItem {
 }
 
 export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.settings.export")
   const { data: session } = useSession()
   const userId = session?.user?.id
   const username = session?.user?.username || session?.user?.id || "user"
@@ -274,15 +275,15 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
         <div className="space-y-4">
           {/* Format Selector */}
           <div>
-            <label className="text-xs font-semibold text-foreground">Export Format</label>
+            <label className="text-xs font-semibold text-foreground">{t("exportFormat")}</label>
             <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div
                 onClick={() => handleFormatChange("iris-json")}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
-                  selectedFormat === "iris-json" ? "border-primary/50 bg-primary/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
+                  selectedFormat === "iris-json" ? "border-primary/50 bg-primary-vibrant/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
                 }`}
               >
-                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "iris-json" ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-dim-pastel)"}`}>
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "iris-json" ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                   <IconFileCode className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1 text-start">
@@ -298,15 +299,15 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
               <div
                 onClick={() => handleFormatChange("mal-xml")}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
-                  selectedFormat === "mal-xml" ? "border-primary/50 bg-primary/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
+                  selectedFormat === "mal-xml" ? "border-primary/50 bg-primary-vibrant/5 text-foreground" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/30"
                 }`}
               >
-                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "mal-xml" ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-dim-pastel)"}`}>
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${selectedFormat === "mal-xml" ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                   <IconFileTypeXml className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1 text-start">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold">MyAnimeList XML</span>
+                    <span className="text-xs font-semibold">{t("malXml")}</span>
                     <Badge variant="outline">
                       MAL Standard
                     </Badge>
@@ -318,7 +319,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
             {selectedFormat === "mal-xml" && (
               <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">
                 <IconAlertCircle className="h-4 w-4 shrink-0" />
-                <span>MyAnimeList XML only supports Anime and Manga tracking. Other media types have been automatically deselected.</span>
+                <span>{t("malXmlNote")}</span>
               </div>
             )}
           </div>
@@ -330,11 +331,11 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                 Select Media Categories ({selectedTypes.length}/{selectedFormat === "mal-xml" ? 2 : MEDIA_TYPES.length})
               </label>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={selectAll} className="text-[11px] font-medium text-primary hover:underline">
+                <button type="button" onClick={selectAll} className="text-[11px] font-medium text-primary-vibrant hover:underline">
                   Select All
                 </button>
-                <span className="text-(--color-dim-pastel)/40">•</span>
-                <button type="button" onClick={deselectAll} className="text-[11px] font-medium text-(--color-dim-pastel) hover:text-foreground">
+                <span className="text-(--color-grey-vibrant)/40">•</span>
+                <button type="button" onClick={deselectAll} className="text-[11px] font-medium text-(--color-grey-vibrant) hover:text-foreground">
                   Deselect All
                 </button>
               </div>
@@ -354,12 +355,12 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                       !isSupported
                         ? "cursor-not-allowed border-border/30 bg-(--accent)/10 opacity-40"
                         : isChecked
-                          ? "cursor-pointer border-primary/40 bg-primary/5 text-foreground"
+                          ? "cursor-pointer border-primary/40 bg-primary-vibrant/5 text-foreground"
                           : "cursor-pointer border-border/60 bg-(--surface) hover:border-border hover:bg-(--accent)/20"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isChecked && isSupported ? "bg-primary/10 text-primary" : "bg-(--accent) text-(--color-dim-pastel)"}`}>
+                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isChecked && isSupported ? "bg-primary-vibrant/10 text-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant)"}`}>
                         <Icon className="h-3.5 w-3.5" />
                       </div>
                       <span className="truncate text-xs font-medium">{type.label}</span>
@@ -378,7 +379,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
               {isExporting ? (
                 <>
                   <Spinner />
-                  <span>Generating Export...</span>
+                  <span>{t("generatingExport")}</span>
                 </>
               ) : (
                 <>
@@ -396,11 +397,11 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
                 <IconLink className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-foreground">Export Share URL</h4>
+                <h4 className="text-sm font-semibold text-foreground">{t("exportShareUrl")}</h4>
               </div>
             </div>
           </div>
@@ -410,10 +411,10 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {/* Password */}
               <div className="space-y-1 sm:col-span-1">
-                <label className="text-[11px] font-medium text-(--color-dim-pastel)">Share Password (Min 4 chars)</label>
+                <label className="text-[11px] font-medium text-(--color-grey-vibrant)">Share Password (Min 4 chars)</label>
                 <div className="relative flex items-center">
-                  <Input type={showSharePassword ? "text" : "password"} placeholder="Set password" value={sharePassword} onChange={(e) => setSharePassword(e.target.value)} className="pe-8" />
-                  <button type="button" onClick={() => setShowSharePassword(!showSharePassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-foreground">
+                  <Input type={showSharePassword ? "text" : "password"} placeholder={t("setPasswordPlaceholder")} value={sharePassword} onChange={(e) => setSharePassword(e.target.value)} className="pe-8" />
+                  <button type="button" onClick={() => setShowSharePassword(!showSharePassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                     {showSharePassword ? <IconEyeOff className="h-3.5 w-3.5" /> : <IconEye className="h-3.5 w-3.5" />}
                   </button>
                 </div>
@@ -421,7 +422,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
 
               {/* Expiration */}
               <div className="space-y-1 sm:col-span-1">
-                <label className="text-[11px] font-medium text-(--color-dim-pastel)">Expiration</label>
+                <label className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("expiration")}</label>
                 <select
                   value={shareExpiresIn === null ? "0" : String(shareExpiresIn)}
                   onChange={(e) => {
@@ -430,7 +431,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                   }}
                   className="h-8 w-full rounded-2xl border border-border bg-background px-2.5 text-xs text-foreground outline-none focus:border-ring"
                 >
-                  <option value="0">Never Expires</option>
+                  <option value="0">{t("neverExpires")}</option>
                   <option value="24">24 Hours</option>
                   <option value="168">7 Days</option>
                   <option value="720">30 Days</option>
@@ -439,25 +440,25 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
 
               {/* Description */}
               <div className="space-y-1 sm:col-span-1">
-                <label className="text-[11px] font-medium text-(--color-dim-pastel)">Label (Optional)</label>
-                <Input placeholder="e.g. Sync with Home Server" value={shareDescription} onChange={(e) => setShareDescription(e.target.value)} />
+                <label className="text-[11px] font-medium text-(--color-grey-vibrant)">Label (Optional)</label>
+                <Input placeholder={t("labelPlaceholder")} value={shareDescription} onChange={(e) => setShareDescription(e.target.value)} />
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <p className="text-[11px] text-(--color-dim-pastel)">
+              <p className="text-[11px] text-(--color-grey-vibrant)">
                 Will include currently selected categories: <span className="font-medium text-foreground">{selectedTypes.join(", ")}</span>
               </p>
               <Button onClick={handleCreateShare} disabled={isCreatingShare || !sharePassword || selectedTypes.length === 0}>
                 {isCreatingShare ? (
                   <>
                     <Spinner />
-                    <span>Creating Link...</span>
+                    <span>{t("creatingLink")}</span>
                   </>
                 ) : (
                   <>
                     <IconKey className="h-3.5 w-3.5" />
-                    <span>Generate Share Link</span>
+                    <span>{t("generateShareLink")}</span>
                   </>
                 )}
               </Button>
@@ -474,7 +475,7 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
               </div>
             ) : shares.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border/60 p-4 text-center">
-                <p className="text-xs text-(--color-dim-pastel)">No active export share URLs created yet.</p>
+                <p className="text-xs text-(--color-grey-vibrant)">{t("noShareUrls")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -498,9 +499,9 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                           )}
                         </div>
 
-                        <p className="truncate font-mono text-[11px] text-(--color-dim-pastel)">{shareUrl}</p>
+                        <p className="truncate font-mono text-[11px] text-(--color-grey-vibrant)">{shareUrl}</p>
 
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] text-(--color-dim-pastel)">
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] text-(--color-grey-vibrant)">
                           <span>Created: {new Date(share.createdAt).toLocaleDateString()}</span>
                           {share.expiresAt && <span>• Expires: {new Date(share.expiresAt).toLocaleDateString()}</span>}
                           {share.lastUsedAt && <span>• Last used: {new Date(share.lastUsedAt).toLocaleDateString()}</span>}
@@ -513,17 +514,17 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
                           {isCopied ? (
                             <>
                               <IconCheck className="h-3.5 w-3.5 text-emerald-500" />
-                              <span className="text-emerald-500">Copied</span>
+                              <span className="text-emerald-500">{t("copied")}</span>
                             </>
                           ) : (
                             <>
                               <IconCopy className="h-3.5 w-3.5" />
-                              <span>Copy URL</span>
+                              <span>{t("copyUrl")}</span>
                             </>
                           )}
                         </Button>
 
-                        <Button variant="ghost" iconOnly onClick={() => handleRevokeShare(share.id)} aria-label="Revoke">
+                        <Button variant="ghost" iconOnly onClick={() => handleRevokeShare(share.id)} aria-label={t("revoke")}>
                           <IconTrash className="h-3.5 w-3.5" />
                         </Button>
                       </div>

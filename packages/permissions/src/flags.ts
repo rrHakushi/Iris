@@ -16,6 +16,12 @@ export const IRISFlags = {
    * Grants authorization to author, add, and save Elysia API calls in the IrisPage SDUI editor and page builder.
    */
   SDUI_ELYSIA_CALLS: 1n << 1n,
+
+  /**
+   * Manage Borealis media libraries permission.
+   * Grants authorization to create, edit, delete, scan, and fix matches for custom media libraries.
+   */
+  MANAGE_MEDIA_LIBRARIES: 1n << 2n,
 } as const
 
 /**

@@ -78,7 +78,7 @@ function CarouselPlayground() {
                     <p className="font-heading text-2xl font-bold text-(--color-primary-vibrant)">
                       {slide.title}
                     </p>
-                    <p className="text-xs text-(--color-dim-pastel)">
+                    <p className="text-xs text-(--color-grey-vibrant)">
                       {slide.subtitle}
                     </p>
                   </CardContent>
@@ -102,7 +102,7 @@ export default function CarouselPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Carousel
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Smooth scroll-snap carousel with <code>CarouselContent</code>,{" "}
           <code>CarouselItem</code>, <code>CarouselPrevious</code>,{" "}
           <code>CarouselNext</code>, and <code>CarouselDots</code>.
@@ -130,7 +130,7 @@ export default function CarouselPage() {
                       <p className="font-heading text-lg font-semibold">
                         {slide.title}
                       </p>
-                      <p className="text-xs text-(--color-dim-pastel)">
+                      <p className="text-xs text-(--color-grey-vibrant)">
                         {slide.subtitle}
                       </p>
                     </CardContent>

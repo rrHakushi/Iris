@@ -51,7 +51,6 @@ export function InputGroupButton({
   type = "button",
   variant = "ghost",
   size = "xs",
-  borderRadius = "s",
   disabled,
   ...props
 }: InputGroupButtonProps) {
@@ -63,7 +62,6 @@ export function InputGroupButton({
       type={type}
       variant={variant}
       size={size === "s" || size === "icon-s" ? "s" : "xs"}
-      borderRadius={borderRadius}
       iconOnly={isIconOnly}
       disabled={disabled ?? group?.disabled}
       data-slot="input-group-button"

@@ -3,13 +3,14 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "paths": {
-      "@workspace/ui/*": ["../ui/src/*"],
       "@NamelessLiberty/eleuthia": ["./src/index.ts"],
       "@NamelessLiberty/eleuthia/*": ["./src/*"],
       "@NamelessLiberty/akaromi": ["../akaromi/src/index.ts"],
       "@NamelessLiberty/akaromi/*": ["../akaromi/src/*"],
       "@NamelessLiberty/borealis": ["../borealis/src/index.ts"],
       "@NamelessLiberty/borealis/*": ["../borealis/src/*"],
+      "@NamelessLiberty/iris": ["../iris/src/index.ts"],
+      "@NamelessLiberty/iris/*": ["../iris/src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],
       "@NamelessLiberty/shared/*": ["../shared/src/*"],
       "@NamelessLiberty/elysia": ["../../apps/elysia/src/index.ts"],

@@ -12,21 +12,21 @@ function BrowseLoadingFallback() {
   return (
     <div className="flex w-full flex-1 flex-col bg-(--background)">
       <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        <Card variant="default" size="m" borderRadius="xl" className="gap-3 p-4 sm:p-5">
+        <Card variant="default" size="m" className="gap-3 p-4 sm:p-5">
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto py-0.5">
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-7 w-20 shrink-0" borderRadius="full" />
+              <Skeleton key={i} className="h-7 w-20 shrink-0" />
             ))}
           </div>
-          <Skeleton className="h-10 w-full" borderRadius="xl" />
+          <Skeleton className="h-10 w-full" />
         </Card>
 
         <div className="mx-auto w-full max-w-6xl">
           <Grid mode="auto-fill" minColumnWidth="10rem" gap="m">
             {Array.from({ length: 18 }).map((_, i) => (
-              <Card key={i} variant="default" size="s" borderRadius="xl" className="gap-2 p-2">
-                <Skeleton className="aspect-[2/3] w-full" borderRadius="l" />
-                <Skeleton className="h-4 w-3/4" borderRadius="m" />
+              <Card key={i} variant="default" size="s" className="gap-2 p-2">
+                <Skeleton className="aspect-[2/3] w-full" />
+                <Skeleton className="h-4 w-3/4" />
               </Card>
             ))}
           </Grid>

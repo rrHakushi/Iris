@@ -11,7 +11,9 @@
     "./config/*": "./src/config/*.tsx",
     "./context/*": "./src/context/*.tsx",
     "./navigation/*": "./src/navigation/*.tsx",
+    "./library/*": "./src/library/*.tsx",
     "./settings/*": "./src/settings/*.tsx",
+    "./settings/library/*": "./src/settings/library/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
     "./*": "./src/*.ts",
@@ -19,16 +21,16 @@
     "./locales/*.json": "./locales/*.json"
   },
   "dependencies": {
-    "@elysia/eden": "^2.0.0-rc.1",
-    "@internationalized/date": "^3.12.4",
     "@NamelessLiberty/elysia": "workspace:*",
+    "@NamelessLiberty/hephaestus": "workspace:*",
     "@NamelessLiberty/permissions": "workspace:*",
     "@NamelessLiberty/shared": "workspace:*",
-    "@NamelessLiberty/hephaestus": "workspace:*",
-    "@workspace/ui": "workspace:*",
+    "@elysia/eden": "^2.0.0-rc.2",
+    "@internationalized/date": "^3.12.4",
+    "epubjs": "^0.3.93",
+    "jassub": "^2.5.38",
     "react-aria-components": "^1.23.0",
-    "recharts": "3.11.3",
-    "sonner": "^2.0.8"
+    "recharts": "3.11.3"
   },
   "peerDependencies": {
     "next": "^16.0.0",
@@ -40,8 +42,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@workspace/typescript-config": "workspace:*",
-    "next": "^16.5.0",
-    "next-intl": "^4.16.3",
+    "next": "^16.5.1",
+    "next-intl": "^4.17.2",
     "typescript": "^7.0.2"
   }
 }

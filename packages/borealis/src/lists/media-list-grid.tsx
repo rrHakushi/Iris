@@ -11,6 +11,7 @@ import { type MediaListEntryData, type MediaListStatus, parseRewatchHistory } fr
 import { type ListEntryData, type MediaListType, type StatusKey, type ListFilterFacets, MEDIA_CATEGORIES } from "./types"
 import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, type ListStatus } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
+import { useTranslations } from "next-intl"
 
 export function MediaListCardSkeleton({ isMusic = false }: { isMusic?: boolean }): React.JSX.Element {
   return (
@@ -288,6 +289,7 @@ function LibraryStatusSection({
   onScoreChange,
   onItemUpdated,
 }: LibraryStatusSectionProps): React.JSX.Element {
+  const t = useTranslations("borealis.listGrid")
   const [isExpanded, setIsExpanded] = useState(false)
   const [isOverflowing, setIsOverflowing] = useState(false)
 
@@ -306,12 +308,12 @@ function LibraryStatusSection({
             <Button type="button" variant="ghost" size="s" onClick={() => setIsExpanded((prev) => !prev)}>
               {isExpanded ? (
                 <>
-                  <span>Show less</span>
+                  <span>{t("showLess")}</span>
                   <IconChevronUp className="size-3.5" />
                 </>
               ) : (
                 <>
-                  <span>Show more</span>
+                  <span>{t("showMore")}</span>
                   <IconLayoutGrid className="size-3.5" />
                 </>
               )}
@@ -608,7 +610,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       {/* Edit List Modal */}
       {editingItem && (
         <MediaListModal
-          isOpen={Boolean(editingItem)}
+          open={Boolean(editingItem)}
           onOpenChange={(open) => {
             if (!open) setEditingItem(null)
           }}
@@ -626,7 +628,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       {/* Infinite Scroll Sentinel & Loading Indicator */}
       <div ref={sentinelRef} className={cn("flex w-full items-center justify-center", isLoadingMore ? "h-12" : "h-px")}>
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
+          <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
             <Spinner size="s" />
             <span>Loading more items…</span>
           </div>

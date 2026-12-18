@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
   cn,
 } from "@NamelessLiberty/hephaestus"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { useDevice } from "@NamelessLiberty/hephaestus"
 import { type BrowseCategory, BROWSE_CATEGORIES, parseCategoryTag } from "@NamelessLiberty/borealis/lib/browse-history"
 import { getCategoryLabel } from "./browse-category-nav"
 
@@ -51,7 +51,7 @@ export function BrowseSearchBar({
 }: BrowseSearchBarProps) {
   const t = useTranslations("browse")
   const inputRef = useRef<HTMLInputElement>(null)
-  const isMobile = useIsMobile()
+  const { isMobile } = useDevice()
   const [mounted, setMounted] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(0)
@@ -162,10 +162,10 @@ export function BrowseSearchBar({
         {t("searchTitles")}
       </label>
 
-      <InputGroup size="l" borderRadius="xl" className="h-11 bg-(--background)/70">
+      <InputGroup size="l" className="h-11 bg-(--background)/70">
         <InputGroupAddon align="inline-start">
           {isLoading ? (
-            <IconLoader2 className="size-4.5 animate-spin text-primary" aria-hidden="true" />
+            <IconLoader2 className="size-4.5 animate-spin text-primary-vibrant" aria-hidden="true" />
           ) : (
             <IconSearch className="size-4.5" aria-hidden="true" />
           )}
@@ -205,12 +205,12 @@ export function BrowseSearchBar({
                     disabled={isSearchingExternal || isExternalDisabled}
                     onClick={() => onSearchExternal?.()}
                     aria-label={isExternalDisabled ? "External sources already fetched" : "Search external sources"}
-                    className={cn(isExternalDisabled && "border-primary/40 text-primary")}
+                    className={cn(isExternalDisabled && "border-primary/40 text-primary-vibrant")}
                   >
                     {isSearchingExternal ? (
-                      <IconLoader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+                      <IconLoader2 className="size-4 animate-spin text-primary-vibrant" aria-hidden="true" />
                     ) : isExternalDisabled ? (
-                      <IconCheck className="size-4 text-primary" aria-hidden="true" />
+                      <IconCheck className="size-4 text-primary-vibrant" aria-hidden="true" />
                     ) : (
                       <IconWorldDownload className="size-4" aria-hidden="true" />
                     )}
@@ -244,13 +244,12 @@ export function BrowseSearchBar({
       {/* Category Autocomplete Dropdown when typing @ */}
       {showSuggestions && suggestions.length > 0 && (
         <Card
-          variant="default"
+          variant="primary"
           size="s"
-          borderRadius="xl"
           effect="frost"
           className="absolute start-0 top-full z-30 mt-1.5 w-72 gap-1 p-1.5 shadow-2xl"
         >
-          <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+          <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">
             <IconTag className="size-3" aria-hidden="true" />
             <span>{t("switchCategory")}</span>
           </div>
@@ -261,12 +260,11 @@ export function BrowseSearchBar({
                 type="button"
                 variant={idx === activeSuggestionIndex ? "primary" : "ghost"}
                 size="s"
-                borderRadius="l"
                 onClick={() => handleSelectCategorySuggestion(cat.key)}
                 className="w-full justify-between px-2.5 text-xs"
               >
                 <span className="font-mono">{cat.tag}</span>
-                <span className={cn("text-[11px]", idx === activeSuggestionIndex ? "text-white/90" : "text-muted-foreground")}>
+                <span className={cn("text-[11px]", idx === activeSuggestionIndex ? "text-white/90" : "text-grey-vibrant")}>
                   {getCategoryLabel(cat.key, t)}
                 </span>
               </Button>

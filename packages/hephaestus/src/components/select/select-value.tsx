@@ -40,7 +40,7 @@ export function SelectValue({
       data-placeholder={hasValue ? undefined : "true"}
       className={cn(
         "flex-1 truncate text-start",
-        !hasValue && "text-(--color-dim-pastel)",
+        !hasValue && "text-(--color-grey-vibrant)",
         className
       )}
       {...props}

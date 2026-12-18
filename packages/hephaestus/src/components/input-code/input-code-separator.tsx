@@ -23,7 +23,7 @@ export function InputCodeSeparator({
       role="separator"
       data-slot="input-code-separator"
       className={cn(
-        "flex items-center justify-center text-(--color-dim-pastel) [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center justify-center text-(--color-grey-vibrant) [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

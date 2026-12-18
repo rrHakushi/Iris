@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useSearchParams, useRouter } from "next/navigation"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"

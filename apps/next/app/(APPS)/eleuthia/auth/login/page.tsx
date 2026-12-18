@@ -12,7 +12,7 @@ export default async function LoginPage() {
 
   return (
     <main className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden bg-(--background) p-4 sm:p-6 md:p-10 lg:p-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-dim-pastel)_12%,transparent),transparent_55%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--color-grey-vibrant)_12%,transparent),transparent_55%)]" />
       <LanguageSelector variant="floating" />
       <div className="relative w-full max-w-md md:max-w-4xl lg:max-w-[960px]">
         <LoginCard allowRegistration={allowRegistration} />

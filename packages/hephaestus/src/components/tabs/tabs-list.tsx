@@ -12,7 +12,7 @@ import type { TabsSize, TabsVariant } from "./tabs-context"
  * Class-variance-authority definition for {@link TabsList}.
  */
 export const tabsListVariants = cva(
-  "group/tabs-list inline-flex items-center text-(--color-dim-pastel) select-none",
+  "group/tabs-list inline-flex items-center text-(--color-grey-vibrant) select-none",
   {
     variants: {
       variant: {

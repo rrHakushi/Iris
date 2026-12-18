@@ -18,11 +18,6 @@ export type TextareaVariant = "default" | "outline" | "filled" | "ghost"
 export type TextareaSize = "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link Textarea}.
- */
-export type TextareaBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link Textarea}.
  */
 export type TextareaEffect = "none" | "frost" | "blur"
@@ -37,8 +32,8 @@ export type TextareaResize = "none" | "vertical" | "horizontal" | "both"
  */
 export const textareaVariants = cva(
   [
-    "flex min-h-20 w-full min-w-0 border bg-clip-padding text-start text-(--foreground) transition-[color,background-color,border-color,box-shadow] duration-150 outline-none",
-    "placeholder:text-(--color-dim-pastel)",
+    "flex min-h-20 w-full min-w-0 rounded-(--radius-md) border bg-clip-padding text-start text-(--foreground) transition-[color,background-color,border-color,box-shadow] duration-150 outline-none",
+    "placeholder:text-(--color-grey-vibrant)",
     "focus:border-(--color-primary-vibrant) data-[keyboard-focus=true]:ring-2 data-[keyboard-focus=true]:ring-[color-mix(in_srgb,var(--color-primary-vibrant)_25%,transparent)]",
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
     "aria-invalid:border-(--color-negative-vibrant) aria-invalid:ring-2 aria-invalid:ring-[color-mix(in_srgb,var(--color-negative-vibrant)_25%,transparent)]",
@@ -60,13 +55,6 @@ export const textareaVariants = cva(
         m: "min-h-20 px-3 py-2 text-sm",
         l: "min-h-24 px-3.5 py-2.5 text-base",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -83,7 +71,6 @@ export const textareaVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "m",
-      borderRadius: "m",
       effect: "none",
       resize: "vertical",
     },
@@ -99,8 +86,6 @@ export type TextareaProps = React.ComponentPropsWithoutRef<"textarea"> &
     variant?: TextareaVariant
     /** Size preset. Defaults to `"m"`. */
     size?: TextareaSize
-    /** Border radius token. Defaults to `"m"`. */
-    borderRadius?: TextareaBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: TextareaEffect
     /** Resize handle behavior. Defaults to `"vertical"`. */
@@ -120,7 +105,6 @@ export function Textarea({
   className,
   variant = "default",
   size = "m",
-  borderRadius = "m",
   effect = "none",
   resize = "vertical",
   autoResize = false,
@@ -142,7 +126,6 @@ export function Textarea({
         textareaVariants({
           variant,
           size,
-          borderRadius,
           effect,
           resize: autoResize ? "none" : resize,
         }),

@@ -3,7 +3,7 @@
 import { useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { IconCompass, IconHome } from "@NamelessLiberty/hephaestus/icons"
-import type { Session } from "@/context/session-context"
+import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 import type { SidebarConfig } from "@/types/sidebar-config"
 
 export function getReliquarySidebarConfig(

@@ -17,7 +17,7 @@ export function SelectLabel({ className, ...props }: SelectLabelProps) {
     <div
       data-slot="select-label"
       className={cn(
-        "px-2 py-1 text-xs font-medium text-(--color-dim-pastel)",
+        "px-2 py-1 text-xs font-medium text-(--color-grey-vibrant)",
         className
       )}
       {...props}

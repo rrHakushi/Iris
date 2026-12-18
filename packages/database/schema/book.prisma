@@ -78,6 +78,7 @@ model Book {
     userLists        BookList[]
     reviews          BookReview[]
     customListEntries CustomListEntry[]
+    libraryItems     MediaLibraryItem[]
 
     @@index([titlePrimary])
     @@index([status])

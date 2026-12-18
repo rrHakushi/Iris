@@ -1,4 +1,3 @@
-import "@workspace/ui/globals.css"
 import "./globals.css"
 import React from "react"
 import { NextIntlClientProvider } from "next-intl"
@@ -50,7 +49,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning className="dark antialiased font-sans">
-      <body suppressHydrationWarning className="min-h-svh bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+      <body suppressHydrationWarning className="min-h-svh bg-background text-foreground selection:bg-primary-vibrant/20 selection:text-primary-vibrant">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <TauriTitlebar />
           <Providers>{children}</Providers>

@@ -1,6 +1,7 @@
 import { BullMQRegistry } from "./core/bullmq/registry"
 import { emailWorker } from "./core/email/email.wrk"
 import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
+import { LibraryWatcherManager } from "./apps/borealis/library/library.watcher"
 import { ConnectionSyncQueueManager } from "./apps/eleuthia/connections/connection-sync.queue"
 import { app, startServer } from "./server"
 import type { App } from "./server"
@@ -35,7 +36,14 @@ if (!IS_TEST) {
     console.info(`Server ${process.pid} received ${signal}. Shutting down gracefully...`)
 
     try {
-      await Promise.all([MediaQueueManager.shutdown(), ConnectionSyncQueueManager.shutdown(), BullMQRegistry.shutdownAll(), tesseractServ.shutdown(), app.stop()])
+      await Promise.all([
+        MediaQueueManager.shutdown(),
+        ConnectionSyncQueueManager.shutdown(),
+        LibraryWatcherManager.stopAll(),
+        BullMQRegistry.shutdownAll(),
+        tesseractServ.shutdown(),
+        app.stop(),
+      ])
     } catch {
       /* ignored */
     }

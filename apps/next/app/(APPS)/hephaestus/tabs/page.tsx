@@ -34,7 +34,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -117,7 +117,7 @@ export default function TabsShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Tabs</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible tabbed navigation with default, line, and pill styles in horizontal and vertical layouts.
         </p>
       </header>

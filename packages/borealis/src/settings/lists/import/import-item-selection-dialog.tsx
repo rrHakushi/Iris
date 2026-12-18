@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react"
 import { Badge, Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Spinner, Switch } from "@NamelessLiberty/hephaestus"
 import { IconSearch, IconX, IconCheck, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad2, IconHeadphones, IconPlaylist, IconCloudDownload, IconFilter } from "@NamelessLiberty/hephaestus/icons"
+import { useTranslations } from "next-intl"
 
 export interface ImportItemPayload {
   mediaType: "anime" | "manga" | "tv" | "movie" | "game" | "book" | "music" | "custom_lists"
@@ -72,6 +73,7 @@ const TYPE_LABELS: Record<string, string> = {
 }
 
 export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, items, onConfirmImport, isSubmitting = false }: ImportItemSelectionDialogProps): React.JSX.Element {
+  const t = useTranslations("borealis.settings.import")
   // Selected indices map: Set of indices into `items`
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(() => new Set(items.map((_, i) => i)))
   const [activeCategory, setActiveCategory] = useState<string>("all")
@@ -160,13 +162,13 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="xl" aria-label="Review & Select Items to Import">
+      <DialogContent size="xl" aria-label={t("reviewTitle")}>
         <div className="flex max-h-[85vh] flex-col gap-4">
           {/* Header */}
           <DialogHeader>
             <div className="flex items-center justify-between pe-6">
               <div>
-                <DialogTitle>Review & Select Items to Import</DialogTitle>
+                <DialogTitle>{t("reviewTitle")}</DialogTitle>
                 <DialogDescription>
                   Detected <span className="font-medium text-foreground">{items.length} items</span> from {sourceName}. You can deselect any entries you do not wish to import.
                 </DialogDescription>
@@ -189,12 +191,12 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                     type="button"
                     onClick={() => setActiveCategory(cat)}
                     className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium transition-colors ${
-                      isSelected ? "bg-primary text-primary-foreground shadow-sm" : "bg-(--accent)/50 text-(--color-dim-pastel) hover:bg-(--accent) hover:text-foreground"
+                      isSelected ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-sm" : "bg-(--accent)/50 text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-foreground"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span>{label}</span>
-                    <span className={`py-0.2 rounded-md px-1.5 text-[10px] ${isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-background text-(--color-dim-pastel)"}`}>{categoryCounts[cat] || 0}</span>
+                    <span className={`py-0.2 rounded-md px-1.5 text-[10px] ${isSelected ? "bg-primary-vibrant-foreground/20 text-primary-vibrant-foreground" : "bg-background text-(--color-grey-vibrant)"}`}>{categoryCounts[cat] || 0}</span>
                   </button>
                 )
               })}
@@ -203,10 +205,10 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
             {/* Search + Bulk Selection Action Bar */}
             <div className="flex items-center justify-between gap-3">
               <div className="relative flex-1">
-                <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
-                <Input placeholder="Search items by title..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="ps-8 pe-8" />
+                <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+                <Input placeholder={t("searchItemsPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="ps-8 pe-8" />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-foreground">
+                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                     <IconX className="h-3.5 w-3.5" />
                   </button>
                 )}
@@ -222,8 +224,8 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           <div className="flex-1 overflow-y-auto rounded-xl border border-border/60 bg-(--accent)/10 p-2">
             {filteredIndexedItems.length === 0 ? (
               <div className="flex h-48 flex-col items-center justify-center text-center">
-                <p className="text-xs font-medium text-foreground">No items match your filter.</p>
-                <p className="mt-0.5 text-[11px] text-(--color-dim-pastel)">Try adjusting your search query or category filter.</p>
+                <p className="text-xs font-medium text-foreground">{t("noMatchTitle")}</p>
+                <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">{t("noMatchDesc")}</p>
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -253,19 +255,19 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                       key={`${item.mediaType}-${index}`}
                       onClick={() => toggleItem(index)}
                       className={`flex cursor-pointer items-center justify-between rounded-xl border p-2.5 transition-colors ${
-                        isChecked ? "border-primary/40 bg-primary/5 hover:border-primary/60" : "border-border/50 bg-(--surface)/60 opacity-60 hover:opacity-90"
+                        isChecked ? "border-primary/40 bg-primary-vibrant/5 hover:border-primary/60" : "border-border/50 bg-(--surface)/60 opacity-60 hover:opacity-90"
                       }`}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <Checkbox checked={isChecked} onCheckedChange={() => toggleItem(index)} aria-label={`Select ${item.title}`} />
 
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--accent) text-(--color-dim-pastel)">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--accent) text-(--color-grey-vibrant)">
                           <Icon className="h-3.5 w-3.5" />
                         </div>
 
                         <div className="min-w-0 flex-1 text-start">
                           <p className="truncate text-xs font-medium text-foreground">{item.title}</p>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-(--color-dim-pastel)">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-(--color-grey-vibrant)">
                             <span className="capitalize">{item.status.toLowerCase().replace(/_/g, " ")}</span>
                             {typeof item.progress === "number" && <span>• Prog: {item.progress}</span>}
                             {item.score !== null && item.score !== undefined && item.score > 0 && <span className="font-medium text-rose-500 dark:text-rose-400">★ {item.score}</span>}
@@ -288,7 +290,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Switch checked={skipExisting} onCheckedChange={setSkipExisting} id="skip-existing-toggle" />
-              <label htmlFor="skip-existing-toggle" className="cursor-pointer text-xs text-(--color-dim-pastel) select-none">
+              <label htmlFor="skip-existing-toggle" className="cursor-pointer text-xs text-(--color-grey-vibrant) select-none">
                 Skip existing items (don't overwrite progress/score)
               </label>
             </div>
@@ -301,7 +303,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                 {isSubmitting ? (
                   <>
                     <Spinner />
-                    <span>Importing...</span>
+                    <span>{t("importing")}</span>
                   </>
                 ) : (
                   <>

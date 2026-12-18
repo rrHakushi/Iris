@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { ActivityFeed, ActivityPostComposer, type ActivityItem } from "@NamelessLiberty/borealis"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
@@ -12,6 +13,7 @@ export interface ActivityTabProps {
 }
 
 export function ActivityTab({ username, userId, isOwner = false }: ActivityTabProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.activity")
   const [resolvedUserId, setResolvedUserId] = useState<string | undefined>(userId)
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function ActivityTab({ username, userId, isOwner = false }: ActivityTabPr
       })
 
       if (error || !data) {
-        throw new Error((error?.value as any)?.detail || (error?.value as any)?.message || "Failed to load profile activity")
+        throw new Error((error?.value as any)?.detail || (error?.value as any)?.message || t("loadError"))
       }
 
       return {
@@ -51,7 +53,7 @@ export function ActivityTab({ username, userId, isOwner = false }: ActivityTabPr
         pagination: data.pagination,
       }
     },
-    [resolvedUserId, username]
+    [resolvedUserId, t, username]
   )
 
   return (
@@ -60,8 +62,8 @@ export function ActivityTab({ username, userId, isOwner = false }: ActivityTabPr
       resetKey={resolvedUserId || username}
       limit={20}
       renderComposer={isOwner ? (prependItem) => <ActivityPostComposer onCreated={prependItem} /> : undefined}
-      emptyTitle="No activity recorded yet"
-      emptyDescription={`@${username} doesn't have any activity logs recorded on their profile yet.`}
+      emptyTitle={t("emptyTitle")}
+      emptyDescription={t("emptyDescription", { username })}
     />
   )
 }

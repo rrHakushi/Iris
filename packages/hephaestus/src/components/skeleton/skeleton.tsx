@@ -12,32 +12,18 @@ import { cn } from "../../lib/utils"
 export type SkeletonAnimation = "pulse" | "shimmer" | "static"
 
 /**
- * Supported border radius tokens for {@link Skeleton}.
- */
-export type SkeletonBorderRadius = "none" | "s" | "m" | "l" | "xl" | "full"
-
-/**
  * Class-variance-authority definition for {@link Skeleton}.
  */
-export const skeletonVariants = cva("block bg-(--accent)", {
+export const skeletonVariants = cva("block rounded-(--radius-md) bg-(--accent)", {
   variants: {
     animation: {
       pulse: "animate-pulse",
       shimmer: "skeleton-shimmer",
       static: "",
     },
-    borderRadius: {
-      none: "rounded-(--radius-none)",
-      s: "rounded-(--radius-sm)",
-      m: "rounded-(--radius-md)",
-      l: "rounded-(--radius-lg)",
-      xl: "rounded-(--radius-xlg)",
-      full: "rounded-full",
-    },
   },
   defaultVariants: {
     animation: "pulse",
-    borderRadius: "m",
   },
 })
 
@@ -49,8 +35,6 @@ export interface SkeletonProps
     VariantProps<typeof skeletonVariants> {
   /** Animation mode. Defaults to `"pulse"`. */
   animation?: SkeletonAnimation
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: SkeletonBorderRadius
 }
 
 /**
@@ -59,14 +43,13 @@ export interface SkeletonProps
 export function Skeleton({
   className,
   animation = "pulse",
-  borderRadius = "m",
   ...props
 }: SkeletonProps) {
   return (
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn(skeletonVariants({ animation, borderRadius }), className)}
+      className={cn(skeletonVariants({ animation }), className)}
       {...props}
     />
   )

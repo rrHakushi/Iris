@@ -44,13 +44,13 @@ export function BorealisSectionHeader({
           buttonClassName
         )}
       >
-        <span className="flex size-6 items-center justify-center rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) text-muted-foreground transition-colors group-hover:text-(--foreground) [backdrop-filter:blur(var(--frost-blur))]">
+        <span className="flex size-6 items-center justify-center rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) text-grey-vibrant transition-colors group-hover:text-(--foreground) [backdrop-filter:blur(var(--frost-blur))]">
           {isCollapsed ? <IconChevronRight className="size-3.5" /> : <IconChevronDown className="size-3.5" />}
         </span>
-        {Icon && <Icon className="size-4 shrink-0 text-primary" />}
+        {Icon && <Icon className="size-4 shrink-0 text-primary-vibrant" />}
         <span>{title}</span>
         {count !== undefined && (
-          <Badge variant="outline" size="xs" effect="frost" borderRadius="full" className="font-mono tabular-nums">
+          <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
             {count}
           </Badge>
         )}

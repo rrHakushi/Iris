@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'299e3bb753c511ac82814d43b28c3e353757be321f425af61cfeeb652e0508bb'>;
+  StorageHashBase<'d44c5a2f24d4331ad1c78ade021a111052d657a7d44c02714e02f9c3ce921226'>;
 export type ExecutionHash =
-  ExecutionHashBase<'c5d76fcdaf02b7eefc8a918e5e782ce656a529704e3ad40b13f9325f2b586f34'>;
+  ExecutionHashBase<'18034e07dbe1a225779db420596e56ffdac874cb128cec9f84e4ab2b0df79d00'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -667,6 +667,44 @@ type FieldTypeOverrides = {
         readonly role: {
           readonly output: 'MAIN' | 'SUPPORTING' | 'BACKGROUND';
           readonly input: 'MAIN' | 'SUPPORTING' | 'BACKGROUND';
+        };
+      };
+      readonly MediaLibrary: {
+        readonly scanStatus: {
+          readonly output: 'IDLE' | 'SCANNING' | 'ERROR';
+          readonly input: 'IDLE' | 'SCANNING' | 'ERROR';
+        };
+        readonly type: {
+          readonly output: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
+          readonly input: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
+        };
+      };
+      readonly MediaLibraryItem: {
+        readonly mediaType: {
+          readonly output:
+            | 'ANIME'
+            | 'MANGA'
+            | 'MOVIE'
+            | 'TV'
+            | 'GAME'
+            | 'BOOK'
+            | 'MUSIC'
+            | 'MUSIC_ALBUM'
+            | 'MUSIC_TRACK'
+            | 'OTHER'
+            | 'UNKNOWN';
+          readonly input:
+            | 'ANIME'
+            | 'MANGA'
+            | 'MOVIE'
+            | 'TV'
+            | 'GAME'
+            | 'BOOK'
+            | 'MUSIC'
+            | 'MUSIC_ALBUM'
+            | 'MUSIC_TRACK'
+            | 'OTHER'
+            | 'UNKNOWN';
         };
       };
       readonly MediaRecommendation: {
@@ -1581,6 +1619,44 @@ type ColumnTypeOverrides = {
         readonly input: 'MAIN' | 'SUPPORTING' | 'BACKGROUND';
       };
     };
+    readonly MediaLibrary: {
+      readonly scanStatus: {
+        readonly output: 'IDLE' | 'SCANNING' | 'ERROR';
+        readonly input: 'IDLE' | 'SCANNING' | 'ERROR';
+      };
+      readonly type: {
+        readonly output: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
+        readonly input: 'ANIME' | 'TV' | 'MOVIE' | 'BOOK';
+      };
+    };
+    readonly MediaLibraryItem: {
+      readonly mediaType: {
+        readonly output:
+          | 'ANIME'
+          | 'MANGA'
+          | 'MOVIE'
+          | 'TV'
+          | 'GAME'
+          | 'BOOK'
+          | 'MUSIC'
+          | 'MUSIC_ALBUM'
+          | 'MUSIC_TRACK'
+          | 'OTHER'
+          | 'UNKNOWN';
+        readonly input:
+          | 'ANIME'
+          | 'MANGA'
+          | 'MOVIE'
+          | 'TV'
+          | 'GAME'
+          | 'BOOK'
+          | 'MUSIC'
+          | 'MUSIC_ALBUM'
+          | 'MUSIC_TRACK'
+          | 'OTHER'
+          | 'UNKNOWN';
+      };
+    };
     readonly MediaRecommendation: {
       readonly sourceType: {
         readonly output:
@@ -2200,6 +2276,7 @@ export namespace Models {
     customListEntries: public_CustomListEntry[];
     episodes: public_AnimeEpisode[];
     genres: public_AnimeGenre[];
+    mediaLibraryItems: public_MediaLibraryItem[];
     reviews: public_AnimeReview[];
     staff: public_MediaStaff[];
     studios: public_MediaStudio[];
@@ -2211,6 +2288,7 @@ export namespace Models {
       | 'customListEntries'
       | 'episodes'
       | 'genres'
+      | 'mediaLibraryItems'
       | 'reviews'
       | 'staff'
       | 'studios'
@@ -2380,6 +2458,7 @@ export namespace Models {
     characters: public_MediaCharacter[];
     customListEntries: public_CustomListEntry[];
     genres: public_BookGenre[];
+    libraryItems: public_MediaLibraryItem[];
     reviews: public_BookReview[];
     staff: public_MediaStaff[];
     studios: public_MediaStudio[];
@@ -2389,6 +2468,7 @@ export namespace Models {
       | 'characters'
       | 'customListEntries'
       | 'genres'
+      | 'libraryItems'
       | 'reviews'
       | 'staff'
       | 'studios'
@@ -3045,6 +3125,105 @@ export namespace Models {
     tv: public_Tv | null;
     readonly [RelationKeys]?: 'actor' | 'anime' | 'book' | 'character' | 'manga' | 'movie' | 'tv';
   };
+  export type public_MediaFile = {
+    audioTracks: FieldOutputTypes['public']['MediaFile']['audioTracks'];
+    bitrate: FieldOutputTypes['public']['MediaFile']['bitrate'];
+    chapters: FieldOutputTypes['public']['MediaFile']['chapters'];
+    container: FieldOutputTypes['public']['MediaFile']['container'];
+    createdAt: FieldOutputTypes['public']['MediaFile']['createdAt'];
+    durationSec: FieldOutputTypes['public']['MediaFile']['durationSec'];
+    episodeEndNumber: FieldOutputTypes['public']['MediaFile']['episodeEndNumber'];
+    episodeNumber: FieldOutputTypes['public']['MediaFile']['episodeNumber'];
+    episodeTitle: FieldOutputTypes['public']['MediaFile']['episodeTitle'];
+    fileName: FieldOutputTypes['public']['MediaFile']['fileName'];
+    filePath: FieldOutputTypes['public']['MediaFile']['filePath'];
+    fileSize: FieldOutputTypes['public']['MediaFile']['fileSize'];
+    height: FieldOutputTypes['public']['MediaFile']['height'];
+    id: FieldOutputTypes['public']['MediaFile']['id'];
+    isHdr: FieldOutputTypes['public']['MediaFile']['isHdr'];
+    itemId: FieldOutputTypes['public']['MediaFile']['itemId'];
+    libraryId: FieldOutputTypes['public']['MediaFile']['libraryId'];
+    mtimeMs: FieldOutputTypes['public']['MediaFile']['mtimeMs'];
+    seasonNumber: FieldOutputTypes['public']['MediaFile']['seasonNumber'];
+    subtitleTracks: FieldOutputTypes['public']['MediaFile']['subtitleTracks'];
+    updatedAt: FieldOutputTypes['public']['MediaFile']['updatedAt'];
+    videoCodec: FieldOutputTypes['public']['MediaFile']['videoCodec'];
+    videoProfile: FieldOutputTypes['public']['MediaFile']['videoProfile'];
+    width: FieldOutputTypes['public']['MediaFile']['width'];
+    item: public_MediaLibraryItem;
+    progress: public_MediaPlaybackProgress[];
+    readonly [RelationKeys]?: 'item' | 'progress';
+  };
+  export type public_MediaLibrary = {
+    autoWatch: FieldOutputTypes['public']['MediaLibrary']['autoWatch'];
+    bucketName: FieldOutputTypes['public']['MediaLibrary']['bucketName'];
+    createdAt: FieldOutputTypes['public']['MediaLibrary']['createdAt'];
+    icon: FieldOutputTypes['public']['MediaLibrary']['icon'];
+    id: FieldOutputTypes['public']['MediaLibrary']['id'];
+    isPublic: FieldOutputTypes['public']['MediaLibrary']['isPublic'];
+    lastScanError: FieldOutputTypes['public']['MediaLibrary']['lastScanError'];
+    lastScannedAt: FieldOutputTypes['public']['MediaLibrary']['lastScannedAt'];
+    name: FieldOutputTypes['public']['MediaLibrary']['name'];
+    order: FieldOutputTypes['public']['MediaLibrary']['order'];
+    paths: FieldOutputTypes['public']['MediaLibrary']['paths'];
+    scanIntervalMinutes: FieldOutputTypes['public']['MediaLibrary']['scanIntervalMinutes'];
+    scanStatus: FieldOutputTypes['public']['MediaLibrary']['scanStatus'];
+    scrobbleThreshold: FieldOutputTypes['public']['MediaLibrary']['scrobbleThreshold'];
+    slug: FieldOutputTypes['public']['MediaLibrary']['slug'];
+    type: FieldOutputTypes['public']['MediaLibrary']['type'];
+    updatedAt: FieldOutputTypes['public']['MediaLibrary']['updatedAt'];
+    accessList: public_MediaLibraryAccess[];
+    items: public_MediaLibraryItem[];
+    readonly [RelationKeys]?: 'accessList' | 'items';
+  };
+  export type public_MediaLibraryAccess = {
+    createdAt: FieldOutputTypes['public']['MediaLibraryAccess']['createdAt'];
+    id: FieldOutputTypes['public']['MediaLibraryAccess']['id'];
+    libraryId: FieldOutputTypes['public']['MediaLibraryAccess']['libraryId'];
+    userId: FieldOutputTypes['public']['MediaLibraryAccess']['userId'];
+    library: public_MediaLibrary;
+    user: public_User;
+    readonly [RelationKeys]?: 'library' | 'user';
+  };
+  export type public_MediaLibraryItem = {
+    animeId: FieldOutputTypes['public']['MediaLibraryItem']['animeId'];
+    bookId: FieldOutputTypes['public']['MediaLibraryItem']['bookId'];
+    createdAt: FieldOutputTypes['public']['MediaLibraryItem']['createdAt'];
+    folderPath: FieldOutputTypes['public']['MediaLibraryItem']['folderPath'];
+    id: FieldOutputTypes['public']['MediaLibraryItem']['id'];
+    libraryId: FieldOutputTypes['public']['MediaLibraryItem']['libraryId'];
+    matchLocked: FieldOutputTypes['public']['MediaLibraryItem']['matchLocked'];
+    mediaType: FieldOutputTypes['public']['MediaLibraryItem']['mediaType'];
+    movieId: FieldOutputTypes['public']['MediaLibraryItem']['movieId'];
+    seasonNumber: FieldOutputTypes['public']['MediaLibraryItem']['seasonNumber'];
+    sortTitle: FieldOutputTypes['public']['MediaLibraryItem']['sortTitle'];
+    title: FieldOutputTypes['public']['MediaLibraryItem']['title'];
+    tvId: FieldOutputTypes['public']['MediaLibraryItem']['tvId'];
+    updatedAt: FieldOutputTypes['public']['MediaLibraryItem']['updatedAt'];
+    year: FieldOutputTypes['public']['MediaLibraryItem']['year'];
+    anime: public_Anime | null;
+    book: public_Book | null;
+    files: public_MediaFile[];
+    library: public_MediaLibrary;
+    movie: public_Movie | null;
+    tv: public_Tv | null;
+    readonly [RelationKeys]?: 'anime' | 'book' | 'files' | 'library' | 'movie' | 'tv';
+  };
+  export type public_MediaPlaybackProgress = {
+    completed: FieldOutputTypes['public']['MediaPlaybackProgress']['completed'];
+    createdAt: FieldOutputTypes['public']['MediaPlaybackProgress']['createdAt'];
+    durationSec: FieldOutputTypes['public']['MediaPlaybackProgress']['durationSec'];
+    fileId: FieldOutputTypes['public']['MediaPlaybackProgress']['fileId'];
+    id: FieldOutputTypes['public']['MediaPlaybackProgress']['id'];
+    lastWatchedAt: FieldOutputTypes['public']['MediaPlaybackProgress']['lastWatchedAt'];
+    positionSec: FieldOutputTypes['public']['MediaPlaybackProgress']['positionSec'];
+    scrobbledAt: FieldOutputTypes['public']['MediaPlaybackProgress']['scrobbledAt'];
+    updatedAt: FieldOutputTypes['public']['MediaPlaybackProgress']['updatedAt'];
+    userId: FieldOutputTypes['public']['MediaPlaybackProgress']['userId'];
+    file: public_MediaFile;
+    user: public_User;
+    readonly [RelationKeys]?: 'file' | 'user';
+  };
   export type public_MediaRecommendation = {
     body: FieldOutputTypes['public']['MediaRecommendation']['body'];
     createdAt: FieldOutputTypes['public']['MediaRecommendation']['createdAt'];
@@ -3123,6 +3302,17 @@ export namespace Models {
     tv: public_Tv | null;
     readonly [RelationKeys]?: 'anime' | 'book' | 'game' | 'movie' | 'studio' | 'tv';
   };
+  export type public_MediaUserPreference = {
+    autoTrackEnabled: FieldOutputTypes['public']['MediaUserPreference']['autoTrackEnabled'];
+    autoplayNext: FieldOutputTypes['public']['MediaUserPreference']['autoplayNext'];
+    createdAt: FieldOutputTypes['public']['MediaUserPreference']['createdAt'];
+    preferredAudioLang: FieldOutputTypes['public']['MediaUserPreference']['preferredAudioLang'];
+    preferredSubLang: FieldOutputTypes['public']['MediaUserPreference']['preferredSubLang'];
+    updatedAt: FieldOutputTypes['public']['MediaUserPreference']['updatedAt'];
+    userId: FieldOutputTypes['public']['MediaUserPreference']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Movie = {
     ageRating: FieldOutputTypes['public']['Movie']['ageRating'];
     ageRatingGuide: FieldOutputTypes['public']['Movie']['ageRatingGuide'];
@@ -3168,6 +3358,7 @@ export namespace Models {
     characters: public_MediaCharacter[];
     customListEntries: public_CustomListEntry[];
     genres: public_MovieGenre[];
+    mediaLibraryItems: public_MediaLibraryItem[];
     reviews: public_MovieReview[];
     staff: public_MediaStaff[];
     studios: public_MediaStudio[];
@@ -3177,6 +3368,7 @@ export namespace Models {
       | 'characters'
       | 'customListEntries'
       | 'genres'
+      | 'mediaLibraryItems'
       | 'reviews'
       | 'staff'
       | 'studios'
@@ -3817,6 +4009,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'doc' | 'user';
   };
   export type public_ReliquaryDoc = {
+    aiGuideMarkdown: FieldOutputTypes['public']['ReliquaryDoc']['aiGuideMarkdown'];
     category: FieldOutputTypes['public']['ReliquaryDoc']['category'];
     createdAt: FieldOutputTypes['public']['ReliquaryDoc']['createdAt'];
     creatorId: FieldOutputTypes['public']['ReliquaryDoc']['creatorId'];
@@ -4013,6 +4206,7 @@ export namespace Models {
     customListEntries: public_CustomListEntry[];
     episodes: public_TvEpisode[];
     genres: public_TvGenre[];
+    mediaLibraryItems: public_MediaLibraryItem[];
     reviews: public_TvReview[];
     seasons: public_TvSeason[];
     staff: public_MediaStaff[];
@@ -4024,6 +4218,7 @@ export namespace Models {
       | 'customListEntries'
       | 'episodes'
       | 'genres'
+      | 'mediaLibraryItems'
       | 'reviews'
       | 'seasons'
       | 'staff'
@@ -4218,6 +4413,9 @@ export namespace Models {
     listOwnerComments: public_ListComment[];
     mangaList: public_MangaList[];
     mangaReviews: public_MangaReview[];
+    mediaLibraryAccess: public_MediaLibraryAccess[];
+    mediaPlaybackProgress: public_MediaPlaybackProgress[];
+    mediaUserPreference: public_MediaUserPreference | null;
     movieList: public_MovieList[];
     movieReviews: public_MovieReview[];
     musicList: public_MusicList[];
@@ -4277,6 +4475,9 @@ export namespace Models {
       | 'listOwnerComments'
       | 'mangaList'
       | 'mangaReviews'
+      | 'mediaLibraryAccess'
+      | 'mediaPlaybackProgress'
+      | 'mediaUserPreference'
       | 'movieList'
       | 'movieReviews'
       | 'musicList'
@@ -4401,11 +4602,17 @@ export declare const models: {
     MangaReview: Models.public_MangaReview;
     MangaTag: Models.public_MangaTag;
     MediaCharacter: Models.public_MediaCharacter;
+    MediaFile: Models.public_MediaFile;
+    MediaLibrary: Models.public_MediaLibrary;
+    MediaLibraryAccess: Models.public_MediaLibraryAccess;
+    MediaLibraryItem: Models.public_MediaLibraryItem;
+    MediaPlaybackProgress: Models.public_MediaPlaybackProgress;
     MediaRecommendation: Models.public_MediaRecommendation;
     MediaRecommendationVote: Models.public_MediaRecommendationVote;
     MediaRelation: Models.public_MediaRelation;
     MediaStaff: Models.public_MediaStaff;
     MediaStudio: Models.public_MediaStudio;
+    MediaUserPreference: Models.public_MediaUserPreference;
     Movie: Models.public_Movie;
     MovieGenre: Models.public_MovieGenre;
     MovieList: Models.public_MovieList;
@@ -10860,6 +11067,754 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly MediaFile: {
+              columns: {
+                readonly audioTracks: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly bitrate: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly chapters: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly container: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly durationSec: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly episodeEndNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly episodeNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly episodeTitle: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fileName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly filePath: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fileSize: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly height: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isHdr: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly itemId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly libraryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mtimeMs: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly seasonNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly subtitleTracks: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly videoCodec: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly videoProfile: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly width: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['libraryId', 'filePath'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'MediaFile_itemId_idx_41357140';
+                  readonly prefix: 'MediaFile_itemId_idx';
+                  readonly columns: readonly ['itemId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaFile_libraryId_idx_fe5bc3c2';
+                  readonly prefix: 'MediaFile_libraryId_idx';
+                  readonly columns: readonly ['libraryId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaFile_seasonNumber_episodeNumber_idx_87b28879';
+                  readonly prefix: 'MediaFile_seasonNumber_episodeNumber_idx';
+                  readonly columns: readonly ['seasonNumber', 'episodeNumber'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaFile';
+                    readonly columns: readonly ['itemId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MediaLibrary: {
+              columns: {
+                readonly autoWatch: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly bucketName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly icon: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isPublic: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly lastScanError: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastScannedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly order: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly paths: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly scanIntervalMinutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly scanStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'IDLE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly scrobbleThreshold: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 90>;
+                  };
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['bucketName'] },
+                { readonly columns: readonly ['slug'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'MediaLibrary_order_idx_0202ea31';
+                  readonly prefix: 'MediaLibrary_order_idx';
+                  readonly columns: readonly ['order'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly MediaLibraryAccess: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly libraryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['libraryId', 'userId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'MediaLibraryAccess_libraryId_idx_fe5bc3c2';
+                  readonly prefix: 'MediaLibraryAccess_libraryId_idx';
+                  readonly columns: readonly ['libraryId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaLibraryAccess_userId_idx_a489d58a';
+                  readonly prefix: 'MediaLibraryAccess_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryAccess';
+                    readonly columns: readonly ['libraryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibrary';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryAccess';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MediaLibraryItem: {
+              columns: {
+                readonly animeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly bookId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly folderPath: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly libraryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly matchLocked: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly mediaType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly movieId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly seasonNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sortTitle: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tvId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly year: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['libraryId', 'folderPath'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'MediaLibraryItem_animeId_idx_46bb9889';
+                  readonly prefix: 'MediaLibraryItem_animeId_idx';
+                  readonly columns: readonly ['animeId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaLibraryItem_bookId_idx_3eec38a3';
+                  readonly prefix: 'MediaLibraryItem_bookId_idx';
+                  readonly columns: readonly ['bookId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaLibraryItem_libraryId_idx_fe5bc3c2';
+                  readonly prefix: 'MediaLibraryItem_libraryId_idx';
+                  readonly columns: readonly ['libraryId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaLibraryItem_movieId_idx_8cb9f9db';
+                  readonly prefix: 'MediaLibraryItem_movieId_idx';
+                  readonly columns: readonly ['movieId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaLibraryItem_sortTitle_idx_7a7270bd';
+                  readonly prefix: 'MediaLibraryItem_sortTitle_idx';
+                  readonly columns: readonly ['sortTitle'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaLibraryItem_tvId_idx_024ea36c';
+                  readonly prefix: 'MediaLibraryItem_tvId_idx';
+                  readonly columns: readonly ['tvId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['animeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Anime';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['bookId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['libraryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibrary';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['movieId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Movie';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaLibraryItem';
+                    readonly columns: readonly ['tvId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tv';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MediaPlaybackProgress: {
+              columns: {
+                readonly completed: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly durationSec: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly fileId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastWatchedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly positionSec: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly scrobbledAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'fileId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'MediaPlaybackProgress_fileId_idx_9a9e456b';
+                  readonly prefix: 'MediaPlaybackProgress_fileId_idx';
+                  readonly columns: readonly ['fileId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaPlaybackProgress_userId_idx_a489d58a';
+                  readonly prefix: 'MediaPlaybackProgress_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MediaPlaybackProgress_userId_lastWatchedAt_idx_0633b0b9';
+                  readonly prefix: 'MediaPlaybackProgress_userId_lastWatchedAt_idx';
+                  readonly columns: readonly ['userId', 'lastWatchedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaPlaybackProgress';
+                    readonly columns: readonly ['fileId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaFile';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaPlaybackProgress';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly MediaRecommendation: {
               columns: {
                 readonly body: {
@@ -11584,6 +12539,78 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Tv';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MediaUserPreference: {
+              columns: {
+                readonly autoTrackEnabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly autoplayNext: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly preferredAudioLang: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly preferredSubLang: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['userId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaUserPreference';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16129,6 +17156,12 @@ type ContractBase = Omit<
             };
             readonly ReliquaryDoc: {
               columns: {
+                readonly aiGuideMarkdown: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly category: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -19804,6 +20837,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'ACCEPTED', 'DECLINED', 'BLOCKED'];
             };
+            readonly LibraryScanStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['IDLE', 'SCANNING', 'ERROR'];
+            };
             readonly ListStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -19826,6 +20863,10 @@ type ContractBase = Omit<
                 'MANHUA',
                 'UNKNOWN',
               ];
+            };
+            readonly MediaLibraryType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ANIME', 'TV', 'MOVIE', 'BOOK'];
             };
             readonly MediaStatus: {
               readonly kind: 'valueSet';
@@ -20081,6 +21122,23 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MediaCharacter';
     };
+    readonly MediaFile: { readonly namespace: 'public' & NamespaceId; readonly model: 'MediaFile' };
+    readonly MediaLibrary: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MediaLibrary';
+    };
+    readonly MediaLibraryAccess: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MediaLibraryAccess';
+    };
+    readonly MediaLibraryItem: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MediaLibraryItem';
+    };
+    readonly MediaPlaybackProgress: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MediaPlaybackProgress';
+    };
     readonly MediaRecommendation: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MediaRecommendation';
@@ -20100,6 +21158,10 @@ type ContractBase = Omit<
     readonly MediaStudio: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MediaStudio';
+    };
+    readonly MediaUserPreference: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MediaUserPreference';
     };
     readonly Movie: { readonly namespace: 'public' & NamespaceId; readonly model: 'Movie' };
     readonly MovieList: { readonly namespace: 'public' & NamespaceId; readonly model: 'MovieList' };
@@ -20845,6 +21907,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'AnimeGenre';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['animeId'];
+                };
+              };
+              readonly mediaLibraryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -21845,6 +22918,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'BookGenre';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookId'];
+                };
+              };
+              readonly libraryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -25747,6 +26831,605 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly MediaFile: {
+            readonly fields: {
+              readonly audioTracks: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly bitrate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly chapters: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly container: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly durationSec: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly episodeEndNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly episodeNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly episodeTitle: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly filePath: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileSize: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly height: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isHdr: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly itemId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly libraryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mtimeMs: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly seasonNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly subtitleTracks: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly videoCodec: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly videoProfile: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly width: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly item: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['itemId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly progress: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaPlaybackProgress';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['fileId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaFile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly audioTracks: { readonly column: 'audioTracks' };
+                readonly bitrate: { readonly column: 'bitrate' };
+                readonly chapters: { readonly column: 'chapters' };
+                readonly container: { readonly column: 'container' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly durationSec: { readonly column: 'durationSec' };
+                readonly episodeEndNumber: { readonly column: 'episodeEndNumber' };
+                readonly episodeNumber: { readonly column: 'episodeNumber' };
+                readonly episodeTitle: { readonly column: 'episodeTitle' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly filePath: { readonly column: 'filePath' };
+                readonly fileSize: { readonly column: 'fileSize' };
+                readonly height: { readonly column: 'height' };
+                readonly id: { readonly column: 'id' };
+                readonly isHdr: { readonly column: 'isHdr' };
+                readonly itemId: { readonly column: 'itemId' };
+                readonly libraryId: { readonly column: 'libraryId' };
+                readonly mtimeMs: { readonly column: 'mtimeMs' };
+                readonly seasonNumber: { readonly column: 'seasonNumber' };
+                readonly subtitleTracks: { readonly column: 'subtitleTracks' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly videoCodec: { readonly column: 'videoCodec' };
+                readonly videoProfile: { readonly column: 'videoProfile' };
+                readonly width: { readonly column: 'width' };
+              };
+            };
+          };
+          readonly MediaLibrary: {
+            readonly fields: {
+              readonly autoWatch: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly bucketName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly icon: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPublic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastScanError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastScannedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly paths: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly scanIntervalMinutes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly scanStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly scrobbleThreshold: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly accessList: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryAccess';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['libraryId'];
+                };
+              };
+              readonly items: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['libraryId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaLibrary';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly autoWatch: { readonly column: 'autoWatch' };
+                readonly bucketName: { readonly column: 'bucketName' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly icon: { readonly column: 'icon' };
+                readonly id: { readonly column: 'id' };
+                readonly isPublic: { readonly column: 'isPublic' };
+                readonly lastScanError: { readonly column: 'lastScanError' };
+                readonly lastScannedAt: { readonly column: 'lastScannedAt' };
+                readonly name: { readonly column: 'name' };
+                readonly order: { readonly column: 'order' };
+                readonly paths: { readonly column: 'paths' };
+                readonly scanIntervalMinutes: { readonly column: 'scanIntervalMinutes' };
+                readonly scanStatus: { readonly column: 'scanStatus' };
+                readonly scrobbleThreshold: { readonly column: 'scrobbleThreshold' };
+                readonly slug: { readonly column: 'slug' };
+                readonly type: { readonly column: 'type' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly MediaLibraryAccess: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly libraryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly library: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibrary';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['libraryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaLibraryAccess';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly libraryId: { readonly column: 'libraryId' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly MediaLibraryItem: {
+            readonly fields: {
+              readonly animeId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly bookId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly folderPath: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly libraryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly matchLocked: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly mediaType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly movieId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly seasonNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sortTitle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tvId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly year: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly anime: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Anime';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['animeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly book: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Book' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['bookId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly files: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaFile';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['itemId'];
+                };
+              };
+              readonly library: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibrary';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['libraryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly movie: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Movie';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['movieId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tv: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tv' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['tvId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaLibraryItem';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly animeId: { readonly column: 'animeId' };
+                readonly bookId: { readonly column: 'bookId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly folderPath: { readonly column: 'folderPath' };
+                readonly id: { readonly column: 'id' };
+                readonly libraryId: { readonly column: 'libraryId' };
+                readonly matchLocked: { readonly column: 'matchLocked' };
+                readonly mediaType: { readonly column: 'mediaType' };
+                readonly movieId: { readonly column: 'movieId' };
+                readonly seasonNumber: { readonly column: 'seasonNumber' };
+                readonly sortTitle: { readonly column: 'sortTitle' };
+                readonly title: { readonly column: 'title' };
+                readonly tvId: { readonly column: 'tvId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly year: { readonly column: 'year' };
+              };
+            };
+          };
+          readonly MediaPlaybackProgress: {
+            readonly fields: {
+              readonly completed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly durationSec: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly fileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastWatchedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly positionSec: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly scrobbledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly file: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaFile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['fileId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaPlaybackProgress';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly completed: { readonly column: 'completed' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly durationSec: { readonly column: 'durationSec' };
+                readonly fileId: { readonly column: 'fileId' };
+                readonly id: { readonly column: 'id' };
+                readonly lastWatchedAt: { readonly column: 'lastWatchedAt' };
+                readonly positionSec: { readonly column: 'positionSec' };
+                readonly scrobbledAt: { readonly column: 'scrobbledAt' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly MediaRecommendation: {
             readonly fields: {
               readonly body: {
@@ -26230,6 +27913,68 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly MediaUserPreference: {
+            readonly fields: {
+              readonly autoTrackEnabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly autoplayNext: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly preferredAudioLang: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly preferredSubLang: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaUserPreference';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly autoTrackEnabled: { readonly column: 'autoTrackEnabled' };
+                readonly autoplayNext: { readonly column: 'autoplayNext' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly preferredAudioLang: { readonly column: 'preferredAudioLang' };
+                readonly preferredSubLang: { readonly column: 'preferredSubLang' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Movie: {
             readonly fields: {
               readonly ageRating: {
@@ -26431,6 +28176,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'MovieGenre';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['movieId'];
+                };
+              };
+              readonly mediaLibraryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -30164,6 +31920,10 @@ type ContractBase = Omit<
           };
           readonly ReliquaryDoc: {
             readonly fields: {
+              readonly aiGuideMarkdown: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly category: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -30311,6 +32071,7 @@ type ContractBase = Omit<
               readonly table: 'ReliquaryDoc';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly aiGuideMarkdown: { readonly column: 'aiGuideMarkdown' };
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly creatorId: { readonly column: 'creatorId' };
@@ -31295,6 +33056,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'TvGenre';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tvId'];
+                };
+              };
+              readonly mediaLibraryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -32660,6 +34432,40 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly mediaLibraryAccess: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaLibraryAccess';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly mediaPlaybackProgress: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaPlaybackProgress';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly mediaUserPreference: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaUserPreference';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly movieList: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -33424,6 +35230,14 @@ type ContractBase = Omit<
               { readonly name: 'BLOCKED'; readonly value: 'BLOCKED' },
             ];
           };
+          readonly LibraryScanStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'IDLE'; readonly value: 'IDLE' },
+              { readonly name: 'SCANNING'; readonly value: 'SCANNING' },
+              { readonly name: 'ERROR'; readonly value: 'ERROR' },
+            ];
+          };
           readonly ListStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -33445,6 +35259,15 @@ type ContractBase = Omit<
               { readonly name: 'MANHWA'; readonly value: 'MANHWA' },
               { readonly name: 'MANHUA'; readonly value: 'MANHUA' },
               { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+            ];
+          };
+          readonly MediaLibraryType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ANIME'; readonly value: 'ANIME' },
+              { readonly name: 'TV'; readonly value: 'TV' },
+              { readonly name: 'MOVIE'; readonly value: 'MOVIE' },
+              { readonly name: 'BOOK'; readonly value: 'BOOK' },
             ];
           };
           readonly MediaStatus: {
@@ -33749,6 +35572,11 @@ type ContractBase = Omit<
             { readonly name: 'DECLINED'; readonly value: 'DECLINED' },
             { readonly name: 'BLOCKED'; readonly value: 'BLOCKED' },
           ];
+          readonly LibraryScanStatus: readonly [
+            { readonly name: 'IDLE'; readonly value: 'IDLE' },
+            { readonly name: 'SCANNING'; readonly value: 'SCANNING' },
+            { readonly name: 'ERROR'; readonly value: 'ERROR' },
+          ];
           readonly ListStatus: readonly [
             { readonly name: 'IN_PROGRESS'; readonly value: 'IN_PROGRESS' },
             { readonly name: 'ON_HOLD'; readonly value: 'ON_HOLD' },
@@ -33765,6 +35593,12 @@ type ContractBase = Omit<
             { readonly name: 'MANHWA'; readonly value: 'MANHWA' },
             { readonly name: 'MANHUA'; readonly value: 'MANHUA' },
             { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+          ];
+          readonly MediaLibraryType: readonly [
+            { readonly name: 'ANIME'; readonly value: 'ANIME' },
+            { readonly name: 'TV'; readonly value: 'TV' },
+            { readonly name: 'MOVIE'; readonly value: 'MOVIE' },
+            { readonly name: 'BOOK'; readonly value: 'BOOK' },
           ];
           readonly MediaStatus: readonly [
             { readonly name: 'RELEASED'; readonly value: 'RELEASED' },
@@ -34351,6 +36185,82 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaFile';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaFile';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaLibrary';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaLibrary';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaLibraryAccess';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaLibraryItem';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaLibraryItem';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaPlaybackProgress';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaPlaybackProgress';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
@@ -34364,6 +36274,15 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'MediaRecommendationVote';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MediaUserPreference';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

@@ -17,11 +17,11 @@ import {
   TabsTrigger,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconArrowsExchange, IconCode, IconUpload } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
+import { useTranslations } from "next-intl"
 type Base64Mode = "encode" | "decode"
 type WrapLength = "none" | "64" | "76"
 
@@ -44,6 +44,7 @@ function base64ToBytes(b64: string): Uint8Array {
 }
 
 export default function Base64ToolPage() {
+  const t = useTranslations("akaromi.tools.base64")
   const [mode, setMode] = useState<Base64Mode>("encode")
   const [input, setInput] = useState("")
   const [urlSafe, setUrlSafe] = useState(false)
@@ -110,20 +111,20 @@ export default function Base64ToolPage() {
 
   return (
     <AkaromiToolShell
-      title="Base64 Encoder & Decoder"
+      title={t("title")}
       description="UTF-8 safe Base64 and Base64URL conversion with PEM/MIME wrapping and local file encoding."
       icon={IconCode}
       headerActions={
         <Tabs value={mode} onValueChange={(v) => setMode(v as Base64Mode)}>
           <TabsList size="s">
-            <TabsTrigger value="encode">Encode</TabsTrigger>
-            <TabsTrigger value="decode">Decode</TabsTrigger>
+            <TabsTrigger value="encode">{t("encode")}</TabsTrigger>
+            <TabsTrigger value="decode">{t("decode")}</TabsTrigger>
           </TabsList>
         </Tabs>
       }
     >
       {/* Options Card */}
-      <Card borderRadius="xl">
+      <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             {mode === "encode" && (
@@ -139,7 +140,7 @@ export default function Base64ToolPage() {
                 </label>
 
                 <div className="flex items-center gap-1.5">
-                  <Label size="s" className="text-(--color-dim-pastel)">
+                  <Label size="s" className="text-(--color-grey-vibrant)">
                     Wrap:
                   </Label>
                   {(["none", "64", "76"] as const).map((w) => (
@@ -171,7 +172,7 @@ export default function Base64ToolPage() {
       </Card>
 
       {error && (
-        <Alert priority="extreme">
+        <Alert priority="ultra">
           <AlertIcon>
             <IconAlertCircle />
           </AlertIcon>
@@ -183,9 +184,9 @@ export default function Base64ToolPage() {
 
       {/* Dual Panes */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
               {mode === "encode" ? "Plaintext Input" : "Base64 Input"}
             </CardTitle>
             {input && (
@@ -205,9 +206,9 @@ export default function Base64ToolPage() {
           </CardContent>
         </Card>
 
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
               {mode === "encode" ? "Base64 Output" : "Decoded Text"}
             </CardTitle>
           </CardHeader>
@@ -220,7 +221,7 @@ export default function Base64ToolPage() {
                 navigator.clipboard.writeText(output)
                 toast.success("Copied to clipboard")
               }}
-              placeholder="Result appears here..."
+              placeholder={t("resultPlaceholder")}
               rows={10}
               className="cursor-pointer font-mono select-all"
             />

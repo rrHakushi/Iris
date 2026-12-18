@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { type UserProfileCustomization, type DisplayNameStyle, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogHeader, DialogTitle, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogHeader, DialogTitle, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { DisplayNameStyleCard } from "./profile/display-name-style-card"
 import { MarkdownBioEditor } from "./profile/markdown-bio-editor"
 import { AvatarFrameCard } from "./profile/avatar-frame-card"
@@ -16,8 +16,6 @@ import { PinnedSpotlightCard } from "./profile/pinned-spotlight-card"
 import { BadgeShowcaseCard } from "./profile/badge-showcase-card"
 import { elysia } from "@/lib/elysia"
 import { IconCheck, IconRotate2, IconEye, IconWriting } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export interface ProfileTabProps {
   onOpenChange?: (open: boolean) => void
   setFooterContent?: (content: React.ReactNode) => void
@@ -227,7 +225,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-sm font-bold">
-                <IconWriting className="size-4 text-primary" />
+                <IconWriting className="size-4 text-primary-vibrant" />
                 {t("aboutMe")}
               </CardTitle>
             </CardHeader>
@@ -294,7 +292,7 @@ export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Ele
         <DialogContent>
           <DialogHeader className="pb-2">
             <DialogTitle className="flex items-center gap-2 text-sm font-bold">
-              <IconEye className="size-4 text-primary" />
+              <IconEye className="size-4 text-primary-vibrant" />
               {t("preview")}
             </DialogTitle>
           </DialogHeader>

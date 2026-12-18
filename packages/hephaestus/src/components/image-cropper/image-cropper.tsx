@@ -347,7 +347,6 @@ export function ImageCropper({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        borderRadius="xl"
         className="w-[95vw] max-w-[95vw] gap-0 overflow-hidden p-0 sm:max-w-3xl md:max-w-4xl"
       >
         <DialogHeader className="p-5 pb-3">
@@ -410,7 +409,7 @@ export function ImageCropper({
               size="s"
               startIcon={<IconRotate className="size-4" />}
               onClick={() => handleRotate(-90)}
-              className="text-(--color-dim-pastel) hover:text-(--foreground)"
+              className="text-(--color-grey-vibrant) hover:text-(--foreground)"
             >
               Rotate Left
             </Button>
@@ -421,7 +420,7 @@ export function ImageCropper({
               size="s"
               startIcon={<IconRotateClockwise className="size-4" />}
               onClick={() => handleRotate(90)}
-              className="text-(--color-dim-pastel) hover:text-(--foreground)"
+              className="text-(--color-grey-vibrant) hover:text-(--foreground)"
             >
               Rotate Right
             </Button>
@@ -432,7 +431,7 @@ export function ImageCropper({
               size="s"
               startIcon={<IconFlipHorizontal className="size-4" />}
               onClick={() => setFlipH((prev) => !prev)}
-              className={cn(!flipH && "text-(--color-dim-pastel) hover:text-(--foreground)")}
+              className={cn(!flipH && "text-(--color-grey-vibrant) hover:text-(--foreground)")}
             >
               Flip H
             </Button>
@@ -443,7 +442,7 @@ export function ImageCropper({
               size="s"
               startIcon={<IconFlipVertical className="size-4" />}
               onClick={() => setFlipV((prev) => !prev)}
-              className={cn(!flipV && "text-(--color-dim-pastel) hover:text-(--foreground)")}
+              className={cn(!flipV && "text-(--color-grey-vibrant) hover:text-(--foreground)")}
             >
               Flip V
             </Button>
@@ -451,7 +450,7 @@ export function ImageCropper({
 
           {/* Zoom Slider Control */}
           <div className="flex items-center gap-3 rounded-2xl border border-(--border) bg-(--background)/40 px-3.5 py-2">
-            <IconPhoto className="size-4 shrink-0 text-(--color-dim-pastel)" />
+            <IconPhoto className="size-4 shrink-0 text-(--color-grey-vibrant)" />
             <Slider
               aria-label="Zoom"
               min={MIN_ZOOM}
@@ -461,7 +460,7 @@ export function ImageCropper({
               onValueChange={([next]) => handleZoomChange(next ?? MIN_ZOOM)}
               className="flex-1"
             />
-            <IconPhoto className="size-5 shrink-0 text-(--color-dim-pastel)" />
+            <IconPhoto className="size-5 shrink-0 text-(--color-grey-vibrant)" />
 
             <Button
               type="button"
@@ -471,7 +470,7 @@ export function ImageCropper({
               onClick={handleReset}
               title="Reset transformations"
               aria-label="Reset transformations"
-              className="text-(--color-dim-pastel) hover:text-(--foreground)"
+              className="text-(--color-grey-vibrant) hover:text-(--foreground)"
             >
               <IconRotate2 className="size-4" />
             </Button>

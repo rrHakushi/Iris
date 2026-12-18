@@ -8,11 +8,6 @@ import * as React from "react"
 export type InputGroupSize = "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link InputGroup}.
- */
-export type InputGroupBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link InputGroup}.
  */
 export type InputGroupEffect = "none" | "frost" | "blur"

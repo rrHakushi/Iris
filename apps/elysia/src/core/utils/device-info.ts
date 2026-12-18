@@ -46,9 +46,16 @@ function detectBrowser(ua: string): string {
 }
 
 function detectOs(ua: string): string {
+  if (ua.includes("AppleTV")) return "Apple TV"
+  if (ua.includes("Tizen")) return "Samsung TV"
+  if (ua.includes("Web0S") || ua.includes("webOS")) return "LG TV"
+  if (ua.includes("Roku")) return "Roku"
+  if (ua.includes("Android TV") || ua.includes("BRAVIA") || ua.includes("SHIELD")) return "Android TV"
   if (ua.includes("Windows NT")) return "Windows"
   if (ua.includes("Android")) return "Android"
-  if (ua.includes("iPhone") || ua.includes("iPad") || ua.includes("iPod")) return "iOS"
+  if (ua.includes("iPad")) return "iPadOS"
+  if (ua.includes("iPhone") || ua.includes("iPod")) return "iOS"
+  if (ua.includes("CrOS")) return "ChromeOS"
   if (ua.includes("Mac OS X") || ua.includes("Macintosh")) return "macOS"
   if (ua.includes("Linux")) return "Linux"
   return "Unknown OS"
@@ -72,10 +79,11 @@ export function extractDeviceMetadata(request: Request, overrideDeviceName?: str
 
   const headerDeviceName = request.headers.get("x-device-name")?.trim()
   const rawOverride = overrideDeviceName?.trim()
+  const usableOverride = rawOverride && rawOverride !== "Device" && rawOverride !== "Unknown Device" ? rawOverride : null
 
   let deviceName: string
-  if (rawOverride) {
-    deviceName = rawOverride.slice(0, MAX_DEVICE_NAME_LENGTH)
+  if (usableOverride) {
+    deviceName = usableOverride.slice(0, MAX_DEVICE_NAME_LENGTH)
   } else if (headerDeviceName) {
     deviceName = headerDeviceName.slice(0, MAX_DEVICE_NAME_LENGTH)
   } else if (clientType === "extension") {

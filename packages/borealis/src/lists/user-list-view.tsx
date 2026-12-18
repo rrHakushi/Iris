@@ -1,15 +1,14 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue, useTransition } from "react"
-import { useSession } from "@/context/session-context"
-import { toast } from "sonner"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { ProfileBanner, Tabs, TabsList, TabsTrigger, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import dynamic from "next/dynamic"
-import { getMediaPreferences, type UserProfileCustomization } from "@NamelessLiberty/shared"
+import { getDisplayNameEffectClasses, getDisplayNameStyleCss, getMediaPreferences, type UserProfileCustomization } from "@NamelessLiberty/shared"
 import {
-  UserListBanner,
   UserListToolbar,
   type UserListFilterState,
   DEFAULT_USER_LIST_FILTER_STATE,
@@ -32,6 +31,7 @@ import { IconPlus } from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { invalidateClientStats } from "./stats/media-stats-tab"
 import type { MediaListType, StatusKey, ListEntryData } from "./types"
+import { useTranslations } from "next-intl"
 
 export interface UserListViewProps {
   username: string
@@ -197,6 +197,7 @@ function sortListItems(items: ListEntryData[], sortBy: SortByOption, sortOrder: 
 }
 
 export function UserListView({ username, userId, mediaType, initialProfile }: UserListViewProps): React.JSX.Element {
+  const t = useTranslations("borealis.userList")
   const { data: session } = useSession()
   const { user: currentUser } = useUser()
 
@@ -1151,14 +1152,32 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
   return (
     <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
       {/* 1. Header Banner with Avatar, User Info & View Tabs */}
-      <UserListBanner
+      <ProfileBanner
+        bannerUrl={profileToDisplay?.bannerUrl}
+        bannerOverlayUrl={profileToDisplay?.bannerOverlayUrl}
+        avatarUrl={profileToDisplay?.avatarUrl}
+        avatarFrame={profileToDisplay?.avatarFrame}
+        displayName={profileToDisplay?.displayName}
         username={username || "User"}
-        profile={profileToDisplay}
-        currentMediaType={mediaType}
-        activeTab={!isOwner && activeTab === "insights" ? "list" : activeTab}
-        onTabChange={handleTabChange}
-        isOwner={isOwner}
+        nameStyle={getDisplayNameStyleCss(profileToDisplay?.displayNameStyle)}
+        nameClassName={getDisplayNameEffectClasses(profileToDisplay?.displayNameStyle?.effect)}
+        pronouns={profileToDisplay?.pronouns}
+        statusText={profileToDisplay?.statusText}
         className="shrink-0"
+        rightContent={
+          <Tabs
+            value={!isOwner && activeTab === "insights" ? "list" : activeTab}
+            onValueChange={(v) => handleTabChange(v as ListViewTab)}
+          >
+            <TabsList variant="pill" size="s" aria-label={t("viewSwitcher")}>
+              <TabsTrigger value="list">{t("tabList")}</TabsTrigger>
+              <TabsTrigger value="comments">{t("tabComments")}</TabsTrigger>
+              <TabsTrigger value="stats">{t("tabStats")}</TabsTrigger>
+              <TabsTrigger value="activity">{t("tabActivity")}</TabsTrigger>
+              {isOwner && <TabsTrigger value="insights">{t("tabInsights")}</TabsTrigger>}
+            </TabsList>
+          </Tabs>
+        }
       />
 
       {/* 2. Main Content Area */}
@@ -1186,7 +1205,6 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
                   type="button"
                   variant="outline"
                   size="s"
-                  borderRadius="xl"
                   startIcon={<IconPlus className="size-3.5" />}
                   onClick={() => setIsCreateDialogOpen(true)}
                   className="rounded-full"
@@ -1246,7 +1264,7 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
         {/* Create Custom Item Modal */}
         {mediaType === "other" && isOwner && (
           <CreateOtherItemDialog
-            isOpen={isCreateDialogOpen}
+            open={isCreateDialogOpen}
             onOpenChange={setIsCreateDialogOpen}
             onSuccess={() => {
               fetchItems(true)

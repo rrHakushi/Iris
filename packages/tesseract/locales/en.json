@@ -1,10 +1,12 @@
 {
   "tesseract": {
+    "sidebar": {
+      "home": "Home"
+    },
     "common": {
       "save": "Save",
       "cancel": "Cancel",
       "retry": "Retry",
-      "dismiss": "Dismiss",
       "copy": "Copy",
       "clear": "Clear",
       "download": "Download",
@@ -12,22 +14,10 @@
     },
     "header": {
       "editAlias": "Edit device alias",
-      "guestSignIn": "Sign in to IRIS",
-      "myDevicesFilter": "My Devices",
-      "preferences": "Transfer preferences"
-    },
-    "preferences": {
-      "title": "Transfer Preferences",
-      "subtitle": "Control automatic acceptance and shelf permissions.",
-      "autoAcceptOwnTitle": "Auto-accept my IRIS devices",
-      "autoAcceptOwnDesc": "Receive Direct Send transfers from your own signed-in devices without confirmation.",
-      "requireApprovalTitle": "Require shelf download approval",
-      "requireApprovalDesc": "Prompt to allow each download requested from your Shared by You shelf.",
-      "signInHint": "Sign in to an IRIS account to unlock folder sharing and Direct Send."
+      "myDevicesFilter": "My Devices"
     },
     "sharedByYou": {
       "title": "Shared by me",
-      "approvalActive": "Approval required",
       "clearAll": "Clear all",
       "dropTitle": "Drop files or snippets here",
       "dropSubtitleAuth": "Drop files, folders, links, or screenshots for nearby peers to download directly.",
@@ -44,8 +34,6 @@
       "removeItem": "Remove item"
     },
     "sharedByOthers": {
-      "nearbyPeersTitle": "Nearby Devices",
-      "hostOnlyHint": "Host-only WebRTC · Zero cloud relays",
       "noPeersTitle": "Waiting for nearby devices on your local network",
       "noPeersHint": "Open Tesseract on another device on the same local network to see its shared files.",
       "yourDeviceBadge": "Your Device",
@@ -57,17 +45,12 @@
       "diagnosticsHelp": "Connection troubleshooting",
       "diagnosticsTitle": "Local P2P Connection Hint",
       "diagnosticsHint": "Ensure both devices are on the same LAN subnet, AP client isolation is off, and browser mDNS/UDP candidates are permitted.",
-      "directSend": "Direct Send",
-      "signInForDirect": "Sign in for Direct Send",
-      "guestPullOnly": "Pull Shelf only",
-      "directTextFrom": "Direct text from {peer}",
       "openLink": "Open",
       "shelfTitle": "Available files",
       "selectedSummary": "{count} selected · {size}",
       "downloadSelected": "Download Selected",
       "saveToFolder": "Save to Folder",
       "shelfEmpty": "When nearby devices drop files, folders, or links, they appear here for instant download.",
-      "peerItemCount": "{count, plural, one {# item} other {# items}}",
       "saveFolder": "Save Folder",
       "downloadZip": "Download ZIP"
     },
@@ -104,25 +87,9 @@
       "completed": "Completed",
       "failed": "Failed",
       "declined": "Declined",
-      "cancelled": "Cancelled",
-      "declinedByRecipient": "Declined by recipient",
-      "cancelledByUser": "Cancelled"
-    },
-    "errors": {
-      "itemsUnavailable": "Requested items are no longer on the shelf",
-      "directRequiresAccount": "Direct Send requires signing in with an IRIS account",
-      "loginRequiredFeature": "Sign in to IRIS to configure this setting",
-      "folderRequiresAccount": "Sign in to IRIS to share entire folders",
-      "directoryPickerUnsupported": "Direct folder saving requires a Chromium browser with File System Access support",
-      "peerDisconnected": "Target peer is no longer connected",
-      "recipientGuestNoDirect": "Guest peers only support Pull Shelf downloads"
+      "cancelled": "Cancelled"
     },
     "toasts": {
-      "directTextReceived": "Received text from {peer}",
-      "transferCompleted": "Transfer completed",
-      "transferFailed": "Transfer failed",
-      "autoAcceptedOwnDevice": "Auto-accepting transfer from {peer}",
-      "pastedToShelf": "Added clipboard content to Shared by You",
       "copiedToClipboard": "Copied to clipboard"
     }
   }

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import Image from "next/image"
-import { Card, CardHeader, CardTitle, CardContent, Input, Textarea, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, cn } from "@NamelessLiberty/hephaestus"
+import { Card, CardHeader, CardTitle, CardContent, Input, Textarea, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, cn, toast } from "@NamelessLiberty/hephaestus"
 import {
   IconSparkles,
   IconSearch,
@@ -22,8 +22,7 @@ import {
 } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import type { PinnedSpotlight } from "@NamelessLiberty/shared"
-import { toast } from "sonner"
-
+import { useTranslations } from "next-intl"
 export interface PinnedSpotlightCardProps {
   spotlight?: PinnedSpotlight | null
   onChange: (spotlight: PinnedSpotlight | null) => void
@@ -119,6 +118,8 @@ const SPOTLIGHT_CATEGORIES: SpotlightCategory[] = [
 ]
 
 export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: PinnedSpotlightCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.profile")
+  const t = useTranslations("navigation.settings.account.profile")
   const isEnabled = Boolean(spotlight)
   const selectedCategory = spotlight?.mediaType || "ANIME"
   const currentCategoryConfig = SPOTLIGHT_CATEGORIES.find((c) => c.id === selectedCategory) || SPOTLIGHT_CATEGORIES[0]!
@@ -278,13 +279,13 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-sm font-bold">
-            <IconSparkles className="size-4 text-primary" />
-            Profile Spotlight Showcase
+            <IconSparkles className="size-4 text-primary-vibrant" />
+            {tUi("spotlightShowcaseTitle")}
           </CardTitle>
         </div>
 
         <Button type="button" variant={isEnabled ? "primary" : "outline"} onClick={handleToggle} disabled={disabled}>
-          {isEnabled ? "Enabled" : "Enable"}
+          {isEnabled ? tUi("enabled") : tUi("enable")}
         </Button>
       </CardHeader>
 
@@ -298,11 +299,11 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               onClick={() => setCategoryModalOpen(true)}
               className="flex cursor-pointer items-center gap-2 rounded-xl border border-border/70 bg-(--surface)/80 px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-primary/50 hover:bg-(--accent)/70"
             >
-              <CategoryIcon className="size-4 text-primary" />
+              <CategoryIcon className="size-4 text-primary-vibrant" />
               <span>
-                Category: <strong className="text-foreground">{currentCategoryConfig.name}</strong>
+                {tUi("categoryLabel")} <strong className="text-foreground">{currentCategoryConfig.name}</strong>
               </span>
-              <IconChevronDown className="size-3.5 text-(--color-dim-pastel)" />
+              <IconChevronDown className="size-3.5 text-(--color-grey-vibrant)" />
             </button>
 
             {/* 2. Search Database Modal Button (for all non-custom types) */}
@@ -319,9 +320,9 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
 
             {/* 3. Clear Details Button (if filled) */}
             {(spotlight.title || spotlight.imageUrl || spotlight.link) && (
-              <Button type="button" variant="ghost" onClick={handleClearDetails} className="text-(--color-dim-pastel) hover:text-destructive">
+              <Button type="button" variant="ghost" onClick={handleClearDetails} className="text-(--color-grey-vibrant) hover:text-negative-vibrant">
                 <IconTrash className="size-3.5" />
-                <span>Clear Fields</span>
+                <span>{t("clearFields")}</span>
               </Button>
             )}
           </div>
@@ -331,38 +332,38 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Title */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Title / Entity Name</label>
-                <Input value={spotlight.title || ""} onChange={(e) => handleFieldChange("title", e.target.value)} placeholder="e.g. Frieren: Beyond Journey's End" disabled={disabled} />
+                <label className="text-xs font-semibold text-foreground">{t("spotlightTitleLabel")}</label>
+                <Input value={spotlight.title || ""} onChange={(e) => handleFieldChange("title", e.target.value)} placeholder={tUi("spotlightTitlePlaceholder")} disabled={disabled} />
               </div>
 
               {/* Subtitle */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Subtitle / Native / Extra Info</label>
-                <Input value={spotlight.subtitle || ""} onChange={(e) => handleFieldChange("subtitle", e.target.value)} placeholder="e.g. 葬送のフリーレン / 2023" disabled={disabled} />
+                <label className="text-xs font-semibold text-foreground">{t("spotlightSubtitleLabel")}</label>
+                <Input value={spotlight.subtitle || ""} onChange={(e) => handleFieldChange("subtitle", e.target.value)} placeholder={t("spotlightSubtitlePlaceholder")} disabled={disabled} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Cover Artwork Image URL */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Cover Artwork / Image URL</label>
+                <label className="text-xs font-semibold text-foreground">{t("spotlightCoverLabel")}</label>
                 <Input value={spotlight.imageUrl || ""} onChange={(e) => handleFieldChange("imageUrl", e.target.value)} placeholder="https://..." disabled={disabled} />
               </div>
 
               {/* Redirection Link */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Detail Page Link</label>
+                <label className="text-xs font-semibold text-foreground">{t("spotlightLinkLabel")}</label>
                 <Input value={spotlight.link || ""} onChange={(e) => handleFieldChange("link", e.target.value)} placeholder="/borealis/anime/123 or https://..." disabled={disabled} />
               </div>
             </div>
 
             {/* Custom Quote / Note */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Personal Note / Quote / Thoughts</label>
+              <label className="text-xs font-semibold text-foreground">{t("spotlightNoteLabel")}</label>
               <Textarea
                 value={spotlight.customNote || ""}
                 onChange={(e) => handleFieldChange("customNote", e.target.value)}
-                placeholder="Write a brief personal comment or favorite quote about this..."
+                placeholder={t("spotlightNotePlaceholder")}
                 disabled={disabled}
                 className="min-h-[70px] resize-none"
               />
@@ -371,7 +372,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             {/* Live Preview of Spotlight Card */}
             {(spotlight.title || spotlight.customNote || spotlight.imageUrl) && (
               <div className="pt-2">
-                <label className="mb-2 block text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">Live Preview on Profile</label>
+                <label className="mb-2 block text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("spotlightLivePreview")}</label>
                 <div className="overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-(--surface)/90 via-(--surface)/50 to-primary/5 p-4 shadow-xs">
                   <div className="flex items-start gap-4">
                     {spotlight.imageUrl ? (
@@ -379,7 +380,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                         <Image src={spotlight.imageUrl} alt={spotlight.title || "Spotlight"} fill sizes="64px" unoptimized className="object-cover" />
                       </div>
                     ) : (
-                      <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
                         <CategoryIcon className="size-7" />
                       </div>
                     )}
@@ -392,7 +393,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                         </Badge>
                       </div>
                       <h4 className="truncate font-heading text-sm font-bold text-foreground">{spotlight.title || "Untitled Spotlight"}</h4>
-                      {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-dim-pastel)">{spotlight.subtitle}</p>}
+                      {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
                       {spotlight.customNote && <p className="mt-1 text-xs text-foreground/90 italic">&ldquo;{spotlight.customNote}&rdquo;</p>}
                     </div>
                   </div>
@@ -408,10 +409,10 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
         <DialogContent className="z-[100] sm:max-w-xl">
           <DialogHeader className="pe-8">
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <IconSparkles className="size-4 text-primary" />
-              Select Spotlight Category
+              <IconSparkles className="size-4 text-primary-vibrant" />
+              {tUi("selectSpotlightCategory")}
             </DialogTitle>
-            <DialogDescription>Choose what category of entity or media you want to spotlight.</DialogDescription>
+            <DialogDescription>{t("spotlightChooseCategory")}</DialogDescription>
           </DialogHeader>
 
           <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
@@ -425,18 +426,18 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                   onClick={() => handleSelectCategory(cat.id)}
                   className={cn(
                     "flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-start transition-all",
-                    isSelected ? "border-primary bg-primary/15 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-(--surface)/60 hover:border-border hover:bg-(--accent)/50"
+                    isSelected ? "border-primary bg-primary-vibrant/15 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-(--surface)/60 hover:border-border hover:bg-(--accent)/50"
                   )}
                 >
-                  <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-(--accent) text-(--color-dim-pastel)")}>
+                  <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors", isSelected ? "bg-primary-vibrant text-primary-vibrant-foreground" : "bg-(--accent) text-(--color-grey-vibrant)")}>
                     <Icon className="size-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-foreground">{cat.name}</span>
-                      {isSelected && <IconCheck className="size-3.5 text-primary" />}
+                      {isSelected && <IconCheck className="size-3.5 text-primary-vibrant" />}
                     </div>
-                    <p className="mt-0.5 text-[11px] leading-tight text-(--color-dim-pastel)">{cat.description}</p>
+                    <p className="mt-0.5 text-[11px] leading-tight text-(--color-grey-vibrant)">{cat.description}</p>
                   </div>
                 </button>
               )
@@ -450,10 +451,10 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
         <DialogContent className="z-[100] flex max-h-[85vh] flex-col gap-3 overflow-hidden sm:max-w-3xl">
           <DialogHeader className="pe-8 pb-2">
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <IconSearch className="size-4 text-primary" />
-              Search Database
+              <IconSearch className="size-4 text-primary-vibrant" />
+              {tUi("searchDatabase")}
             </DialogTitle>
-            <DialogDescription>Search and select an item to automatically populate title, cover artwork, and link.</DialogDescription>
+            <DialogDescription>{t("spotlightSearchHint")}</DialogDescription>
           </DialogHeader>
 
           <div className="flex min-h-0 w-full flex-1 flex-col space-y-3 overflow-hidden pt-1">
@@ -472,7 +473,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                     }}
                     className={cn(
                       "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all",
-                      isSelected ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs" : "border border-border/50 bg-background/50 text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-foreground"
+                      isSelected ? "border border-primary bg-primary-vibrant/15 font-bold text-primary-vibrant shadow-2xs" : "border border-border/50 bg-background/50 text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-foreground"
                     )}
                   >
                     <Icon className="size-3.5" />
@@ -491,7 +492,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                 onChange={(e) => setModalSearchQuery(e.target.value)}
                 className="ps-9 pe-9"
               />
-              <div className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-(--color-dim-pastel)">{isSearching ? <IconLoader2 className="size-4 animate-spin text-primary" /> : <IconSearch className="size-4" />}</div>
+              <div className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-(--color-grey-vibrant)">{isSearching ? <IconLoader2 className="size-4 animate-spin text-primary-vibrant" /> : <IconSearch className="size-4" />}</div>
               {modalSearchQuery && (
                 <button
                   type="button"
@@ -499,7 +500,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                     setModalSearchQuery("")
                     setSearchResults([])
                   }}
-                  className="absolute inset-y-0 end-2.5 flex cursor-pointer items-center text-(--color-dim-pastel) hover:text-foreground"
+                  className="absolute inset-y-0 end-2.5 flex cursor-pointer items-center text-(--color-grey-vibrant) hover:text-foreground"
                 >
                   <IconX className="size-3.5" />
                 </button>
@@ -509,9 +510,9 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
             {/* Results Grid / States */}
             <div className="max-h-[48vh] min-h-[220px] w-full overflow-y-auto pe-1">
               {isSearching && (
-                <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center text-xs text-(--color-dim-pastel)">
-                  <IconLoader2 className="size-6 animate-spin text-primary" />
-                  <span>Searching database...</span>
+                <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center text-xs text-(--color-grey-vibrant)">
+                  <IconLoader2 className="size-6 animate-spin text-primary-vibrant" />
+                  <span>{t("spotlightSearching")}</span>
                 </div>
               )}
 
@@ -540,26 +541,26 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
                         key={result.id}
                         type="button"
                         onClick={() => handleSelectResult(result)}
-                        className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-border/50 bg-(--surface)/60 p-2.5 text-start transition-all hover:border-primary/50 hover:bg-primary/5 hover:shadow-xs"
+                        className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-border/50 bg-(--surface)/60 p-2.5 text-start transition-all hover:border-primary/50 hover:bg-primary-vibrant/5 hover:shadow-xs"
                       >
                         <div className="relative aspect-[3/4] size-12 shrink-0 overflow-hidden rounded-xl border border-border/50 bg-(--accent)/40 shadow-2xs">
                           {cover ? (
                             <Image src={cover} alt={title} fill sizes="48px" unoptimized className="object-cover transition-transform duration-200 group-hover:scale-105" />
                           ) : (
-                            <div className="flex size-full items-center justify-center text-[10px] text-(--color-dim-pastel)">No img</div>
+                            <div className="flex size-full items-center justify-center text-[10px] text-(--color-grey-vibrant)">{tUi("noImg")}</div>
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <h5 className="truncate font-heading text-xs font-bold text-foreground group-hover:text-primary">{title}</h5>
+                            <h5 className="truncate font-heading text-xs font-bold text-foreground group-hover:text-primary-vibrant">{title}</h5>
                             {format && (
                               <Badge variant="secondary">
                                 {format}
                               </Badge>
                             )}
                           </div>
-                          {subtitle && <p className="mt-0.5 truncate text-[11px] text-(--color-dim-pastel)">{subtitle}</p>}
+                          {subtitle && <p className="mt-0.5 truncate text-[11px] text-(--color-grey-vibrant)">{subtitle}</p>}
                         </div>
                       </button>
                     )
@@ -568,7 +569,7 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               )}
 
               {!isSearching && modalSearchQuery.trim().length >= 3 && searchResults.length === 0 && (
-                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-dim-pastel)">
+                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-grey-vibrant)">
                   <IconSearch className="mb-2 size-6 opacity-40" />
                   <span>
                     No matches found for &ldquo;{modalSearchQuery}&rdquo; in {modalSearchCategory}
@@ -577,8 +578,8 @@ export function PinnedSpotlightCard({ spotlight, onChange, disabled = false }: P
               )}
 
               {!isSearching && modalSearchQuery.trim().length < 3 && (
-                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-dim-pastel)">
-                  <IconSearch className="mb-2 size-6 text-primary/60" />
+                <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-(--color-grey-vibrant)">
+                  <IconSearch className="mb-2 size-6 text-primary-vibrant/60" />
                   <span>Type at least 3 characters to search the {modalSearchCategory} database</span>
                 </div>
               )}

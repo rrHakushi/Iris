@@ -2,12 +2,13 @@
 
 import React, { useMemo, useState } from "react"
 import { IconCheck, IconChevronDown, IconClock } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
-import { cn } from "@workspace/ui/lib/utils"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, BorealisCardGroup, type BorealisBadge } from "@NamelessLiberty/borealis"
 import type { AiringScheduleItem, EpisodeItem, SeasonItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface EpisodesTabProps {
   episodes: EpisodeItem[]
@@ -20,6 +21,7 @@ interface EpisodesTabProps {
 }
 
 export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiringEpisodeNumber, nextAiringAt, status, imagePosition = "left" }: EpisodesTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   // Format date helper with time if available
   const formatDateWithTime = (dateVal: string | Date | null | undefined) => {
     if (!dateVal) return null
@@ -229,17 +231,17 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
     <div className="flex flex-col gap-6">
       {/* Next Airing Banner (for ongoing / releasing series) */}
       {nextAiringInfo && nextAiringInfo.countdown && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 backdrop-blur-md sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-vibrant/10 p-3.5 backdrop-blur-md sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/20 text-primary-vibrant">
               <IconClock className="size-4.5" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
               <span className="text-xs font-semibold text-foreground">{nextAiringInfo.episodeNumber ? `Episode ${nextAiringInfo.episodeNumber} Airing Soon` : "Next Episode Airing Soon"}</span>
-              <span className="text-[11px] text-muted-foreground">{nextAiringInfo.formattedDate}</span>
+              <span className="text-[11px] text-grey-vibrant">{nextAiringInfo.formattedDate}</span>
             </div>
           </div>
-          <Badge variant="default" className="px-2.5 py-1 font-mono text-xs font-bold tracking-wide uppercase">
+          <Badge variant="primary" className="px-2.5 py-1 font-mono text-xs font-bold tracking-wide uppercase">
             In {nextAiringInfo.countdown}
           </Badge>
         </div>
@@ -248,43 +250,43 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
       {/* Season Selector Dropdown (when multiple seasons exist) */}
       {hasMultipleSeasons && (
         <div className="flex items-center">
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="sm" className="h-8 cursor-pointer gap-2 rounded-xl border-border/60 bg-card/60 px-3 text-xs font-semibold backdrop-blur-md transition-colors hover:bg-muted">
+          <Dropdown>
+            <DropdownTrigger variant="outline" size="s" className="h-8 cursor-pointer gap-2 rounded-xl border-border/60 bg-surface/60 px-3 text-xs font-semibold backdrop-blur-md transition-colors hover:bg-accent">
               <span>{currentSeasonInfo.label}</span>
-              <span className="py-0.2 rounded-full bg-muted/80 px-1.5 font-mono text-[10px] font-bold text-muted-foreground">{currentSeasonInfo.count}</span>
-              <IconChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </Button>
-            <DropdownMenu placement="bottom start" className="w-52 rounded-2xl p-1 backdrop-blur-xl">
-              <DropdownMenuItem onAction={() => setSelectedSeason("all")} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
+              <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{currentSeasonInfo.count}</span>
+              <IconChevronDown className="size-3.5 shrink-0 text-grey-vibrant" aria-hidden="true" />
+            </DropdownTrigger>
+            <DropdownContent align="start" className="w-52 rounded-2xl p-1 backdrop-blur-xl">
+              <DropdownItem onClick={() => setSelectedSeason("all")} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
                 <div className="flex items-center gap-2">
-                  {selectedSeason === "all" ? <IconCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
-                  <span className={cn("text-xs", selectedSeason === "all" ? "font-bold text-foreground" : "font-medium text-muted-foreground")}>All Seasons</span>
+                  {selectedSeason === "all" ? <IconCheck className="size-3.5 shrink-0 text-primary-vibrant" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
+                  <span className={cn("text-xs", selectedSeason === "all" ? "font-bold text-foreground" : "font-medium text-grey-vibrant")}>{t("allSeasons")}</span>
                 </div>
-                <span className="py-0.2 rounded-full bg-muted/80 px-1.5 font-mono text-[10px] font-bold text-muted-foreground">{mergedEpisodes.length}</span>
-              </DropdownMenuItem>
+                <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{mergedEpisodes.length}</span>
+              </DropdownItem>
 
               {availableSeasons.map((season) => {
                 const count = episodesBySeason.get(season.seasonNumber)?.length ?? 0
                 if (count === 0) return null
                 const isSelected = selectedSeason === season.seasonNumber
                 return (
-                  <DropdownMenuItem key={season.seasonNumber} onAction={() => setSelectedSeason(season.seasonNumber)} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
+                  <DropdownItem key={season.seasonNumber} onClick={() => setSelectedSeason(season.seasonNumber)} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5">
                     <div className="flex items-center gap-2">
-                      {isSelected ? <IconCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
-                      <span className={cn("text-xs", isSelected ? "font-bold text-foreground" : "font-medium text-muted-foreground")}>{season.title}</span>
+                      {isSelected ? <IconCheck className="size-3.5 shrink-0 text-primary-vibrant" aria-hidden="true" /> : <span className="size-3.5 shrink-0" aria-hidden="true" />}
+                      <span className={cn("text-xs", isSelected ? "font-bold text-foreground" : "font-medium text-grey-vibrant")}>{season.title}</span>
                     </div>
-                    <span className="py-0.2 rounded-full bg-muted/80 px-1.5 font-mono text-[10px] font-bold text-muted-foreground">{count}</span>
-                  </DropdownMenuItem>
+                    <span className="py-0.2 rounded-full bg-accent/80 px-1.5 font-mono text-[10px] font-bold text-grey-vibrant">{count}</span>
+                  </DropdownItem>
                 )
               })}
-            </DropdownMenu>
-          </DropdownMenuTrigger>
+            </DropdownContent>
+          </Dropdown>
         </div>
       )}
 
       {/* Episodes Grid Grouped by Season */}
       {totalDisplayEpisodes === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-muted-foreground">No episode data available for this season.</div>
+        <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-grey-vibrant">{t("noEpisodesForSeason")}</div>
       ) : (
         <div className="flex flex-col gap-8">
           {seasonsToDisplay.map((season) => {
@@ -310,7 +312,7 @@ export function EpisodesTab({ episodes, seasons, airingSchedule = [], nextAiring
                   if (ep.isAiringNow) {
                     badges.push({
                       label: "Airing Now",
-                      variant: "default",
+                      variant: "primary",
                       className: "bg-emerald-500/80 text-white font-mono text-[10px] font-bold backdrop-blur-md animate-pulse",
                     })
                   } else if (ep.isUpcoming) {

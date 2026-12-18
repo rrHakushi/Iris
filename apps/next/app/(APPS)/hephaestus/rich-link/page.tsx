@@ -8,7 +8,6 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  RichLinkBorderRadius,
   RichLinkEffect,
   RichLinkImagePlacement,
   RichLinkImagePosition,
@@ -19,7 +18,6 @@ import type {
 
 const VARIANTS: RichLinkVariant[] = ["default", "outline", "filled", "compact"]
 const LAYOUTS: RichLinkLayout[] = ["horizontal", "vertical"]
-const RADII: RichLinkBorderRadius[] = ["none", "s", "m", "l", "xl"]
 const EFFECTS: RichLinkEffect[] = ["none", "frost", "blur"]
 const IMAGE_POSITIONS: RichLinkImagePosition[] = [
   "top",
@@ -57,7 +55,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -76,8 +74,6 @@ function OptionRow<T extends string>({
 function RichLinkPlayground() {
   const [variant, setVariant] = React.useState<RichLinkVariant>("default")
   const [layout, setLayout] = React.useState<RichLinkLayout>("horizontal")
-  const [borderRadius, setBorderRadius] =
-    React.useState<RichLinkBorderRadius>("l")
   const [effect, setEffect] = React.useState<RichLinkEffect>("none")
   const [imagePosition, setImagePosition] =
     React.useState<RichLinkImagePosition>("top")
@@ -101,7 +97,6 @@ function RichLinkPlayground() {
             metadataEndpoint="/api/hephaestus/unfurl"
             variant={variant}
             layout={layout}
-            borderRadius={borderRadius}
             effect={effect}
             imagePosition={imagePosition}
             imagePlacement={imagePlacement}
@@ -115,13 +110,12 @@ function RichLinkPlayground() {
       <div className="grid gap-3 md:grid-cols-2">
         <OptionRow label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
         <OptionRow label="Layout" options={LAYOUTS} value={layout} onChange={setLayout} />
-        <OptionRow label="Border Radius" options={RADII} value={borderRadius} onChange={setBorderRadius} />
         <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
         <OptionRow label="Image Position" options={IMAGE_POSITIONS} value={imagePosition} onChange={setImagePosition} />
         <OptionRow label="Image Placement" options={IMAGE_PLACEMENTS} value={imagePlacement} onChange={setImagePlacement} />
         <OptionRow label="Image Ratio" options={IMAGE_RATIOS} value={imageRatio} onChange={setImageRatio} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">
             States
           </p>
           <div className="flex flex-wrap gap-2">
@@ -153,7 +147,7 @@ export default function RichLinkPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Rich Link
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Interactive link preview card displaying target website OpenGraph
           image, title, description, and hostname, navigating on click.
         </p>

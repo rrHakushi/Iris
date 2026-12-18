@@ -4,13 +4,14 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
+import { renderIconProp } from "../../lib/render-icon-prop"
 import { useTabs, useTabsList } from "./tabs-context"
 
 const tabsTriggerVariants = cva(
   [
     "relative inline-flex cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap",
     "transition-all duration-150 outline-none select-none",
-    "text-(--color-dim-pastel) hover:text-(--foreground)",
+    "text-(--color-grey-vibrant) hover:text-(--foreground)",
     "focus-visible:shadow-(--focus-ring)",
     "disabled:pointer-events-none disabled:opacity-50",
     "group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start",
@@ -86,13 +87,13 @@ export function TabsTrigger({
     >
       {startIcon ? (
         <span data-icon="inline-start" className="inline-flex shrink-0 items-center">
-          {startIcon}
+          {renderIconProp(startIcon, 14)}
         </span>
       ) : null}
       {children}
       {endIcon ? (
         <span data-icon="inline-end" className="inline-flex shrink-0 items-center">
-          {endIcon}
+          {renderIconProp(endIcon, 14)}
         </span>
       ) : null}
     </button>

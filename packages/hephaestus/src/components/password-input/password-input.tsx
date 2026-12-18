@@ -6,7 +6,6 @@ import { InputGroup } from "../input-group/input-group"
 import { InputGroupAddon } from "../input-group/input-group-addon"
 import { InputGroupButton } from "../input-group/input-group-button"
 import type {
-  InputGroupBorderRadius,
   InputGroupEffect,
   InputGroupSize,
 } from "../input-group/input-group-context"
@@ -17,11 +16,9 @@ import type { InputGroupInputProps } from "../input-group/input-group-input"
  * Props accepted by {@link PasswordInput}.
  */
 export interface PasswordInputProps
-  extends Omit<InputGroupInputProps, "type" | "size" | "borderRadius" | "effect"> {
+  extends Omit<InputGroupInputProps, "type" | "size" | "effect"> {
   /** Group size preset. Defaults to `"m"`. */
   size?: InputGroupSize
-  /** Group corner radius preset. Defaults to `"m"`. */
-  borderRadius?: InputGroupBorderRadius
   /** Group surface effect. Defaults to `"none"`. */
   effect?: InputGroupEffect
   /** Controlled visibility state. */
@@ -49,7 +46,6 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
   function PasswordInput(
     {
       size,
-      borderRadius,
       effect,
       revealed: revealedProp,
       defaultRevealed = false,
@@ -84,7 +80,6 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
     return (
       <InputGroup
         size={size}
-        borderRadius={borderRadius}
         effect={effect}
         disabled={disabled}
         invalid={invalid}

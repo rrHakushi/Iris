@@ -13,16 +13,6 @@ export type DropdownAlign = "start" | "center" | "end"
 export type DropdownSide = "bottom" | "top"
 
 /**
- * Supported surface effects for {@link DropdownContent} and {@link DropdownSubContent}.
- */
-export type DropdownEffect = "none" | "frost" | "blur"
-
-/**
- * Supported border radius tokens for {@link DropdownContent} and {@link DropdownSubContent}.
- */
-export type DropdownBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Context value shared by {@link Dropdown} with its trigger, content, and items.
  */
 export interface DropdownContextValue {
@@ -58,8 +48,12 @@ export function useDropdown(): DropdownContextValue {
 export interface DropdownSubContextValue {
   /** Whether the submenu is open. */
   open: boolean
-  /** Updates the submenu open state. */
+  /** Updates the submenu open state immediately. */
   setOpen: (open: boolean) => void
+  /** Cancels any pending close timer and opens the submenu. */
+  cancelClose?: () => void
+  /** Schedules closing the submenu after a short hover grace period. */
+  scheduleClose?: () => void
   /** Ref to the sub-trigger element for positioning. */
   subTriggerRef: React.RefObject<HTMLButtonElement | null>
 }

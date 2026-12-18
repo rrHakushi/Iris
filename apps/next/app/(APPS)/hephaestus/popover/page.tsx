@@ -17,15 +17,11 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import type {
   PopoverAlign,
-  PopoverBorderRadius,
-  PopoverEffect,
   PopoverSide,
 } from "@NamelessLiberty/hephaestus"
 
 const SIDES: PopoverSide[] = ["top", "bottom", "left", "right"]
 const ALIGNS: PopoverAlign[] = ["start", "center", "end"]
-const RADII: PopoverBorderRadius[] = ["none", "s", "m", "l", "xl"]
-const EFFECTS: PopoverEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
   label,
@@ -40,7 +36,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -59,9 +55,6 @@ function OptionRow<T extends string>({
 function PopoverPlayground() {
   const [side, setSide] = React.useState<PopoverSide>("bottom")
   const [align, setAlign] = React.useState<PopoverAlign>("center")
-  const [borderRadius, setBorderRadius] =
-    React.useState<PopoverBorderRadius>("l")
-  const [effect, setEffect] = React.useState<PopoverEffect>("none")
 
   return (
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
@@ -75,8 +68,6 @@ function PopoverPlayground() {
           <PopoverContent
             side={side}
             align={align}
-            borderRadius={borderRadius}
-            effect={effect}
           >
             <PopoverHeader>
               <PopoverTitle>Dimensions</PopoverTitle>
@@ -110,18 +101,6 @@ function PopoverPlayground() {
           value={align}
           onChange={setAlign}
         />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
-        <OptionRow
-          label="Effect"
-          options={EFFECTS}
-          value={effect}
-          onChange={setEffect}
-        />
       </div>
     </section>
   )
@@ -136,7 +115,7 @@ export default function PopoverPage() {
         <h2 className="font-heading text-2xl font-bold tracking-tight">
           Popover
         </h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Portal-positioned floating panel with <code>PopoverTrigger</code>,{" "}
           <code>PopoverContent</code>, <code>PopoverHeader</code>,{" "}
           <code>PopoverTitle</code>, <code>PopoverDescription</code>, and{" "}

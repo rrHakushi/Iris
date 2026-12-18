@@ -3,9 +3,10 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "paths": {
-      "@workspace/ui/*": ["../ui/src/*"],
       "@NamelessLiberty/akaromi": ["./src/index.ts"],
       "@NamelessLiberty/akaromi/*": ["./src/*"],
+      "@NamelessLiberty/eleuthia": ["../eleuthia/src/index.ts"],
+      "@NamelessLiberty/eleuthia/*": ["../eleuthia/src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],
       "@NamelessLiberty/shared/*": ["../shared/src/*"],
       "@NamelessLiberty/elysia": ["../../apps/elysia/src/index.ts"],

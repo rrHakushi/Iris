@@ -3,16 +3,18 @@
 import React, { useMemo, useState } from "react"
 import Link from "next/link"
 import { IconPhotoOff, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
-import { cn } from "@workspace/ui/lib/utils"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
 import type { CharacterItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface CharactersTabProps {
   characters: CharacterItem[]
 }
 
 export function CharactersTab({ characters }: CharactersTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   // Detect available languages
   const availableLanguages = useMemo(() => {
     const langs = new Set<string>()
@@ -103,19 +105,19 @@ export function CharactersTab({ characters }: CharactersTabProps) {
     }> = []
 
     if (main.length > 0) {
-      groups.push({ key: "MAIN", title: "Main Characters", items: main })
+      groups.push({ key: "MAIN", title: t("mainCharacters"), items: main })
     }
     if (supporting.length > 0) {
       groups.push({
         key: "SUPPORTING",
-        title: "Supporting Characters",
+        title: t("supportingCharacters"),
         items: supporting,
       })
     }
     if (background.length > 0) {
       groups.push({
         key: "BACKGROUND",
-        title: "Background Characters",
+        title: t("backgroundCharacters"),
         items: background,
       })
     }
@@ -135,9 +137,9 @@ export function CharactersTab({ characters }: CharactersTabProps) {
       {/* Voice Language Filter */}
       {availableLanguages.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="me-1 flex items-center gap-1 text-xs text-muted-foreground">
+          <div className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
             <IconWorld className="size-3.5" aria-hidden="true" />
-            <span>Voice:</span>
+            <span>{t("voiceLabel")}</span>
           </div>
           {availableLanguages.map((lang) => {
             const isActive = selectedLanguage === lang
@@ -146,7 +148,7 @@ export function CharactersTab({ characters }: CharactersTabProps) {
                 key={lang}
                 type="button"
                 onClick={() => setSelectedLanguage(lang)}
-                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none select-none ${isActive ? "bg-primary text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"}`}
+                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none select-none ${isActive ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"}`}
               >
                 {lang}
               </button>
@@ -157,7 +159,7 @@ export function CharactersTab({ characters }: CharactersTabProps) {
 
       {/* Characters Sections split by Role */}
       {groupedCharacters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No characters available for this title.</div>
+        <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noCharacters")}</div>
       ) : (
         <div className="flex flex-col gap-8">
           {groupedCharacters.map((group) => (

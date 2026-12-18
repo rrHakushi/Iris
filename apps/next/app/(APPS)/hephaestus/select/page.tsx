@@ -14,15 +14,9 @@ import {
   SelectValue,
   Separator,
 } from "@NamelessLiberty/hephaestus"
-import type {
-  SelectBorderRadius,
-  SelectEffect,
-  SelectSize,
-} from "@NamelessLiberty/hephaestus"
+import type { SelectSize } from "@NamelessLiberty/hephaestus"
 
 const SIZES: SelectSize[] = ["s", "m", "l"]
-const RADII: SelectBorderRadius[] = ["none", "s", "m", "l", "xl"]
-const EFFECTS: SelectEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
   label,
@@ -37,7 +31,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -55,8 +49,6 @@ function OptionRow<T extends string>({
 
 function SelectPlayground() {
   const [size, setSize] = React.useState<SelectSize>("m")
-  const [borderRadius, setBorderRadius] = React.useState<SelectBorderRadius>("m")
-  const [effect, setEffect] = React.useState<SelectEffect>("none")
   const [invalid, setInvalid] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
   const [value, setValue] = React.useState("tokyo")
@@ -65,7 +57,7 @@ function SelectPlayground() {
     <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-dim-pastel)">
+        <span className="font-mono text-xs text-(--color-grey-vibrant)">
           Selected: {value}
         </span>
       </div>
@@ -78,10 +70,10 @@ function SelectPlayground() {
             invalid={invalid}
             disabled={disabled}
           >
-            <SelectTrigger size={size} borderRadius={borderRadius} effect={effect}>
+            <SelectTrigger size={size}>
               <SelectValue placeholder="Choose a region..." />
             </SelectTrigger>
-            <SelectContent borderRadius={borderRadius} effect={effect}>
+            <SelectContent>
               <SelectGroup>
                 <SelectLabel>Asia Pacific</SelectLabel>
                 <SelectItem value="tokyo">Tokyo (ap-northeast-1)</SelectItem>
@@ -100,15 +92,8 @@ function SelectPlayground() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
-        <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">States</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">States</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="xs"
@@ -138,7 +123,7 @@ export default function SelectShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Select</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Portal-positioned single and multi-select listbox with groups, labels, separators, and surface effects.
         </p>
       </header>
@@ -150,7 +135,7 @@ export default function SelectShowcasePage() {
       <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-heading text-base font-semibold text-start">Multi-Select</h3>
-          <span className="font-mono text-xs text-(--color-dim-pastel)">
+          <span className="font-mono text-xs text-(--color-grey-vibrant)">
             [{multiValues.join(", ")}]
           </span>
         </div>

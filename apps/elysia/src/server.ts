@@ -20,6 +20,8 @@ import { isPrivateLanOrigin, tesseractServ } from "./apps/tesseract/signaling/te
 import { API_URLS, HTTP_STATUS, IS_PROD, IS_TEST, SERVER_LIMITS, TIME, WS_CLOSE_CODE } from "./constants"
 import { ActivityServ } from "./apps/eleuthia/activity/activity.serv"
 import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
+import { LibraryWatcherManager } from "./apps/borealis/library/library.watcher"
+import { startLibraryScanWorker } from "./apps/borealis/library/library.queue"
 import { apps } from "./apps"
 import { websocket } from "elysia/websocket"
 
@@ -117,7 +119,13 @@ function createRateLimitPlugin() {
     ),
     skip: (ctx) => {
       const pathname = extractPathname(ctx.request.url)
-      return isWsRoute(pathname) || pathname.startsWith("/public/") || pathname.startsWith("/openapi")
+      return (
+        isWsRoute(pathname) ||
+        pathname.startsWith("/public/") ||
+        pathname.startsWith("/openapi") ||
+        pathname.startsWith("/borealis/library/stream/") ||
+        pathname.startsWith("/borealis/library/subtitles/")
+      )
     },
   })
 }
@@ -382,11 +390,17 @@ export function startServer(port?: number) {
   return app.listen(
     {
       port: resolvedPort,
+      idleTimeout: 255,
+      maxRequestBodySize: 10 * 1024 * 1024 * 1024,
     },
     ({ hostname, port }) => {
       console.info(`Server ${process.pid} listening on http://${hostname}:${port}`)
       console.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
       console.info(`OpenAPI docs available at http://${hostname}:${port}/openapi`)
+      if (!IS_TEST) {
+        startLibraryScanWorker()
+        void LibraryWatcherManager.startAll()
+      }
     }
   )
 }

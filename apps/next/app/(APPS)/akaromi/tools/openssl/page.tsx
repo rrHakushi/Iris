@@ -23,11 +23,11 @@ import {
   TabsTrigger,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock, IconLockOpen, IconRefresh } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
+import { useTranslations } from "next-intl"
 type OpenSslTab = "cipher" | "rand"
 type CipherMode = "encrypt" | "decrypt"
 type AesAlgo = "AES-GCM" | "AES-CBC"
@@ -70,6 +70,7 @@ async function deriveAesKey(passphrase: string, salt: Uint8Array, iterations: nu
 }
 
 export default function OpenSslToolPage() {
+  const t = useTranslations("akaromi.tools.openssl")
   const [tab, setTab] = useState<OpenSslTab>("cipher")
 
   // AES Cipher state
@@ -166,13 +167,13 @@ export default function OpenSslToolPage() {
 
   return (
     <AkaromiToolShell
-      title="OpenSSL Crypto Toolkit"
+      title={t("title")}
       description="Local AES-256-GCM / CBC encryption with PBKDF2-SHA256 and CSPRNG random key generation."
       icon={IconLock}
       headerActions={
         <Tabs value={tab} onValueChange={(v) => setTab(v as OpenSslTab)}>
           <TabsList size="s">
-            <TabsTrigger value="cipher">AES Encrypt / Decrypt</TabsTrigger>
+            <TabsTrigger value="cipher">{t("aesTitle")}</TabsTrigger>
             <TabsTrigger value="rand">Random Keys (rand)</TabsTrigger>
           </TabsList>
         </Tabs>
@@ -180,10 +181,10 @@ export default function OpenSslToolPage() {
     >
       {tab === "cipher" ? (
         <>
-          <Card borderRadius="xl">
+          <Card>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
-                <Label size="s">Operation</Label>
+                <Label size="s">{t("operation")}</Label>
                 <div className="flex gap-2">
                   <Button
                     type="button"
@@ -207,7 +208,7 @@ export default function OpenSslToolPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label size="s">Cipher</Label>
+                <Label size="s">{t("cipher")}</Label>
                 <Select value={algo} onValueChange={(v) => setAlgo(v as AesAlgo)} disabled={mode === "decrypt"}>
                   <SelectTrigger className="w-full">
                     <SelectValue>{algo === "AES-GCM" ? "AES-256-GCM" : "AES-256-CBC"}</SelectValue>
@@ -220,7 +221,7 @@ export default function OpenSslToolPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label size="s">PBKDF2 Iterations</Label>
+                <Label size="s">{t("pbkdf2Iterations")}</Label>
                 <Select value={iterations} onValueChange={setIterations} disabled={mode === "decrypt"}>
                   <SelectTrigger className="w-full">
                     <SelectValue>{Number(iterations).toLocaleString()}</SelectValue>
@@ -234,19 +235,19 @@ export default function OpenSslToolPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label size="s">Passphrase</Label>
+                <Label size="s">{t("passphrase")}</Label>
                 <PasswordInput
                   revealOnFocus
                   value={passphrase}
                   onChange={(e) => setPassphrase(e.target.value)}
-                  placeholder="Enter secret passphrase..."
+                  placeholder={t("passphrasePlaceholder")}
                 />
               </div>
             </CardContent>
           </Card>
 
           {error && (
-            <Alert priority="extreme">
+            <Alert priority="ultra">
               <AlertIcon>
                 <IconAlertCircle />
               </AlertIcon>
@@ -257,9 +258,9 @@ export default function OpenSslToolPage() {
           )}
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card borderRadius="xl">
+            <Card>
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                   {mode === "encrypt" ? "Plaintext" : "Encrypted Payload"}
                 </CardTitle>
                 <Button size="xs" onClick={handleRunCipher} disabled={isProcessing}>
@@ -277,9 +278,9 @@ export default function OpenSslToolPage() {
               </CardContent>
             </Card>
 
-            <Card borderRadius="xl">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                   {mode === "encrypt" ? "Encrypted Output" : "Decrypted Text"}
                 </CardTitle>
               </CardHeader>
@@ -292,7 +293,7 @@ export default function OpenSslToolPage() {
                     navigator.clipboard.writeText(output)
                     toast.success("Copied to clipboard")
                   }}
-                  placeholder="Output appears here..."
+                  placeholder={t("outputPlaceholder")}
                   rows={8}
                   className="cursor-pointer font-mono select-all"
                 />
@@ -302,11 +303,11 @@ export default function OpenSslToolPage() {
         </>
       ) : (
         <>
-          <Card borderRadius="xl">
+          <Card>
             <CardContent className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex flex-wrap items-end gap-4">
                 <div className="space-y-1.5">
-                  <Label size="s">Byte Length</Label>
+                  <Label size="s">{t("byteLength")}</Label>
                   <Select
                     value={randBytes}
                     onValueChange={(v) => {
@@ -328,7 +329,7 @@ export default function OpenSslToolPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label size="s">Format</Label>
+                  <Label size="s">{t("format")}</Label>
                   <Select
                     value={randFormat}
                     onValueChange={(v) => {
@@ -341,16 +342,16 @@ export default function OpenSslToolPage() {
                       <SelectValue>{randFormat.toUpperCase()}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="hex">Hex</SelectItem>
-                      <SelectItem value="base64">Base64</SelectItem>
-                      <SelectItem value="base64url">Base64URL</SelectItem>
-                      <SelectItem value="uuid">UUID v4</SelectItem>
+                      <SelectItem value="hex">{t("hex")}</SelectItem>
+                      <SelectItem value="base64">{t("base64")}</SelectItem>
+                      <SelectItem value="base64url">{t("base64url")}</SelectItem>
+                      <SelectItem value="uuid">{t("uuidv4")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label size="s">Count</Label>
+                  <Label size="s">{t("count")}</Label>
                   <div className="flex gap-1.5">
                     {([1, 5, 10] as const).map((cnt) => (
                       <Button
@@ -380,9 +381,9 @@ export default function OpenSslToolPage() {
             </CardContent>
           </Card>
 
-          <Card borderRadius="xl">
+          <Card>
             <CardHeader>
-              <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+              <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                 Generated Keys
               </CardTitle>
             </CardHeader>

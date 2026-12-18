@@ -24,7 +24,7 @@ export function SheetDescription({
     <p
       id={id ?? descriptionId}
       data-slot="sheet-description"
-      className={cn("text-sm text-(--color-dim-pastel)", className)}
+      className={cn("text-sm text-(--color-grey-vibrant)", className)}
       {...props}
     />
   )

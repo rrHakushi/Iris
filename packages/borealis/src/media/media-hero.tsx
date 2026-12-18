@@ -3,11 +3,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { IconAlertTriangle, IconLock, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-import { cn } from "@workspace/ui/lib/utils"
-import { Badge } from "@workspace/ui/components/badge"
-import { useSession } from "@/context/session-context"
-import { useUser } from "@/context/user-context"
+import { toast } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { elysia } from "@/lib/elysia"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
@@ -19,6 +19,8 @@ import type { MediaTabItem, MediaTabKey, NormalizedMediaData } from "./media-typ
 import { MediaTabNav } from "./media-tab-nav"
 import { toCanonicalCategory } from "./list/types"
 import { GlassCard } from "../glass-card"
+import { WatchInLibraryButton } from "../library/watch-in-library-button"
+import { useTranslations } from "next-intl"
 
 interface MediaHeroProps {
   media: NormalizedMediaData
@@ -29,6 +31,7 @@ interface MediaHeroProps {
 }
 
 export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }: MediaHeroProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const [posterError, setPosterError] = useState(false)
   const [bannerError, setBannerError] = useState(false)
   const [listEntry, setListEntry] = useState<any | null>(null)
@@ -204,7 +207,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
   return (
     <div className="relative w-full">
       {/* Backdrop Banner */}
-      <div className="relative h-40 w-full overflow-hidden bg-muted sm:h-52 md:h-60">
+      <div className="relative h-40 w-full overflow-hidden bg-accent sm:h-52 md:h-60">
         {media.bannerImage && !bannerError ? (
           <img src={media.bannerImage} alt="" aria-hidden="true" onError={() => setBannerError(true)} className="h-full w-full object-cover object-center" />
         ) : media.coverImage && !posterError ? (
@@ -217,7 +220,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
         {isQueuedFetch && (
           <div className="border-frost bg-frost absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-bold text-amber-300 shadow-lg backdrop-blur-md select-none sm:end-6 sm:top-4">
             <IconAlertTriangle className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-            <span>Syncing background details...</span>
+            <span>{t("syncingDetails")}</span>
           </div>
         )}
       </div>
@@ -252,8 +255,8 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
             </BorealisCard>
           </div>
 
-          {/* Title GlassCard: right of Cover on mobile, top of right column on sm+ */}
-          <div className="min-w-0 self-end">
+          {/* Title GlassCard + Right-aligned Watch CTA */}
+          <div className="flex min-w-0 flex-wrap items-end justify-between gap-4 self-end">
             <GlassCard variant="tinted" className="flex w-fit max-w-full flex-col gap-1 p-2.5 sm:px-5 sm:py-4">
               <h1 className="font-mono text-base leading-tight font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-3xl">{mainTitle}</h1>
 
@@ -263,12 +266,12 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
                     {media.isPublished ? (
                       <>
                         <IconWorld className="size-3" aria-hidden="true" />
-                        <span>Public</span>
+                        <span>{t("public")}</span>
                       </>
                     ) : (
                       <>
                         <IconLock className="size-3" aria-hidden="true" />
-                        <span>Private</span>
+                        <span>{t("private")}</span>
                       </>
                     )}
                   </Badge>
@@ -277,12 +280,12 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
 
               {/* Music: Artist and Album info */}
               {media.category === "music" && (artistDisplay || (albumDisplay && media.albumId && media.format === "TRACK")) && (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-grey-vibrant">
                   {artistDisplay && (
                     <span className="font-semibold text-foreground">
                       by{" "}
                       {media.artistPersonId ? (
-                        <Link href={`/borealis/people/${media.artistPersonId}`} className="text-foreground transition-colors hover:text-primary hover:underline">
+                        <Link href={`/borealis/people/${media.artistPersonId}`} className="text-foreground transition-colors hover:text-primary-vibrant hover:underline">
                           {artistDisplay}
                         </Link>
                       ) : (
@@ -295,7 +298,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
                       {artistDisplay && <span>•</span>}
                       <span>
                         From album{" "}
-                        <Link href={`/borealis/music/albums/${media.albumId}`} className="font-medium text-primary hover:underline">
+                        <Link href={`/borealis/music/albums/${media.albumId}`} className="font-medium text-primary-vibrant hover:underline">
                           {albumDisplay}
                         </Link>
                       </span>
@@ -306,12 +309,16 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
 
               {/* Tagline */}
               {media.tagline && (
-                <p className="text-xs text-muted-foreground italic select-text">
+                <p className="text-xs text-grey-vibrant italic select-text">
                   &ldquo;{media.tagline.replace(/^["“”]|["“”]$/g, "")}
                   &rdquo;
                 </p>
               )}
             </GlassCard>
+
+            {isAuthenticated && (canonicalCategory === "anime" || canonicalCategory === "tv" || canonicalCategory === "movie" || canonicalCategory === "book") && (
+              <WatchInLibraryButton mediaType={canonicalCategory} mediaId={Number(media.id)} />
+            )}
           </div>
 
           {/* Separated Navigation Tabs Bar: full width below on mobile, directly under Title on sm+ */}

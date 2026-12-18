@@ -3,12 +3,11 @@
 import React, { useState, useEffect, useMemo, useCallback, useContext } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useSession } from "@/context/session-context"
-import { useUser } from "@/context/user-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import type { SettingsTabProps } from "../types"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconRotate2, IconRefresh, IconDeviceMobile, IconSparkles, IconApps } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { getDockCustomization, DEFAULT_DOCK_POSITIONS, type CustomDockGroup, type AppDockCustomization } from "@NamelessLiberty/shared"
 import type { DockPositions, SidebarItem, SidebarItemChild, SidebarConfig } from "@/types/sidebar-config"
 import { filterSidebarConfig } from "@/lib/navigation"
@@ -595,7 +594,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <IconDeviceMobile className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              <IconDeviceMobile className="size-4.5 shrink-0 text-primary-vibrant" aria-hidden="true" />
               <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("mobileBottomDock")}</CardTitle>
             </div>
 
@@ -609,7 +608,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:text-foreground"
+                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />
@@ -621,11 +620,11 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-1">
-            <Badge variant="outline" className="border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary">
+            <Badge variant="outline" className="border-primary/30 bg-primary-vibrant/10 text-[11px] font-semibold text-primary-vibrant">
               {t("slotSelected", { slot: focusedSlot || "—" })}
             </Badge>
 
-            <Button type="button" variant="outline" size="xs" onClick={handleResetToOriginal} className="gap-1 text-[11px] text-(--color-dim-pastel) hover:text-foreground">
+            <Button type="button" variant="outline" size="xs" onClick={handleResetToOriginal} className="gap-1 text-[11px] text-(--color-grey-vibrant) hover:text-foreground">
               <IconRefresh data-icon="inline-start" className="size-3" />
               <span>{t("resetToOriginal")}</span>
             </Button>
@@ -647,7 +646,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
               customGroups={customGroups}
             />
           </div>
-          <p className="text-center text-xs text-(--color-dim-pastel)">{t("selectSlotPrompt")}</p>
+          <p className="text-center text-xs text-(--color-grey-vibrant)">{t("selectSlotPrompt")}</p>
         </CardContent>
       </Card>
 
@@ -655,7 +654,7 @@ export function DockSettingsTab({ setFooterContent }: SettingsTabProps): React.J
       <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <IconSparkles className="size-4.5 text-primary" aria-hidden="true" />
+            <IconSparkles className="size-4.5 text-primary-vibrant" aria-hidden="true" />
             <CardTitle className="text-sm font-semibold">{t("dockShortcuts")}</CardTitle>
           </div>
         </CardHeader>

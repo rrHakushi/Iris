@@ -110,7 +110,6 @@ function DockPlayground() {
               variant="ghost"
               size="s"
               iconOnly
-              borderRadius="xl"
               className="rounded-full"
               aria-label="App launcher"
             >
@@ -127,7 +126,7 @@ function DockPlayground() {
 
       <div className="flex flex-wrap gap-6">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">Effect</p>
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">Effect</p>
           <ButtonGroup size="xs" attached>
             {EFFECTS.map((opt) => (
               <Button
@@ -142,7 +141,7 @@ function DockPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-(--color-dim-pastel)">
+          <p className="text-xs font-medium text-(--color-grey-vibrant)">
             Max Visible
           </p>
           <ButtonGroup size="xs" attached>
@@ -167,7 +166,7 @@ export default function DockPage() {
     <div className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-bold tracking-tight">Dock</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Floating navigation dock with glass effects, active indicators,
           long-press sub-menus (hold Explore), and automatic overflow menu.
         </p>

@@ -45,7 +45,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
     <form onSubmit={onSubmit} className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconLock className="size-4" />
           </div>
           <div>
@@ -55,7 +55,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
       </div>
 
       {errorMessage && (
-        <div className="flex animate-in items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive fade-in-50">
+        <div className="flex animate-in items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant fade-in-50">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -85,7 +85,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowCurrentPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showCurrentPassword ? t("hidePassword") : t("showPassword")}
             >
               {showCurrentPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -111,7 +111,7 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowNewPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showNewPassword ? t("hidePassword") : t("showPassword")}
             >
               {showNewPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
@@ -142,13 +142,13 @@ export function PasswordCard({ currentPassword, setCurrentPassword, newPassword,
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-dim-pastel) transition-colors hover:text-foreground"
+              className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-(--color-grey-vibrant) transition-colors hover:text-foreground"
               aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
             >
               {showConfirmPassword ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
             </button>
           </div>
-          {confirmPassword && !isMatch && <p className="pt-0.5 text-[11px] text-destructive">{t("passwordsDoNotMatch")}</p>}
+          {confirmPassword && !isMatch && <p className="pt-0.5 text-[11px] text-negative-vibrant">{t("passwordsDoNotMatch")}</p>}
         </div>
       </div>
 

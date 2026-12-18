@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useWebSocket } from "@/context/websocket-context"
+import { useWebSocket } from "@NamelessLiberty/iris/context/websocket-context"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 
 const connectInFlight = new Map<ServarrApp, Promise<any>>()

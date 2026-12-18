@@ -10,6 +10,7 @@ import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, type BorealisEn
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { toNormalizedMedia, toMediaListEntry } from "../lists/media-list-grid"
 import type { ListEntryData, MediaListType } from "../lists/types"
+import { useTranslations } from "next-intl"
 
 const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
 
@@ -51,6 +52,7 @@ export function invalidateClientFavorites(username?: string) {
 }
 
 export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): React.JSX.Element {
+  const t = useTranslations("borealis.profile")
   const cacheKey = username
   const cached = favoritesClientCache.get(cacheKey)
   const isFresh = Boolean(cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS)
@@ -345,22 +347,22 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
           {[1, 2, 3].map((sectionIdx) => (
             <div key={sectionIdx} className="flex animate-pulse flex-col gap-3 py-2">
               <div className="flex items-center gap-2 border-b border-border/40 pb-2.5">
-                <div className="size-5 rounded-md bg-muted/60" />
-                <div className="h-5 w-28 rounded bg-muted/60" />
+                <div className="size-5 rounded-md bg-accent/60" />
+                <div className="h-5 w-28 rounded bg-accent/60" />
               </div>
               <div className="flex gap-2.5 overflow-hidden">
                 {[1, 2, 3, 4, 5, 6].map((cardIdx) => (
-                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-muted/20" />
+                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-accent/20" />
                 ))}
               </div>
             </div>
           ))}
         </div>
       ) : totalFavoritesCount === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-card/20 py-16 text-center">
-          <IconHeart className="size-8 text-muted-foreground/40" />
-          <h4 className="font-heading text-sm font-bold text-foreground">No favorites added yet</h4>
-          <p className="text-xs text-muted-foreground">@{username} hasn&apos;t added any items to their favorites yet.</p>
+        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
+          <IconHeart className="size-8 text-grey-vibrant/40" />
+          <h4 className="font-heading text-sm font-bold text-foreground">{t("noFavorites")}</h4>
+          <p className="text-xs text-grey-vibrant">@{username} hasn&apos;t added any items to their favorites yet.</p>
         </div>
       ) : (
         /* Show all categories at once using same dropdowns as homepage */
@@ -390,7 +392,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
                         size="s"
                         onClick={() => setExpandedSections((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))}
                         endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
-                        className="h-7 shrink-0 px-2.5 text-xs text-(--color-dim-pastel) hover:text-(--foreground)"
+                        className="h-7 shrink-0 px-2.5 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
                       >
                         {isExpanded ? "Show less" : "Show more"}
                       </Button>
@@ -491,7 +493,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
                       const mediaType = cat.id as MediaListType
                       const normalizedItem: ListEntryData =
                         fav.entry && fav.media
-                          ? fav
+                          ? { entry: fav.entry, media: fav.media }
                           : {
                               entry: fav.entry || {
                                 id: 0,
@@ -545,7 +547,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
 
       {editingItem && (
         <MediaListModal
-          isOpen={Boolean(editingItem)}
+          open={Boolean(editingItem)}
           onOpenChange={(open: boolean) => {
             if (!open) setEditingItem(null)
           }}

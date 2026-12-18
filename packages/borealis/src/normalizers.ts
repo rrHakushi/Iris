@@ -739,6 +739,7 @@ export function normalizeBorealisData(type: BorealisEntityType, raw: any, hrefOv
   const metaPills: string[] = []
   if (yearOrSeason) metaPills.push(yearOrSeason)
   if (item.episodeCount && Number(item.episodeCount) > 0) metaPills.push(`${item.episodeCount} eps`)
+  if (item.pageCount && Number(item.pageCount) > 0) metaPills.push(`${item.pageCount} pages`)
   if (item.chapterCount && Number(item.chapterCount) > 0) metaPills.push(`${item.chapterCount} chs`)
   if (item.volumeCount && Number(item.volumeCount) > 0) metaPills.push(`${item.volumeCount} vols`)
 

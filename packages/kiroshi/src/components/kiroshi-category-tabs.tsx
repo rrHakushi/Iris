@@ -1,6 +1,7 @@
 "use client"
 
 import React, { memo } from "react"
+import { useTranslations } from "next-intl"
 import { IconWorld, IconPhoto, IconPlayerPlay, IconNews, IconMap, IconMusic, IconCode, IconAtom, IconFolder, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import { Button, cn } from "@NamelessLiberty/hephaestus"
 import type { SearchCategoryItem } from "./types"
@@ -25,8 +26,10 @@ export interface KiroshiCategoryTabsProps {
 }
 
 export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({ activeCategory, onSelectCategory, className }: KiroshiCategoryTabsProps): React.JSX.Element {
+  const t = useTranslations("kiroshi.categoryTabs")
+
   return (
-    <nav aria-label="Search categories" className={cn("relative flex items-center justify-center overflow-hidden", className)}>
+    <nav aria-label={t("ariaLabel")} className={cn("relative flex items-center justify-center overflow-hidden", className)}>
       <div role="tablist" aria-orientation="horizontal" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
         <div className="mx-auto flex w-max items-center gap-1.5">
           {CATEGORIES.map((cat) => {
@@ -40,15 +43,14 @@ export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({ activeCat
                 aria-selected={isActive}
                 variant={isActive ? "primary" : "outline"}
                 size="s"
-                borderRadius="xl"
                 startIcon={<Icon className="size-3.5 shrink-0" aria-hidden="true" />}
                 onClick={() => onSelectCategory(cat.id)}
                 className={cn(
                   "shrink-0 rounded-full text-xs",
-                  !isActive && "bg-(--background)/60 text-(--color-dim-pastel) hover:text-(--foreground)"
+                  !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
-                {cat.label}
+                {t(cat.id)}
               </Button>
             )
           })}

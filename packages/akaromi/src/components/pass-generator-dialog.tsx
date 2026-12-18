@@ -8,11 +8,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiPasswordGenerator } from "./akaromi-password-generator"
-import { toast } from "sonner"
-
+import { useTranslations } from "next-intl"
 export interface PassGeneratorDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
@@ -20,6 +20,7 @@ export interface PassGeneratorDialogProps {
 }
 
 export function PassGeneratorDialog({ isOpen, onOpenChange, onApplyPassword }: PassGeneratorDialogProps): React.JSX.Element {
+  const t = useTranslations("akaromi.generator")
   const [generatedPassword, setGeneratedPassword] = useState("")
 
   const handleApply = () => {
@@ -37,7 +38,7 @@ export function PassGeneratorDialog({ isOpen, onOpenChange, onApplyPassword }: P
             <div className="flex size-8 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/60 text-(--foreground)">
               <IconSparkles className="size-4" />
             </div>
-            <DialogTitle>Password Generator</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
           </div>
         </DialogHeader>
 

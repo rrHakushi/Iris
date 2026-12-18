@@ -3,15 +3,14 @@
 import React, { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
-import { IconArrowDown, IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconFolderPlus, IconGripVertical, IconPencil, IconTrash } from "@NamelessLiberty/hephaestus/icons"
+import { toast } from "@NamelessLiberty/hephaestus"
+import { IconArrowDown, IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconFolderPlus, IconGripVertical, IconPencil, IconTrash, LazyIcon } from "@NamelessLiberty/hephaestus/icons"
 import { RELIQUARY_MAX_SIDEBAR_DEPTH, removeNodeFromSidebarTree, updateNodeInSidebarTree, validateSidebarTreeDepth, type ReliquarySidebarNode } from "@NamelessLiberty/shared"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
-import { Input } from "@workspace/ui/components/input"
-import { cn } from "@workspace/ui/lib/utils"
-import { DynamicIcon } from "@/components/iris-page/registry"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
 
@@ -368,17 +367,17 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
               setDropTarget(null)
             }}
             className={cn(
-              "flex items-center gap-2 rounded-xl border border-border/60 bg-card/70 px-2.5 py-1.5 transition-colors",
+              "flex items-center gap-2 rounded-xl border border-border/60 bg-surface/70 px-2.5 py-1.5 transition-colors",
               !isEditing && "cursor-grab active:cursor-grabbing",
               isDragging && "opacity-45",
               activeDrop === "before" && "border-t-2 border-t-primary",
               activeDrop === "after" && "border-b-2 border-b-primary",
-              activeDrop === "inside" && "border-primary bg-primary/10 ring-1 ring-primary"
+              activeDrop === "inside" && "border-primary bg-primary-vibrant/10 ring-1 ring-primary"
             )}
           >
-            <IconGripVertical className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
-            <span className="shrink-0 text-muted-foreground">
-              <DynamicIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />
+            <IconGripVertical className="size-3.5 shrink-0 text-grey-vibrant/70" aria-hidden="true" />
+            <span className="shrink-0 text-grey-vibrant">
+              <LazyIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />
             </span>
 
             {isEditing ? (
@@ -394,7 +393,7 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
                   }}
                   className="h-7 text-xs"
                 />
-                <Button type="button" size="icon-xs" variant="secondary" onPress={commitRename}>
+                <Button type="button" size="xs" variant="secondary" onClick={commitRename}>
                   <IconCheck className="size-3.5" />
                 </Button>
               </div>
@@ -410,29 +409,29 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
             <div className="flex shrink-0 items-center gap-0.5">
               <Button
                 type="button"
-                size="icon-xs"
+                size="xs"
                 variant="ghost"
                 aria-label={t("rename")}
-                onPress={() => {
+                onClick={() => {
                   setEditingNodeId(node.id)
                   setEditingLabel(node.label)
                 }}
               >
                 <IconPencil className="size-3.5" />
               </Button>
-              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("moveUp")} isDisabled={index === 0} onPress={() => setTree((prev) => moveSiblingInTree(prev, node.id, -1))}>
+              <Button type="button" size="xs" variant="ghost" aria-label={t("moveUp")} disabled={index === 0} onClick={() => setTree((prev) => moveSiblingInTree(prev, node.id, -1))}>
                 <IconArrowUp className="size-3.5" />
               </Button>
-              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("moveDown")} isDisabled={index === nodes.length - 1} onPress={() => setTree((prev) => moveSiblingInTree(prev, node.id, 1))}>
+              <Button type="button" size="xs" variant="ghost" aria-label={t("moveDown")} disabled={index === nodes.length - 1} onClick={() => setTree((prev) => moveSiblingInTree(prev, node.id, 1))}>
                 <IconArrowDown className="size-3.5" />
               </Button>
-              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("outdent")} isDisabled={depth <= 1} onPress={() => setTree((prev) => outdentNodeInTree(prev, node.id))}>
+              <Button type="button" size="xs" variant="ghost" aria-label={t("outdent")} disabled={depth <= 1} onClick={() => setTree((prev) => outdentNodeInTree(prev, node.id))}>
                 <IconArrowLeft className="size-3.5" />
               </Button>
-              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("indent")} isDisabled={index === 0 || depth >= RELIQUARY_MAX_SIDEBAR_DEPTH} onPress={() => setTree((prev) => indentNodeInTree(prev, node.id))}>
+              <Button type="button" size="xs" variant="ghost" aria-label={t("indent")} disabled={index === 0 || depth >= RELIQUARY_MAX_SIDEBAR_DEPTH} onClick={() => setTree((prev) => indentNodeInTree(prev, node.id))}>
                 <IconArrowRight className="size-3.5" />
               </Button>
-              <Button type="button" size="icon-xs" variant="ghost" aria-label={node.pageId ? t("deletePage") : t("deleteFolder")} onPress={() => setConfirmDeleteNode(node)} className="text-destructive hover:text-destructive">
+              <Button type="button" size="xs" variant="ghost" aria-label={node.pageId ? t("deletePage") : t("deleteFolder")} onClick={() => setConfirmDeleteNode(node)} className="text-negative-vibrant hover:text-negative-vibrant">
                 <IconTrash className="size-3.5" />
               </Button>
             </div>
@@ -445,30 +444,31 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange} className="sm:max-w-2xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
       </DialogHeader>
 
       <div className="space-y-4">
-        <p className="text-xs text-muted-foreground">{t("description")}</p>
+        <p className="text-xs text-grey-vibrant">{t("description")}</p>
 
         <form onSubmit={handleAddFolder} className="flex items-center gap-2">
           <Input value={newFolderName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFolderName(e.target.value)} placeholder={t("folderPlaceholder")} className="h-8 text-xs" />
-          <Button type="submit" size="sm" variant="outline" className="shrink-0 gap-1.5">
+          <Button type="submit" size="s" variant="outline" className="shrink-0 gap-1.5">
             <IconFolderPlus className="size-3.5" />
             <span>{t("addFolder")}</span>
           </Button>
         </form>
 
         {confirmDeleteNode && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-negative-vibrant/10 p-3 text-xs">
             <span className="font-medium text-foreground">{t("confirmDelete", { label: confirmDeleteNode.label })}</span>
             <div className="flex items-center gap-2">
-              <Button type="button" size="xs" variant="outline" onPress={() => setConfirmDeleteNode(null)}>
+              <Button type="button" size="xs" variant="outline" onClick={() => setConfirmDeleteNode(null)}>
                 {t("cancel")}
               </Button>
-              <Button type="button" size="xs" variant="destructive" isDisabled={saving} onPress={handleConfirmDelete}>
+              <Button type="button" size="xs" variant="destructive" disabled={saving} onClick={handleConfirmDelete}>
                 {t("confirm")}
               </Button>
             </div>
@@ -479,13 +479,14 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" onPress={() => onOpenChange(false)}>
+        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
           {t("cancel")}
         </Button>
-        <Button type="button" isDisabled={saving} onPress={handleSave}>
+        <Button type="button" disabled={saving} onClick={handleSave}>
           {t("save")}
         </Button>
       </DialogFooter>
+      </DialogContent>
     </Dialog>
   )
 }

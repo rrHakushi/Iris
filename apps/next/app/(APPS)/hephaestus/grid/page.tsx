@@ -51,7 +51,6 @@ function DemoCell({
     <Card
       variant="default"
       size="s"
-      borderRadius="m"
       className="h-full justify-between"
     >
       <CardHeader className="px-4">

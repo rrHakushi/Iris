@@ -9,6 +9,7 @@ import { borealisBooks } from "./borealis/books/books.ctrl"
 import { borealisCalendar } from "./borealis/calendar/calendar.ctrl"
 import { borealisEntities } from "./borealis/entities/entities.ctrl"
 import { borealisGames } from "./borealis/games/games.ctrl"
+import { borealisLibrary } from "./borealis/library/library.ctrl"
 import { borealisLists } from "./borealis/lists/lists.ctrl"
 import { borealisManga } from "./borealis/manga/manga.ctrl"
 import { borealisMovies } from "./borealis/movies/movies.ctrl"
@@ -59,6 +60,7 @@ const borealis = new Elysia({ name: "app:borealis" })
   .use(borealisCalendar)
   .use(borealisEntities)
   .use(borealisGames)
+  .use(borealisLibrary)
   .use(borealisLists)
   .use(borealisManga)
   .use(borealisMovies)

@@ -13,7 +13,7 @@ import { BrowseSearchBar } from "./browse-search-bar"
 import { BrowseRecentQueries } from "./browse-recent-queries"
 import { BrowseVisitedGrid } from "./browse-visited-grid"
 import { BrowseSearchResults, type SearchResultItem } from "./browse-search-results"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 
 type MusicBrowseType = "all" | "tracks" | "albums"
@@ -229,7 +229,7 @@ export function BrowsePageClient() {
         </h1>
 
         {/* Search-first Hephaestus Header Card */}
-        <Card variant="default" size="m" borderRadius="xl" className="gap-3 p-4 sm:p-5">
+        <Card variant="primary" size="m" className="gap-3 p-4 sm:p-5">
           <BrowseCategoryNav activeCategory={activeCategory} onSelectCategory={handleSelectCategory} className="w-full" />
 
           <BrowseSearchBar

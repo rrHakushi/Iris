@@ -14,7 +14,7 @@ printWidth = 240
 ignorePatterns = ["dist/", "node_modules/", ".next/", ".turbo/", "coverage/", "pnpm-lock.yaml", ".pnpm-store/", "releases/", "Docs/", "apps/elysia-old/", ".agents/", ".vscode/", "graphify-out/"]
 
 [fmt.sortTailwindcss]
-stylesheet = "packages/ui/src/styles/globals.css"
+stylesheet = "packages/hephaestus/src/styles/tailwind.css"
 functions = ["cn", "cva"]
 
 [lint]

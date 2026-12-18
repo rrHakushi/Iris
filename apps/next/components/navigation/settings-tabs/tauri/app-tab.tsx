@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState } from "react"
 import { IconAlertTriangle, IconMaximize, IconServer, IconZoomIn } from "@NamelessLiberty/hephaestus/icons"
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@NamelessLiberty/hephaestus"
-import { signOut } from "@/context/session-context"
-import { toast } from "sonner"
-
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, toast } from "@NamelessLiberty/hephaestus"
+import { signOut } from "@NamelessLiberty/eleuthia/context/session-context"
+import { useTranslations } from "next-intl"
 interface AppSettingsPayload {
   serverUrl: string | null
   zoom: number
@@ -29,6 +28,8 @@ function getTauriInvoke() {
 const ZOOM_PRESETS = [0.75, 0.9, 1.0, 1.1, 1.25, 1.5]
 
 export function AppSettingsTab(): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.tauri")
+  const t = useTranslations("navigation.settings.tauri")
   const [serverUrl, setServerUrl] = useState<string | null>(null)
   const [zoom, setZoom] = useState<number>(1.0)
   const [loading, setLoading] = useState(true)
@@ -99,23 +100,23 @@ export function AppSettingsTab(): React.JSX.Element {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h3 className="text-base font-semibold text-foreground">App</h3>
-        <p className="text-xs text-(--color-dim-pastel)">Manage your NamelessLiberty Tauri application settings and server connection.</p>
+        <h3 className="text-base font-semibold text-foreground">{t("title")}</h3>
+        <p className="text-xs text-(--color-grey-vibrant)">{t("description")}</p>
       </div>
 
       {/* Server Connection */}
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--surface)/50 p-4">
         <div className="flex items-center gap-2">
-          <IconServer className="size-4 text-primary" />
-          <span className="text-sm font-medium text-foreground">Server Connection</span>
+          <IconServer className="size-4 text-primary-vibrant" />
+          <span className="text-sm font-medium text-foreground">{t("serverConnection")}</span>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs text-(--color-dim-pastel)">Connected server</p>
+            <p className="text-xs text-(--color-grey-vibrant)">{t("connectedServer")}</p>
             <p className="truncate font-mono text-xs text-foreground">{loading ? "Loading..." : serverUrl || (typeof window !== "undefined" ? window.location.origin : "Not configured")}</p>
           </div>
           <Button type="button" variant="destructive" onClick={() => setConfirmOpen(true)} className="shrink-0">
-            Change Server
+            {tUi("changeServer")}
           </Button>
         </div>
       </div>
@@ -124,13 +125,13 @@ export function AppSettingsTab(): React.JSX.Element {
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-(--surface)/50 p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <IconZoomIn className="size-4 text-primary" />
-            <span className="text-sm font-medium text-foreground">UI Zoom</span>
+            <IconZoomIn className="size-4 text-primary-vibrant" />
+            <span className="text-sm font-medium text-foreground">{t("uiZoom")}</span>
           </div>
-          <span className="font-mono text-xs font-semibold text-primary">{Math.round(zoom * 100)}%</span>
+          <span className="font-mono text-xs font-semibold text-primary-vibrant">{Math.round(zoom * 100)}%</span>
         </div>
 
-        <input type="range" min={50} max={200} step={5} value={Math.round(zoom * 100)} onChange={(e) => void handleZoomChange(Number(e.target.value) / 100)} className="w-full cursor-pointer accent-primary" aria-label="UI Zoom percentage" />
+        <input type="range" min={50} max={200} step={5} value={Math.round(zoom * 100)} onChange={(e) => void handleZoomChange(Number(e.target.value) / 100)} className="w-full cursor-pointer accent-primary" aria-label={t("uiZoomPercentage")} />
 
         <div className="flex flex-wrap gap-1.5">
           {ZOOM_PRESETS.map((preset) => {
@@ -148,14 +149,14 @@ export function AppSettingsTab(): React.JSX.Element {
       {!isMobilePlatform && (
         <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-(--surface)/50 p-4">
           <div className="flex items-center gap-2.5">
-            <IconMaximize className="size-4 shrink-0 text-primary" />
+            <IconMaximize className="size-4 shrink-0 text-primary-vibrant" />
             <div>
-              <p className="text-sm font-medium text-foreground">Window Layout</p>
-              <p className="text-xs text-(--color-dim-pastel)">Reset saved window size and screen position to default (1280×800).</p>
+              <p className="text-sm font-medium text-foreground">{t("windowLayout")}</p>
+              <p className="text-xs text-(--color-grey-vibrant)">Reset saved window size and screen position to default (1280×800).</p>
             </div>
           </div>
           <Button type="button" variant="outline" onClick={() => void handleResetWindow()} className="shrink-0">
-            Reset Window
+            {tUi("resetWindow")}
           </Button>
         </div>
       )}
@@ -165,23 +166,23 @@ export function AppSettingsTab(): React.JSX.Element {
         <DialogContent className="max-w-md">
           <div className="flex flex-col gap-4 p-1">
             <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-negative-vibrant/15 text-negative-vibrant">
                 <IconAlertTriangle className="size-5" />
               </div>
               <div className="flex flex-col gap-1">
                 <DialogTitle className="text-base font-semibold">Change Server &amp; Log Out?</DialogTitle>
-                <DialogDescription className="text-xs text-(--color-dim-pastel)">
-                  Switching servers will log you out of your current account, clear all local app data and cached sessions, and return you to the server setup screen.
+                <DialogDescription className="text-xs text-(--color-grey-vibrant)">
+                  {tUi("switchServerWarning")}
                 </DialogDescription>
               </div>
             </div>
 
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" disabled={switching} onClick={() => setConfirmOpen(false)}>
-                Cancel
+                {tUi("cancel")}
               </Button>
               <Button type="button" variant="destructive" disabled={switching} onClick={() => void handleConfirmChangeServer()}>
-                {switching ? "Disconnecting..." : "Log Out & Change Server"}
+                {switching ? tUi("disconnecting") : tUi("logoutChangeServer")}
               </Button>
             </div>
           </div>

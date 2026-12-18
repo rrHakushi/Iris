@@ -31,7 +31,8 @@ export function setSessionCookies(cookieBag: SessionCookieBag | undefined, token
     sameSite: "lax",
     path: "/",
     secure: isSecure,
-    maxAge: ELEUTHIA_SESSION.ACCESS_TOKEN_TTL_SECONDS,
+    // Expire slightly before server-side accessExpiresAt so SSR proxy refreshes before 401s
+    maxAge: Math.max(60, ELEUTHIA_SESSION.ACCESS_TOKEN_TTL_SECONDS - 30),
     ...domainOpt,
   })
 

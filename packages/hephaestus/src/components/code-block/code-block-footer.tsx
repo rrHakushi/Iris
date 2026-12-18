@@ -17,7 +17,7 @@ export function CodeBlockFooter({ className, ...props }: CodeBlockFooterProps) {
     <div
       data-slot="code-block-footer"
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-2 border-t border-(--border) px-4 py-2 text-xs text-(--color-dim-pastel)",
+        "flex min-w-0 shrink-0 items-center gap-2 border-t border-(--border) px-4 py-2 text-xs text-(--color-grey-vibrant)",
         "group-data-[size=s]/code-block:px-3 group-data-[size=s]/code-block:py-1.5",
         className
       )}

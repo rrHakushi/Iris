@@ -1,11 +1,10 @@
 "use client"
 
 import React, { useState } from "react"
-import { Badge, Button, Spinner } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconCloudDownload, IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
 import type { UserConnectionItem } from "../../account/connections/types"
 import { ImportMediaDialog, type ImportMediaTypeOption } from "./import-media-dialog"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { useTranslations } from "next-intl"
 
@@ -103,8 +102,8 @@ export function ProviderImportCard({ config, connection, onOpenManualConnect }: 
                       <span>{connection?.displayName || t("connected")}</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 text-[11px] text-(--color-dim-pastel)">
-                      <span className="h-1.5 w-1.5 rounded-full bg-(--color-dim-pastel)/40" />
+                    <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
+                      <span className="h-1.5 w-1.5 rounded-full bg-(--color-grey-vibrant)/40" />
                       <span>{t("notConnected")}</span>
                     </div>
                   )}

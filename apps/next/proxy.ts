@@ -34,12 +34,20 @@ function upsertCookieInHeader(cookieHeader: string | null, name: string, value: 
   return parts.join("; ")
 }
 
-export default async function proxy(request: NextRequest) {
-  const sessionCookie = request.cookies.get("session")?.value
-  const refreshCookie = request.cookies.get("refresh_token")?.value
+type RefreshProxyResult =
+  | { status: "ok"; setCookies: string[]; newSessionVal: string | null }
+  | { status: "unauthorized" }
+  | { status: "error" }
 
-  // Transparently refresh expired/missing access cookie when a refresh_token cookie exists
-  if (!sessionCookie && refreshCookie) {
+const inFlightProxyRefreshes = new Map<string, Promise<RefreshProxyResult>>()
+
+async function performProxyRefresh(refreshCookie: string, request: NextRequest): Promise<RefreshProxyResult> {
+  const existing = inFlightProxyRefreshes.get(refreshCookie)
+  if (existing) {
+    return existing
+  }
+
+  const promise = (async (): Promise<RefreshProxyResult> => {
     try {
       const refreshHeaders: Record<string, string> = {
         "Content-Type": "application/json",
@@ -60,34 +68,62 @@ export default async function proxy(request: NextRequest) {
       if (refreshRes.ok) {
         const setCookies = extractSetCookieHeaders(refreshRes.headers)
         const newSessionVal = parseSessionCookieValue(setCookies)
-
-        const forwardedHeaders = new Headers(request.headers)
-        if (newSessionVal) {
-          forwardedHeaders.set("cookie", upsertCookieInHeader(request.headers.get("cookie"), "session", newSessionVal))
-        }
-
-        const response = NextResponse.next({
-          request: {
-            headers: forwardedHeaders,
-          },
-        })
-
-        for (const sc of setCookies) {
-          response.headers.append("set-cookie", sc)
-        }
-        return response
+        return { status: "ok", setCookies, newSessionVal }
       }
 
       if (refreshRes.status === 401) {
-        const response = NextResponse.next()
-        const { cookieDomain, isSecure } = getDomainConfig()
-        const domainOpt = cookieDomain ? { domain: cookieDomain } : {}
-        response.cookies.set("session", "", { path: "/", httpOnly: true, secure: isSecure, sameSite: "lax", maxAge: 0, ...domainOpt })
-        response.cookies.set("refresh_token", "", { path: "/", httpOnly: true, secure: isSecure, sameSite: "lax", maxAge: 0, ...domainOpt })
-        return response
+        return { status: "unauthorized" }
       }
+
+      return { status: "error" }
     } catch {
-      /* fail open to unauthenticated state if backend unreachable */
+      return { status: "error" }
+    } finally {
+      setTimeout(() => {
+        if (inFlightProxyRefreshes.get(refreshCookie) === promise) {
+          inFlightProxyRefreshes.delete(refreshCookie)
+        }
+      }, 5_000)
+    }
+  })()
+
+  inFlightProxyRefreshes.set(refreshCookie, promise)
+  return promise
+}
+
+export default async function proxy(request: NextRequest) {
+  const sessionCookie = request.cookies.get("session")?.value
+  const refreshCookie = request.cookies.get("refresh_token")?.value
+
+  // Transparently refresh expired/missing access cookie when a refresh_token cookie exists
+  if (!sessionCookie && refreshCookie) {
+    const result = await performProxyRefresh(refreshCookie, request)
+
+    if (result.status === "ok") {
+      const forwardedHeaders = new Headers(request.headers)
+      if (result.newSessionVal) {
+        forwardedHeaders.set("cookie", upsertCookieInHeader(request.headers.get("cookie"), "session", result.newSessionVal))
+      }
+
+      const response = NextResponse.next({
+        request: {
+          headers: forwardedHeaders,
+        },
+      })
+
+      for (const sc of result.setCookies) {
+        response.headers.append("set-cookie", sc)
+      }
+      return response
+    }
+
+    if (result.status === "unauthorized") {
+      const response = NextResponse.next()
+      const { cookieDomain, isSecure } = getDomainConfig()
+      const domainOpt = cookieDomain ? { domain: cookieDomain } : {}
+      response.cookies.set("session", "", { path: "/", httpOnly: true, secure: isSecure, sameSite: "lax", maxAge: 0, ...domainOpt })
+      response.cookies.set("refresh_token", "", { path: "/", httpOnly: true, secure: isSecure, sameSite: "lax", maxAge: 0, ...domainOpt })
+      return response
     }
   }
 

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { memo } from "react"
+import { useTranslations } from "next-intl"
 import { IconExternalLink, IconInfoCircle } from "@NamelessLiberty/hephaestus/icons"
 import { Card, Separator, cn } from "@NamelessLiberty/hephaestus"
 import type { InfoboxItem } from "./types"
@@ -11,12 +12,14 @@ export interface KiroshiInfoboxProps {
 }
 
 export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, className }: KiroshiInfoboxProps): React.JSX.Element | null {
+  const t = useTranslations("kiroshi.infobox")
+
   if (!infoboxes || infoboxes.length === 0) return null
 
   return (
-    <aside className={cn("w-full shrink-0 space-y-4 lg:w-80", className)} aria-label="Knowledge Panel">
+    <aside className={cn("w-full shrink-0 space-y-4 lg:w-80", className)} aria-label={t("knowledgePanel")}>
       {infoboxes.map((ib, idx) => (
-        <Card key={`${ib.infobox}-${idx}`} borderRadius="xl" className="gap-3.5 p-4 text-start">
+        <Card key={`${ib.infobox}-${idx}`} className="gap-3.5 p-4 text-start">
           {ib.img_src && (
             <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-(--accent)/40">
               <img
@@ -32,12 +35,12 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
           )}
 
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs text-(--color-dim-pastel)">
+            <div className="flex items-center gap-1.5 text-xs text-(--color-grey-vibrant)">
               <IconInfoCircle className="size-3.5 shrink-0" />
-              <span className="font-medium">Knowledge Panel</span>
+              <span className="font-medium">{t("knowledgePanel")}</span>
             </div>
             <h3 className="text-base leading-snug font-bold text-(--foreground)">{ib.infobox}</h3>
-            {ib.content && <p className="mt-1 line-clamp-6 text-xs leading-relaxed text-(--color-dim-pastel)">{ib.content}</p>}
+            {ib.content && <p className="mt-1 line-clamp-6 text-xs leading-relaxed text-(--color-grey-vibrant)">{ib.content}</p>}
           </div>
 
           {ib.attributes && ib.attributes.length > 0 && (
@@ -51,7 +54,7 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
                   if (!label && !value) return null
                   return (
                     <div key={aIdx} className="flex justify-between gap-2">
-                      <span className="shrink-0 text-(--color-dim-pastel)">{label}</span>
+                      <span className="shrink-0 text-(--color-grey-vibrant)">{label}</span>
                       <span className="text-end font-medium break-all text-(--foreground)">{typeof value === "string" ? value : JSON.stringify(value)}</span>
                     </div>
                   )
@@ -70,11 +73,9 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
                     <a
                       key={uIdx}
                       href={u.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-medium text-(--color-primary-vibrant) hover:underline"
                     >
-                      <span>{u.title || "Reference"}</span>
+                      <span>{u.title || t("reference")}</span>
                       <IconExternalLink className="size-3" />
                     </a>
                   )

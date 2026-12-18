@@ -349,7 +349,7 @@ export function RegisterForm({
                   size="icon-xs"
                   disabled={loading}
                   onClick={() => setIsGeneratorOpen(true)}
-                  aria-label="Generate Password"
+                  aria-label={t("generatePassword")}
                 >
                   <IconSparkles className="size-3.5" />
                 </InputGroupButton>

@@ -102,7 +102,6 @@ export function BrowseCategoryNav({ activeCategory, onSelectCategory, className 
               type="button"
               variant={isActive ? "primary" : "outline"}
               size="s"
-              borderRadius="xl"
               startIcon={<Icon className="size-3.5" aria-hidden="true" />}
               aria-current={isActive ? "page" : undefined}
               id={`tab-${cat.key}`}
@@ -122,7 +121,7 @@ export function BrowseCategoryNav({ activeCategory, onSelectCategory, className 
               }}
               className={cn(
                 "shrink-0 rounded-full text-xs",
-                !isActive && "bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
+                !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
               )}
             >
               {getCategoryLabel(cat.key, t)}

@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 import {
   Badge,
   Card,
@@ -20,6 +21,7 @@ export interface ConnectionsTabProps {
 }
 
 export function ConnectionsTab({ username, connections = [], isOwner }: ConnectionsTabProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.connections")
   return (
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
       {/* Left Column: Connected Integrations */}
@@ -28,14 +30,14 @@ export function ConnectionsTab({ username, connections = [], isOwner }: Connecti
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
               <IconLink className="size-4 text-(--color-primary-vibrant)" />
-              Connected Third-Party Services
+              {t("title")}
             </CardTitle>
-            <CardDescription className="text-xs text-(--color-dim-pastel)">External platforms and accounts linked to @{username}&apos;s profile.</CardDescription>
+            <CardDescription className="text-xs text-(--color-grey-vibrant)">{t("description", { username })}</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-3">
             {connections.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-dim-pastel)">No public integrations connected to this profile.</div>
+              <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-grey-vibrant)">{t("empty")}</div>
             ) : (
               <div className="space-y-2.5">
                 {connections.map((conn) => (
@@ -47,9 +49,9 @@ export function ConnectionsTab({ username, connections = [], isOwner }: Connecti
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-(--foreground) capitalize">{conn.provider.toLowerCase()}</span>
-                          <Badge className="h-4 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">Connected</Badge>
+                          <Badge className="h-4 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">{t("connectedBadge")}</Badge>
                         </div>
-                        <span className="text-[11px] text-(--color-dim-pastel)">{conn.displayName || "Linked account"}</span>
+                        <span className="text-[11px] text-(--color-grey-vibrant)">{conn.displayName || t("linkedAccount")}</span>
                       </div>
                     </div>
 
@@ -58,7 +60,7 @@ export function ConnectionsTab({ username, connections = [], isOwner }: Connecti
                         href={conn.profileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex size-7 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-dim-pastel) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
+                        className="flex size-7 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
                       >
                         <IconExternalLink className="size-3.5" />
                       </a>

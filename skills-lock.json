@@ -128,6 +128,13 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "ui-ux-pro-max": {
+      "commit": "a1f412b4217817b7a6425351b3e8611aa1c4489e",
+      "computedHash": "587e5d39a5acee5fa6405752bf4defa79c277e6a56b7e3febc64c700b8d606f1",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
     "vercel-react-best-practices": {
       "computedHash": "",
       "skillPath": "skills/react-best-practices/SKILL.md",

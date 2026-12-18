@@ -17,11 +17,6 @@ export type CardSize = "s" | "m" | "l"
 export type CardVariant = "default" | "outline" | "filled" | "ghost"
 
 /**
- * Supported border radius tokens for {@link Card}.
- */
-export type CardBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link Card}.
  */
 export type CardEffect = "none" | "frost" | "blur"
@@ -31,7 +26,7 @@ export type CardEffect = "none" | "frost" | "blur"
  */
 export const cardVariants = cva(
   [
-    "group/card flex flex-col gap-(--card-spacing) overflow-hidden py-(--card-spacing)",
+    "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--radius-md) py-(--card-spacing)",
     "text-sm text-(--foreground) transition-colors duration-150",
     "has-[>img:first-child]:pt-0",
   ].join(" "),
@@ -48,13 +43,6 @@ export const cardVariants = cva(
         m: "[--card-spacing:1.25rem]",
         l: "[--card-spacing:1.5rem]",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -65,7 +53,6 @@ export const cardVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "m",
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -80,20 +67,17 @@ export type CardProps = React.ComponentPropsWithoutRef<"div"> &
     variant?: CardVariant
     /** Internal spacing preset. Defaults to `"m"`. */
     size?: CardSize
-    /** Border radius token. Defaults to `"l"`. */
-    borderRadius?: CardBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: CardEffect
   }
 
 /**
- * Container card with configurable surface variant, spacing preset, border radius, and glass effect.
+ * Container card with configurable surface variant, spacing preset, and glass effect.
  */
 export function Card({
   className,
   variant = "default",
   size = "m",
-  borderRadius = "l",
   effect = "none",
   ...props
 }: CardProps) {
@@ -103,7 +87,7 @@ export function Card({
       data-size={size}
       data-variant={variant}
       className={cn(
-        cardVariants({ variant, size, borderRadius, effect }),
+        cardVariants({ variant, size, effect }),
         className
       )}
       {...props}

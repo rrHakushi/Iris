@@ -1,7 +1,6 @@
-import React, { useEffect } from "react"
+import React from "react"
 import ReactDOM from "react-dom/client"
-import { AlertBus, AlertBusProvider, useAlertBus } from "@NamelessLiberty/hephaestus"
-import { registerAlertBusHandlers } from "../../shims/sonner"
+import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
 import "./style.css"
 import App from "./App"
 
@@ -12,18 +11,11 @@ if (new URLSearchParams(window.location.search).get("mode") === "unlock") {
   document.documentElement.classList.add("is-unlock-window")
 }
 
-function AlertBusBridge() {
-  const { addAlert, removeAlert } = useAlertBus()
-  useEffect(() => registerAlertBusHandlers(addAlert, removeAlert), [addAlert, removeAlert])
-  return null
-}
-
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AlertBusProvider>
-      <AlertBusBridge />
       <App />
-      <AlertBus position="bottom-center" />
+      <AlertBus />
     </AlertBusProvider>
   </React.StrictMode>
 )

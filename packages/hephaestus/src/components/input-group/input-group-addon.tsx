@@ -19,7 +19,7 @@ export type InputGroupAddonAlign =
  * Class-variance-authority definition for {@link InputGroupAddon}.
  */
 export const inputGroupAddonVariants = cva(
-  "flex shrink-0 cursor-text items-center justify-center gap-1.5 text-sm font-medium text-(--color-dim-pastel) select-none [&_svg:not([class*='size-'])]:size-4",
+  "flex shrink-0 cursor-text items-center justify-center gap-1.5 text-sm font-medium text-(--color-grey-vibrant) select-none [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {

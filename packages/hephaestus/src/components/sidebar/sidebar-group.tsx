@@ -38,7 +38,7 @@ export function SidebarGroupLabel({
     <div
       data-slot="sidebar-group-label"
       className={cn(
-        "flex items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-(--color-dim-pastel) uppercase select-none",
+        "flex items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase select-none",
         "group-data-[collapsible=icon]/sidebar:hidden",
         className
       )}

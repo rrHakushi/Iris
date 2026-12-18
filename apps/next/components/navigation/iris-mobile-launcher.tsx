@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import {
   Badge,
   ScrollContainer,
@@ -57,13 +57,13 @@ function renderMobileSubItems(
                   onClick={() => (child.href ? handleNavigate(child.href, child.onClick) : toggleItem(subKey))}
                   className={cn(
                     "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-colors",
-                    isSubActive ? "bg-primary/15 font-semibold text-primary" : isNestedActive ? "font-semibold text-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                    isSubActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : isNestedActive ? "font-semibold text-foreground" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
                   )}
                 >
                   {child.icon && <span className="shrink-0 [&>svg]:size-3.5">{child.icon}</span>}
                   <span className="truncate">{child.label}</span>
                 </button>
-                <button type="button" onClick={() => toggleItem(subKey)} className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/50 hover:text-foreground">
+                <button type="button" onClick={() => toggleItem(subKey)} className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-grey-vibrant hover:bg-accent/50 hover:text-foreground">
                   <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isSubOpen && "rotate-180")} />
                 </button>
               </div>
@@ -79,7 +79,7 @@ function renderMobileSubItems(
             onClick={() => handleNavigate(child.href, child.onClick)}
             className={cn(
               "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-colors",
-              isSubActive ? "bg-primary/15 font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+              isSubActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
             )}
           >
             <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -231,7 +231,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
                                 onClick={() => (item.href ? handleNavigate(item.href) : toggleItem(itemKey))}
                                 className={cn(
                                   "flex min-w-0 flex-1 cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-medium transition-colors",
-                                  isDirectActive ? "bg-primary/15 font-semibold text-primary" : isChildActive ? "font-medium text-(--foreground)" : "text-(--foreground) hover:bg-(--accent)"
+                                  isDirectActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : isChildActive ? "font-medium text-(--foreground)" : "text-(--foreground) hover:bg-(--accent)"
                                 )}
                               >
                                 <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -269,7 +269,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
                           onClick={() => handleNavigate(item.href)}
                           className={cn(
                             "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-medium transition-colors",
-                            isActive ? "bg-primary/15 font-semibold text-primary" : "text-(--foreground) hover:bg-(--accent)"
+                            isActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-(--foreground) hover:bg-(--accent)"
                           )}
                         >
                           <span className="flex min-w-0 flex-1 items-center gap-2.5">

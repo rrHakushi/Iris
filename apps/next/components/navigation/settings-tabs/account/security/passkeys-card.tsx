@@ -2,12 +2,10 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import { useTranslations } from "next-intl"
-import { Button, Input, Badge, Spinner } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Badge, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconFingerprint, IconPlus, IconTrash, IconKey, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
 import { startRegistration } from "@simplewebauthn/browser"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
-
 export interface PasskeyItem {
   id: string
   name: string | null
@@ -128,7 +126,7 @@ export function PasskeysCard(): React.JSX.Element {
     <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconFingerprint className="size-4" />
           </div>
           <div className="flex min-w-0 items-center gap-2">
@@ -150,7 +148,7 @@ export function PasskeysCard(): React.JSX.Element {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
           <IconAlertTriangle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -158,7 +156,7 @@ export function PasskeysCard(): React.JSX.Element {
 
       {/* Add Passkey Inline Form */}
       {showAddInput && (
-        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5 duration-150 fade-in-50">
+        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary-vibrant/5 p-3.5 duration-150 fade-in-50">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">{t("registerNewPasskey")}</span>
             <button
@@ -167,7 +165,7 @@ export function PasskeysCard(): React.JSX.Element {
                 setShowAddInput(false)
                 setPasskeyName("")
               }}
-              className="cursor-pointer text-[11px] text-(--color-dim-pastel) hover:text-foreground"
+              className="cursor-pointer text-[11px] text-(--color-grey-vibrant) hover:text-foreground"
             >
               {t("cancel")}
             </button>
@@ -180,25 +178,25 @@ export function PasskeysCard(): React.JSX.Element {
               <span>{isRegistering ? t("prompting") : t("register")}</span>
             </Button>
           </div>
-          <p className="text-[11px] leading-relaxed text-(--color-dim-pastel)">{t("passkeyPromptDesc")}</p>
+          <p className="text-[11px] leading-relaxed text-(--color-grey-vibrant)">{t("passkeyPromptDesc")}</p>
         </form>
       )}
 
       {/* Passkeys List */}
       <div className="space-y-2 pt-0.5">
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-xs text-(--color-dim-pastel)">
+          <div className="flex items-center justify-center gap-2 py-6 text-xs text-(--color-grey-vibrant)">
             <Spinner className="size-4" />
             <span>{t("loadingPasskeys")}</span>
           </div>
         ) : passkeys.length === 0 ? (
           <div className="flex flex-col items-center justify-center space-y-2 rounded-xl border border-dashed border-border/70 bg-background/40 p-4 py-6 text-center">
-            <div className="flex size-10 items-center justify-center rounded-full bg-(--accent) text-(--color-dim-pastel)">
+            <div className="flex size-10 items-center justify-center rounded-full bg-(--accent) text-(--color-grey-vibrant)">
               <IconKey className="size-5" />
             </div>
             <div className="space-y-0.5">
               <p className="text-xs font-semibold text-foreground">{t("noPasskeysRegistered")}</p>
-              <p className="max-w-xs text-[11px] text-(--color-dim-pastel)">{t("noPasskeysDesc")}</p>
+              <p className="max-w-xs text-[11px] text-(--color-grey-vibrant)">{t("noPasskeysDesc")}</p>
             </div>
           </div>
         ) : (
@@ -211,12 +209,12 @@ export function PasskeysCard(): React.JSX.Element {
               return (
                 <div key={pk.id} className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-(--accent)/30 sm:p-3.5">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
                       <IconKey className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <span className="block truncate text-xs font-semibold text-foreground">{displayName}</span>
-                      <p className="text-[11px] text-(--color-dim-pastel)">{t("addedOn", { date: formattedDate })}</p>
+                      <p className="text-[11px] text-(--color-grey-vibrant)">{t("addedOn", { date: formattedDate })}</p>
                     </div>
                   </div>
 
@@ -226,7 +224,7 @@ export function PasskeysCard(): React.JSX.Element {
                     iconOnly
                     disabled={isDeleting}
                     onClick={() => handleDeletePasskey(pk.id, pk.name)}
-                    className="shrink-0 text-(--color-dim-pastel) hover:bg-destructive/10 hover:text-destructive"
+                    className="shrink-0 text-(--color-grey-vibrant) hover:bg-negative-vibrant/10 hover:text-negative-vibrant"
                     aria-label={t("deletePasskeyAria", { name: displayName })}
                   >
                     {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}

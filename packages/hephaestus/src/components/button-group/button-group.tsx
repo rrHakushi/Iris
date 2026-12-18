@@ -7,7 +7,6 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 import { ButtonGroupContext } from "./button-group-context"
 import type {
-  ButtonBorderRadius,
   ButtonEffect,
   ButtonGroupContextValue,
   ButtonSize,
@@ -107,8 +106,6 @@ export interface ButtonGroupProps
   size?: ButtonSize
   /** Optional variant propagated to child {@link Button} components unless overridden. */
   variant?: ButtonVariant
-  /** Optional border radius propagated to child {@link Button} components unless overridden. */
-  borderRadius?: ButtonBorderRadius
   /** Optional effect propagated to child {@link Button} components unless overridden. */
   effect?: ButtonEffect
   /** Disables all child {@link Button} components in the group when `true`. */
@@ -147,7 +144,6 @@ export function ButtonGroup({
   orientation = "horizontal",
   size = "m",
   variant,
-  borderRadius,
   effect,
   disabled,
   attached = true,
@@ -158,8 +154,8 @@ export function ButtonGroup({
   ...props
 }: ButtonGroupProps) {
   const contextValue = React.useMemo<ButtonGroupContextValue>(
-    () => ({ size, variant, borderRadius, effect, disabled }),
-    [size, variant, borderRadius, effect, disabled]
+    () => ({ size, variant, effect, disabled }),
+    [size, variant, effect, disabled]
   )
 
   return (

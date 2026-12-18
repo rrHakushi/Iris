@@ -1,12 +1,11 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import { useSession } from "@/context/session-context"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { IconHeart } from "@NamelessLiberty/hephaestus/icons"
-import { Button, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
-import { toast } from "sonner"
+import { Button, Tooltip, TooltipContent, TooltipTrigger, cn, toast } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 
 export type FavoriteType = "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER" | "CHARACTER" | "PERSON" | "STUDIO" | "USER"
 
@@ -14,8 +13,8 @@ export interface FavoriteButtonProps {
   targetId: number
   type: FavoriteType
   title?: string
-  variant?: "default" | "secondary" | "outline" | "ghost"
-  size?: "default" | "sm" | "xs" | "icon" | "icon-sm"
+  variant?: "primary" | "secondary" | "outline" | "ghost"
+  size?: "primary" | "sm" | "xs" | "icon" | "icon-sm"
   showLabel?: boolean
   className?: string
 }
@@ -213,11 +212,11 @@ export function FavoriteButton({ targetId, type, title, variant = "secondary", s
       onClick={handleToggleFavorite}
       className={cn(
         "transition-none",
-        isFavorited ? "text-primary hover:text-primary" : "text-(--foreground) hover:text-primary",
+        isFavorited ? "text-primary-vibrant hover:text-primary-vibrant" : "text-(--foreground) hover:text-primary-vibrant",
         className
       )}
     >
-      <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary")} aria-hidden="true" />
+      <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary-vibrant")} aria-hidden="true" />
       {showLabel && <span className="text-xs font-semibold">{isFavorited ? "Favorited" : "Favorite"}</span>}
     </Button>
   )

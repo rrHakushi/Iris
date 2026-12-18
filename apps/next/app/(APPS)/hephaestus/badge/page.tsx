@@ -8,7 +8,6 @@ import {
   Separator,
 } from "@NamelessLiberty/hephaestus"
 import type {
-  BadgeBorderRadius,
   BadgeEffect,
   BadgeSize,
   BadgeVariant,
@@ -27,7 +26,6 @@ const VARIANTS: BadgeVariant[] = [
   "info",
 ]
 const SIZES: BadgeSize[] = ["xs", "s", "m", "l"]
-const RADII: BadgeBorderRadius[] = ["none", "s", "m", "l", "xl", "full"]
 const EFFECTS: BadgeEffect[] = ["none", "frost", "blur"]
 
 function OptionRow<T extends string>({
@@ -43,7 +41,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
           <Button
@@ -62,7 +60,6 @@ function OptionRow<T extends string>({
 function BadgePlayground() {
   const [variant, setVariant] = React.useState<BadgeVariant>("primary")
   const [size, setSize] = React.useState<BadgeSize>("s")
-  const [borderRadius, setBorderRadius] = React.useState<BadgeBorderRadius>("full")
   const [effect, setEffect] = React.useState<BadgeEffect>("none")
 
   return (
@@ -73,7 +70,6 @@ function BadgePlayground() {
         <Badge
           variant={variant}
           size={size}
-          borderRadius={borderRadius}
           effect={effect}
           startIcon={<IconSparkles />}
         >
@@ -89,12 +85,6 @@ function BadgePlayground() {
           onChange={setVariant}
         />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
-        <OptionRow
-          label="Border Radius"
-          options={RADII}
-          value={borderRadius}
-          onChange={setBorderRadius}
-        />
         <OptionRow label="Effect" options={EFFECTS} value={effect} onChange={setEffect} />
       </div>
     </section>
@@ -106,7 +96,7 @@ export default function BadgeShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Badge</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Status pills and labels with semantic variants, sizes, border radii, and surface effects.
         </p>
       </header>

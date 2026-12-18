@@ -43,6 +43,11 @@ RUN --mount=type=secret,id=app_env,target=/app/.env \
     src/index.ts
 
 # ==========================================
+# Static ffmpeg / ffprobe Stage
+# ==========================================
+FROM mwader/static-ffmpeg:7.1 AS ffmpeg
+
+# ==========================================
 # Runner Stage (Distroless Non-Root)
 # ==========================================
 FROM gcr.io/distroless/base-debian12:nonroot
@@ -53,6 +58,8 @@ ARG APP_VERSION
 LABEL org.opencontainers.image.title="NamelessLiberty-Elysia" \
       org.opencontainers.image.version="${APP_VERSION}"
 
+COPY --from=ffmpeg /ffmpeg /usr/local/bin/ffmpeg
+COPY --from=ffmpeg /ffprobe /usr/local/bin/ffprobe
 COPY --from=pruner --chown=nonroot:nonroot /app/out/json/apps/elysia/package.json ./package.json
 COPY --from=pruner --chown=nonroot:nonroot /app/iris.json ./iris.json
 COPY --from=builder --chown=nonroot:nonroot /app/apps/elysia/server ./server

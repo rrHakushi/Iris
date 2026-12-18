@@ -26,7 +26,7 @@ function SeparatorPlayground() {
       <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
 
       <div className="rounded-(--radius-md) border border-(--border) bg-(--background) p-6 text-start">
-        <p className="text-sm text-(--color-dim-pastel)">Content above separator</p>
+        <p className="text-sm text-(--color-grey-vibrant)">Content above separator</p>
         <Separator
           lineStyle={lineStyle}
           thickness={thickness}
@@ -35,12 +35,12 @@ function SeparatorPlayground() {
         >
           {showLabel ? "SECTION" : undefined}
         </Separator>
-        <p className="text-sm text-(--color-dim-pastel)">Content below separator</p>
+        <p className="text-sm text-(--color-grey-vibrant)">Content below separator</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-start">
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Line Style</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Line Style</span>
           <ButtonGroup size="xs" variant="outline">
             {LINE_STYLES.map((ls) => (
               <Button key={ls} active={lineStyle === ls} onClick={() => setLineStyle(ls)}>
@@ -51,7 +51,7 @@ function SeparatorPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Thickness</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Thickness</span>
           <ButtonGroup size="xs" variant="outline">
             {THICKNESSES.map((t) => (
               <Button key={t} active={thickness === t} onClick={() => setThickness(t)}>
@@ -62,7 +62,7 @@ function SeparatorPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Spacing</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Spacing</span>
           <ButtonGroup size="xs" variant="outline">
             {SPACINGS.map((sp) => (
               <Button key={sp} active={spacing === sp} onClick={() => setSpacing(sp)}>
@@ -73,7 +73,7 @@ function SeparatorPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Label Position</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Label Position</span>
           <ButtonGroup size="xs" variant="outline">
             {LABEL_POSITIONS.map((pos) => (
               <Button key={pos} active={labelPosition === pos} onClick={() => setLabelPosition(pos)}>
@@ -84,7 +84,7 @@ function SeparatorPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-dim-pastel)">Label</span>
+          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Label</span>
           <Button size="xs" variant={showLabel ? "primary" : "outline"} onClick={() => setShowLabel((v) => !v)}>
             label: {String(showLabel)}
           </Button>
@@ -99,7 +99,7 @@ export default function SeparatorShowcasePage() {
     <div className="space-y-8">
       <header className="space-y-1 text-start">
         <h2 className="font-heading text-2xl font-semibold">Separator</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Horizontal and vertical visual or semantic dividers supporting stroke styles,
           thickness, spacing, and inline labels.
         </p>
@@ -115,13 +115,13 @@ export default function SeparatorShowcasePage() {
         <div className="space-y-5 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
           {LINE_STYLES.map((ls) => (
             <div key={ls} className="space-y-2">
-              <span className="font-mono text-xs text-(--color-dim-pastel)">lineStyle=&quot;{ls}&quot;</span>
+              <span className="font-mono text-xs text-(--color-grey-vibrant)">lineStyle=&quot;{ls}&quot;</span>
               <Separator lineStyle={ls} />
             </div>
           ))}
           {THICKNESSES.map((t) => (
             <div key={t} className="space-y-2">
-              <span className="font-mono text-xs text-(--color-dim-pastel)">thickness=&quot;{t}&quot;</span>
+              <span className="font-mono text-xs text-(--color-grey-vibrant)">thickness=&quot;{t}&quot;</span>
               <Separator thickness={t} />
             </div>
           ))}

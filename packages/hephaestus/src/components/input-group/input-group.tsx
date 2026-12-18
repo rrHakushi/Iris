@@ -7,7 +7,6 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 import { InputGroupContext } from "./input-group-context"
 import type {
-  InputGroupBorderRadius,
   InputGroupEffect,
   InputGroupSize,
 } from "./input-group-context"
@@ -17,7 +16,7 @@ import type {
  */
 export const inputGroupVariants = cva(
   [
-    "group/input-group relative flex w-full min-w-0 items-center border border-(--border) bg-(--surface) bg-clip-padding",
+    "group/input-group relative flex w-full min-w-0 items-center rounded-(--radius-md) border border-(--border) bg-(--surface) bg-clip-padding",
     "transition-[color,background-color,border-color,box-shadow] duration-150 outline-none",
     "has-[[data-slot=input-group-control]:focus]:border-(--color-primary-vibrant) has-[[data-slot=input-group-control][data-keyboard-focus=true]]:ring-2 has-[[data-slot=input-group-control][data-keyboard-focus=true]]:ring-[color-mix(in_srgb,var(--color-primary-vibrant)_25%,transparent)]",
     "has-[[data-slot=input-group-control][aria-invalid=true]]:border-(--color-negative-vibrant) has-[[data-slot=input-group-control][aria-invalid=true]]:ring-2 has-[[data-slot=input-group-control][aria-invalid=true]]:ring-[color-mix(in_srgb,var(--color-negative-vibrant)_25%,transparent)]",
@@ -34,13 +33,6 @@ export const inputGroupVariants = cva(
         m: "min-h-8 text-sm",
         l: "min-h-10 text-sm",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -50,7 +42,6 @@ export const inputGroupVariants = cva(
     },
     defaultVariants: {
       size: "m",
-      borderRadius: "m",
       effect: "none",
     },
   }
@@ -64,8 +55,6 @@ export interface InputGroupProps
     VariantProps<typeof inputGroupVariants> {
   /** Group size propagated to child controls. Defaults to `"m"`. */
   size?: InputGroupSize
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: InputGroupBorderRadius
   /** Surface effect. Defaults to `"none"`. */
   effect?: InputGroupEffect
   /** Disables the entire input group. */
@@ -81,7 +70,6 @@ export interface InputGroupProps
 export function InputGroup({
   className,
   size = "m",
-  borderRadius = "m",
   effect = "none",
   disabled = false,
   invalid = false,
@@ -100,7 +88,7 @@ export function InputGroup({
         data-slot="input-group"
         data-disabled={disabled ? "true" : undefined}
         data-invalid={invalid ? "true" : undefined}
-        className={cn(inputGroupVariants({ size, borderRadius, effect }), className)}
+        className={cn(inputGroupVariants({ size, effect }), className)}
         {...props}
       >
         {children}

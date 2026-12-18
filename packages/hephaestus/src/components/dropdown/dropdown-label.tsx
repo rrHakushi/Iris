@@ -21,7 +21,7 @@ export function DropdownLabel({ className, inset = false, ...props }: DropdownLa
       data-slot="dropdown-label"
       data-inset={inset ? "true" : undefined}
       className={cn(
-        "px-2 py-1 text-xs font-medium text-(--color-dim-pastel)",
+        "px-2 py-1 text-xs font-medium text-(--color-grey-vibrant)",
         inset && "ps-7",
         className
       )}

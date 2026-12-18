@@ -1,13 +1,14 @@
 "use client"
 
 import React, { useState } from "react"
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
 import { IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
+import { useTranslations } from "next-intl"
 
 export interface ServarrCustomFilterRule {
   key: string
@@ -77,6 +78,7 @@ const FILTER_KEYS = [
 ]
 
 export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter, onSaved }: ServarrCustomFilterDialogProps) {
+  const t = useTranslations("borealis.servarr")
   const [label, setLabel] = useState(initialFilter?.label ?? "")
   const [rules, setRules] = useState<ServarrCustomFilterRule[]>(initialFilter?.filters ?? [{ key: "monitored", type: "equal", value: "true" }])
   const [saving, setSaving] = useState(false)
@@ -109,21 +111,21 @@ export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter,
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(o) => !o && onClose()} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
+    <Dialog open={isOpen} onOpenChange={(o) => !o && onClose()} className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
       <DialogHeader>
         <DialogTitle className="text-start">{initialFilter?.id ? "Edit Custom Filter" : "New Custom Filter"}</DialogTitle>
       </DialogHeader>
 
       <div className="space-y-4">
         <div className="space-y-1.5 text-start">
-          <Label className="text-xs">Filter Label</Label>
-          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Missing 4K Movies" className="border-zinc-800 bg-zinc-900" />
+          <Label className="text-xs">{t("filterLabel")}</Label>
+          <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("filterLabelPlaceholder")} className="border-zinc-800 bg-zinc-900" />
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label className="text-xs">Conditions (all must match)</Label>
-            <Button size="xs" variant="outline" onPress={() => setRules((prev) => [...prev, { key: "status", type: "contains", value: "" }])} className="gap-1">
+            <Button size="xs" variant="outline" onClick={() => setRules((prev) => [...prev, { key: "status", type: "contains", value: "" }])} className="gap-1">
               <IconPlus className="size-3.5" />
               Add Rule
             </Button>
@@ -131,24 +133,22 @@ export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter,
 
           {rules.map((rule, idx) => (
             <div key={idx} className="flex items-center gap-2">
-              <Select selectedKey={rule.key} onSelectionChange={(v) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, key: String(v) } : r)))}>
+              <Select value={rule.key} onValueChange={(v) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, key: String(v) } : r)))}>
                 <SelectTrigger className="w-40 border-zinc-800 bg-zinc-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectList>
                     {FILTER_KEYS.map((k) => (
                       <SelectItem key={k.value} id={k.value}>
                         {k.label}
                       </SelectItem>
                     ))}
-                  </SelectList>
                 </SelectContent>
               </Select>
 
               <Select
-                selectedKey={rule.type}
-                onSelectionChange={(v) =>
+                value={rule.type}
+                onValueChange={(v) =>
                   setRules((prev) =>
                     prev.map((r, i) =>
                       i === idx
@@ -165,20 +165,18 @@ export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter,
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectList>
-                    <SelectItem id="equal">Equals</SelectItem>
-                    <SelectItem id="notEqual">Not Equal</SelectItem>
-                    <SelectItem id="contains">Contains</SelectItem>
-                    <SelectItem id="notContains">Not Contains</SelectItem>
-                    <SelectItem id="greaterThan">Greater Than</SelectItem>
-                    <SelectItem id="lessThan">Less Than</SelectItem>
-                  </SelectList>
+                    <SelectItem id="equal">{t("equals")}</SelectItem>
+                    <SelectItem id="notEqual">{t("notEqual")}</SelectItem>
+                    <SelectItem id="contains">{t("contains")}</SelectItem>
+                    <SelectItem id="notContains">{t("notContains")}</SelectItem>
+                    <SelectItem id="greaterThan">{t("greaterThan")}</SelectItem>
+                    <SelectItem id="lessThan">{t("lessThan")}</SelectItem>
                 </SelectContent>
               </Select>
 
-              <Input value={rule.value} onChange={(e) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)))} placeholder="Value" className="flex-1 border-zinc-800 bg-zinc-900" />
+              <Input value={rule.value} onChange={(e) => setRules((prev) => prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)))} placeholder={t("valuePlaceholder")} className="flex-1 border-zinc-800 bg-zinc-900" />
 
-              <Button size="icon-xs" variant="ghost" onPress={() => setRules((prev) => prev.filter((_, i) => i !== idx))}>
+              <Button size="xs" variant="ghost" onClick={() => setRules((prev) => prev.filter((_, i) => i !== idx))}>
                 <IconTrash className="size-3.5 text-zinc-400" />
               </Button>
             </div>
@@ -187,10 +185,10 @@ export function ServarrCustomFilterDialog({ isOpen, onClose, app, initialFilter,
       </div>
 
       <DialogFooter className="gap-2">
-        <Button variant="outline" onPress={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Cancel
         </Button>
-        <Button disabled={saving || !label.trim()} onPress={handleSave}>
+        <Button disabled={saving || !label.trim()} onClick={handleSave}>
           Save Filter
         </Button>
       </DialogFooter>

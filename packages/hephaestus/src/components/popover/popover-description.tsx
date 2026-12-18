@@ -19,7 +19,7 @@ export function PopoverDescription({
   return (
     <p
       data-slot="popover-description"
-      className={cn("text-xs text-(--color-dim-pastel)", className)}
+      className={cn("text-xs text-(--color-grey-vibrant)", className)}
       {...props}
     />
   )

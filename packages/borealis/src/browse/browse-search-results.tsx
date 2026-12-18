@@ -51,12 +51,12 @@ interface BrowseSearchResultsProps {
 
 function EmptySearchState({ title, description }: { title: string; description: string }) {
   return (
-    <Card variant="outline" size="l" borderRadius="xl" className="my-2 items-center justify-center border-dashed p-12 text-center">
-      <div className="mb-2 flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
+    <Card variant="outline" size="l" className="my-2 items-center justify-center border-dashed p-12 text-center">
+      <div className="mb-2 flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
         <IconSearchOff className="size-7 stroke-[1.5]" aria-hidden="true" />
       </div>
       <h3 className="font-heading text-sm font-semibold text-(--foreground)">{title}</h3>
-      <p className="max-w-sm text-xs text-muted-foreground">{description}</p>
+      <p className="max-w-sm text-xs text-grey-vibrant">{description}</p>
     </Card>
   )
 }
@@ -76,13 +76,13 @@ export function BrowseSearchResults({
 
   if (isLoading) {
     return (
-      <section aria-label="Search Results Loading" className={className}>
+      <section aria-label={t("searchResultsLoading")} className={className}>
         <Grid mode="auto-fill" minColumnWidth="10rem" gap="m">
           {Array.from({ length: 14 }).map((_, i) => (
-            <Card key={i} variant="default" size="s" borderRadius="xl" className="gap-2 p-2">
-              <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} borderRadius="l" />
-              <Skeleton className="h-4 w-3/4" borderRadius="m" />
-              <Skeleton className="h-3 w-full" borderRadius="m" />
+            <Card key={i} variant="primary" size="s" className="gap-2 p-2">
+              <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-full" />
             </Card>
           ))}
         </Grid>
@@ -195,7 +195,7 @@ export function BrowseSearchResults({
       }
 
       return (
-        <section aria-label="Track Search Results" className={className}>
+        <section aria-label={t("trackSearchResults")} className={className}>
           <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
             {trackResults.map((item) => renderItemCard(item))}
           </CardGroup>
@@ -209,7 +209,7 @@ export function BrowseSearchResults({
       }
 
       return (
-        <section aria-label="Album Search Results" className={className}>
+        <section aria-label={t("albumSearchResults")} className={className}>
           <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
             {albumResults.map((item) => renderItemCard(item))}
           </CardGroup>
@@ -218,13 +218,13 @@ export function BrowseSearchResults({
     }
 
     return (
-      <section aria-label="Music Search Results" className={cn("flex flex-col gap-6", className)}>
+      <section aria-label={t("musicSearchResults")} className={cn("flex flex-col gap-6", className)}>
         {trackResults.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <IconMusic className="size-4 text-primary" aria-hidden="true" />
+              <IconMusic className="size-4 text-primary-vibrant" aria-hidden="true" />
               <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("tracks")}</h2>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full">
+              <Badge variant="outline" size="xs" effect="frost">
                 {trackResults.length}
               </Badge>
             </div>
@@ -237,9 +237,9 @@ export function BrowseSearchResults({
         {albumResults.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <IconDisc className="size-4 text-primary" aria-hidden="true" />
+              <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
               <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("albums")}</h2>
-              <Badge variant="outline" size="xs" effect="frost" borderRadius="full">
+              <Badge variant="outline" size="xs" effect="frost">
                 {albumResults.length}
               </Badge>
             </div>
@@ -253,7 +253,7 @@ export function BrowseSearchResults({
   }
 
   return (
-    <section aria-label="Search Results" className={className}>
+    <section aria-label={t("searchResults")} className={className}>
       <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
         {results.map((item) => renderItemCard(item))}
       </CardGroup>

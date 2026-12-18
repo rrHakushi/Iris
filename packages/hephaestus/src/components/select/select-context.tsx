@@ -8,16 +8,6 @@ import * as React from "react"
 export type SelectSize = "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link SelectTrigger} and {@link SelectContent}.
- */
-export type SelectBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
- * Supported surface effects for {@link SelectTrigger} and {@link SelectContent}.
- */
-export type SelectEffect = "none" | "frost" | "blur"
-
-/**
  * Context value shared by {@link Select} with its trigger, value, content, and item descendants.
  */
 export interface SelectContextValue {

@@ -6,6 +6,7 @@ import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
+import { useDeviceType } from "../../hooks/use-device-type"
 import { Alert } from "../alert/alert"
 import { AlertBody } from "../alert/alert-body"
 import { AlertBusContext, sortAlertBusItems } from "./alert-bus-context"
@@ -97,8 +98,6 @@ function renderBusAlert(item: AlertBusRecord, onDismiss: (record: AlertBusRecord
     <Alert
       priority={item.priority}
       duration={item.duration}
-      borderRadius={item.borderRadius}
-      effect={item.effect}
       closable={item.closable}
       onClose={() => onDismiss(item)}
     >
@@ -175,7 +174,15 @@ function useHoverExpand(
     onMouseLeave?.(e)
   }
 
-  return { isExpanded, handleMouseEnter, handleMouseLeave }
+  const resetExpanded = React.useCallback(() => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current)
+      leaveTimerRef.current = null
+    }
+    setIsExpanded(false)
+  }, [])
+
+  return { isExpanded, handleMouseEnter, handleMouseLeave, resetExpanded }
 }
 
 /**
@@ -207,7 +214,9 @@ export function AlertBus({
   ...props
 }: AlertBusProps) {
   const ctx = React.useContext(AlertBusContext)
-  const { isExpanded, handleMouseEnter, handleMouseLeave } = useHoverExpand(
+  const deviceType = useDeviceType()
+  const resolvedPosition: AlertBusPosition = deviceType === "phone" ? "top-center" : position
+  const { isExpanded, handleMouseEnter, handleMouseLeave, resetExpanded } = useHoverExpand(
     onMouseEnter,
     onMouseLeave
   )
@@ -215,6 +224,12 @@ export function AlertBus({
   const sortedAlerts = React.useMemo(() => {
     return alertsProp ? sortAlertBusItems(alertsProp) : (ctx?.alerts ?? [])
   }, [alertsProp, ctx?.alerts])
+
+  React.useEffect(() => {
+    if (sortedAlerts.length === 0) {
+      resetExpanded()
+    }
+  }, [sortedAlerts.length, resetExpanded])
 
   if (sortedAlerts.length === 0) {
     return null
@@ -227,6 +242,7 @@ export function AlertBus({
   }
 
   const handleClearAll = () => {
+    resetExpanded()
     ctx?.clearAlerts()
     onClearAll?.()
   }
@@ -243,9 +259,9 @@ export function AlertBus({
     <div
       ref={ref}
       data-slot="alert-bus"
-      data-position={position}
+      data-position={resolvedPosition}
       data-expanded={isExpanded}
-      className={cn(alertBusVariants({ position, contained }), className)}
+      className={cn(alertBusVariants({ position: resolvedPosition, contained }), className)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       {...props}
@@ -254,14 +270,14 @@ export function AlertBus({
         limit={maxVisible}
         disabled={!isExpanded}
         scrollbar={scrollbar}
-        className={cn("pointer-events-auto transition-all duration-300 ease-out", stackBottomMargin)}
-        contentClassName={cn("relative gap-2", !isExpanded && "gap-0")}
+        className={cn("pointer-events-auto transition-[margin,max-height] duration-300 ease-out", stackBottomMargin)}
+        contentClassName={cn("relative gap-2 transition-[gap] duration-300 ease-out", !isExpanded && "gap-0")}
       >
         {sortedAlerts.map((item, index) => (
           <div
             key={item.id}
             className={cn(
-              "alert-enter w-full shrink-0 snap-start transition-all duration-300 ease-out",
+              "alert-enter w-full shrink-0 snap-start transition-[transform,opacity,padding] duration-300 ease-out",
               isExpanded
                 ? "relative z-10 translate-y-0 ps-0 opacity-100"
                 : (STACK_LAYER_CLASSES[index] ?? STACK_HIDDEN_CLASS)

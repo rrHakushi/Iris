@@ -77,9 +77,10 @@ model Tv {
     characters       MediaCharacter[]
     studios          MediaStudio[]
     staff            MediaStaff[]
-    userLists        TvList[]
-    reviews          TvReview[]
+    userLists         TvList[]
+    reviews           TvReview[]
     customListEntries CustomListEntry[]
+    mediaLibraryItems MediaLibraryItem[]
 
     @@index([titlePrimary])
     @@index([status])

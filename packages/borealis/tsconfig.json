@@ -3,7 +3,6 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "paths": {
-      "@workspace/ui/*": ["../ui/src/*"],
       "@NamelessLiberty/borealis": ["./src/index.ts"],
       "@NamelessLiberty/borealis/*": ["./src/*"],
       "@NamelessLiberty/shared": ["../shared/src/index.ts"],

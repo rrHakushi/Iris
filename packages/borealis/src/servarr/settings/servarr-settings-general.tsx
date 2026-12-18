@@ -1,17 +1,19 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { Input } from "@NamelessLiberty/hephaestus"
+import { Label } from "@NamelessLiberty/hephaestus"
+import { Switch } from "@NamelessLiberty/hephaestus"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardHeader, CardTitle } from "@NamelessLiberty/hephaestus"
+import { Spinner } from "@NamelessLiberty/hephaestus"
 import { IconCopy, IconPlus, IconTrash } from "@NamelessLiberty/hephaestus/icons"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
+import { useTranslations } from "next-intl"
 
 export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
+  const tUi = useTranslations("borealis.servarr")
   const [tags, setTags] = useState<any[]>([])
   const [newTag, setNewTag] = useState("")
   const [loading, setLoading] = useState(true)
@@ -48,12 +50,12 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
   return (
     <Card className="border-zinc-800 bg-zinc-900/50 text-start">
       <CardHeader>
-        <CardTitle className="text-sm text-zinc-200">Tags & Usage</CardTitle>
+        <CardTitle className="text-sm text-zinc-200">{tUi("tagsAndUsage")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex gap-2">
-          <Input value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder="New tag label" className="max-w-xs border-zinc-800 bg-zinc-950" />
-          <Button onPress={handleAdd} className="gap-1.5">
+          <Input value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder={tUi("newTagPlaceholder")} className="max-w-xs border-zinc-800 bg-zinc-950" />
+          <Button onClick={handleAdd} className="gap-1.5">
             <IconPlus className="size-4" />
             Add Tag
           </Button>
@@ -71,9 +73,9 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
                   </div>
                 </div>
                 <Button
-                  size="icon-xs"
+                  size="xs"
                   variant="ghost"
-                  onPress={() =>
+                  onClick={() =>
                     servarrRequest(app, `rules/tag/${t.id}`, {
                       method: "DELETE",
                     }).then(load)
@@ -91,6 +93,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
 }
 
 export function ServarrSettingsConfigForm({ app, section, title }: { app: ServarrApp; section: "general" | "ui"; title: string }) {
+  const tUi = useTranslations("borealis.servarr")
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -131,7 +134,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
     <Card className="border-zinc-800 bg-zinc-900/50 text-start">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-sm text-zinc-200">{title}</CardTitle>
-        <Button size="xs" disabled={saving} onPress={handleSave}>
+        <Button size="xs" disabled={saving} onClick={handleSave}>
           {saving && <Spinner className="me-1.5 size-3.5" />}
           Save Settings
         </Button>
@@ -143,7 +146,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
             return (
               <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
                 <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
-                <Switch isSelected={val} onChange={(v) => setData((p: any) => ({ ...p, [key]: v }))} />
+                <Switch checked={val} onChange={(v) => setData((p: any) => ({ ...p, [key]: v }))} />
               </div>
             )
           }
@@ -152,7 +155,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
             <div key={key} className="space-y-1">
               <div className="flex items-center justify-between">
                 <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
-                {isApiKey && <Badge variant="outline">Secret</Badge>}
+                {isApiKey && <Badge variant="outline">{tUi("secret")}</Badge>}
               </div>
               <div className="flex gap-1.5">
                 <Input
@@ -167,7 +170,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
                   className="flex-1 border-zinc-800 bg-zinc-950 text-xs"
                 />
                 {isApiKey && (
-                  <Button size="icon" variant="outline" onPress={() => navigator.clipboard?.writeText(String(val))}>
+                  <Button size="s" variant="outline" onClick={() => navigator.clipboard?.writeText(String(val))}>
                     <IconCopy className="size-4" />
                   </Button>
                 )}

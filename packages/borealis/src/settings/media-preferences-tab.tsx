@@ -2,14 +2,12 @@
 
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 import { type MediaTitleLanguage, getMediaPreferences } from "@NamelessLiberty/shared"
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Spinner, cn } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Spinner, cn, toast } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconRotate2, IconLanguage } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
-
 export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.customization.media")
   const { user, refetchUser } = useUser()
@@ -147,7 +145,7 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <IconLanguage className="size-4.5 text-primary" aria-hidden="true" />
+            <IconLanguage className="size-4.5 text-primary-vibrant" aria-hidden="true" />
             <CardTitle>{t("titleDisplayLanguage")}</CardTitle>
           </div>
         </CardHeader>
@@ -164,18 +162,18 @@ export function MediaPreferencesSettingsTab({ setFooterContent }: SettingsTabPro
                   onClick={() => setSelectedTitle(opt.value)}
                   className={cn(
                     "group relative flex flex-col items-start justify-between rounded-2xl border p-3.5 text-start transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    isSelected ? "border-primary bg-primary/10 shadow-xs shadow-primary/15" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
+                    isSelected ? "border-primary bg-primary-vibrant/10 shadow-xs shadow-primary/15" : "border-border/60 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   <div className="flex w-full items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">{opt.label}</span>
-                    <div className={cn("flex size-4.5 items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border/80 bg-background")}>
+                    <div className={cn("flex size-4.5 items-center justify-center rounded-full border transition-colors", isSelected ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-border/80 bg-background")}>
                       {isSelected && <IconCheck className="size-3" aria-hidden="true" />}
                     </div>
                   </div>
 
                   <div className="mt-3 w-full rounded-xl border border-border/40 bg-background/50 p-2">
-                    <span className="block text-[9px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">{t("preview")}</span>
+                    <span className="block text-[9px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("preview")}</span>
                     <span className="block truncate text-xs font-semibold text-foreground">{opt.exampleAnime}</span>
                   </div>
                 </button>

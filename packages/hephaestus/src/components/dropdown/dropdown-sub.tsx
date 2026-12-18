@@ -12,24 +12,57 @@ export interface DropdownSubProps {
   children: React.ReactNode
 }
 
+const SUBMENU_CLOSE_DELAY_MS = 150
+
 /**
  * Coordinates open/close state for a nested {@link DropdownSubTrigger} and {@link DropdownSubContent}.
  */
 export function DropdownSub({ children }: DropdownSubProps) {
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpenState] = React.useState(false)
   const subTriggerRef = React.useRef<HTMLButtonElement>(null)
+  const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearCloseTimer = React.useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+  }, [])
+
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      clearCloseTimer()
+      setOpenState(next)
+    },
+    [clearCloseTimer]
+  )
+
+  const cancelClose = React.useCallback(() => {
+    clearCloseTimer()
+    setOpenState(true)
+  }, [clearCloseTimer])
+
+  const scheduleClose = React.useCallback(() => {
+    clearCloseTimer()
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null
+      setOpenState(false)
+    }, SUBMENU_CLOSE_DELAY_MS)
+  }, [clearCloseTimer])
+
+  React.useEffect(() => clearCloseTimer, [clearCloseTimer])
 
   const contextValue = React.useMemo(
-    () => ({ open, setOpen, subTriggerRef }),
-    [open]
+    () => ({ open, setOpen, cancelClose, scheduleClose, subTriggerRef }),
+    [open, setOpen, cancelClose, scheduleClose]
   )
 
   return (
     <DropdownSubContext.Provider value={contextValue}>
       <div
         data-slot="dropdown-sub"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
+        onMouseEnter={cancelClose}
+        onMouseLeave={scheduleClose}
       >
         {children}
       </div>

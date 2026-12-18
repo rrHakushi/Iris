@@ -57,7 +57,7 @@ export const textVariants = cva("leading-relaxed transition-colors", {
     variant: {
       default: "text-(--foreground)",
       muted: "text-(--foreground)/75",
-      dim: "text-(--color-dim-pastel)",
+      dim: "text-(--color-grey-vibrant)",
       primary: "text-(--color-primary-vibrant)",
       secondary: "text-(--color-secondary-vibrant)",
       positive: "text-(--color-positive-vibrant)",

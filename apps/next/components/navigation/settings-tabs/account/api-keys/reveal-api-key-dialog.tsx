@@ -2,9 +2,8 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import { Badge, Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, toast } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconCopy, IconCheck, IconAlertTriangle } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import type { ApiKeyItem } from "./types"
 
 export interface RevealApiKeyDialogProps {
@@ -35,8 +34,8 @@ export function RevealApiKeyDialog({ open, onOpenChange, rawKey, apiKey, isRegen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="l">
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex items-center gap-2.5 text-primary-vibrant">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4.5" />
             </div>
             <DialogTitle>{isRegenerated ? t("regeneratedTitle") : t("createdTitle")}</DialogTitle>
@@ -55,7 +54,7 @@ export function RevealApiKeyDialog({ open, onOpenChange, rawKey, apiKey, isRegen
 
           {/* API Key Box */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5 text-xs text-(--color-dim-pastel)">
+            <div className="flex items-center justify-between px-0.5 text-xs text-(--color-grey-vibrant)">
               <span className="font-medium">{t("keyLabel", { name: apiKey?.name ?? "" })}</span>
               <Badge variant="outline">
                 {t("neverExpires")}

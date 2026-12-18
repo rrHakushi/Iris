@@ -34,18 +34,18 @@ export function cleanMediaDescription(raw?: string | null): string | null {
 export function getEntityFallbackIcon(type: BorealisEntityType) {
   switch (type) {
     case "character":
-      return <IconUserHeart className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return <IconUserHeart className="size-8 stroke-[1.5] text-grey-vibrant/50" />
     case "staff":
-      return <IconUserCheck className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return <IconUserCheck className="size-8 stroke-[1.5] text-grey-vibrant/50" />
     case "studio":
-      return <IconBuildingSkyscraper className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return <IconBuildingSkyscraper className="size-8 stroke-[1.5] text-grey-vibrant/50" />
     case "music":
-      return <IconDisc className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return <IconDisc className="size-8 stroke-[1.5] text-grey-vibrant/50" />
     case "movies":
     case "tv":
-      return <IconMovie className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return <IconMovie className="size-8 stroke-[1.5] text-grey-vibrant/50" />
     default:
-      return <IconPhotoOff className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return <IconPhotoOff className="size-8 stroke-[1.5] text-grey-vibrant/50" />
   }
 }
 

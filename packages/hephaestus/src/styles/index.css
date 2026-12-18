@@ -32,7 +32,7 @@
 .frost {
   background-color: var(--frost-bg);
   border: 0;
-  box-shadow: var(--frost-highlight), 0 18px 36px -4px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--frost-highlight), 0 18px 36px -4px oklch(0 0 0 / 0.45);
   backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
   -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
 }
@@ -175,17 +175,17 @@
   background-position: center top;
 }
 
-@keyframes hephaestus-ring-countdown {
+@keyframes hephaestus-bar-countdown {
   from {
-    stroke-dashoffset: 0;
+    transform: scaleX(1);
   }
   to {
-    stroke-dashoffset: 62.83;
+    transform: scaleX(0);
   }
 }
 
-.alert-countdown-ring {
-  animation-name: hephaestus-ring-countdown;
+.alert-countdown-bar {
+  animation-name: hephaestus-bar-countdown;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
@@ -202,11 +202,59 @@
 }
 
 .alert-enter {
-  animation: hephaestus-alert-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hephaestus-alert-in 240ms ease-out both;
+}
+
+@keyframes hephaestus-hover-card-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hephaestus-hover-card-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hephaestus-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hover-card-enter-right {
+  animation: hephaestus-hover-card-in-right 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hover-card-enter-left {
+  animation: hephaestus-hover-card-in-left 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.panel-enter {
+  animation: hephaestus-panel-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .alert-enter {
+  .alert-enter,
+  .hover-card-enter-right,
+  .hover-card-enter-left,
+  .panel-enter {
     animation: none;
   }
 }

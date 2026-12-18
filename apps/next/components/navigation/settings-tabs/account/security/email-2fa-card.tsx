@@ -21,7 +21,7 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
     <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs sm:space-y-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
             <IconMail className="size-4" />
           </div>
           <div className="min-w-0">
@@ -32,7 +32,7 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
                   {t("enabled")}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-(--color-dim-pastel)">
+                <Badge variant="outline" className="text-(--color-grey-vibrant)">
                   {t("disabled")}
                 </Badge>
               )}
@@ -45,8 +45,8 @@ export function Email2faCard({ enabled, originalEnabled, email, onChange, disabl
       </div>
 
       <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-background/50 p-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 text-xs text-(--color-dim-pastel)">
-          <IconMailCheck className="size-4 shrink-0 text-primary" />
+        <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
+          <IconMailCheck className="size-4 shrink-0 text-primary-vibrant" />
           <span>{t("codesDeliveredTo")}</span>
         </div>
         <span className="truncate rounded-lg border border-border/60 bg-(--accent)/60 px-2.5 py-1 font-mono text-xs font-medium text-foreground">{email || t("noEmailLinked")}</span>

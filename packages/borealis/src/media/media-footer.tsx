@@ -5,12 +5,13 @@ import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { IconClock, IconEdit, IconExternalLink, IconRefresh, IconUser, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@workspace/ui/components/button"
-import { useUser } from "@/context/user-context"
+import { Button } from "@NamelessLiberty/hephaestus"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { elysia } from "@/lib/elysia"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import type { NormalizedMediaData } from "./media-types"
+import { useTranslations } from "next-intl"
 
 const CreateOtherItemDialog = dynamic(() => import("../lists/other/create-other-item-dialog").then((m) => m.CreateOtherItemDialog), { ssr: false })
 
@@ -19,6 +20,7 @@ interface MediaFooterProps {
 }
 
 export function MediaFooter({ media }: MediaFooterProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const router = useRouter()
   const { user } = useUser()
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -234,25 +236,25 @@ export function MediaFooter({ media }: MediaFooterProps) {
   }
 
   return (
-    <footer className="mt-12 border-t border-border/40 bg-card/30 py-8 text-xs text-muted-foreground">
+    <footer className="mt-12 border-t border-border/40 bg-surface/30 py-8 text-xs text-grey-vibrant">
       <div className="flex w-full flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         {/* Sources Links */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-            <IconWorld className="size-4 text-primary" aria-hidden="true" />
-            <span>Data Sources</span>
+            <IconWorld className="size-4 text-primary-vibrant" aria-hidden="true" />
+            <span>{t("dataSources")}</span>
           </div>
 
           {dataSources.length > 0 ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {dataSources.map((source) =>
                 source.external ? (
-                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline">
+                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <span>{source.name}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 ) : (
-                  <Link key={source.key} href={source.href} className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline">
+                  <Link key={source.key} href={source.href} className="inline-flex items-center gap-1 text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <IconUser className="size-3 opacity-70" aria-hidden="true" />
                     <span>{source.name}</span>
                   </Link>
@@ -260,7 +262,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
               )}
             </div>
           ) : (
-            <span className="text-muted-foreground/70 italic">External sources not linked</span>
+            <span className="text-grey-vibrant/70 italic">{t("externalSourcesNotLinked")}</span>
           )}
         </div>
 
@@ -268,29 +270,29 @@ export function MediaFooter({ media }: MediaFooterProps) {
         <div className="flex shrink-0 flex-col items-start gap-2.5 sm:items-end">
           {media.category === "other"
             ? (user?.id === media.creatorId || isAdmin) && (
-                <Button type="button" variant="outline" size="sm" onPress={() => setIsEditOtherOpen(true)} className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground">
+                <Button type="button" variant="outline" size="s" onClick={() => setIsEditOtherOpen(true)} className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground">
                   <IconEdit className="size-3.5" aria-hidden="true" />
-                  <span>Edit item</span>
+                  <span>{t("editItem")}</span>
                 </Button>
               )
             : isAdmin && (
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  isDisabled={isRefreshing}
-                  onPress={handleRefresh}
+                  size="s"
+                  disabled={isRefreshing}
+                  onClick={handleRefresh}
                   className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
                 >
                   <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
-                  <span>{isRefreshing ? "Refreshing..." : "Refresh data"}</span>
+                  <span>{isRefreshing ? t("refreshing") : t("refreshData")}</span>
                 </Button>
               )}
 
           {updatedFormatted && (
-            <div className="flex items-center gap-1.5 text-muted-foreground" suppressHydrationWarning>
+            <div className="flex items-center gap-1.5 text-grey-vibrant" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
+              <span suppressHydrationWarning>{t("lastUpdated", { date: updatedFormatted })}</span>
             </div>
           )}
         </div>
@@ -298,7 +300,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
 
       {media.category === "other" && isEditOtherOpen && (
         <CreateOtherItemDialog
-          isOpen={isEditOtherOpen}
+          open={isEditOtherOpen}
           onOpenChange={setIsEditOtherOpen}
           editItem={media}
           onSuccess={() => router.refresh()}

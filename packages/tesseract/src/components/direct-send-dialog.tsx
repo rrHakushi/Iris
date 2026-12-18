@@ -173,9 +173,9 @@ export function DirectSendDialog({ targetPeer, onClose }: { targetPeer: Tesserac
               {files.map((file, idx) => (
                 <div key={`${file.name}-${idx}`} className="flex items-center justify-between gap-2 rounded-lg bg-(--accent)/40 px-2.5 py-1.5 text-xs">
                   <div className="flex min-w-0 items-center gap-2">
-                    <IconFile className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                    <IconFile className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                     <span className="truncate">{file.name}</span>
-                    <span className="shrink-0 text-[11px] text-(--color-dim-pastel)">{formatBytes(file.size)}</span>
+                    <span className="shrink-0 text-[11px] text-(--color-grey-vibrant)">{formatBytes(file.size)}</span>
                   </div>
                   <Button type="button" iconOnly variant="ghost" onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))} aria-label={t("sharedByYou.removeItem")}>
                     <IconTrash className="size-3.5" />
@@ -186,7 +186,7 @@ export function DirectSendDialog({ targetPeer, onClose }: { targetPeer: Tesserac
           )}
 
           <div className="flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-medium text-(--color-dim-pastel)">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-(--color-grey-vibrant)">
               <IconClipboardText className="size-3.5" />
               <span>{t("directSend.optionalTextLabel")}</span>
             </label>
@@ -194,7 +194,7 @@ export function DirectSendDialog({ targetPeer, onClose }: { targetPeer: Tesserac
           </div>
 
           <DialogFooter className="items-center sm:justify-between">
-            <span className="text-xs text-(--color-dim-pastel)">{totalBytes > 0 ? t("directSend.totalSize", { size: formatBytes(totalBytes) }) : null}</span>
+            <span className="text-xs text-(--color-grey-vibrant)">{totalBytes > 0 ? t("directSend.totalSize", { size: formatBytes(totalBytes) }) : null}</span>
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" onClick={resetAndClose}>
                 {t("common.cancel")}

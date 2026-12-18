@@ -142,7 +142,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.updateDocSchemaBody,
       detail: {
-        summary: "Save Main Doc landing IrisPage schema",
+        summary: "Save Main Doc landing Reliquary schema",
         tags: ["Reliquary"],
       },
       response: {
@@ -157,6 +157,30 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
       return await ReliquaryServ.updateDocSchema(user, params.docId, body)
+    }
+  )
+
+  // --- 7b. PUT /reliquary/docs/:docId/ai-guide ---
+  .put(
+    "/docs/:docId/ai-guide",
+    {
+      params: ReliquaryModel.docParam,
+      body: ReliquaryModel.updateAiGuideBody,
+      detail: {
+        summary: "Save or reset the per-book AI authoring guide Markdown",
+        tags: ["Reliquary"],
+      },
+      response: {
+        [HTTP_STATUS.OK]: ReliquaryModel.docResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ReliquaryModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: ReliquaryModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: ReliquaryModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ReliquaryModel.validationError,
+      },
+    },
+    async ({ params, body, session: userSession }) => {
+      const user = userSession.requireUser()
+      return await ReliquaryServ.updateAiGuide(user, params.docId, body)
     }
   )
 
@@ -240,7 +264,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     {
       params: ReliquaryModel.pageParam,
       detail: {
-        summary: "Get a sub-doc IrisPage schema and lock state",
+        summary: "Get a sub-doc Reliquary schema and lock state",
         tags: ["Reliquary"],
       },
       response: {
@@ -262,7 +286,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
       params: ReliquaryModel.pageParam,
       body: ReliquaryModel.updatePageBody,
       detail: {
-        summary: "Update a sub-doc page title, icon, or IrisPage schema",
+        summary: "Update a sub-doc page title, icon, or Reliquary schema",
         tags: ["Reliquary"],
       },
       response: {

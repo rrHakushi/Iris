@@ -1,4 +1,4 @@
-export type MediaTabKey = "overview" | "relations" | "characters" | "staff" | "episodes" | "tracks" | "lyrics" | "images" | "trailers" | "stats" | "friends" | "people" | "recommendations"
+export type MediaTabKey = "overview" | "watch" | "relations" | "characters" | "staff" | "episodes" | "tracks" | "lyrics" | "images" | "trailers" | "stats" | "friends" | "people" | "recommendations"
 
 export interface MusicTrackItem {
   id: number

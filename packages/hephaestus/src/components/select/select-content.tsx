@@ -3,12 +3,10 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { cva } from "class-variance-authority"
-import type { VariantProps } from "class-variance-authority"
 
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useSelect } from "./select-context"
-import type { SelectBorderRadius, SelectEffect } from "./select-context"
 
 const DEFAULT_OFFSET = 6
 const VIEWPORT_PADDING = 8
@@ -18,44 +16,17 @@ const VIEWPORT_PADDING = 8
  */
 export const selectContentVariants = cva(
   [
-    "fixed z-50 max-h-72 overflow-y-auto border border-(--border) bg-(--surface) p-1 text-(--foreground) shadow-(--shadow-md) outline-none scrollbar scrollbar-thin",
+    "fixed z-[120] max-h-72 overflow-y-auto rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) p-1 text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] outline-none scrollbar scrollbar-thin",
     "alert-enter",
-  ].join(" "),
-  {
-    variants: {
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
-    },
-    defaultVariants: {
-      borderRadius: "m",
-      effect: "none",
-    },
-  }
+  ].join(" ")
 )
 
 /**
  * Props accepted by {@link SelectContent}.
  */
-export interface SelectContentProps
-  extends React.ComponentPropsWithoutRef<"div">,
-    VariantProps<typeof selectContentVariants> {
+export interface SelectContentProps extends React.ComponentPropsWithoutRef<"div"> {
   /** Pixel gap between trigger and listbox. Defaults to `6`. */
   offset?: number
-  /** Border radius token. Defaults to `"m"`. */
-  borderRadius?: SelectBorderRadius
-  /** Surface effect. Defaults to `"none"`. */
-  effect?: SelectEffect
 }
 
 /**
@@ -64,8 +35,6 @@ export interface SelectContentProps
 export function SelectContent({
   className,
   offset = DEFAULT_OFFSET,
-  borderRadius = "m",
-  effect = "none",
   style,
   children,
   ...props
@@ -125,7 +94,7 @@ export function SelectContent({
         visibility: coords ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(selectContentVariants({ borderRadius, effect }), className)}
+      className={cn(selectContentVariants(), className)}
       {...props}
     >
       {children}

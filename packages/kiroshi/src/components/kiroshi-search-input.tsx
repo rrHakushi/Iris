@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback, memo } from "react"
+import { useTranslations } from "next-intl"
 import {
   Button,
   Card,
@@ -25,11 +26,13 @@ export interface KiroshiSearchInputProps {
 export const KiroshiSearchInput = memo(function KiroshiSearchInput({
   initialValue = "",
   variant = "compact",
-  placeholder = "Search the web...",
+  placeholder,
   autoFocus = false,
   onSubmit,
   className,
 }: KiroshiSearchInputProps): React.JSX.Element {
+  const t = useTranslations("kiroshi.searchInput")
+  const resolvedPlaceholder = placeholder ?? t("placeholder")
   const [query, setQuery] = useState(initialValue)
   const [suggestions, setSuggestions] = useState<string[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -161,7 +164,6 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
       >
         <InputGroup
           size={isHero ? "l" : "m"}
-          borderRadius="xl"
           className={cn(
             "bg-(--background)/70 transition-all",
             isHero ? "h-12 sm:h-14" : "h-9"
@@ -188,7 +190,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                 setShowSuggestions(true)
               }
             }}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             autoFocus={autoFocus}
             className={cn(isHero ? "text-sm sm:text-base" : "text-xs sm:text-sm")}
           />
@@ -206,7 +208,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                   hasUserTypedRef.current = false
                   inputRef.current?.focus()
                 }}
-                aria-label="Clear input"
+                aria-label={t("clearInput")}
               >
                 <IconX className={cn(isHero ? "size-4" : "size-3.5")} aria-hidden="true" />
               </InputGroupButton>
@@ -215,7 +217,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
           {isHero && (
             <InputGroupAddon align="inline-end" className="pe-1.5">
-              <Button type="submit" variant="ghost" size="s" iconOnly borderRadius="l" aria-label="Search">
+              <Button type="submit" variant="ghost" size="s" iconOnly aria-label={t("search")}>
                 <IconSearch className="size-4" />
               </Button>
             </InputGroupAddon>
@@ -228,7 +230,6 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
         <Card
           role="listbox"
           effect="frost"
-          borderRadius="xl"
           className={cn(
             "absolute top-full z-50 w-full gap-0.5 p-1 text-start shadow-xl",
             isHero ? "mt-2" : "mt-1.5"
@@ -248,10 +249,10 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                   "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
                   isItemFocused
                     ? "bg-(--accent) font-medium text-(--foreground)"
-                    : "text-(--color-dim-pastel) hover:bg-(--accent)/60 hover:text-(--foreground)"
+                    : "text-(--color-grey-vibrant) hover:bg-(--accent)/60 hover:text-(--foreground)"
                 )}
               >
-                <IconSearch className="size-3.5 shrink-0 text-(--color-dim-pastel)" />
+                <IconSearch className="size-3.5 shrink-0 text-(--color-grey-vibrant)" />
                 <span className="truncate">{sug}</span>
               </button>
             )

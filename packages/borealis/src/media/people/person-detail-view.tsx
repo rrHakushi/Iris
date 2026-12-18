@@ -2,9 +2,9 @@
 
 import React, { useEffect, useMemo } from "react"
 import { IconBriefcase, IconCalendarEvent, IconChartBar, IconClock, IconDisc, IconExternalLink, IconHash, IconHeartFilled, IconInfoCircle, IconLanguage, IconMicrophone, IconWorld } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
+import { Badge } from "@NamelessLiberty/hephaestus"
 import type { PersonDetails } from "@NamelessLiberty/elysia"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { addBrowseVisitToStore } from "@NamelessLiberty/borealis/lib/browse-history"
 import { cn } from "@NamelessLiberty/hephaestus"
@@ -12,6 +12,7 @@ import { BorealisCard, BorealisCardGroup, getGenderTextClass, type BorealisEntit
 import { GlassCard } from "../../glass-card"
 import { FormattedDescription } from "../formatted-description"
 import { FavoriteButton } from "../favorite-button"
+import { useTranslations } from "next-intl"
 
 interface PersonDetailViewProps {
   person: PersonDetails
@@ -194,6 +195,7 @@ function extractGenreNames(genres: any): string[] {
 }
 
 export function PersonDetailView({ person }: PersonDetailViewProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const { user } = useUser()
   const titlePref = getMediaPreferences(user?.customization).title || "primary"
 
@@ -779,7 +781,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
       {/* 1. Hero Header (matching MediaHero) */}
       <div className="relative w-full">
         {/* Backdrop Banner */}
-        <div className="relative h-40 w-full overflow-hidden bg-muted sm:h-52 md:h-60">
+        <div className="relative h-40 w-full overflow-hidden bg-accent sm:h-52 md:h-60">
           {person.image ? (
             <img src={person.image} alt="" aria-hidden="true" className="h-full w-full scale-125 object-cover object-center blur-xl brightness-50" />
           ) : (
@@ -801,7 +803,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             <div className="min-w-0 pb-1">
               <GlassCard variant="tinted" className="flex w-fit max-w-full flex-wrap items-center gap-3 p-2.5 sm:px-5 sm:py-4">
                 <h1 className="font-mono text-base leading-tight font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-3xl">{displayName}</h1>
-                <FavoriteButton targetId={person.id} type="PERSON" title={person.namePrimary} size="sm" variant="secondary" showLabel className="h-7 rounded-xl px-2.5" />
+                <FavoriteButton targetId={person.id} type="PERSON" title={person.namePrimary} size="s" variant="secondary" showLabel className="h-7 rounded-xl px-2.5" />
               </GlassCard>
             </div>
           </div>
@@ -825,7 +827,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
             {/* Voiced Characters */}
             {deduplicatedVoicedRoles.length > 0 && (
-              <BorealisCardGroup title="Voiced Characters" rowCount={1} dragFree expandable variant="none">
+              <BorealisCardGroup title={t("voicedCharacters")} rowCount={1} dragFree expandable variant="none">
                 {deduplicatedVoicedRoles.map(renderVoicedCard)}
               </BorealisCardGroup>
             )}
@@ -839,13 +841,13 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
             {/* Discography */}
             {musicAlbums.length > 0 && (
-              <BorealisCardGroup title="Albums & Releases" rowCount={1} dragFree expandable variant="none">
+              <BorealisCardGroup title={t("albumsAndReleases")} rowCount={1} dragFree expandable variant="none">
                 {musicAlbums.map(renderAlbumCard)}
               </BorealisCardGroup>
             )}
 
             {musicTracks.length > 0 && (
-              <BorealisCardGroup title="Popular Tracks" rowCount={1} dragFree expandable variant="none">
+              <BorealisCardGroup title={t("popularTracks")} rowCount={1} dragFree expandable variant="none">
                 {musicTracks.map(renderTrackCard)}
               </BorealisCardGroup>
             )}
@@ -856,33 +858,33 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {/* 1. Stats Card */}
             <GlassCard variant="normal" className="flex flex-col gap-3 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Stats</span>
-                <IconChartBar className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("stats")}</span>
+                <IconChartBar className="size-3.5 text-grey-vibrant" aria-hidden="true" />
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
-                  <div className="flex items-center gap-1 text-primary">
+                <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-accent/30 px-2 py-2.5 text-center">
+                  <div className="flex items-center gap-1 text-primary-vibrant">
                     <IconHeartFilled className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">{typeof person.favorites === "number" ? person.favorites.toLocaleString() : "0"}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">Favorites</span>
+                  <span className="text-[10px] text-grey-vibrant">{t("favorites")}</span>
                 </div>
 
-                <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
-                  <div className="flex items-center gap-1 text-primary">
+                <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-accent/30 px-2 py-2.5 text-center">
+                  <div className="flex items-center gap-1 text-primary-vibrant">
                     <MiddleStatIcon className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">{middleStatValue}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">{middleStatLabel}</span>
+                  <span className="text-[10px] text-grey-vibrant">{middleStatLabel}</span>
                 </div>
 
-                <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
-                  <div className="flex items-center gap-1 text-primary">
+                <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-accent/30 px-2 py-2.5 text-center">
+                  <div className="flex items-center gap-1 text-primary-vibrant">
                     <IconBriefcase className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">{deduplicatedStaffRoles.length}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">Staff</span>
+                  <span className="text-[10px] text-grey-vibrant">{t("staff")}</span>
                 </div>
               </div>
             </GlassCard>
@@ -900,77 +902,77 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               (person.yearsActive && person.yearsActive.length > 0)) && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Information</span>
-                  <IconInfoCircle className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("information")}</span>
+                  <IconInfoCircle className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
 
                 <div className="flex flex-col divide-y divide-border/20">
                   {person.nameNative && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Native Name</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("nativeName")}</span>
                       <span className="font-japanese text-end font-medium text-foreground">{person.nameNative}</span>
                     </div>
                   )}
 
                   {person.language && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Language</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("language")}</span>
                       <span className="text-end font-medium text-foreground">{person.language}</span>
                     </div>
                   )}
 
                   {person.gender && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Gender</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("gender")}</span>
                       <span className={cn("text-end font-medium", getGenderTextClass(person.gender))}>{person.gender}</span>
                     </div>
                   )}
 
                   {typeof person.age === "number" && person.age > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Age</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("age")}</span>
                       <span className="text-end font-medium text-foreground tabular-nums">{person.age}</span>
                     </div>
                   )}
 
                   {formattedHeight && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Height</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("height")}</span>
                       <span className="text-end font-medium text-foreground tabular-nums">{formattedHeight}</span>
                     </div>
                   )}
 
                   {person.bloodType && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Blood Type</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("bloodType")}</span>
                       <span className="text-end font-medium text-foreground">{person.bloodType}</span>
                     </div>
                   )}
 
                   {person.birthPlace && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Birthplace</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("birthplace")}</span>
                       <span className="text-end font-medium text-foreground">{person.birthPlace}</span>
                     </div>
                   )}
 
                   {hometownDisplay && hometownDisplay !== person.birthPlace && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Hometown</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("hometown")}</span>
                       <span className="text-end font-medium text-foreground">{hometownDisplay}</span>
                     </div>
                   )}
 
                   {person.yearsActive && person.yearsActive.length > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Years Active</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("yearsActive")}</span>
                       <span className="text-end font-medium text-foreground tabular-nums">{person.yearsActive.length >= 2 ? `${person.yearsActive[0]} – ${person.yearsActive[1] || "Present"}` : `${person.yearsActive[0]} – Present`}</span>
                     </div>
                   )}
 
                   {person.primaryOccupations && person.primaryOccupations.length > 0 && (
                     <div className="flex flex-col gap-1.5 py-1.5">
-                      <span className="text-muted-foreground">Occupations</span>
+                      <span className="text-grey-vibrant">{t("occupations")}</span>
                       <div className="flex flex-wrap gap-1">
                         {person.primaryOccupations.map((occ, idx) => (
                           <Badge key={idx} variant="secondary" className="text-[10px] font-medium">
@@ -988,20 +990,20 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {(formattedBirthday || formattedDeathDate) && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Dates</span>
-                  <IconCalendarEvent className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("dates")}</span>
+                  <IconCalendarEvent className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
 
                 <div className="flex flex-col divide-y divide-border/20">
                   {formattedBirthday && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Born</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("born")}</span>
                       <span className="text-end font-medium text-foreground">{formattedBirthday}</span>
                     </div>
                   )}
                   {formattedDeathDate && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">Died</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("died")}</span>
                       <span className="text-end font-medium text-foreground">{formattedDeathDate}</span>
                     </div>
                   )}
@@ -1013,19 +1015,19 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {(person.givenName || person.familyName || (person.nameAlternative && person.nameAlternative.length > 0)) && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Alternative Names</span>
-                  <IconLanguage className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("alternativeNames")}</span>
+                  <IconLanguage className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
                 <ul className="flex flex-col divide-y divide-border/15">
                   {person.givenName && (
                     <li className="flex items-baseline justify-between gap-3 py-1 text-[11px] leading-snug">
-                      <span className="shrink-0 text-muted-foreground">Given</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("given")}</span>
                       <span className="text-end break-words text-foreground/85">{person.givenName}</span>
                     </li>
                   )}
                   {person.familyName && (
                     <li className="flex items-baseline justify-between gap-3 py-1 text-[11px] leading-snug">
-                      <span className="shrink-0 text-muted-foreground">Family</span>
+                      <span className="shrink-0 text-grey-vibrant">{t("family")}</span>
                       <span className="text-end break-words text-foreground/85">{person.familyName}</span>
                     </li>
                   )}
@@ -1044,8 +1046,8 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {(person.deezerLink || person.deezerId || person.lastFmUrl || person.spotifyId) && (
               <GlassCard variant="normal" className="flex flex-col gap-2.5 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">External Links</span>
-                  <IconWorld className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("externalLinks")}</span>
+                  <IconWorld className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(person.deezerLink || person.deezerId) && (
@@ -1053,7 +1055,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                       href={person.deezerLink || `https://www.deezer.com/artist/${person.deezerId}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-accent/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-accent"
                     >
                       <span>Deezer</span>
                       <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
@@ -1084,78 +1086,78 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {externalSources.length > 0 && (
               <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">IDs</span>
-                  <IconHash className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold tracking-wider text-grey-vibrant uppercase">{t("ids")}</span>
+                  <IconHash className="size-3.5 text-grey-vibrant" aria-hidden="true" />
                 </div>
                 <div className="flex flex-col divide-y divide-border/20 text-xs">
                   {person.deezerId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Deezer</span>
-                      <a href={`https://www.deezer.com/artist/${person.deezerId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">Deezer</span>
+                      <a href={`https://www.deezer.com/artist/${person.deezerId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.deezerId}
                       </a>
                     </div>
                   )}
                   {person.anilistId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">AniList</span>
-                      <a href={`https://anilist.co/staff/${person.anilistId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">AniList</span>
+                      <a href={`https://anilist.co/staff/${person.anilistId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.anilistId}
                       </a>
                     </div>
                   )}
                   {person.malId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">MyAnimeList</span>
-                      <a href={`https://myanimelist.net/people/${person.malId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">MyAnimeList</span>
+                      <a href={`https://myanimelist.net/people/${person.malId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.malId}
                       </a>
                     </div>
                   )}
                   {person.aniDBId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">AniDB</span>
-                      <a href={`https://anidb.net/creator/${person.aniDBId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">AniDB</span>
+                      <a href={`https://anidb.net/creator/${person.aniDBId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.aniDBId}
                       </a>
                     </div>
                   )}
                   {person.tvDBId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">TheTVDB</span>
-                      <a href={`https://thetvdb.com/dereferrer/people/${person.tvDBId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">TheTVDB</span>
+                      <a href={`https://thetvdb.com/dereferrer/people/${person.tvDBId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.tvDBId}
                       </a>
                     </div>
                   )}
                   {person.bangumiId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Bangumi</span>
-                      <a href={`https://bgm.tv/person/${person.bangumiId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">Bangumi</span>
+                      <a href={`https://bgm.tv/person/${person.bangumiId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.bangumiId}
                       </a>
                     </div>
                   )}
                   {person.imdbId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">IMDb</span>
-                      <a href={`https://www.imdb.com/name/${person.imdbId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">IMDb</span>
+                      <a href={`https://www.imdb.com/name/${person.imdbId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         {person.imdbId}
                       </a>
                     </div>
                   )}
                   {person.tmdbId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">TMDB</span>
-                      <a href={`https://www.themoviedb.org/person/${person.tmdbId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">TMDB</span>
+                      <a href={`https://www.themoviedb.org/person/${person.tmdbId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         #{person.tmdbId}
                       </a>
                     </div>
                   )}
                   {person.spotifyId && (
                     <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Spotify</span>
-                      <a href={`https://open.spotify.com/artist/${person.spotifyId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
+                      <span className="text-grey-vibrant">Spotify</span>
+                      <a href={`https://open.spotify.com/artist/${person.spotifyId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary-vibrant hover:underline">
                         {person.spotifyId}
                       </a>
                     </div>
@@ -1168,31 +1170,31 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
       </main>
 
       {/* 3. Footer (matching MediaFooter) */}
-      <footer className="mt-12 border-t border-border/40 bg-card/30 py-8 text-xs text-muted-foreground">
+      <footer className="mt-12 border-t border-border/40 bg-surface/30 py-8 text-xs text-grey-vibrant">
         <div className="flex w-full flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-              <IconWorld className="size-4 text-primary" aria-hidden="true" />
-              <span>Data Sources</span>
+              <IconWorld className="size-4 text-primary-vibrant" aria-hidden="true" />
+              <span>{t("dataSources")}</span>
             </div>
             {externalSources.length > 0 ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                 {externalSources.map((source) => (
-                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline">
+                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-grey-vibrant outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <span>{source.name}</span>
                     <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 ))}
               </div>
             ) : (
-              <span className="text-muted-foreground/70 italic">External sources not linked</span>
+              <span className="text-grey-vibrant/70 italic">{t("externalSourcesNotLinked")}</span>
             )}
           </div>
 
           {updatedFormatted && (
-            <div className="flex items-center gap-1.5 text-muted-foreground" suppressHydrationWarning>
+            <div className="flex items-center gap-1.5 text-grey-vibrant" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
+              <span suppressHydrationWarning>{t("lastUpdated", { date: updatedFormatted })}</span>
             </div>
           )}
         </div>

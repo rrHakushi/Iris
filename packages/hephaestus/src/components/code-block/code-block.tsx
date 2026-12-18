@@ -17,11 +17,6 @@ export type CodeBlockVariant = "default" | "outline" | "filled" | "destructive"
 export type CodeBlockSize = "s" | "m" | "l"
 
 /**
- * Supported border radius tokens for {@link CodeBlock}.
- */
-export type CodeBlockBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported surface effects for {@link CodeBlock}.
  */
 export type CodeBlockEffect = "none" | "frost" | "blur"
@@ -31,7 +26,7 @@ export type CodeBlockEffect = "none" | "frost" | "blur"
  */
 export const codeBlockVariants = cva(
   [
-    "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden text-sm",
+    "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-(--radius-md) text-sm",
     "has-[>[data-slot=code-block-content]:focus-visible]:shadow-(--focus-ring)",
     "data-[size=s]:text-xs",
   ].join(" "),
@@ -49,13 +44,6 @@ export const codeBlockVariants = cva(
         m: "text-sm",
         l: "text-sm",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -66,7 +54,6 @@ export const codeBlockVariants = cva(
     defaultVariants: {
       variant: "default",
       size: "m",
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -81,8 +68,6 @@ export type CodeBlockProps = React.ComponentPropsWithoutRef<"div"> &
     variant?: CodeBlockVariant
     /** Size preset. Defaults to `"m"`. */
     size?: CodeBlockSize
-    /** Border radius token. Defaults to `"l"`. */
-    borderRadius?: CodeBlockBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: CodeBlockEffect
   }
@@ -94,7 +79,6 @@ export function CodeBlock({
   className,
   variant = "default",
   size = "m",
-  borderRadius = "l",
   effect = "none",
   ...props
 }: CodeBlockProps) {
@@ -104,7 +88,7 @@ export function CodeBlock({
       data-variant={variant}
       data-size={size}
       className={cn(
-        codeBlockVariants({ variant, size, borderRadius, effect }),
+        codeBlockVariants({ variant, size, effect }),
         className
       )}
       {...props}

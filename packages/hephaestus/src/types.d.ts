@@ -541,7 +541,7 @@ export type ThemeType = "light" | "dark" | "amoled"
 /**
  * Intensity variant exposed by every Hephaestus color scheme.
  */
-export type ColorVariant = "pastel" | "vibrant"
+export type ColorVariant = "vibrant"
 
 /**
  * Named base palette colors defined across all themes.
@@ -604,7 +604,7 @@ export type StateColor = "created" | "initial" | "active" | "final" | "alternati
 /**
  * Priority level color tokens.
  */
-export type PriorityColor = "extreme" | "ultra" | "higher" | "high" | "medium" | "low"
+export type PriorityColor = "ultra" | "high" | "medium" | "low"
 
 /**
  * Union of all Hephaestus color scheme names.
@@ -706,7 +706,7 @@ export type ThemeType = "light" | "dark" | "amoled"
 /**
  * Intensity variant exposed by every Hephaestus color scheme.
  */
-export type ColorVariant = "pastel" | "vibrant"
+export type ColorVariant = "vibrant"
 
 /**
  * Named base palette colors defined across all themes.
@@ -769,7 +769,7 @@ export type StateColor = "created" | "initial" | "active" | "final" | "alternati
 /**
  * Priority level color tokens.
  */
-export type PriorityColor = "extreme" | "ultra" | "higher" | "high" | "medium" | "low"
+export type PriorityColor = "ultra" | "high" | "medium" | "low"
 
 /**
  * Union of all Hephaestus color scheme names.

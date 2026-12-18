@@ -1,23 +1,27 @@
 "use client"
 
 import React, { useMemo } from "react"
-import { useSession } from "@/context/session-context"
+import { usePathname } from "next/navigation"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
 import { useBorealisSidebarConfig } from "@NamelessLiberty/borealis/config/borealis-sidebar-config"
 import { IrisSidebar } from "@/components/navigation/iris-sidebar"
 import { useIrisSidebar } from "@/components/navigation/sidebar-provider"
 import { SidebarInset, useSidebar } from "@NamelessLiberty/hephaestus"
 import { filterSidebarConfig } from "@/lib/navigation"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface IrisListNavProviderProps {
   children: React.ReactNode
 }
 
 export default function IrisListNavProvider({ children }: IrisListNavProviderProps): React.JSX.Element {
+  const pathname = usePathname()
   const { data: session } = useSession()
   const rawConfig = useBorealisSidebarConfig(session)
   const { position } = useIrisSidebar()
   const { state } = useSidebar()
+
+  const isWatchPage = Boolean(pathname?.startsWith("/borealis/watch/"))
 
   const isHorizontal = position === "top" || position === "bottom"
   const isRight = position === "right"
@@ -28,6 +32,10 @@ export default function IrisListNavProvider({ children }: IrisListNavProviderPro
     const userPermissions = (session?.user as any)?.permissions
     return filterSidebarConfig(rawConfig, userPermissions)
   }, [rawConfig, session?.user])
+
+  if (isWatchPage) {
+    return <div className="fixed inset-0 z-40 overflow-hidden bg-black text-white">{children}</div>
+  }
 
   return (
     <div className={cn("flex size-full overflow-hidden bg-(--surface) text-(--foreground)", isHorizontal ? "flex-col" : "flex-row")}>

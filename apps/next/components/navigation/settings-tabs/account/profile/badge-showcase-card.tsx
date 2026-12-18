@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import { Card, CardHeader, CardTitle, CardContent, Badge, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, cn } from "@NamelessLiberty/hephaestus"
+import { Card, CardHeader, CardTitle, CardContent, Badge, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, cn, toast } from "@NamelessLiberty/hephaestus"
 import {
   IconAward,
   IconCrown,
@@ -32,9 +32,9 @@ import {
   IconRefresh,
 } from "@NamelessLiberty/hephaestus/icons"
 import { getAllBadges, type IrisBadge } from "@NamelessLiberty/shared"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
-import { useUser } from "@/context/user-context"
+import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
+import { useTranslations } from "next-intl"
 
 export interface BadgeShowcaseCardProps {
   unlockedBadgeIds?: number[]
@@ -89,6 +89,8 @@ export function renderBadgeIcon(iconName: string, className = "size-4"): React.J
 }
 
 export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = [], onShowcaseBadgeIdsChange, disabled = false }: BadgeShowcaseCardProps): React.JSX.Element {
+  const tUi = useTranslations("navigation.settings.account.profile")
+  const t = useTranslations("navigation.settings.account.profile")
   const { user, refetchUser } = useUser()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
@@ -192,11 +194,11 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-sm font-bold">
-              <IconAward className="size-4 text-primary" />
-              Profile Badges & Showcase
+              <IconAward className="size-4 text-primary-vibrant" />
+              {tUi("badgesShowcaseTitle")}
             </CardTitle>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Showcase:</span>
+              <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">{t("showcaseLabel")}</span>
               <Badge variant={showcaseBadgeIds.length >= 10 ? "primary" : "secondary"}>
                 {showcaseBadgeIds.length} / 10
               </Badge>
@@ -208,15 +210,15 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
           {/* Active Showcase Slot Strip */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-              <span>Featured Showcase</span>
+              <span>{t("featuredShowcase")}</span>
               {showcaseBadgeIds.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <button type="button" disabled={disabled} onClick={() => onShowcaseBadgeIdsChange([])} className="cursor-pointer text-[11px] font-medium text-(--color-dim-pastel) hover:text-foreground disabled:opacity-50">
-                    Clear all
+                  <button type="button" disabled={disabled} onClick={() => onShowcaseBadgeIdsChange([])} className="cursor-pointer text-[11px] font-medium text-(--color-grey-vibrant) hover:text-foreground disabled:opacity-50">
+                    {tUi("clearAll")}
                   </button>
                   <Button type="button" variant="outline" onClick={() => setIsModalOpen(true)} disabled={disabled}>
                     <IconAward className="size-3" />
-                    <span>Select Badge</span>
+                    <span>{t("selectBadge")}</span>
                   </Button>
                 </div>
               )}
@@ -236,7 +238,7 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                       type="button"
                       disabled={disabled}
                       onClick={(e) => handleRemoveShowcase(badge.id, e)}
-                      className="inline-flex cursor-pointer items-center justify-center text-(--color-dim-pastel) opacity-60 hover:text-destructive hover:opacity-100 disabled:opacity-30"
+                      className="inline-flex cursor-pointer items-center justify-center text-(--color-grey-vibrant) opacity-60 hover:text-negative-vibrant hover:opacity-100 disabled:opacity-30"
                       aria-label={`Remove ${badge.name} from showcase`}
                     >
                       <IconX className="size-3" />
@@ -245,10 +247,10 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                 ))
               ) : (
                 <div className="flex w-full items-center justify-between px-1 py-1">
-                  <span className="text-xs text-(--color-dim-pastel)/70 italic">No badges pinned yet.</span>
+                  <span className="text-xs text-(--color-grey-vibrant)/70 italic">{t("noBadgesPinned")}</span>
                   <Button type="button" variant="outline" onClick={() => setIsModalOpen(true)} disabled={disabled}>
                     <IconAward className="size-3.5" />
-                    <span>Select Badge</span>
+                    <span>{t("selectBadge")}</span>
                   </Button>
                 </div>
               )}
@@ -264,8 +266,8 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
             <DialogHeader>
               <div className="pe-8">
                 <DialogTitle className="flex items-center gap-2 text-base font-bold">
-                  <IconAward className="size-4.5 text-primary" />
-                  <span>Profile Badges & Achievements</span>
+                  <IconAward className="size-4.5 text-primary-vibrant" />
+                  <span>{t("badgesAndAchievements")}</span>
                 </DialogTitle>
               </div>
             </DialogHeader>
@@ -274,10 +276,10 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               {/* Search Input */}
               <div className="relative flex-1">
-                <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
-                <Input type="search" placeholder="Search badges by name or description..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full ps-8.5 pe-8" />
+                <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+                <Input type="search" placeholder={t("searchBadges")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full ps-8.5 pe-8" />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-(--color-dim-pastel) hover:text-foreground" aria-label="Clear search">
+                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-(--color-grey-vibrant) hover:text-foreground" aria-label={t("clearSearch")}>
                     <IconX className="size-3.5" />
                   </button>
                 )}
@@ -298,7 +300,7 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                     onClick={() => setFilterTab(tab.key)}
                     className={cn(
                       "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
-                      filterTab === tab.key ? "bg-(--surface) font-semibold text-foreground shadow-2xs" : "text-(--color-dim-pastel) hover:bg-(--accent)/40 hover:text-foreground"
+                      filterTab === tab.key ? "bg-(--surface) font-semibold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:bg-(--accent)/40 hover:text-foreground"
                     )}
                   >
                     {tab.label}
@@ -351,15 +353,15 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                               {isShowcased ? (
                                 <Badge style={{ backgroundColor: badge.color }}>
                                   <IconCheck className="size-2.5" />
-                                  Pinned
+                                  {tUi("pinned")}
                                 </Badge>
                               ) : (
-                                <span className="flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-(--color-dim-pastel) opacity-0 transition-opacity group-hover:opacity-100">
-                                  <IconPlus className="size-2.5" /> Pin
+                                <span className="flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-(--color-grey-vibrant) opacity-0 transition-opacity group-hover:opacity-100">
+                                  <IconPlus className="size-2.5" /> {tUi("pin")}
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-(--color-dim-pastel)">{badge.description}</p>
+                            <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-(--color-grey-vibrant)">{badge.description}</p>
                           </div>
                         </button>
                       )
@@ -379,19 +381,19 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                           }
                         }}
                       >
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/30 bg-(--accent)/30 text-(--color-dim-pastel)/60">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/30 bg-(--accent)/30 text-(--color-grey-vibrant)/60">
                           {isHidden ? <IconHelp className="size-4.5" /> : <IconLock className="size-4.5" />}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="truncate text-xs font-semibold text-(--color-dim-pastel)">{isHidden ? "???" : badge.name}</span>
+                            <span className="truncate text-xs font-semibold text-(--color-grey-vibrant)">{isHidden ? "???" : badge.name}</span>
                             <Badge variant="outline">
                               <IconLock className="size-2.5" />
-                              Locked
+                              {tUi("locked")}
                             </Badge>
                           </div>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-(--color-dim-pastel)/70">{isHidden ? "Secret achievement. Keep exploring to unlock." : badge.description}</p>
+                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-(--color-grey-vibrant)/70">{isHidden ? "Secret achievement. Keep exploring to unlock." : badge.description}</p>
                         </div>
                       </div>
                     )
@@ -399,14 +401,14 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-10 text-center">
-                  <div className="flex size-9 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/30 text-(--color-dim-pastel)/60">
+                  <div className="flex size-9 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/30 text-(--color-grey-vibrant)/60">
                     <IconSearch className="size-4" />
                   </div>
-                  <p className="mt-2 text-xs font-semibold text-foreground">No badges found</p>
-                  <p className="mt-0.5 text-[11px] text-(--color-dim-pastel)">{searchQuery ? `No badges match "${searchQuery}". Try a different keyword.` : "No badges match the selected filter."}</p>
+                  <p className="mt-2 text-xs font-semibold text-foreground">{t("noBadgesFound")}</p>
+                  <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">{searchQuery ? `No badges match "${searchQuery}". Try a different keyword.` : "No badges match the selected filter."}</p>
                   {searchQuery && (
                     <Button type="button" variant="ghost" onClick={() => setSearchQuery("")} className="mt-2">
-                      Clear search
+                      {t("clearSearch")}
                     </Button>
                   )}
                 </div>
@@ -416,13 +418,13 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
             {/* Modal Footer */}
             <DialogFooter className="flex w-full flex-row items-center justify-between border-t border-border/40 pt-3 sm:justify-between">
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-(--color-dim-pastel)">Showcase:</span>
+                <span className="text-(--color-grey-vibrant)">{t("showcaseLabel")}</span>
                 <Badge variant={showcaseBadgeIds.length >= 10 ? "primary" : "secondary"}>
                   {showcaseBadgeIds.length} / 10
                 </Badge>
                 {showcaseBadgeIds.length > 0 && (
-                  <button type="button" onClick={() => onShowcaseBadgeIdsChange([])} className="ms-1 cursor-pointer text-[11px] text-(--color-dim-pastel) underline underline-offset-2 hover:text-foreground">
-                    Clear all
+                  <button type="button" onClick={() => onShowcaseBadgeIdsChange([])} className="ms-1 cursor-pointer text-[11px] text-(--color-grey-vibrant) underline underline-offset-2 hover:text-foreground">
+                    {tUi("clearAll")}
                   </button>
                 )}
               </div>
@@ -430,11 +432,11 @@ export function BadgeShowcaseCard({ unlockedBadgeIds = [], showcaseBadgeIds = []
               <div className="flex items-center gap-2">
                 <Button type="button" variant="outline" onClick={handleSyncBadges} disabled={disabled || isSyncing}>
                   <IconRefresh className={cn("size-3.5", isSyncing && "animate-spin")} />
-                  <span>{isSyncing ? "Checking..." : "Sync Achievements"}</span>
+                  <span>{isSyncing ? tUi("checking") : tUi("syncAchievements")}</span>
                 </Button>
 
                 <Button type="button" onClick={() => setIsModalOpen(false)}>
-                  Done
+                  {tUi("done")}
                 </Button>
               </div>
             </DialogFooter>

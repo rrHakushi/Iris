@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef } from "react"
+import { useTranslations } from "next-intl"
 import { IconInbox, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Button, Card, CardGroup, Grid, Skeleton, Spinner, cn } from "@NamelessLiberty/hephaestus"
 import { BorealisCard, type BorealisEntityType } from "@NamelessLiberty/borealis"
@@ -31,6 +32,7 @@ export function DiscoverMediaGrid({
   onClearFilters,
   className,
 }: DiscoverMediaGridProps): React.JSX.Element {
+  const t = useTranslations("borealis.discover")
   const sentinelRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -70,10 +72,10 @@ export function DiscoverMediaGrid({
     return (
       <Grid mode="auto-fill" minColumnWidth="10rem" gap="m" className={className}>
         {Array.from({ length: 24 }).map((_, i) => (
-          <Card key={i} variant="default" size="s" borderRadius="xl" className="gap-2 p-2">
-            <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} borderRadius="l" />
-            <Skeleton className="h-4 w-3/4" borderRadius="m" />
-            <Skeleton className="h-3 w-full" borderRadius="m" />
+          <Card key={i} variant="primary" size="s" className="gap-2 p-2">
+            <Skeleton className={cn("w-full", isMusic ? "aspect-square" : "aspect-[2/3]")} />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-full" />
           </Card>
         ))}
       </Grid>
@@ -82,29 +84,28 @@ export function DiscoverMediaGrid({
 
   if (items.length === 0) {
     return (
-      <Card variant="outline" size="l" borderRadius="xl" className="items-center justify-center border-dashed py-16 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-muted-foreground">
+      <Card variant="outline" size="l" className="items-center justify-center border-dashed py-16 text-center">
+        <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
           <IconInbox className="size-7" />
         </div>
         <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">
-          {searchQuery ? `No ${category} found matching "${searchQuery}"` : `No ${category} found`}
-        </h3>
-        <p className="mt-1 max-w-sm text-xs text-muted-foreground">
           {searchQuery
-            ? "Try another keyword, or clear active filters to discover more media."
-            : "No items match your selected filters. Try clearing some filters to broaden your discovery."}
+            ? t("noResultsMatching", { category: t(`categories.${category}`), query: searchQuery })
+            : t("noResults", { category: t(`categories.${category}`) })}
+        </h3>
+        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">
+          {searchQuery ? t("noResultsMatchingDesc") : t("noResultsDesc")}
         </p>
         {onClearFilters && (
           <Button
             type="button"
             variant="outline"
             size="s"
-            borderRadius="xl"
             startIcon={<IconX className="size-3.5" />}
             onClick={onClearFilters}
             className="mt-4 text-xs"
           >
-            Clear Filters
+            {t("clearFilters")}
           </Button>
         )}
       </Card>
@@ -133,9 +134,9 @@ export function DiscoverMediaGrid({
 
       <div ref={sentinelRef} className="flex h-14 w-full items-center justify-center">
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-grey-vibrant">
             <Spinner className="size-4" />
-            <span>Loading more {category}…</span>
+            <span>{t("loadingMore", { category: t(`categories.${category}`) })}</span>
           </div>
         )}
       </div>

@@ -3,12 +3,9 @@
 import React, { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { toast } from "sonner"
+import { toast } from "@NamelessLiberty/hephaestus"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
-import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
-import { Input } from "@workspace/ui/components/input"
-import { Select, SelectItem, SelectList, SelectPopover, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { ReliquaryIconPicker } from "./icon-picker"
 import { extractApiErrorMessage, flattenSidebarNodeOptions, type ReliquaryDocDetail } from "./reliquary-types"
@@ -71,7 +68,8 @@ export function AddPageDialog({ open, onOpenChange, doc, onDocUpdated }: AddPage
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange} className="sm:max-w-md">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
       </DialogHeader>
@@ -84,39 +82,38 @@ export function AddPageDialog({ open, onOpenChange, doc, onDocUpdated }: AddPage
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("parentNode")}</label>
-          <Select selectedKey={parentNodeId} onSelectionChange={(k) => setParentNodeId(String(k))} className="w-full">
+          <Select value={parentNodeId} onValueChange={(k) => setParentNodeId(String(k))}>
             <SelectTrigger className="w-full">
-              <SelectValue>{() => (parentNodeId === ROOT_VALUE ? t("rootLevel") : (parentOptions.find((o) => o.id === parentNodeId)?.label ?? t("rootLevel")))}</SelectValue>
+              <SelectValue placeholder={t("rootLevel")} />
             </SelectTrigger>
-            <SelectPopover className="w-72 rounded-xl border border-border bg-popover p-1 shadow-lg">
-              <SelectList className="flex max-h-60 flex-col gap-0.5 overflow-y-auto p-0">
-                <SelectItem id={ROOT_VALUE} textValue={t("rootLevel")} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
-                  {t("rootLevel")}
+            <SelectContent className="w-72">
+              <SelectItem value={ROOT_VALUE}>
+                {t("rootLevel")}
+              </SelectItem>
+              {parentOptions.map((opt) => (
+                <SelectItem key={opt.id} value={opt.id}>
+                  {opt.label}
                 </SelectItem>
-                {parentOptions.map((opt) => (
-                  <SelectItem key={opt.id} id={opt.id} textValue={opt.label} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs">
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectList>
-            </SelectPopover>
+              ))}
+            </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">{t("icon")}</label>
-          <ReliquaryIconPicker value={icon} onChange={setIcon} />
+          <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onPress={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
-          <Button type="submit" isDisabled={submitting || !title.trim()}>
+          <Button type="submit" disabled={submitting || !title.trim()}>
             {t("create")}
           </Button>
         </DialogFooter>
       </form>
+      </DialogContent>
     </Dialog>
   )
 }

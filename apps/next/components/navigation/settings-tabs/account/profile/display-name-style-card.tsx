@@ -365,7 +365,7 @@ export function DisplayNameStyleCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-bold">
-          <IconTypography className="size-4 text-primary" />
+          <IconTypography className="size-4 text-primary-vibrant" />
           {t("displayNameAndStyling")}
         </CardTitle>
       </CardHeader>
@@ -439,7 +439,7 @@ export function DisplayNameStyleCard({
           {/* Font Selector */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <IconTypography className="size-3.5 text-primary" />
+              <IconTypography className="size-3.5 text-primary-vibrant" />
               <span>{t("font")}</span>
             </div>
             <Select value={currentFont} onValueChange={(key) => key && onStyleChange({ ...style, font: key })} disabled={disabled}>
@@ -470,7 +470,7 @@ export function DisplayNameStyleCard({
           {/* Text Effect Selector */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <IconSparkles className="size-3.5 text-primary" />
+              <IconSparkles className="size-3.5 text-primary-vibrant" />
               <span>{t("effect")}</span>
             </div>
             <Select
@@ -508,7 +508,7 @@ export function DisplayNameStyleCard({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                  <IconColorSwatch className="size-3.5 text-primary" />
+                  <IconColorSwatch className="size-3.5 text-primary-vibrant" />
                   <span>{currentEffect === "pop" ? t("chooseColorFace") : t("chooseColor")}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -520,7 +520,7 @@ export function DisplayNameStyleCard({
                     className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                     title={t("customColorTitle")}
                   />
-                  <span className="font-mono text-[10px] text-(--color-dim-pastel)">{currentColor}</span>
+                  <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{currentColor}</span>
                 </div>
               </div>
 
@@ -561,7 +561,7 @@ export function DisplayNameStyleCard({
                         className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                         title={t("customColorTitle")}
                       />
-                      <span className="font-mono text-[10px] text-(--color-dim-pastel)">{currentColor2}</span>
+                      <span className="font-mono text-[10px] text-(--color-grey-vibrant)">{currentColor2}</span>
                     </div>
                   </div>
                 </div>
@@ -606,7 +606,7 @@ export function DisplayNameStyleCard({
 
               {/* Gradient Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Presets ({GRADIENT_PRESETS.length})</span>
+                <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">Presets ({GRADIENT_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {GRADIENT_PRESETS.map((gp) => {
                     const gpColors = gp.colors || [gp.color1, gp.color2]
@@ -628,7 +628,7 @@ export function DisplayNameStyleCard({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
+                          isSelected ? "border-primary bg-primary-vibrant/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
                         )}
                       >
                         <div
@@ -638,7 +638,7 @@ export function DisplayNameStyleCard({
                           }}
                         />
                         <span className="flex-1 truncate text-xs font-medium">{gp.name}</span>
-                        {isSelected && <IconCheck className="size-3 shrink-0 text-primary" />}
+                        {isSelected && <IconCheck className="size-3 shrink-0 text-primary-vibrant" />}
                       </button>
                     )
                   })}
@@ -680,7 +680,7 @@ export function DisplayNameStyleCard({
 
               {/* Prism Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-(--color-dim-pastel)">Presets ({PRISM_PRESETS.length})</span>
+                <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">Presets ({PRISM_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {PRISM_PRESETS.map((pp) => {
                     const isSelected = currentPrismColors.length === pp.colors.length && currentPrismColors.every((c, i) => c.toLowerCase() === pp.colors[i]?.toLowerCase())
@@ -699,7 +699,7 @@ export function DisplayNameStyleCard({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
+                          isSelected ? "border-primary bg-primary-vibrant/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
                         )}
                       >
                         <div
@@ -709,7 +709,7 @@ export function DisplayNameStyleCard({
                           }}
                         />
                         <span className="flex-1 truncate text-xs font-medium">{pp.name}</span>
-                        {isSelected && <IconCheck className="size-3 shrink-0 text-primary" />}
+                        {isSelected && <IconCheck className="size-3 shrink-0 text-primary-vibrant" />}
                       </button>
                     )
                   })}

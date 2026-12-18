@@ -42,6 +42,7 @@ import {
   SheetTrigger,
   cn,
 } from "@NamelessLiberty/hephaestus"
+import { useTranslations } from "next-intl"
 
 export interface UserListFilterState {
   // Library filters
@@ -202,11 +203,11 @@ function FilterAccordionRow({ id: _id, label, icon: Icon, activeCount = 0, isOpe
         onClick={onToggle}
         className={cn(
           "flex w-full cursor-pointer items-center justify-between px-5 py-2.5 text-start transition-colors select-none",
-          isOpen ? "bg-(--accent)/60 text-(--foreground)" : "text-(--color-dim-pastel) hover:bg-(--accent)/40 hover:text-(--foreground)"
+          isOpen ? "bg-(--accent)/60 text-(--foreground)" : "text-(--color-grey-vibrant) hover:bg-(--accent)/40 hover:text-(--foreground)"
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <Icon className="size-4 shrink-0 text-(--color-dim-pastel)" />
+          <Icon className="size-4 shrink-0 text-(--color-grey-vibrant)" />
           <span className="truncate text-xs font-semibold tracking-wide text-(--foreground)">{label}</span>
         </div>
 
@@ -216,7 +217,7 @@ function FilterAccordionRow({ id: _id, label, icon: Icon, activeCount = 0, isOpe
               {activeCount}
             </Badge>
           )}
-          <IconChevronDown className={cn("size-3.5 text-(--color-dim-pastel) transition-transform duration-200", isOpen && "rotate-180 text-(--foreground)")} />
+          <IconChevronDown className={cn("size-3.5 text-(--color-grey-vibrant) transition-transform duration-200", isOpen && "rotate-180 text-(--foreground)")} />
         </div>
       </button>
 
@@ -226,6 +227,7 @@ function FilterAccordionRow({ id: _id, label, icon: Icon, activeCount = 0, isOpe
 }
 
 export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersChange, facets, mediaType, trigger }: UserListFilterSheetProps): React.JSX.Element {
+  const t = useTranslations("borealis.listFilter")
   // Local draft filters with 300ms debounce to parent
   const [localFilters, setLocalFilters] = useState<UserListFilterState>(filters)
 
@@ -334,8 +336,8 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         <div className="flex items-center justify-between border-b border-(--border) px-5 py-4">
           <div className="flex items-center gap-2">
             <IconFilter className="size-4.5 text-(--color-primary-vibrant)" />
-            <SheetTitle className="font-heading text-base font-bold text-(--foreground)">Filter List</SheetTitle>
-            <SheetDescription className="sr-only">Filter entries in this media list</SheetDescription>
+            <SheetTitle className="font-heading text-base font-bold text-(--foreground)">{t("title")}</SheetTitle>
+            <SheetDescription className="sr-only">{t("description")}</SheetDescription>
             {activeCount > 0 && (
               <Badge variant="primary" size="s" className="font-mono">
                 {activeCount}
@@ -349,7 +351,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 Reset
               </Button>
             )}
-            <Button type="button" variant="outline" size="s" iconOnly onClick={() => onOpenChange(false)} aria-label="Close">
+            <Button type="button" variant="outline" size="s" iconOnly onClick={() => onOpenChange(false)} aria-label={t("close")}>
               <IconX className="size-4" />
             </Button>
           </div>
@@ -361,11 +363,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           {/* SECTION 1: LIBRARY                                               */}
           {/* ================================================================ */}
           <div className="border-b border-(--border) bg-(--background)/50 px-5 pt-4 pb-1.5">
-            <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">Library</span>
+            <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("library")}</span>
           </div>
 
         {/* 1. Status Dropdown */}
-        <FilterAccordionRow id="status" label="Status" icon={IconBookmark} activeCount={localFilters.statuses.length} isOpen={Boolean(openDropdowns.status)} onToggle={() => toggleDropdown("status")}>
+        <FilterAccordionRow id="status" label="Status" icon={IconBookmark} activeCount={localFilters.statuses.length} open={Boolean(openDropdowns.status)} onToggle={() => toggleDropdown("status")}>
           <div className="flex flex-wrap gap-1.5">
             {(
               facets.statuses || [
@@ -389,7 +391,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   )}
                 >
                   <span>{st.value.charAt(0) + st.value.slice(1).toLowerCase().replace(/_/g, " ")}</span>
-                  {st.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{st.count}</span>}
+                  {st.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{st.count}</span>}
                 </button>
               )
             })}
@@ -402,7 +404,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Connections"
           icon={IconLink}
           activeCount={(localFilters.connections?.length || 0) + (localFilters.excludeConnections?.length || 0)}
-          isOpen={Boolean(openDropdowns.connections)}
+          open={Boolean(openDropdowns.connections)}
           onToggle={() => toggleDropdown("connections")}
         >
           <div className="flex flex-wrap gap-1.5">
@@ -454,15 +456,15 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     isIncluded
                       ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs"
                       : isExcluded
-                        ? "border-destructive/60 bg-destructive/15 text-destructive shadow-xs"
-                        : "border-border/60 bg-muted/40 text-(--color-dim-pastel) hover:border-border hover:text-(--foreground)"
+                        ? "border-destructive/60 bg-negative-vibrant/15 text-negative-vibrant shadow-xs"
+                        : "border-border/60 bg-accent/40 text-(--color-grey-vibrant) hover:border-border hover:text-(--foreground)"
                   )}
                 >
                   {isIncluded && <IconCheck className="size-3 shrink-0" />}
                   {isExcluded && <IconX className="size-3 shrink-0" />}
                   <span>{conn.value}</span>
                   {conn.count > 0 && (
-                    <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isIncluded ? "bg-black/25 text-primary-foreground" : isExcluded ? "bg-destructive/20 text-destructive" : "bg-muted text-(--color-dim-pastel)")}>
+                    <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isIncluded ? "bg-black/25 text-primary-vibrant-foreground" : isExcluded ? "bg-negative-vibrant/20 text-negative-vibrant" : "bg-accent text-(--color-grey-vibrant)")}>
                       {conn.count}
                     </span>
                   )}
@@ -478,17 +480,17 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Progress"
           icon={IconBook}
           activeCount={localFilters.progressMin !== null || localFilters.progressMax !== null || localFilters.secondaryProgressMin !== null || localFilters.secondaryProgressMax !== null ? 1 : 0}
-          isOpen={Boolean(openDropdowns.progress)}
+          open={Boolean(openDropdowns.progress)}
           onToggle={() => toggleDropdown("progress")}
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{progressLabel}</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{progressLabel}</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Min"
+                  placeholder={t("min")}
                   value={localFilters.progressMin ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -498,11 +500,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Max"
+                  placeholder={t("max")}
                   value={localFilters.progressMax ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -517,12 +519,12 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
             {secondaryLabel && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{secondaryLabel}</span>
+                <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{secondaryLabel}</span>
                 <div className="flex items-center gap-2">
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Min"
+                    placeholder={t("min")}
                     value={localFilters.secondaryProgressMin ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -532,11 +534,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     }
                     className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                   />
-                  <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                  <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Max"
+                    placeholder={t("max")}
                     value={localFilters.secondaryProgressMax ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -558,14 +560,14 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label={rewatchLabel}
           icon={IconRotateClockwise}
           activeCount={localFilters.rewatchMin !== null || localFilters.rewatchMax !== null ? 1 : 0}
-          isOpen={Boolean(openDropdowns.rewatch)}
+          open={Boolean(openDropdowns.rewatch)}
           onToggle={() => toggleDropdown("rewatch")}
         >
           <div className="flex items-center gap-2">
             <Input
               type="number"
               min={0}
-              placeholder="Min"
+              placeholder={t("min")}
               value={localFilters.rewatchMin ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -575,11 +577,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
             />
-            <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+            <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
             <Input
               type="number"
               min={0}
-              placeholder="Max"
+              placeholder={t("max")}
               value={localFilters.rewatchMax ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -598,7 +600,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="My Rating"
           icon={IconStar}
           activeCount={localFilters.ratingMin !== null || localFilters.ratingMax !== null ? 1 : 0}
-          isOpen={Boolean(openDropdowns.rating)}
+          open={Boolean(openDropdowns.rating)}
           onToggle={() => toggleDropdown("rating")}
         >
           <div className="flex items-center gap-2">
@@ -607,7 +609,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               min={0}
               max={10}
               step={0.5}
-              placeholder="Min"
+              placeholder={t("min")}
               value={localFilters.ratingMin ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -617,13 +619,13 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
             />
-            <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+            <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
             <Input
               type="number"
               min={0}
               max={10}
               step={0.5}
-              placeholder="Max"
+              placeholder={t("max")}
               value={localFilters.ratingMax ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -637,7 +639,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 6. Priority Dropdown */}
-        <FilterAccordionRow id="priority" label="Priority" icon={IconFlag} activeCount={localFilters.priorities.length} isOpen={Boolean(openDropdowns.priority)} onToggle={() => toggleDropdown("priority")}>
+        <FilterAccordionRow id="priority" label="Priority" icon={IconFlag} activeCount={localFilters.priorities.length} open={Boolean(openDropdowns.priority)} onToggle={() => toggleDropdown("priority")}>
           <div className="grid grid-cols-4 gap-1.5">
             {[
               {
@@ -656,19 +658,9 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                 color: "border-(--color-priority-high-vibrant)/60 text-(--color-priority-high-vibrant) bg-(--color-priority-high-vibrant)/20",
               },
               {
-                key: "HIGHER",
-                label: "Higher",
-                color: "border-(--color-priority-higher-vibrant)/60 text-(--color-priority-higher-vibrant) bg-(--color-priority-higher-vibrant)/20",
-              },
-              {
                 key: "ULTRA",
                 label: "Ultra",
                 color: "border-(--color-priority-ultra-vibrant)/60 text-(--color-priority-ultra-vibrant) bg-(--color-priority-ultra-vibrant)/20",
-              },
-              {
-                key: "EXTREME",
-                label: "Extreme",
-                color: "border-(--color-priority-extreme-vibrant)/60 text-(--color-priority-extreme-vibrant) bg-(--color-priority-extreme-vibrant)/20",
               },
             ].map((p) => {
               const isSelected = localFilters.priorities.includes(p.key)
@@ -679,7 +671,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   onClick={() => toggleArrayFilter("priorities", p.key)}
                   className={cn(
                     "flex cursor-pointer items-center justify-center rounded-xl border py-1.5 text-xs font-bold transition-all select-none",
-                    isSelected ? cn("shadow-xs", p.color) : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                    isSelected ? cn("shadow-xs", p.color) : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
                   {p.label}
@@ -690,7 +682,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 7. Privacy Dropdown */}
-        <FilterAccordionRow id="privacy" label="Privacy" icon={IconLock} activeCount={localFilters.privacy !== "all" ? 1 : 0} isOpen={Boolean(openDropdowns.privacy)} onToggle={() => toggleDropdown("privacy")}>
+        <FilterAccordionRow id="privacy" label="Privacy" icon={IconLock} activeCount={localFilters.privacy !== "all" ? 1 : 0} open={Boolean(openDropdowns.privacy)} onToggle={() => toggleDropdown("privacy")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -702,7 +694,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.privacy === "public" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.privacy === "public" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               Public Only
@@ -717,7 +709,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.privacy === "private" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.privacy === "private" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               Private Only
@@ -726,7 +718,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 8. Notes Dropdown */}
-        <FilterAccordionRow id="notes" label="Notes" icon={IconFileText} activeCount={localFilters.notes !== "all" ? 1 : 0} isOpen={Boolean(openDropdowns.notes)} onToggle={() => toggleDropdown("notes")}>
+        <FilterAccordionRow id="notes" label="Notes" icon={IconFileText} activeCount={localFilters.notes !== "all" ? 1 : 0} open={Boolean(openDropdowns.notes)} onToggle={() => toggleDropdown("notes")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -738,7 +730,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.notes === "withNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.notes === "withNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               Has Notes
@@ -753,7 +745,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.notes === "withoutNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.notes === "withoutNotes" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               No Notes
@@ -767,12 +759,12 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Dates"
           icon={IconCalendar}
           activeCount={(localFilters.startedAfter || localFilters.startedBefore ? 1 : 0) + (localFilters.completedAfter || localFilters.completedBefore ? 1 : 0)}
-          isOpen={Boolean(openDropdowns.dates)}
+          open={Boolean(openDropdowns.dates)}
           onToggle={() => toggleDropdown("dates")}
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">Started</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{t("started")}</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="date"
@@ -785,7 +777,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs text-(--foreground)"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="date"
                   value={localFilters.startedBefore ?? ""}
@@ -801,7 +793,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">Completed</span>
+              <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{t("completed")}</span>
               <div className="flex items-center gap-2">
                 <Input
                   type="date"
@@ -814,7 +806,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs text-(--foreground)"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="date"
                   value={localFilters.completedBefore ?? ""}
@@ -835,12 +827,12 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         {/* SECTION 2: SERIES                                                */}
         {/* ================================================================ */}
         <div className="border-(--border) border-t border-b bg-(--background)/50 px-5 pt-5 pb-1.5">
-          <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-dim-pastel) uppercase">Series</span>
+          <span className="font-mono text-[11px] font-bold tracking-wider text-(--color-grey-vibrant) uppercase">{t("series")}</span>
         </div>
 
         {/* 1. Format Dropdown */}
         {facets.formats && facets.formats.length > 0 && (
-          <FilterAccordionRow id="format" label="Format" icon={IconDeviceTv} activeCount={localFilters.formats.length} isOpen={Boolean(openDropdowns.format)} onToggle={() => toggleDropdown("format")}>
+          <FilterAccordionRow id="format" label="Format" icon={IconDeviceTv} activeCount={localFilters.formats.length} open={Boolean(openDropdowns.format)} onToggle={() => toggleDropdown("format")}>
             <div className="flex flex-wrap gap-1.5">
               {facets.formats.map((fmt) => {
                 const isSelected = localFilters.formats.includes(fmt.value)
@@ -855,7 +847,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{fmt.value.replace(/_/g, " ")}</span>
-                    {fmt.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{fmt.count}</span>}
+                    {fmt.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{fmt.count}</span>}
                   </button>
                 )
               })}
@@ -865,7 +857,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 2. Status (Release Status) Dropdown */}
         {facets.mediaStatuses && facets.mediaStatuses.length > 0 && (
-          <FilterAccordionRow id="mediaStatus" label="Status" icon={IconActivity} activeCount={localFilters.mediaStatuses.length} isOpen={Boolean(openDropdowns.mediaStatus)} onToggle={() => toggleDropdown("mediaStatus")}>
+          <FilterAccordionRow id="mediaStatus" label="Status" icon={IconActivity} activeCount={localFilters.mediaStatuses.length} open={Boolean(openDropdowns.mediaStatus)} onToggle={() => toggleDropdown("mediaStatus")}>
             <div className="flex flex-wrap gap-1.5">
               {facets.mediaStatuses.map((ms) => {
                 const isSelected = localFilters.mediaStatuses.includes(ms.value)
@@ -880,7 +872,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{ms.value.charAt(0) + ms.value.slice(1).toLowerCase().replace(/_/g, " ")}</span>
-                    {ms.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{ms.count}</span>}
+                    {ms.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{ms.count}</span>}
                   </button>
                 )
               })}
@@ -890,14 +882,14 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 3. Genres & Tags Dropdown */}
         {facets.genres && facets.genres.length > 0 && (
-          <FilterAccordionRow id="genres" label="Genres & Tags" icon={IconTag} activeCount={localFilters.genres.length} isOpen={Boolean(openDropdowns.genres)} onToggle={() => toggleDropdown("genres")}>
+          <FilterAccordionRow id="genres" label="Genres & Tags" icon={IconTag} activeCount={localFilters.genres.length} open={Boolean(openDropdowns.genres)} onToggle={() => toggleDropdown("genres")}>
             <div className="space-y-2.5">
               {facets.genres.length > 8 && (
                 <div className="relative">
-                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
-                  <Input type="text" placeholder="Search genres..." value={genreSearch} onChange={(e) => setGenreSearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
+                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+                  <Input type="text" placeholder={t("searchGenres")} value={genreSearch} onChange={(e) => setGenreSearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
                   {genreSearch && (
-                    <Button variant="ghost" size="xs" iconOnly onClick={() => setGenreSearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-dim-pastel) hover:text-white">
+                    <Button variant="ghost" size="xs" iconOnly onClick={() => setGenreSearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-grey-vibrant) hover:text-white">
                       <IconX className="size-3" />
                     </Button>
                   )}
@@ -917,7 +909,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                       )}
                     >
                       <span>{g.value}</span>
-                      {g.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{g.count}</span>}
+                      {g.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{g.count}</span>}
                     </button>
                   )
                 })}
@@ -928,14 +920,14 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 4. Publisher / Studio Dropdown */}
         {facets.companies && facets.companies.length > 0 && (
-          <FilterAccordionRow id="company" label={companyLabel} icon={IconBuilding} activeCount={localFilters.companies.length} isOpen={Boolean(openDropdowns.company)} onToggle={() => toggleDropdown("company")}>
+          <FilterAccordionRow id="company" label={companyLabel} icon={IconBuilding} activeCount={localFilters.companies.length} open={Boolean(openDropdowns.company)} onToggle={() => toggleDropdown("company")}>
             <div className="space-y-2.5">
               {facets.companies.length > 8 && (
                 <div className="relative">
-                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
+                  <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
                   <Input type="text" placeholder={`Search ${companyLabel.toLowerCase()}...`} value={companySearch} onChange={(e) => setCompanySearch(e.target.value)} className="border-(--border) bg-(--background) h-7.5 rounded-xl ps-8 text-xs" />
                   {companySearch && (
-                    <Button variant="ghost" size="xs" iconOnly onClick={() => setCompanySearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-dim-pastel) hover:text-white">
+                    <Button variant="ghost" size="xs" iconOnly onClick={() => setCompanySearch("")} className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-(--color-grey-vibrant) hover:text-white">
                       <IconX className="size-3" />
                     </Button>
                   )}
@@ -955,7 +947,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                       )}
                     >
                       <span>{c.value}</span>
-                      {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{c.count}</span>}
+                      {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{c.count}</span>}
                     </button>
                   )
                 })}
@@ -966,7 +958,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 5. Published / Year Dropdown */}
         {facets.years && facets.years.length > 0 && (
-          <FilterAccordionRow id="year" label={yearLabel} icon={IconCalendarEvent} activeCount={localFilters.years.length} isOpen={Boolean(openDropdowns.year)} onToggle={() => toggleDropdown("year")}>
+          <FilterAccordionRow id="year" label={yearLabel} icon={IconCalendarEvent} activeCount={localFilters.years.length} open={Boolean(openDropdowns.year)} onToggle={() => toggleDropdown("year")}>
             <div className="flex max-h-44 [scrollbar-width:thin] flex-wrap gap-1.5 overflow-y-auto">
               {facets.years.map((yr) => {
                 const isSelected = localFilters.years.includes(yr.value)
@@ -981,7 +973,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{yr.value}</span>
-                    {yr.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{yr.count}</span>}
+                    {yr.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{yr.count}</span>}
                   </button>
                 )
               })}
@@ -990,11 +982,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         )}
 
         {/* 6. Staff Dropdown */}
-        <FilterAccordionRow id="staff" label="Staff" icon={IconUsers} activeCount={localFilters.staff?.length || 0} isOpen={Boolean(openDropdowns.staff)} onToggle={() => toggleDropdown("staff")}>
+        <FilterAccordionRow id="staff" label="Staff" icon={IconUsers} activeCount={localFilters.staff?.length || 0} open={Boolean(openDropdowns.staff)} onToggle={() => toggleDropdown("staff")}>
           <div className="space-y-2">
             <Input
               type="text"
-              placeholder="Search or filter by staff..."
+              placeholder={t("searchStaff")}
               value={staffInput}
               onChange={(e) => setStaffInput(e.target.value)}
               onKeyDown={(e) => {
@@ -1015,7 +1007,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             {localFilters.staff && localFilters.staff.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {localFilters.staff.map((name) => (
-                  <span key={name} className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
+                  <span key={name} className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary-vibrant/20 px-2 py-0.5 text-xs font-medium text-primary-vibrant">
                     <span>{name}</span>
                     <button
                       type="button"
@@ -1025,7 +1017,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                           staff: prev.staff?.filter((s) => s !== name),
                         }))
                       }
-                      className="text-primary hover:text-white"
+                      className="text-primary-vibrant hover:text-white"
                     >
                       <IconX className="size-3" />
                     </button>
@@ -1042,7 +1034,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label="Rating"
           icon={IconStar}
           activeCount={(localFilters.seriesScoreMin !== null && localFilters.seriesScoreMin !== undefined) || (localFilters.seriesScoreMax !== null && localFilters.seriesScoreMax !== undefined) ? 1 : 0}
-          isOpen={Boolean(openDropdowns.seriesRating)}
+          open={Boolean(openDropdowns.seriesRating)}
           onToggle={() => toggleDropdown("seriesRating")}
         >
           <div className="flex items-center gap-2">
@@ -1051,7 +1043,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               min={0}
               max={10}
               step={0.5}
-              placeholder="Min"
+              placeholder={t("min")}
               value={localFilters.seriesScoreMin ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -1061,13 +1053,13 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
             />
-            <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+            <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
             <Input
               type="number"
               min={0}
               max={10}
               step={0.5}
-              placeholder="Max"
+              placeholder={t("max")}
               value={localFilters.seriesScoreMax ?? ""}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -1082,7 +1074,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 6. Season Dropdown (Anime / TV) */}
         {facets.seasons && facets.seasons.length > 0 && (
-          <FilterAccordionRow id="season" label="Season" icon={IconSun} activeCount={localFilters.seasons.length} isOpen={Boolean(openDropdowns.season)} onToggle={() => toggleDropdown("season")}>
+          <FilterAccordionRow id="season" label="Season" icon={IconSun} activeCount={localFilters.seasons.length} open={Boolean(openDropdowns.season)} onToggle={() => toggleDropdown("season")}>
             <div className="grid grid-cols-4 gap-1.5">
               {facets.seasons.map((s) => {
                 const isSelected = localFilters.seasons.includes(s.value)
@@ -1106,7 +1098,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
 
         {/* 7. Country of Origin Dropdown */}
         {facets.countries && facets.countries.length > 0 && (
-          <FilterAccordionRow id="country" label="Origin / Country" icon={IconWorld} activeCount={localFilters.countries.length} isOpen={Boolean(openDropdowns.country)} onToggle={() => toggleDropdown("country")}>
+          <FilterAccordionRow id="country" label="Origin / Country" icon={IconWorld} activeCount={localFilters.countries.length} open={Boolean(openDropdowns.country)} onToggle={() => toggleDropdown("country")}>
             <div className="flex flex-wrap gap-1.5">
               {facets.countries.map((c) => {
                 const isSelected = localFilters.countries.includes(c.value)
@@ -1121,7 +1113,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     )}
                   >
                     <span>{c.value}</span>
-                    {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-dim-pastel)")}>{c.count}</span>}
+                    {c.count > 0 && <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px]", isSelected ? "bg-black/25 text-white" : "bg-zinc-800/80 text-(--color-grey-vibrant)")}>{c.count}</span>}
                   </button>
                 )
               })}
@@ -1135,18 +1127,18 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
           label={seriesProgressLabel}
           icon={IconListNumbers}
           activeCount={(localFilters.seriesProgressMin !== null || localFilters.seriesProgressMax !== null ? 1 : 0) + (localFilters.seriesSecondaryProgressMin !== null || localFilters.seriesSecondaryProgressMax !== null ? 1 : 0)}
-          isOpen={Boolean(openDropdowns.seriesProgress)}
+          open={Boolean(openDropdowns.seriesProgress)}
           onToggle={() => toggleDropdown("seriesProgress")}
         >
           <div className="space-y-3">
             {/* Primary Series Unit */}
             <div className="space-y-1.5">
-              {seriesSecondaryUnit && <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{seriesPrimaryUnit}</span>}
+              {seriesSecondaryUnit && <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{seriesPrimaryUnit}</span>}
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Min"
+                  placeholder={t("min")}
                   value={localFilters.seriesProgressMin ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -1156,11 +1148,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                   }
                   className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                 />
-                <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                 <Input
                   type="number"
                   min={0}
-                  placeholder="Max"
+                  placeholder={t("max")}
                   value={localFilters.seriesProgressMax ?? ""}
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
@@ -1176,12 +1168,12 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
             {/* Secondary Series Unit (e.g. Volumes for Manga/Books, Seasons for TV/Anime) */}
             {seriesSecondaryUnit && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium tracking-wider text-(--color-dim-pastel) uppercase">{seriesSecondaryUnit}</span>
+                <span className="text-[11px] font-medium tracking-wider text-(--color-grey-vibrant) uppercase">{seriesSecondaryUnit}</span>
                 <div className="flex items-center gap-2">
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Min"
+                    placeholder={t("min")}
                     value={localFilters.seriesSecondaryProgressMin ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -1191,11 +1183,11 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
                     }
                     className="border-(--border) bg-(--background) h-8 rounded-xl text-xs"
                   />
-                  <span className="font-mono text-xs text-(--color-dim-pastel)">—</span>
+                  <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
                   <Input
                     type="number"
                     min={0}
-                    placeholder="Max"
+                    placeholder={t("max")}
                     value={localFilters.seriesSecondaryProgressMax ?? ""}
                     onChange={(e) =>
                       setLocalFilters((prev) => ({
@@ -1212,7 +1204,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
         </FilterAccordionRow>
 
         {/* 11. Content Rating Dropdown */}
-        <FilterAccordionRow id="adult" label="Content Rating" icon={IconFlame} activeCount={localFilters.adult !== "all" ? 1 : 0} isOpen={Boolean(openDropdowns.adult)} onToggle={() => toggleDropdown("adult")}>
+        <FilterAccordionRow id="adult" label="Content Rating" icon={IconFlame} activeCount={localFilters.adult !== "all" ? 1 : 0} open={Boolean(openDropdowns.adult)} onToggle={() => toggleDropdown("adult")}>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -1224,7 +1216,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.adult === "sfw" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.adult === "sfw" ? "border-(--color-primary-vibrant) bg-(--color-primary-vibrant) text-white shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               SFW Only
@@ -1239,7 +1231,7 @@ export function UserListFilterSheet({ isOpen, onOpenChange, filters, onFiltersCh
               }
               className={cn(
                 "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
-                localFilters.adult === "nsfw" ? "border-rose-500 bg-rose-500/20 text-rose-300 shadow-xs" : "border-(--border) bg-(--surface) text-(--color-dim-pastel) hover:text-(--foreground)"
+                localFilters.adult === "nsfw" ? "border-rose-500 bg-rose-500/20 text-rose-300 shadow-xs" : "border-(--border) bg-(--surface) text-(--color-grey-vibrant) hover:text-(--foreground)"
               )}
             >
               NSFW (18+)

@@ -6,8 +6,33 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const APP_ROOT = path.resolve(__dirname, "..")
+const REPO_ROOT = path.resolve(APP_ROOT, "../..")
+const PACKAGES_DIR = path.resolve(REPO_ROOT, "packages")
 const LOCALES_DIR = path.resolve(APP_ROOT, "locales")
-const SOURCE_DIRS = [path.resolve(APP_ROOT, "app"), path.resolve(APP_ROOT, "components"), path.resolve(APP_ROOT, "lib"), path.resolve(APP_ROOT, "hooks"), path.resolve(APP_ROOT, "context"), path.resolve(APP_ROOT, "config")]
+const PACKAGE_LOCALE_DIRS = fs.existsSync(PACKAGES_DIR)
+  ? fs
+      .readdirSync(PACKAGES_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => path.resolve(PACKAGES_DIR, d.name, "locales"))
+      .filter((p) => fs.existsSync(p))
+  : []
+const ALL_LOCALE_DIRS = [LOCALES_DIR, ...PACKAGE_LOCALE_DIRS]
+const PACKAGE_SOURCE_DIRS = fs.existsSync(PACKAGES_DIR)
+  ? fs
+      .readdirSync(PACKAGES_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => path.resolve(PACKAGES_DIR, d.name, "src"))
+      .filter((p) => fs.existsSync(p))
+  : []
+const SOURCE_DIRS = [
+  path.resolve(APP_ROOT, "app"),
+  path.resolve(APP_ROOT, "components"),
+  path.resolve(APP_ROOT, "lib"),
+  path.resolve(APP_ROOT, "hooks"),
+  path.resolve(APP_ROOT, "context"),
+  path.resolve(APP_ROOT, "config"),
+  ...PACKAGE_SOURCE_DIRS,
+]
 const BASE_LOCALE = "en"
 
 interface TranslationObject {
@@ -96,17 +121,26 @@ function getSourceFiles(dir: string): string[] {
  * Parses each code file to find exact translation key calls, their namespaces,
  * and detects forbidden default values passed in code.
  */
+interface DynamicKeyPrefix {
+  prefix: string
+  kind: "template" | "variable"
+  file: string
+  line: number
+}
+
 function extractKeysFromCode(sourceFiles: string[]): {
   references: CodeKeyReference[]
   defaultViolations: CodeDefaultValueViolation[]
+  dynamicPrefixes: DynamicKeyPrefix[]
 } {
   const references: CodeKeyReference[] = []
   const defaultViolations: CodeDefaultValueViolation[] = []
+  const dynamicPrefixes: DynamicKeyPrefix[] = []
 
   for (const file of sourceFiles) {
     const content = fs.readFileSync(file, "utf-8")
     const lines = content.split("\n")
-    const relativePath = path.relative(APP_ROOT, file).replace(/\\/g, "/")
+    const relativePath = path.relative(REPO_ROOT, file).replace(/\\/g, "/")
 
     // 1. Detect translation hook bindings in the file
     // e.g.: const t = useTranslations("auth.register");
@@ -133,11 +167,17 @@ function extractKeysFromCode(sourceFiles: string[]): {
       const lineNum = lineIdx + 1
 
       for (const [varName, ns] of Object.entries(varNamespaces)) {
-        // Matches varName("key") or varName('key') or varName(`key`) or varName.rich("key") etc.
+        // Matches varName("key") or varName('key') or varName(`key`) or varName.rich("key") etc. (skipping dynamic ${...} templates)
         const callRegex = new RegExp(`\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*["'\`]([^"'\`]+)["'\`]`, "g")
         let cMatch
         while ((cMatch = callRegex.exec(lineText)) !== null) {
           const subKey = cMatch[1]!
+          if (subKey.includes("${")) {
+            // Dynamic template key such as t(`sort.${key}`): everything under that prefix counts as used
+            const prefix = subKey.split("${")[0]!
+            dynamicPrefixes.push({ prefix: ns ? `${ns}.${prefix}` : prefix, kind: "template", file: relativePath, line: lineNum })
+            continue
+          }
           const fullKey = ns ? `${ns}.${subKey}` : subKey
           references.push({
             fullKey,
@@ -146,6 +186,13 @@ function extractKeysFromCode(sourceFiles: string[]): {
             file: relativePath,
             line: lineNum,
           })
+        }
+
+        // Non-literal key such as t(item.labelKey) or t(key as any): treat the whole namespace as used
+        const variableCallRegex = new RegExp(`\\b${varName}(?:\\.(?:rich|raw|has|markup))?\\(\\s*([A-Za-z_$][\\w$]*(?:\\??\\.[\\w$]+|\\[[^\\]]+\\])*)(?:\\s+as\\s+[^,)]+)?\\s*[,)]`, "g")
+        let vMatch
+        while ((vMatch = variableCallRegex.exec(lineText)) !== null) {
+          dynamicPrefixes.push({ prefix: ns ? `${ns}.` : "", kind: "variable", file: relativePath, line: lineNum })
         }
 
         // Check for disallowed default values:
@@ -200,21 +247,159 @@ function extractKeysFromCode(sourceFiles: string[]): {
     })
   }
 
-  return { references, defaultViolations }
+  return { references, defaultViolations, dynamicPrefixes }
 }
 
-function loadLocaleFile(locale: string): {
+interface HardcodedStringFinding {
+  file: string
+  line: number
+  kind: "attr" | "text" | "expr"
+  value: string
+}
+
+const UI_ATTR_NAMES = new Set([
+  "placeholder",
+  "aria-label",
+  "title",
+  "label",
+  "description",
+  "emptyTitle",
+  "emptyDescription",
+  "loadingText",
+])
+
+const IGNORED_UI_VALUES = new Set([
+  "Kiroshi",
+  "AniList",
+  "MyAnimeList",
+  "AniDB",
+  "TheTVDB",
+  "Bangumi",
+  "Deezer",
+  "Last.fm",
+  "Spotify",
+  "IMDb",
+  "Apple Music",
+  "YouTube Music",
+  "MusicBrainz",
+  "Steam",
+  "Giant Bomb",
+  "TVmaze",
+  "Google Books",
+  "Open Library",
+  "Simkl",
+  "Kitsu",
+  "Rotten Tomatoes",
+  "Faker#KR1",
+  "XXXX-XXXX",
+  "A1B2C3D4E5",
+  "john@example.com",
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5...",
+])
+
+function isLikelyUiText(raw: string): boolean {
+  const val = raw.trim()
+  if (val.length < 2) return false
+  if (!/[A-Za-z]{2,}/.test(val)) return false
+  if (IGNORED_UI_VALUES.has(val) || val.startsWith("e.g. \\")) return false
+  if (/^(https?:|\/|#|\.[a-z0-9-]+|rgba?\(|hsl|var\(--|linear-gradient|#[0-9a-fA-F]{3,8}$)/.test(val)) return false
+  if (/^[a-z0-9_-]+$/.test(val) || /^[A-Z0-9_]+$/.test(val)) return false
+  if (/^[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.]+$/.test(val)) return false
+  if (val === "Promise" || /^Promise</.test(val)) return false
+  if (val.includes("className") || val.includes("flex ") || val.includes("text-(")) return false
+  return true
+}
+
+/**
+ * Scans .tsx UI files across apps and packages for likely hardcoded English UI strings
+ * (single/multi-line JSX text, UI attributes, JSX ternary/fallback strings, and label/title/description properties).
+ */
+function findHardcodedStrings(sourceFiles: string[]): HardcodedStringFinding[] {
+  const findings: HardcodedStringFinding[] = []
+  const attrRegex = new RegExp(`\\b(${Array.from(UI_ATTR_NAMES).join("|")})=(["'])([^"'{}$]+)\\2`, "g")
+  const propRegex = /\b(label|title|description|placeholder|emptyTitle|emptyDescription)\s*:\s*(["'])([^"'\n{}]+)\2/g
+  const jsxTextRegex = />\s*([A-Z][A-Za-z0-9\s,&'!?./:()-]{1,}?)\s*</gs
+  const jsxTernaryRegex = /\{\s*[^}\n]*\?\s*(["'])([A-Z][^"'\n{}]+)\1\s*:\s*(["'])([A-Z][^"'\n{}]+)\3\s*\}/g
+
+  for (const file of sourceFiles) {
+    if (!file.endsWith(".tsx")) continue
+    const relativePath = path.relative(REPO_ROOT, file).replace(/\\/g, "/")
+    if (
+      relativePath.startsWith("packages/hephaestus/") ||
+      relativePath.includes("/(APPS)/hephaestus/") ||
+      relativePath.includes("/icons/") ||
+      relativePath.includes("/algo-builder/") ||
+      relativePath.startsWith("packages/iris/src/dev/") ||
+      relativePath.startsWith("apps/next/config/") ||
+      relativePath === "apps/next/app/global-error.tsx" ||
+      relativePath === "apps/next/app/layout.tsx"
+    ) {
+      continue
+    }
+
+    const content = fs.readFileSync(file, "utf-8")
+    // Strip static Next.js metadata exports (not rendered React UI)
+    const scanContent = content.replace(/export\s+const\s+metadata\b[\s\S]*?\n\}/g, (m) => "\n".repeat(m.split("\n").length - 1))
+    const getLine = (idx: number) => scanContent.slice(0, idx).split("\n").length
+
+    // 1. UI attributes
+    let m: RegExpExecArray | null
+    while ((m = attrRegex.exec(scanContent)) !== null) {
+      const val = m[3]!.trim()
+      if (isLikelyUiText(val)) findings.push({ file: relativePath, line: getLine(m.index), kind: "attr", value: `${m[1]}="${val}"` })
+    }
+
+    // 2. Object properties like { label: "Overview" }
+    while ((m = propRegex.exec(scanContent)) !== null) {
+      const val = m[3]!.trim()
+      if (isLikelyUiText(val) && !/^[a-z]/.test(val)) findings.push({ file: relativePath, line: getLine(m.index), kind: "expr", value: `${m[1]}: "${val}"` })
+    }
+
+    // 3. JSX ternary string literals like {cond ? "Yes" : "No"}
+    while ((m = jsxTernaryRegex.exec(scanContent)) !== null) {
+      const a = m[2]!.trim()
+      const b = m[4]!.trim()
+      if (isLikelyUiText(a)) findings.push({ file: relativePath, line: getLine(m.index), kind: "expr", value: `"${a}"` })
+      if (isLikelyUiText(b)) findings.push({ file: relativePath, line: getLine(m.index), kind: "expr", value: `"${b}"` })
+    }
+
+    // 4. Single & multi-line JSX text nodes
+    while ((m = jsxTextRegex.exec(scanContent)) !== null) {
+      const raw = m[1]!.replace(/\s+/g, " ").trim()
+      if (raw.includes("=>") || raw.includes("&&") || raw.includes("===")) continue
+      if (isLikelyUiText(raw)) findings.push({ file: relativePath, line: getLine(m.index), kind: "text", value: raw })
+    }
+  }
+
+  return findings
+}
+
+function loadLocaleFile(
+  locale: string,
+  dir: string = LOCALES_DIR,
+): {
   filePath: string
   data: TranslationObject
   flat: Record<string, string>
 } {
-  const filePath = path.join(LOCALES_DIR, `${locale}.json`)
+  const filePath = path.join(dir, `${locale}.json`)
   if (!fs.existsSync(filePath)) {
     throw new Error(`Locale file not found: ${filePath}`)
   }
   const content = fs.readFileSync(filePath, "utf-8")
   const data = JSON.parse(content)
   return { filePath, data, flat: flattenKeys(data) }
+}
+
+function loadMergedLocaleFlat(locale: string): Record<string, string> {
+  const merged: Record<string, string> = {}
+  for (const dir of ALL_LOCALE_DIRS) {
+    const filePath = path.join(dir, `${locale}.json`)
+    if (!fs.existsSync(filePath)) continue
+    const data = JSON.parse(fs.readFileSync(filePath, "utf-8"))
+    Object.assign(merged, flattenKeys(data))
+  }
+  return merged
 }
 
 function saveLocaleFile(filePath: string, data: TranslationObject) {
@@ -225,6 +410,8 @@ export function runI18nManager() {
   const args = process.argv.slice(2)
   const isSync = args.includes("--sync")
   const isPrune = args.includes("--prune")
+  const showHardcoded = args.includes("--hardcoded")
+  const showAllHardcoded = args.includes("--all")
   const addLangIndex = args.indexOf("--add-lang")
   const addLang = addLangIndex !== -1 ? args[addLangIndex + 1] : null
 
@@ -267,23 +454,43 @@ export function runI18nManager() {
   }
 
   const base = loadLocaleFile(BASE_LOCALE)
-  const baseKeys = Object.keys(base.flat)
-  console.log(`📖 Base dictionary (${BASE_LOCALE}.json): ${baseKeys.length} keys loaded.`)
+  const mergedBaseFlat = loadMergedLocaleFlat(BASE_LOCALE)
+  const baseKeys = Object.keys(mergedBaseFlat)
+  console.log(`📖 Base dictionary (${BASE_LOCALE}.json across ${ALL_LOCALE_DIRS.length} locale dirs): ${baseKeys.length} keys loaded.`)
 
   // 1. Scan source code and verify all called keys exist in base dictionary
   console.log("\n🔍 Scanning source code for translation calls...")
   const sourceFiles = Array.from(new Set(SOURCE_DIRS.flatMap(getSourceFiles)))
   console.log(`📁 Scanned ${sourceFiles.length} source code files.`)
 
-  const { references: codeReferences, defaultViolations } = extractKeysFromCode(sourceFiles)
+  const { references: codeReferences, defaultViolations, dynamicPrefixes } = extractKeysFromCode(sourceFiles)
   const usedKeySet = new Set<string>()
+
+  // Keys looked up dynamically (template literals / variables) are protected from pruning
+  // and template prefixes without any dictionary entry are reported as errors.
+  const dynamicKeyPrefixes = [
+    ...dynamicPrefixes.map((d) => d.prefix),
+    // Keys resolved outside of useTranslations bindings (helpers receiving a `t` function)
+    "borealis.components.media.status.",
+    "borealis.components.media.list.status.",
+  ]
+  for (const k of baseKeys) {
+    if (dynamicKeyPrefixes.some((p) => p && k.startsWith(p))) usedKeySet.add(k)
+  }
+  const emptyDynamicPrefixes = dynamicPrefixes.filter((d) => d.kind === "template" && d.prefix && !baseKeys.some((k) => k.startsWith(d.prefix)))
+  let dynamicErrorCount = 0
+  if (emptyDynamicPrefixes.length > 0) {
+    dynamicErrorCount = emptyDynamicPrefixes.length
+    console.log(`\n❌ ERROR: Found ${dynamicErrorCount} dynamic translation key prefix(es) with no dictionary entries:`)
+    for (const d of emptyDynamicPrefixes) console.log(`   🔑 "${d.prefix}*" called at ${d.file}:${d.line}`)
+  }
 
   // Deduplicate and group missing keys
   const missingFromBase: Record<string, CodeKeyReference[]> = {}
 
   for (const ref of codeReferences) {
     usedKeySet.add(ref.fullKey)
-    if (!(ref.fullKey in base.flat)) {
+    if (!(ref.fullKey in mergedBaseFlat)) {
       if (!missingFromBase[ref.fullKey]) {
         missingFromBase[ref.fullKey] = []
       }
@@ -332,14 +539,14 @@ export function runI18nManager() {
 
   // 3. Check & Sync other languages against base dictionary
   let totalMissingInLocales = 0
-  const refreshedBase = loadLocaleFile(BASE_LOCALE)
-  const currentBaseKeys = Object.keys(refreshedBase.flat)
+  const refreshedBaseFlat = loadMergedLocaleFlat(BASE_LOCALE)
+  const currentBaseKeys = Object.keys(refreshedBaseFlat)
 
   for (const locale of localeFiles) {
     if (locale === BASE_LOCALE) continue
-    const target = loadLocaleFile(locale)
-    const missingKeys = currentBaseKeys.filter((k) => !(k in target.flat))
-    const extraKeys = Object.keys(target.flat).filter((k) => !(k in refreshedBase.flat))
+    const targetFlat = loadMergedLocaleFlat(locale)
+    const missingKeys = currentBaseKeys.filter((k) => !(k in targetFlat))
+    const extraKeys = Object.keys(targetFlat).filter((k) => !(k in refreshedBaseFlat))
 
     if (missingKeys.length > 0) {
       totalMissingInLocales += missingKeys.length
@@ -348,8 +555,9 @@ export function runI18nManager() {
       if (missingKeys.length > 10) console.log(`   ...and ${missingKeys.length - 10} more`)
 
       if (isSync) {
+        const target = loadLocaleFile(locale)
         for (const k of missingKeys) {
-          target.flat[k] = `[${locale.toUpperCase()}] ${refreshedBase.flat[k]}`
+          target.flat[k] = `[${locale.toUpperCase()}] ${refreshedBaseFlat[k]}`
         }
         saveLocaleFile(target.filePath, unflattenKeys(target.flat))
         console.log(`   ✅ Synced missing keys to ${locale}.json.`)
@@ -361,10 +569,19 @@ export function runI18nManager() {
     if (extraKeys.length > 0) {
       console.log(`ℹ️  [${locale}.json] Has ${extraKeys.length} extra keys not in base.`)
       if (isPrune) {
-        for (const k of extraKeys) {
-          delete target.flat[k]
+        for (const dir of ALL_LOCALE_DIRS) {
+          const p = path.join(dir, `${locale}.json`)
+          if (!fs.existsSync(p)) continue
+          const item = loadLocaleFile(locale, dir)
+          let changed = false
+          for (const k of extraKeys) {
+            if (k in item.flat) {
+              delete item.flat[k]
+              changed = true
+            }
+          }
+          if (changed) saveLocaleFile(item.filePath, unflattenKeys(item.flat))
         }
-        saveLocaleFile(target.filePath, unflattenKeys(target.flat))
         console.log(`   ✂️ Pruned extra keys from ${locale}.json.`)
       }
     }
@@ -376,8 +593,8 @@ export function runI18nManager() {
   const todoPrefixRegex = /^(TODO|FIXME):/i
 
   for (const locale of localeFiles) {
-    const locData = loadLocaleFile(locale)
-    for (const [key, val] of Object.entries(locData.flat)) {
+    const locFlat = loadMergedLocaleFlat(locale)
+    for (const [key, val] of Object.entries(locFlat)) {
       if (typeof val !== "string") continue
       const trimmed = val.trim()
       if (trimmed === "") {
@@ -425,11 +642,19 @@ export function runI18nManager() {
 
     if (isPrune) {
       for (const locale of localeFiles) {
-        const item = loadLocaleFile(locale)
-        for (const k of unusedKeys) {
-          delete item.flat[k]
+        for (const dir of ALL_LOCALE_DIRS) {
+          const p = path.join(dir, `${locale}.json`)
+          if (!fs.existsSync(p)) continue
+          const item = loadLocaleFile(locale, dir)
+          let changed = false
+          for (const k of unusedKeys) {
+            if (k in item.flat) {
+              delete item.flat[k]
+              changed = true
+            }
+          }
+          if (changed) saveLocaleFile(item.filePath, unflattenKeys(item.flat))
         }
-        saveLocaleFile(item.filePath, unflattenKeys(item.flat))
       }
       console.log(`✂️ Successfully pruned ${unusedKeys.length} unused keys from all locale files.`)
     } else {
@@ -439,10 +664,27 @@ export function runI18nManager() {
     console.log("✅ All dictionary keys are actively in use!")
   }
 
+  // 6. Report likely hardcoded English UI strings across app & package .tsx files
+  const hardcoded = findHardcodedStrings(sourceFiles)
+  if (hardcoded.length > 0) {
+    console.log(`\nℹ️  Found ${hardcoded.length} potential hardcoded UI string(s) across .tsx files.`)
+    if (showHardcoded) {
+      const limit = showAllHardcoded ? hardcoded.length : 50
+      for (const h of hardcoded.slice(0, limit)) {
+        console.log(`   - ${h.file}:${h.line} [${h.kind}] ${h.value}`)
+      }
+      if (hardcoded.length > limit) console.log(`   ...and ${hardcoded.length - limit} more (pass --all to list all)`)
+    } else {
+      console.log("   💡 Run with '--hardcoded' to list them.")
+    }
+  } else {
+    console.log("✅ No obvious hardcoded UI strings found in .tsx files!")
+  }
+
   console.log("\n✨ [IRIS i18n Manager] Finished.")
 
   // Exit with failure code if there are missing keys in code, code default values, or dict placeholders
-  const totalErrors = codeErrorCount + codeDefaultErrorCount + dictPlaceholderErrorCount + totalMissingInLocales
+  const totalErrors = codeErrorCount + dynamicErrorCount + codeDefaultErrorCount + dictPlaceholderErrorCount + totalMissingInLocales
   if (totalErrors > 0 && !isSync) {
     process.exit(1)
   }

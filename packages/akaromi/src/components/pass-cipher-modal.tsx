@@ -24,6 +24,7 @@ import {
   SheetTitle,
   Text,
   Textarea,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import {
   IconCheck,
@@ -47,7 +48,6 @@ import { generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaro
 import { BITWARDEN_MATCH_LABELS } from "@NamelessLiberty/akaromi/lib/pass-matching"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { PassGeneratorDialog } from "./pass-generator-dialog"
-import { toast } from "sonner"
 import type {
   AkaromiSubtype,
   BitwardenUriMatch,
@@ -62,6 +62,7 @@ import type {
   PassCipherType,
   PasskeyData,
 } from "@NamelessLiberty/akaromi/lib/pass-types"
+import { useTranslations } from "next-intl"
 
 interface PassCipherModalProps {
   open: boolean
@@ -71,6 +72,7 @@ interface PassCipherModalProps {
 }
 
 export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubtype = "login" }: PassCipherModalProps) {
+  const t = useTranslations("akaromi.cipher")
   const { ciphers, createCipher, updateCipher } = usePass()
 
   const isEditing = Boolean(editCipherId)
@@ -390,13 +392,13 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
         <form onSubmit={handleSave} className="flex h-full flex-col overflow-hidden">
           {/* Top Header */}
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-(--border) px-4 sm:px-6">
-            <Button type="button" variant="ghost" size="s" iconOnly onClick={() => onOpenChange(false)} aria-label="Cancel">
+            <Button type="button" variant="ghost" size="s" iconOnly onClick={() => onOpenChange(false)} aria-label={t("cancel")}>
               <IconX />
             </Button>
 
             <SheetTitle className="text-sm font-bold">{modalTitle}</SheetTitle>
 
-            <Button type="submit" size="s" borderRadius="xl" disabled={isSubmitting || !title.trim()} startIcon={<IconCheck />}>
+            <Button type="submit" size="s" disabled={isSubmitting || !title.trim()} startIcon={<IconCheck />}>
               {isSubmitting ? "Saving..." : "Save"}
             </Button>
           </div>
@@ -404,7 +406,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
           {/* Scrollable Form Body */}
           <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
             {/* Title Card */}
-            <Card size="s" borderRadius="l">
+            <Card size="s">
               <CardContent className="flex items-center gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--accent)/60 text-(--foreground)">
                   {getSubtypeIcon(subtype, "size-5")}
@@ -414,7 +416,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                   size="l"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Title (required)"
+                  placeholder={t("titleRequired")}
                   autoFocus
                   className="text-base font-semibold"
                 />
@@ -423,25 +425,25 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
 
             {subtype === "login" && (
               <div className="space-y-4">
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Credentials</CardTitle>
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("credentials")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {showEmailField ? (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                          <Label size="s">Username</Label>
-                          <Input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" />
+                          <Label size="s">{t("username")}</Label>
+                          <Input value={username} onChange={(e) => setUsername(e.target.value)} placeholder={t("username")} />
                         </div>
                         <div className="space-y-1.5">
-                          <Label size="s">Email</Label>
-                          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" />
+                          <Label size="s">{t("email")}</Label>
+                          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("emailAddress")} />
                         </div>
                       </div>
                     ) : (
                       <div className="space-y-1.5">
-                        <Label size="s">Username or Email</Label>
+                        <Label size="s">{t("usernameOrEmail")}</Label>
                         <Input
                           value={username || email}
                           onChange={(e) => {
@@ -451,7 +453,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                               setEmail(e.target.value)
                             }
                           }}
-                          placeholder="Username or email address"
+                          placeholder={t("usernameOrEmailAddress")}
                         />
                         <Button
                           type="button"
@@ -474,7 +476,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <Label size="s">Password</Label>
+                        <Label size="s">{t("password")}</Label>
                         {password && (
                           <div className="flex items-center gap-1 font-mono text-[11px] font-medium text-(--foreground)">
                             <IconShieldCheck className="size-3.5" />
@@ -488,7 +490,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                         onChange={(e) => setPassword(e.target.value)}
                         onFocus={() => setFocusedPasswordId("main")}
                         onBlur={() => setFocusedPasswordId((prev) => (prev === "main" ? null : prev))}
-                        placeholder="Password"
+                        placeholder={t("password")}
                         className="font-mono"
                         endAdornment={
                           <InputGroupButton
@@ -496,7 +498,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                             variant="ghost"
                             size="icon-xs"
                             onClick={() => setGeneratorTarget("main")}
-                            aria-label="Generate Password"
+                            aria-label={t("generatePassword")}
                           >
                             <IconSparkles className="size-3.5" />
                           </InputGroupButton>
@@ -526,7 +528,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                               copy[idx]!.name = e.target.value
                               setAdditionalPasswords(copy)
                             }}
-                            placeholder="Password name (e.g. PIN)"
+                            placeholder={t("passwordNameExample")}
                             className="w-1/3"
                           />
                           <div className="min-w-0 flex-1 space-y-2">
@@ -541,7 +543,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                               }}
                               onFocus={() => setFocusedPasswordId(item.id)}
                               onBlur={() => setFocusedPasswordId((prev) => (prev === item.id ? null : prev))}
-                              placeholder="Password"
+                              placeholder={t("password")}
                               className="font-mono"
                               endAdornment={
                                 <InputGroupButton
@@ -549,7 +551,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                                   variant="ghost"
                                   size="icon-xs"
                                   onClick={() => setGeneratorTarget(item.id)}
-                                  aria-label="Generate Password"
+                                  aria-label={t("generatePassword")}
                                 >
                                   <IconSparkles className="size-3.5" />
                                 </InputGroupButton>
@@ -572,7 +574,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                             size="xs"
                             iconOnly
                             onClick={() => setAdditionalPasswords(additionalPasswords.filter((_, i) => i !== idx))}
-                            aria-label="Remove password"
+                            aria-label={t("removePassword")}
                           >
                             <IconTrash className="text-(--color-negative-vibrant)" />
                           </Button>
@@ -594,9 +596,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                   </CardContent>
                 </Card>
 
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                       2-Step Verification (TOTP)
                     </CardTitle>
                   </CardHeader>
@@ -605,20 +607,20 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                       revealOnFocus
                       value={totpSecret}
                       onChange={(e) => setTotpSecret(e.target.value)}
-                      placeholder="Enter TOTP secret key..."
+                      placeholder={t("totpSecretPlaceholder")}
                       className="font-mono uppercase"
                     />
                   </CardContent>
                 </Card>
 
-                <Card borderRadius="l">
+                <Card>
                   <CardHeader>
-                    <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Addresses</CardTitle>
+                    <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("addresses")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {uris.map((u, i) => (
                       <div key={i} className="flex items-center gap-2">
-                        <IconLink className="size-4 shrink-0 text-(--color-dim-pastel)" />
+                        <IconLink className="size-4 shrink-0 text-(--color-grey-vibrant)" />
                         <Input
                           value={u.uri}
                           onChange={(e) => handleUriChange(i, e.target.value)}
@@ -637,7 +639,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                             ))}
                           </SelectContent>
                         </Select>
-                        <Button type="button" variant="ghost" size="s" iconOnly onClick={() => handleRemoveUri(i)} aria-label="Remove address">
+                        <Button type="button" variant="ghost" size="s" iconOnly onClick={() => handleRemoveUri(i)} aria-label={t("removeAddress")}>
                           <IconTrash className="text-(--color-negative-vibrant)" />
                         </Button>
                       </div>
@@ -649,9 +651,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                 </Card>
 
                 {isEditing && passkey && (
-                  <Card borderRadius="l">
+                  <Card>
                     <CardHeader>
-                      <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Passkey</CardTitle>
+                      <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("passkey")}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center justify-between rounded-xl border border-(--border) bg-(--accent)/30 p-3">
@@ -677,9 +679,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "note" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     Secure Note Content
                   </CardTitle>
                 </CardHeader>
@@ -687,7 +689,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                   <Textarea
                     value={noteContent}
                     onChange={(e) => setNoteContent(e.target.value)}
-                    placeholder="Write your encrypted notes here..."
+                    placeholder={t("notesPlaceholder")}
                     rows={10}
                     className="font-mono"
                   />
@@ -696,9 +698,9 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "card" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Card Details</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("cardDetails")}</CardTitle>
                   {cardBrand && (
                     <Badge variant="outline" size="xs">
                       {cardBrand}
@@ -707,29 +709,29 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label size="s">Cardholder Name</Label>
-                    <Input value={cardHolder} onChange={(e) => setCardHolder(e.target.value)} placeholder="e.g. JANE DOE" className="uppercase" />
+                    <Label size="s">{t("cardholderName")}</Label>
+                    <Input value={cardHolder} onChange={(e) => setCardHolder(e.target.value)} placeholder={t("cardholderPlaceholder")} className="uppercase" />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label size="s">Card Number</Label>
+                    <Label size="s">{t("cardNumber")}</Label>
                     <Input value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} placeholder="•••• •••• •••• ••••" className="font-mono" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <div className="space-y-1.5">
-                      <Label size="s">Expires</Label>
-                      <Input value={cardExp} onChange={(e) => setCardExp(e.target.value)} placeholder="MM/YY" maxLength={5} className="font-mono" />
+                      <Label size="s">{t("expires")}</Label>
+                      <Input value={cardExp} onChange={(e) => setCardExp(e.target.value)} placeholder={t("expiresPlaceholder")} maxLength={5} className="font-mono" />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label size="s">Security Code</Label>
-                      <PasswordInput revealOnFocus value={cardCvv} onChange={(e) => setCardCvv(e.target.value)} placeholder="CVV" maxLength={4} className="font-mono" />
+                      <Label size="s">{t("securityCode")}</Label>
+                      <PasswordInput revealOnFocus value={cardCvv} onChange={(e) => setCardCvv(e.target.value)} placeholder={t("cvvPlaceholder")} maxLength={4} className="font-mono" />
                     </div>
 
                     <div className="col-span-2 space-y-1.5 sm:col-span-1">
                       <Label size="s">Card PIN (Opt)</Label>
-                      <PasswordInput revealOnFocus value={cardPin} onChange={(e) => setCardPin(e.target.value)} placeholder="PIN" maxLength={8} className="font-mono" />
+                      <PasswordInput revealOnFocus value={cardPin} onChange={(e) => setCardPin(e.target.value)} placeholder={t("pinPlaceholder")} maxLength={8} className="font-mono" />
                     </div>
                   </div>
                 </CardContent>
@@ -737,16 +739,16 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "ssh" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">SSH Keypair</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("sshKeypair")}</CardTitle>
                   <Button type="button" variant="outline" size="xs" onClick={handleGenerateSsh} disabled={isGeneratingSsh} startIcon={<IconSparkles />}>
                     {isGeneratingSsh ? "Generating..." : "Generate in Browser"}
                   </Button>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label size="s">Algorithm</Label>
+                    <Label size="s">{t("algorithm")}</Label>
                     <Select value={sshAlgorithm} onValueChange={(v) => setSshAlgorithm(v as SshKeyAlgorithm)}>
                       <SelectTrigger className="w-full">
                         <SelectValue />
@@ -760,7 +762,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label size="s">Public Key</Label>
+                    <Label size="s">{t("publicKey")}</Label>
                     <Textarea
                       value={publicKey}
                       onChange={(e) => setPublicKey(e.target.value)}
@@ -796,7 +798,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                         type="password"
                         value={privateKey ? "••••••••••••••••••••••••" : ""}
                         readOnly
-                        placeholder="No private key attached"
+                        placeholder={t("noPrivateKey")}
                         className="font-mono"
                       />
                     )}
@@ -808,7 +810,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                       revealOnFocus
                       value={passphrase}
                       onChange={(e) => setPassphrase(e.target.value)}
-                      placeholder="Key passphrase if encrypted"
+                      placeholder={t("keyPassphrase")}
                     />
                   </div>
                 </CardContent>
@@ -816,45 +818,45 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype === "identity" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     Personal Identity
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label size="s">Full Name</Label>
-                      <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="John Doe" />
+                      <Label size="s">{t("fullName")}</Label>
+                      <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t("fullNamePlaceholder")} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label size="s">Email</Label>
+                      <Label size="s">{t("email")}</Label>
                       <Input type="email" value={identityEmail} onChange={(e) => setIdentityEmail(e.target.value)} placeholder="john@example.com" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label size="s">Phone Number</Label>
+                      <Label size="s">{t("phoneNumber")}</Label>
                       <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 (555) 012-3456" />
                     </div>
                     <div className="space-y-1.5">
-                      <Label size="s">Company</Label>
-                      <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Acme Corp" />
+                      <Label size="s">{t("company")}</Label>
+                      <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t("companyPlaceholder")} />
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label size="s">Address</Label>
-                    <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, City, Postal Code" />
+                    <Label size="s">{t("address")}</Label>
+                    <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("addressPlaceholder")} />
                   </div>
                 </CardContent>
               </Card>
             )}
 
             {(subtype === "other" || subtype === "login") && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
                     Custom Fields
                   </CardTitle>
                 </CardHeader>
@@ -869,7 +871,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                           next[i]!.name = e.target.value
                           setCustomFields(next)
                         }}
-                        placeholder="Field Name"
+                        placeholder={t("fieldName")}
                         className="w-1/3"
                       />
                       <Input
@@ -881,7 +883,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                           next[i]!.value = e.target.value
                           setCustomFields(next)
                         }}
-                        placeholder="Field Value"
+                        placeholder={t("fieldValue")}
                         className="flex-1"
                       />
                       <Button
@@ -904,7 +906,7 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
                         size="xs"
                         iconOnly
                         onClick={() => setCustomFields(customFields.filter((_, idx) => idx !== i))}
-                        aria-label="Remove custom field"
+                        aria-label={t("removeCustomField")}
                       >
                         <IconTrash className="text-(--color-negative-vibrant)" />
                       </Button>
@@ -924,15 +926,15 @@ export function PassCipherModal({ open, onOpenChange, editCipherId, initialSubty
             )}
 
             {subtype !== "note" && (
-              <Card borderRadius="l">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">Notes</CardTitle>
+                  <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">{t("notes")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Optional encrypted notes..."
+                    placeholder={t("optionalNotes")}
                     rows={3}
                   />
                 </CardContent>

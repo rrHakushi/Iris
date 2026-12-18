@@ -36,7 +36,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
   const effectiveOnScoreChange = onScoreChange ?? config.onScoreChange
 
   const containerClassName = cn(
-    "relative block w-full overflow-hidden rounded-(--radius-lg) bg-(--accent) outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
+    "relative block w-full overflow-hidden bg-(--accent) outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
     effectiveRatio === "square" && "aspect-square",
     (effectiveRatio === "poster" || !effectiveRatio) && "aspect-2/3 aspect-[2/3]",
     effectiveRatio === "video" && "aspect-video",
@@ -46,9 +46,9 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
   const content = (
     <>
       {data.image && !imageError ? (
-        <img src={data.image} alt={data.title} loading="lazy" onError={() => setImageError(true)} className="size-full rounded-xl object-cover" />
+        <img src={data.image} alt={data.title} loading="lazy" onError={() => setImageError(true)} className="size-full object-cover" />
       ) : (
-        <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-muted-foreground/60">
+        <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-grey-vibrant/60">
           {getEntityFallbackIcon(data.type)}
           <span className="text-center text-[10px] font-medium capitalize">{data.type}</span>
         </div>
@@ -115,20 +115,18 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                         variant="ghost"
                         size="xs"
                         effect="frost"
-                        borderRadius="m"
                         className={cn(
                           "h-5 cursor-pointer gap-1 px-1.5 text-[10px] font-black shadow-md select-none",
                           hasScore ? "border-primary/50 bg-(--surface)/90! text-(--foreground)!" : "border-(--border) bg-(--surface)/90! text-(--foreground)/75!"
                         )}
                         aria-label={`Score: ${displayScore}. Click to change.`}
                       >
-                        <IconStar className={cn("size-3", hasScore ? "text-primary" : "text-muted-foreground")} />
+                        <IconStar className={cn("size-3", hasScore ? "text-primary-vibrant" : "text-grey-vibrant")} />
                         <span>{displayScore}</span>
                       </DropdownTrigger>
                       <DropdownContent
                         side="bottom"
                         align="start"
-                        effect="frost"
                         className="z-[100]! max-h-[140px] w-auto min-w-[115px] [scrollbar-width:thin] overflow-y-auto overscroll-contain text-[10px] shadow-2xl"
                       >
                         {SCORE_OPTIONS.map((scoreVal) => {
@@ -139,21 +137,21 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                               onClick={() => handleScoreSelect(scoreVal)}
                               className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[10px] font-medium"
                             >
-                              <IconStar className="size-3 shrink-0 text-primary" />
+                              <IconStar className="size-3 shrink-0 text-primary-vibrant" />
                               <span className={cn(isSelected && "font-bold text-(--foreground)")}>
-                                {scoreVal} <span className="text-primary">/</span> 10
+                                {scoreVal} <span className="text-primary-vibrant">/</span> 10
                               </span>
-                              {isSelected && <IconCheck className="ms-auto size-3 shrink-0 text-primary" />}
+                              {isSelected && <IconCheck className="ms-auto size-3 shrink-0 text-primary-vibrant" />}
                             </DropdownItem>
                           )
                         })}
                         <DropdownItem
                           onClick={() => handleScoreSelect(null)}
-                          className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[9px] font-medium text-primary"
+                          className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[9px] font-medium text-primary-vibrant"
                         >
-                          <IconX className="size-3 shrink-0 text-primary" />
+                          <IconX className="size-3 shrink-0 text-primary-vibrant" />
                           <span>N/A</span>
-                          {!hasScore && <IconCheck className="ms-auto size-3 shrink-0 text-primary" />}
+                          {!hasScore && <IconCheck className="ms-auto size-3 shrink-0 text-primary-vibrant" />}
                         </DropdownItem>
                       </DropdownContent>
                     </Dropdown>
@@ -168,7 +166,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                     hasScore ? "border-primary/50 text-(--foreground)" : "border-(--border) text-(--foreground)/75"
                   )}
                 >
-                  <IconStar className={cn("size-3", hasScore ? "text-primary" : "text-(--foreground)/60")} />
+                  <IconStar className={cn("size-3", hasScore ? "text-primary-vibrant" : "text-(--foreground)/60")} />
                   <span>{displayScore}</span>
                 </div>
               )

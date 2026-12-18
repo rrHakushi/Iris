@@ -51,7 +51,7 @@ export function DropdownSubTrigger({
       {...props}
     >
       {children}
-      <IconChevronRight className="ms-auto size-4 text-(--color-dim-pastel)" />
+      <IconChevronRight className="ms-auto size-4 text-(--color-grey-vibrant)" />
     </button>
   )
 }

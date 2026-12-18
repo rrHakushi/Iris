@@ -1,7 +1,8 @@
 import React, { useMemo } from "react"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { type IRISBitFieldResolvable } from "@NamelessLiberty/permissions"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 
 export interface IrisApp {
   id: string
@@ -93,8 +94,8 @@ export function getIrisApps(): IrisApp[] {
       color: "#9333ea",
       gradient: "linear-gradient(135deg, #e9d5ff 0%, #c084fc 25%, #9333ea 50%, #6b21a8 75%, #2e1065 100%)",
       icon: "/icons/reliquary.png",
-      description: "Documentation, guides, and knowledge base.",
-      descriptionShort: "Documentation & Guides",
+      description: "Books, guides, and knowledge base.",
+      descriptionShort: "Books & Guides",
     },
     // {
     //   id: "spica",
@@ -156,5 +157,21 @@ export function getIrisApps(): IrisApp[] {
 }
 
 export function useIrisApps(): IrisApp[] {
-  return useMemo(() => getIrisApps(), [])
+  const t = useTranslations("navigation.apps")
+
+  return useMemo(() => {
+    const descriptions: Record<string, { description: string; descriptionShort: string }> = {
+      eleuthia: { description: t("eleuthia.description"), descriptionShort: t("eleuthia.descriptionShort") },
+      borealis: { description: t("borealis.description"), descriptionShort: t("borealis.descriptionShort") },
+      akaromi: { description: t("akaromi.description"), descriptionShort: t("akaromi.descriptionShort") },
+      kiroshi: { description: t("kiroshi.description"), descriptionShort: t("kiroshi.descriptionShort") },
+      tesseract: { description: t("tesseract.description"), descriptionShort: t("tesseract.descriptionShort") },
+      reliquary: { description: t("reliquary.description"), descriptionShort: t("reliquary.descriptionShort") },
+    }
+
+    return getIrisApps().map((app) => {
+      const translated = descriptions[app.id]
+      return translated ? { ...app, ...translated } : app
+    })
+  }, [t])
 }

@@ -172,7 +172,7 @@ export function GradientSpectrumEditor({
       {/* Header with Title, Even Spacing, and Add Stop Button */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-          <IconColorSwatch className="size-3.5 text-primary" />
+          <IconColorSwatch className="size-3.5 text-primary-vibrant" />
           <span>{title}</span>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -188,7 +188,7 @@ export function GradientSpectrumEditor({
               <span className="hidden sm:inline">{t("distributeEvenly")}</span>
             </Button>
           </span>
-          <span className="text-[11px] font-medium text-(--color-dim-pastel)">{t("stopsCount", { count: colors.length, max: maxStops })}</span>
+          <span className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("stopsCount", { count: colors.length, max: maxStops })}</span>
           <span title={colors.length >= maxStops ? t("maxStopsReached") : t("addStop")}>
             <Button type="button" variant="outline" disabled={disabled || colors.length >= maxStops} onClick={handleAddStopAndSelect}>
               <IconPlus className="size-3" />
@@ -252,31 +252,31 @@ export function GradientSpectrumEditor({
             <span className="text-xs font-semibold text-foreground">{t("stopNumber", { number: activeStopIndex + 1 })}</span>
           </div>
 
-          <span className="text-[10px] text-(--color-dim-pastel)">
+          <span className="text-[10px] text-(--color-grey-vibrant)">
             ({activeStopIndex + 1}/{colors.length})
           </span>
 
           <div className="ms-1 flex items-center gap-0.5">
-            <span title="Previous Stop">
+            <span title={t("previousStop")}>
               <Button
                 type="button"
                 iconOnly
                 variant="ghost"
                 disabled={disabled || activeStopIndex === 0}
                 onClick={() => setActiveStopIndex((prev) => prev - 1)}
-                aria-label="Previous Stop"
+                aria-label={t("previousStop")}
               >
                 <IconChevronLeft className="size-3.5" />
               </Button>
             </span>
-            <span title="Next Stop">
+            <span title={t("nextStop")}>
               <Button
                 type="button"
                 iconOnly
                 variant="ghost"
                 disabled={disabled || activeStopIndex === colors.length - 1}
                 onClick={() => setActiveStopIndex((prev) => prev + 1)}
-                aria-label="Next Stop"
+                aria-label={t("nextStop")}
               >
                 <IconChevronRight className="size-3.5" />
               </Button>
@@ -309,7 +309,7 @@ export function GradientSpectrumEditor({
 
           {/* Manual Percentage Input */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-(--color-dim-pastel)">%</span>
+            <span className="text-[11px] font-medium text-(--color-grey-vibrant)">%</span>
             <div className="relative flex items-center">
               <Input
                 type="number"
@@ -326,7 +326,7 @@ export function GradientSpectrumEditor({
                 }}
                 className="w-16 pe-4 text-end font-mono"
               />
-              <span className="pointer-events-none absolute end-1.5 text-[10px] font-semibold text-(--color-dim-pastel)">%</span>
+              <span className="pointer-events-none absolute end-1.5 text-[10px] font-semibold text-(--color-grey-vibrant)">%</span>
             </div>
           </div>
 
@@ -339,7 +339,7 @@ export function GradientSpectrumEditor({
               disabled={disabled || colors.length <= minStops}
               onClick={handleRemoveActiveStop}
               aria-label={colors.length <= minStops ? t("minStopsReached") : t("removeStop")}
-              className="hover:bg-destructive/10 hover:text-destructive"
+              className="hover:bg-negative-vibrant/10 hover:text-negative-vibrant"
             >
               <IconTrash className="size-3.5" />
             </Button>

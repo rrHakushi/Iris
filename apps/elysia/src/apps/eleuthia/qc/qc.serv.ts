@@ -12,7 +12,7 @@ import { getDomainConfig } from "../../../core/utils/domain"
 interface QuickConnectSessionData {
   status: "pending" | "approved"
   code: string
-  deviceName: string
+  deviceName: string | null
   userId: string | null
   issuedSession?: IssuedSessionPair
 }
@@ -38,7 +38,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     const sessionData: QuickConnectSessionData = {
       status: "pending",
       code,
-      deviceName: body?.deviceName ?? "Device",
+      deviceName: body?.deviceName?.trim() || null,
       userId: null,
     }
 

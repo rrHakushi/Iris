@@ -3,11 +3,12 @@
 import React, { useMemo, useState } from "react"
 import Link from "next/link"
 import { IconPhotoOff, IconFilter } from "@NamelessLiberty/hephaestus/icons"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@NamelessLiberty/hephaestus"
+import { Button } from "@NamelessLiberty/hephaestus"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import type { RelationItem } from "../media-types"
+import { useTranslations } from "next-intl"
 
 interface RelationsTabProps {
   relations: RelationItem[]
@@ -45,6 +46,7 @@ function formatTitle(target: RelationItem["target"], pref: "primary" | "secondar
 }
 
 export function RelationsTab({ relations, titlePreference = "primary" }: RelationsTabProps) {
+  const t = useTranslations("borealis.mediaTabs")
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>("ALL")
 
   // Available unique types for filter bar
@@ -118,7 +120,7 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
   }, [relations, selectedTypeFilter])
 
   if (!relations || relations.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No relations available for this title.</div>
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noRelations")}</div>
   }
 
   return (
@@ -126,15 +128,15 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
       {/* Type Filter Bar */}
       {availableTypes.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="me-1 flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
             <IconFilter className="size-3.5" aria-hidden="true" />
-            <span>Filter:</span>
+            <span>{t("filterLabel")}</span>
           </span>
           <button
             type="button"
             onClick={() => setSelectedTypeFilter("ALL")}
             className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-              selectedTypeFilter === "ALL" ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+              selectedTypeFilter === "ALL" ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
             }`}
           >
             All ({relations.length})
@@ -149,7 +151,7 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
                 type="button"
                 onClick={() => setSelectedTypeFilter(typeKey)}
                 className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-                  isActive ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  isActive ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
                 }`}
               >
                 {label} ({count})
@@ -162,14 +164,14 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
       {/* Relations Grouped by Type then Relation */}
       <div className="flex flex-col gap-10">
         {groupedRelations.map(({ typeKey, typeLabel, totalCount, relations: relGroups }) => (
-          <section key={typeKey} aria-labelledby={`relation-type-${typeKey}`} className="flex flex-col gap-6 rounded-2xl border border-border/40 bg-card/40 p-4 sm:p-6">
+          <section key={typeKey} aria-labelledby={`relation-type-${typeKey}`} className="flex flex-col gap-6 rounded-2xl border border-border/40 bg-surface/40 p-4 sm:p-6">
             {/* Type Header */}
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div className="flex items-center gap-2.5">
                 <h3 id={`relation-type-${typeKey}`} className="text-base font-bold text-foreground">
                   {typeLabel}
                 </h3>
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">{totalCount}</span>
+                <span className="rounded-full bg-primary-vibrant/10 px-2 py-0.5 text-xs font-semibold text-primary-vibrant tabular-nums">{totalCount}</span>
               </div>
             </div>
 

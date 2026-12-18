@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslations } from "next-intl"
 import {
   IconSearch,
   IconX,
@@ -77,13 +78,13 @@ const CATEGORY_ICON_MAP: Record<DiscoverCategory, React.ReactNode> = {
   studios: <IconBuildingSkyscraper className="size-3.5 shrink-0" />,
 }
 
-const SORT_OPTIONS: Array<{ value: DiscoverSortByOption; label: string }> = [
-  { value: "popularity", label: "Popularity" },
-  { value: "score", label: "Top Rated" },
-  { value: "favorites", label: "Favorites" },
-  { value: "title", label: "Title" },
-  { value: "releaseDate", label: "Release Date" },
-  { value: "updatedAt", label: "Recently Updated" },
+const SORT_KEYS: DiscoverSortByOption[] = [
+  "popularity",
+  "score",
+  "favorites",
+  "title",
+  "releaseDate",
+  "updatedAt",
 ]
 
 export function DiscoverStatusCard({
@@ -110,6 +111,8 @@ export function DiscoverStatusCard({
   onSortOrderChange,
   className,
 }: DiscoverStatusCardProps): React.JSX.Element {
+  const t = useTranslations("borealis.discover")
+  const tCommon = useTranslations("borealis.common")
   const isStatusSupported = category !== "music" && category !== "books" && category !== "characters" && category !== "staff" && category !== "studios"
 
   const statusOptions = React.useMemo(() => {
@@ -122,13 +125,13 @@ export function DiscoverStatusCard({
       }))
     }
     return [
-      { value: "RELEASING", label: "Releasing" },
-      { value: "RELEASED", label: "Released" },
-      { value: "UPCOMING", label: "Upcoming" },
-      { value: "CANCELLED", label: "Cancelled" },
-      { value: "HIATUS", label: "Hiatus" },
+      { value: "RELEASING", label: t("statuses.RELEASING") },
+      { value: "RELEASED", label: t("statuses.RELEASED") },
+      { value: "UPCOMING", label: t("statuses.UPCOMING") },
+      { value: "CANCELLED", label: t("statuses.CANCELLED") },
+      { value: "HIATUS", label: t("statuses.HIATUS") },
     ]
-  }, [facets.statuses, isStatusSupported])
+  }, [facets.statuses, isStatusSupported, t])
 
   const formatOptions = React.useMemo(() => {
     if (category === "movies") return []
@@ -141,22 +144,22 @@ export function DiscoverStatusCard({
     }
     if (category === "characters") {
       return [
-        { value: "Female", label: "Female" },
-        { value: "Male", label: "Male" },
-        { value: "Non-binary", label: "Non-binary" },
-        { value: "Other", label: "Other" },
+        { value: "Female", label: t("genders.female") },
+        { value: "Male", label: t("genders.male") },
+        { value: "Non-binary", label: t("genders.nonBinary") },
+        { value: "Other", label: t("genders.other") },
       ]
     }
     if (category === "staff") {
       return [
-        { value: "Female", label: "Female" },
-        { value: "Male", label: "Male" },
+        { value: "Female", label: t("genders.female") },
+        { value: "Male", label: t("genders.male") },
       ]
     }
     if (category === "studios") {
       return [
-        { value: "ANIMATION_STUDIO", label: "Animation Studio" },
-        { value: "STUDIO", label: "Studio" },
+        { value: "ANIMATION_STUDIO", label: t("studioTypes.animationStudio") },
+        { value: "STUDIO", label: t("studioTypes.studio") },
       ]
     }
 
@@ -173,18 +176,18 @@ export function DiscoverStatusCard({
       value: fmt,
       label: fmt.replace(/_/g, " "),
     }))
-  }, [facets.formats, category])
+  }, [facets.formats, category, t])
 
   const genreOptions = React.useMemo(() => {
     const characterMediaLabels: Record<string, string> = {
-      ANIME: "Anime",
-      MANGA: "Manga",
-      MOVIE: "Movies",
-      TV: "TV Shows",
-      BOOK: "Books",
-      GAME: "Games",
-      MUSIC: "Music",
-      OTHER: "Other",
+      ANIME: t("categories.anime"),
+      MANGA: t("categories.manga"),
+      MOVIE: t("categories.movies"),
+      TV: t("categories.tv"),
+      BOOK: t("categories.books"),
+      GAME: t("categories.games"),
+      MUSIC: t("categories.music"),
+      OTHER: t("categories.other"),
     }
     if (facets.genres && facets.genres.length > 0) {
       return facets.genres.map((g) => ({
@@ -195,17 +198,17 @@ export function DiscoverStatusCard({
     }
     if (category === "characters") {
       return [
-        { value: "ANIME", label: "Anime" },
-        { value: "MANGA", label: "Manga" },
-        { value: "MOVIE", label: "Movies" },
-        { value: "TV", label: "TV Shows" },
-        { value: "BOOK", label: "Books" },
-        { value: "GAME", label: "Games" },
-        { value: "OTHER", label: "Other" },
+        { value: "ANIME", label: t("categories.anime") },
+        { value: "MANGA", label: t("categories.manga") },
+        { value: "MOVIE", label: t("categories.movies") },
+        { value: "TV", label: t("categories.tv") },
+        { value: "BOOK", label: t("categories.books") },
+        { value: "GAME", label: t("categories.games") },
+        { value: "OTHER", label: t("categories.other") },
       ]
     }
     return []
-  }, [facets.genres, category])
+  }, [facets.genres, category, t])
 
   const yearOptions = React.useMemo(() => {
     if (category === "studios") return []
@@ -227,10 +230,10 @@ export function DiscoverStatusCard({
   const seasonOptions = React.useMemo(() => {
     if (category !== "anime") return []
     const seasonsList = [
-      { value: "WINTER", label: "Winter" },
-      { value: "SPRING", label: "Spring" },
-      { value: "SUMMER", label: "Summer" },
-      { value: "FALL", label: "Fall" },
+      { value: "WINTER", label: t("seasons.WINTER") },
+      { value: "SPRING", label: t("seasons.SPRING") },
+      { value: "SUMMER", label: t("seasons.SUMMER") },
+      { value: "FALL", label: t("seasons.FALL") },
     ]
     if (facets.seasons && facets.seasons.length > 0) {
       return seasonsList.map((s) => {
@@ -242,7 +245,7 @@ export function DiscoverStatusCard({
       })
     }
     return seasonsList
-  }, [facets.seasons, category])
+  }, [facets.seasons, category, t])
 
   const artistOptions = React.useMemo(() => {
     if (facets.artists && facets.artists.length > 0) {
@@ -255,15 +258,15 @@ export function DiscoverStatusCard({
     return []
   }, [facets.artists])
 
-  const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Popularity"
-  const formatsLabel = category === "characters" || category === "staff" ? "Gender" : category === "studios" ? "Type" : category === "games" ? "Platform" : "Format"
-  const genresLabel = category === "characters" ? "Media" : category === "staff" ? "Occupations" : "Genres"
-  const yearsLabel = category === "characters" || category === "staff" ? "Birth Year" : "Year"
+  const currentSortLabel = t(`sort.${sortBy}`)
+  const formatsLabel = category === "characters" || category === "staff" ? t("filterLabels.gender") : category === "studios" ? t("filterLabels.type") : category === "games" ? t("filterLabels.platform") : t("filterLabels.format")
+  const genresLabel = category === "characters" ? t("filterLabels.media") : category === "staff" ? t("filterLabels.occupations") : t("filterLabels.genres")
+  const yearsLabel = category === "characters" || category === "staff" ? t("filterLabels.birthYear") : t("filterLabels.year")
 
   return (
-    <Card variant="default" size="m" borderRadius="xl" className={cn("gap-3 p-4 sm:p-5", className)}>
+    <Card variant="primary" size="m" className={cn("gap-3 p-4 sm:p-5", className)}>
       {/* 1. TOP ROW: Centered Media & Entity Type Selection Pills */}
-      <nav aria-label="Discover Categories" className="relative flex items-center justify-center overflow-hidden">
+      <nav aria-label={t("categoriesLabel")} className="relative flex items-center justify-center overflow-hidden">
         <div className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
           <div className="mx-auto flex w-max items-center gap-1.5">
             {DISCOVER_MEDIA_METAS.map((item) => {
@@ -275,15 +278,14 @@ export function DiscoverStatusCard({
                   href={item.href}
                   variant={isActive ? "primary" : "outline"}
                   size="s"
-                  borderRadius="xl"
                   startIcon={CATEGORY_ICON_MAP[item.key]}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "shrink-0 rounded-full text-xs",
-                    !isActive && "bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
+                    !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
                   )}
                 >
-                  {item.label}
+                  {t(`categories.${item.key}`)}
                 </Button>
               )
             })}
@@ -297,17 +299,17 @@ export function DiscoverStatusCard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Search input */}
         <div className="w-full lg:max-w-md lg:flex-1">
-          <InputGroup size="m" borderRadius="xl" className="h-9 bg-(--background)/70">
+          <InputGroup size="m" className="h-9 bg-(--background)/70">
             <InputGroupAddon align="inline-start">
               {isSearching ? (
-                <IconLoader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+                <IconLoader2 className="size-4 animate-spin text-primary-vibrant" aria-hidden="true" />
               ) : (
                 <IconSearch className="size-4" aria-hidden="true" />
               )}
             </InputGroupAddon>
             <InputGroupInput
               type="text"
-              placeholder={`Search ${category}...`}
+              placeholder={t("searchPlaceholder", { category: t(`categories.${category}`) })}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="text-xs sm:text-sm"
@@ -317,9 +319,9 @@ export function DiscoverStatusCard({
                 <InputGroupButton
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="xs"
                   onClick={() => onSearchChange("")}
-                  aria-label="Clear search"
+                  aria-label={tCommon("clearSearch")}
                 >
                   <IconX className="size-3.5" aria-hidden="true" />
                 </InputGroupButton>
@@ -331,7 +333,7 @@ export function DiscoverStatusCard({
         {/* Right: Multi-select dropdowns & Sort controls */}
         <div className="no-scrollbar flex flex-wrap items-center gap-2 overflow-x-auto">
           {statusOptions.length > 0 && (
-            <MultiSelectFilterPopover label="Status" options={statusOptions} selected={selectedStatuses} onChange={onStatusesChange} />
+            <MultiSelectFilterPopover label={t("filterLabels.status")} options={statusOptions} selected={selectedStatuses} onChange={onStatusesChange} />
           )}
 
           {formatOptions.length > 0 && (
@@ -343,7 +345,7 @@ export function DiscoverStatusCard({
           )}
 
           {category === "anime" && onSeasonsChange && (
-            <MultiSelectFilterPopover label="Season" options={seasonOptions} selected={selectedSeasons || []} onChange={onSeasonsChange} />
+            <MultiSelectFilterPopover label={t("filterLabels.season")} options={seasonOptions} selected={selectedSeasons || []} onChange={onSeasonsChange} />
           )}
 
           {yearOptions.length > 0 && (
@@ -351,7 +353,7 @@ export function DiscoverStatusCard({
           )}
 
           {(category === "music" || artistOptions.length > 0) && onArtistsChange && (
-            <MultiSelectFilterPopover label="Artists" options={artistOptions} selected={selectedArtists || []} onChange={onArtistsChange} />
+            <MultiSelectFilterPopover label={t("filterLabels.artists")} options={artistOptions} selected={selectedArtists || []} onChange={onArtistsChange} />
           )}
 
           {/* Sort Dropdown */}
@@ -359,23 +361,22 @@ export function DiscoverStatusCard({
             <DropdownTrigger
               variant="outline"
               size="s"
-              borderRadius="xl"
               endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-              className="rounded-full bg-(--background)/60 text-xs font-medium text-muted-foreground hover:text-(--foreground)"
+              className="rounded-full bg-(--background)/60 text-xs font-medium text-grey-vibrant hover:text-(--foreground)"
             >
               <span>{currentSortLabel}</span>
             </DropdownTrigger>
-            <DropdownContent side="bottom" align="end" effect="frost" className="w-48">
-              {SORT_OPTIONS.map((opt) => {
-                const isSelected = opt.value === sortBy
+            <DropdownContent side="bottom" align="end" className="w-48">
+              {SORT_KEYS.map((key) => {
+                const isSelected = key === sortBy
                 return (
                   <DropdownItem
-                    key={opt.value}
-                    onClick={() => onSortByChange(opt.value)}
-                    className={cn("justify-between text-xs", isSelected && "bg-primary/10 font-semibold text-primary")}
+                    key={key}
+                    onClick={() => onSortByChange(key)}
+                    className={cn("justify-between text-xs", isSelected && "bg-primary-vibrant/10 font-semibold text-primary-vibrant")}
                   >
-                    <span>{opt.label}</span>
-                    {isSelected && <IconCheck className="size-3.5 text-primary" />}
+                    <span>{t(`sort.${key}`)}</span>
+                    {isSelected && <IconCheck className="size-3.5 text-primary-vibrant" />}
                   </DropdownItem>
                 )
               })}
@@ -388,10 +389,9 @@ export function DiscoverStatusCard({
             variant="outline"
             size="s"
             iconOnly
-            borderRadius="xl"
             onClick={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
-            aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
-            className="rounded-full bg-(--background)/60 text-muted-foreground hover:text-(--foreground)"
+            aria-label={sortOrder === "asc" ? t("sortAscending") : t("sortDescending")}
+            className="rounded-full bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
           >
             {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
           </Button>

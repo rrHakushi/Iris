@@ -3,8 +3,6 @@
 import * as React from "react"
 
 import type { PriorityColor } from "../../types"
-import type { AlertEffect } from "../alert/alert"
-import type { ButtonBorderRadius } from "../button-group/button-group-context"
 
 /**
  * Viewport or container anchor positions supported by {@link AlertBus}.
@@ -30,10 +28,6 @@ export interface AlertBusInput {
   priority?: PriorityColor
   /** Auto-dismiss timeout in milliseconds. */
   duration?: number
-  /** Corner radius token passed to {@link Alert}. */
-  borderRadius?: ButtonBorderRadius
-  /** Visual surface effect passed to {@link Alert}. */
-  effect?: AlertEffect
   /** Whether the close icon button is shown. Defaults to `true`. */
   closable?: boolean
   /** Header text or component rendered inside {@link AlertHeader}. */
@@ -77,9 +71,7 @@ export interface AlertBusContextValue {
 }
 
 const PRIORITY_RANK: Record<PriorityColor, number> = {
-  extreme: 6,
-  ultra: 5,
-  higher: 4,
+  ultra: 4,
   high: 3,
   medium: 2,
   low: 1,
@@ -103,6 +95,20 @@ export function sortAlertBusItems(items: AlertBusRecord[]): AlertBusRecord[] {
  * React context storing queued alerts and bus mutation methods.
  */
 export const AlertBusContext = React.createContext<AlertBusContextValue | null>(null)
+
+export type AlertBusBridgeHandlers = Pick<
+  AlertBusContextValue,
+  "addAlert" | "removeAlert" | "updateAlert" | "clearAlerts"
+>
+
+let activeBridgeHandlers: AlertBusBridgeHandlers | null = null
+
+/**
+ * Returns the currently mounted {@link AlertBusProvider} handlers, if any.
+ */
+export function getAlertBusBridgeHandlers(): AlertBusBridgeHandlers | null {
+  return activeBridgeHandlers
+}
 
 /**
  * Props for {@link AlertBusProvider}.
@@ -177,6 +183,21 @@ export function AlertBusProvider({ children }: AlertBusProviderProps) {
   const clearAlerts = React.useCallback(() => {
     setItems([])
   }, [])
+
+  React.useEffect(() => {
+    const handlers: AlertBusBridgeHandlers = {
+      addAlert,
+      removeAlert,
+      updateAlert,
+      clearAlerts,
+    }
+    activeBridgeHandlers = handlers
+    return () => {
+      if (activeBridgeHandlers === handlers) {
+        activeBridgeHandlers = null
+      }
+    }
+  }, [addAlert, removeAlert, updateAlert, clearAlerts])
 
   const value = React.useMemo<AlertBusContextValue>(
     () => ({

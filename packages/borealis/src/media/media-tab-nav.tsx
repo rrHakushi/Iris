@@ -3,11 +3,13 @@
 import React from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 import { IconChartBar, IconDeviceTv, IconDisc, IconFileText, IconGitBranch, IconLayoutGrid, IconPhoto, IconPlayerPlay, IconSparkles, IconUserCheck, IconUserHeart, IconUsers, IconUsersGroup, type HephaestusIcon as TablerIcon } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
+import { cn } from "@NamelessLiberty/hephaestus"
 import type { MediaTabItem, MediaTabKey } from "./media-types"
+import { useTranslations } from "next-intl"
 
 const TAB_ICONS: Record<MediaTabKey, TablerIcon> = {
   overview: IconLayoutGrid,
+  watch: IconPlayerPlay,
   relations: IconGitBranch,
   characters: IconUserHeart,
   staff: IconUserCheck,
@@ -31,6 +33,7 @@ interface MediaTabNavProps {
 }
 
 export function MediaTabNav({ tabs, activeTab, onSelectTab, embedded = false, className }: MediaTabNavProps) {
+  const t = useTranslations("borealis.mediaDetail")
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -52,7 +55,7 @@ export function MediaTabNav({ tabs, activeTab, onSelectTab, embedded = false, cl
   }
 
   const navContent = (
-    <nav suppressHydrationWarning className={cn("no-scrollbar flex items-center gap-1 overflow-x-auto py-1", className)} aria-label="Media Sections">
+    <nav suppressHydrationWarning className={cn("no-scrollbar flex items-center gap-1 overflow-x-auto py-1", className)} aria-label={t("mediaSections")}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.key
         const TabIcon = TAB_ICONS[tab.key]
@@ -65,11 +68,11 @@ export function MediaTabNav({ tabs, activeTab, onSelectTab, embedded = false, cl
             className={cn(
               "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap backdrop-blur-md transition-all duration-150 outline-none select-none",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              isActive ? "border-border bg-background text-foreground shadow-xs dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-100" : "border-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              isActive ? "border-border bg-background text-foreground shadow-xs dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-100" : "border-transparent text-grey-vibrant hover:bg-accent/70 hover:text-foreground"
             )}
           >
             {TabIcon && <TabIcon className="size-3.5 shrink-0" aria-hidden="true" />}
-            <span>{tab.label}</span>
+            <span>{t(`tabs.${tab.key}`)}</span>
           </button>
         )
       })}

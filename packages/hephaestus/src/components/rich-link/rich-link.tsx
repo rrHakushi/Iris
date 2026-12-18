@@ -40,11 +40,6 @@ export type RichLinkVariant = "default" | "outline" | "filled" | "compact"
 export type RichLinkLayout = "horizontal" | "vertical"
 
 /**
- * Supported border radius tokens for {@link RichLink}.
- */
-export type RichLinkBorderRadius = "none" | "s" | "m" | "l" | "xl"
-
-/**
  * Supported CSS `object-position` presets for {@link RichLink} preview images.
  */
 export type RichLinkImagePosition = "top" | "center" | "bottom" | "left" | "right"
@@ -76,7 +71,7 @@ export type RichLinkEffect = "none" | "frost" | "blur"
  */
 export const richLinkVariants = cva(
   [
-    "group/rich-link relative flex w-full min-w-0 overflow-hidden border text-start no-underline transition-all duration-150 outline-none",
+    "group/rich-link relative flex w-full min-w-0 overflow-hidden rounded-(--radius-md) border text-start no-underline transition-all duration-150 outline-none",
     "focus-visible:shadow-(--focus-ring)",
     "hover:border-[color-mix(in_srgb,var(--color-primary-vibrant)_45%,var(--border))]",
   ].join(" "),
@@ -96,13 +91,6 @@ export const richLinkVariants = cva(
         horizontal: "flex-col sm:flex-row sm:items-stretch",
         vertical: "flex-col",
       },
-      borderRadius: {
-        none: "rounded-(--radius-none)",
-        s: "rounded-(--radius-sm)",
-        m: "rounded-(--radius-md)",
-        l: "rounded-(--radius-lg)",
-        xl: "rounded-(--radius-xlg)",
-      },
       effect: {
         none: "",
         frost:
@@ -113,7 +101,6 @@ export const richLinkVariants = cva(
     defaultVariants: {
       variant: "default",
       layout: "horizontal",
-      borderRadius: "l",
       effect: "none",
     },
   }
@@ -220,8 +207,6 @@ export type RichLinkProps = Omit<
     variant?: RichLinkVariant
     /** Card orientation. Defaults to `"horizontal"`. */
     layout?: RichLinkLayout
-    /** Border radius token. Defaults to `"l"`. */
-    borderRadius?: RichLinkBorderRadius
     /** Surface glass/blur effect. Defaults to `"none"`. */
     effect?: RichLinkEffect
     /** Image crop alignment (`object-position`). Defaults to `"top"`. */
@@ -250,8 +235,8 @@ function RichLinkSkeleton({ layout }: { layout: RichLinkLayout }) {
     >
       <Skeleton
         animation="shimmer"
-        borderRadius="none"
         className={cn(
+          "rounded-none",
           layout === "horizontal"
             ? "h-36 w-full sm:h-auto sm:w-44 sm:shrink-0"
             : "h-44 w-full"
@@ -498,7 +483,6 @@ export function RichLink({
   resolveMetadata,
   variant = "default",
   layout = "horizontal",
-  borderRadius = "l",
   effect = "none",
   imagePosition = "top",
   imagePlacement = "start",
@@ -543,7 +527,7 @@ export function RichLink({
       data-layout={layout}
       aria-label={imageOnly ? title : undefined}
       className={cn(
-        richLinkVariants({ variant, layout, borderRadius, effect }),
+        richLinkVariants({ variant, layout, effect }),
         className
       )}
       {...props}

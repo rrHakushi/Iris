@@ -1,14 +1,15 @@
 "use client"
 
 import React, { useState } from "react"
-import { useSession } from "@/context/session-context"
-import { Button, Input, Spinner } from "@NamelessLiberty/hephaestus"
+import { useSession } from "@NamelessLiberty/eleuthia/context/session-context"
+import { Button, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconWorldDownload, IconLock, IconEye, IconEyeOff, IconArrowRight } from "@NamelessLiberty/hephaestus/icons"
-import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { ImportItemSelectionDialog, type ImportItemPayload } from "./import-item-selection-dialog"
+import { useTranslations } from "next-intl"
 
 export function RemoteUrlImportCard(): React.JSX.Element {
+  const t = useTranslations("borealis.settings.import")
   const { data: session } = useSession()
   const username = session?.user?.username
 
@@ -154,26 +155,26 @@ export function RemoteUrlImportCard(): React.JSX.Element {
       <div className="rounded-2xl border border-border/60 bg-(--surface) p-4 transition-all duration-200 hover:border-border hover:shadow-sm">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-vibrant/10 text-primary-vibrant">
               <IconWorldDownload className="h-5 w-5" />
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-foreground">Import from Remote IRIS Instance</h4>
-              <p className="text-[11px] text-(--color-dim-pastel)">Enter an Export Share URL and Password generated on another IRIS app to synchronize lists directly.</p>
+              <h4 className="text-sm font-semibold text-foreground">{t("remoteTitle")}</h4>
+              <p className="text-[11px] text-(--color-grey-vibrant)">{t("remoteDesc")}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-(--color-dim-pastel)">Export Share URL</label>
+              <label className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("exportShareUrl")}</label>
               <Input placeholder="https://iris-app.com/api/lists/export/share/..." value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-(--color-dim-pastel)">Password</label>
+              <label className="text-[11px] font-medium text-(--color-grey-vibrant)">{t("password")}</label>
               <div className="relative">
-                <Input type={showPassword ? "text" : "password"} placeholder="Enter export password" value={password} onChange={(e) => setPassword(e.target.value)} className="pe-8" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-foreground">
+                <Input type={showPassword ? "text" : "password"} placeholder={t("enterExportPassword")} value={password} onChange={(e) => setPassword(e.target.value)} className="pe-8" />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                   {showPassword ? <IconEyeOff className="h-3.5 w-3.5" /> : <IconEye className="h-3.5 w-3.5" />}
                 </button>
               </div>
@@ -185,11 +186,11 @@ export function RemoteUrlImportCard(): React.JSX.Element {
               {isFetching ? (
                 <>
                   <Spinner />
-                  <span>Connecting...</span>
+                  <span>{t("connecting")}</span>
                 </>
               ) : (
                 <>
-                  <span>Fetch & Review</span>
+                  <span>{t("fetchAndReview")}</span>
                   <IconArrowRight className="h-3.5 w-3.5" />
                 </>
               )}

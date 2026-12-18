@@ -14,6 +14,7 @@ import {
   PasswordStrength,
   Slider,
   Text,
+  toast,
 } from "@NamelessLiberty/hephaestus"
 import { IconRefresh, IconTypography } from "@NamelessLiberty/hephaestus/icons"
 import {
@@ -22,11 +23,11 @@ import {
   generatePassphrase,
   type PassphraseGeneratorOptions,
 } from "@NamelessLiberty/akaromi"
-import { toast } from "sonner"
-
+import { useTranslations } from "next-intl"
 type CaseStyle = "title" | "lower" | "upper"
 
 export default function PassphraseToolPage() {
+  const t = useTranslations("akaromi.tools.passphrase")
   const [options, setOptions] = useState<PassphraseGeneratorOptions>({
     wordCount: 5,
     separator: "-",
@@ -64,11 +65,11 @@ export default function PassphraseToolPage() {
 
   return (
     <AkaromiToolShell
-      title="Passphrase Generator"
+      title={t("title")}
       description="Generate memorable Diceware passphrases locally in your browser."
       icon={IconTypography}
     >
-      <Card size="l" borderRadius="xl">
+      <Card size="l">
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-1">
@@ -81,14 +82,13 @@ export default function PassphraseToolPage() {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="l" iconOnly borderRadius="l" onClick={regenerate} aria-label="Regenerate">
+              <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label={t("regenerate")}>
                 <IconRefresh />
               </Button>
               <CopyButton
                 value={primaryPhrase}
                 variant="primary"
                 size="l"
-                borderRadius="l"
                 label="Copy"
                 copiedLabel="Copied"
                 onCopy={() => toast.success("Copied to clipboard")}
@@ -106,9 +106,9 @@ export default function PassphraseToolPage() {
       </Card>
 
       {passphrases.length > 1 && (
-        <Card borderRadius="xl">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-dim-pastel) uppercase">
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
               Batch Results ({passphrases.length})
             </CardTitle>
           </CardHeader>
@@ -123,15 +123,15 @@ export default function PassphraseToolPage() {
         </Card>
       )}
 
-      <Card size="l" borderRadius="xl">
+      <Card size="l">
         <CardHeader>
-          <CardTitle className="text-sm">Customization</CardTitle>
+          <CardTitle className="text-sm">{t("customization")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           {/* Word Count Slider */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <Label size="s">Number of Words</Label>
+              <Label size="s">{t("numberOfWords")}</Label>
               <span className="font-mono font-bold text-(--foreground)">{options.wordCount} words</span>
             </div>
             <Slider
@@ -143,7 +143,7 @@ export default function PassphraseToolPage() {
                 setOptions((prev) => (prev.wordCount === next ? prev : { ...prev, wordCount: next }))
               }}
             />
-            <div className="flex justify-between text-[10px] text-(--color-dim-pastel)">
+            <div className="flex justify-between text-[10px] text-(--color-grey-vibrant)">
               <span>3 words</span>
               <span>6 words</span>
               <span>12 words</span>
@@ -155,7 +155,7 @@ export default function PassphraseToolPage() {
           {/* Separator + Custom Separator */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label size="s">Word Separator</Label>
+              <Label size="s">{t("wordSeparator")}</Label>
               <div className="flex flex-wrap gap-2">
                 {["-", "_", " ", ".", "/"].map((sep) => (
                   <Button
@@ -180,7 +180,7 @@ export default function PassphraseToolPage() {
               <Input
                 value={customSeparator}
                 onChange={(e) => setCustomSeparator(e.target.value.slice(0, 3))}
-                placeholder="e.g. :: or +"
+                placeholder={t("separatorPlaceholder")}
                 className="font-mono"
               />
             </div>
@@ -189,7 +189,7 @@ export default function PassphraseToolPage() {
           {/* Case Style & Batch */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label size="s">Case Style</Label>
+              <Label size="s">{t("caseStyle")}</Label>
               <div className="flex flex-wrap gap-2">
                 {(
                   [
@@ -212,7 +212,7 @@ export default function PassphraseToolPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label size="s">Batch Count</Label>
+              <Label size="s">{t("batchCount")}</Label>
               <div className="flex gap-2">
                 {([1, 5, 10] as const).map((cnt) => (
                   <Button

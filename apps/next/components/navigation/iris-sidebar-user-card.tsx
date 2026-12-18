@@ -1,12 +1,12 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import { IconSelector } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@workspace/ui/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { Avatar, AvatarFallback, AvatarFrame, AvatarImage } from "@NamelessLiberty/hephaestus"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type DisplayNameStyle } from "@NamelessLiberty/shared"
+import { useTranslations } from "next-intl"
 
 function isValidFrameUrl(url?: string | null): url is string {
   if (!url || typeof url !== "string") return false
@@ -54,6 +54,7 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
     },
     ref
   ) => {
+    const t = useTranslations("navigation.sidebar")
     const nameToShow = displayName || username || "I"
     const initial = nameToShow.charAt(0).toUpperCase()
     const activeNameplate = nameplateUrl || sidebarCardBackgroundUrl
@@ -65,15 +66,11 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
         <div ref={ref} {...props} className={cn("relative isolate flex size-9 shrink-0 items-center justify-center rounded-full select-none", className)}>
           <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
-            <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary uppercase">{initial}</AvatarFallback>
+            <AvatarFallback className="bg-primary-vibrant/10 text-xs font-bold text-primary-vibrant uppercase">{initial}</AvatarFallback>
+            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt={t("avatarFrameAlt")} /> : null}
           </Avatar>
-          {isValidFrameUrl(avatarFrame) && (
-            <div className="pointer-events-none absolute -inset-1.5 z-10 size-12 max-w-none select-none">
-              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" loading="eager" unoptimized className="object-contain" />
-            </div>
-          )}
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary px-1 text-[8px] font-bold text-primary-foreground">
+            <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary-vibrant px-1 text-[8px] font-bold text-primary-vibrant-foreground">
               {NumberUtils.formatBadge(unreadCount, 2)}
             </span>
           )}
@@ -99,15 +96,11 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
         <div className="relative z-10 flex shrink-0 items-center justify-center">
           <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
-            <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary uppercase">{initial}</AvatarFallback>
+            <AvatarFallback className="bg-primary-vibrant/10 text-xs font-bold text-primary-vibrant uppercase">{initial}</AvatarFallback>
+            {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt={t("avatarFrameAlt")} /> : null}
           </Avatar>
-          {isValidFrameUrl(avatarFrame) && (
-            <div className="pointer-events-none absolute -inset-1.5 z-10 size-12 max-w-none select-none">
-              <Image src={avatarFrame} alt="Avatar Frame" fill sizes="48px" loading="eager" unoptimized className="object-contain" />
-            </div>
-          )}
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary px-1 text-[8px] font-bold text-primary-foreground">
+            <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary-vibrant px-1 text-[8px] font-bold text-primary-vibrant-foreground">
               {NumberUtils.formatBadge(unreadCount, 2)}
             </span>
           )}
@@ -118,11 +111,11 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
           <span className={cn("truncate text-xs font-bold", activeNameplate ? "text-white drop-shadow-md" : "text-foreground", effectClasses)} style={customStyle}>
             {nameToShow}
           </span>
-          <span className={cn("mt-0.5 truncate text-[10px] font-medium", activeNameplate ? "text-zinc-200 drop-shadow-sm" : "text-muted-foreground")}>{statusText || (username ? `@${username}` : email || "")}</span>
+          <span className={cn("mt-0.5 truncate text-[10px] font-medium", activeNameplate ? "text-zinc-200 drop-shadow-sm" : "text-grey-vibrant")}>{statusText || (username ? `@${username}` : email || "")}</span>
         </div>
 
         {/* Optional Chevrons */}
-        {showChevrons && <IconSelector className={cn("z-10 ml-auto size-4 shrink-0", sidebarCardBackgroundUrl ? "text-zinc-200 drop-shadow-sm" : "text-muted-foreground/70")} />}
+        {showChevrons && <IconSelector className={cn("z-10 ml-auto size-4 shrink-0", sidebarCardBackgroundUrl ? "text-zinc-200 drop-shadow-sm" : "text-grey-vibrant/70")} />}
       </div>
     )
   }

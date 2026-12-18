@@ -20,7 +20,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-(--color-dim-pastel)">{label}</p>
+      <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached>
         {options.map((opt) => (
           <Button
@@ -66,7 +66,7 @@ export default function SpinnerShowcasePage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <h2 className="font-heading text-2xl font-bold text-start">Spinner</h2>
-        <p className="text-sm text-(--color-dim-pastel)">
+        <p className="text-sm text-(--color-grey-vibrant)">
           Accessible spinning loader indicator with size scale and semantic color tokens.
         </p>
       </header>
@@ -81,7 +81,7 @@ export default function SpinnerShowcasePage() {
           {SIZES.map((s) => (
             <div key={s} className="flex flex-col items-center gap-2">
               <Spinner size={s} variant="primary" />
-              <span className="font-mono text-xs text-(--color-dim-pastel)">{s}</span>
+              <span className="font-mono text-xs text-(--color-grey-vibrant)">{s}</span>
             </div>
           ))}
         </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo, useCallback } from "react"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Image from "next/image"
 import { elysia } from "@/lib/elysia"
@@ -50,6 +51,7 @@ export function invalidateFriendsCache(key?: string) {
 }
 
 export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsTabProps): React.JSX.Element {
+  const t = useTranslations("eleuthia.profile.friends")
   const cacheKey = userId || username
   const cached = friendsClientCache.get(cacheKey)
   const isFresh = Boolean(cached && Date.now() - cached.timestamp < FRIENDS_CACHE_TTL_MS)
@@ -158,7 +160,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <IconUsers className="size-5 text-(--color-primary-vibrant)" />
-          <h3 className="font-heading text-lg font-bold text-(--foreground)">{isOwner ? "My Friends" : `@${username}'s Friends`}</h3>
+          <h3 className="font-heading text-lg font-bold text-(--foreground)">{isOwner ? t("myFriends") : t("userFriends", { username })}</h3>
           <Badge variant="outline" className="h-5 rounded-full border-(--border)/70 bg-(--accent)/40 px-2 text-[10px] font-bold">
             {friends.length}
           </Badge>
@@ -167,10 +169,10 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
         {/* Filter Input */}
         {friends.length > 0 && (
           <div className="relative w-full sm:w-64">
-            <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-dim-pastel)" />
-            <Input type="text" aria-label="Search friends" placeholder="Search friends..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8.5 rounded-xl bg-(--background)/80 ps-8 text-xs" />
+            <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+            <Input type="text" aria-label={t("searchPlaceholder")} placeholder={t("searchPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8.5 rounded-xl bg-(--background)/80 ps-8 text-xs" />
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-dim-pastel) hover:text-(--foreground)">
+              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-(--foreground)">
                 <IconX className="size-3.5" />
               </button>
             )}
@@ -187,14 +189,14 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
         </div>
       ) : filteredFriends.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-(--border)/60 bg-(--surface)/20 py-16 text-center">
-          <IconUserHeart className="size-10 text-(--color-dim-pastel)/40" />
-          <h4 className="font-heading text-sm font-bold text-(--foreground)">{searchQuery ? "No friends match your search" : isOwner ? "You haven't added any friends yet" : `@${username} has no public friends`}</h4>
-          <p className="max-w-sm text-xs text-(--color-dim-pastel)">
+          <IconUserHeart className="size-10 text-(--color-grey-vibrant)/40" />
+          <h4 className="font-heading text-sm font-bold text-(--foreground)">{searchQuery ? t("emptySearchTitle") : isOwner ? t("emptyOwnerTitle") : t("emptyUserTitle", { username })}</h4>
+          <p className="max-w-sm text-xs text-(--color-grey-vibrant)">
             {searchQuery
-              ? "Try searching with a different username or display name."
+              ? t("emptySearchDescription")
               : isOwner
-                ? "Send friend requests to other members to start building your IRIS community!"
-                : "When this user connects with friends publicly, they will appear here."}
+                ? t("emptyOwnerDescription")
+                : t("emptyUserDescription")}
           </p>
         </div>
       ) : (
@@ -223,7 +225,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                     background: profile.bannerUrl ? undefined : accentColor ? `linear-gradient(135deg, ${accentColor}30 0%, var(--card) 100%)` : undefined,
                   }}
                 >
-                  {profile.bannerUrl && <Image src={profile.bannerUrl} alt="Banner" fill sizes="320px" unoptimized className="object-cover opacity-80 transition-transform duration-300 group-hover:scale-105" />}
+                  {profile.bannerUrl && <Image src={profile.bannerUrl} alt={t("bannerAlt")} fill sizes="320px" unoptimized className="object-cover opacity-80 transition-transform duration-300 group-hover:scale-105" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
 
                   {/* Private badge if isOwner */}
@@ -231,11 +233,11 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                     <div className="absolute end-2 top-2 z-10">
                       <Badge
                         variant="secondary"
-                        className="gap-1 rounded-lg border border-(--border)/60 bg-(--background)/85 px-1.5 py-0.5 text-[10px] font-semibold text-(--color-dim-pastel) shadow-2xs backdrop-blur-md"
-                        title="Private Friend (only visible to you)"
+                        className="gap-1 rounded-lg border border-(--border)/60 bg-(--background)/85 px-1.5 py-0.5 text-[10px] font-semibold text-(--color-grey-vibrant) shadow-2xs backdrop-blur-md"
+                        title={t("privateTooltip")}
                       >
                         <IconEyeOff className="size-3 text-amber-400" />
-                        <span>Private</span>
+                        <span>{t("privateBadge")}</span>
                       </Badge>
                     </div>
                   )}
@@ -262,13 +264,13 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                             left: "-15%",
                           }}
                         >
-                          <Image src={profile.avatarFrame} alt="Avatar Frame" fill sizes="72px" unoptimized className="size-full object-contain" />
+                          <Image src={profile.avatarFrame} alt={t("avatarFrameAlt")} fill sizes="72px" unoptimized className="size-full object-contain" />
                         </div>
                       )}
                     </div>
 
                     <Link href={`/eleuthia/users/${f.user.id}`} className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-primary-vibrant) hover:underline">
-                      <span>Profile</span>
+                      <span>{t("viewProfile")}</span>
                       <IconArrowRight className="size-3" />
                     </Link>
                   </div>
@@ -286,7 +288,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-xs text-(--color-dim-pastel)">
+                    <div className="flex items-center gap-1.5 text-xs text-(--color-grey-vibrant)">
                       <span className="font-mono">@{f.user.username}</span>
                     </div>
 
@@ -299,7 +301,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                       </div>
                     )}
 
-                    {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-(--color-dim-pastel) italic">&ldquo;{profile.statusText}&rdquo;</p>}
+                    {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-(--color-grey-vibrant) italic">&ldquo;{profile.statusText}&rdquo;</p>}
                   </div>
 
                   {/* Badges Strip */}
@@ -325,7 +327,7 @@ export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsT
                                 {renderBadgeIcon(badge.icon, "size-3")}
                               </button>
                             </TooltipTrigger>
-                            <TooltipContent effect="frost" className="px-2 py-1 text-[10px]">
+                            <TooltipContent className="px-2 py-1 text-[10px]">
                               {badge.name}
                             </TooltipContent>
                           </Tooltip>
