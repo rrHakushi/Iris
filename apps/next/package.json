@@ -1,6 +1,6 @@
 {
   "name": "@NamelessLiberty/next",
-  "version": "2.0.3",
+  "version": "2.3.0",
   "type": "module",
   "private": true,
   "scripts": {
