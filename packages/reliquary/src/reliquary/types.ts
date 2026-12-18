@@ -2,15 +2,7 @@ export interface ReliquarySlot {
   $slot: ReliquaryNode | ReliquaryNode[]
 }
 
-export type ReliquaryPropValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | ReliquarySlot
-  | ReliquaryPropValue[]
-  | { [key: string]: ReliquaryPropValue }
+export type ReliquaryPropValue = string | number | boolean | null | undefined | ReliquarySlot | ReliquaryPropValue[] | { [key: string]: ReliquaryPropValue }
 
 export type ReliquaryChild = ReliquaryNode | string | number
 

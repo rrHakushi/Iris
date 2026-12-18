@@ -2,7 +2,23 @@
 
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { IconCloudDownload, IconEye, IconEyeOff, IconFileImport, IconHeart, IconHeartFilled, IconLoader2, IconLock, IconMessageCircle, IconPlaylist, IconSend, IconSparkles, IconTrash, IconTrophy, IconUserPlus } from "@NamelessLiberty/hephaestus/icons"
+import {
+  IconCloudDownload,
+  IconEye,
+  IconEyeOff,
+  IconFileImport,
+  IconHeart,
+  IconHeartFilled,
+  IconLoader2,
+  IconLock,
+  IconMessageCircle,
+  IconPlaylist,
+  IconSend,
+  IconSparkles,
+  IconTrash,
+  IconTrophy,
+  IconUserPlus,
+} from "@NamelessLiberty/hephaestus/icons"
 import { Dialog, DialogAction, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
 import { Button } from "@NamelessLiberty/hephaestus"
@@ -77,19 +93,19 @@ function CompactAuthorTrigger({ user, viewerUserId, size = "md" }: { user: Activ
       isOwner={Boolean(viewerUserId && viewerUserId === user.id)}
       placement="bottom start"
       openOnHover
-      className="inline-flex max-w-full items-center gap-2 rounded-md align-middle transition-opacity hover:opacity-85"
+      className="gap-2 inline-flex max-w-full items-center rounded-md align-middle transition-opacity hover:opacity-85"
     >
       <span className={cn("relative inline-flex shrink-0", avatarSizeClass, hasFrame && "ms-0.5 me-0.5")}>
         <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-accent ring-1 ring-border/60">
           {avatarSrc && !avatarError ? (
             <img src={avatarSrc} alt={displayName} onError={() => setAvatarError(true)} className="size-full object-cover" />
           ) : (
-            <span className="text-[10px] font-medium text-grey-vibrant">{getDisplayInitials(user)}</span>
+            <span className="font-medium text-[10px] text-grey-vibrant">{getDisplayInitials(user)}</span>
           )}
         </span>
         {hasFrame && frameSrc && <img src={frameSrc} alt="" aria-hidden="true" className="pointer-events-none absolute -start-[15%] -top-[15%] z-10 size-[130%] max-w-none object-contain select-none" />}
       </span>
-      <span style={nameStyle} className={cn("truncate text-xs font-semibold text-foreground", effectClasses)}>
+      <span style={nameStyle} className={cn("text-xs font-semibold truncate text-foreground", effectClasses)}>
         {displayName}
       </span>
     </UserProfilePopover>
@@ -109,7 +125,7 @@ function ActivityThumbnailStrip({ item, mediaHref }: { item: ActivityItem; media
     const imgElement = <img src={coverSrc} alt={item.title || "Cover"} onError={() => setImgError(true)} className="size-full object-cover transition-transform duration-300 group-hover/activity:scale-[1.03]" />
 
     return (
-      <div className="relative w-16 shrink-0 self-stretch overflow-hidden bg-accent/40 sm:w-20">
+      <div className="w-16 sm:w-20 relative shrink-0 self-stretch overflow-hidden bg-accent/40">
         {mediaHref ? (
           <Link href={mediaHref} className="block size-full">
             {imgElement}
@@ -125,7 +141,7 @@ function ActivityThumbnailStrip({ item, mediaHref }: { item: ActivityItem; media
     const badgeColor = typeof meta?.badgeColor === "string" && meta.badgeColor ? meta.badgeColor : null
     return (
       <div
-        className="flex w-14 shrink-0 flex-col items-center justify-center self-stretch border-e border-border/50 bg-accent/30 sm:w-16"
+        className="w-14 sm:w-16 flex shrink-0 flex-col items-center justify-center self-stretch border-e border-border/50 bg-accent/30"
         style={
           badgeColor
             ? {
@@ -142,7 +158,7 @@ function ActivityThumbnailStrip({ item, mediaHref }: { item: ActivityItem; media
 
   if (meta?.summaryKind === "CONNECTION_SYNC") {
     return (
-      <div className="flex w-14 shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30 text-sky-500 sm:w-16">
+      <div className="w-14 text-sky-500 sm:w-16 flex shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30">
         <IconCloudDownload className="size-5" />
       </div>
     )
@@ -150,7 +166,7 @@ function ActivityThumbnailStrip({ item, mediaHref }: { item: ActivityItem; media
 
   if (meta?.summaryKind === "BULK_IMPORT") {
     return (
-      <div className="flex w-14 shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30 text-emerald-500 sm:w-16">
+      <div className="w-14 text-emerald-500 sm:w-16 flex shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30">
         <IconFileImport className="size-5" />
       </div>
     )
@@ -158,7 +174,7 @@ function ActivityThumbnailStrip({ item, mediaHref }: { item: ActivityItem; media
 
   if (item.type === "CUSTOM_LIST_CREATED" || meta?.customListId) {
     return (
-      <div className="flex w-14 shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30 text-grey-vibrant sm:w-16">
+      <div className="w-14 sm:w-16 flex shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30 text-grey-vibrant">
         <IconPlaylist className="size-5" />
       </div>
     )
@@ -166,7 +182,7 @@ function ActivityThumbnailStrip({ item, mediaHref }: { item: ActivityItem; media
 
   if (item.type === "FRIEND_ADDED") {
     return (
-      <div className="flex w-14 shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30 text-sky-500 sm:w-16">
+      <div className="w-14 text-sky-500 sm:w-16 flex shrink-0 items-center justify-center self-stretch border-e border-border/50 bg-accent/30">
         <IconUserPlus className="size-5" />
       </div>
     )
@@ -534,23 +550,23 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
   }
 
   return (
-    <article className={cn("group/activity overflow-hidden rounded-2xl border border-border/60 bg-surface/45 transition-colors hover:border-border/90", className)}>
+    <article className={cn("group/activity rounded-2xl overflow-hidden border border-border/60 bg-surface/45 transition-colors hover:border-border/90", className)}>
       <div className="flex items-stretch">
         <ActivityThumbnailStrip item={item} mediaHref={mediaHref} />
 
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3.5 sm:p-4">
+        <div className="min-w-0 gap-2 p-3.5 sm:p-4 flex flex-1 flex-col justify-between">
           {/* Header Row: Author + Action + Timestamp + Privacy */}
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1 text-[13px] leading-snug">
+          <div className="gap-2 flex items-start justify-between">
+            <div className="min-w-0 leading-snug flex-1 text-[13px]">
               <span className="me-1.5 inline-flex items-center align-middle">
                 <CompactAuthorTrigger user={item.user} viewerUserId={viewerUserId} />
               </span>
               <ActivityHeadline item={item} mediaHref={mediaHref} />
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+            <div className="gap-1.5 pt-0.5 flex shrink-0 items-center">
               {item.isPrivate && (
-                <Badge variant="outline" className="h-5 gap-1 rounded-md border-border/70 px-1.5 text-[10px] font-medium text-grey-vibrant">
+                <Badge variant="outline" className="h-5 gap-1 px-1.5 font-medium rounded-md border-border/70 text-[10px] text-grey-vibrant">
                   <IconLock className="size-2.5" />
                   <span>{t("private")}</span>
                 </Badge>
@@ -569,12 +585,12 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
 
           {/* Diff Pills + Domain Tag */}
           {(diffPills.length > 0 || (mediaTypeBadge && item.type !== "STATUS_POST")) && (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="gap-1.5 flex flex-wrap items-center">
               {mediaTypeBadge && item.type !== "STATUS_POST" && (
-                <span className="inline-flex items-center rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-grey-vibrant uppercase">{mediaTypeBadge}</span>
+                <span className="px-1.5 py-0.5 font-medium tracking-wide inline-flex items-center rounded-md border border-border/50 bg-background/60 text-[10px] text-grey-vibrant uppercase">{mediaTypeBadge}</span>
               )}
               {diffPills.map((pill) => (
-                <span key={pill.key} className={cn("inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums", DIFF_TONE_CLASSES[pill.tone])}>
+                <span key={pill.key} className={cn("px-2 py-0.5 font-medium inline-flex items-center rounded-md border text-[11px] tabular-nums", DIFF_TONE_CLASSES[pill.tone])}>
                   {pill.label}
                 </span>
               ))}
@@ -585,8 +601,8 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
           {item.content && (
             <div className="pt-0.5">
               {item.isSpoiler && !spoilerRevealed ? (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-accent/40 px-3 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-grey-vibrant">
+                <div className="gap-2 rounded-xl px-3 py-2 flex items-center justify-between border border-border/60 bg-accent/40">
+                  <span className="gap-1.5 text-xs inline-flex items-center text-grey-vibrant">
                     <IconEyeOff className="size-3.5" />
                     <span>{t("spoilerHidden")}</span>
                   </span>
@@ -602,14 +618,14 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
           )}
 
           {/* Action Footer: Like, Replies, Delete */}
-          <div className="flex items-center gap-2 pt-1">
+          <div className="gap-2 pt-1 flex items-center">
             <Button
               type="button"
               variant="ghost"
               size="xs"
               onClick={() => void handleToggleLike()}
               aria-label={isLiked ? "Unlike activity" : "Like activity"}
-              className={cn("h-6 gap-1 rounded-md px-2 text-xs tabular-nums", isLiked ? "text-rose-500 hover:text-rose-500" : "text-grey-vibrant hover:text-foreground")}
+              className={cn("h-6 gap-1 px-2 text-xs rounded-md tabular-nums", isLiked ? "text-rose-500 hover:text-rose-500" : "text-grey-vibrant hover:text-foreground")}
             >
               {isLiked ? <IconHeartFilled className="size-3.5" /> : <IconHeart className="size-3.5" />}
               <span>{likeCount}</span>
@@ -622,7 +638,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
               onClick={handleToggleReplies}
               aria-expanded={repliesOpen}
               aria-label={t("toggleReplies")}
-              className={cn("h-6 gap-1 rounded-md px-2 text-xs tabular-nums", repliesOpen ? "bg-accent text-foreground" : "text-grey-vibrant hover:text-foreground")}
+              className={cn("h-6 gap-1 px-2 text-xs rounded-md tabular-nums", repliesOpen ? "bg-accent text-foreground" : "text-grey-vibrant hover:text-foreground")}
             >
               <IconMessageCircle className="size-3.5" />
               <span>{replyCount}</span>
@@ -636,7 +652,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                     size="xs"
                     disabled={deleting}
                     aria-label={t("deleteActivity")}
-                    className="text-grey-vibrant/70 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100 sm:opacity-0 sm:group-hover/activity:opacity-100"
+                    className="sm:opacity-0 sm:group-hover/activity:opacity-100 text-grey-vibrant/70 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100"
                   >
                     {deleting ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconTrash className="size-3.5" />}
                   </DialogTrigger>
@@ -661,9 +677,9 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
 
       {/* Expandable Inline Replies Drawer */}
       {repliesOpen && (
-        <div className="border-t border-border/50 bg-accent/20 px-3.5 py-3 sm:px-4">
+        <div className="px-3.5 py-3 sm:px-4 border-t border-border/50 bg-accent/20">
           {repliesLoading && replies.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 py-3 text-xs text-grey-vibrant">
+            <div className="gap-2 py-3 text-xs flex items-center justify-center text-grey-vibrant">
               <IconLoader2 className="size-3.5 animate-spin" />
               <span>{t("loadingReplies")}</span>
             </div>
@@ -672,9 +688,9 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
           ) : (
             <div className="space-y-2.5">
               {replies.map((reply) => (
-                <div key={reply.id} className="group/reply flex items-start justify-between gap-2 rounded-xl border border-border/40 bg-background/50 px-3 py-2">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2">
+                <div key={reply.id} className="group/reply gap-2 rounded-xl px-3 py-2 flex items-start justify-between border border-border/40 bg-background/50">
+                  <div className="min-w-0 space-y-1 flex-1">
+                    <div className="gap-2 flex items-center">
                       <CompactAuthorTrigger user={reply.user} viewerUserId={viewerUserId} size="s" />
                       <span className="text-[11px] text-grey-vibrant tabular-nums">{formatRelativeTime(reply.createdAt)}</span>
                     </div>
@@ -689,7 +705,7 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
                       disabled={deletingReplyId === reply.id}
                       onClick={() => void handleDeleteReply(reply.id)}
                       aria-label={t("deleteReply")}
-                      className="shrink-0 text-grey-vibrant/60 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100 sm:opacity-0 sm:group-hover/reply:opacity-100"
+                      className="sm:opacity-0 sm:group-hover/reply:opacity-100 shrink-0 text-grey-vibrant/60 opacity-100 transition-opacity hover:text-negative-vibrant focus-visible:opacity-100"
                     >
                       {deletingReplyId === reply.id ? <IconLoader2 className="size-3 animate-spin" /> : <IconTrash className="size-3" />}
                     </Button>
@@ -706,9 +722,9 @@ export function ActivityCard({ item, onDeleted, onUpdated, className }: Activity
           )}
 
           {viewerUserId ? (
-            <form onSubmit={(e) => void handleSubmitReply(e)} className="mt-2.5 flex items-center gap-2">
-              <Input value={replyInput} onChange={(e) => setReplyInput(e.target.value)} placeholder={t("writeReply")} maxLength={1000} className="h-8 flex-1 text-xs" />
-              <Button type="submit" size="xs" disabled={submittingReply || !replyInput.trim()} className="h-8 shrink-0 gap-1 px-2.5">
+            <form onSubmit={(e) => void handleSubmitReply(e)} className="mt-2.5 gap-2 flex items-center">
+              <Input value={replyInput} onChange={(e) => setReplyInput(e.target.value)} placeholder={t("writeReply")} maxLength={1000} className="h-8 text-xs flex-1" />
+              <Button type="submit" size="xs" disabled={submittingReply || !replyInput.trim()} className="h-8 gap-1 px-2.5 shrink-0">
                 {submittingReply ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconSend className="size-3.5" />}
                 <span>{t("reply")}</span>
               </Button>

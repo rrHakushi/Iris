@@ -4,12 +4,7 @@ import * as React from "react"
 
 import { cn } from "../../lib/utils"
 import { CarouselContext } from "./carousel-context"
-import type {
-  CarouselAlign,
-  CarouselApi,
-  CarouselOptions,
-  CarouselOrientation,
-} from "./carousel-context"
+import type { CarouselAlign, CarouselApi, CarouselOptions, CarouselOrientation } from "./carousel-context"
 
 const DEFAULT_SLIDES_TO_SCROLL = 1
 const CENTER_DIVISOR = 2
@@ -22,19 +17,10 @@ type CarouselMetrics = {
   canNext: boolean
 }
 
-function getTargetDelta(
-  viewportRect: DOMRect,
-  slideRect: DOMRect,
-  orientation: CarouselOrientation,
-  align: CarouselAlign
-): number {
+function getTargetDelta(viewportRect: DOMRect, slideRect: DOMRect, orientation: CarouselOrientation, align: CarouselAlign): number {
   if (orientation === "vertical") {
     if (align === "center") {
-      return (
-        slideRect.top -
-        viewportRect.top -
-        (viewportRect.height - slideRect.height) / CENTER_DIVISOR
-      )
+      return slideRect.top - viewportRect.top - (viewportRect.height - slideRect.height) / CENTER_DIVISOR
     }
     if (align === "end") {
       return slideRect.bottom - viewportRect.bottom
@@ -43,11 +29,7 @@ function getTargetDelta(
   }
 
   if (align === "center") {
-    return (
-      slideRect.left -
-      viewportRect.left -
-      (viewportRect.width - slideRect.width) / CENTER_DIVISOR
-    )
+    return slideRect.left - viewportRect.left - (viewportRect.width - slideRect.width) / CENTER_DIVISOR
   }
   if (align === "end") {
     return slideRect.right - viewportRect.right
@@ -55,13 +37,7 @@ function getTargetDelta(
   return slideRect.left - viewportRect.left
 }
 
-function measureCarousel(
-  viewport: HTMLDivElement | null,
-  track: HTMLDivElement | null,
-  orientation: CarouselOrientation,
-  align: CarouselAlign,
-  loop: boolean
-): CarouselMetrics {
+function measureCarousel(viewport: HTMLDivElement | null, track: HTMLDivElement | null, orientation: CarouselOrientation, align: CarouselAlign, loop: boolean): CarouselMetrics {
   if (viewport === null || track === null) {
     return { selectedIndex: 0, snapCount: 0, canPrev: false, canNext: false }
   }
@@ -77,9 +53,7 @@ function measureCarousel(
   let bestDistance = Number.POSITIVE_INFINITY
 
   slides.forEach((slide, index) => {
-    const distance = Math.abs(
-      getTargetDelta(viewportRect, slide.getBoundingClientRect(), orientation, align)
-    )
+    const distance = Math.abs(getTargetDelta(viewportRect, slide.getBoundingClientRect(), orientation, align))
     if (distance < bestDistance) {
       bestDistance = distance
       bestIndex = index
@@ -94,10 +68,7 @@ function measureCarousel(
   if (lastSlide === undefined) {
     return { selectedIndex: bestIndex, snapCount, canPrev: false, canNext: false }
   }
-  const lastEndDelta =
-    orientation === "vertical"
-      ? lastSlide.getBoundingClientRect().bottom - viewportRect.bottom
-      : lastSlide.getBoundingClientRect().right - viewportRect.right
+  const lastEndDelta = orientation === "vertical" ? lastSlide.getBoundingClientRect().bottom - viewportRect.bottom : lastSlide.getBoundingClientRect().right - viewportRect.right
 
   return {
     selectedIndex: bestIndex,
@@ -107,14 +78,7 @@ function measureCarousel(
   }
 }
 
-function scrollCarouselToIndex(
-  viewport: HTMLDivElement | null,
-  track: HTMLDivElement | null,
-  rawIndex: number,
-  orientation: CarouselOrientation,
-  align: CarouselAlign,
-  loop: boolean
-) {
+function scrollCarouselToIndex(viewport: HTMLDivElement | null, track: HTMLDivElement | null, rawIndex: number, orientation: CarouselOrientation, align: CarouselAlign, loop: boolean) {
   if (viewport === null || track === null) {
     return
   }
@@ -122,20 +86,13 @@ function scrollCarouselToIndex(
   if (slides.length === 0) {
     return
   }
-  const targetIndex = loop
-    ? ((rawIndex % slides.length) + slides.length) % slides.length
-    : Math.max(0, Math.min(slides.length - 1, rawIndex))
+  const targetIndex = loop ? ((rawIndex % slides.length) + slides.length) % slides.length : Math.max(0, Math.min(slides.length - 1, rawIndex))
 
   const slide = slides[targetIndex]
   if (slide === undefined) {
     return
   }
-  const delta = getTargetDelta(
-    viewport.getBoundingClientRect(),
-    slide.getBoundingClientRect(),
-    orientation,
-    align
-  )
+  const delta = getTargetDelta(viewport.getBoundingClientRect(), slide.getBoundingClientRect(), orientation, align)
 
   viewport.scrollBy({
     left: orientation === "horizontal" ? delta : 0,
@@ -144,13 +101,7 @@ function scrollCarouselToIndex(
   })
 }
 
-function useCarouselController(
-  orientation: CarouselOrientation,
-  align: CarouselAlign,
-  loop: boolean,
-  step: number,
-  setApi?: (api: CarouselApi) => void
-) {
+function useCarouselController(orientation: CarouselOrientation, align: CarouselAlign, loop: boolean, step: number, setApi?: (api: CarouselApi) => void) {
   const viewportRef = React.useRef<HTMLDivElement | null>(null)
   const trackRef = React.useRef<HTMLDivElement | null>(null)
   const [metrics, setMetrics] = React.useState<CarouselMetrics>({
@@ -161,21 +112,8 @@ function useCarouselController(
   })
 
   const syncMetrics = React.useCallback(() => {
-    const next = measureCarousel(
-      viewportRef.current,
-      trackRef.current,
-      orientation,
-      align,
-      loop
-    )
-    setMetrics((prev) =>
-      prev.selectedIndex === next.selectedIndex &&
-      prev.snapCount === next.snapCount &&
-      prev.canPrev === next.canPrev &&
-      prev.canNext === next.canNext
-        ? prev
-        : next
-    )
+    const next = measureCarousel(viewportRef.current, trackRef.current, orientation, align, loop)
+    setMetrics((prev) => (prev.selectedIndex === next.selectedIndex && prev.snapCount === next.snapCount && prev.canPrev === next.canPrev && prev.canNext === next.canNext ? prev : next))
   }, [orientation, align, loop])
 
   React.useEffect(() => {
@@ -197,14 +135,7 @@ function useCarouselController(
 
   const scrollTo = React.useCallback(
     (rawIndex: number) => {
-      scrollCarouselToIndex(
-        viewportRef.current,
-        trackRef.current,
-        rawIndex,
-        orientation,
-        align,
-        loop
-      )
+      scrollCarouselToIndex(viewportRef.current, trackRef.current, rawIndex, orientation, align, loop)
     },
     [orientation, align, loop]
   )
@@ -225,8 +156,7 @@ function useCarouselController(
       canScrollPrev: () => metrics.canPrev,
       canScrollNext: () => metrics.canNext,
       selectedScrollSnap: () => metrics.selectedIndex,
-      scrollSnapList: () =>
-        Array.from({ length: metrics.snapCount }, (_, idx) => idx),
+      scrollSnapList: () => Array.from({ length: metrics.snapCount }, (_, idx) => idx),
     }),
     [scrollPrev, scrollNext, scrollTo, metrics]
   )
@@ -253,21 +183,12 @@ export type CarouselProps = React.ComponentPropsWithoutRef<"div"> & {
 /**
  * Accessible slide carousel built on native smooth scroll-snap with keyboard, touch, and API controls.
  */
-export function Carousel({
-  orientation = "horizontal",
-  opts,
-  setApi,
-  className,
-  children,
-  onKeyDownCapture,
-  ...props
-}: CarouselProps) {
+export function Carousel({ orientation = "horizontal", opts, setApi, className, children, onKeyDownCapture, ...props }: CarouselProps) {
   const align = opts?.align ?? "start"
   const loop = opts?.loop ?? false
   const step = opts?.slidesToScroll ?? DEFAULT_SLIDES_TO_SCROLL
 
-  const { viewportRef, trackRef, metrics, scrollPrev, scrollNext, scrollTo, api } =
-    useCarouselController(orientation, align, loop, step, setApi)
+  const { viewportRef, trackRef, metrics, scrollPrev, scrollNext, scrollTo, api } = useCarouselController(orientation, align, loop, step, setApi)
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDownCapture?.(event)
@@ -300,30 +221,12 @@ export function Carousel({
       snapCount: metrics.snapCount,
       api,
     }),
-    [
-      viewportRef,
-      trackRef,
-      orientation,
-      opts,
-      scrollPrev,
-      scrollNext,
-      scrollTo,
-      metrics,
-      api,
-    ]
+    [viewportRef, trackRef, orientation, opts, scrollPrev, scrollNext, scrollTo, metrics, api]
   )
 
   return (
     <CarouselContext.Provider value={ctxValue}>
-      <div
-        role="region"
-        aria-roledescription="carousel"
-        data-slot="carousel"
-        data-orientation={orientation}
-        onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
-        {...props}
-      >
+      <div role="region" aria-roledescription="carousel" data-slot="carousel" data-orientation={orientation} onKeyDownCapture={handleKeyDown} className={cn("relative", className)} {...props}>
         {children}
       </div>
     </CarouselContext.Provider>

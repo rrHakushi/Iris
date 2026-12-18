@@ -3,15 +3,7 @@
 import React from "react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Markdown,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Markdown } from "@NamelessLiberty/hephaestus"
 import Image from "next/image"
 import { IconInfoCircle, IconLink, IconExternalLink, IconUser, IconSparkles, IconQuote, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconHeadphones, IconBuildingCommunity } from "@NamelessLiberty/hephaestus/icons"
 import { UserProfileComments } from "../user-profile-comments"
@@ -47,13 +39,13 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
   const CategoryIcon = categoryConfig?.icon || IconSparkles
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div className="gap-6 lg:grid-cols-12 grid grid-cols-1">
       {/* Left Column (8 cols): Bio on top, Spotlight in middle, Comments directly underneath */}
       <div className="space-y-6 lg:col-span-8">
         {/* 1. Bio Card */}
-        <Card className="rounded-2xl border border-(--border)/60 bg-(--surface)/60 shadow-xs">
+        <Card className="rounded-2xl shadow-xs border border-(--border)/60 bg-(--surface)/60">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold">
+            <CardTitle className="gap-2 text-sm font-bold flex items-center">
               <IconUser className="size-4 text-(--color-primary-vibrant)" />
               {t("aboutMe")}
             </CardTitle>
@@ -63,17 +55,17 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
             {profile.bio ? (
               <Markdown content={profile.bio} size="xs" className="text-(--foreground)" />
             ) : (
-              <div className="rounded-xl border border-dashed border-(--border)/60 py-8 text-center text-xs text-(--color-grey-vibrant)">{t("noBio", { username })}</div>
+              <div className="rounded-xl py-8 text-xs border border-dashed border-(--border)/60 text-center text-(--color-grey-vibrant)">{t("noBio", { username })}</div>
             )}
           </CardContent>
         </Card>
 
         {/* 2. Pinned Spotlight Showcase (Between Bio and Comments) */}
         {hasSpotlight && spotlight && (
-          <Card className="overflow-hidden rounded-2xl border border-(--color-primary-vibrant)/25 bg-gradient-to-br from-card/90 via-card/50 to-primary/5 shadow-xs transition-all hover:border-(--color-primary-vibrant)/40">
+          <Card className="rounded-2xl from-card/90 via-card/50 to-primary/5 shadow-xs overflow-hidden border border-(--color-primary-vibrant)/25 bg-gradient-to-br transition-all hover:border-(--color-primary-vibrant)/40">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold text-(--foreground)">
+                <CardTitle className="gap-2 text-sm font-bold flex items-center text-(--foreground)">
                   <IconSparkles className="size-4 animate-pulse text-(--color-primary-vibrant)" />
                   {t("spotlight")}
                 </CardTitle>
@@ -81,21 +73,21 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
             </CardHeader>
 
             <CardContent>
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="gap-4 sm:flex-row sm:items-start flex flex-col">
                 {spotlight.imageUrl && (
-                  <div className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-xl border border-(--border)/50 bg-(--accent)/40 shadow-sm sm:w-28">
+                  <div className="w-24 rounded-xl sm:w-28 relative aspect-[3/4] shrink-0 overflow-hidden border border-(--border)/50 bg-(--accent)/40 shadow-sm">
                     <Image src={spotlight.imageUrl} alt={spotlight.title || t("spotlightArtworkAlt")} fill sizes="(max-width: 640px) 96px, 112px" className="object-cover transition-transform duration-300 hover:scale-105" unoptimized />
                   </div>
                 )}
 
-                <div className="flex min-w-0 flex-1 flex-col justify-between space-y-2.5">
+                <div className="min-w-0 space-y-2.5 flex flex-1 flex-col justify-between">
                   <div className="space-y-1">
-                    {spotlight.title && <h4 className="truncate text-base font-bold text-(--foreground) sm:text-lg">{spotlight.title}</h4>}
-                    {spotlight.subtitle && <p className="truncate text-xs font-medium text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
+                    {spotlight.title && <h4 className="text-base font-bold sm:text-lg truncate text-(--foreground)">{spotlight.title}</h4>}
+                    {spotlight.subtitle && <p className="text-xs font-medium truncate text-(--color-grey-vibrant)">{spotlight.subtitle}</p>}
                   </div>
 
                   {spotlight.customNote && (
-                    <div className="relative rounded-xl border border-(--border)/40 bg-(--accent)/30 p-3 text-xs text-(--foreground)/90 italic">
+                    <div className="rounded-xl p-3 text-xs relative border border-(--border)/40 bg-(--accent)/30 text-(--foreground)/90 italic">
                       <IconQuote className="mb-1 size-3.5 text-(--color-primary-vibrant)/60" />
                       &ldquo;{spotlight.customNote}&rdquo;
                     </div>
@@ -108,7 +100,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                           href={spotlight.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-(--border)/60 bg-(--accent)/40 px-3 py-1.5 text-xs font-semibold text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
+                          className="gap-1.5 px-3 py-1.5 text-xs font-semibold inline-flex items-center rounded-lg border border-(--border)/60 bg-(--accent)/40 text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
                         >
                           <IconExternalLink className="size-3.5" />
                           {t("exploreEntry")}
@@ -116,7 +108,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                       ) : (
                         <Link
                           href={spotlight.link}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-(--border)/60 bg-(--accent)/40 px-3 py-1.5 text-xs font-semibold text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
+                          className="gap-1.5 px-3 py-1.5 text-xs font-semibold inline-flex items-center rounded-lg border border-(--border)/60 bg-(--accent)/40 text-(--foreground) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--color-primary-vibrant)/10 hover:text-(--color-primary-vibrant)"
                         >
                           <IconExternalLink className="size-3.5" />
                           {t("exploreEntry")}
@@ -136,9 +128,9 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
 
       {/* Right Column (4 cols): Connections next to Bio */}
       <div className="space-y-6 lg:col-span-4">
-        <Card className="rounded-2xl border border-(--border)/60 bg-(--surface)/60 shadow-xs">
+        <Card className="rounded-2xl shadow-xs border border-(--border)/60 bg-(--surface)/60">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold">
+            <CardTitle className="gap-2 text-sm font-bold flex items-center">
               <IconLink className="size-4 text-(--color-primary-vibrant)" />
               {t("connectedServices")}
             </CardTitle>
@@ -146,18 +138,18 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
 
           <CardContent className="space-y-2.5">
             {connections.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-(--border)/60 py-6 text-center text-xs text-(--color-grey-vibrant)">{t("noConnectedServices")}</div>
+              <div className="rounded-xl py-6 text-xs border border-dashed border-(--border)/60 text-center text-(--color-grey-vibrant)">{t("noConnectedServices")}</div>
             ) : (
               connections.map((conn) => (
-                <div key={conn.id} className="flex items-center justify-between rounded-xl border border-(--border)/50 bg-(--accent)/30 p-2.5 shadow-2xs">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface) p-1 shadow-2xs">
+                <div key={conn.id} className="rounded-xl p-2.5 shadow-2xs flex items-center justify-between border border-(--border)/50 bg-(--accent)/30">
+                  <div className="min-w-0 gap-2.5 flex items-center">
+                    <div className="size-8 p-1 shadow-2xs flex shrink-0 items-center justify-center rounded-lg border border-(--border)/50 bg-(--surface)">
                       <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate text-xs font-bold text-(--foreground) capitalize">{conn.provider.toLowerCase()}</span>
-                        <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">{t("linkedBadge")}</Badge>
+                      <div className="gap-1.5 flex items-center">
+                        <span className="text-xs font-bold truncate text-(--foreground) capitalize">{conn.provider.toLowerCase()}</span>
+                        <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 font-bold text-emerald-400 text-[8px]">{t("linkedBadge")}</Badge>
                       </div>
                       <span className="block truncate text-[10px] text-(--color-grey-vibrant)">{conn.displayName || t("accountFallback")}</span>
                     </div>
@@ -168,7 +160,7 @@ export function OverviewTab({ username, profile, connections = [], isOwner }: Ov
                       href={conn.profileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
+                      className="size-6 flex shrink-0 items-center justify-center rounded-lg border border-(--border)/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-(--foreground)"
                     >
                       <IconExternalLink className="size-3" />
                     </a>

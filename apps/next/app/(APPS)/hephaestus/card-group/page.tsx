@@ -1,26 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  Card,
-  CardContent,
-  CardDescription,
-  CardGroup,
-  CardHeader,
-  CardTitle,
-  Separator,
-  Text,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  CardGroupControlsPlacement,
-  CardGroupGap,
-  CardGroupLayout,
-  CardGroupOrientation,
-  CardGroupVariant,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, ButtonGroup, Card, CardContent, CardDescription, CardGroup, CardHeader, CardTitle, Separator, Text } from "@NamelessLiberty/hephaestus"
+import type { CardGroupControlsPlacement, CardGroupGap, CardGroupLayout, CardGroupOrientation, CardGroupVariant } from "@NamelessLiberty/hephaestus"
 
 const LAYOUTS: CardGroupLayout[] = ["carousel", "grid"]
 const ORIENTATIONS: CardGroupOrientation[] = ["horizontal", "vertical"]
@@ -35,17 +17,7 @@ const SAMPLE_ITEMS = Array.from({ length: 10 }, (_, idx) => ({
   description: "Composable Hephaestus card inside CardGroup.",
 }))
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <Text size="xs" variant="dim" weight="medium">
@@ -53,11 +25,7 @@ function OptionRow<T extends string>({
       </Text>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -75,17 +43,14 @@ export default function CardGroupPage() {
   const [expandable, setExpandable] = React.useState(true)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <div className="max-w-5xl space-y-6 p-6 mx-auto">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">Card Group</h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Universal container switching seamlessly between smooth Carousel and responsive Grid modes,
-          with header/floating controls, wheel/drag scroll, and an expandable grid toggle.
-        </p>
+        <h2 className="text-2xl font-bold tracking-tight font-heading">Card Group</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Universal container switching seamlessly between smooth Carousel and responsive Grid modes, with header/floating controls, wheel/drag scroll, and an expandable grid toggle.</p>
       </header>
 
-      <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-        <div className="grid gap-3 md:grid-cols-3">
+      <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+        <div className="gap-3 md:grid-cols-3 grid">
           <OptionRow label="Layout" options={LAYOUTS} value={layout} onChange={setLayout} />
           <OptionRow label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} />
           <OptionRow label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
@@ -122,15 +87,9 @@ export default function CardGroupPage() {
         viewportClassName={orientation === "vertical" && layout === "carousel" ? "max-h-80" : undefined}
       >
         {SAMPLE_ITEMS.map((item) => (
-          <Card
-            key={item.id}
-            variant="default"
-            size="s"
-            effect="frost"
-            className={layout === "carousel" && orientation === "horizontal" ? "w-52 shrink-0" : "h-full w-full"}
-          >
+          <Card key={item.id} variant="default" size="s" effect="frost" className={layout === "carousel" && orientation === "horizontal" ? "w-52 shrink-0" : "h-full w-full"}>
             <CardHeader>
-              <div className="flex items-center justify-between gap-2">
+              <div className="gap-2 flex items-center justify-between">
                 <CardTitle className="text-sm">{item.title}</CardTitle>
                 <Badge size="xs" variant="outline" effect="frost">
                   {item.tag}

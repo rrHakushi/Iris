@@ -30,8 +30,8 @@ export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({ activeCat
 
   return (
     <nav aria-label={t("ariaLabel")} className={cn("relative flex items-center justify-center overflow-hidden", className)}>
-      <div role="tablist" aria-orientation="horizontal" className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
-        <div className="mx-auto flex w-max items-center gap-1.5">
+      <div role="tablist" aria-orientation="horizontal" className="no-scrollbar py-0.5 flex w-full items-center overflow-x-auto">
+        <div className="gap-1.5 mx-auto flex w-max items-center">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon
             const isActive = activeCategory === cat.id
@@ -45,10 +45,7 @@ export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({ activeCat
                 size="s"
                 startIcon={<Icon className="size-3.5 shrink-0" aria-hidden="true" />}
                 onClick={() => onSelectCategory(cat.id)}
-                className={cn(
-                  "shrink-0 rounded-full text-xs",
-                  !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
-                )}
+                className={cn("text-xs shrink-0 rounded-full", !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)")}
               >
                 {t(cat.id)}
               </Button>

@@ -70,9 +70,9 @@ export function AlgoCodeView({ code, language = "typescript", title, showDiagnos
         <HighlightedLines code={code} language={cfg.id} />
       </CodeBlockContent>
       {diagnostics.length > 0 && (
-        <CodeBlockFooter className="flex-col items-start gap-1 text-xs">
+        <CodeBlockFooter className="gap-1 text-xs flex-col items-start">
           {diagnostics.map((d, idx) => (
-            <div key={idx} className="flex items-center gap-1.5 font-mono">
+            <div key={idx} className="gap-1.5 flex items-center font-mono">
               <IconAlertTriangle className="size-3.5 shrink-0" />
               <span>
                 L{d.line}:{d.column} — {d.message}
@@ -107,7 +107,7 @@ export function AlgoCodeInput({ label = "Code", value, language = "typescript", 
   return (
     <CodeBlock size="s" variant={hasError ? "destructive" : "default"}>
       <CodeBlockHeader className="justify-between">
-        <CodeBlockTitle className="flex items-center gap-2">
+        <CodeBlockTitle className="gap-2 flex items-center">
           <IconCode className="size-3.5 shrink-0" />
           <span>{label}</span>
           {value.trim() && (
@@ -117,8 +117,8 @@ export function AlgoCodeInput({ label = "Code", value, language = "typescript", 
                 hasError
                   ? "border-destructive/50 bg-negative-vibrant/10 font-mono text-[10px] text-negative-vibrant"
                   : hasWarning
-                    ? "border-amber-500/50 bg-amber-500/10 font-mono text-[10px] text-amber-700 dark:text-amber-300"
-                    : "border-emerald-500/40 bg-emerald-500/10 font-mono text-[10px] text-emerald-700 dark:text-emerald-300"
+                    ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-[10px]"
+                    : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[10px]"
               }
             >
               {hasError || hasWarning ? (
@@ -142,7 +142,7 @@ export function AlgoCodeInput({ label = "Code", value, language = "typescript", 
               value={cfg.id}
               onChange={(e) => onLanguageChange(e.target.value as AlgoLanguageId)}
               aria-label="Code language"
-              className="h-6 rounded-md border border-border bg-background px-1.5 font-mono text-[11px] text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+              className="h-6 px-1.5 rounded-md border border-border bg-background font-mono text-[11px] text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
             >
               {ALGO_LANGUAGE_CONFIGS.map((lang) => (
                 <option key={lang.id} value={lang.id}>
@@ -156,7 +156,7 @@ export function AlgoCodeInput({ label = "Code", value, language = "typescript", 
       </CodeBlockHeader>
 
       <div className="relative w-full overflow-hidden" style={{ minHeight: `${minHeightPx}px` }}>
-        <CodeBlockContent lineNumbers wrap className="pointer-events-none overflow-hidden px-3 pt-2 pb-3 text-xs leading-5 opacity-95 select-none group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-2">
+        <CodeBlockContent lineNumbers wrap className="px-3 pt-2 pb-3 text-xs leading-5 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-2 pointer-events-none overflow-hidden opacity-95 select-none">
           <HighlightedLines code={value || " "} language={cfg.id} />
         </CodeBlockContent>
 
@@ -168,14 +168,14 @@ export function AlgoCodeInput({ label = "Code", value, language = "typescript", 
           autoCapitalize="off"
           autoComplete="off"
           autoCorrect="off"
-          className="absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent ps-12 pe-3 pt-2 pb-3 font-mono text-xs leading-5 break-words whitespace-pre-wrap text-transparent caret-foreground placeholder:text-grey-vibrant/50 focus:outline-none"
+          className="inset-0 ps-12 pe-3 pt-2 pb-3 text-xs leading-5 absolute h-full w-full resize-none overflow-hidden bg-transparent font-mono break-words whitespace-pre-wrap text-transparent caret-foreground placeholder:text-grey-vibrant/50 focus:outline-none"
         />
       </div>
 
       {diagnostics.length > 0 && (
-        <CodeBlockFooter className="flex-col items-start gap-1 border-t border-border/50 pt-2 text-[11px]">
+        <CodeBlockFooter className="gap-1 pt-2 flex-col items-start border-t border-border/50 text-[11px]">
           {diagnostics.map((d, idx) => (
-            <div key={idx} className={d.severity === "error" ? "flex items-center gap-1.5 font-mono text-negative-vibrant" : "flex items-center gap-1.5 font-mono text-amber-600 dark:text-amber-300"}>
+            <div key={idx} className={d.severity === "error" ? "gap-1.5 flex items-center font-mono text-negative-vibrant" : "gap-1.5 text-amber-600 dark:text-amber-300 flex items-center font-mono"}>
               <IconAlertTriangle className="size-3 shrink-0" />
               <span>
                 L{d.line}:{d.column} — {d.message}

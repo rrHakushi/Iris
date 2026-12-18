@@ -67,7 +67,7 @@ export default getRequestConfig(async () => {
       tesseractMessages,
       // @app:tesseract:end
       // @app:reliquary:start
-      reliquaryMessages,
+      reliquaryMessages
       // @app:reliquary:end
     ),
   }

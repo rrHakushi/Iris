@@ -1,17 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, Separator } from "@NamelessLiberty/hephaestus"
 
 const TOTAL_PAGES = 10
 const INITIAL_PAGE = 3
@@ -37,12 +27,8 @@ function getPaginationTokens(current: number, total: number): PageToken[] {
     tokens.push("ellipsis-start")
   }
 
-  const start = showStartEllipsis
-    ? Math.min(current - SIBLING_OFFSET, total - BOUNDARY_THRESHOLD)
-    : PAGE_ONE + 1
-  const end = showEndEllipsis
-    ? Math.max(current + SIBLING_OFFSET, COMPACT_WINDOW)
-    : total - 1
+  const start = showStartEllipsis ? Math.min(current - SIBLING_OFFSET, total - BOUNDARY_THRESHOLD) : PAGE_ONE + 1
+  const end = showEndEllipsis ? Math.max(current + SIBLING_OFFSET, COMPACT_WINDOW) : total - 1
 
   for (let p = start; p <= end; p++) {
     tokens.push(p)
@@ -66,32 +52,24 @@ function PaginationPlayground() {
   const tokens = getPaginationTokens(page, TOTAL_PAGES)
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <div className="flex items-center gap-3">
-          <Button
-            size="xs"
-            variant={iconOnlyNav ? "primary" : "outline"}
-            onClick={() => setIconOnlyNav((prev) => !prev)}
-          >
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
+        <div className="gap-3 flex items-center">
+          <Button size="xs" variant={iconOnlyNav ? "primary" : "outline"} onClick={() => setIconOnlyNav((prev) => !prev)}>
             Icon-only Prev/Next
           </Button>
-          <span className="font-mono text-xs text-(--color-grey-vibrant)">
+          <span className="text-xs font-mono text-(--color-grey-vibrant)">
             Page {page} of {TOTAL_PAGES}
           </span>
         </div>
       </div>
 
-      <div className="flex min-h-24 items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--background) p-6">
+      <div className="min-h-24 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--background)">
         <Pagination>
           <PaginationContent>
             <PaginationItem>
-              <PaginationPrevious
-                iconOnly={iconOnlyNav}
-                disabled={page <= PAGE_ONE}
-                onClick={() => goTo(page - 1)}
-              />
+              <PaginationPrevious iconOnly={iconOnlyNav} disabled={page <= PAGE_ONE} onClick={() => goTo(page - 1)} />
             </PaginationItem>
 
             {tokens.map((token) =>
@@ -109,11 +87,7 @@ function PaginationPlayground() {
             )}
 
             <PaginationItem>
-              <PaginationNext
-                iconOnly={iconOnlyNav}
-                disabled={page >= TOTAL_PAGES}
-                onClick={() => goTo(page + 1)}
-              />
+              <PaginationNext iconOnly={iconOnlyNav} disabled={page >= TOTAL_PAGES} onClick={() => goTo(page + 1)} />
             </PaginationItem>
           </PaginationContent>
         </Pagination>
@@ -126,10 +100,8 @@ export default function PaginationShowcasePage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h2 className="font-heading text-2xl font-bold text-start">Pagination</h2>
-        <p className="text-sm text-(--color-grey-vibrant)">
-          Accessible page navigation with previous/next controls (text or icon-only), sliding page windows, and ellipsis indicators.
-        </p>
+        <h2 className="text-2xl font-bold text-start font-heading">Pagination</h2>
+        <p className="text-sm text-(--color-grey-vibrant)">Accessible page navigation with previous/next controls (text or icon-only), sliding page windows, and ellipsis indicators.</p>
       </header>
 
       <PaginationPlayground />

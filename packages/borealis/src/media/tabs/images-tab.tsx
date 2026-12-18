@@ -233,14 +233,14 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
   const displayedImages = categorizedImages[activeCategory] || categorizedImages.all
 
   if (categorizedImages.all.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noImages")}</div>
+    return <div className="rounded-2xl p-8 text-sm border border-dashed border-border/60 text-center text-grey-vibrant">{t("noImages")}</div>
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="gap-5 flex flex-col">
       {/* Category Filter Pills: Only shown if multiple categories available */}
       {availableCategories.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="gap-1.5 flex flex-wrap items-center">
           {availableCategories.map((cat) => {
             const isActive = activeCategory === cat.key
             return (
@@ -249,7 +249,7 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
                 type="button"
                 onClick={() => setActiveCategory(cat.key)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors outline-none select-none ${
-                  isActive ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
+                  isActive ? "text-primary-vibrant-foreground shadow-xs bg-primary-vibrant" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
                 }`}
               >
                 {cat.label}
@@ -261,15 +261,15 @@ export function ImagesTab({ coverImage, bannerImage, images, characters, staff, 
       )}
 
       {/* Masonry Layout: Natural aspect ratios without vertical gaps */}
-      <div className="columns-2 gap-3 min-[2000px]:columns-7 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6">
+      <div className="gap-3 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6 columns-2 min-[2000px]:columns-7">
         {displayedImages.map((url, idx) => (
           <div key={idx} className="mb-3 break-inside-avoid">
             <button
               type="button"
               onClick={() => setSelectedImage(url)}
-              className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border/40 bg-surface/60 p-1 text-start transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-border/80 hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring"
+              className="group rounded-2xl p-1 hover:-translate-y-0.5 relative block w-full cursor-pointer overflow-hidden border border-border/40 bg-surface/60 text-start transition-all duration-200 outline-none hover:border-border/80 hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <img src={url} alt={`Artwork ${idx + 1}`} loading="lazy" className="block h-auto w-full rounded-xl object-contain" />
+              <img src={url} alt={`Artwork ${idx + 1}`} loading="lazy" className="rounded-xl block h-auto w-full object-contain" />
             </button>
           </div>
         ))}
@@ -326,22 +326,22 @@ function ImagePreviewDialog({ imageUrl, onClose }: { imageUrl: string; onClose: 
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose()
       }}
-      className="w-max max-w-[95vw] gap-2.5 p-3 sm:max-w-[95vw]"
+      className="gap-2.5 p-3 sm:max-w-[95vw] w-max max-w-[95vw]"
     >
-      <DialogHeader className="border-b border-border/40 pb-2">
+      <DialogHeader className="pb-2 border-b border-border/40">
         <DialogTitle className="text-sm font-semibold">{t("artworkPreview")}</DialogTitle>
       </DialogHeader>
 
-      <div className="relative flex min-h-0 min-w-0 items-center justify-center rounded-xl bg-black/40">
+      <div className="min-h-0 min-w-0 rounded-xl bg-black/40 relative flex items-center justify-center">
         <img src={imageUrl} alt={t("artworkPreviewAlt")} className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain" />
       </div>
 
-      <DialogFooter className="flex-row justify-end gap-2 border-t border-border/40 pt-2.5">
-        <Button type="button" variant="outline" size="s" onClick={() => void handleCopy()} className="cursor-pointer gap-1.5">
+      <DialogFooter className="gap-2 pt-2.5 flex-row justify-end border-t border-border/40">
+        <Button type="button" variant="outline" size="s" onClick={() => void handleCopy()} className="gap-1.5 cursor-pointer">
           {copied ? <IconCheck className="size-3.5 text-emerald-400" /> : <IconCopy className="size-3.5" />}
           <span>{copied ? "Copied" : "Copy Link"}</span>
         </Button>
-        <Button type="button" variant="primary" size="s" disabled={downloading} onClick={() => void handleDownload()} className="cursor-pointer gap-1.5">
+        <Button type="button" variant="primary" size="s" disabled={downloading} onClick={() => void handleDownload()} className="gap-1.5 cursor-pointer">
           <IconDownload className="size-3.5" />
           <span>{downloading ? "Downloading..." : "Download"}</span>
         </Button>

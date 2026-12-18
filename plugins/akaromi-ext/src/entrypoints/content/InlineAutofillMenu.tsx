@@ -1,26 +1,8 @@
 import React, { useEffect, useRef, useState } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { browser } from "wxt/browser"
-import {
-  Badge,
-  Button,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownLabel,
-  DropdownSeparator,
-  Input,
-  Spinner,
-  Text,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconChevronDown,
-  IconChevronRight,
-  IconKey,
-  IconLock,
-  IconSearch,
-  IconShieldCheck,
-} from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, Input, Spinner, Text } from "@NamelessLiberty/hephaestus"
+import { IconChevronDown, IconChevronRight, IconKey, IconLock, IconSearch, IconShieldCheck } from "@NamelessLiberty/hephaestus/icons"
 import hephaestusShadowCss from "./hephaestus-shadow.css?inline"
 
 interface SubPasswordItem {
@@ -245,27 +227,17 @@ function InlineDropdownApp() {
           if (!nextOpen) closeMenu()
         }}
       >
-        <DropdownContent
-          effect="frost"
-          side="bottom"
-          align="start"
-          offset={6}
-          anchorEl={session.targetInput}
-          container={portalRoot}
-          data-theme={theme}
-          className="w-[290px] max-w-[320px] p-1.5"
-          style={{ zIndex: 2147483645 }}
-        >
+        <DropdownContent effect="frost" side="bottom" align="start" offset={6} anchorEl={session.targetInput} container={portalRoot} data-theme={theme} className="p-1.5 w-[290px] max-w-[320px]" style={{ zIndex: 2147483645 }}>
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-5 text-(--color-grey-vibrant)">
+            <div className="gap-2 py-5 flex items-center justify-center text-(--color-grey-vibrant)">
               <Spinner size="s" />
               <Text size="xs" variant="dim">
                 Loading credentials...
               </Text>
             </div>
           ) : !isUnlocked ? (
-            <div className="flex flex-col gap-2.5 p-2 text-center">
-              <div className="flex items-center justify-center gap-1.5">
+            <div className="gap-2.5 p-2 flex flex-col text-center">
+              <div className="gap-1.5 flex items-center justify-center">
                 <IconLock className="size-4 text-(--color-primary-vibrant)" />
                 <Text size="s" weight="bold">
                   Akaromi is Locked
@@ -286,24 +258,16 @@ function InlineDropdownApp() {
               </Button>
             </div>
           ) : (
-            <div className="flex flex-col gap-1">
-              <div className="relative px-0.5 pb-1">
-                <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search logins (e.g. user:, domain:)..."
-                  className="h-7 pl-7 text-xs"
-                  autoFocus={false}
-                />
+            <div className="gap-1 flex flex-col">
+              <div className="px-0.5 pb-1 relative">
+                <IconSearch className="left-2.5 size-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant)" />
+                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search logins (e.g. user:, domain:)..." className="h-7 pl-7 text-xs" autoFocus={false} />
               </div>
 
               <DropdownSeparator className="my-0.5" />
 
-              <div className="flex items-center justify-between px-1.5 py-0.5">
-                <DropdownLabel className="p-0 text-[10px] uppercase tracking-wider text-(--color-grey-vibrant)">
-                  {searchResults !== null ? "Search Results" : "Exact Domain Matches"}
-                </DropdownLabel>
+              <div className="px-1.5 py-0.5 flex items-center justify-between">
+                <DropdownLabel className="p-0 tracking-wider text-[10px] text-(--color-grey-vibrant) uppercase">{searchResults !== null ? "Search Results" : "Exact Domain Matches"}</DropdownLabel>
                 <Badge size="s" variant="dim" className="h-4 px-1.5 text-[10px]">
                   {itemsToShow.length}
                 </Badge>
@@ -324,21 +288,19 @@ function InlineDropdownApp() {
 
                     return (
                       <div key={item.id} className="flex flex-col">
-                        <div className="flex items-center gap-1">
+                        <div className="gap-1 flex items-center">
                           <DropdownItem
-                            className="flex-1 gap-2 py-1.5"
+                            className="gap-2 py-1.5 flex-1"
                             onSelect={() => {
                               void handleFillCipher(item.id, undefined, searchResults !== null)
                             }}
                           >
-                            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-(--border) bg-(--accent)/50">
+                            <div className="size-7 flex shrink-0 items-center justify-center rounded-md border border-(--border) bg-(--accent)/50">
                               <IconKey className="size-3.5 text-(--color-primary-vibrant)" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-xs font-semibold text-(--foreground)">{item.title}</div>
-                              <div className="truncate text-[11px] text-(--color-grey-vibrant)">
-                                {item.data?.username || item.data?.domainHint || "No username"}
-                              </div>
+                              <div className="text-xs font-semibold truncate text-(--foreground)">{item.title}</div>
+                              <div className="truncate text-[11px] text-(--color-grey-vibrant)">{item.data?.username || item.data?.domainHint || "No username"}</div>
                             </div>
                           </DropdownItem>
 
@@ -347,7 +309,7 @@ function InlineDropdownApp() {
                               type="button"
                               size="s"
                               variant="ghost"
-                              className="h-7 w-7 shrink-0 p-0"
+                              className="h-7 w-7 p-0 shrink-0"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 setExpandedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
@@ -360,7 +322,7 @@ function InlineDropdownApp() {
                         </div>
 
                         {isExpanded && (
-                          <div className="ml-8 flex flex-col gap-0.5 border-l border-(--border) pl-2 pb-1">
+                          <div className="ml-8 gap-0.5 pl-2 pb-1 flex flex-col border-l border-(--border)">
                             {addPw.map((ap) => (
                               <DropdownItem
                                 key={ap.id}

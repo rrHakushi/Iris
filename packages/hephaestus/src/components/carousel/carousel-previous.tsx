@@ -13,10 +13,7 @@ export type CarouselControlPlacement = "outside" | "inside"
 /**
  * Props accepted by {@link CarouselPrevious}.
  */
-export type CarouselPreviousProps = Omit<
-  ButtonElementProps,
-  "href" | "onClick"
-> & {
+export type CarouselPreviousProps = Omit<ButtonElementProps, "href" | "onClick"> & {
   /** Optional click handler invoked before scrolling backward. */
   onClick?: React.MouseEventHandler<HTMLButtonElement>
   /** Button placement relative to the carousel viewport. Defaults to `"outside"`. */
@@ -26,17 +23,7 @@ export type CarouselPreviousProps = Omit<
 /**
  * Navigation button that scrolls its parent {@link Carousel} to the previous slide.
  */
-export function CarouselPrevious({
-  className,
-  variant = "outline",
-  size = "s",
-  iconOnly = true,
-  placement = "outside",
-  disabled,
-  onClick,
-  children,
-  ...props
-}: CarouselPreviousProps) {
+export function CarouselPrevious({ className, variant = "outline", size = "s", iconOnly = true, placement = "outside", disabled, onClick, children, ...props }: CarouselPreviousProps) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -57,14 +44,8 @@ export function CarouselPrevious({
       className={cn(
         "absolute z-10 touch-manipulation rounded-full",
         orientation === "horizontal"
-          ? cn(
-              "top-1/2 -translate-y-1/2 active:-translate-y-[calc(50%-1px)]",
-              placement === "inside" ? "start-2" : "-start-11"
-            )
-          : cn(
-              "start-1/2 -translate-x-1/2 rotate-90 rtl:translate-x-1/2",
-              placement === "inside" ? "top-2" : "-top-11"
-            ),
+          ? cn("top-1/2 -translate-y-1/2 active:-translate-y-[calc(50%-1px)]", placement === "inside" ? "start-2" : "-start-11")
+          : cn("start-1/2 -translate-x-1/2 rotate-90 rtl:translate-x-1/2", placement === "inside" ? "top-2" : "-top-11"),
         className
       )}
       {...props}

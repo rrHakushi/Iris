@@ -34,7 +34,7 @@ export default function IrisListNavProvider({ children }: IrisListNavProviderPro
   }, [rawConfig, session?.user])
 
   if (isWatchPage) {
-    return <div className="fixed inset-0 z-40 overflow-hidden bg-black text-white">{children}</div>
+    return <div className="inset-0 bg-black text-white fixed z-40 overflow-hidden">{children}</div>
   }
 
   return (
@@ -42,7 +42,7 @@ export default function IrisListNavProvider({ children }: IrisListNavProviderPro
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
+          "no-scrollbar min-h-0 min-w-0 pt-0 md:border md:border-border flex flex-1 flex-col overflow-y-auto bg-background",
           isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
           isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"

@@ -268,8 +268,7 @@ export const borealisLibraryClient = {
     }>(`/borealis/library/${libraryId}/items${suffix}`)
   },
 
-  getLibraryItemDetail: (libraryId: string, itemId: string) =>
-    apiFetch<LibraryItemDetailResponse>(`/borealis/library/${libraryId}/items/${itemId}`),
+  getLibraryItemDetail: (libraryId: string, itemId: string) => apiFetch<LibraryItemDetailResponse>(`/borealis/library/${libraryId}/items/${itemId}`),
 
   fixItemMatch: (libraryId: string, itemId: string, body: { mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"; mediaId: number; seasonNumber?: number | null; lockMatch?: boolean }) =>
     apiFetch(`/borealis/library/${libraryId}/items/${itemId}/match`, {
@@ -278,13 +277,10 @@ export const borealisLibraryClient = {
     }),
 
   moveItemToFolder: (libraryId: string, itemId: string, folder: string | null) =>
-    apiFetch<{ success: boolean; folder: string | null; folderPath: string }>(
-      `/borealis/library/${libraryId}/items/${itemId}/folder`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ folder }),
-      }
-    ),
+    apiFetch<{ success: boolean; folder: string | null; folderPath: string }>(`/borealis/library/${libraryId}/items/${itemId}/folder`, {
+      method: "PATCH",
+      body: JSON.stringify({ folder }),
+    }),
 
   deleteItem: (libraryId: string, itemId: string) =>
     apiFetch<{ success: boolean }>(`/borealis/library/${libraryId}/items/${itemId}`, {
@@ -306,10 +302,7 @@ export const borealisLibraryClient = {
 
   getPlaybackManifest: (fileId: string) => apiFetch<PlaybackManifest>(`/borealis/library/files/${fileId}`),
 
-  getStreamUrl: (
-    fileId: string,
-    opts?: { mode?: "direct" | "remux"; audioTrack?: number; audioFallback?: "copy" | "aac"; start?: number }
-  ) => {
+  getStreamUrl: (fileId: string, opts?: { mode?: "direct" | "remux"; audioTrack?: number; audioFallback?: "copy" | "aac"; start?: number }) => {
     const qs = new URLSearchParams()
     if (opts?.mode) qs.set("mode", opts.mode)
     if (opts?.audioTrack !== undefined) qs.set("audioTrack", String(opts.audioTrack))
@@ -319,8 +312,7 @@ export const borealisLibraryClient = {
     return `${getBorealisApiBase()}/borealis/library/stream/${fileId}${suffix}`
   },
 
-  getSubtitleUrl: (fileId: string, trackIndex: number) =>
-    `${getBorealisApiBase()}/borealis/library/subtitles/${fileId}/${trackIndex}`,
+  getSubtitleUrl: (fileId: string, trackIndex: number) => `${getBorealisApiBase()}/borealis/library/subtitles/${fileId}/${trackIndex}`,
 
   saveProgress: (fileId: string, body: { positionSec: number; durationSec?: number }, keepalive = false) =>
     apiFetch<{
@@ -345,12 +337,7 @@ export const borealisLibraryClient = {
       autoplayNext: boolean
     }>("/borealis/library/preferences"),
 
-  updatePreferences: (body: {
-    autoTrackEnabled?: boolean
-    preferredAudioLang?: string | null
-    preferredSubLang?: string | null
-    autoplayNext?: boolean
-  }) =>
+  updatePreferences: (body: { autoTrackEnabled?: boolean; preferredAudioLang?: string | null; preferredSubLang?: string | null; autoplayNext?: boolean }) =>
     apiFetch("/borealis/library/preferences", {
       method: "PATCH",
       body: JSON.stringify(body),
@@ -375,43 +362,22 @@ export const borealisLibraryClient = {
       body: JSON.stringify(body),
     }),
 
-  broadcastPlaybackState: (body: {
-    active: boolean
-    fileId?: string
-    title?: string
-    subtitle?: string
-    playing?: boolean
-    positionSec?: number
-    durationSec?: number
-    volume?: number
-    deviceName?: string
-  }) =>
+  broadcastPlaybackState: (body: { active: boolean; fileId?: string; title?: string; subtitle?: string; playing?: boolean; positionSec?: number; durationSec?: number; volume?: number; deviceName?: string }) =>
     apiFetch<{ success: boolean }>("/borealis/library/cast/state", {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
-  sendCastCommand: (body: {
-    command: "play" | "pause" | "seek" | "stop" | "volume"
-    positionSec?: number
-    volume?: number
-    targetSessionId?: string
-  }) =>
+  sendCastCommand: (body: { command: "play" | "pause" | "seek" | "stop" | "volume"; positionSec?: number; volume?: number; targetSessionId?: string }) =>
     apiFetch<{ success: boolean; delivered: boolean }>("/borealis/library/cast/command", {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
   // Admin
-  listAdminLibraries: () =>
-    apiFetch<{ allowedRoots: string[]; libraries: AdminLibraryRecord[] }>("/borealis/library/admin/libraries"),
+  listAdminLibraries: () => apiFetch<{ allowedRoots: string[]; libraries: AdminLibraryRecord[] }>("/borealis/library/admin/libraries"),
 
-  uploadFile: async (
-    libraryId: string,
-    file: File,
-    folder?: string,
-    onProgress?: (progress: { loaded: number; total: number; percent: number }) => void
-  ) => {
+  uploadFile: async (libraryId: string, file: File, folder?: string, onProgress?: (progress: { loaded: number; total: number; percent: number }) => void) => {
     const presign = await apiFetch<{
       mode: "presigned" | "direct"
       uploadUrl: string
@@ -430,8 +396,7 @@ export const borealisLibraryClient = {
     const targetUrl =
       presign.mode === "presigned"
         ? presign.uploadUrl
-        : typeof window !== "undefined" &&
-            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        : typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
           ? `http://${window.location.hostname}:4000${presign.uploadUrl}`
           : `${getBorealisApiBase()}${presign.uploadUrl}`
 
@@ -468,15 +433,7 @@ export const borealisLibraryClient = {
     return { success: true, bucketName: presign.bucketName, key: presign.objectKey, size: file.size }
   },
 
-  createLibrary: (body: {
-    name: string
-    type: "ANIME" | "TV" | "MOVIE" | "BOOK"
-    paths?: string[]
-    scrobbleThreshold?: number
-    autoWatch?: boolean
-    isPublic?: boolean
-    allowedUserIds?: string[]
-  }) =>
+  createLibrary: (body: { name: string; type: "ANIME" | "TV" | "MOVIE" | "BOOK"; paths?: string[]; scrobbleThreshold?: number; autoWatch?: boolean; isPublic?: boolean; allowedUserIds?: string[] }) =>
     apiFetch<AdminLibraryRecord>("/borealis/library/admin/libraries", {
       method: "POST",
       body: JSON.stringify(body),
@@ -499,8 +456,7 @@ export const borealisLibraryClient = {
       body: JSON.stringify(body),
     }),
 
-  deleteLibrary: (libraryId: string) =>
-    apiFetch(`/borealis/library/admin/libraries/${libraryId}`, { method: "DELETE" }),
+  deleteLibrary: (libraryId: string) => apiFetch(`/borealis/library/admin/libraries/${libraryId}`, { method: "DELETE" }),
 
   triggerScan: (libraryId: string) =>
     apiFetch<{ success: boolean; jobId: string }>(`/borealis/library/admin/libraries/${libraryId}/scan`, {

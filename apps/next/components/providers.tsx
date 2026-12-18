@@ -60,15 +60,20 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
   const origError = console.error
   console.error = (...args: unknown[]) => {
     const firstArg = typeof args[0] === "string" ? args[0] : ""
-    if (
-      firstArg.includes("data-akaromi-attached") ||
-      firstArg.includes("akaromi") ||
-      firstArg.includes("Encountered a script tag while rendering React component")
-    ) {
+    if (firstArg.includes("data-akaromi-attached") || firstArg.includes("akaromi") || firstArg.includes("Encountered a script tag while rendering React component")) {
       return
     }
     origError.apply(console, args)
   }
+}
+
+function SessionWebSocketProvider({ children }: { children: React.ReactNode }) {
+  const { data: session, status } = useSession()
+  return (
+    <WebSocketProvider userId={session?.user?.id} status={status}>
+      {children}
+    </WebSocketProvider>
+  )
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -79,33 +84,27 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="dark"
-      themes={["dark", "light", "amoled"]}
-      enableSystem={false}
-      disableTransitionOnChange
-    >
+    <ThemeProvider attribute="class" defaultTheme="dark" themes={["dark", "light", "amoled"]} enableSystem={false} disableTransitionOnChange>
       <RouterProvider navigate={router.push}>
-      <SessionProvider refetchOnWindowFocus={false} refetchInterval={0} refetchWhenOffline={false}>
-        <LastAppTracker />
-        <UserProvider>
-          <EncryptionProvider>
-            <WebSocketProvider>
-              <AlertBusProvider>
-                <NotificationProvider>
-                  <GlobalMediaPlayerProvider>
-                    <IrisSidebarProvider>{children}</IrisSidebarProvider>
-                  </GlobalMediaPlayerProvider>
-                  <AlertBus />
-                  {process.env.NODE_ENV === "development" && <IrisDevToolsBridge />}
-                </NotificationProvider>
-              </AlertBusProvider>
-            </WebSocketProvider>
-          </EncryptionProvider>
-        </UserProvider>
-      </SessionProvider>
-    </RouterProvider>
+        <SessionProvider refetchOnWindowFocus={false} refetchInterval={0} refetchWhenOffline={false}>
+          <LastAppTracker />
+          <UserProvider>
+            <EncryptionProvider>
+              <SessionWebSocketProvider>
+                <AlertBusProvider>
+                  <NotificationProvider>
+                    <GlobalMediaPlayerProvider>
+                      <IrisSidebarProvider>{children}</IrisSidebarProvider>
+                    </GlobalMediaPlayerProvider>
+                    <AlertBus />
+                    {process.env.NODE_ENV === "development" && <IrisDevToolsBridge />}
+                  </NotificationProvider>
+                </AlertBusProvider>
+              </SessionWebSocketProvider>
+            </EncryptionProvider>
+          </UserProvider>
+        </SessionProvider>
+      </RouterProvider>
     </ThemeProvider>
   )
 }

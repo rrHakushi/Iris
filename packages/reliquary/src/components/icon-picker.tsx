@@ -11,12 +11,5 @@ export interface ReliquaryIconPickerProps {
 }
 
 export function ReliquaryIconPicker({ value, onChange, placeholder, className }: ReliquaryIconPickerProps) {
-  return (
-    <IconSelector
-      value={value}
-      onValueChange={onChange}
-      placeholder={placeholder}
-      className={className}
-    />
-  )
+  return <IconSelector value={value} onValueChange={onChange} placeholder={placeholder} className={className} />
 }

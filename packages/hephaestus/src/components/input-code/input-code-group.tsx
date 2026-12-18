@@ -16,12 +16,5 @@ export type InputCodeGroupProps = React.ComponentPropsWithoutRef<"div">
 export function InputCodeGroup({ className, ...props }: InputCodeGroupProps) {
   const { invalid } = useInputCode()
 
-  return (
-    <div
-      data-slot="input-code-group"
-      aria-invalid={invalid || undefined}
-      className={cn("flex items-center", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="input-code-group" aria-invalid={invalid || undefined} className={cn("flex items-center", className)} {...props} />
 }

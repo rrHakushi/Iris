@@ -160,15 +160,15 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
   return (
     <div className="space-y-6">
       {/* Header controls */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="relative max-w-md flex-1">
-          <IconSearch className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-grey-vibrant" />
-          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterBlacklisted")} className="h-9 rounded-xl border-border/60 bg-background/50 pl-10 text-xs" />
+      <div className="gap-4 sm:flex-row sm:items-center flex flex-col justify-between">
+        <div className="max-w-md relative flex-1">
+          <IconSearch className="left-3.5 size-4 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+          <Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t("filterBlacklisted")} className="h-9 rounded-xl pl-10 text-xs border-border/60 bg-background/50" />
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="gap-2 sm:self-auto flex items-center self-start">
           {selectedIds.size > 0 && (
-            <Button variant="primary" size="s" disabled={isDeleting} onClick={() => handleUnblock(Array.from(selectedIds))} className="gap-2 bg-rose-600 text-white shadow-sm hover:bg-rose-700">
+            <Button variant="primary" size="s" disabled={isDeleting} onClick={() => handleUnblock(Array.from(selectedIds))} className="gap-2 bg-rose-600 text-white hover:bg-rose-700 shadow-sm">
               {isDeleting ? <Spinner className="size-4" /> : <IconTrash className="size-4" />}
               Unblock Selected ({selectedIds.size})
             </Button>
@@ -183,24 +183,24 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
 
       {/* Main Table */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-grey-vibrant">
+        <div className="gap-3 py-20 flex flex-col items-center justify-center text-grey-vibrant">
           <Spinner className="size-6 text-primary-vibrant" />
           <span className="text-sm font-medium">{t("checkingBlocklist")}</span>
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/50 bg-surface/20 py-20 text-center text-grey-vibrant">
+        <div className="gap-3 rounded-2xl py-20 flex flex-col items-center justify-center border border-dashed border-border/50 bg-surface/20 text-center text-grey-vibrant">
           <IconCheck className="size-10 text-emerald-500" />
           <div>
-            <h3 className="font-heading text-base font-semibold text-foreground">{t("blocklistEmpty")}</h3>
+            <h3 className="text-base font-semibold font-heading text-foreground">{t("blocklistEmpty")}</h3>
             <p className="mt-1 max-w-sm text-xs">No blacklisted or permanently failed releases in your {provider === "SONARR" ? "Sonarr" : "Radarr"} instance.</p>
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/40 bg-surface text-surface-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
+        <div className="rounded-2xl shadow-xs overflow-hidden border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="text-xs w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-border/40 bg-accent/40 font-semibold text-grey-vibrant">
+                <tr className="font-semibold border-b border-border/40 bg-accent/40 text-grey-vibrant">
                   <th className="w-10 p-3.5 text-center">
                     <Checkbox checked={selectedIds.size === filteredRecords.length && filteredRecords.length > 0} onChange={handleToggleSelectAll} />
                   </th>
@@ -227,7 +227,7 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
 
                       <td className="max-w-md p-3.5 font-medium text-foreground">
                         <div className="space-y-0.5">
-                          <span className="block truncate font-mono text-xs font-semibold text-foreground" title={releaseName}>
+                          <span className="text-xs font-semibold block truncate font-mono text-foreground" title={releaseName}>
                             {releaseName}
                           </span>
                           {item.message && <p className="truncate text-[11px] text-negative-vibrant">{item.message}</p>}
@@ -245,7 +245,7 @@ export function ServarrBlocklistView({ provider }: ServarrBlocklistViewProps) {
                       <td className="p-3.5 whitespace-nowrap text-grey-vibrant">{dateStr}</td>
 
                       <td className="p-3.5 text-right" onClick={(e) => e.stopPropagation()}>
-                        <Button variant="ghost" size="s" aria-label={t("removeFromBlocklist")} onClick={() => handleUnblock([item.id])} className="h-7 w-7 p-0 text-grey-vibrant hover:text-rose-500">
+                        <Button variant="ghost" size="s" aria-label={t("removeFromBlocklist")} onClick={() => handleUnblock([item.id])} className="h-7 w-7 p-0 hover:text-rose-500 text-grey-vibrant">
                           <IconTrash className="size-3.5" />
                         </Button>
                       </td>

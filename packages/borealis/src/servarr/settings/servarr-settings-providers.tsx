@@ -91,7 +91,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
 
   if (loading) {
     return (
-      <div className="flex h-48 items-center justify-center">
+      <div className="h-48 flex items-center justify-center">
         <Spinner className="size-6" />
       </div>
     )
@@ -100,9 +100,9 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
   return (
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <CardHeader className="gap-2 flex flex-row flex-wrap items-center justify-between">
           <CardTitle className="text-sm text-zinc-200">{TITLES[kind]}</CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             {testResults && <Badge variant="secondary">{testResults}</Badge>}
             <Button size="xs" variant="outline" onClick={handleTestAll} className="gap-1">
               <IconPlugConnected className="size-3.5" />
@@ -114,9 +114,9 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <CardContent className="gap-2 sm:grid-cols-2 grid grid-cols-1">
           {items.map((item) => (
-            <div key={item.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+            <div key={item.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
               <div>
                 <div className="font-semibold text-zinc-100">{item.name}</div>
                 <div className="text-zinc-400">
@@ -124,7 +124,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
                   {item.priority !== undefined && ` · Priority ${item.priority}`}
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="gap-1 flex items-center">
                 <Badge variant={item.enable || item.enabled || item.enableRss ? "primary" : "secondary"}>{item.enable || item.enabled || item.enableRss ? "Active" : "Disabled"}</Badge>
                 <Button size="xs" variant="ghost" onClick={() => setModalItem(item)}>
                   <IconEdit className="size-3.5" />
@@ -154,12 +154,12 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
               Save Options
             </Button>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <CardContent className="gap-3 sm:grid-cols-2 grid grid-cols-1">
             {Object.entries(config)
               .filter(([k]) => k !== "id")
               .map(([key, val]) =>
                 typeof val === "boolean" ? (
-                  <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
+                  <div key={key} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-2.5 flex items-center justify-between border">
                     <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
                     <Switch checked={val} onChange={(v) => setConfig((p: any) => ({ ...p, [key]: v }))} />
                   </div>
@@ -190,10 +190,10 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
             <CardTitle className="text-sm text-zinc-200">{t("remotePathMappings")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+            <div className="gap-2 sm:grid-cols-4 grid grid-cols-1">
               <Input placeholder={t("hostPlaceholder")} value={newMap.host} onChange={(e) => setNewMap((p) => ({ ...p, host: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
               <Input placeholder={t("remotePathPlaceholder")} value={newMap.remotePath} onChange={(e) => setNewMap((p) => ({ ...p, remotePath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
-              <div className="flex gap-1">
+              <div className="gap-1 flex">
                 <Input placeholder={t("localPathPlaceholder")} value={newMap.localPath} onChange={(e) => setNewMap((p) => ({ ...p, localPath: e.target.value }))} className="border-zinc-800 bg-zinc-950 text-xs" />
                 <Button size="s" variant="outline" onClick={() => setFsOpen(true)}>
                   <IconFolderOpen className="size-4" />
@@ -215,7 +215,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
             </div>
 
             {remoteMaps.map((m) => (
-              <div key={m.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs">
+              <div key={m.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-2.5 text-xs flex items-center justify-between border">
                 <span>
                   {m.host}: {m.remotePath} → {m.localPath}
                 </span>
@@ -243,7 +243,7 @@ export function ServarrSettingsProviders({ app, kind }: { app: ServarrApp; kind:
           </CardHeader>
           <CardContent className="space-y-1.5">
             {exclusions.map((ex) => (
-              <div key={ex.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs">
+              <div key={ex.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-2.5 text-xs flex items-center justify-between border">
                 <span>
                   {ex.movieTitle || ex.title} ({ex.movieYear || ex.tvdbId || ex.tmdbId})
                 </span>

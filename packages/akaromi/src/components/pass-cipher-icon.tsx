@@ -39,5 +39,5 @@ export function CipherIcon({ item, size = "md", className = "" }: CipherIconProp
     icon = <IconFileText className={iconSizes[size]} />
   }
 
-  return <div className={`${containerSizes[size]} flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted/60 text-foreground ${className}`}>{icon}</div>
+  return <div className={`${containerSizes[size]} bg-muted/60 flex shrink-0 items-center justify-center overflow-hidden border border-border text-foreground ${className}`}>{icon}</div>
 }

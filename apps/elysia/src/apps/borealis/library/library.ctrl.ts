@@ -212,14 +212,7 @@ const userRoutes = new Elysia()
     },
     async ({ params: { libraryId }, body, session: s }) => {
       const user = s.requireUser()
-      return await BorealisLibraryServ.getUploadPresign(
-        libraryId,
-        user.id,
-        user.permissions,
-        body.fileName,
-        body.folder,
-        body.contentType
-      )
+      return await BorealisLibraryServ.getUploadPresign(libraryId, user.id, user.permissions, body.fileName, body.folder, body.contentType)
     }
   )
   .post(
@@ -278,13 +271,7 @@ const userRoutes = new Elysia()
       if (!(file instanceof File)) {
         return new Response("Missing file field", { status: 400 })
       }
-      return await BorealisLibraryServ.uploadFileToLibrary(
-        libraryId,
-        user.id,
-        user.permissions,
-        file,
-        typeof folder === "string" ? folder : undefined
-      )
+      return await BorealisLibraryServ.uploadFileToLibrary(libraryId, user.id, user.permissions, file, typeof folder === "string" ? folder : undefined)
     }
   )
 
@@ -394,11 +381,7 @@ const playbackRoutes = new Elysia()
         .orderBy((row) => row.lastActiveAt.desc())
         .select("id", "deviceName", "clientType", "lastActiveAt")
         .all()
-      const filtered = sessions.filter(
-        (sess) =>
-          sess.clientType.toLowerCase() !== "extension" &&
-          !sess.deviceName.toLowerCase().includes("extension")
-      )
+      const filtered = sessions.filter((sess) => sess.clientType.toLowerCase() !== "extension" && !sess.deviceName.toLowerCase().includes("extension"))
       return {
         wsConnected: wsHub.hasUserConnections(user.id),
         currentSessionId: s.sessionId,

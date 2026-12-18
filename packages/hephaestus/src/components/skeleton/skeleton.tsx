@@ -30,9 +30,7 @@ export const skeletonVariants = cva("block rounded-(--radius-md) bg-(--accent)",
 /**
  * Props accepted by {@link Skeleton}.
  */
-export interface SkeletonProps
-  extends React.ComponentPropsWithoutRef<"div">,
-    VariantProps<typeof skeletonVariants> {
+export interface SkeletonProps extends React.ComponentPropsWithoutRef<"div">, VariantProps<typeof skeletonVariants> {
   /** Animation mode. Defaults to `"pulse"`. */
   animation?: SkeletonAnimation
 }
@@ -40,17 +38,6 @@ export interface SkeletonProps
 /**
  * Placeholder loading block used to preview content shapes while data is fetching.
  */
-export function Skeleton({
-  className,
-  animation = "pulse",
-  ...props
-}: SkeletonProps) {
-  return (
-    <div
-      data-slot="skeleton"
-      aria-hidden="true"
-      className={cn(skeletonVariants({ animation }), className)}
-      {...props}
-    />
-  )
+export function Skeleton({ className, animation = "pulse", ...props }: SkeletonProps) {
+  return <div data-slot="skeleton" aria-hidden="true" className={cn(skeletonVariants({ animation }), className)} {...props} />
 }

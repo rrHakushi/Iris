@@ -189,15 +189,7 @@
   // Step 5: Cryptographically Secure Credential Generators
   // Step 5.1: Unbiased Random Password Generator with Ambiguity & Exclude Filter
   IrisCrypto.generatePassword = function (options = {}) {
-    const {
-      length = 24,
-      uppercase = true,
-      lowercase = true,
-      numbers = true,
-      symbols = true,
-      avoidAmbiguous = true,
-      excludeChars = "",
-    } = options
+    const { length = 24, uppercase = true, lowercase = true, numbers = true, symbols = true, avoidAmbiguous = true, excludeChars = "" } = options
 
     let upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     let lower = "abcdefghijklmnopqrstuvwxyz"
@@ -213,7 +205,11 @@
 
     if (excludeChars && typeof excludeChars === "string") {
       const excluded = new Set(excludeChars.split(""))
-      const filterStr = (s) => s.split("").filter((ch) => !excluded.has(ch)).join("")
+      const filterStr = (s) =>
+        s
+          .split("")
+          .filter((ch) => !excluded.has(ch))
+          .join("")
       upper = filterStr(upper)
       lower = filterStr(lower)
       num = filterStr(num)
@@ -733,13 +729,7 @@
           hasSymbol: false,
           noRepeat3: true,
         },
-        improvements: [
-          "At least 14 characters",
-          "Uppercase letter (A-Z)",
-          "Lowercase letter (a-z)",
-          "At least 2 numbers (0-9)",
-          "Special symbol (!@#$...)",
-        ],
+        improvements: ["At least 14 characters", "Uppercase letter (A-Z)", "Lowercase letter (a-z)", "At least 2 numbers (0-9)", "Special symbol (!@#$...)"],
       }
     }
 
@@ -831,13 +821,7 @@
     const data = enc.encode(text)
     let digest
     if (hmacKey) {
-      const key = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(hmacKey),
-        { name: "HMAC", hash: algorithm },
-        false,
-        ["sign"]
-      )
+      const key = await crypto.subtle.importKey("raw", enc.encode(hmacKey), { name: "HMAC", hash: algorithm }, false, ["sign"])
       digest = await crypto.subtle.sign("HMAC", key, data)
     } else {
       digest = await crypto.subtle.digest(algorithm, data)

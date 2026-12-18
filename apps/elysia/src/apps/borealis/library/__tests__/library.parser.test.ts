@@ -60,12 +60,7 @@ describe("Borealis Library Parser", () => {
 
   it("discovers matching sidecar subtitle files", () => {
     const video = "/media/anime/Show/Show - 01.mkv"
-    const siblings = [
-      "/media/anime/Show/Show - 01.mkv",
-      "/media/anime/Show/Show - 01.en.forced.ass",
-      "/media/anime/Show/Show - 01.ja.srt",
-      "/media/anime/Show/Show - 02.en.srt",
-    ]
+    const siblings = ["/media/anime/Show/Show - 01.mkv", "/media/anime/Show/Show - 01.en.forced.ass", "/media/anime/Show/Show - 01.ja.srt", "/media/anime/Show/Show - 02.en.srt"]
     const subs = discoverSidecarSubtitles(video, siblings)
     expect(subs.length).toBe(2)
     expect(subs[0]).toMatchObject({ format: "ass", language: "en", isForced: true })

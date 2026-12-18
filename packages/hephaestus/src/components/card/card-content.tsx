@@ -25,20 +25,6 @@ export interface CardContentProps extends React.ComponentPropsWithoutRef<"div"> 
 /**
  * Main body content area of a {@link Card}.
  */
-export function CardContent({
-  padding = "default",
-  className,
-  ...props
-}: CardContentProps) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn(
-        CARD_CONTENT_PADDING_CLASSES[padding] ?? "px-(--card-spacing)",
-        "text-start text-(--foreground)",
-        className
-      )}
-      {...props}
-    />
-  )
+export function CardContent({ padding = "default", className, ...props }: CardContentProps) {
+  return <div data-slot="card-content" className={cn(CARD_CONTENT_PADDING_CLASSES[padding] ?? "px-(--card-spacing)", "text-start text-(--foreground)", className)} {...props} />
 }

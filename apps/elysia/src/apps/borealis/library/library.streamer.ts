@@ -197,7 +197,10 @@ export function serveLosslessRemux(
 }
 
 function convertSrtToVtt(srt: string): string {
-  const normalized = srt.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/^\uFEFF/, "")
+  const normalized = srt
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/^\uFEFF/, "")
   const converted = normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2")
   return `WEBVTT\n\n${converted}`
 }
@@ -257,19 +260,12 @@ export async function serveSubtitleTrack(bucket: string, objectKey: string, trac
     forBrowser: false,
   })
   const outFormat = isAss ? "ass" : "webvtt"
-  const proc = Bun.spawn(
-    ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", presignedUrl, "-map", `0:${track.streamIndex}`, "-f", outFormat, "pipe:1"],
-    {
-      stdout: "pipe",
-      stderr: "pipe",
-    }
-  )
+  const proc = Bun.spawn(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", presignedUrl, "-map", `0:${track.streamIndex}`, "-f", outFormat, "pipe:1"], {
+    stdout: "pipe",
+    stderr: "pipe",
+  })
 
-  const [outText, errText, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ])
+  const [outText, errText, exitCode] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited])
 
   if (exitCode !== 0 || !outText) {
     return new Response(`Failed to extract subtitle: ${errText.slice(0, 200)}`, { status: 500 })

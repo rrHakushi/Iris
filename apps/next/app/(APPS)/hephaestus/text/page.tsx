@@ -1,45 +1,15 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  ButtonGroup,
-  Separator,
-  Text,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  TextAlign,
-  TextSize,
-  TextVariant,
-  TextWeight,
-} from "@NamelessLiberty/hephaestus"
+import { Button, ButtonGroup, Separator, Text } from "@NamelessLiberty/hephaestus"
+import type { TextAlign, TextSize, TextVariant, TextWeight } from "@NamelessLiberty/hephaestus"
 
-const VARIANTS: TextVariant[] = [
-  "default",
-  "muted",
-  "dim",
-  "primary",
-  "secondary",
-  "positive",
-  "warning",
-  "destructive",
-  "info",
-]
+const VARIANTS: TextVariant[] = ["default", "muted", "dim", "primary", "secondary", "positive", "warning", "destructive", "info"]
 const SIZES: TextSize[] = ["xs", "s", "m", "l", "xl"]
 const WEIGHTS: TextWeight[] = ["normal", "medium", "semibold", "bold"]
 const ALIGNS: TextAlign[] = ["start", "center", "end"]
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <Text size="xs" variant="muted" weight="medium">
@@ -47,11 +17,7 @@ function OptionRow<T extends string>({
       </Text>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -67,18 +33,18 @@ function TextPlayground() {
   const [align, setAlign] = React.useState<TextAlign>("start")
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
       <Text as="div" size="m" weight="semibold">
         Playground
       </Text>
 
-      <div className="rounded-(--radius-md) border border-(--border) bg-(--background) p-5">
+      <div className="p-5 rounded-(--radius-md) border border-(--border) bg-(--background)">
         <Text variant={variant} size={size} weight={weight} align={align}>
           Hephaestus Text adapts cleanly across dark, light, and AMOLED themes.
         </Text>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="gap-3 md:grid-cols-2 grid">
         <OptionRow label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
         <OptionRow label="Size" options={SIZES} value={size} onChange={setSize} />
         <OptionRow label="Weight" options={WEIGHTS} value={weight} onChange={setWeight} />
@@ -90,12 +56,11 @@ function TextPlayground() {
 
 export default function TextPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="max-w-4xl space-y-6 p-6 mx-auto">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">Text</h2>
+        <h2 className="text-2xl font-bold tracking-tight font-heading">Text</h2>
         <Text variant="muted" size="s">
-          Theme-aware typography component for paragraphs, inline labels, code,
-          and blockquotes.
+          Theme-aware typography component for paragraphs, inline labels, code, and blockquotes.
         </Text>
       </header>
 
@@ -103,7 +68,7 @@ export default function TextPage() {
 
       <Separator />
 
-      <section className="space-y-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+      <section className="space-y-3 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
         <Text as="div" size="m" weight="semibold">
           Semantic Elements
         </Text>

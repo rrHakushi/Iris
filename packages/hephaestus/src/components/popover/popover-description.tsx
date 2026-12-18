@@ -12,15 +12,6 @@ export type PopoverDescriptionProps = React.ComponentPropsWithoutRef<"p">
 /**
  * Supporting description text rendered inside {@link PopoverHeader}.
  */
-export function PopoverDescription({
-  className,
-  ...props
-}: PopoverDescriptionProps) {
-  return (
-    <p
-      data-slot="popover-description"
-      className={cn("text-xs text-(--color-grey-vibrant)", className)}
-      {...props}
-    />
-  )
+export function PopoverDescription({ className, ...props }: PopoverDescriptionProps) {
+  return <p data-slot="popover-description" className={cn("text-xs text-(--color-grey-vibrant)", className)} {...props} />
 }

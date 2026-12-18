@@ -1,21 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useState } from "react"
-import {
-  Badge,
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-  Spinner,
-  Switch,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input, Label, Spinner, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { useUser } from "@NamelessLiberty/eleuthia/context/user-context"
 import { IconPlus, IconRefresh, IconTrash } from "@NamelessLiberty/hephaestus/icons"
@@ -28,9 +14,7 @@ export interface LibrarySettingsTabProps {
 
 export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
   const { user } = useUser()
-  const canManage =
-    hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR) ||
-    hasPermission(user?.permissions ?? null, IRISFlags.MANAGE_MEDIA_LIBRARIES)
+  const canManage = hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR) || hasPermission(user?.permissions ?? null, IRISFlags.MANAGE_MEDIA_LIBRARIES)
 
   // User Playback & Auto-Track Preferences
   const [autoTrack, setAutoTrack] = useState(true)
@@ -127,12 +111,10 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
       <Card className="space-y-4 p-4">
         <div>
           <h3 className="text-sm font-semibold">Playback & Automatic Tracking</h3>
-          <p className="text-xs text-muted-foreground">
-            Control how Borealis Media Player saves your progress and updates your Borealis lists.
-          </p>
+          <p className="text-xs text-muted-foreground">Control how Borealis Media Player saves your progress and updates your Borealis lists.</p>
         </div>
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="gap-4 flex items-center justify-between">
           <div>
             <div className="text-sm font-medium">Automatic Borealis Tracking</div>
             <div className="text-xs text-muted-foreground">Automatically increment episodes / complete movies when watch threshold is met.</div>
@@ -140,7 +122,7 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
           <Switch checked={autoTrack} onCheckedChange={setAutoTrack} />
         </div>
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="gap-4 flex items-center justify-between">
           <div>
             <div className="text-sm font-medium">Auto-Play Next Episode</div>
             <div className="text-xs text-muted-foreground">Start a 5-second countdown to the next episode when playback ends.</div>
@@ -148,24 +130,14 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
           <Switch checked={autoplayNext} onCheckedChange={setAutoplayNext} />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
           <div className="space-y-1.5">
             <Label htmlFor="pref-audio-lang">Preferred Audio Language (ISO)</Label>
-            <Input
-              id="pref-audio-lang"
-              value={prefAudioLang}
-              onChange={(e) => setPrefAudioLang(e.target.value)}
-              placeholder="e.g. jpn, eng"
-            />
+            <Input id="pref-audio-lang" value={prefAudioLang} onChange={(e) => setPrefAudioLang(e.target.value)} placeholder="e.g. jpn, eng" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pref-sub-lang">Preferred Subtitle Language (ISO)</Label>
-            <Input
-              id="pref-sub-lang"
-              value={prefSubLang}
-              onChange={(e) => setPrefSubLang(e.target.value)}
-              placeholder="e.g. eng"
-            />
+            <Input id="pref-sub-lang" value={prefSubLang} onChange={(e) => setPrefSubLang(e.target.value)} placeholder="e.g. eng" />
           </div>
         </div>
 
@@ -179,12 +151,10 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
       {/* Admin Library Mapping Section */}
       {canManage && (
         <Card className="space-y-4 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="gap-2 flex flex-wrap items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold">Media Libraries</h3>
-              <p className="text-xs text-muted-foreground">
-                Each library gets its own private RustFS bucket for media or book uploads.
-              </p>
+              <p className="text-xs text-muted-foreground">Each library gets its own private RustFS bucket for media or book uploads.</p>
             </div>
             <Button onClick={() => setCreateOpen(true)}>
               <IconPlus className="mr-1.5 size-4" />
@@ -193,22 +163,17 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
           </div>
 
           {loadingLibs ? (
-            <div className="flex justify-center py-6">
+            <div className="py-6 flex justify-center">
               <Spinner className="size-5" />
             </div>
           ) : libraries.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-              No custom media libraries configured yet.
-            </div>
+            <div className="p-6 text-xs text-muted-foreground rounded-lg border border-dashed border-border text-center">No custom media libraries configured yet.</div>
           ) : (
             <div className="space-y-2">
               {libraries.map((lib) => (
-                <div
-                  key={lib.id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center"
-                >
+                <div key={lib.id} className="gap-3 p-3 sm:flex-row sm:items-center flex flex-col justify-between rounded-lg border border-border">
                   <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="gap-2 flex flex-wrap items-center">
                       <span className="font-medium">{lib.name}</span>
                       <Badge variant="secondary">{lib.type}</Badge>
                       <Badge variant={lib.scanStatus === "ERROR" ? "destructive" : "outline"}>{lib.scanStatus}</Badge>
@@ -216,13 +181,11 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
                         {lib.itemCount} items · {lib.scrobbleThreshold}% scrobble
                       </span>
                     </div>
-                    <div className="truncate font-mono text-xs text-muted-foreground">
-                      RustFS bucket: {lib.bucketName || "(pending)"}
-                    </div>
+                    <div className="text-xs text-muted-foreground truncate font-mono">RustFS bucket: {lib.bucketName || "(pending)"}</div>
                     {lib.lastScanError && <div className="text-xs text-destructive">{lib.lastScanError}</div>}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="gap-1.5 flex shrink-0 items-center">
                     <Button
                       variant="outline"
                       onClick={() =>
@@ -277,12 +240,7 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
 
             <div className="space-y-1.5">
               <Label htmlFor="lib-type">Media Type</Label>
-              <select
-                id="lib-type"
-                value={type}
-                onChange={(e) => setType(e.target.value as "ANIME" | "TV" | "MOVIE" | "BOOK")}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-              >
+              <select id="lib-type" value={type} onChange={(e) => setType(e.target.value as "ANIME" | "TV" | "MOVIE" | "BOOK")} className="h-9 border-input px-3 py-1 text-sm flex w-full rounded-md border bg-background">
                 <option value="ANIME">Anime</option>
                 <option value="TV">TV Shows</option>
                 <option value="MOVIE">Movies</option>
@@ -290,21 +248,11 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
               </select>
             </div>
 
-            <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              A private RustFS bucket will be created automatically for this library. Upload files directly from the library page.
-            </div>
+            <div className="bg-muted/30 px-3 py-2 text-xs text-muted-foreground rounded-md border border-border/60">A private RustFS bucket will be created automatically for this library. Upload files directly from the library page.</div>
 
             <div className="space-y-1.5">
               <Label htmlFor="lib-threshold">Auto-Track Scrobble Threshold ({threshold}%)</Label>
-              <input
-                id="lib-threshold"
-                type="range"
-                min={50}
-                max={100}
-                value={threshold}
-                onChange={(e) => setThreshold(Number(e.target.value))}
-                className="w-full accent-primary"
-              />
+              <input id="lib-threshold" type="range" min={50} max={100} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="accent-primary w-full" />
             </div>
 
             <div className="flex items-center justify-between">
@@ -312,7 +260,7 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
               <Switch checked={isPublic} onCheckedChange={setIsPublic} />
             </div>
 
-            <div className="flex justify-end gap-2">
+            <div className="gap-2 flex justify-end">
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
                 Cancel
               </Button>
@@ -323,7 +271,6 @@ export function LibrarySettingsTab(_props: LibrarySettingsTabProps) {
           </form>
         </DialogContent>
       </Dialog>
-
     </div>
   )
 }

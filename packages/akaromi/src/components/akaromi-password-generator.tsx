@@ -1,27 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  CopyButton,
-  Input,
-  Label,
-  PasswordStrength,
-  Slider,
-  Text,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, Checkbox, CopyButton, Input, Label, PasswordStrength, Slider, Text, toast } from "@NamelessLiberty/hephaestus"
 import { IconRefresh } from "@NamelessLiberty/hephaestus/icons"
-import {
-  calculatePasswordEntropy,
-  generatePassword,
-  type PasswordGeneratorOptions,
-} from "@NamelessLiberty/akaromi/lib/pass-generator"
+import { calculatePasswordEntropy, generatePassword, type PasswordGeneratorOptions } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { useTranslations } from "next-intl"
 export interface AkaromiPasswordGeneratorProps {
   /** Initial length. Defaults to `24`. */
@@ -32,11 +14,7 @@ export interface AkaromiPasswordGeneratorProps {
   onChange?: (password: string) => void
 }
 
-export function AkaromiPasswordGenerator({
-  defaultLength = 24,
-  showBatch = true,
-  onChange,
-}: AkaromiPasswordGeneratorProps): React.JSX.Element {
+export function AkaromiPasswordGenerator({ defaultLength = 24, showBatch = true, onChange }: AkaromiPasswordGeneratorProps): React.JSX.Element {
   const t = useTranslations("akaromi.generator")
   const [options, setOptions] = useState<PasswordGeneratorOptions>({
     length: defaultLength,
@@ -81,37 +59,23 @@ export function AkaromiPasswordGenerator({
       {/* Primary Output */}
       <Card size="m">
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0 flex-1 space-y-1">
+          <div className="gap-4 flex items-center justify-between">
+            <div className="min-w-0 space-y-1 flex-1">
               <Text size="xs" color="muted" weight="medium" className="tracking-wider uppercase">
                 Generated Password
               </Text>
-              <div className="font-mono text-base font-semibold tracking-wide break-all text-(--foreground) select-all sm:text-xl">
-                {primaryPassword || "..."}
-              </div>
+              <div className="text-base font-semibold tracking-wide sm:text-xl font-mono break-all text-(--foreground) select-all">{primaryPassword || "..."}</div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="gap-2 flex shrink-0 items-center">
               <Button variant="outline" size="m" iconOnly onClick={regenerate} aria-label={t("regenerate")}>
                 <IconRefresh />
               </Button>
-              <CopyButton
-                value={primaryPassword}
-                variant="primary"
-                size="m"
-                label="Copy"
-                copiedLabel="Copied"
-                onCopy={() => toast.success("Copied to clipboard")}
-              />
+              <CopyButton value={primaryPassword} variant="primary" size="m" label="Copy" copiedLabel="Copied" onCopy={() => toast.success("Copied to clipboard")} />
             </div>
           </div>
 
-          <PasswordStrength
-            title={`Entropy: ${entropyInfo.entropyBits} bits (${entropyInfo.score100}/100)`}
-            strengthLabel={entropyInfo.label}
-            score={entropyInfo.strengthLevel}
-            rules={entropyInfo.rules}
-          />
+          <PasswordStrength title={`Entropy: ${entropyInfo.entropyBits} bits (${entropyInfo.score100}/100)`} strengthLabel={entropyInfo.label} score={entropyInfo.strengthLevel} rules={entropyInfo.rules} />
         </CardContent>
       </Card>
 
@@ -119,14 +83,12 @@ export function AkaromiPasswordGenerator({
       {showBatch && passwords.length > 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-              Batch Results ({passwords.length})
-            </CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Batch Results ({passwords.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {passwords.map((pwd, idx) => (
-              <div key={idx} className="flex items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 px-3 py-2">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-(--foreground) select-all">{pwd}</span>
+              <div key={idx} className="gap-3 rounded-xl px-3 py-2 flex items-center justify-between border border-(--border)/60 bg-(--background)/40">
+                <span className="min-w-0 text-xs flex-1 truncate font-mono text-(--foreground) select-all">{pwd}</span>
                 <CopyButton value={pwd} size="xs" onCopy={() => toast.success("Copied to clipboard")} />
               </div>
             ))}
@@ -142,9 +104,9 @@ export function AkaromiPasswordGenerator({
         <CardContent className="space-y-4">
           {/* Length Slider */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
+            <div className="text-xs flex items-center justify-between">
               <Label size="s">{t("passwordLength")}</Label>
-              <span className="font-mono font-bold text-(--foreground)">{options.length} characters</span>
+              <span className="font-bold font-mono text-(--foreground)">{options.length} characters</span>
             </div>
             <Slider
               min={8}
@@ -165,11 +127,11 @@ export function AkaromiPasswordGenerator({
           </div>
 
           {/* Min Numbers & Min Symbols */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
+              <div className="text-xs flex items-center justify-between">
                 <Label size="s">{t("minNumbers")}</Label>
-                <span className="font-mono font-bold text-(--foreground)">{options.minNumbers}</span>
+                <span className="font-bold font-mono text-(--foreground)">{options.minNumbers}</span>
               </div>
               <Slider
                 min={0}
@@ -184,9 +146,9 @@ export function AkaromiPasswordGenerator({
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
+              <div className="text-xs flex items-center justify-between">
                 <Label size="s">{t("minSymbols")}</Label>
-                <span className="font-mono font-bold text-(--foreground)">{options.minSymbols}</span>
+                <span className="font-bold font-mono text-(--foreground)">{options.minSymbols}</span>
               </div>
               <Slider
                 min={0}
@@ -202,8 +164,8 @@ export function AkaromiPasswordGenerator({
           </div>
 
           {/* Character Sets */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-2.5 transition-colors hover:bg-(--accent)/40">
+          <div className="gap-2.5 sm:grid-cols-2 grid grid-cols-1">
+            <label className="gap-3 rounded-xl p-2.5 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
               <Checkbox checked={options.uppercase} onCheckedChange={(checked) => setOptions({ ...options, uppercase: checked })} />
               <div>
                 <Text size="xs" weight="semibold">
@@ -213,7 +175,7 @@ export function AkaromiPasswordGenerator({
               </div>
             </label>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-2.5 transition-colors hover:bg-(--accent)/40">
+            <label className="gap-3 rounded-xl p-2.5 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
               <Checkbox checked={options.lowercase} onCheckedChange={(checked) => setOptions({ ...options, lowercase: checked })} />
               <div>
                 <Text size="xs" weight="semibold">
@@ -223,7 +185,7 @@ export function AkaromiPasswordGenerator({
               </div>
             </label>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-2.5 transition-colors hover:bg-(--accent)/40">
+            <label className="gap-3 rounded-xl p-2.5 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
               <Checkbox checked={options.numbers} onCheckedChange={(checked) => setOptions({ ...options, numbers: checked })} />
               <div>
                 <Text size="xs" weight="semibold">
@@ -233,7 +195,7 @@ export function AkaromiPasswordGenerator({
               </div>
             </label>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-2.5 transition-colors hover:bg-(--accent)/40">
+            <label className="gap-3 rounded-xl p-2.5 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
               <Checkbox checked={options.symbols} onCheckedChange={(checked) => setOptions({ ...options, symbols: checked })} />
               <div>
                 <Text size="xs" weight="semibold">
@@ -244,7 +206,7 @@ export function AkaromiPasswordGenerator({
             </label>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-2.5 transition-colors hover:bg-(--accent)/40">
+          <label className="gap-3 rounded-xl p-2.5 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
             <Checkbox checked={options.avoidAmbiguous} onCheckedChange={(checked) => setOptions({ ...options, avoidAmbiguous: checked })} />
             <div>
               <Text size="xs" weight="semibold">
@@ -257,29 +219,18 @@ export function AkaromiPasswordGenerator({
           </label>
 
           {/* Exclude chars + Batch size */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1.5">
               <Label size="s">Exclude Characters (Optional)</Label>
-              <Input
-                value={excludeChars}
-                onChange={(e) => setExcludeChars(e.target.value)}
-                placeholder="e.g. \ &quot; ' ` ~"
-                className="font-mono"
-              />
+              <Input value={excludeChars} onChange={(e) => setExcludeChars(e.target.value)} placeholder="e.g. \ &quot; ' ` ~" className="font-mono" />
             </div>
 
             {showBatch && (
               <div className="space-y-1.5">
                 <Label size="s">{t("batchCount")}</Label>
-                <div className="flex gap-2">
+                <div className="gap-2 flex">
                   {([1, 5, 10] as const).map((cnt) => (
-                    <Button
-                      key={cnt}
-                      type="button"
-                      size="s"
-                      variant={batchCount === cnt ? "primary" : "outline"}
-                      onClick={() => setBatchCount(cnt)}
-                    >
+                    <Button key={cnt} type="button" size="s" variant={batchCount === cnt ? "primary" : "outline"} onClick={() => setBatchCount(cnt)}>
                       {cnt}x
                     </Button>
                   ))}

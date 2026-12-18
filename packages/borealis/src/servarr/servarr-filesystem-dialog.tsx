@@ -77,14 +77,14 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} className="max-w-xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-start">
+        <DialogTitle className="gap-2 flex items-center text-start">
           <IconFolder className="size-5 text-zinc-400" />
           <span>{title}</span>
         </DialogTitle>
       </DialogHeader>
 
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button
             variant="outline"
             size="s"
@@ -105,18 +105,18 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
               if (e.key === "Enter") void loadPath(currentPath)
             }}
             placeholder="/path/to/folder"
-            className="flex-1 border-zinc-800 bg-zinc-900"
+            className="border-zinc-800 bg-zinc-900 flex-1"
           />
           <Button variant="outline" size="s" disabled={loading} onClick={() => void loadPath(currentPath)} aria-label={t("refreshPath")}>
             <IconRefresh className="size-4" />
           </Button>
         </div>
 
-        {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</div>}
+        {error && <div className="border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300 rounded-lg border">{error}</div>}
 
-        <ScrollContainer className="h-72 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2">
+        <ScrollContainer className="h-72 rounded-xl border-zinc-800 bg-zinc-900/60 p-2 border">
           {loading ? (
-            <div className="flex h-60 items-center justify-center">
+            <div className="h-60 flex items-center justify-center">
               <Spinner className="size-6" />
             </div>
           ) : (
@@ -129,9 +129,9 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
                     setCurrentPath(dir.path)
                     void loadPath(dir.path)
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm text-zinc-200 transition-colors hover:bg-zinc-800"
+                  className="gap-2.5 px-2.5 py-2 text-sm text-zinc-200 hover:bg-zinc-800 flex w-full cursor-pointer items-center rounded-lg text-start transition-colors"
                 >
-                  <IconFolder className="size-4 shrink-0 text-amber-400" />
+                  <IconFolder className="size-4 text-amber-400 shrink-0" />
                   <span className="truncate">{dir.name || dir.path}</span>
                 </button>
               ))}
@@ -146,14 +146,14 @@ export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = ""
                       onSelect(file.path)
                       onClose()
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+                    className="gap-2.5 px-2.5 py-2 text-sm text-zinc-300 hover:bg-zinc-800 flex w-full cursor-pointer items-center rounded-lg text-start transition-colors"
                   >
-                    <IconFile className="size-4 shrink-0 text-zinc-400" />
+                    <IconFile className="size-4 text-zinc-400 shrink-0" />
                     <span className="truncate">{file.name}</span>
                   </button>
                 ))}
 
-              {directories.length === 0 && (!includeFiles || files.length === 0) && <p className="py-10 text-center text-xs text-zinc-500">{t("emptyDirectory")}</p>}
+              {directories.length === 0 && (!includeFiles || files.length === 0) && <p className="py-10 text-xs text-zinc-500 text-center">{t("emptyDirectory")}</p>}
             </div>
           )}
         </ScrollContainer>

@@ -23,22 +23,11 @@ export interface DialogDescriptionProps extends React.HTMLAttributes<HTMLParagra
  * <DialogDescription>Changes will apply to all active sessions.</DialogDescription>
  * ```
  */
-export function DialogDescription({
-  className,
-  children,
-  ref,
-  ...props
-}: DialogDescriptionProps) {
+export function DialogDescription({ className, children, ref, ...props }: DialogDescriptionProps) {
   const { descriptionId } = useDialog()
 
   return (
-    <p
-      ref={ref}
-      id={descriptionId}
-      data-slot="dialog-description"
-      className={cn("text-sm leading-relaxed text-(--color-grey-vibrant) text-start", className)}
-      {...props}
-    >
+    <p ref={ref} id={descriptionId} data-slot="dialog-description" className={cn("text-sm leading-relaxed text-start text-(--color-grey-vibrant)", className)} {...props}>
       {children}
     </p>
   )

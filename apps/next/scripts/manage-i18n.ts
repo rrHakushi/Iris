@@ -257,16 +257,7 @@ interface HardcodedStringFinding {
   value: string
 }
 
-const UI_ATTR_NAMES = new Set([
-  "placeholder",
-  "aria-label",
-  "title",
-  "label",
-  "description",
-  "emptyTitle",
-  "emptyDescription",
-  "loadingText",
-])
+const UI_ATTR_NAMES = new Set(["placeholder", "aria-label", "title", "label", "description", "emptyTitle", "emptyDescription", "loadingText"])
 
 const IGNORED_UI_VALUES = new Set([
   "Kiroshi",
@@ -376,7 +367,7 @@ function findHardcodedStrings(sourceFiles: string[]): HardcodedStringFinding[] {
 
 function loadLocaleFile(
   locale: string,
-  dir: string = LOCALES_DIR,
+  dir: string = LOCALES_DIR
 ): {
   filePath: string
   data: TranslationObject

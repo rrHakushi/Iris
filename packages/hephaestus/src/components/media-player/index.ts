@@ -1,22 +1,7 @@
-export {
-  Html5VideoAdapter,
-  probeVideoCodecSupport,
-} from "./player-adapter"
-export type {
-  MediaCapabilityResult,
-  PlayerAdapter,
-  PlayerAudioTrack,
-  PlayerChapter,
-  PlayerEventMap,
-  PlayerStateSnapshot,
-  PlayerSubtitleTrack,
-} from "./player-adapter"
+export { Html5VideoAdapter, probeVideoCodecSupport } from "./player-adapter"
+export type { MediaCapabilityResult, PlayerAdapter, PlayerAudioTrack, PlayerChapter, PlayerEventMap, PlayerStateSnapshot, PlayerSubtitleTrack } from "./player-adapter"
 
-export {
-  formatMediaTime,
-  MediaPlayerRoot,
-  useMediaPlayer,
-} from "./media-player-root"
+export { formatMediaTime, MediaPlayerRoot, useMediaPlayer } from "./media-player-root"
 export type { MediaPlayerContextValue, MediaPlayerRootProps } from "./media-player-root"
 
 export { MediaPlayerScrubber } from "./media-player-scrubber"

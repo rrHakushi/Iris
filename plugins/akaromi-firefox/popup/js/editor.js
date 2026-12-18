@@ -1383,9 +1383,7 @@
       _draftData: dataCopy,
     }
     inlineAddresses = (dataCopy.uris || []).map((u) => (typeof u === "string" ? { uri: u, match: "domain" } : { uri: u.uri || "", match: u.match || "domain" }))
-    inlineExtraPasswords = Array.isArray(dataCopy.additionalPasswords)
-      ? dataCopy.additionalPasswords.map((p) => ({ label: p.label || "Password", value: p.value || "" }))
-      : []
+    inlineExtraPasswords = Array.isArray(dataCopy.additionalPasswords) ? dataCopy.additionalPasswords.map((p) => ({ label: p.label || "Password", value: p.value || "" })) : []
     inlineFocusStates = { mainPw: false, extra: {} }
 
     const container = document.getElementById("detail-inline-edit-container")

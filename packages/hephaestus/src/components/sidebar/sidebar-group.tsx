@@ -13,13 +13,7 @@ export type SidebarGroupProps = React.ComponentPropsWithoutRef<"section">
  * Logical section container inside {@link SidebarContent}.
  */
 export function SidebarGroup({ className, ...props }: SidebarGroupProps) {
-  return (
-    <section
-      data-slot="sidebar-group"
-      className={cn("flex flex-col gap-1 px-2 py-1", className)}
-      {...props}
-    />
-  )
+  return <section data-slot="sidebar-group" className={cn("gap-1 px-2 py-1 flex flex-col", className)} {...props} />
 }
 
 /**
@@ -30,18 +24,11 @@ export type SidebarGroupLabelProps = React.ComponentPropsWithoutRef<"div">
 /**
  * Section heading label inside {@link SidebarGroup} (hidden in icon-collapsed mode).
  */
-export function SidebarGroupLabel({
-  className,
-  ...props
-}: SidebarGroupLabelProps) {
+export function SidebarGroupLabel({ className, ...props }: SidebarGroupLabelProps) {
   return (
     <div
       data-slot="sidebar-group-label"
-      className={cn(
-        "flex items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase select-none",
-        "group-data-[collapsible=icon]/sidebar:hidden",
-        className
-      )}
+      className={cn("px-2 py-1 font-semibold tracking-wider flex items-center justify-between text-[11px] text-(--color-grey-vibrant) uppercase select-none", "group-data-[collapsible=icon]/sidebar:hidden", className)}
       {...props}
     />
   )

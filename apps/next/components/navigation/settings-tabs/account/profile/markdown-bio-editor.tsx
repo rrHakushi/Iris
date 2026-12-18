@@ -51,10 +51,10 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-(--surface)/40 p-4 shadow-2xs">
+    <div className="gap-3 rounded-2xl p-4 shadow-2xs flex flex-col border border-border/60 bg-(--surface)/40">
       {/* Header toolbar & tabs */}
-      <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
-        <div className="flex items-center gap-1">
+      <div className="pb-2.5 flex items-center justify-between border-b border-border/40">
+        <div className="gap-1 flex items-center">
           <Button type="button" variant={tab === "write" ? "secondary" : "ghost"} onClick={() => setTab("write")}>
             <IconEdit data-icon="inline-start" className="size-3.5" />
             {t("write")}
@@ -66,12 +66,12 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
         </div>
 
         {tab === "write" && (
-          <div className="flex items-center gap-1">
+          <div className="gap-1 flex items-center">
             <button
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("**", "**", "bold text")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("boldTitle")}
             >
               <IconBold className="size-4" />
@@ -80,7 +80,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("*", "*", "italic text")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("italicTitle")}
             >
               <IconItalic className="size-4" />
@@ -89,7 +89,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("~~", "~~", "strikethrough text")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("strikeTitle")}
             >
               <IconStrikethrough className="size-4" />
@@ -98,7 +98,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("### ", "", "heading")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("headingTitle")}
             >
               <IconHeading className="size-4" />
@@ -107,7 +107,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("> ", "", "quote")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("quoteTitle")}
             >
               <IconQuote className="size-4" />
@@ -116,7 +116,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("`", "`", "code")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("codeTitle")}
             >
               <IconCode className="size-4" />
@@ -125,7 +125,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("- ", "", "item")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("listTitle")}
             >
               <IconList className="size-4" />
@@ -134,7 +134,7 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
               type="button"
               disabled={disabled}
               onClick={() => insertFormatting("[", "](https://example.com)", "link text")}
-              className="cursor-pointer rounded p-1.5 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
+              className="rounded p-1.5 cursor-pointer text-(--color-grey-vibrant) transition-colors hover:bg-(--accent) hover:text-foreground disabled:opacity-40"
               title={t("linkTitle")}
             >
               <IconLink className="size-4" />
@@ -146,27 +146,18 @@ export function MarkdownBioEditor({ value, onChange, maxLength = 500, disabled =
       {/* Editor or Preview Pane */}
       {tab === "write" ? (
         <div className="relative">
-          <Textarea
-            ref={textareaRef}
-            value={value}
-            disabled={disabled}
-            maxLength={maxLength}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={t("bioPlaceholder")}
-            rows={5}
-            className="min-h-[130px] w-full resize-y"
-          />
+          <Textarea ref={textareaRef} value={value} disabled={disabled} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} placeholder={t("bioPlaceholder")} rows={5} className="min-h-[130px] w-full resize-y" />
         </div>
       ) : (
-        <div className="max-h-60 min-h-[130px] overflow-y-auto rounded-xl border border-border/40 bg-(--accent)/20 p-3.5">
+        <div className="max-h-60 rounded-xl p-3.5 min-h-[130px] overflow-y-auto border border-border/40 bg-(--accent)/20">
           <Markdown content={value} size="xs" emptyText={t("noBio")} />
         </div>
       )}
 
       {/* Footer info: Character Count */}
-      <div className="flex items-center justify-between px-1 text-[10px] text-(--color-grey-vibrant)">
+      <div className="px-1 flex items-center justify-between text-[10px] text-(--color-grey-vibrant)">
         <span>{t("formattingSupport")}</span>
-        <span className={cn("font-mono font-medium", isAtLimit ? "font-bold text-red-500" : isNearLimit ? "text-amber-500" : "text-(--color-grey-vibrant)")}>
+        <span className={cn("font-medium font-mono", isAtLimit ? "font-bold text-red-500" : isNearLimit ? "text-amber-500" : "text-(--color-grey-vibrant)")}>
           {charCount} / {maxLength}
         </span>
       </div>

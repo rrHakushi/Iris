@@ -42,7 +42,12 @@
   box-shadow:
     var(--ak-highlight),
     0 18px 36px -4px rgba(0, 0, 0, 0.45) !important;
-  font-family: "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-family:
+    "Raleway",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif !important;
   color: var(--ak-fg) !important;
   font-size: 13px !important;
   overflow: hidden !important;

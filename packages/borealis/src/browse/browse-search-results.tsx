@@ -51,26 +51,17 @@ interface BrowseSearchResultsProps {
 
 function EmptySearchState({ title, description }: { title: string; description: string }) {
   return (
-    <Card variant="outline" size="l" className="my-2 items-center justify-center border-dashed p-12 text-center">
-      <div className="mb-2 flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
+    <Card variant="outline" size="l" className="my-2 p-12 items-center justify-center border-dashed text-center">
+      <div className="mb-2 size-14 rounded-2xl flex items-center justify-center border border-(--border) bg-(--surface) text-grey-vibrant">
         <IconSearchOff className="size-7 stroke-[1.5]" aria-hidden="true" />
       </div>
-      <h3 className="font-heading text-sm font-semibold text-(--foreground)">{title}</h3>
+      <h3 className="text-sm font-semibold font-heading text-(--foreground)">{title}</h3>
       <p className="max-w-sm text-xs text-grey-vibrant">{description}</p>
     </Card>
   )
 }
 
-export function BrowseSearchResults({
-  results,
-  query,
-  category,
-  categoryLabel,
-  isLoading,
-  onVisit,
-  musicType = "all",
-  className,
-}: BrowseSearchResultsProps) {
+export function BrowseSearchResults({ results, query, category, categoryLabel, isLoading, onVisit, musicType = "all", className }: BrowseSearchResultsProps) {
   const t = useTranslations("browse")
   const isMusic = category === "music"
 
@@ -91,24 +82,14 @@ export function BrowseSearchResults({
   }
 
   if (results.length === 0) {
-    return (
-      <EmptySearchState
-        title={t("noResultsTitle", { category: categoryLabel.toLowerCase(), query })}
-        description={t("noResultsDesc")}
-      />
-    )
+    return <EmptySearchState title={t("noResultsTitle", { category: categoryLabel.toLowerCase(), query })} description={t("noResultsDesc")} />
   }
 
   const renderItemCard = (item: SearchResultItem) => {
     const isAlbum = item.type?.toUpperCase() === "ALBUM"
     const musicSubpath = isAlbum ? "albums" : "tracks"
     const queuedParam = item.queuedForFetch ? "?queuedFetch=true" : ""
-    const href =
-      category === "music"
-        ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}`
-        : item.queuedForFetch
-          ? `/borealis/${category}/${item.id}?queuedFetch=true`
-          : `/borealis/${category}/${item.id}`
+    const href = category === "music" ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}` : item.queuedForFetch ? `/borealis/${category}/${item.id}?queuedFetch=true` : `/borealis/${category}/${item.id}`
 
     const handleVisitClick = () => {
       const { queuedForFetch: _ignored, ...cleanRaw } = (item.raw ?? item) as Record<string, any>
@@ -218,12 +199,12 @@ export function BrowseSearchResults({
     }
 
     return (
-      <section aria-label={t("musicSearchResults")} className={cn("flex flex-col gap-6", className)}>
+      <section aria-label={t("musicSearchResults")} className={cn("gap-6 flex flex-col", className)}>
         {trackResults.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 flex flex-col">
+            <div className="gap-2 flex items-center">
               <IconMusic className="size-4 text-primary-vibrant" aria-hidden="true" />
-              <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("tracks")}</h2>
+              <h2 className="text-sm font-semibold tracking-tight font-heading text-(--foreground)">{t("tracks")}</h2>
               <Badge variant="outline" size="xs" effect="frost">
                 {trackResults.length}
               </Badge>
@@ -235,10 +216,10 @@ export function BrowseSearchResults({
         )}
 
         {albumResults.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 flex flex-col">
+            <div className="gap-2 flex items-center">
               <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
-              <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("albums")}</h2>
+              <h2 className="text-sm font-semibold tracking-tight font-heading text-(--foreground)">{t("albums")}</h2>
               <Badge variant="outline" size="xs" effect="frost">
                 {albumResults.length}
               </Badge>

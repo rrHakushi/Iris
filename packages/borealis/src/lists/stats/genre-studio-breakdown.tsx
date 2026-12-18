@@ -47,25 +47,25 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
       {/* Top Genres Card */}
-      <Card className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface) flex h-[380px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
-        <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{t("topGenres")}</h3>
+      <Card className="rounded-2xl p-5 shadow-xs backdrop-blur-xl flex h-[380px] flex-col border border-(--border) bg-(--surface) transition-all hover:border-(--border) hover:bg-(--surface)">
+        <h3 className="mb-3 text-sm font-semibold tracking-wide shrink-0 font-heading text-(--foreground) uppercase">{t("topGenres")}</h3>
 
-        <div className="flex-1 space-y-2 overflow-y-auto pe-1.5">
+        <div className="space-y-2 pe-1.5 flex-1 overflow-y-auto">
           {genres.length === 0 ? (
             <p className="text-xs text-(--color-grey-vibrant)">{t("noGenresRecorded")}</p>
           ) : (
             genres.slice(0, 30).map((g, idx) => (
-              <div key={g.genre} className="border-(--border)/50 bg-(--surface)/30 hover:border-(--border) hover:bg-(--surface) flex items-center justify-between rounded-xl border p-2.5 transition-colors">
-                <div className="flex items-center gap-3">
-                  <span className="w-4 font-mono text-xs font-semibold text-(--color-grey-vibrant)">#{idx + 1}</span>
+              <div key={g.genre} className="rounded-xl p-2.5 flex items-center justify-between border border-(--border)/50 bg-(--surface)/30 transition-colors hover:border-(--border) hover:bg-(--surface)">
+                <div className="gap-3 flex items-center">
+                  <span className="w-4 text-xs font-semibold font-mono text-(--color-grey-vibrant)">#{idx + 1}</span>
                   <div>
                     <span className="text-xs font-semibold text-(--foreground)">{g.genre}</span>
-                    <div className="flex items-center gap-2 text-[11px] text-(--color-grey-vibrant)">
+                    <div className="gap-2 flex items-center text-[11px] text-(--color-grey-vibrant)">
                       <span>{g.count.toLocaleString()} titles</span>
                       {g.hours > 0 && (
-                        <span className="flex items-center gap-0.5">
+                        <span className="gap-0.5 flex items-center">
                           • <IconClock className="ms-0.5 size-2.5" /> {g.hours}h
                         </span>
                       )}
@@ -74,7 +74,7 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
                 </div>
 
                 {g.meanScore > 0 ? (
-                  <Badge variant="secondary" className="flex items-center gap-1 rounded-xl text-xs font-semibold">
+                  <Badge variant="secondary" className="gap-1 rounded-xl text-xs font-semibold flex items-center">
                     <IconStar className="size-3 fill-amber-500 text-amber-500" />
                     {g.meanScore.toFixed(1)}
                   </Badge>
@@ -88,19 +88,19 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
       </Card>
 
       {/* Top Creators / Studios Card */}
-      <Card className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface) flex h-[380px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
-        <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{getCreatorTitle()}</h3>
+      <Card className="rounded-2xl p-5 shadow-xs backdrop-blur-xl flex h-[380px] flex-col border border-(--border) bg-(--surface) transition-all hover:border-(--border) hover:bg-(--surface)">
+        <h3 className="mb-3 text-sm font-semibold tracking-wide shrink-0 font-heading text-(--foreground) uppercase">{getCreatorTitle()}</h3>
 
-        <div className="flex-1 space-y-2 overflow-y-auto pe-1.5">
+        <div className="space-y-2 pe-1.5 flex-1 overflow-y-auto">
           {creators.length === 0 ? (
             <p className="text-xs text-(--color-grey-vibrant)">{t("noCreatorData")}</p>
           ) : (
             creators.slice(0, 30).map((c, idx) => (
-              <div key={c.name} className="border-(--border)/50 bg-(--surface)/30 hover:border-(--border) hover:bg-(--surface) flex items-center justify-between rounded-xl border p-2.5 transition-colors">
-                <div className="flex items-center gap-3">
-                  <span className="w-4 font-mono text-xs font-semibold text-(--color-grey-vibrant)">#{idx + 1}</span>
+              <div key={c.name} className="rounded-xl p-2.5 flex items-center justify-between border border-(--border)/50 bg-(--surface)/30 transition-colors hover:border-(--border) hover:bg-(--surface)">
+                <div className="gap-3 flex items-center">
+                  <span className="w-4 text-xs font-semibold font-mono text-(--color-grey-vibrant)">#{idx + 1}</span>
                   <div>
-                    <span className="line-clamp-1 text-xs font-semibold text-(--foreground)">{c.name}</span>
+                    <span className="text-xs font-semibold line-clamp-1 text-(--foreground)">{c.name}</span>
                     <span className="text-[11px] text-(--color-grey-vibrant)">
                       {c.count.toLocaleString()} {c.count === 1 ? "title" : "titles"}
                     </span>
@@ -108,7 +108,7 @@ export function GenreStudioBreakdown({ genres, creators, mediaType }: GenreStudi
                 </div>
 
                 {c.meanScore > 0 ? (
-                  <Badge variant="secondary" className="flex items-center gap-1 rounded-xl text-xs font-semibold">
+                  <Badge variant="secondary" className="gap-1 rounded-xl text-xs font-semibold flex items-center">
                     <IconStar className="size-3 fill-amber-500 text-amber-500" />
                     {c.meanScore.toFixed(1)}
                   </Badge>

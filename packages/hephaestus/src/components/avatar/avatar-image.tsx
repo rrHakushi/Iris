@@ -15,14 +15,7 @@ export type AvatarImageProps = React.ComponentPropsWithoutRef<"img">
  * Image layer inside {@link Avatar}. Automatically updates the avatar's fallback visibility
  * on load, error, or cached completion.
  */
-export function AvatarImage({
-  className,
-  src,
-  alt = "",
-  onLoad,
-  onError,
-  ...props
-}: AvatarImageProps) {
+export function AvatarImage({ className, src, alt = "", onLoad, onError, ...props }: AvatarImageProps) {
   const { imageStatus, setImageStatus } = useAvatar()
   const imgRef = React.useRef<HTMLImageElement>(null)
 
@@ -62,11 +55,7 @@ export function AvatarImage({
         setImageStatus("error")
         onError?.(e)
       }}
-      className={cn(
-        "aspect-square size-full rounded-[inherit] object-cover",
-        imageStatus !== "loaded" && "pointer-events-none absolute inset-0 opacity-0",
-        className
-      )}
+      className={cn("aspect-square size-full rounded-[inherit] object-cover", imageStatus !== "loaded" && "inset-0 pointer-events-none absolute opacity-0", className)}
       {...(props as Omit<React.ComponentPropsWithoutRef<typeof Image>, "src" | "alt">)}
     />
   )

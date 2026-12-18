@@ -18,25 +18,10 @@ export type PaginationPreviousProps = PaginationLinkProps & {
 /**
  * Previous-page button inside {@link PaginationContent}.
  */
-export function PaginationPrevious({
-  className,
-  text = "Previous",
-  iconOnly = false,
-  ...props
-}: PaginationPreviousProps) {
+export function PaginationPrevious({ className, text = "Previous", iconOnly = false, ...props }: PaginationPreviousProps) {
   return (
-    <PaginationLink
-      aria-label="Go to previous page"
-      iconOnly={iconOnly}
-      startIcon={iconOnly ? undefined : <IconChevronLeft className="rtl:rotate-180" />}
-      className={cn(!iconOnly && "ps-2.5", className)}
-      {...props}
-    >
-      {iconOnly ? (
-        <IconChevronLeft className="rtl:rotate-180" />
-      ) : (
-        <span className="hidden sm:inline">{text}</span>
-      )}
+    <PaginationLink aria-label="Go to previous page" iconOnly={iconOnly} startIcon={iconOnly ? undefined : <IconChevronLeft className="rtl:rotate-180" />} className={cn(!iconOnly && "ps-2.5", className)} {...props}>
+      {iconOnly ? <IconChevronLeft className="rtl:rotate-180" /> : <span className="sm:inline hidden">{text}</span>}
     </PaginationLink>
   )
 }

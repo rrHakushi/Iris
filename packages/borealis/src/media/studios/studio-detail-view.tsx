@@ -209,35 +209,35 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
   const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Release Date"
 
   return (
-    <div className="flex w-full flex-col gap-8 pb-16">
+    <div className="gap-8 pb-16 flex w-full flex-col">
       {/* 1. STUDIO HERO HEADER */}
-      <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-surface/90 shadow-sm backdrop-blur-xl">
+      <div className="rounded-3xl backdrop-blur-xl relative overflow-hidden border border-border/60 bg-surface/90 shadow-sm">
         {/* Backdrop visual banner */}
         {backdropImage && (
-          <div className="absolute inset-0 z-0 overflow-hidden opacity-20 blur-xl filter">
+          <div className="inset-0 blur-xl absolute z-0 overflow-hidden opacity-20 filter">
             <Image src={backdropImage} alt={studio.name} fill className="object-cover" priority />
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-transparent" />
+            <div className="inset-0 from-card via-card/80 absolute bg-gradient-to-t to-transparent" />
           </div>
         )}
 
-        <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="gap-6 p-6 sm:p-8 lg:p-10 relative z-10 flex flex-col">
+          <div className="gap-4 md:flex-row md:items-center md:justify-between flex flex-col">
             {/* Studio Icon & Info */}
-            <div className="flex items-start gap-4 sm:gap-5">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-border/80 bg-accent/80 text-primary-vibrant shadow-inner sm:size-20">
-                <IconBuildingSkyscraper className="size-8 stroke-[1.5] sm:size-10" />
+            <div className="gap-4 sm:gap-5 flex items-start">
+              <div className="size-16 rounded-2xl shadow-inner sm:size-20 flex shrink-0 items-center justify-center border border-border/80 bg-accent/80 text-primary-vibrant">
+                <IconBuildingSkyscraper className="size-8 sm:size-10 stroke-[1.5]" />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">{studio.name}</h1>
-                  <Badge variant="secondary" className="rounded-full border-primary/20 bg-primary-vibrant/10 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-primary-vibrant uppercase">
+              <div className="gap-1.5 flex flex-col">
+                <div className="gap-2 flex flex-wrap items-center">
+                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl text-foreground">{studio.name}</h1>
+                  <Badge variant="secondary" className="border-primary/20 px-3 py-0.5 font-semibold tracking-wider rounded-full bg-primary-vibrant/10 text-[11px] text-primary-vibrant uppercase">
                     {studio.isAnimationStudio ? "Animation Studio" : "Production Studio"}
                   </Badge>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-grey-vibrant sm:text-sm">
-                  <span className="flex items-center gap-1.5">
+                <div className="gap-3 text-xs sm:text-sm flex flex-wrap items-center text-grey-vibrant">
+                  <span className="gap-1.5 flex items-center">
                     <IconMovie className="size-4 text-primary-vibrant opacity-70" />
                     <strong className="font-semibold text-foreground">{studio.creationsCount}</strong> Creations
                   </span>
@@ -245,7 +245,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                   {yearRange && (
                     <>
                       <span className="text-border">•</span>
-                      <span className="flex items-center gap-1.5">
+                      <span className="gap-1.5 flex items-center">
                         <IconCalendar className="size-4 text-primary-vibrant opacity-70" />
                         <span>{yearRange}</span>
                       </span>
@@ -256,7 +256,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
             </div>
 
             {/* Actions: Favorite, Website, Share */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 md:pt-0">
+            <div className="gap-2.5 pt-2 md:pt-0 flex flex-wrap items-center">
               <FavoriteButton targetId={studio.id} type="STUDIO" showLabel variant="outline" size="s" className="h-9 rounded-2xl px-4 text-xs font-semibold" />
 
               {studio.siteUrl && (
@@ -264,14 +264,14 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                   href={studio.siteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-accent")}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 gap-1.5 rounded-2xl px-4 text-xs font-semibold border-border/70 text-foreground hover:bg-accent")}
                 >
                   <IconWorld className="size-4 opacity-70" />
                   <span>{t("website")}</span>
                 </a>
               )}
 
-              <Button variant="outline" size="s" onPress={handleShare} className="h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-accent">
+              <Button variant="outline" size="s" onPress={handleShare} className="h-9 gap-1.5 rounded-2xl px-4 text-xs font-semibold border-border/70 text-foreground hover:bg-accent">
                 {copied ? <IconCheck className="size-4 text-emerald-500" /> : <IconShare className="size-4 opacity-70" />}
                 <span>{copied ? "Copied" : "Share"}</span>
               </Button>
@@ -281,9 +281,9 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
       </div>
 
       {/* 2. FILTER & SORTING CONTROLS TOOLBAR */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-surface/80 p-3 shadow-sm backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
+      <div className="gap-3 rounded-2xl p-3 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between flex flex-col border border-border/60 bg-surface/80 shadow-sm">
         {/* Left: Media Type Pills */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+        <div className="no-scrollbar gap-1.5 flex items-center overflow-x-auto">
           {MEDIA_TYPE_FILTERS.map((f) => {
             const isSelected = selectedMediaType === f.value
             return (
@@ -293,8 +293,8 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                 size="s"
                 onPress={() => setSelectedMediaType(f.value)}
                 className={cn(
-                  "h-7 shrink-0 rounded-full px-3 text-xs font-semibold tracking-wider uppercase transition-all select-none",
-                  isSelected ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-sm shadow-primary/30 hover:bg-primary-vibrant/90" : "text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
+                  "h-7 px-3 text-xs font-semibold tracking-wider shrink-0 rounded-full uppercase transition-all select-none",
+                  isSelected ? "text-primary-vibrant-foreground shadow-primary/30 bg-primary-vibrant shadow-sm hover:bg-primary-vibrant/90" : "text-grey-vibrant hover:bg-accent/60 hover:text-foreground"
                 )}
               >
                 {f.label}
@@ -304,16 +304,16 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
         </div>
 
         {/* Right: Search + Sort Dropdown + Direction Toggle */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 lg:pt-0">
+        <div className="gap-2 pt-1 lg:pt-0 flex flex-wrap items-center">
           {/* Live Search input */}
-          <div className="relative w-full max-w-xs sm:w-56">
-            <IconSearch className="pointer-events-none absolute start-3 top-1/2 z-10 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+          <div className="max-w-xs sm:w-56 relative w-full">
+            <IconSearch className="start-3 size-3.5 pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-grey-vibrant" />
             <Input
               type="text"
               placeholder={t("searchCreations")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 w-full rounded-2xl border border-border/50 bg-background/50 ps-8 pe-7 text-xs placeholder:text-grey-vibrant focus-visible:bg-background"
+              className="h-8 rounded-2xl ps-8 pe-7 text-xs w-full border border-border/50 bg-background/50 placeholder:text-grey-vibrant focus-visible:bg-background"
             />
             {searchQuery && (
               <Button
@@ -321,18 +321,18 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                 size="xs"
                 onPress={() => setSearchQuery("")}
                 aria-label={t("clearCreationsSearch")}
-                className="absolute end-1.5 top-1/2 z-10 size-5 -translate-y-1/2 rounded-full text-grey-vibrant hover:text-foreground"
+                className="end-1.5 size-5 absolute top-1/2 z-10 -translate-y-1/2 rounded-full text-grey-vibrant hover:text-foreground"
               >
                 <IconX className="size-3" />
               </Button>
             )}
           </div>
 
-          <Separator orientation="vertical" className="hidden h-5 bg-border/40 sm:block" />
+          <Separator orientation="vertical" className="h-5 sm:block hidden bg-border/40" />
 
           {/* Sort Menu */}
           <DialogTrigger>
-            <Button variant="outline" size="s" className="h-8 gap-1.5 rounded-2xl border border-border/60 bg-surface/60 px-3 text-xs font-medium text-foreground select-none hover:bg-accent hover:text-foreground">
+            <Button variant="outline" size="s" className="h-8 gap-1.5 rounded-2xl px-3 text-xs font-medium border border-border/60 bg-surface/60 text-foreground select-none hover:bg-accent hover:text-foreground">
               <span>{currentSortLabel}</span>
               <IconChevronDown className="size-3.5 shrink-0 opacity-60" />
             </Button>
@@ -340,9 +340,9 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
             <Popover
               placement="bottom end"
               offset={6}
-              className="z-50 w-44 overflow-hidden rounded-2xl border border-border/70 bg-surface/95 p-1 text-surface-foreground shadow-2xl outline-hidden backdrop-blur-2xl duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95"
+              className="w-44 rounded-2xl p-1 shadow-2xl backdrop-blur-2xl data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 z-50 overflow-hidden border border-border/70 bg-surface/95 text-surface-foreground outline-hidden duration-100"
             >
-              <Dialog className="flex flex-col gap-0.5 outline-hidden">
+              <Dialog className="gap-0.5 flex flex-col outline-hidden">
                 {SORT_OPTIONS.map((opt) => {
                   const isSelected = opt.value === sortBy
                   return (
@@ -352,8 +352,8 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                       size="s"
                       onPress={() => setSortBy(opt.value)}
                       className={cn(
-                        "flex h-auto w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs select-none",
-                        isSelected ? "bg-primary-vibrant/10 font-semibold text-primary-vibrant hover:bg-primary-vibrant/15" : "text-foreground hover:bg-accent/60"
+                        "rounded-xl px-2.5 py-1.5 text-xs flex h-auto w-full items-center justify-between text-start select-none",
+                        isSelected ? "font-semibold bg-primary-vibrant/10 text-primary-vibrant hover:bg-primary-vibrant/15" : "text-foreground hover:bg-accent/60"
                       )}
                     >
                       <span>{opt.label}</span>
@@ -380,23 +380,23 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
 
       {/* 3. YEAR-BY-YEAR GROUPED CREATIONS TIMELINE */}
       {creationsGroupedByYear.length > 0 ? (
-        <div className="flex flex-col gap-10">
+        <div className="gap-10 flex flex-col">
           {creationsGroupedByYear.map(([year, items]) => (
-            <div key={year} className="flex flex-col gap-4">
+            <div key={year} className="gap-4 flex flex-col">
               {/* Year Section Header */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-primary-vibrant shadow-sm shadow-primary/50" />
-                  <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{year}</h2>
+              <div className="gap-3 flex items-center">
+                <div className="gap-2 flex items-center">
+                  <span className="size-2 shadow-primary/50 rounded-full bg-primary-vibrant shadow-sm" />
+                  <h2 className="text-lg font-bold tracking-tight sm:text-xl text-foreground">{year}</h2>
                 </div>
-                <Badge variant="secondary" className="rounded-full border-none bg-accent px-2.5 py-0.5 font-mono text-[11px] font-semibold text-grey-vibrant">
+                <Badge variant="secondary" className="px-2.5 py-0.5 font-semibold rounded-full border-none bg-accent font-mono text-[11px] text-grey-vibrant">
                   {items.length} {items.length === 1 ? "release" : "releases"}
                 </Badge>
                 <div className="h-px flex-1 bg-border/40" />
               </div>
 
               {/* Creations Media Grid: fixed 140px cards auto-filling the row */}
-              <div className="grid grid-cols-[repeat(auto-fill,140px)] gap-2.5 sm:gap-3">
+              <div className="gap-2.5 sm:gap-3 grid grid-cols-[repeat(auto-fill,140px)]">
                 {items.map((item) => (
                   <StudioCreationCard key={`${item.mediaType}-${item.mediaId}`} item={item} mediaTitlePreference={mediaTitlePreference} />
                 ))}
@@ -405,14 +405,14 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
           ))}
 
           {/* Bottom Loading Sentinel & Indicator */}
-          <div ref={sentinelRef} className="flex min-h-12 w-full items-center justify-center py-6">
+          <div ref={sentinelRef} className="min-h-12 py-6 flex w-full items-center justify-center">
             {isLoadingMore ? (
-              <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-grey-vibrant uppercase">
+              <div className="gap-2 text-xs font-semibold tracking-wider flex items-center text-grey-vibrant uppercase">
                 <IconLoader2 className="size-4 animate-spin text-primary-vibrant" />
                 <span>{t("loadingMoreCreations")}</span>
               </div>
             ) : hasMore ? (
-              <Button variant="outline" size="s" onPress={loadMoreCreations} className="h-8 rounded-full border-border/60 px-4 text-xs font-semibold text-grey-vibrant hover:text-foreground">
+              <Button variant="outline" size="s" onPress={loadMoreCreations} className="h-8 px-4 text-xs font-semibold rounded-full border-border/60 text-grey-vibrant hover:text-foreground">
                 Load More
               </Button>
             ) : creations.length > 0 ? (
@@ -422,8 +422,8 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
         </div>
       ) : (
         /* Empty State */
-        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 p-8 text-center backdrop-blur-sm">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-accent/50 text-grey-vibrant">
+        <div className="rounded-3xl p-8 backdrop-blur-sm flex min-h-[300px] flex-col items-center justify-center border border-dashed border-border/60 text-center">
+          <div className="size-14 rounded-2xl flex items-center justify-center bg-accent/50 text-grey-vibrant">
             <IconLayersLinked className="size-7 stroke-[1.5]" />
           </div>
           <h3 className="mt-4 text-base font-semibold text-foreground">{t("noCreationsFound")}</h3>
@@ -436,7 +436,7 @@ export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.E
                 setSearchQuery("")
                 setSelectedMediaType("ALL")
               }}
-              className="mt-4 rounded-full text-xs font-semibold"
+              className="mt-4 text-xs font-semibold rounded-full"
             >
               Reset Filters
             </Button>
@@ -478,7 +478,7 @@ function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCr
   return (
     <Link
       href={href}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-surface/60 transition-all duration-200 select-none hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
+      className="group rounded-2xl hover:-translate-y-1 hover:border-primary/40 hover:shadow-primary/5 relative flex flex-col overflow-hidden border border-border/50 bg-surface/60 transition-all duration-200 select-none hover:shadow-lg"
     >
       {/* Cover Image Container */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-accent/40">
@@ -492,19 +492,19 @@ function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCr
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-1.5 text-grey-vibrant/60">
+          <div className="gap-1.5 flex size-full flex-col items-center justify-center text-grey-vibrant/60">
             <IconPhotoOff className="size-6" />
-            <span className="text-[10px] font-medium">{t("noImage")}</span>
+            <span className="font-medium text-[10px]">{t("noImage")}</span>
           </div>
         )}
 
         {/* Gradient Overlay */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+        <div className="inset-0 from-black/80 via-black/20 pointer-events-none absolute bg-gradient-to-t to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 
         {/* Top Badges: Format & Score */}
-        <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between gap-1">
+        <div className="inset-x-1.5 top-1.5 gap-1 absolute flex items-center justify-between">
           {item.format ? (
-            <Badge variant="secondary" className="h-5 rounded-md border-none bg-black/60 px-1.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
+            <Badge variant="secondary" className="h-5 bg-black/60 px-1.5 font-semibold text-white/90 backdrop-blur-md rounded-md border-none text-[10px]">
               {item.format.replace(/_/g, " ")}
             </Badge>
           ) : (
@@ -512,7 +512,7 @@ function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCr
           )}
 
           {scoreFormatted ? (
-            <Badge variant="secondary" className="flex h-5 items-center gap-1 rounded-md border-none bg-black/60 px-1.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
+            <Badge variant="secondary" className="h-5 gap-1 bg-black/60 px-1.5 font-bold text-amber-300 backdrop-blur-md flex items-center rounded-md border-none text-[10px]">
               <IconStar className="size-3 fill-amber-300 text-amber-300" />
               <span>{scoreFormatted}</span>
             </Badge>
@@ -521,15 +521,15 @@ function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCr
 
         {/* Main studio indicator pill if isMain is true */}
         {item.isMain && (
-          <div className="absolute start-1.5 bottom-1.5 opacity-90 transition-opacity">
-            <span className="rounded-md bg-primary-vibrant/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-primary-vibrant-foreground uppercase backdrop-blur-md">{t("main")}</span>
+          <div className="start-1.5 bottom-1.5 absolute opacity-90 transition-opacity">
+            <span className="px-1.5 py-0.5 font-bold tracking-wider text-primary-vibrant-foreground backdrop-blur-md rounded-md bg-primary-vibrant/90 text-[9px] uppercase">{t("main")}</span>
           </div>
         )}
       </div>
 
       {/* Card Info Details */}
-      <div className="flex flex-1 flex-col justify-between gap-1 p-2 sm:p-2.5">
-        <h3 title={title} className="line-clamp-2 text-xs font-semibold text-foreground transition-colors group-hover:text-primary-vibrant sm:text-sm">
+      <div className="gap-1 p-2 sm:p-2.5 flex flex-1 flex-col justify-between">
+        <h3 title={title} className="text-xs font-semibold sm:text-sm line-clamp-2 text-foreground transition-colors group-hover:text-primary-vibrant">
           {title}
         </h3>
 

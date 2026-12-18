@@ -141,17 +141,17 @@ export function MediaStatsTab({ username, userId, mediaType }: MediaStatsTabProp
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="gap-3 sm:grid-cols-3 lg:grid-cols-6 grid grid-cols-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
           <Skeleton className="h-72 rounded-2xl" />
           <Skeleton className="h-72 rounded-2xl" />
         </div>
         <Skeleton className="h-44 rounded-2xl" />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="gap-4 md:grid-cols-3 grid grid-cols-1">
           <Skeleton className="h-56 rounded-2xl" />
           <Skeleton className="h-56 rounded-2xl" />
           <Skeleton className="h-56 rounded-2xl" />
@@ -162,11 +162,11 @@ export function MediaStatsTab({ username, userId, mediaType }: MediaStatsTabProp
 
   if (hasError || !stats || stats?.overview?.totalCount === 0) {
     return (
-      <div className="border-(--border) bg-(--surface)/40 flex min-h-[360px] flex-col items-center justify-center rounded-2xl border p-8 text-center backdrop-blur-xl">
-        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-(--accent)/50 text-(--color-grey-vibrant)">
+      <div className="rounded-2xl p-8 backdrop-blur-xl flex min-h-[360px] flex-col items-center justify-center border border-(--border) bg-(--surface)/40 text-center">
+        <div className="mb-3 size-14 rounded-2xl flex items-center justify-center bg-(--accent)/50 text-(--color-grey-vibrant)">
           <IconChartBarOff className="size-7" />
         </div>
-        <h3 className="font-heading text-base font-semibold text-(--foreground)">{t("noStatsYet")}</h3>
+        <h3 className="text-base font-semibold font-heading text-(--foreground)">{t("noStatsYet")}</h3>
         <p className="mt-1 max-w-sm text-xs text-(--color-grey-vibrant)">
           {stats?.overview?.totalCount === 0 ? `There are no ${mediaType} entries in this list yet. Once titles are added, detailed statistics and graphs will appear here.` : "Could not load statistics at this time."}
         </p>
@@ -180,7 +180,7 @@ export function MediaStatsTab({ username, userId, mediaType }: MediaStatsTabProp
       <StatsOverviewCards mediaType={mediaType} overview={stats.overview} />
 
       {/* 2. Charts Row: Score Distribution & Year Timeline */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
         <ScoreDistributionChart scores={stats.scoreDistribution?.scores ?? []} unratedCount={stats.scoreDistribution?.unratedCount ?? 0} meanScore={stats.overview?.meanScore ?? 0} />
         <YearTimelineChart releaseYears={stats.releaseYearGraph ?? []} activityYears={stats.activityYearGraph ?? []} mediaType={mediaType} />
       </div>

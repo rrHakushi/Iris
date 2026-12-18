@@ -10,8 +10,8 @@ interface EmptyTabProps {
 export function EmptyTab({ type = "recommendations" }: EmptyTabProps) {
   const t = useTranslations("borealis.mediaTabs")
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-12 text-center">
-      <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-accent text-grey-vibrant/60">
+    <div className="rounded-2xl p-12 flex flex-col items-center justify-center border border-dashed border-border/60 text-center">
+      <div className="mb-3 size-12 rounded-2xl flex items-center justify-center bg-accent text-grey-vibrant/60">
         <IconSparkles className="size-6" aria-hidden="true" />
       </div>
 

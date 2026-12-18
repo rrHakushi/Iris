@@ -101,10 +101,7 @@ export function rawToDerSignature(rawSig: Uint8Array): Uint8Array {
   return der
 }
 
-export function validateWebAuthnCaller(
-  senderUrl: string,
-  requestedRpId?: string
-): { ok: true; validatedRpId: string; callerHost: string; callerOrigin: string } | { ok: false; error: string } {
+export function validateWebAuthnCaller(senderUrl: string, requestedRpId?: string): { ok: true; validatedRpId: string; callerHost: string; callerOrigin: string } | { ok: false; error: string } {
   if (!senderUrl || typeof senderUrl !== "string") {
     return { ok: false, error: "Untrusted sender context" }
   }

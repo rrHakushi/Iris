@@ -37,18 +37,18 @@ export function LengthDistributionChart({ buckets, mediaType }: LengthDistributi
   }
 
   return (
-    <Card className="border-(--border) bg-(--surface) hover:border-(--border) hover:bg-(--surface) flex flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
-      <h3 className="mb-4 font-heading text-sm font-semibold tracking-wide text-(--foreground) uppercase">{getHeader()}</h3>
+    <Card className="rounded-2xl p-5 shadow-xs backdrop-blur-xl flex flex-col border border-(--border) bg-(--surface) transition-all hover:border-(--border) hover:bg-(--surface)">
+      <h3 className="mb-4 text-sm font-semibold tracking-wide font-heading text-(--foreground) uppercase">{getHeader()}</h3>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="gap-3 sm:grid-cols-2 lg:grid-cols-4 grid grid-cols-1">
         {buckets.map((b) => {
           const pct = total > 0 ? Math.round((b.count / total) * 1000) / 10 : 0
           return (
-            <div key={b.label} className="flex flex-col justify-between rounded-xl border border-(--border)/50 bg-(--background)/40 p-3.5 transition-colors hover:border-(--border)/80">
+            <div key={b.label} className="rounded-xl p-3.5 flex flex-col justify-between border border-(--border)/50 bg-(--background)/40 transition-colors hover:border-(--border)/80">
               <div>
                 <span className="text-xs font-semibold text-(--foreground)">{b.label}</span>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="font-heading text-xl font-bold text-(--color-primary-vibrant)">{b.count.toLocaleString()}</span>
+                <div className="mt-1 gap-1.5 flex items-baseline">
+                  <span className="text-xl font-bold font-heading text-(--color-primary-vibrant)">{b.count.toLocaleString()}</span>
                   <span className="text-[11px] text-(--color-grey-vibrant)">({pct}%)</span>
                 </div>
               </div>

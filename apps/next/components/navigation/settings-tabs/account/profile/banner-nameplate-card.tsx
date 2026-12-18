@@ -141,31 +141,31 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
     <>
       <Card className="overflow-hidden">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm font-bold">
+          <CardTitle className="gap-2 text-sm font-bold flex items-center">
             <IconPhoto className="size-4 text-primary-vibrant" />
             <span>{t("bannersAndNameplate")}</span>
           </CardTitle>
         </CardHeader>
 
         <CardContent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="gap-3 sm:grid-cols-3 grid grid-cols-1">
             {items.map((item) => (
-              <div key={item.id} className="flex flex-col gap-1.5">
+              <div key={item.id} className="gap-1.5 flex flex-col">
                 {/* Hidden file input */}
                 <input ref={item.inputRef} type="file" accept={item.accept} className="hidden" onChange={(e) => handleFileSelect(e, item.id)} />
 
                 {/* Title */}
-                <span className="truncate text-xs font-semibold text-foreground">{item.title}</span>
+                <span className="text-xs font-semibold truncate text-foreground">{item.title}</span>
 
                 {/* Preview / Upload Box */}
-                <div className="group relative h-24 w-full overflow-hidden rounded-xl border border-border/60 bg-(--accent)/20 transition-all">
+                <div className="group h-24 rounded-xl relative w-full overflow-hidden border border-border/60 bg-(--accent)/20 transition-all">
                   {item.url ? (
                     <>
                       {/* Uploaded Image Preview */}
                       <Image src={item.url} alt={item.title} fill sizes="(max-width: 640px) 100vw, 33vw" unoptimized className="object-cover" />
 
                       {/* On Hover Action Buttons Overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/60 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100">
+                      <div className="inset-0 gap-1.5 bg-black/60 backdrop-blur-xs absolute flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                         {/* Change Image */}
                         <span title={t("changeImage")}>
                           <button
@@ -173,7 +173,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                             disabled={disabled}
                             onClick={() => item.inputRef.current?.click()}
                             aria-label={t("changeImage")}
-                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
+                            className="size-7.5 flex cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                           >
                             <IconUpload className="size-3.5" />
                           </button>
@@ -186,7 +186,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                             disabled={disabled}
                             onClick={() => handleDownload(item.url, item.title)}
                             aria-label={t("downloadImage")}
-                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
+                            className="size-7.5 flex cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                           >
                             <IconDownload className="size-3.5" />
                           </button>
@@ -199,7 +199,7 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                             disabled={disabled}
                             onClick={item.onRemove}
                             aria-label={t("removeImage")}
-                            className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
+                            className="size-7.5 flex cursor-pointer items-center justify-center rounded-lg bg-background/90 text-negative-vibrant shadow-sm transition-transform hover:scale-110 hover:bg-negative-vibrant/15"
                           >
                             <IconTrash className="size-3.5" />
                           </button>
@@ -212,10 +212,10 @@ export function BannerNameplateCard({ bannerUrl, bannerOverlayUrl, nameplateUrl,
                       type="button"
                       disabled={disabled}
                       onClick={() => item.inputRef.current?.click()}
-                      className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-(--color-grey-vibrant) transition-all hover:border-primary/50 hover:bg-(--accent)/40 hover:text-foreground"
+                      className="gap-1.5 p-2 hover:border-primary/50 flex size-full cursor-pointer flex-col items-center justify-center border border-dashed border-border/70 text-(--color-grey-vibrant) transition-all hover:bg-(--accent)/40 hover:text-foreground"
                     >
                       <IconUpload className="size-4 text-(--color-grey-vibrant)" />
-                      <span className="text-[11px] font-medium">{t("uploadImage")}</span>
+                      <span className="font-medium text-[11px]">{t("uploadImage")}</span>
                     </button>
                   )}
                 </div>

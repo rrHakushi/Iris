@@ -253,13 +253,13 @@ function WatchingCategorySection({
       <div className="min-h-[40px] w-full">
         {data.isLoading && (
           <Card variant="primary" size="s" className="gap-3 p-4 sm:p-5">
-            <div className="flex items-center gap-2.5">
+            <div className="gap-2.5 flex items-center">
               <Skeleton className="size-6" />
               <SectionIcon className="size-4 text-primary-vibrant" />
               <Skeleton className="h-5 w-28" />
             </div>
             {!isCollapsed && (
-              <div className="grid grid-cols-[repeat(auto-fill,140px)] gap-2.5">
+              <div className="gap-2.5 grid grid-cols-[repeat(auto-fill,140px)]">
                 {Array.from({ length: cols }).map((_, i) => (
                   <Skeleton key={i} className="aspect-[2/3] w-[140px]" />
                 ))}
@@ -277,26 +277,18 @@ function WatchingCategorySection({
   }
 
   return (
-    <section
-      aria-label={`${meta.label} in progress`}
-      className={cn("w-full transition-transform duration-150", isEditMode && "cursor-grab active:cursor-grabbing")}
-      {...dragProps}
-    >
+    <section aria-label={`${meta.label} in progress`} className={cn("w-full transition-transform duration-150", isEditMode && "cursor-grab active:cursor-grabbing")} {...dragProps}>
       <Collapsible
         variant="primary"
         size="s"
         open={!isCollapsed}
         onOpenChange={() => onToggleCollapse(type)}
-        className={cn(
-          "w-full gap-0 transition-all duration-150",
-          isEditMode && "border-primary/40 ring-1 ring-primary/20",
-          isDragging && "scale-[0.99] border-primary opacity-50 ring-2 ring-primary/30"
-        )}
+        className={cn("gap-0 w-full transition-all duration-150", isEditMode && "border-primary/40 ring-primary/20 ring-1", isDragging && "border-primary ring-primary/30 scale-[0.99] opacity-50 ring-2")}
       >
-        <div className="flex items-center justify-between gap-2 select-none">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="gap-2 flex items-center justify-between select-none">
+          <div className="min-w-0 gap-2 flex items-center">
             {isEditMode && <IconGripVertical className="size-4 shrink-0 text-grey-vibrant" aria-hidden="true" />}
-            <CollapsibleTrigger className="group flex min-w-0 items-center gap-2 rounded-(--radius-md) px-1 py-0.5 text-start font-heading text-sm font-bold tracking-tight text-(--foreground) transition-colors hover:text-primary-vibrant">
+            <CollapsibleTrigger className="group min-w-0 gap-2 px-1 py-0.5 text-sm font-bold tracking-tight flex items-center rounded-(--radius-md) text-start font-heading text-(--foreground) transition-colors hover:text-primary-vibrant">
               <SectionIcon className="size-4 shrink-0 text-primary-vibrant" />
               <span className="truncate">{meta.label}</span>
               <Badge variant="outline" size="xs" effect="frost" className="font-mono tabular-nums">
@@ -312,7 +304,7 @@ function WatchingCategorySection({
               size="xs"
               onClick={() => setIsExpanded((prev) => !prev)}
               endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
-              className="h-7 shrink-0 px-2.5 text-xs text-grey-vibrant hover:text-(--foreground)"
+              className="h-7 px-2.5 text-xs shrink-0 text-grey-vibrant hover:text-(--foreground)"
             >
               {isExpanded ? "Show less" : "Show more"}
             </Button>
@@ -322,15 +314,7 @@ function WatchingCategorySection({
         {/* Media cards in smooth BorealisCardGroup carousel or expanded grid */}
         <CollapsibleContent>
           <div className={cn("pt-3", isEditMode && "pointer-events-none")}>
-            <BorealisCardGroup
-              rowCount={1}
-              dragFree
-              grid={isExpanded}
-              slideStep={3}
-              contentClassName={isExpanded ? "grid-cols-[repeat(auto-fill,10rem)]" : undefined}
-              onOverflowChange={setIsOverflowing}
-              className="w-full"
-            >
+            <BorealisCardGroup rowCount={1} dragFree grid={isExpanded} slideStep={3} contentClassName={isExpanded ? "grid-cols-[repeat(auto-fill,10rem)]" : undefined} onOverflowChange={setIsOverflowing} className="w-full">
               {data.items.map((item, idx) => (
                 <BorealisCard
                   key={`${item.entry.id}-${item.media.id}`}
@@ -515,10 +499,7 @@ export function WatchingDashboard(): React.JSX.Element {
     }
   })
 
-  const visibleOrder = useMemo(
-    () => activeOrder.filter((type) => categoryData[type].isLoaded && categoryData[type].items.length > 0),
-    [activeOrder, categoryData]
-  )
+  const visibleOrder = useMemo(() => activeOrder.filter((type) => categoryData[type].isLoaded && categoryData[type].items.length > 0), [activeOrder, categoryData])
 
   const handleReorderVisible = useCallback((nextVisible: WatchingMediaListType[]) => {
     setDraftOrder((prev) => {
@@ -1189,21 +1170,14 @@ export function WatchingDashboard(): React.JSX.Element {
   // ---------------------------------------------------------------------------
   if (authStatus === "unauthenticated" || (!session && authStatus !== "loading")) {
     return (
-      <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
-        <Card variant="primary" size="l" className="max-w-md items-center p-8 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary-vibrant/10 text-primary-vibrant">
+      <div className="p-4 flex min-h-[60vh] w-full flex-col items-center justify-center">
+        <Card variant="primary" size="l" className="max-w-md p-8 items-center text-center">
+          <div className="size-14 rounded-2xl border-primary/25 flex items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
             <IconEye className="size-7" />
           </div>
-          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">{tUi("loginPrompt")}</h2>
+          <h2 className="mt-4 text-xl font-semibold tracking-tight md:text-2xl font-heading text-(--foreground)">{tUi("loginPrompt")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">Sign in to track what you&apos;re watching, reading, or playing, update your episode progress, and organize your media lists.</p>
-          <Button
-            type="button"
-            variant="primary"
-            size="m"
-            startIcon={<IconLogin className="size-4" />}
-            onClick={() => signIn()}
-            className="mt-6 px-5 text-sm font-medium"
-          >
+          <Button type="button" variant="primary" size="m" startIcon={<IconLogin className="size-4" />} onClick={() => signIn()} className="mt-6 px-5 text-sm font-medium">
             Sign In
           </Button>
         </Card>
@@ -1218,7 +1192,7 @@ export function WatchingDashboard(): React.JSX.Element {
   const isAnyLoading = Object.values(categoryData).some((d) => d.isLoading)
   if (isNoneLoaded && isAnyLoading) {
     return (
-      <div className="flex min-h-[50vh] w-full flex-col items-center justify-center gap-3">
+      <div className="gap-3 flex min-h-[50vh] w-full flex-col items-center justify-center">
         <Spinner className="size-6 text-primary-vibrant" />
         <span className="text-xs font-medium text-grey-vibrant">Loading watching media…</span>
       </div>
@@ -1233,16 +1207,16 @@ export function WatchingDashboard(): React.JSX.Element {
 
   if (allCategoriesChecked && totalActiveItems === 0) {
     return (
-      <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
-        <Card variant="outline" size="l" className="max-w-md items-center border-dashed p-8 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
+      <div className="p-4 flex min-h-[60vh] w-full flex-col items-center justify-center">
+        <Card variant="outline" size="l" className="max-w-md p-8 items-center border-dashed text-center">
+          <div className="size-14 rounded-2xl flex items-center justify-center border border-(--border) bg-(--surface) text-grey-vibrant">
             <IconPlayerPlay className="size-7" />
           </div>
-          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-(--foreground) md:text-2xl">{tUi("startWatching")}</h2>
+          <h2 className="mt-4 text-xl font-semibold tracking-tight md:text-2xl font-heading text-(--foreground)">{tUi("startWatching")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-grey-vibrant">You aren&apos;t tracking any active media right now. Browse our library and add titles to your watching, reading, or playing lists.</p>
           <Link
             href="/borealis/browse"
-            className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-vibrant px-5 text-sm font-medium text-primary-vibrant-foreground shadow-xs transition-colors hover:bg-primary-vibrant/90"
+            className="mt-6 h-10 gap-2 rounded-xl px-5 text-sm font-medium text-primary-vibrant-foreground shadow-xs inline-flex items-center justify-center bg-primary-vibrant transition-colors hover:bg-primary-vibrant/90"
           >
             <IconCompass className="size-4" />
             <span>{tUi("browseMedia")}</span>
@@ -1256,9 +1230,9 @@ export function WatchingDashboard(): React.JSX.Element {
   // Active In-Progress Dashboard
   // ---------------------------------------------------------------------------
   return (
-    <div ref={containerRef} className="flex w-full flex-col gap-5 pb-12">
+    <div ref={containerRef} className="gap-5 pb-12 flex w-full flex-col">
       {/* Top-Right Fixed Floating Edit / Reorder Toggle */}
-      <div className="fixed top-4 end-5 z-40 flex items-center gap-2">
+      <div className="top-4 end-5 gap-2 fixed z-40 flex items-center">
         {isEditMode && (
           <Button
             type="button"
@@ -1267,7 +1241,7 @@ export function WatchingDashboard(): React.JSX.Element {
             effect="frost"
             startIcon={<IconRotateClockwise className="size-3.5" />}
             onClick={handleResetOrder}
-            className="h-9 rounded-full border-(--border) bg-(--surface)/90 px-3 text-xs font-medium shadow-md backdrop-blur-md"
+            className="h-9 px-3 text-xs font-medium backdrop-blur-md rounded-full border-(--border) bg-(--surface)/90 shadow-md"
             aria-label={tUi("resetOrder")}
           >
             Reset
@@ -1279,10 +1253,7 @@ export function WatchingDashboard(): React.JSX.Element {
           size="s"
           effect={isEditMode ? undefined : "frost"}
           onClick={handleToggleEditMode}
-          className={cn(
-            "size-9 rounded-full p-0 shadow-md transition-all",
-            !isEditMode && "border-(--border) bg-(--surface)/90 text-grey-vibrant backdrop-blur-md hover:text-(--foreground)"
-          )}
+          className={cn("size-9 p-0 rounded-full shadow-md transition-all", !isEditMode && "backdrop-blur-md border-(--border) bg-(--surface)/90 text-grey-vibrant hover:text-(--foreground)")}
           aria-label={isEditMode ? "Done reordering sections" : "Edit section order"}
           title={isEditMode ? "Save order" : "Reorder sections"}
         >
@@ -1291,7 +1262,7 @@ export function WatchingDashboard(): React.JSX.Element {
       </div>
 
       {/* Ordered Category Sections */}
-      <div className="flex flex-col gap-5">
+      <div className="gap-5 flex flex-col">
         {activeOrder.map((type, idx) => (
           <WatchingCategorySection
             key={type}

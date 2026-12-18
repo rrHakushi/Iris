@@ -1,26 +1,9 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
+import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Separator } from "@NamelessLiberty/hephaestus"
 import type { ButtonGroupOrientation, ButtonSize } from "@NamelessLiberty/hephaestus"
-import {
-  IconAlignCenter,
-  IconAlignLeft,
-  IconAlignRight,
-  IconChevronDown,
-  IconCopy,
-  IconDownload,
-  IconLink,
-  IconMinus,
-  IconPlus,
-  IconShare,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconChevronDown, IconCopy, IconDownload, IconLink, IconMinus, IconPlus, IconShare } from "@NamelessLiberty/hephaestus/icons"
 
 const SIZES: ButtonSize[] = ["xs", "s", "m", "l", "xl"]
 const ORIENTATIONS: ButtonGroupOrientation[] = ["horizontal", "vertical"]
@@ -33,17 +16,11 @@ function ButtonGroupPlayground() {
   const [align, setAlign] = React.useState<"left" | "center" | "right">("left")
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
 
-      <div className="flex min-h-36 items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--background) p-6">
-        <ButtonGroup
-          orientation={orientation}
-          size={size}
-          attached={attached}
-          dividers={dividers}
-          variant="outline"
-        >
+      <div className="min-h-36 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--background)">
+        <ButtonGroup orientation={orientation} size={size} attached={attached} dividers={dividers} variant="outline">
           <Button active={align === "left"} iconOnly aria-label="Align left" onClick={() => setAlign("left")}>
             <IconAlignLeft />
           </Button>
@@ -56,9 +33,9 @@ function ButtonGroupPlayground() {
         </ButtonGroup>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-start">
+      <div className="gap-4 flex flex-wrap items-center text-start">
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Orientation</span>
+          <span className="text-xs font-medium block text-(--color-grey-vibrant)">Orientation</span>
           <ButtonGroup size="xs" variant="outline">
             {ORIENTATIONS.map((o) => (
               <Button key={o} active={orientation === o} onClick={() => setOrientation(o)}>
@@ -69,7 +46,7 @@ function ButtonGroupPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Size</span>
+          <span className="text-xs font-medium block text-(--color-grey-vibrant)">Size</span>
           <ButtonGroup size="xs" variant="outline">
             {SIZES.map((s) => (
               <Button key={s} active={size === s} onClick={() => setSize(s)}>
@@ -80,14 +57,14 @@ function ButtonGroupPlayground() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Attached</span>
+          <span className="text-xs font-medium block text-(--color-grey-vibrant)">Attached</span>
           <Button size="xs" variant={attached ? "primary" : "outline"} onClick={() => setAttached((v) => !v)}>
             attached: {String(attached)}
           </Button>
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-(--color-grey-vibrant)">Dividers</span>
+          <span className="text-xs font-medium block text-(--color-grey-vibrant)">Dividers</span>
           <Button size="xs" variant={dividers ? "primary" : "outline"} onClick={() => setDividers((v) => !v)}>
             dividers: {String(dividers)}
           </Button>
@@ -100,14 +77,10 @@ function ButtonGroupPlayground() {
 function ButtonGroupSubcomponentsSection() {
   return (
     <section className="space-y-3 text-start">
-      <h3 className="font-heading text-lg font-semibold">
-        Subcomponents: ButtonGroupText &amp; ButtonGroupSeparator
-      </h3>
-      <div className="flex flex-col gap-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+      <h3 className="text-lg font-semibold font-heading">Subcomponents: ButtonGroupText &amp; ButtonGroupSeparator</h3>
+      <div className="gap-4 p-5 flex flex-col rounded-(--radius-lg) border border-(--border) bg-(--surface)">
         <div className="space-y-2">
-          <span className="block font-mono text-xs text-(--color-grey-vibrant)">
-            ButtonGroupText
-          </span>
+          <span className="text-xs block font-mono text-(--color-grey-vibrant)">ButtonGroupText</span>
           <ButtonGroup size="m" variant="outline">
             <ButtonGroupText>
               <IconLink className="size-4" />
@@ -120,10 +93,8 @@ function ButtonGroupSubcomponentsSection() {
         <Separator lineStyle="dashed" />
 
         <div className="space-y-2">
-          <span className="block font-mono text-xs text-(--color-grey-vibrant)">
-            ButtonGroupSeparator (Full vs Partial, Filled vs Outline)
-          </span>
-          <div className="flex flex-wrap items-center gap-4">
+          <span className="text-xs block font-mono text-(--color-grey-vibrant)">ButtonGroupSeparator (Full vs Partial, Filled vs Outline)</span>
+          <div className="gap-4 flex flex-wrap items-center">
             <ButtonGroup size="m" variant="primary">
               <Button startIcon={<IconDownload />}>Full</Button>
               <ButtonGroupSeparator length="full" />
@@ -166,11 +137,9 @@ export default function ButtonGroupShowcasePage() {
   return (
     <div className="space-y-8">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-semibold">Button Group</h2>
+        <h2 className="text-2xl font-semibold font-heading">Button Group</h2>
         <p className="text-sm text-(--color-grey-vibrant)">
-          Groups related <code className="font-mono">Button</code> actions with shared context
-          defaults alongside <code className="font-mono">ButtonGroupSeparator</code> and{" "}
-          <code className="font-mono">ButtonGroupText</code>.
+          Groups related <code className="font-mono">Button</code> actions with shared context defaults alongside <code className="font-mono">ButtonGroupSeparator</code> and <code className="font-mono">ButtonGroupText</code>.
         </p>
       </header>
 
@@ -180,11 +149,11 @@ export default function ButtonGroupShowcasePage() {
 
       {/* Sizes */}
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Sizes (Context Propagated)</h3>
-        <div className="flex flex-col gap-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+        <h3 className="text-lg font-semibold font-heading">Sizes (Context Propagated)</h3>
+        <div className="gap-4 p-5 flex flex-col rounded-(--radius-lg) border border-(--border) bg-(--surface)">
           {SIZES.map((s) => (
-            <div key={s} className="flex flex-wrap items-center gap-3">
-              <span className="w-8 font-mono text-xs text-(--color-grey-vibrant)">{s}</span>
+            <div key={s} className="gap-3 flex flex-wrap items-center">
+              <span className="w-8 text-xs font-mono text-(--color-grey-vibrant)">{s}</span>
               <ButtonGroup size={s} variant="outline">
                 <Button>First</Button>
                 <Button>Second</Button>
@@ -197,12 +166,10 @@ export default function ButtonGroupShowcasePage() {
 
       {/* Orientations */}
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Horizontal &amp; Vertical</h3>
-        <div className="flex flex-wrap items-start gap-8 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+        <h3 className="text-lg font-semibold font-heading">Horizontal &amp; Vertical</h3>
+        <div className="gap-8 p-5 flex flex-wrap items-start rounded-(--radius-lg) border border-(--border) bg-(--surface)">
           <div className="space-y-2">
-            <span className="block font-mono text-xs text-(--color-grey-vibrant)">
-              orientation=&quot;horizontal&quot;
-            </span>
+            <span className="text-xs block font-mono text-(--color-grey-vibrant)">orientation=&quot;horizontal&quot;</span>
             <ButtonGroup orientation="horizontal" variant="outline">
               <Button startIcon={<IconMinus />}>Decrease</Button>
               <Button startIcon={<IconPlus />}>Increase</Button>
@@ -210,9 +177,7 @@ export default function ButtonGroupShowcasePage() {
           </div>
 
           <div className="space-y-2">
-            <span className="block font-mono text-xs text-(--color-grey-vibrant)">
-              orientation=&quot;vertical&quot;
-            </span>
+            <span className="text-xs block font-mono text-(--color-grey-vibrant)">orientation=&quot;vertical&quot;</span>
             <ButtonGroup orientation="vertical" variant="outline">
               <Button>Top</Button>
               <Button>Middle</Button>

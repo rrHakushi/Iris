@@ -427,8 +427,7 @@ export class TesseractWebRtcMesh {
         const effectiveChunkSize = maxSctp && maxSctp > 0 ? Math.max(64 * 1024, Math.min(CHUNK_SIZE, Math.floor(maxSctp))) : CHUNK_SIZE
 
         let offset = 0
-        let nextBufferPromise: Promise<ArrayBuffer> | null =
-          spec.size > 0 ? spec.file.slice(0, Math.min(effectiveChunkSize, spec.size)).arrayBuffer() : null
+        let nextBufferPromise: Promise<ArrayBuffer> | null = spec.size > 0 ? spec.file.slice(0, Math.min(effectiveChunkSize, spec.size)).arrayBuffer() : null
 
         while (offset < spec.size) {
           if (control.cancelled) {

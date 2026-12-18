@@ -1,31 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  CopyButton,
-  Label,
-  PasswordStrength,
-  Slider,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  Text,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, Checkbox, CopyButton, Label, PasswordStrength, Slider, Tabs, TabsList, TabsTrigger, Text, toast } from "@NamelessLiberty/hephaestus"
 import { IconKey, IconRefresh, IconSparkles, IconTypography } from "@NamelessLiberty/hephaestus/icons"
-import {
-  calculatePasswordEntropy,
-  generatePassphrase,
-  generatePassword,
-  type PassphraseGeneratorOptions,
-  type PasswordGeneratorOptions,
-} from "@NamelessLiberty/akaromi"
+import { calculatePasswordEntropy, generatePassphrase, generatePassword, type PassphraseGeneratorOptions, type PasswordGeneratorOptions } from "@NamelessLiberty/akaromi"
 import { useTranslations } from "next-intl"
 type GeneratorMode = "password" | "passphrase"
 
@@ -68,14 +46,14 @@ export default function GeneratorPage() {
   const entropyInfo = useMemo(() => calculatePasswordEntropy(generatedValue), [generatedValue])
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col space-y-6 p-6">
+    <div className="max-w-4xl space-y-6 p-6 mx-auto flex w-full flex-1 flex-col">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/60 text-(--foreground)">
+      <div className="gap-3 flex flex-wrap items-center justify-between">
+        <div className="gap-2.5 flex items-center">
+          <div className="size-8 rounded-xl flex items-center justify-center border border-(--border) bg-(--accent)/60 text-(--foreground)">
             <IconSparkles className="size-4" />
           </div>
-          <h1 className="font-heading text-xl font-bold tracking-tight text-(--foreground)">{t("title")}</h1>
+          <h1 className="text-xl font-bold tracking-tight font-heading text-(--foreground)">{t("title")}</h1>
         </div>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as GeneratorMode)}>
@@ -95,28 +73,19 @@ export default function GeneratorPage() {
       {/* Main Output Box */}
       <Card size="l">
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0 flex-1 space-y-1">
+          <div className="gap-4 flex items-center justify-between">
+            <div className="min-w-0 space-y-1 flex-1">
               <Text size="xs" color="muted" weight="medium" className="tracking-wider uppercase">
                 Generated {mode === "password" ? "Password" : "Passphrase"}
               </Text>
-              <div className="font-mono text-lg font-semibold tracking-wide break-all text-(--foreground) select-all sm:text-2xl">
-                {generatedValue || "..."}
-              </div>
+              <div className="text-lg font-semibold tracking-wide sm:text-2xl font-mono break-all text-(--foreground) select-all">{generatedValue || "..."}</div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="gap-2 flex shrink-0 items-center">
               <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label={t("regenerate")}>
                 <IconRefresh />
               </Button>
-              <CopyButton
-                value={generatedValue}
-                variant="primary"
-                size="l"
-                label="Copy"
-                copiedLabel="Copied"
-                onCopy={() => toast.success("Copied to clipboard")}
-              />
+              <CopyButton value={generatedValue} variant="primary" size="l" label="Copy" copiedLabel="Copied" onCopy={() => toast.success("Copied to clipboard")} />
             </div>
           </div>
 
@@ -141,9 +110,9 @@ export default function GeneratorPage() {
             <div className="space-y-5">
               {/* Length Slider up to 256 */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="text-xs flex items-center justify-between">
                   <Label size="s">{t("passwordLength")}</Label>
-                  <span className="font-mono font-bold text-(--foreground)">{pwdOptions.length} characters</span>
+                  <span className="font-bold font-mono text-(--foreground)">{pwdOptions.length} characters</span>
                 </div>
                 <Slider
                   min={8}
@@ -164,12 +133,9 @@ export default function GeneratorPage() {
               </div>
 
               {/* Checkbox Toggles */}
-              <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                  <Checkbox
-                    checked={pwdOptions.uppercase}
-                    onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, uppercase: checked })}
-                  />
+              <div className="gap-3 pt-2 sm:grid-cols-2 grid grid-cols-1">
+                <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                  <Checkbox checked={pwdOptions.uppercase} onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, uppercase: checked })} />
                   <div>
                     <Text size="xs" weight="semibold">
                       Uppercase Letters (A-Z)
@@ -178,11 +144,8 @@ export default function GeneratorPage() {
                   </div>
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                  <Checkbox
-                    checked={pwdOptions.lowercase}
-                    onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, lowercase: checked })}
-                  />
+                <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                  <Checkbox checked={pwdOptions.lowercase} onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, lowercase: checked })} />
                   <div>
                     <Text size="xs" weight="semibold">
                       Lowercase Letters (a-z)
@@ -191,11 +154,8 @@ export default function GeneratorPage() {
                   </div>
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                  <Checkbox
-                    checked={pwdOptions.numbers}
-                    onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, numbers: checked })}
-                  />
+                <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                  <Checkbox checked={pwdOptions.numbers} onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, numbers: checked })} />
                   <div>
                     <Text size="xs" weight="semibold">
                       Numbers (0-9)
@@ -204,11 +164,8 @@ export default function GeneratorPage() {
                   </div>
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                  <Checkbox
-                    checked={pwdOptions.symbols}
-                    onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, symbols: checked })}
-                  />
+                <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                  <Checkbox checked={pwdOptions.symbols} onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, symbols: checked })} />
                   <div>
                     <Text size="xs" weight="semibold">
                       Special Symbols
@@ -218,11 +175,8 @@ export default function GeneratorPage() {
                 </label>
               </div>
 
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                <Checkbox
-                  checked={pwdOptions.avoidAmbiguous}
-                  onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, avoidAmbiguous: checked })}
-                />
+              <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                <Checkbox checked={pwdOptions.avoidAmbiguous} onCheckedChange={(checked) => setPwdOptions({ ...pwdOptions, avoidAmbiguous: checked })} />
                 <div>
                   <Text size="xs" weight="semibold">
                     Avoid Ambiguous Characters
@@ -239,9 +193,9 @@ export default function GeneratorPage() {
             <div className="space-y-5">
               {/* Word Count Slider up to 32 */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="text-xs flex items-center justify-between">
                   <Label size="s">{t("numberOfWords")}</Label>
-                  <span className="font-mono font-bold text-(--foreground)">{phraseOptions.wordCount} words</span>
+                  <span className="font-bold font-mono text-(--foreground)">{phraseOptions.wordCount} words</span>
                 </div>
                 <Slider
                   min={3}
@@ -264,16 +218,9 @@ export default function GeneratorPage() {
               {/* Separator selector */}
               <div className="space-y-1.5">
                 <Label size="s">{t("wordSeparator")}</Label>
-                <div className="flex flex-wrap gap-2">
+                <div className="gap-2 flex flex-wrap">
                   {["-", "_", " ", ".", "/"].map((sep) => (
-                    <Button
-                      key={sep}
-                      type="button"
-                      size="s"
-                      variant={phraseOptions.separator === sep ? "primary" : "outline"}
-                      onClick={() => setPhraseOptions({ ...phraseOptions, separator: sep })}
-                      className="font-mono"
-                    >
+                    <Button key={sep} type="button" size="s" variant={phraseOptions.separator === sep ? "primary" : "outline"} onClick={() => setPhraseOptions({ ...phraseOptions, separator: sep })} className="font-mono">
                       {sep === " " ? "space" : sep}
                     </Button>
                   ))}
@@ -281,12 +228,9 @@ export default function GeneratorPage() {
               </div>
 
               {/* Toggles */}
-              <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                  <Checkbox
-                    checked={phraseOptions.capitalize}
-                    onCheckedChange={(checked) => setPhraseOptions({ ...phraseOptions, capitalize: checked })}
-                  />
+              <div className="gap-3 pt-2 sm:grid-cols-2 grid grid-cols-1">
+                <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                  <Checkbox checked={phraseOptions.capitalize} onCheckedChange={(checked) => setPhraseOptions({ ...phraseOptions, capitalize: checked })} />
                   <div>
                     <Text size="xs" weight="semibold">
                       Capitalize Words
@@ -297,11 +241,8 @@ export default function GeneratorPage() {
                   </div>
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-                  <Checkbox
-                    checked={phraseOptions.includeNumber}
-                    onCheckedChange={(checked) => setPhraseOptions({ ...phraseOptions, includeNumber: checked })}
-                  />
+                <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+                  <Checkbox checked={phraseOptions.includeNumber} onCheckedChange={(checked) => setPhraseOptions({ ...phraseOptions, includeNumber: checked })} />
                   <div>
                     <Text size="xs" weight="semibold">
                       Include Random Number

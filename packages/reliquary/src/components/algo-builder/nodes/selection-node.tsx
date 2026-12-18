@@ -14,9 +14,9 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="gap-3 sm:grid-cols-3 grid grid-cols-1">
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-grey-vibrant">Branch Mode</label>
+          <label className="font-medium text-[11px] text-grey-vibrant">Branch Mode</label>
           <select
             value={node.selectionMode ?? "if_else"}
             onChange={(e) => {
@@ -35,7 +35,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
                     : node.cases,
               })
             }}
-            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs"
+            className="h-9 border-input px-3 py-1 text-xs shadow-xs flex w-full rounded-md border bg-background"
           >
             <option value="if_else">If / Else</option>
             <option value="switch">Switch / Case</option>
@@ -43,7 +43,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
         </div>
 
         <div className="space-y-1 sm:col-span-2">
-          <label className="text-[11px] font-medium text-grey-vibrant">Title</label>
+          <label className="font-medium text-[11px] text-grey-vibrant">Title</label>
           <Input value={node.title ?? ""} onChange={(e) => patch({ title: e.target.value })} placeholder="Selection title..." className="h-9 text-xs" />
         </div>
       </div>
@@ -61,7 +61,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       {node.selectionMode === "switch" && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-grey-vibrant">Switch Cases</span>
+            <span className="font-medium text-[11px] text-grey-vibrant">Switch Cases</span>
             <Button
               type="button"
               size="s"
@@ -86,7 +86,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
           </div>
           <div className="space-y-1.5">
             {(node.cases ?? []).map((c, idx) => (
-              <div key={c.id} className="flex items-center gap-2">
+              <div key={c.id} className="gap-2 flex items-center">
                 <Input
                   value={c.label}
                   onChange={(e) => {
@@ -94,7 +94,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
                     nextCases[idx] = { ...c, label: e.target.value }
                     patch({ cases: nextCases })
                   }}
-                  className="h-8 font-mono text-xs"
+                  className="h-8 text-xs font-mono"
                 />
                 <Button
                   type="button"
@@ -116,7 +116,7 @@ export function SelectionNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       )}
 
       <div className="space-y-1">
-        <label className="text-[11px] font-medium text-grey-vibrant">Description</label>
+        <label className="font-medium text-[11px] text-grey-vibrant">Description</label>
         <Textarea value={node.description ?? ""} onChange={(e) => patch({ description: e.target.value })} placeholder="Describe branching logic..." rows={2} className="text-xs" />
       </div>
     </div>

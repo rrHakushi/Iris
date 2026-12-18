@@ -341,32 +341,32 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
   const totalFavoritesCount = Object.values(favoritesData).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0)
 
   return (
-    <div className="flex flex-col gap-8 pb-8">
+    <div className="gap-8 pb-8 flex flex-col">
       {isLoading ? (
-        <div className="flex flex-col gap-6">
+        <div className="gap-6 flex flex-col">
           {[1, 2, 3].map((sectionIdx) => (
-            <div key={sectionIdx} className="flex animate-pulse flex-col gap-3 py-2">
-              <div className="flex items-center gap-2 border-b border-border/40 pb-2.5">
+            <div key={sectionIdx} className="animate-pulse gap-3 py-2 flex flex-col">
+              <div className="gap-2 pb-2.5 flex items-center border-b border-border/40">
                 <div className="size-5 rounded-md bg-accent/60" />
                 <div className="h-5 w-28 rounded bg-accent/60" />
               </div>
-              <div className="flex gap-2.5 overflow-hidden">
+              <div className="gap-2.5 flex overflow-hidden">
                 {[1, 2, 3, 4, 5, 6].map((cardIdx) => (
-                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-accent/20" />
+                  <div key={cardIdx} className="rounded-2xl aspect-2/3 w-[140px] shrink-0 border border-border/20 bg-accent/20" />
                 ))}
               </div>
             </div>
           ))}
         </div>
       ) : totalFavoritesCount === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
+        <div className="gap-2 rounded-2xl py-16 flex flex-col items-center justify-center border border-dashed border-border/60 bg-surface/20 text-center">
           <IconHeart className="size-8 text-grey-vibrant/40" />
-          <h4 className="font-heading text-sm font-bold text-foreground">{t("noFavorites")}</h4>
+          <h4 className="text-sm font-bold font-heading text-foreground">{t("noFavorites")}</h4>
           <p className="text-xs text-grey-vibrant">@{username} hasn&apos;t added any items to their favorites yet.</p>
         </div>
       ) : (
         /* Show all categories at once using same dropdowns as homepage */
-        <div className="flex flex-col gap-8">
+        <div className="gap-8 flex flex-col">
           {FAVORITE_CATEGORIES.map((cat) => {
             const items = favoritesData[cat.id] || []
             if (items.length === 0) return null
@@ -377,7 +377,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
             const SectionIcon = cat.icon
 
             return (
-              <section key={cat.id} aria-label={`${cat.name} favorites`} className="flex flex-col gap-3">
+              <section key={cat.id} aria-label={`${cat.name} favorites`} className="gap-3 flex flex-col">
                 <BorealisSectionHeader
                   title={cat.name}
                   count={items.length}
@@ -392,7 +392,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
                         size="s"
                         onClick={() => setExpandedSections((prev) => ({ ...prev, [cat.id]: !prev[cat.id] }))}
                         endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
-                        className="h-7 shrink-0 px-2.5 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
+                        className="h-7 px-2.5 text-xs shrink-0 text-(--color-grey-vibrant) hover:text-(--foreground)"
                       >
                         {isExpanded ? "Show less" : "Show more"}
                       </Button>
@@ -407,9 +407,7 @@ export function FavoritesTab({ username, userId, isOwner }: FavoritesTabProps): 
                     grid={isExpanded}
                     slideStep={3}
                     contentClassName={isExpanded ? "grid-cols-[repeat(auto-fill,10rem)]" : undefined}
-                    onOverflowChange={(over) =>
-                      setOverflowSections((prev) => (prev[cat.id] === over ? prev : { ...prev, [cat.id]: over }))
-                    }
+                    onOverflowChange={(over) => setOverflowSections((prev) => (prev[cat.id] === over ? prev : { ...prev, [cat.id]: over }))}
                     className="w-full"
                   >
                     {items.map((fav, idx) => {

@@ -9,10 +9,7 @@ const PERCENTAGE_MULTIPLIER = 100
 /**
  * Tracks scroll position on `main` / `window` and returns `true` when near the top of the page.
  */
-export function useDockScrollVisibility(
-  enabled: boolean,
-  resetKey?: string
-): boolean {
+export function useDockScrollVisibility(enabled: boolean, resetKey?: string): boolean {
   const [visible, setVisible] = React.useState(true)
   const visibleRef = React.useRef(true)
 
@@ -33,14 +30,8 @@ export function useDockScrollVisibility(
       let maxScroll: number
       const target = event?.target
 
-      if (
-        target instanceof HTMLElement &&
-        target !== document.documentElement &&
-        target !== document.body
-      ) {
-        const isMain =
-          target.tagName === "MAIN" ||
-          target.getAttribute("data-slot") === "sidebar-inset"
+      if (target instanceof HTMLElement && target !== document.documentElement && target !== document.body) {
+        const isMain = target.tagName === "MAIN" || target.getAttribute("data-slot") === "sidebar-inset"
         if (!isMain && target.scrollHeight <= window.innerHeight) {
           return
         }
@@ -49,9 +40,7 @@ export function useDockScrollVisibility(
       } else {
         const doc = document.documentElement
         scrollTop = window.scrollY || doc.scrollTop || 0
-        maxScroll =
-          Math.max(doc.scrollHeight, document.body.scrollHeight) -
-          (window.innerHeight || doc.clientHeight)
+        maxScroll = Math.max(doc.scrollHeight, document.body.scrollHeight) - (window.innerHeight || doc.clientHeight)
       }
 
       let nextVisible = visibleRef.current

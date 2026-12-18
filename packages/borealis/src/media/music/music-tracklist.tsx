@@ -105,7 +105,7 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
 
   if (tracks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-10 text-center">
+      <div className="rounded-2xl py-10 flex flex-col items-center justify-center border border-dashed border-border/60 text-center">
         <IconDisc className="size-8 text-grey-vibrant/40" aria-hidden="true" />
         <p className="mt-2 text-sm text-grey-vibrant">{t("noTracksAvailable")}</p>
       </div>
@@ -113,36 +113,36 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
+    <div className={cn("gap-6 flex flex-col", className)}>
       {displayedDiscs.map(([discNumber, discTracks]) => (
-        <div key={discNumber} className="flex flex-col gap-2.5">
+        <div key={discNumber} className="gap-2.5 flex flex-col">
           {discs.length > 1 && (
-            <div className="flex items-center gap-2 px-1 text-xs font-semibold text-grey-vibrant">
+            <div className="gap-2 px-1 text-xs font-semibold flex items-center text-grey-vibrant">
               <IconDisc className="size-3.5 text-primary-vibrant" aria-hidden="true" />
               <span>Disc {discNumber}</span>
               <span className="text-grey-vibrant/60">• {discTracks.length} tracks</span>
             </div>
           )}
 
-          <div className="divide-y divide-border/20 overflow-hidden rounded-2xl border border-border/40 bg-surface/60 shadow-xs">
+          <div className="rounded-2xl shadow-xs divide-y divide-border/20 overflow-hidden border border-border/40 bg-surface/60">
             {discTracks.map((track, idx) => {
               const trackNum = track.trackNumber ?? idx + 1
               const isPlaying = playingTrackId === track.id
               const hasPreview = Boolean(track.audioPreviewUrl)
 
               return (
-                <div key={track.id} className="group relative flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-accent/40 sm:px-4">
+                <div key={track.id} className="group gap-3 px-3.5 py-2.5 sm:px-4 relative flex items-center justify-between transition-colors hover:bg-accent/40">
                   {/* Left Column: Track Number / Play Button & Title */}
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="min-w-0 gap-3 flex flex-1 items-center">
                     {/* Track Number / Audio Preview Toggle */}
-                    <div className="flex size-7 shrink-0 items-center justify-center">
+                    <div className="size-7 flex shrink-0 items-center justify-center">
                       {hasPreview ? (
                         <button
                           type="button"
                           onClick={(e) => handleTogglePlay(e, track)}
                           className={cn(
-                            "flex size-7 items-center justify-center rounded-full transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                            isPlaying ? "scale-105 bg-primary-vibrant text-primary-vibrant-foreground shadow-xs" : "text-grey-vibrant group-hover:scale-105 hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
+                            "size-7 flex items-center justify-center rounded-full transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+                            isPlaying ? "text-primary-vibrant-foreground shadow-xs scale-105 bg-primary-vibrant" : "text-grey-vibrant group-hover:scale-105 hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
                           )}
                           title={isPlaying ? "Pause Preview" : "Play 30s Preview"}
                           aria-label={isPlaying ? `Pause preview of ${track.titlePrimary}` : `Play preview of ${track.titlePrimary}`}
@@ -151,26 +151,26 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                             <IconPlayerPause className="size-3.5 fill-current" aria-hidden="true" />
                           ) : (
                             <>
-                              <span className="font-mono text-xs text-grey-vibrant group-hover:hidden">{trackNum}</span>
-                              <IconPlayerPlay className="hidden size-3.5 fill-current ps-0.5 group-hover:block" aria-hidden="true" />
+                              <span className="text-xs font-mono text-grey-vibrant group-hover:hidden">{trackNum}</span>
+                              <IconPlayerPlay className="size-3.5 ps-0.5 hidden fill-current group-hover:block" aria-hidden="true" />
                             </>
                           )}
                         </button>
                       ) : (
-                        <span className="font-mono text-xs text-grey-vibrant/80">{trackNum}</span>
+                        <span className="text-xs font-mono text-grey-vibrant/80">{trackNum}</span>
                       )}
                     </div>
 
                     {/* Track Title and Artist */}
-                    <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="min-w-0 flex flex-1 flex-col">
                       {disableTrackLinks ? (
-                        <span className="truncate text-sm font-medium text-foreground" title={track.titlePrimary}>
+                        <span className="text-sm font-medium truncate text-foreground" title={track.titlePrimary}>
                           {track.titlePrimary}
                         </span>
                       ) : (
                         <Link
                           href={`/borealis/music/tracks/${track.id}`}
-                          className="truncate text-sm font-medium text-foreground transition-colors hover:text-primary-vibrant focus-visible:underline focus-visible:outline-hidden"
+                          className="text-sm font-medium truncate text-foreground transition-colors hover:text-primary-vibrant focus-visible:underline focus-visible:outline-hidden"
                           title={track.titlePrimary}
                         >
                           {track.titlePrimary}
@@ -178,27 +178,27 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
                       )}
                       {track.artistName &&
                         (track.artistPersonId || albumArtistPersonId ? (
-                          <Link href={`/borealis/people/${track.artistPersonId || albumArtistPersonId}`} className="truncate text-xs text-grey-vibrant transition-colors hover:text-primary-vibrant hover:underline">
+                          <Link href={`/borealis/people/${track.artistPersonId || albumArtistPersonId}`} className="text-xs truncate text-grey-vibrant transition-colors hover:text-primary-vibrant hover:underline">
                             {track.artistName}
                           </Link>
                         ) : (
-                          <span className="truncate text-xs text-grey-vibrant">{track.artistName}</span>
+                          <span className="text-xs truncate text-grey-vibrant">{track.artistName}</span>
                         ))}
                     </div>
                   </div>
 
                   {/* Right Column: Duration and Link Arrow */}
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="gap-3 flex shrink-0 items-center">
                     {hasPreview && (
-                      <Badge variant="secondary" className="hidden h-4 px-1.5 py-0 font-mono text-[10px] sm:inline-flex">
+                      <Badge variant="secondary" className="h-4 px-1.5 py-0 sm:inline-flex hidden font-mono text-[10px]">
                         Preview
                       </Badge>
                     )}
-                    <span className="font-mono text-xs text-grey-vibrant tabular-nums">{formatDuration(track.duration)}</span>
+                    <span className="text-xs font-mono text-grey-vibrant tabular-nums">{formatDuration(track.duration)}</span>
                     {!disableTrackLinks && (
                       <Link
                         href={`/borealis/music/tracks/${track.id}`}
-                        className="rounded-lg p-1 text-grey-vibrant/60 transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                        className="p-1 rounded-lg text-grey-vibrant/60 transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                         aria-label={`View track details for ${track.titlePrimary}`}
                       >
                         <IconMusic className="size-4" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, classN
       ))}
 
       {hasMoreTracks && onViewAll && (
-        <div className="flex justify-center pt-1">
+        <div className="pt-1 flex justify-center">
           <Button variant="outline" size="s" onClick={onViewAll} className="gap-1.5 rounded-2xl text-xs font-medium">
             <span>View all {totalTracksCount} tracks</span>
           </Button>

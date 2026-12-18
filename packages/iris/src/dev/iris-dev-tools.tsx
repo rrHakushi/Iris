@@ -335,17 +335,17 @@ export function IrisDevTools({ appState }: IrisDevToolsProps = {}) {
           type="button"
           onPointerDown={onCirclePointerDown}
           style={{ left: circlePos.x, top: circlePos.y }}
-          className="fixed z-50 flex size-11 cursor-grab items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-950/90 text-zinc-100 shadow-xl backdrop-blur-md transition-transform hover:scale-105 hover:border-zinc-500 active:scale-95 active:cursor-grabbing"
+          className="size-11 border-zinc-700/80 bg-zinc-950/90 text-zinc-100 shadow-xl backdrop-blur-md hover:border-zinc-500 fixed z-50 flex cursor-grab items-center justify-center rounded-full border transition-transform hover:scale-105 active:scale-95 active:cursor-grabbing"
           title="Open IRIS DevTools (Ctrl+Shift+D) — Drag to move"
           aria-label="Open IRIS DevTools"
         >
           <IconTool className="size-5 text-zinc-200" />
           {totalErrors > 0 ? (
-            <span className="absolute -end-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow">{totalErrors > 99 ? "99+" : totalErrors}</span>
+            <span className="-end-1 -top-1 min-w-4 bg-rose-500 px-1 font-bold text-white shadow absolute flex items-center justify-center rounded-full text-[9px]">{totalErrors > 99 ? "99+" : totalErrors}</span>
           ) : warnCount > 0 ? (
-            <span className="absolute -end-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-black shadow">{warnCount}</span>
+            <span className="-end-1 -top-1 min-w-4 bg-amber-500 px-1 font-bold text-black shadow absolute flex items-center justify-center rounded-full text-[9px]">{warnCount}</span>
           ) : (
-            <span className="absolute end-0.5 top-0.5 size-2.5 rounded-full border border-zinc-950 bg-emerald-500" />
+            <span className="end-0.5 top-0.5 size-2.5 border-zinc-950 bg-emerald-500 absolute rounded-full border" />
           )}
         </button>
       )}
@@ -368,49 +368,44 @@ export function IrisDevTools({ appState }: IrisDevToolsProps = {}) {
                   height: winRect.height,
                 }
           }
-          className="fixed z-50 flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-background/98 shadow-2xl backdrop-blur-xl"
+          className="rounded-xl border-zinc-800 shadow-2xl backdrop-blur-xl fixed z-50 flex flex-col overflow-hidden border bg-background/98"
         >
           {/* Draggable Titlebar */}
-          <div onPointerDown={onTitlePointerDown} className={cn("flex items-center justify-between gap-2 border-b border-border/70 bg-accent/30 px-3 py-2 select-none", !isMaximized && "cursor-move")}>
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="flex size-6 shrink-0 items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200">
+          <div onPointerDown={onTitlePointerDown} className={cn("gap-2 px-3 py-2 flex items-center justify-between border-b border-border/70 bg-accent/30 select-none", !isMaximized && "cursor-move")}>
+            <div className="min-w-0 gap-2 flex items-center">
+              <div className="size-6 border-zinc-700 bg-zinc-900 text-zinc-200 flex shrink-0 items-center justify-center rounded-md border">
                 <IconTool className="size-3.5" />
               </div>
-              <span className="truncate font-mono text-xs font-semibold text-foreground">IRIS DevTools</span>
-              <span className="rounded border border-zinc-700 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-zinc-300 uppercase">DEV</span>
+              <span className="text-xs font-semibold truncate font-mono text-foreground">IRIS DevTools</span>
+              <span className="rounded border-zinc-700 bg-zinc-800/80 px-1.5 py-0.5 font-semibold text-zinc-300 border font-mono text-[9px] uppercase">DEV</span>
             </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setIsMaximized((v) => !v)}
-                className="rounded-md p-1 text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
-                title={isMaximized ? "Restore window" : "Maximize window"}
-              >
+            <div className="gap-1 flex items-center">
+              <button type="button" onClick={() => setIsMaximized((v) => !v)} className="p-1 rounded-md text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground" title={isMaximized ? "Restore window" : "Maximize window"}>
                 {isMaximized ? <IconMinimize className="size-3.5" /> : <IconMaximize className="size-3.5" />}
               </button>
-              <button type="button" onClick={() => setIsOpen(false)} className="rounded-md p-1 text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground" title="Close DevTools (Ctrl+Shift+D)">
+              <button type="button" onClick={() => setIsOpen(false)} className="p-1 rounded-md text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground" title="Close DevTools (Ctrl+Shift+D)">
                 <IconX className="size-3.5" />
               </button>
             </div>
           </div>
 
           {/* Tab Bar */}
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-border/70 bg-accent/15 px-2 py-1.5">
+          <div className="gap-1 px-2 py-1.5 flex items-center overflow-x-auto border-b border-border/70 bg-accent/15">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors",
-                  activeTab === tab.id ? "bg-background font-semibold text-foreground shadow-xs" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
+                  "gap-1.5 px-2.5 py-1 flex shrink-0 items-center rounded-md font-mono text-[11px] transition-colors",
+                  activeTab === tab.id ? "font-semibold shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
                 )}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
-                  <span className={cn("py-0.2 rounded px-1 text-[9px] font-bold", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-accent text-grey-vibrant")}>
+                  <span className={cn("py-0.2 rounded px-1 font-bold text-[9px]", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-accent text-grey-vibrant")}>
                     {tab.badge}
                   </span>
                 )}
@@ -430,8 +425,8 @@ export function IrisDevTools({ appState }: IrisDevToolsProps = {}) {
 
           {/* Resize Handle (bottom-right) */}
           {!isMaximized && (
-            <div onPointerDown={onResizePointerDown} className="absolute end-0 bottom-0 size-4 cursor-nwse-resize" title="Drag to resize">
-              <svg viewBox="0 0 12 12" className="size-full p-0.5 text-grey-vibrant/60" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <div onPointerDown={onResizePointerDown} className="end-0 bottom-0 size-4 absolute cursor-nwse-resize" title="Drag to resize">
+              <svg viewBox="0 0 12 12" className="p-0.5 size-full text-grey-vibrant/60" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M10 4L4 10M10 8L8 10" />
               </svg>
             </div>

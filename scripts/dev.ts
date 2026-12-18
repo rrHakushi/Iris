@@ -30,8 +30,7 @@ function normalizeTargetConfig(value: DevTargetConfig): { enabled: boolean; infi
   if (!value || typeof value !== "object") {
     return { enabled: false, infisical: null }
   }
-  const infisical =
-    typeof value.infisical === "string" && value.infisical.trim().length > 0 ? value.infisical.trim() : null
+  const infisical = typeof value.infisical === "string" && value.infisical.trim().length > 0 ? value.infisical.trim() : null
   return {
     enabled: value.enabled === true,
     infisical,
@@ -133,7 +132,7 @@ if (import.meta.main) {
         ...process.env,
         ...(command.managedEnv ? { IRIS_INFISICAL_MANAGED: "1" } : {}),
       },
-    }),
+    })
   )
 
   const shutdown = () => {

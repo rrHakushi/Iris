@@ -109,10 +109,10 @@ export function StoragePanel() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="min-h-0 flex h-full flex-col">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/70 px-3 py-2">
-        <div className="flex items-center rounded-md border border-border bg-accent/40 p-0.5 text-[11px]">
+      <div className="gap-2 px-3 py-2 flex flex-wrap items-center border-b border-border/70">
+        <div className="p-0.5 flex items-center rounded-md border border-border bg-accent/40 text-[11px]">
           {(
             [
               { id: "local", label: "localStorage" },
@@ -124,7 +124,7 @@ export function StoragePanel() {
               key={item.id}
               type="button"
               onClick={() => setKind(item.id)}
-              className={cn("rounded px-2 py-0.5 font-mono transition-colors", kind === item.id ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground")}
+              className={cn("rounded px-2 py-0.5 font-mono transition-colors", kind === item.id ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
             >
               {item.label}
             </button>
@@ -132,10 +132,10 @@ export function StoragePanel() {
         </div>
 
         <div className="relative min-w-[140px] flex-1">
-          <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter keys..." className="h-7 ps-8 pe-7 font-mono text-xs" />
+          <IconSearch className="start-2.5 size-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter keys..." className="h-7 ps-8 pe-7 text-xs font-mono" />
           {query && (
-            <button type="button" onClick={() => setQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-grey-vibrant hover:text-foreground">
+            <button type="button" onClick={() => setQuery("")} className="end-2 absolute top-1/2 -translate-y-1/2 text-grey-vibrant hover:text-foreground">
               <IconX className="size-3" />
             </button>
           )}
@@ -153,9 +153,9 @@ export function StoragePanel() {
 
       {/* Add Form */}
       {adding && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-border/70 bg-accent/30 px-3 py-2">
-          <Input value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="Key" className="h-7 min-w-[120px] flex-1 font-mono text-xs" />
-          <Input value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="Value" className="h-7 min-w-[160px] flex-[2] font-mono text-xs" />
+        <div className="gap-2 px-3 py-2 flex flex-wrap items-center border-b border-border/70 bg-accent/30">
+          <Input value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="Key" className="h-7 text-xs min-w-[120px] flex-1 font-mono" />
+          <Input value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="Value" className="h-7 text-xs min-w-[160px] flex-[2] font-mono" />
           <Button size="xs" onClick={handleAdd} className="h-7 px-2.5 text-xs">
             Save
           </Button>
@@ -168,17 +168,17 @@ export function StoragePanel() {
       {/* Entries */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="flex h-full items-center justify-center p-6 font-mono text-xs text-grey-vibrant">No entries found.</div>
+          <div className="p-6 text-xs flex h-full items-center justify-center font-mono text-grey-vibrant">No entries found.</div>
         ) : (
           filtered.map((entry) => {
             const isEditing = editingKey === entry.key
             return (
-              <div key={entry.key} className="flex items-start gap-2 border-b border-border/40 px-3 py-2 font-mono text-[11px] hover:bg-accent/30">
-                <span className="w-1/3 shrink-0 truncate font-semibold text-foreground">{entry.key}</span>
+              <div key={entry.key} className="gap-2 px-3 py-2 flex items-start border-b border-border/40 font-mono text-[11px] hover:bg-accent/30">
+                <span className="font-semibold w-1/3 shrink-0 truncate text-foreground">{entry.key}</span>
 
                 <div className="min-w-0 flex-1">
                   {isEditing ? (
-                    <div className="flex items-center gap-1.5">
+                    <div className="gap-1.5 flex items-center">
                       <Input value={editValue} onChange={(e) => setEditValue(e.target.value)} className="h-6 flex-1 font-mono text-[11px]" />
                       <button type="button" onClick={() => handleSaveEdit(entry.key)} className="rounded p-1 text-emerald-400 hover:bg-accent" title="Save">
                         <IconCheck className="size-3.5" />
@@ -193,7 +193,7 @@ export function StoragePanel() {
                 </div>
 
                 {!isEditing && (
-                  <div className="flex shrink-0 items-center gap-0.5">
+                  <div className="gap-0.5 flex shrink-0 items-center">
                     <button
                       type="button"
                       onClick={() => {
@@ -205,7 +205,7 @@ export function StoragePanel() {
                     >
                       <IconEdit className="size-3.5" />
                     </button>
-                    <button type="button" onClick={() => handleDelete(entry.key)} className="rounded p-1 text-grey-vibrant hover:bg-accent hover:text-rose-400" title="Delete">
+                    <button type="button" onClick={() => handleDelete(entry.key)} className="rounded p-1 hover:text-rose-400 text-grey-vibrant hover:bg-accent" title="Delete">
                       <IconTrash className="size-3.5" />
                     </button>
                   </div>

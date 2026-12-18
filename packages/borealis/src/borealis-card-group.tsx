@@ -1,14 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  CardGroup,
-  type CardGroupControlsPlacement,
-  type CardGroupOrientation,
-  type CardGroupProps,
-  type CardGroupTitlePosition,
-  type CardGroupVariant,
-} from "@NamelessLiberty/hephaestus"
+import { CardGroup, type CardGroupControlsPlacement, type CardGroupOrientation, type CardGroupProps, type CardGroupTitlePosition, type CardGroupVariant } from "@NamelessLiberty/hephaestus"
 
 export type BorealisCardGroupOrientation = CardGroupOrientation
 export type BorealisCardGroupVariant = CardGroupVariant

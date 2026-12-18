@@ -179,7 +179,7 @@ export function CalendarPageClient() {
 
   return (
     <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
-      <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 pb-32 sm:gap-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
+      <div className="gap-5 px-4 py-4 pb-32 sm:gap-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8 mx-auto flex w-full max-w-[84rem] flex-1 flex-col">
         {/* Header Navigation & Filters */}
         <CalendarHeader
           currentDate={currentDate}
@@ -200,9 +200,9 @@ export function CalendarPageClient() {
 
         {/* Content Area with Loading Skeleton */}
         {isLoading ? (
-          <div className="flex flex-1 flex-col gap-3">
+          <div className="gap-3 flex flex-1 flex-col">
             {isMobile ? (
-              <div className="flex flex-col gap-3">
+              <div className="gap-3 flex flex-col">
                 <Skeleton className="h-64 w-full" />
                 <Skeleton className="h-20 w-full" />
                 <Skeleton className="h-20 w-full" />
@@ -210,12 +210,12 @@ export function CalendarPageClient() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-7 gap-2">
+                <div className="gap-2 grid grid-cols-7">
                   {Array.from({ length: 7 }).map((_, i) => (
                     <Skeleton key={i} className="h-8 w-full" />
                   ))}
                 </div>
-                <div className="grid grid-cols-7 gap-2">
+                <div className="gap-2 grid grid-cols-7">
                   {Array.from({ length: 35 }).map((_, i) => (
                     <Skeleton key={i} className="h-28 w-full" />
                   ))}

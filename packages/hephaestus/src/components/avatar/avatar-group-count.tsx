@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils"
 import type { AvatarSize } from "./avatar-context"
 
 const avatarGroupCountVariants = cva(
-  "relative inline-flex shrink-0 items-center justify-center rounded-(--radius-md) bg-(--surface) font-mono font-medium text-(--color-grey-vibrant) ring-2 ring-(--background) border border-(--border) select-none",
+  "font-medium relative inline-flex shrink-0 items-center justify-center rounded-(--radius-md) border border-(--border) bg-(--surface) font-mono text-(--color-grey-vibrant) ring-2 ring-(--background) select-none",
   {
     variants: {
       size: {
@@ -28,9 +28,7 @@ const avatarGroupCountVariants = cva(
 /**
  * Props accepted by {@link AvatarGroupCount}.
  */
-export interface AvatarGroupCountProps
-  extends React.ComponentPropsWithoutRef<"div">,
-    VariantProps<typeof avatarGroupCountVariants> {
+export interface AvatarGroupCountProps extends React.ComponentPropsWithoutRef<"div">, VariantProps<typeof avatarGroupCountVariants> {
   /** Dimensions matching sibling {@link Avatar}s. Defaults to `"m"`. */
   size?: AvatarSize
 }
@@ -38,16 +36,6 @@ export interface AvatarGroupCountProps
 /**
  * Overflow counter chip rendered at the end of an {@link AvatarGroup} (e.g. `+4`).
  */
-export function AvatarGroupCount({
-  className,
-  size = "m",
-  ...props
-}: AvatarGroupCountProps) {
-  return (
-    <div
-      data-slot="avatar-group-count"
-      className={cn(avatarGroupCountVariants({ size }), className)}
-      {...props}
-    />
-  )
+export function AvatarGroupCount({ className, size = "m", ...props }: AvatarGroupCountProps) {
+  return <div data-slot="avatar-group-count" className={cn(avatarGroupCountVariants({ size }), className)} {...props} />
 }

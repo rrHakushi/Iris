@@ -26,42 +26,42 @@ export function ShelfApprovalDialog() {
     >
       <DialogContent>
         {request && (
-        <>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <IconShieldLock className="size-4 text-amber-500" />
-              <span>{t("shelfApproval.title")}</span>
-            </DialogTitle>
-            <DialogDescription>
-              {t("shelfApproval.subtitle", {
-                peer: request.fromAlias,
-              })}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-(--accent)/40 px-3 py-2.5 text-xs">
-            <div className="min-w-0">
-              <p className="truncate font-medium text-foreground">{request.itemNames.join(", ")}</p>
-              <p className="text-[11px] text-(--color-grey-vibrant)">
-                {t("common.folderSummary", {
-                  count: request.fileCount,
-                  size: formatBytes(request.totalBytes),
+          <>
+            <DialogHeader>
+              <DialogTitle className="gap-2 flex items-center">
+                <IconShieldLock className="size-4 text-amber-500" />
+                <span>{t("shelfApproval.title")}</span>
+              </DialogTitle>
+              <DialogDescription>
+                {t("shelfApproval.subtitle", {
+                  peer: request.fromAlias,
                 })}
-              </p>
-            </div>
-            <Badge variant="outline">{formatBytes(request.totalBytes)}</Badge>
-          </div>
+              </DialogDescription>
+            </DialogHeader>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => respondToShelfApproval(request.requestId, false)}>
-              <IconX data-icon="inline-start" className="size-4" />
-              <span>{t("shelfApproval.deny")}</span>
-            </Button>
-            <Button type="button" onClick={() => respondToShelfApproval(request.requestId, true)}>
-              <IconCheck data-icon="inline-start" className="size-4" />
-              <span>{t("shelfApproval.allow")}</span>
-            </Button>
-          </DialogFooter>
+            <div className="rounded-xl px-3 py-2.5 text-xs flex items-center justify-between border border-border/70 bg-(--accent)/40">
+              <div className="min-w-0">
+                <p className="font-medium truncate text-foreground">{request.itemNames.join(", ")}</p>
+                <p className="text-[11px] text-(--color-grey-vibrant)">
+                  {t("common.folderSummary", {
+                    count: request.fileCount,
+                    size: formatBytes(request.totalBytes),
+                  })}
+                </p>
+              </div>
+              <Badge variant="outline">{formatBytes(request.totalBytes)}</Badge>
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => respondToShelfApproval(request.requestId, false)}>
+                <IconX data-icon="inline-start" className="size-4" />
+                <span>{t("shelfApproval.deny")}</span>
+              </Button>
+              <Button type="button" onClick={() => respondToShelfApproval(request.requestId, true)}>
+                <IconCheck data-icon="inline-start" className="size-4" />
+                <span>{t("shelfApproval.allow")}</span>
+              </Button>
+            </DialogFooter>
           </>
         )}
       </DialogContent>

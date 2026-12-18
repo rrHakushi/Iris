@@ -34,8 +34,8 @@ export function RevealApiKeyDialog({ open, onOpenChange, rawKey, apiKey, isRegen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="l">
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary-vibrant">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+          <div className="gap-2.5 flex items-center text-primary-vibrant">
+            <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4.5" />
             </div>
             <DialogTitle>{isRegenerated ? t("regeneratedTitle") : t("createdTitle")}</DialogTitle>
@@ -44,8 +44,8 @@ export function RevealApiKeyDialog({ open, onOpenChange, rawKey, apiKey, isRegen
 
         <div className="space-y-4 py-1">
           {/* Warning Banner */}
-          <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-amber-300">
-            <IconAlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-400" />
+          <div className="gap-3 rounded-xl border-amber-500/30 bg-amber-500/10 p-3.5 text-amber-300 flex items-start border">
+            <IconAlertTriangle className="mt-0.5 size-5 text-amber-400 shrink-0" />
             <div className="space-y-1 text-xs">
               <p className="font-semibold text-amber-200">{t("saveImmediately")}</p>
               <p className="leading-relaxed text-amber-300/90">{t("saveWarningDesc")}</p>
@@ -54,20 +54,18 @@ export function RevealApiKeyDialog({ open, onOpenChange, rawKey, apiKey, isRegen
 
           {/* API Key Box */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5 text-xs text-(--color-grey-vibrant)">
+            <div className="px-0.5 text-xs flex items-center justify-between text-(--color-grey-vibrant)">
               <span className="font-medium">{t("keyLabel", { name: apiKey?.name ?? "" })}</span>
-              <Badge variant="outline">
-                {t("neverExpires")}
-              </Badge>
+              <Badge variant="outline">{t("neverExpires")}</Badge>
             </div>
             <div className="relative flex items-center">
               <input
                 type="text"
                 readOnly
                 value={rawKey || ""}
-                className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 pr-20 font-mono text-xs tracking-tight text-foreground select-all focus:ring-1 focus:ring-primary focus:outline-none"
+                className="rounded-xl px-3.5 py-2.5 pr-20 text-xs tracking-tight focus:ring-primary w-full border border-border/80 bg-background/80 font-mono text-foreground select-all focus:ring-1 focus:outline-none"
               />
-              <Button type="button" variant={copied ? "primary" : "secondary"} onClick={handleCopy} className="absolute right-1.5">
+              <Button type="button" variant={copied ? "primary" : "secondary"} onClick={handleCopy} className="right-1.5 absolute">
                 {copied ? (
                   <>
                     <IconCheck className="size-3.5 text-emerald-400" />
@@ -85,9 +83,7 @@ export function RevealApiKeyDialog({ open, onOpenChange, rawKey, apiKey, isRegen
         </div>
 
         <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>
-            {t("savedConfirmButton")}
-          </Button>
+          <Button onClick={() => onOpenChange(false)}>{t("savedConfirmButton")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

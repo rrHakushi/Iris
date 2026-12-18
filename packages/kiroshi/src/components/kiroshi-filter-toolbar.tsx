@@ -2,14 +2,7 @@
 
 import React, { memo } from "react"
 import { useTranslations } from "next-intl"
-import {
-  Button,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Dropdown, DropdownContent, DropdownItem, DropdownTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { IconCheck, IconChevronDown } from "@NamelessLiberty/hephaestus/icons"
 
 export const TIME_RANGES = [
@@ -35,39 +28,17 @@ export const SAFE_SEARCH_OPTIONS = [
   { id: "2", label: "SafeSearch: Strict", value: "2" },
 ]
 
-function FilterDropdown({
-  label,
-  value,
-  options,
-  onSelect,
-}: {
-  label: string
-  value: string
-  options: Array<{ id: string; label: string; value: string }>
-  onSelect: (value: string) => void
-}) {
+function FilterDropdown({ label, value, options, onSelect }: { label: string; value: string; options: Array<{ id: string; label: string; value: string }>; onSelect: (value: string) => void }) {
   return (
     <Dropdown>
-      <DropdownTrigger
-        variant="outline"
-        size="s"
-        endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-        className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-grey-vibrant) hover:text-(--foreground)"
-      >
+      <DropdownTrigger variant="outline" size="s" endIcon={<IconChevronDown className="size-3.5 opacity-60" />} className="text-xs font-medium rounded-full bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)">
         <span>{label}</span>
       </DropdownTrigger>
       <DropdownContent side="bottom" align="start" className="w-48">
         {options.map((opt) => {
           const isSelected = value === opt.value
           return (
-            <DropdownItem
-              key={opt.id}
-              onSelect={() => onSelect(opt.value)}
-              className={cn(
-                "justify-between text-xs",
-                isSelected && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)"
-              )}
-            >
+            <DropdownItem key={opt.id} onSelect={() => onSelect(opt.value)} className={cn("text-xs justify-between", isSelected && "font-semibold bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)")}>
               <span>{opt.label}</span>
               {isSelected && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
             </DropdownItem>
@@ -88,15 +59,7 @@ export interface KiroshiFilterToolbarProps {
   className?: string
 }
 
-export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
-  timeRange,
-  language,
-  safeSearch,
-  responseTimeMs = 0,
-  numberOfResults = 0,
-  onChangeFilter,
-  className,
-}: KiroshiFilterToolbarProps): React.JSX.Element {
+export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({ timeRange, language, safeSearch, responseTimeMs = 0, numberOfResults = 0, onChangeFilter, className }: KiroshiFilterToolbarProps): React.JSX.Element {
   const t = useTranslations("kiroshi.filterToolbar")
 
   const timeRangeOptions = TIME_RANGES.map((item) => ({
@@ -134,30 +97,15 @@ export const KiroshiFilterToolbar = memo(function KiroshiFilterToolbar({
   const currentSafeLabel = safeSearchOptions.find((s) => s.value === safeSearch)?.label || t("safeSearch.fallback")
 
   return (
-    <div className={cn("no-scrollbar flex flex-wrap items-center justify-between gap-2 overflow-x-auto text-xs text-(--color-grey-vibrant)", className)}>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <FilterDropdown
-          label={currentLangLabel}
-          value={language}
-          options={languageOptions}
-          onSelect={(val) => onChangeFilter("language", val)}
-        />
-        <FilterDropdown
-          label={currentTimeLabel}
-          value={timeRange}
-          options={timeRangeOptions}
-          onSelect={(val) => onChangeFilter("timeRange", val)}
-        />
-        <FilterDropdown
-          label={currentSafeLabel}
-          value={safeSearch}
-          options={safeSearchOptions}
-          onSelect={(val) => onChangeFilter("safeSearch", val)}
-        />
+    <div className={cn("no-scrollbar gap-2 text-xs flex flex-wrap items-center justify-between overflow-x-auto text-(--color-grey-vibrant)", className)}>
+      <div className="gap-1.5 flex shrink-0 items-center">
+        <FilterDropdown label={currentLangLabel} value={language} options={languageOptions} onSelect={(val) => onChangeFilter("language", val)} />
+        <FilterDropdown label={currentTimeLabel} value={timeRange} options={timeRangeOptions} onSelect={(val) => onChangeFilter("timeRange", val)} />
+        <FilterDropdown label={currentSafeLabel} value={safeSearch} options={safeSearchOptions} onSelect={(val) => onChangeFilter("safeSearch", val)} />
       </div>
 
       {responseTimeMs > 0 && (
-        <div className="hidden shrink-0 items-center gap-2 font-mono text-[11px] text-(--color-grey-vibrant) sm:flex">
+        <div className="gap-2 sm:flex hidden shrink-0 items-center font-mono text-[11px] text-(--color-grey-vibrant)">
           <span>▸ {(responseTimeMs / 1000).toFixed(1)}s</span>
           {numberOfResults > 0 && <span>{t("resultsCount", { count: numberOfResults.toLocaleString() })}</span>}
         </div>

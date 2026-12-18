@@ -22,22 +22,16 @@ export type SidebarMenuProps = React.ComponentPropsWithoutRef<"ul"> & {
 /**
  * Vertical list container for {@link SidebarMenuItem} entries.
  */
-export function SidebarMenu({
-  className,
-  effect = "frost",
-  ...props
-}: SidebarMenuProps) {
+export function SidebarMenu({ className, effect = "frost", ...props }: SidebarMenuProps) {
   return (
     <ul
       data-slot="sidebar-menu"
       className={cn(
-        "flex w-full min-w-0 flex-col gap-1 rounded-(--radius-lg) border p-1.5 transition-colors",
-        effect === "frost" &&
-          "border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        effect === "blur" &&
-          "border-(--border) bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
+        "min-w-0 gap-1 p-1.5 flex w-full flex-col rounded-(--radius-lg) border transition-colors",
+        effect === "frost" && "border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+        effect === "blur" && "border-(--border) bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
         effect === "none" && "border-(--border)/60 bg-(--background)/50",
-        "group-data-[collapsible=icon]/sidebar:items-center group-data-[collapsible=icon]/sidebar:p-1",
+        "group-data-[collapsible=icon]/sidebar:p-1 group-data-[collapsible=icon]/sidebar:items-center",
         className
       )}
       {...props}
@@ -54,13 +48,7 @@ export type SidebarMenuItemProps = React.ComponentPropsWithoutRef<"li">
  * Individual list item wrapper inside {@link SidebarMenu}.
  */
 export function SidebarMenuItem({ className, ...props }: SidebarMenuItemProps) {
-  return (
-    <li
-      data-slot="sidebar-menu-item"
-      className={cn("group/menu-item relative w-full list-none", className)}
-      {...props}
-    />
-  )
+  return <li data-slot="sidebar-menu-item" className={cn("group/menu-item relative w-full list-none", className)} {...props} />
 }
 
 export const sidebarMenuButtonVariants = cva(
@@ -103,37 +91,17 @@ export type SidebarMenuButtonProps = React.ComponentPropsWithoutRef<"button"> &
 /**
  * Interactive navigation button or link inside {@link SidebarMenuItem}, with automatic collapsed tooltip support.
  */
-export function SidebarMenuButton({
-  className,
-  size = "m",
-  href,
-  isActive = false,
-  tooltip,
-  children,
-  ...props
-}: SidebarMenuButtonProps) {
+export function SidebarMenuButton({ className, size = "m", href, isActive = false, tooltip, children, ...props }: SidebarMenuButtonProps) {
   const { state, isMobile } = useSidebar()
   const showTooltip = tooltip !== undefined && state === "collapsed" && !isMobile
 
   const control =
     href !== undefined ? (
-      <Link
-        href={href}
-        data-slot="sidebar-menu-button"
-        data-active={isActive ? "true" : undefined}
-        className={cn(sidebarMenuButtonVariants({ size }), className)}
-        {...(props as Omit<React.ComponentPropsWithoutRef<typeof Link>, "href">)}
-      >
+      <Link href={href} data-slot="sidebar-menu-button" data-active={isActive ? "true" : undefined} className={cn(sidebarMenuButtonVariants({ size }), className)} {...(props as Omit<React.ComponentPropsWithoutRef<typeof Link>, "href">)}>
         {children}
       </Link>
     ) : (
-      <button
-        type="button"
-        data-slot="sidebar-menu-button"
-        data-active={isActive ? "true" : undefined}
-        className={cn(sidebarMenuButtonVariants({ size }), className)}
-        {...props}
-      >
+      <button type="button" data-slot="sidebar-menu-button" data-active={isActive ? "true" : undefined} className={cn(sidebarMenuButtonVariants({ size }), className)} {...props}>
         {children}
       </button>
     )

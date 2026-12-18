@@ -1086,5 +1086,5 @@ export function ReactiveBackground({
     }
   }, [textureUrl, textureWidth, textureHeight, swayMaskUrl, uvX, uvY, uvW, uvH, roughness, metallic, specularTint, layout, transparent, worldSpan])
 
-  return <div ref={containerRef} className={cn("relative overflow-hidden transition-opacity duration-300 select-none", transparent ? "size-full" : "h-full w-full bg-black", className, ready ? "opacity-100" : "opacity-0")} />
+  return <div ref={containerRef} className={cn("relative overflow-hidden transition-opacity duration-300 select-none", transparent ? "size-full" : "bg-black h-full w-full", className, ready ? "opacity-100" : "opacity-0")} />
 }

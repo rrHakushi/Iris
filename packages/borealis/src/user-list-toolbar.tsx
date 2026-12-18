@@ -1,16 +1,7 @@
 "use client"
 
 import React, { useMemo } from "react"
-import {
-  IconSearch,
-  IconX,
-  IconSortAscending,
-  IconSortDescending,
-  IconChevronDown,
-  IconLoader2,
-  IconCheck,
-  IconRotate,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconSearch, IconX, IconSortAscending, IconSortDescending, IconChevronDown, IconLoader2, IconCheck, IconRotate } from "@NamelessLiberty/hephaestus/icons"
 import {
   Button,
   Calendar,
@@ -32,12 +23,7 @@ import {
   cn,
 } from "@NamelessLiberty/hephaestus"
 import { MultiSelectFilterPopover } from "./multi-select-filter-popover"
-import {
-  type UserListFilterState,
-  type UserListFilterFacets,
-  DEFAULT_USER_LIST_FILTER_STATE,
-  countActiveFilters,
-} from "./user-list-filter-sheet"
+import { type UserListFilterState, type UserListFilterFacets, DEFAULT_USER_LIST_FILTER_STATE, countActiveFilters } from "./user-list-filter-sheet"
 import { useTranslations } from "next-intl"
 
 export type ListViewTab = "list" | "comments" | "stats" | "activity" | "insights"
@@ -95,17 +81,7 @@ function formatFacetLabel(val: string): string {
 
 const SCORE_OPTIONS = Array.from({ length: 19 }, (_, i) => 1 + i * 0.5)
 
-function ScoreRangeDropdown({
-  label,
-  minValue,
-  maxValue,
-  onChange,
-}: {
-  label: string
-  minValue: number | null
-  maxValue: number | null
-  onChange: (min: number | null, max: number | null) => void
-}) {
+function ScoreRangeDropdown({ label, minValue, maxValue, onChange }: { label: string; minValue: number | null; maxValue: number | null; onChange: (min: number | null, max: number | null) => void }) {
   const selected = useMemo<number[]>(() => {
     if (minValue === null && maxValue === null) return []
     if (minValue !== null && maxValue !== null) {
@@ -116,12 +92,7 @@ function ScoreRangeDropdown({
   }, [minValue, maxValue])
 
   const isActive = selected.length > 0
-  const triggerLabel =
-    selected.length === 2
-      ? `${label}: ${selected[0]}–${selected[1]}`
-      : selected.length === 1
-        ? `${label}: ${selected[0]}`
-        : label
+  const triggerLabel = selected.length === 2 ? `${label}: ${selected[0]}–${selected[1]}` : selected.length === 1 ? `${label}: ${selected[0]}` : label
 
   const handleToggle = (val: number) => {
     if (selected.length === 0) {
@@ -152,10 +123,8 @@ function ScoreRangeDropdown({
         size="s"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
         className={cn(
-          "rounded-full text-xs font-medium",
-          isActive
-            ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-            : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
+          "text-xs font-medium rounded-full",
+          isActive ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)" : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
         )}
       >
         <span>{triggerLabel}</span>
@@ -169,11 +138,7 @@ function ScoreRangeDropdown({
               key={score}
               keepOpen
               onSelect={() => handleToggle(score)}
-              className={cn(
-                "justify-between text-xs",
-                isEndpoint && "bg-(--color-primary-vibrant)/15 font-semibold text-(--color-primary-vibrant)",
-                isInRange && "bg-(--color-primary-vibrant)/8 text-(--foreground)"
-              )}
+              className={cn("text-xs justify-between", isEndpoint && "font-semibold bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)", isInRange && "bg-(--color-primary-vibrant)/8 text-(--foreground)")}
             >
               <span>{score}</span>
               {isEndpoint && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
@@ -200,22 +165,12 @@ function parseIsoDate(value: string | null): Date | undefined {
   return isNaN(parsed.getTime()) ? undefined : parsed
 }
 
-function DateRangePopover({
-  startedAfter,
-  completedBefore,
-  onChange,
-}: {
-  startedAfter: string | null
-  completedBefore: string | null
-  onChange: (startedAfter: string | null, completedBefore: string | null) => void
-}) {
+function DateRangePopover({ startedAfter, completedBefore, onChange }: { startedAfter: string | null; completedBefore: string | null; onChange: (startedAfter: string | null, completedBefore: string | null) => void }) {
   const from = useMemo(() => parseIsoDate(startedAfter), [startedAfter])
   const to = useMemo(() => parseIsoDate(completedBefore), [completedBefore])
   const isActive = Boolean(from || to)
 
-  const triggerText = isActive
-    ? `Dates: ${startedAfter ?? "…"}–${completedBefore ?? "…"}`
-    : "Dates"
+  const triggerText = isActive ? `Dates: ${startedAfter ?? "…"}–${completedBefore ?? "…"}` : "Dates"
 
   return (
     <Popover>
@@ -224,27 +179,22 @@ function DateRangePopover({
         size="s"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
         className={cn(
-          "rounded-full text-xs font-medium",
-          isActive
-            ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-            : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
+          "text-xs font-medium rounded-full",
+          isActive ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)" : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
         )}
       >
         <span>{triggerText}</span>
       </PopoverTrigger>
-      <PopoverContent side="bottom" align="end" className="w-auto p-3">
+      <PopoverContent side="bottom" align="end" className="p-3 w-auto">
         <Calendar
           mode="range"
           captionLayout="dropdown"
           selected={{ from, to }}
           onSelect={(val) => {
             const range = val as CalendarDateRange | undefined
-            onChange(
-              range?.from ? toIsoDateString(range.from) : null,
-              range?.to ? toIsoDateString(range.to) : null
-            )
+            onChange(range?.from ? toIsoDateString(range.from) : null, range?.to ? toIsoDateString(range.to) : null)
           }}
-          className="border-0 bg-transparent p-0 shadow-none"
+          className="p-0 border-0 bg-transparent shadow-none"
         />
       </PopoverContent>
     </Popover>
@@ -281,39 +231,17 @@ function RangePopover({
         size="s"
         endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
         className={cn(
-          "rounded-full text-xs font-medium",
-          isActive
-            ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-            : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
+          "text-xs font-medium rounded-full",
+          isActive ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)" : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
         )}
       >
         <span>{activeText}</span>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="end" className="w-60 p-3">
-        <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            size="s"
-            min={min}
-            max={max}
-            step={step}
-            placeholder={t("min")}
-            value={minValue ?? ""}
-            onChange={(e) => onMinChange(e.target.value === "" ? null : Number(e.target.value))}
-            className="text-xs"
-          />
-          <span className="font-mono text-xs text-(--color-grey-vibrant)">—</span>
-          <Input
-            type="number"
-            size="s"
-            min={min}
-            max={max}
-            step={step}
-            placeholder={t("max")}
-            value={maxValue ?? ""}
-            onChange={(e) => onMaxChange(e.target.value === "" ? null : Number(e.target.value))}
-            className="text-xs"
-          />
+        <div className="gap-2 flex items-center">
+          <Input type="number" size="s" min={min} max={max} step={step} placeholder={t("min")} value={minValue ?? ""} onChange={(e) => onMinChange(e.target.value === "" ? null : Number(e.target.value))} className="text-xs" />
+          <span className="text-xs font-mono text-(--color-grey-vibrant)">—</span>
+          <Input type="number" size="s" min={min} max={max} step={step} placeholder={t("max")} value={maxValue ?? ""} onChange={(e) => onMaxChange(e.target.value === "" ? null : Number(e.target.value))} className="text-xs" />
         </div>
       </PopoverContent>
     </Popover>
@@ -358,25 +286,13 @@ export function UserListToolbar({
     ]
   }, [facets?.statuses])
 
-  const formatOptions = useMemo(
-    () => (facets?.formats ?? []).map((f) => ({ value: f.value, label: formatFacetLabel(f.value), count: f.count })),
-    [facets?.formats]
-  )
+  const formatOptions = useMemo(() => (facets?.formats ?? []).map((f) => ({ value: f.value, label: formatFacetLabel(f.value), count: f.count })), [facets?.formats])
 
-  const mediaStatusOptions = useMemo(
-    () => (facets?.mediaStatuses ?? []).map((s) => ({ value: s.value, label: formatFacetLabel(s.value), count: s.count })),
-    [facets?.mediaStatuses]
-  )
+  const mediaStatusOptions = useMemo(() => (facets?.mediaStatuses ?? []).map((s) => ({ value: s.value, label: formatFacetLabel(s.value), count: s.count })), [facets?.mediaStatuses])
 
-  const genreOptions = useMemo(
-    () => (facets?.genres ?? []).map((g) => ({ value: g.value, label: g.value, count: g.count })),
-    [facets?.genres]
-  )
+  const genreOptions = useMemo(() => (facets?.genres ?? []).map((g) => ({ value: g.value, label: g.value, count: g.count })), [facets?.genres])
 
-  const yearOptions = useMemo(
-    () => (facets?.years ?? []).map((y) => ({ value: String(y.value), label: String(y.value), count: y.count })),
-    [facets?.years]
-  )
+  const yearOptions = useMemo(() => (facets?.years ?? []).map((y) => ({ value: String(y.value), label: String(y.value), count: y.count })), [facets?.years])
 
   const seasonOptions = useMemo(() => {
     if (mediaType !== "anime") return []
@@ -395,20 +311,11 @@ export function UserListToolbar({
     [facets?.priorities]
   )
 
-  const countryOptions = useMemo(
-    () => (facets?.countries ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })),
-    [facets?.countries]
-  )
+  const countryOptions = useMemo(() => (facets?.countries ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })), [facets?.countries])
 
-  const companyOptions = useMemo(
-    () => (facets?.companies ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })),
-    [facets?.companies]
-  )
+  const companyOptions = useMemo(() => (facets?.companies ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })), [facets?.companies])
 
-  const connectionOptions = useMemo(
-    () => (facets?.connections ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })),
-    [facets?.connections]
-  )
+  const connectionOptions = useMemo(() => (facets?.connections ?? []).map((c) => ({ value: c.value, label: c.value, count: c.count })), [facets?.connections])
 
   const updateFilters = (patch: Partial<UserListFilterState>) => {
     onFiltersChange({ ...filters, ...patch })
@@ -417,33 +324,15 @@ export function UserListToolbar({
   return (
     <Card className={cn("gap-3 p-3 sm:p-4", className)}>
       {/* 1. Top Row: Search, Series Filters, Sort */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="gap-3 lg:flex-row lg:items-center lg:justify-between flex flex-col">
         {/* Left: Search input */}
-        <div className="w-full lg:max-w-sm lg:flex-1">
+        <div className="lg:max-w-sm lg:flex-1 w-full">
           <InputGroup className="h-9 bg-(--background)/70">
-            <InputGroupAddon align="inline-start">
-              {isSearching ? (
-                <IconLoader2 className="size-4 animate-spin text-(--color-primary-vibrant)" aria-hidden="true" />
-              ) : (
-                <IconSearch className="size-4" aria-hidden="true" />
-              )}
-            </InputGroupAddon>
-            <InputGroupInput
-              type="text"
-              placeholder={`Search ${mediaType}...`}
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="text-xs sm:text-sm"
-            />
+            <InputGroupAddon align="inline-start">{isSearching ? <IconLoader2 className="size-4 animate-spin text-(--color-primary-vibrant)" aria-hidden="true" /> : <IconSearch className="size-4" aria-hidden="true" />}</InputGroupAddon>
+            <InputGroupInput type="text" placeholder={`Search ${mediaType}...`} value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} className="text-xs sm:text-sm" />
             {searchQuery && (
               <InputGroupAddon align="inline-end">
-                <InputGroupButton
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onSearchChange("")}
-                  aria-label={t("clearSearch")}
-                >
+                <InputGroupButton type="button" variant="ghost" size="xs" onClick={() => onSearchChange("")} aria-label={t("clearSearch")}>
                   <IconX className="size-3.5" aria-hidden="true" />
                 </InputGroupButton>
               </InputGroupAddon>
@@ -452,80 +341,26 @@ export function UserListToolbar({
         </div>
 
         {/* Right: Action, Series Filters, Frosted Sort Dropdown */}
-        <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto *:shrink-0 lg:flex-wrap">
+        <div className="no-scrollbar gap-2 lg:flex-wrap flex flex-nowrap items-center overflow-x-auto *:shrink-0">
           {action}
 
           {activeTab === "list" && (
             <>
-              {formatOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Format"
-                  options={formatOptions}
-                  selected={filters.formats}
-                  onChange={(formats) => updateFilters({ formats })}
-                />
-              )}
+              {formatOptions.length > 0 && <MultiSelectFilterPopover label="Format" options={formatOptions} selected={filters.formats} onChange={(formats) => updateFilters({ formats })} />}
 
-              {mediaStatusOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Status"
-                  options={mediaStatusOptions}
-                  selected={filters.mediaStatuses}
-                  onChange={(mediaStatuses) => updateFilters({ mediaStatuses })}
-                />
-              )}
+              {mediaStatusOptions.length > 0 && <MultiSelectFilterPopover label="Status" options={mediaStatusOptions} selected={filters.mediaStatuses} onChange={(mediaStatuses) => updateFilters({ mediaStatuses })} />}
 
-              {genreOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Genres"
-                  options={genreOptions}
-                  selected={filters.genres}
-                  onChange={(genres) => updateFilters({ genres })}
-                />
-              )}
+              {genreOptions.length > 0 && <MultiSelectFilterPopover label="Genres" options={genreOptions} selected={filters.genres} onChange={(genres) => updateFilters({ genres })} />}
 
-              {seasonOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Season"
-                  options={seasonOptions}
-                  selected={filters.seasons}
-                  onChange={(seasons) => updateFilters({ seasons })}
-                />
-              )}
+              {seasonOptions.length > 0 && <MultiSelectFilterPopover label="Season" options={seasonOptions} selected={filters.seasons} onChange={(seasons) => updateFilters({ seasons })} />}
 
-              {yearOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Year"
-                  options={yearOptions}
-                  selected={filters.years.map(String)}
-                  onChange={(vals) => updateFilters({ years: vals.map(Number).filter((n) => !isNaN(n)) })}
-                />
-              )}
+              {yearOptions.length > 0 && <MultiSelectFilterPopover label="Year" options={yearOptions} selected={filters.years.map(String)} onChange={(vals) => updateFilters({ years: vals.map(Number).filter((n) => !isNaN(n)) })} />}
 
-              {countryOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Country"
-                  options={countryOptions}
-                  selected={filters.countries}
-                  onChange={(countries) => updateFilters({ countries })}
-                />
-              )}
+              {countryOptions.length > 0 && <MultiSelectFilterPopover label="Country" options={countryOptions} selected={filters.countries} onChange={(countries) => updateFilters({ countries })} />}
 
-              {companyOptions.length > 0 && (
-                <MultiSelectFilterPopover
-                  label="Companies"
-                  options={companyOptions}
-                  selected={filters.companies}
-                  onChange={(companies) => updateFilters({ companies })}
-                />
-              )}
+              {companyOptions.length > 0 && <MultiSelectFilterPopover label="Companies" options={companyOptions} selected={filters.companies} onChange={(companies) => updateFilters({ companies })} />}
 
-              <ScoreRangeDropdown
-                label="Average Score"
-                minValue={filters.seriesScoreMin ?? null}
-                maxValue={filters.seriesScoreMax ?? null}
-                onChange={(seriesScoreMin, seriesScoreMax) => updateFilters({ seriesScoreMin, seriesScoreMax })}
-              />
+              <ScoreRangeDropdown label="Average Score" minValue={filters.seriesScoreMin ?? null} maxValue={filters.seriesScoreMax ?? null} onChange={(seriesScoreMin, seriesScoreMax) => updateFilters({ seriesScoreMin, seriesScoreMax })} />
 
               <RangePopover
                 label="Series Length"
@@ -543,10 +378,8 @@ export function UserListToolbar({
                   size="s"
                   endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                   className={cn(
-                    "rounded-full text-xs font-medium",
-                    filters.adult !== "all"
-                      ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-                      : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
+                    "text-xs font-medium rounded-full",
+                    filters.adult !== "all" ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)" : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                   )}
                 >
                   <span>{filters.adult === "all" ? "Content" : filters.adult.toUpperCase()}</span>
@@ -561,7 +394,7 @@ export function UserListToolbar({
                     <DropdownItem
                       key={opt.value}
                       onSelect={() => updateFilters({ adult: filters.adult === opt.value ? "all" : opt.value })}
-                      className={cn("justify-between text-xs", filters.adult === opt.value && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)")}
+                      className={cn("text-xs justify-between", filters.adult === opt.value && "font-semibold bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)")}
                     >
                       <span>{opt.label}</span>
                       {filters.adult === opt.value && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
@@ -573,28 +406,16 @@ export function UserListToolbar({
           )}
 
           {/* Frosted Sort Dropdown + Order Button */}
-          <div className="flex items-center gap-1.5">
+          <div className="gap-1.5 flex items-center">
             <Dropdown>
-              <DropdownTrigger
-                variant="outline"
-                size="s"
-                endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
-                className="rounded-full bg-(--background)/60 text-xs font-medium text-(--color-grey-vibrant) hover:text-(--foreground)"
-              >
+              <DropdownTrigger variant="outline" size="s" endIcon={<IconChevronDown className="size-3.5 opacity-60" />} className="text-xs font-medium rounded-full bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)">
                 <span>{currentSortLabel}</span>
               </DropdownTrigger>
               <DropdownContent side="bottom" align="end" className="w-48">
                 {SORT_OPTIONS.map((opt) => {
                   const isSelected = opt.value === sortBy
                   return (
-                    <DropdownItem
-                      key={opt.value}
-                      onSelect={() => onSortByChange(opt.value)}
-                      className={cn(
-                        "justify-between text-xs",
-                        isSelected && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)"
-                      )}
-                    >
+                    <DropdownItem key={opt.value} onSelect={() => onSortByChange(opt.value)} className={cn("text-xs justify-between", isSelected && "font-semibold bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)")}>
                       <span>{opt.label}</span>
                       {isSelected && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
                     </DropdownItem>
@@ -622,29 +443,12 @@ export function UserListToolbar({
       {activeTab === "list" && (
         <>
           <Separator />
-          <div className="no-scrollbar flex flex-nowrap items-center justify-start gap-2 overflow-x-auto *:shrink-0 lg:flex-wrap lg:justify-end">
-            <MultiSelectFilterPopover
-              label="Status"
-              options={statusOptions}
-              selected={filters.statuses}
-              onChange={(statuses) => updateFilters({ statuses })}
-            />
+          <div className="no-scrollbar gap-2 lg:flex-wrap lg:justify-end flex flex-nowrap items-center justify-start overflow-x-auto *:shrink-0">
+            <MultiSelectFilterPopover label="Status" options={statusOptions} selected={filters.statuses} onChange={(statuses) => updateFilters({ statuses })} />
 
-            <MultiSelectFilterPopover
-              label="Priority"
-              options={priorityOptions}
-              selected={filters.priorities}
-              onChange={(priorities) => updateFilters({ priorities })}
-            />
+            <MultiSelectFilterPopover label="Priority" options={priorityOptions} selected={filters.priorities} onChange={(priorities) => updateFilters({ priorities })} />
 
-            {connectionOptions.length > 0 && (
-              <MultiSelectFilterPopover
-                label="Connections"
-                options={connectionOptions}
-                selected={filters.connections}
-                onChange={(connections) => updateFilters({ connections })}
-              />
-            )}
+            {connectionOptions.length > 0 && <MultiSelectFilterPopover label="Connections" options={connectionOptions} selected={filters.connections} onChange={(connections) => updateFilters({ connections })} />}
 
             {/* Privacy Frosted Dropdown */}
             <Dropdown>
@@ -653,10 +457,8 @@ export function UserListToolbar({
                 size="s"
                 endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                 className={cn(
-                  "rounded-full text-xs font-medium",
-                  filters.privacy !== "all"
-                    ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-                    : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
+                  "text-xs font-medium rounded-full",
+                  filters.privacy !== "all" ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)" : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 <span>{filters.privacy === "all" ? "Privacy" : filters.privacy === "public" ? "Public" : "Private"}</span>
@@ -671,7 +473,7 @@ export function UserListToolbar({
                   <DropdownItem
                     key={opt.value}
                     onSelect={() => updateFilters({ privacy: filters.privacy === opt.value ? "all" : opt.value })}
-                    className={cn("justify-between text-xs", filters.privacy === opt.value && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)")}
+                    className={cn("text-xs justify-between", filters.privacy === opt.value && "font-semibold bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)")}
                   >
                     <span>{opt.label}</span>
                     {filters.privacy === opt.value && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
@@ -687,10 +489,8 @@ export function UserListToolbar({
                 size="s"
                 endIcon={<IconChevronDown className="size-3.5 opacity-60" />}
                 className={cn(
-                  "rounded-full text-xs font-medium",
-                  filters.notes !== "all"
-                    ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)"
-                    : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
+                  "text-xs font-medium rounded-full",
+                  filters.notes !== "all" ? "border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/15 text-(--color-primary-vibrant)" : "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
                 )}
               >
                 <span>{filters.notes === "all" ? "Notes" : filters.notes === "withNotes" ? "Has Notes" : "No Notes"}</span>
@@ -705,7 +505,7 @@ export function UserListToolbar({
                   <DropdownItem
                     key={opt.value}
                     onSelect={() => updateFilters({ notes: filters.notes === opt.value ? "all" : opt.value })}
-                    className={cn("justify-between text-xs", filters.notes === opt.value && "bg-(--color-primary-vibrant)/10 font-semibold text-(--color-primary-vibrant)")}
+                    className={cn("text-xs justify-between", filters.notes === opt.value && "font-semibold bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)")}
                   >
                     <span>{opt.label}</span>
                     {filters.notes === opt.value && <IconCheck className="size-3.5 text-(--color-primary-vibrant)" />}
@@ -714,36 +514,13 @@ export function UserListToolbar({
               </DropdownContent>
             </Dropdown>
 
-            <ScoreRangeDropdown
-              label="Rating"
-              minValue={filters.ratingMin}
-              maxValue={filters.ratingMax}
-              onChange={(ratingMin, ratingMax) => updateFilters({ ratingMin, ratingMax })}
-            />
+            <ScoreRangeDropdown label="Rating" minValue={filters.ratingMin} maxValue={filters.ratingMax} onChange={(ratingMin, ratingMax) => updateFilters({ ratingMin, ratingMax })} />
 
-            <RangePopover
-              label="Progress"
-              min={0}
-              minValue={filters.progressMin}
-              maxValue={filters.progressMax}
-              onMinChange={(progressMin) => updateFilters({ progressMin })}
-              onMaxChange={(progressMax) => updateFilters({ progressMax })}
-            />
+            <RangePopover label="Progress" min={0} minValue={filters.progressMin} maxValue={filters.progressMax} onMinChange={(progressMin) => updateFilters({ progressMin })} onMaxChange={(progressMax) => updateFilters({ progressMax })} />
 
-            <RangePopover
-              label="Rewatches"
-              min={0}
-              minValue={filters.rewatchMin}
-              maxValue={filters.rewatchMax}
-              onMinChange={(rewatchMin) => updateFilters({ rewatchMin })}
-              onMaxChange={(rewatchMax) => updateFilters({ rewatchMax })}
-            />
+            <RangePopover label="Rewatches" min={0} minValue={filters.rewatchMin} maxValue={filters.rewatchMax} onMinChange={(rewatchMin) => updateFilters({ rewatchMin })} onMaxChange={(rewatchMax) => updateFilters({ rewatchMax })} />
 
-            <DateRangePopover
-              startedAfter={filters.startedAfter}
-              completedBefore={filters.completedBefore}
-              onChange={(startedAfter, completedBefore) => updateFilters({ startedAfter, completedBefore })}
-            />
+            <DateRangePopover startedAfter={filters.startedAfter} completedBefore={filters.completedBefore} onChange={(startedAfter, completedBefore) => updateFilters({ startedAfter, completedBefore })} />
 
             {/* Clear All Filters */}
             {activeFilterCount > 0 && (
@@ -753,7 +530,7 @@ export function UserListToolbar({
                 size="s"
                 startIcon={<IconRotate className="size-3.5" />}
                 onClick={() => onFiltersChange(DEFAULT_USER_LIST_FILTER_STATE)}
-                className="rounded-full text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
+                className="text-xs rounded-full text-(--color-grey-vibrant) hover:text-(--foreground)"
               >
                 Reset ({activeFilterCount})
               </Button>

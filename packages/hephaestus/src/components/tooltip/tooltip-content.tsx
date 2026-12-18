@@ -8,11 +8,7 @@ import type { VariantProps } from "class-variance-authority"
 import { getNearestTheme } from "../../hooks/use-nearest-theme"
 import { cn } from "../../lib/utils"
 import { useTooltip } from "./tooltip-context"
-import type {
-  TooltipAlign,
-  TooltipSide,
-  TooltipVariant,
-} from "./tooltip-context"
+import type { TooltipAlign, TooltipSide, TooltipVariant } from "./tooltip-context"
 
 const DEFAULT_OFFSET = 8
 const VIEWPORT_PADDING = 8
@@ -30,8 +26,7 @@ export const tooltipContentVariants = cva(
     variants: {
       variant: {
         inverted: "bg-(--foreground) text-(--background)",
-        default:
-          "border border-(--border) bg-(--surface) text-(--foreground)",
+        default: "border border-(--border) bg-(--surface) text-(--foreground)",
       },
     },
     defaultVariants: {
@@ -40,13 +35,7 @@ export const tooltipContentVariants = cva(
   }
 )
 
-function computeTooltipCoords(
-  trigger: HTMLElement,
-  content: HTMLElement,
-  side: TooltipSide,
-  align: TooltipAlign,
-  offset: number
-) {
+function computeTooltipCoords(trigger: HTMLElement, content: HTMLElement, side: TooltipSide, align: TooltipAlign, offset: number) {
   const tRect = trigger.getBoundingClientRect()
   const cRect = content.getBoundingClientRect()
   const isRtl = getComputedStyle(trigger).direction === "rtl"
@@ -55,16 +44,10 @@ function computeTooltipCoords(
   let left: number
 
   if (side === "top" || side === "bottom") {
-    top =
-      side === "top"
-        ? tRect.top - cRect.height - offset
-        : tRect.bottom + offset
+    top = side === "top" ? tRect.top - cRect.height - offset : tRect.bottom + offset
     if (side === "top" && top < VIEWPORT_PADDING) {
       top = tRect.bottom + offset
-    } else if (
-      side === "bottom" &&
-      top + cRect.height > window.innerHeight - VIEWPORT_PADDING
-    ) {
+    } else if (side === "bottom" && top + cRect.height > window.innerHeight - VIEWPORT_PADDING) {
       top = tRect.top - cRect.height - offset
     }
 
@@ -76,16 +59,10 @@ function computeTooltipCoords(
       left = tRect.left
     }
   } else {
-    left =
-      side === "left"
-        ? tRect.left - cRect.width - offset
-        : tRect.right + offset
+    left = side === "left" ? tRect.left - cRect.width - offset : tRect.right + offset
     if (side === "left" && left < VIEWPORT_PADDING) {
       left = tRect.right + offset
-    } else if (
-      side === "right" &&
-      left + cRect.width > window.innerWidth - VIEWPORT_PADDING
-    ) {
+    } else if (side === "right" && left + cRect.width > window.innerWidth - VIEWPORT_PADDING) {
       left = tRect.left - cRect.width - offset
     }
 
@@ -99,14 +76,8 @@ function computeTooltipCoords(
   }
 
   return {
-    top: Math.max(
-      VIEWPORT_PADDING,
-      Math.min(top, window.innerHeight - cRect.height - VIEWPORT_PADDING)
-    ),
-    left: Math.max(
-      VIEWPORT_PADDING,
-      Math.min(left, window.innerWidth - cRect.width - VIEWPORT_PADDING)
-    ),
+    top: Math.max(VIEWPORT_PADDING, Math.min(top, window.innerHeight - cRect.height - VIEWPORT_PADDING)),
+    left: Math.max(VIEWPORT_PADDING, Math.min(left, window.innerWidth - cRect.width - VIEWPORT_PADDING)),
   }
 }
 
@@ -130,17 +101,7 @@ export type TooltipContentProps = React.ComponentPropsWithoutRef<"div"> &
 /**
  * Portal-rendered floating tooltip bubble anchored to {@link TooltipTrigger}.
  */
-export function TooltipContent({
-  className,
-  side = "top",
-  align = "center",
-  offset = DEFAULT_OFFSET,
-  variant = "inverted",
-  showArrow: _showArrow = true,
-  style,
-  children,
-  ...props
-}: TooltipContentProps) {
+export function TooltipContent({ className, side = "top", align = "center", offset = DEFAULT_OFFSET, variant = "inverted", showArrow: _showArrow = true, style, children, ...props }: TooltipContentProps) {
   const { open, triggerRef, tooltipId } = useTooltip()
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const [coords, setCoords] = React.useState<{
@@ -155,15 +116,7 @@ export function TooltipContent({
     }
     const update = () => {
       if (triggerRef.current !== null && contentRef.current !== null) {
-        setCoords(
-          computeTooltipCoords(
-            triggerRef.current,
-            contentRef.current,
-            side,
-            align,
-            offset
-          )
-        )
+        setCoords(computeTooltipCoords(triggerRef.current, contentRef.current, side, align, offset))
       }
     }
     update()
@@ -194,10 +147,7 @@ export function TooltipContent({
         visibility: coords !== null ? "visible" : "hidden",
         ...style,
       }}
-      className={cn(
-        tooltipContentVariants({ variant }),
-        className
-      )}
+      className={cn(tooltipContentVariants({ variant }), className)}
       {...props}
     >
       {children}

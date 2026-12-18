@@ -46,10 +46,7 @@ function hashSeed(seed: string): number {
   return h >>> 0
 }
 
-function shuffleRulesWithSeed(
-  rules: readonly PasswordStrengthRule[],
-  seed: string
-): PasswordStrengthRule[] {
+function shuffleRulesWithSeed(rules: readonly PasswordStrengthRule[], seed: string): PasswordStrengthRule[] {
   const copy = [...rules]
   let state = hashSeed(seed) || 1
   for (let i = copy.length - 1; i > 0; i--) {
@@ -65,33 +62,11 @@ function shuffleRulesWithSeed(
 /**
  * Segmented password strength indicator with optional improvement checklist.
  */
-export function PasswordStrength({
-  title = "Password strength",
-  strengthLabel,
-  score,
-  maxScore = 5,
-  rules,
-  onlyShowImprovements = false,
-  showRules = true,
-  blurRules = false,
-  shuffleSeed,
-  className,
-  ...props
-}: PasswordStrengthProps) {
+export function PasswordStrength({ title = "Password strength", strengthLabel, score, maxScore = 5, rules, onlyShowImprovements = false, showRules = true, blurRules = false, shuffleSeed, className, ...props }: PasswordStrengthProps) {
   const [isHovered, setIsHovered] = React.useState(false)
   const ratio = maxScore > 0 ? score / maxScore : 0
-  const toneClass =
-    ratio >= 0.8
-      ? "text-(--color-positive-vibrant)"
-      : ratio >= 0.6
-        ? "text-(--color-warning-vibrant)"
-        : "text-(--color-negative-vibrant)"
-  const barClass =
-    ratio >= 0.8
-      ? "bg-(--color-positive-vibrant)"
-      : ratio >= 0.6
-        ? "bg-(--color-warning-vibrant)"
-        : "bg-(--color-negative-vibrant)"
+  const toneClass = ratio >= 0.8 ? "text-(--color-positive-vibrant)" : ratio >= 0.6 ? "text-(--color-warning-vibrant)" : "text-(--color-negative-vibrant)"
+  const barClass = ratio >= 0.8 ? "bg-(--color-positive-vibrant)" : ratio >= 0.6 ? "bg-(--color-warning-vibrant)" : "bg-(--color-negative-vibrant)"
 
   const orderedRules = React.useMemo(() => {
     if (!rules || rules.length === 0) return []
@@ -99,65 +74,32 @@ export function PasswordStrength({
   }, [rules, shuffleSeed])
 
   const isMasked = blurRules && !isHovered
-  const visibleRules = isMasked
-    ? orderedRules.map((r) => ({ ...r, passed: false }))
-    : onlyShowImprovements && !blurRules
-      ? orderedRules.filter((r) => !r.passed)
-      : orderedRules
+  const visibleRules = isMasked ? orderedRules.map((r) => ({ ...r, passed: false })) : onlyShowImprovements && !blurRules ? orderedRules.filter((r) => !r.passed) : orderedRules
 
   return (
     <div
       onMouseEnter={blurRules ? () => setIsHovered(true) : undefined}
       onMouseLeave={blurRules ? () => setIsHovered(false) : undefined}
-      className={cn(
-        "flex flex-col gap-2.5 rounded-xl border border-(--border)/70 bg-(--accent)/30 p-3 text-xs",
-        className
-      )}
+      className={cn("gap-2.5 rounded-xl p-3 text-xs flex flex-col border border-(--border)/70 bg-(--accent)/30", className)}
       {...props}
     >
       <div className="flex items-center justify-between text-[11px]">
         <span className="font-medium text-(--color-grey-vibrant)">{title}</span>
-        <span className={cn("font-semibold", score > 0 ? toneClass : "text-(--color-grey-vibrant)")}>
-          {strengthLabel}
-        </span>
+        <span className={cn("font-semibold", score > 0 ? toneClass : "text-(--color-grey-vibrant)")}>{strengthLabel}</span>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="gap-1.5 flex items-center">
         {Array.from({ length: maxScore }, (_, idx) => {
           const level = idx + 1
-          return (
-            <div
-              key={level}
-              className={cn(
-                "h-1.5 flex-1 rounded-full transition-colors duration-200",
-                score >= level ? barClass : "bg-(--border)/60"
-              )}
-            />
-          )
+          return <div key={level} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-200", score >= level ? barClass : "bg-(--border)/60")} />
         })}
       </div>
 
       {showRules && visibleRules.length > 0 && (
-        <ul
-          className={cn(
-            "grid grid-cols-1 gap-1.5 pt-0.5 text-[11px] sm:grid-cols-2",
-            blurRules && "transition-all duration-200",
-            isMasked && "blur-sm select-none"
-          )}
-        >
+        <ul className={cn("gap-1.5 pt-0.5 sm:grid-cols-2 grid grid-cols-1 text-[11px]", blurRules && "transition-all duration-200", isMasked && "blur-sm select-none")}>
           {visibleRules.map((rule) => (
-            <li
-              key={rule.key}
-              className={cn(
-                "flex items-center gap-1.5 transition-colors",
-                rule.passed ? "font-medium text-(--foreground)" : "text-(--color-grey-vibrant)"
-              )}
-            >
-              {rule.passed ? (
-                <IconCheck className="size-3.5 shrink-0 text-(--color-positive-vibrant)" aria-hidden="true" />
-              ) : (
-                <IconCircle className="size-3.5 shrink-0 opacity-50" aria-hidden="true" />
-              )}
+            <li key={rule.key} className={cn("gap-1.5 flex items-center transition-colors", rule.passed ? "font-medium text-(--foreground)" : "text-(--color-grey-vibrant)")}>
+              {rule.passed ? <IconCheck className="size-3.5 shrink-0 text-(--color-positive-vibrant)" aria-hidden="true" /> : <IconCircle className="size-3.5 shrink-0 opacity-50" aria-hidden="true" />}
               <span>{rule.label}</span>
             </li>
           ))}

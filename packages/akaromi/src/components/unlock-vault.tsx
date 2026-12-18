@@ -25,19 +25,12 @@ import {
   cn,
   toast,
 } from "@NamelessLiberty/hephaestus"
-import type {
-  DialogEffect,
-  DialogSize,
-  PopoverAlign,
-  PopoverSide,
-  PopoverTriggerProps,
-} from "@NamelessLiberty/hephaestus"
+import type { DialogEffect, DialogSize, PopoverAlign, PopoverSide, PopoverTriggerProps } from "@NamelessLiberty/hephaestus"
 import { IconAlertCircle, IconLock } from "@NamelessLiberty/hephaestus/icons"
 import { useEncryption } from "@NamelessLiberty/akaromi/context/encryption-context"
 import { useTranslations } from "next-intl"
 const DEFAULT_TITLE = "Unlock Encryption Vault"
-const DEFAULT_DESCRIPTION =
-  "Enter your account password to decrypt your zero-knowledge encryption keys."
+const DEFAULT_DESCRIPTION = "Enter your account password to decrypt your zero-knowledge encryption keys."
 
 export interface UnlockVaultProps {
   /** Called after the vault is successfully unlocked. */
@@ -59,15 +52,7 @@ export interface UnlockVaultProps {
 /**
  * Pure vault unlock form backed by `@NamelessLiberty/akaromi/context/encryption-context` and Hephaestus primitives.
  */
-export function UnlockVault({
-  onSuccess,
-  onCancel,
-  title = DEFAULT_TITLE,
-  description = DEFAULT_DESCRIPTION,
-  showHeader = true,
-  autoFocus = true,
-  className,
-}: UnlockVaultProps): React.JSX.Element {
+export function UnlockVault({ onSuccess, onCancel, title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION, showHeader = true, autoFocus = true, className }: UnlockVaultProps): React.JSX.Element {
   const t = useTranslations("akaromi.unlock")
   const { unlockVault, isLoading } = useEncryption()
   const [password, setPassword] = useState("")
@@ -104,8 +89,8 @@ export function UnlockVault({
   return (
     <form onSubmit={handleSubmit} className={cn("space-y-4", className)}>
       {showHeader && (
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/50 text-(--color-primary-vibrant)">
+        <div className="gap-2.5 flex items-center">
+          <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-(--border) bg-(--accent)/50 text-(--color-primary-vibrant)">
             <IconLock className="size-4.5" />
           </div>
           <div className="min-w-0">
@@ -146,22 +131,13 @@ export function UnlockVault({
         />
       </Field>
 
-      <div className="flex items-center justify-end gap-2 pt-1">
+      <div className="gap-2 pt-1 flex items-center justify-end">
         {onCancel && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel}
-            disabled={isBusy}
-          >
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isBusy}>
             Cancel
           </Button>
         )}
-        <Button
-          type="submit"
-          disabled={isBusy || !password.trim()}
-          startIcon={isBusy ? <Spinner size="xs" /> : undefined}
-        >
+        <Button type="submit" disabled={isBusy || !password.trim()} startIcon={isBusy ? <Spinner size="xs" /> : undefined}>
           Unlock Vault
         </Button>
       </div>
@@ -193,17 +169,7 @@ export interface UnlockVaultDialogProps {
 /**
  * Modal dialog wrapper around {@link UnlockVault}.
  */
-export function UnlockVaultDialog({
-  open: openProp,
-  isOpen,
-  onOpenChange,
-  onClose,
-  onSuccess,
-  title = DEFAULT_TITLE,
-  description = DEFAULT_DESCRIPTION,
-  size,
-  effect,
-}: UnlockVaultDialogProps): React.JSX.Element {
+export function UnlockVaultDialog({ open: openProp, isOpen, onOpenChange, onClose, onSuccess, title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION, size, effect }: UnlockVaultDialogProps): React.JSX.Element {
   const open = openProp ?? isOpen ?? false
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -217,8 +183,8 @@ export function UnlockVaultDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent size={size} effect={effect}>
         <DialogHeader>
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/50 text-(--color-primary-vibrant)">
+          <div className="gap-2.5 flex items-center">
+            <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-(--border) bg-(--accent)/50 text-(--color-primary-vibrant)">
               <IconLock className="size-4.5" />
             </div>
             <div className="min-w-0">
@@ -307,16 +273,11 @@ export function UnlockVaultPopover({
         </PopoverTrigger>
       )}
 
-      <PopoverContent
-        side={side}
-        align={align}
-        offset={offset}
-        className={cn("w-80", contentClassName)}
-      >
+      <PopoverContent side={side} align={align} offset={offset} className={cn("w-80", contentClassName)}>
         {showHeader && (
           <PopoverHeader>
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/50 text-(--color-primary-vibrant)">
+            <div className="gap-2.5 flex items-center">
+              <div className="size-8 rounded-xl flex shrink-0 items-center justify-center border border-(--border) bg-(--accent)/50 text-(--color-primary-vibrant)">
                 <IconLock className="size-4" />
               </div>
               <div className="min-w-0">

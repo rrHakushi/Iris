@@ -86,9 +86,9 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({ results, quer
 
   return (
     <>
-      <div className={cn("flex w-full items-start gap-3.5", className)}>
+      <div className={cn("gap-3.5 flex w-full items-start", className)}>
         {columns.map((columnImages, colIndex) => (
-          <div key={colIndex} className="flex min-w-0 flex-1 flex-col gap-3.5">
+          <div key={colIndex} className="min-w-0 gap-3.5 flex flex-1 flex-col">
             {columnImages.map((res, itemIndex) => {
               const imgUrl = res.img_src || res.thumbnail || ""
               const ratio = parseAspectRatio(res.resolution)
@@ -98,7 +98,7 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({ results, quer
                   key={`${res.url}-${itemIndex}`}
                   type="button"
                   onClick={() => handleOpenLightbox(res)}
-                  className="group relative block w-full shrink-0 cursor-pointer overflow-hidden rounded-xl border border-(--border)/40 bg-(--surface) text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/50 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  className="group rounded-xl hover:shadow-xl focus-visible:ring-primary relative block w-full shrink-0 cursor-pointer overflow-hidden border border-(--border)/40 bg-(--surface) text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/50 focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <div className="relative w-full overflow-hidden bg-(--accent)/30" style={ratio ? { aspectRatio: String(ratio) } : undefined}>
                     <img
@@ -114,8 +114,8 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({ results, quer
                   </div>
 
                   {/* Hover overlay hint */}
-                  <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/10 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                    <span className="line-clamp-1 text-[11px] font-medium text-white drop-shadow-xs">{res.title}</span>
+                  <div className="inset-0 from-black/75 via-black/10 p-2.5 pointer-events-none absolute flex items-end bg-gradient-to-t to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                    <span className="font-medium text-white drop-shadow-xs line-clamp-1 text-[11px]">{res.title}</span>
                   </div>
                 </button>
               )

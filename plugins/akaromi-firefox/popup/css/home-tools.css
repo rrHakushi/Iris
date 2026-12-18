@@ -361,7 +361,9 @@
   word-break: break-all;
   cursor: pointer;
   user-select: text;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .tool-output-box:hover {
@@ -427,11 +429,21 @@
   transition: background 0.2s ease;
 }
 
-.pw-strength-seg.active.level-1 { background: #ef4444; }
-.pw-strength-seg.active.level-2 { background: #f97316; }
-.pw-strength-seg.active.level-3 { background: #eab308; }
-.pw-strength-seg.active.level-4 { background: #22c55e; }
-.pw-strength-seg.active.level-5 { background: #10b981; }
+.pw-strength-seg.active.level-1 {
+  background: #ef4444;
+}
+.pw-strength-seg.active.level-2 {
+  background: #f97316;
+}
+.pw-strength-seg.active.level-3 {
+  background: #eab308;
+}
+.pw-strength-seg.active.level-4 {
+  background: #22c55e;
+}
+.pw-strength-seg.active.level-5 {
+  background: #10b981;
+}
 
 .pw-strength-tips {
   display: grid;
@@ -559,7 +571,9 @@
   stroke: var(--primary);
   stroke-width: 3;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.3s linear, stroke 0.2s ease;
+  transition:
+    stroke-dashoffset 0.3s linear,
+    stroke 0.2s ease;
 }
 
 .totp-ring-text {

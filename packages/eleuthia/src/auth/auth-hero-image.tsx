@@ -3,17 +3,9 @@
 import React from "react"
 import dynamic from "next/dynamic"
 import { cn } from "@NamelessLiberty/hephaestus"
-import type {
-  ImageFilterPreset,
-  LightingOptions,
-  ReactiveBackgroundVariantProps,
-  ViewOptions,
-} from "@/components/reactive-backgrounds/reactive-background"
+import type { ImageFilterPreset, LightingOptions, ReactiveBackgroundVariantProps, ViewOptions } from "@/components/reactive-backgrounds/reactive-background"
 
-const LazyCancerBackground = dynamic(
-  () => import("@/components/reactive-backgrounds/cancer").then((mod) => mod.CancerBackground),
-  { ssr: false }
-)
+const LazyCancerBackground = dynamic(() => import("@/components/reactive-backgrounds/cancer").then((mod) => mod.CancerBackground), { ssr: false })
 
 export const DEFAULT_AUTH_HERO_VIEW_OPTIONS: ViewOptions = {
   enabled: true,
@@ -98,48 +90,21 @@ export function AuthHeroImage({
     return () => mq.removeEventListener("change", updateMatch)
   }, [enabled, mediaQuery])
 
-  const mergedViewOptions = React.useMemo(
-    () => ({ ...DEFAULT_AUTH_HERO_VIEW_OPTIONS, ...viewOptions }),
-    [viewOptions]
-  )
+  const mergedViewOptions = React.useMemo(() => ({ ...DEFAULT_AUTH_HERO_VIEW_OPTIONS, ...viewOptions }), [viewOptions])
 
-  const mergedLightingOptions = React.useMemo(
-    () => ({ ...DEFAULT_AUTH_HERO_LIGHTING_OPTIONS, ...lightingOptions }),
-    [lightingOptions]
-  )
+  const mergedLightingOptions = React.useMemo(() => ({ ...DEFAULT_AUTH_HERO_LIGHTING_OPTIONS, ...lightingOptions }), [lightingOptions])
 
   return (
-    <div
-      className={cn(
-        "relative hidden overflow-hidden border-s border-(--border)/50 bg-black select-none md:block",
-        className
-      )}
-      {...props}
-    >
+    <div className={cn("bg-black md:block relative hidden overflow-hidden border-s border-(--border)/50 select-none", className)} {...props}>
       {children ? (
         children
       ) : enabled && matchesViewport ? (
-        <div className="absolute inset-0">
-          <LazyCancerBackground
-            className="h-full w-full"
-            animated={animated}
-            playbackRate={playbackRate}
-            imageFilter={imageFilter}
-            viewOptions={mergedViewOptions}
-            lightingOptions={mergedLightingOptions}
-            {...backgroundProps}
-          />
+        <div className="inset-0 absolute">
+          <LazyCancerBackground className="h-full w-full" animated={animated} playbackRate={playbackRate} imageFilter={imageFilter} viewOptions={mergedViewOptions} lightingOptions={mergedLightingOptions} {...backgroundProps} />
         </div>
       ) : null}
 
-      {showVignette && (
-        <div
-          className={cn(
-            "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20",
-            vignetteClassName
-          )}
-        />
-      )}
+      {showVignette && <div className={cn("inset-0 from-black/70 to-black/20 pointer-events-none absolute bg-gradient-to-t via-transparent", vignetteClassName)} />}
     </div>
   )
 }

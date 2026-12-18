@@ -45,16 +45,16 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
   const librarySyncEnabled = Boolean(connection.settings?.librarySync ?? true)
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-(--surface)/70 p-4 shadow-2xs backdrop-blur-xs transition-all duration-200 hover:border-border hover:bg-(--surface) hover:shadow-xs">
+    <div className="group rounded-2xl p-4 shadow-2xs backdrop-blur-xs hover:shadow-xs relative flex flex-col justify-between border border-border/60 bg-(--surface)/70 transition-all duration-200 hover:border-border hover:bg-(--surface)">
       <div className="space-y-3.5">
         {/* Header with Official Logo, Title, and Live Status Badge */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl border border-border/50 bg-(--accent)/30 p-2 shadow-2xs transition-transform duration-200 group-hover:scale-105">
+        <div className="gap-3 flex items-start justify-between">
+          <div className="gap-3 flex items-center">
+            <div className="size-10 rounded-xl p-2 shadow-2xs flex items-center justify-center border border-border/50 bg-(--accent)/30 transition-transform duration-200 group-hover:scale-105">
               <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="size-6" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5">
+              <div className="gap-1.5 flex items-center">
                 <h4 className="text-xs font-bold text-foreground">{provider.name}</h4>
                 {provider.websiteUrl && (
                   <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-(--color-grey-vibrant)/60 transition-colors hover:text-(--color-grey-vibrant)" title={t("officialWebsite")}>
@@ -62,7 +62,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
                   </a>
                 )}
               </div>
-              <p className="text-[10px] font-medium text-(--color-grey-vibrant) capitalize">{provider.category.toLowerCase()}</p>
+              <p className="font-medium text-[10px] text-(--color-grey-vibrant) capitalize">{provider.category.toLowerCase()}</p>
             </div>
           </div>
 
@@ -86,15 +86,15 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
         </div>
 
         {/* Connected User Identity Box */}
-        <div className="flex items-center justify-between gap-2.5 rounded-xl border border-border/40 bg-(--accent)/20 p-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="gap-2.5 rounded-xl p-2.5 flex items-center justify-between border border-border/40 bg-(--accent)/20">
+          <div className="min-w-0 gap-2.5 flex items-center">
             {connection.avatarUrl ? (
-              <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-8 shrink-0 rounded-full border border-border/50 object-cover shadow-2xs" />
+              <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-8 shadow-2xs shrink-0 rounded-full border border-border/50 object-cover" />
             ) : (
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-vibrant/15 text-xs font-bold text-primary-vibrant">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
+              <div className="size-8 text-xs font-bold flex shrink-0 items-center justify-center rounded-full bg-primary-vibrant/15 text-primary-vibrant">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
             )}
             <div className="min-w-0">
-              <span className="block truncate text-xs font-bold text-foreground">{connection.displayName || connection.externalId || "Linked User"}</span>
+              <span className="text-xs font-bold block truncate text-foreground">{connection.displayName || connection.externalId || "Linked User"}</span>
               {connection.externalId && connection.displayName && <span className="block truncate font-mono text-[10px] text-(--color-grey-vibrant)">{connection.externalId}</span>}
             </div>
           </div>
@@ -104,7 +104,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
               href={connection.profileUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
+              className="size-7 flex shrink-0 items-center justify-center rounded-lg border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
               title={t("openExternalProfile")}
             >
               <IconExternalLink className="size-3.5" />
@@ -113,7 +113,7 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
         </div>
 
         {/* Badges Strip (Public/Private & Sync Status) */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <div className="gap-1.5 pt-0.5 flex flex-wrap items-center">
           {isPrivate ? (
             <Badge variant="warning">
               <IconEyeOff className="size-2.5" />
@@ -136,8 +136,8 @@ export function ConnectionCard({ provider, connection, onOpenSettings }: Connect
       </div>
 
       {/* Action Footer: Last Synced Time & Settings Trigger */}
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/40 pt-3">
-        <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
+      <div className="mt-4 gap-2 pt-3 flex items-center justify-between border-t border-border/40">
+        <div className="gap-1 flex items-center text-[11px] text-(--color-grey-vibrant)">
           <IconClock className="size-3 text-(--color-grey-vibrant)/70" />
           <span className="truncate">{formatRelativeTime(connection.lastSyncedAt)}</span>
         </div>

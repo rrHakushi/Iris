@@ -10,8 +10,7 @@ import { dropdownItemVariants } from "./dropdown-item"
 /**
  * Props accepted by {@link DropdownSubTrigger}.
  */
-export interface DropdownSubTriggerProps
-  extends React.ComponentPropsWithoutRef<"button"> {
+export interface DropdownSubTriggerProps extends React.ComponentPropsWithoutRef<"button"> {
   /** Adds leading inset padding. */
   inset?: boolean
 }
@@ -19,13 +18,7 @@ export interface DropdownSubTriggerProps
 /**
  * Menu item that opens a nested {@link DropdownSubContent}.
  */
-export function DropdownSubTrigger({
-  className,
-  inset = false,
-  onClick,
-  children,
-  ...props
-}: DropdownSubTriggerProps) {
+export function DropdownSubTrigger({ className, inset = false, onClick, children, ...props }: DropdownSubTriggerProps) {
   const { open, setOpen, subTriggerRef } = useDropdownSub()
 
   return (
@@ -43,15 +36,11 @@ export function DropdownSubTrigger({
           setOpen(!open)
         }
       }}
-      className={cn(
-        dropdownItemVariants({ variant: "default", inset }),
-        open && "bg-(--accent) text-(--accent-foreground)",
-        className
-      )}
+      className={cn(dropdownItemVariants({ variant: "default", inset }), open && "bg-(--accent) text-(--accent-foreground)", className)}
       {...props}
     >
       {children}
-      <IconChevronRight className="ms-auto size-4 text-(--color-grey-vibrant)" />
+      <IconChevronRight className="size-4 ms-auto text-(--color-grey-vibrant)" />
     </button>
   )
 }

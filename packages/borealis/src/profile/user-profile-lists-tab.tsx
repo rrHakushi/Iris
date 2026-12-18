@@ -385,34 +385,34 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
   const totalItemsCount = Object.values(listsData).reduce((sum, list) => sum + list.length, 0)
 
   return (
-    <div className="flex flex-col gap-8 pb-8">
+    <div className="gap-8 pb-8 flex flex-col">
       {isLoading ? (
-        <div className="flex flex-col gap-6">
+        <div className="gap-6 flex flex-col">
           {[1, 2, 3].map((sectionIdx) => (
-            <div key={sectionIdx} className="flex animate-pulse flex-col gap-3 py-2">
-              <div className="flex items-center gap-2 border-b border-border/40 pb-2.5">
+            <div key={sectionIdx} className="animate-pulse gap-3 py-2 flex flex-col">
+              <div className="gap-2 pb-2.5 flex items-center border-b border-border/40">
                 <div className="size-5 rounded-md bg-accent/60" />
                 <div className="h-5 w-28 rounded bg-accent/60" />
               </div>
-              <div className="flex gap-2.5 overflow-hidden">
+              <div className="gap-2.5 flex overflow-hidden">
                 {[1, 2, 3, 4, 5, 6].map((cardIdx) => (
-                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-accent/20" />
+                  <div key={cardIdx} className="rounded-2xl aspect-2/3 w-[140px] shrink-0 border border-border/20 bg-accent/20" />
                 ))}
               </div>
             </div>
           ))}
         </div>
       ) : totalItemsCount === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-surface/20 py-16 text-center">
+        <div className="gap-3 rounded-2xl py-16 flex flex-col items-center justify-center border border-dashed border-border/60 bg-surface/20 text-center">
           <IconPlayerPlay className="size-8 text-grey-vibrant/40" />
           <div className="space-y-1">
-            <h4 className="font-heading text-sm font-bold text-foreground">{t("noInProgress")}</h4>
+            <h4 className="text-sm font-bold font-heading text-foreground">{t("noInProgress")}</h4>
             <p className="text-xs text-grey-vibrant">@{username} doesn&apos;t have any media marked as in-progress right now.</p>
           </div>
         </div>
       ) : (
         /* Show all categories at once using same dropdowns as homepage */
-        <div className="flex flex-col gap-8">
+        <div className="gap-8 flex flex-col">
           {MEDIA_CONFIGS.map((config) => {
             const categoryItems = listsData[config.id] || []
             if (categoryItems.length === 0) return null
@@ -423,7 +423,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
             const SectionIcon = config.icon
 
             return (
-              <section key={config.id} aria-label={`${config.name} in progress`} className="flex flex-col gap-3">
+              <section key={config.id} aria-label={`${config.name} in progress`} className="gap-3 flex flex-col">
                 <BorealisSectionHeader
                   title={config.name}
                   count={categoryItems.length}
@@ -431,7 +431,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
                   isCollapsed={isCollapsed}
                   onToggle={() => handleToggleCollapse(config.id)}
                   actions={
-                    <div className="flex items-center gap-1.5">
+                    <div className="gap-1.5 flex items-center">
                       {!isCollapsed && (isOverflowing || isExpanded) && (
                         <Button
                           type="button"
@@ -439,7 +439,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
                           size="s"
                           onClick={() => setExpandedSections((prev) => ({ ...prev, [config.id]: !prev[config.id] }))}
                           endIcon={isExpanded ? <IconChevronUp className="size-3.5" /> : <IconLayoutGrid className="size-3.5" />}
-                          className="h-7 shrink-0 px-2.5 text-xs text-(--color-grey-vibrant) hover:text-(--foreground)"
+                          className="h-7 px-2.5 text-xs shrink-0 text-(--color-grey-vibrant) hover:text-(--foreground)"
                         >
                           {isExpanded ? "Show less" : "Show more"}
                         </Button>
@@ -464,9 +464,7 @@ export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JS
                     grid={isExpanded}
                     slideStep={3}
                     contentClassName={isExpanded ? "grid-cols-[repeat(auto-fill,10rem)]" : undefined}
-                    onOverflowChange={(over) =>
-                      setOverflowSections((prev) => (prev[config.id] === over ? prev : { ...prev, [config.id]: over }))
-                    }
+                    onOverflowChange={(over) => setOverflowSections((prev) => (prev[config.id] === over ? prev : { ...prev, [config.id]: over }))}
                     className="w-full"
                   >
                     {categoryItems.map((item, idx) => {

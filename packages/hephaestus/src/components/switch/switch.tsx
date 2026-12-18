@@ -48,31 +48,23 @@ export const switchVariants = cva(
   }
 )
 
-const switchThumbVariants = cva(
-  [
-    "pointer-events-none block rounded-full bg-white shadow-(--shadow-sm) transition-transform duration-150",
-    "translate-x-0 rtl:-translate-x-0",
-  ].join(" "),
-  {
-    variants: {
-      size: {
-        s: "size-3 group-data-[state=checked]/switch:translate-x-3 rtl:group-data-[state=checked]/switch:-translate-x-3",
-        m: "size-4 group-data-[state=checked]/switch:translate-x-4 rtl:group-data-[state=checked]/switch:-translate-x-4",
-        l: "size-5 group-data-[state=checked]/switch:translate-x-5 rtl:group-data-[state=checked]/switch:-translate-x-5",
-      },
+const switchThumbVariants = cva(["pointer-events-none block rounded-full bg-white shadow-(--shadow-sm) transition-transform duration-150", "translate-x-0 rtl:-translate-x-0"].join(" "), {
+  variants: {
+    size: {
+      s: "size-3 group-data-[state=checked]/switch:translate-x-3 rtl:group-data-[state=checked]/switch:-translate-x-3",
+      m: "size-4 group-data-[state=checked]/switch:translate-x-4 rtl:group-data-[state=checked]/switch:-translate-x-4",
+      l: "size-5 group-data-[state=checked]/switch:translate-x-5 rtl:group-data-[state=checked]/switch:-translate-x-5",
     },
-    defaultVariants: {
-      size: "m",
-    },
-  }
-)
+  },
+  defaultVariants: {
+    size: "m",
+  },
+})
 
 /**
  * Props accepted by {@link Switch}.
  */
-export interface SwitchProps
-  extends Omit<React.ComponentPropsWithoutRef<"button">, "onChange">,
-    VariantProps<typeof switchVariants> {
+export interface SwitchProps extends Omit<React.ComponentPropsWithoutRef<"button">, "onChange">, VariantProps<typeof switchVariants> {
   /** Controlled checked state. */
   checked?: boolean
   /** Initial uncontrolled checked state. Defaults to `false`. */
@@ -92,20 +84,7 @@ export interface SwitchProps
 /**
  * Accessible two-state toggle switch with controlled and uncontrolled modes.
  */
-export function Switch({
-  className,
-  variant = "primary",
-  size = "m",
-  checked,
-  defaultChecked = false,
-  onCheckedChange,
-  onClick,
-  invalid,
-  name,
-  disabled = false,
-  "aria-invalid": ariaInvalid,
-  ...props
-}: SwitchProps) {
+export function Switch({ className, variant = "primary", size = "m", checked, defaultChecked = false, onCheckedChange, onClick, invalid, name, disabled = false, "aria-invalid": ariaInvalid, ...props }: SwitchProps) {
   const isControlled = checked !== undefined
   const [internalChecked, setInternalChecked] = React.useState(defaultChecked)
   const isChecked = isControlled ? checked : internalChecked

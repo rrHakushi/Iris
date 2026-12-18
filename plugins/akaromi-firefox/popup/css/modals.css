@@ -87,7 +87,6 @@
   opacity: 0.9;
 }
 
-
 /* Modal Form Container */
 .modal-sheet-form {
   flex: 1;
@@ -913,7 +912,6 @@
   font-size: 12px;
   margin: 10px 14px 0;
 }
-
 
 /* Sensitive Notes blur when unfocused in editor */
 #edit-general-notes:not(:focus),

@@ -143,11 +143,11 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} className="sm:max-w-3xl">
-      <div className="flex w-full min-w-0 flex-col gap-4">
+      <div className="min-w-0 gap-4 flex w-full flex-col">
         <DialogHeader>
-          <div className="flex items-center justify-between pe-8">
+          <div className="pe-8 flex items-center justify-between">
             <div>
-              <DialogTitle className="flex items-center gap-2 text-base font-bold">
+              <DialogTitle className="gap-2 text-base font-bold flex items-center">
                 <IconFolder className="size-4 text-primary-vibrant" />
                 <span>{t("fileManagerTitle")}</span>
               </DialogTitle>
@@ -165,18 +165,18 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
         {/* Content list */}
         <div className="max-h-[60vh] w-full overflow-y-auto">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-16">
+            <div className="py-16 flex flex-col items-center justify-center">
               <Spinner className="size-7 text-primary-vibrant" />
               <p className="mt-3 text-xs text-grey-vibrant">Loading disk files for {mediaTitle}...</p>
             </div>
           ) : files.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="py-16 flex flex-col items-center justify-center text-center">
               <IconFile className="mb-2 size-8 text-grey-vibrant/40" />
               <p className="text-sm font-semibold text-foreground">{t("noMediaFiles")}</p>
               <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("noMediaFilesDesc")}</p>
             </div>
           ) : (
-            <div className="w-full space-y-2.5">
+            <div className="space-y-2.5 w-full">
               {files.map((file) => {
                 const ep = episodeMap.get(file.id)
                 const qualityName = file.quality?.quality?.name || file.qualityCutoffNotMet ? file.quality?.quality?.name || "Standard" : "Standard"
@@ -185,25 +185,25 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
                 const isConfirming = confirmDeleteId === file.id
 
                 return (
-                  <div key={file.id} className="flex w-full flex-col gap-2 rounded-xl border border-border/60 bg-accent/20 p-3.5 transition-colors hover:bg-accent/40">
-                    <div className="flex items-start justify-between gap-3">
+                  <div key={file.id} className="gap-2 rounded-xl p-3.5 flex w-full flex-col border border-border/60 bg-accent/20 transition-colors hover:bg-accent/40">
+                    <div className="gap-3 flex items-start justify-between">
                       <div className="min-w-0 flex-1">
                         {/* File path or episode label */}
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="gap-2 flex flex-wrap items-center">
                           <IconFile className="size-4 shrink-0 text-primary-vibrant" />
                           {ep && (
-                            <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px] font-bold">
+                            <Badge variant="secondary" className="px-1.5 py-0 font-bold font-mono text-[10px]">
                               S{String(ep.seasonNumber).padStart(2, "0")}E{String(ep.episodeNumber).padStart(2, "0")}
                             </Badge>
                           )}
-                          <span className="max-w-md truncate font-mono text-xs font-semibold text-foreground">{file.relativePath || file.path || `File #${file.id}`}</span>
-                          <Badge variant="outline" className="text-[10px] font-medium">
+                          <span className="max-w-md text-xs font-semibold truncate font-mono text-foreground">{file.relativePath || file.path || `File #${file.id}`}</span>
+                          <Badge variant="outline" className="font-medium text-[10px]">
                             {qualityName}
                           </Badge>
                         </div>
 
                         {/* Media Info specs */}
-                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-grey-vibrant">
+                        <div className="mt-1.5 gap-3 flex flex-wrap items-center text-[11px] text-grey-vibrant">
                           <span>{formatBytes(file.size)}</span>
                           {mediaInfo.videoCodec && (
                             <>
@@ -231,11 +231,11 @@ export function ServarrFileManagerDialog({ isOpen, onClose, provider, mediaId, m
                       {/* Delete action */}
                       <div className="shrink-0">
                         {isConfirming ? (
-                          <div className="flex items-center gap-1.5">
-                            <Button variant="destructive" size="s" disabled={isDeleting} onClick={() => handleDeleteFile(file.id)} className="h-7 rounded-lg px-2 text-xs">
+                          <div className="gap-1.5 flex items-center">
+                            <Button variant="destructive" size="s" disabled={isDeleting} onClick={() => handleDeleteFile(file.id)} className="h-7 px-2 text-xs rounded-lg">
                               {isDeleting ? <Spinner className="size-3" /> : <span>{t("confirmDelete")}</span>}
                             </Button>
-                            <Button variant="outline" size="s" onClick={() => setConfirmDeleteId(null)} className="h-7 rounded-lg px-2 text-xs">
+                            <Button variant="outline" size="s" onClick={() => setConfirmDeleteId(null)} className="h-7 px-2 text-xs rounded-lg">
                               Cancel
                             </Button>
                           </div>

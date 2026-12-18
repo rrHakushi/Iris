@@ -37,21 +37,14 @@ export interface ScrollContainerProps extends React.HTMLAttributes<HTMLDivElemen
   ref?: React.Ref<HTMLDivElement>
 }
 
-function measureLimitSize(
-  contentEl: HTMLElement,
-  limit: number,
-  orientation: ScrollContainerOrientation
-): number | undefined {
+function measureLimitSize(contentEl: HTMLElement, limit: number, orientation: ScrollContainerOrientation): number | undefined {
   const items = Array.from(contentEl.children) as HTMLElement[]
   if (items.length <= limit) {
     return undefined
   }
 
   const computed = window.getComputedStyle(contentEl)
-  const gapValue =
-    orientation === "vertical"
-      ? parseFloat(computed.rowGap || computed.gap || "0")
-      : parseFloat(computed.columnGap || computed.gap || "0")
+  const gapValue = orientation === "vertical" ? parseFloat(computed.rowGap || computed.gap || "0") : parseFloat(computed.columnGap || computed.gap || "0")
   const gap = Number.isNaN(gapValue) ? 0 : gapValue
 
   let total = 0
@@ -67,10 +60,7 @@ function measureLimitSize(
 
 const DRAG_SCROLL_THRESHOLD = 4
 
-function mergeRefs<T>(
-  internalRef: React.MutableRefObject<T | null>,
-  externalRef?: React.Ref<T>
-) {
+function mergeRefs<T>(internalRef: React.MutableRefObject<T | null>, externalRef?: React.Ref<T>) {
   return (node: T | null) => {
     internalRef.current = node
     if (typeof externalRef === "function") {
@@ -81,11 +71,7 @@ function mergeRefs<T>(
   }
 }
 
-function useDragScroll(
-  containerRef: React.RefObject<HTMLDivElement | null>,
-  enabled: boolean,
-  orientation: ScrollContainerOrientation
-) {
+function useDragScroll(containerRef: React.RefObject<HTMLDivElement | null>, enabled: boolean, orientation: ScrollContainerOrientation) {
   const [isDragging, setIsDragging] = React.useState(false)
   const dragStateRef = React.useRef({
     active: false,
@@ -195,16 +181,9 @@ export function ScrollContainer({
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const [maxSize, setMaxSize] = React.useState<number | undefined>(undefined)
 
-  const setMergedRef = React.useCallback(
-    (node: HTMLDivElement | null) => mergeRefs(internalRef, ref)(node),
-    [ref]
-  )
+  const setMergedRef = React.useCallback((node: HTMLDivElement | null) => mergeRefs(internalRef, ref)(node), [ref])
 
-  const { isDragging, handleMouseDown, handleClickCapture } = useDragScroll(
-    internalRef,
-    dragScroll && !disabled,
-    orientation
-  )
+  const { isDragging, handleMouseDown, handleClickCapture } = useDragScroll(internalRef, dragScroll && !disabled, orientation)
 
   const syncLimit = React.useCallback(() => {
     const contentEl = contentRef.current
@@ -232,29 +211,29 @@ export function ScrollContainer({
     return () => observer.disconnect()
   }, [syncLimit])
 
-  const limitStyle: React.CSSProperties =
-    maxSize !== undefined
-      ? orientation === "vertical"
-        ? { maxHeight: `${maxSize}px` }
-        : { maxWidth: `${maxSize}px` }
-      : {}
+  const limitStyle: React.CSSProperties = maxSize !== undefined ? (orientation === "vertical" ? { maxHeight: `${maxSize}px` } : { maxWidth: `${maxSize}px` }) : {}
 
   return (
     <div
       ref={setMergedRef}
       data-slot="scroll-container"
       data-orientation={orientation}
-      onMouseDown={(e) => { handleMouseDown(e); onMouseDown?.(e) }}
-      onClickCapture={(e) => { handleClickCapture(e); onClickCapture?.(e) }}
-      onDragStart={(e) => { if (dragScroll && !disabled) e.preventDefault(); onDragStart?.(e) }}
+      onMouseDown={(e) => {
+        handleMouseDown(e)
+        onMouseDown?.(e)
+      }}
+      onClickCapture={(e) => {
+        handleClickCapture(e)
+        onClickCapture?.(e)
+      }}
+      onDragStart={(e) => {
+        if (dragScroll && !disabled) e.preventDefault()
+        onDragStart?.(e)
+      }}
       className={cn(
         "w-full",
         !isDragging && "scroll-smooth",
-        disabled
-          ? "overflow-visible"
-          : orientation === "vertical"
-            ? cn("overflow-y-auto overflow-x-hidden", !isDragging && "snap-y snap-proximity")
-            : cn("overflow-x-auto overflow-y-hidden", !isDragging && "snap-x snap-proximity"),
+        disabled ? "overflow-visible" : orientation === "vertical" ? cn("overflow-x-hidden overflow-y-auto", !isDragging && "snap-y snap-proximity") : cn("overflow-x-auto overflow-y-hidden", !isDragging && "snap-x snap-proximity"),
         dragScroll && !disabled && (isDragging ? "cursor-grabbing select-none" : "cursor-grab"),
         scrollbar && !disabled ? "scrollbar scrollbar-thin" : "no-scrollbar",
         className
@@ -262,15 +241,7 @@ export function ScrollContainer({
       style={{ ...limitStyle, ...style }}
       {...props}
     >
-      <div
-        ref={contentRef}
-        data-slot="scroll-container-content"
-        className={cn(
-          "flex",
-          orientation === "vertical" ? "flex-col gap-2" : "flex-row gap-2",
-          contentClassName
-        )}
-      >
+      <div ref={contentRef} data-slot="scroll-container-content" className={cn("flex", orientation === "vertical" ? "gap-2 flex-col" : "gap-2 flex-row", contentClassName)}>
         {children}
       </div>
     </div>

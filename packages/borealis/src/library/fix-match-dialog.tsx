@@ -1,17 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Spinner,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input, Spinner, toast } from "@NamelessLiberty/hephaestus"
 import { IconSearch } from "@NamelessLiberty/hephaestus/icons"
 import { borealisLibraryClient, getBorealisApiBase } from "./library-client"
 
@@ -34,15 +24,7 @@ interface SearchHit {
   releaseDateYear?: number | null
 }
 
-export function FixMatchDialog({
-  open,
-  onOpenChange,
-  libraryId,
-  itemId,
-  mediaType,
-  initialQuery,
-  onMatched,
-}: FixMatchDialogProps) {
+export function FixMatchDialog({ open, onOpenChange, libraryId, itemId, mediaType, initialQuery, onMatched }: FixMatchDialogProps) {
   const [q, setQ] = useState(initialQuery)
   const [results, setResults] = useState<SearchHit[]>([])
   const [searching, setSearching] = useState(false)
@@ -54,10 +36,7 @@ export function FixMatchDialog({
     setSearching(true)
     try {
       const cat = mediaType === "ANIME" ? "anime" : mediaType === "TV" ? "tv" : mediaType === "BOOK" ? "books" : "movies"
-      const res = await fetch(
-        `${getBorealisApiBase()}/borealis/search?q=${encodeURIComponent(q.trim())}&category=${cat}&limit=15&external=true`,
-        { credentials: "include" }
-      )
+      const res = await fetch(`${getBorealisApiBase()}/borealis/search?q=${encodeURIComponent(q.trim())}&category=${cat}&limit=15&external=true`, { credentials: "include" })
       if (!res.ok) throw new Error("Search failed")
       const data = (await res.json()) as { results?: SearchHit[] }
       setResults(data.results ?? [])
@@ -91,14 +70,12 @@ export function FixMatchDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Fix Borealis Match</DialogTitle>
-          <DialogDescription>
-            Search Borealis {mediaType.toLowerCase()} records and lock this folder to the exact entry.
-          </DialogDescription>
+          <DialogDescription>Search Borealis {mediaType.toLowerCase()} records and lock this folder to the exact entry.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSearch} className="flex gap-2">
+        <form onSubmit={handleSearch} className="gap-2 flex">
           <div className="relative flex-1">
-            <IconSearch className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+            <IconSearch className="left-2.5 top-2.5 size-4 text-muted-foreground pointer-events-none absolute" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title..." className="pl-8" />
           </div>
           <Button type="submit" disabled={searching}>
@@ -106,22 +83,15 @@ export function FixMatchDialog({
           </Button>
         </form>
 
-        <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-80 space-y-2 pr-1 overflow-y-auto">
           {results.map((hit) => {
             const yr = hit.seasonYear ?? hit.firstAiredYear ?? hit.releaseDateYear
             return (
-              <div
-                key={hit.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border p-2 hover:bg-accent/50"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  {hit.coverImage ? (
-                    <img src={hit.coverImage} alt={hit.titlePrimary} className="h-12 w-9 rounded object-cover" />
-                  ) : (
-                    <div className="h-12 w-9 rounded bg-muted" />
-                  )}
+              <div key={hit.id} className="gap-3 p-2 flex items-center justify-between rounded-lg border border-border hover:bg-accent/50">
+                <div className="min-w-0 gap-3 flex items-center">
+                  {hit.coverImage ? <img src={hit.coverImage} alt={hit.titlePrimary} className="h-12 w-9 rounded object-cover" /> : <div className="h-12 w-9 rounded bg-muted" />}
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">{hit.titlePrimary}</div>
+                    <div className="text-sm font-medium truncate">{hit.titlePrimary}</div>
                     <div className="text-xs text-muted-foreground">
                       ID #{hit.id} {yr ? `· ${yr}` : ""}
                     </div>

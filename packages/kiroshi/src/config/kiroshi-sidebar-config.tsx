@@ -3,20 +3,7 @@
 import React, { useMemo } from "react"
 import { useTranslations } from "next-intl"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import {
-  IconSearch,
-  IconHistory,
-  IconWorld,
-  IconPhoto,
-  IconNews,
-  IconVideo,
-  IconMap,
-  IconMusic,
-  IconCode,
-  IconAtom,
-  IconFolder,
-  IconUsers,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconSearch, IconHistory, IconWorld, IconPhoto, IconNews, IconVideo, IconMap, IconMusic, IconCode, IconAtom, IconFolder, IconUsers } from "@NamelessLiberty/hephaestus/icons"
 import type { Session } from "@NamelessLiberty/eleuthia/context/session-context"
 
 export function getKiroshiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {

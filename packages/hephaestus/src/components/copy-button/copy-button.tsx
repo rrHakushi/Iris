@@ -27,18 +27,7 @@ export interface CopyButtonProps extends Omit<ButtonElementProps, "children" | "
  * Generic clipboard copy button built on {@link Button} that temporarily displays
  * a check indicator after copying `value` to the clipboard.
  */
-export function CopyButton({
-  value,
-  onCopy,
-  timeout = DEFAULT_RESET_MS,
-  label,
-  copiedLabel,
-  variant = "ghost",
-  size = "s",
-  iconOnly,
-  onClick,
-  ...props
-}: CopyButtonProps) {
+export function CopyButton({ value, onCopy, timeout = DEFAULT_RESET_MS, label, copiedLabel, variant = "ghost", size = "s", iconOnly, onClick, ...props }: CopyButtonProps) {
   const [copied, setCopied] = React.useState(false)
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -66,20 +55,8 @@ export function CopyButton({
   const isIconOnly = iconOnly ?? !label
 
   return (
-    <Button
-      type="button"
-      variant={variant}
-      size={size}
-      iconOnly={isIconOnly}
-      aria-label={props["aria-label"] ?? (copied ? "Copied" : "Copy")}
-      onClick={handleClick}
-      {...props}
-    >
-      {copied ? (
-        <IconCheck className="text-(--color-positive-vibrant)" aria-hidden="true" />
-      ) : (
-        <IconCopy aria-hidden="true" />
-      )}
+    <Button type="button" variant={variant} size={size} iconOnly={isIconOnly} aria-label={props["aria-label"] ?? (copied ? "Copied" : "Copy")} onClick={handleClick} {...props}>
+      {copied ? <IconCheck className="text-(--color-positive-vibrant)" aria-hidden="true" /> : <IconCopy aria-hidden="true" />}
       {!isIconOnly && (copied ? (copiedLabel ?? label) : label)}
     </Button>
   )

@@ -1,24 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CopyButton,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Text,
-  Textarea,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, CopyButton, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text, Textarea, toast } from "@NamelessLiberty/hephaestus"
 import { IconDownload, IconSparkles, IconTerminal2 } from "@NamelessLiberty/hephaestus/icons"
 import { AkaromiToolShell, generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaromi"
 import { useTranslations } from "next-intl"
@@ -69,7 +52,7 @@ export default function SshToolPage() {
       }
     >
       <Card>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <CardContent className="gap-4 sm:grid-cols-2 grid grid-cols-1">
           <div className="space-y-1.5">
             <Label size="s">{t("algorithm")}</Label>
             <Select value={algorithm} onValueChange={(v) => setAlgorithm(v as SshKeyAlgorithm)}>
@@ -93,76 +76,55 @@ export default function SshToolPage() {
 
       {fingerprint && (
         <Card size="s">
-          <CardContent className="flex items-center justify-between gap-3">
+          <CardContent className="gap-3 flex items-center justify-between">
             <div className="min-w-0">
               <Text size="xs" color="muted">
                 SHA-256 Fingerprint
               </Text>
-              <p className="truncate font-mono text-xs font-semibold text-(--foreground)">{fingerprint}</p>
+              <p className="text-xs font-semibold truncate font-mono text-(--foreground)">{fingerprint}</p>
             </div>
             <CopyButton value={fingerprint} size="xs" onCopy={() => toast.success("Fingerprint copied")} />
           </CardContent>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="gap-4 lg:grid-cols-2 grid grid-cols-1">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Public Key (OpenSSH)</CardTitle>
-            <div className="flex items-center gap-1">
+            <div className="gap-1 flex items-center">
               <CopyButton value={publicKey} size="xs" disabled={!publicKey} onCopy={() => toast.success("Public key copied")} />
-              <Button
-                variant="ghost"
-                size="xs"
-                iconOnly
-                disabled={!publicKey}
-                onClick={() => downloadFile(publicKey, `id_${algorithm.toLowerCase()}.pub`)}
-                aria-label={t("downloadPublicKey")}
-              >
+              <Button variant="ghost" size="xs" iconOnly disabled={!publicKey} onClick={() => downloadFile(publicKey, `id_${algorithm.toLowerCase()}.pub`)} aria-label={t("downloadPublicKey")}>
                 <IconDownload />
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <Textarea readOnly value={publicKey} placeholder={t("placeholder")} rows={10} className="font-mono text-xs select-all" />
+            <Textarea readOnly value={publicKey} placeholder={t("placeholder")} rows={10} className="text-xs font-mono select-all" />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Private Key (PEM)</CardTitle>
-            <div className="flex items-center gap-1">
+            <div className="gap-1 flex items-center">
               <CopyButton value={privateKey} size="xs" disabled={!privateKey} onCopy={() => toast.success("Private key copied")} />
-              <Button
-                variant="ghost"
-                size="xs"
-                iconOnly
-                disabled={!privateKey}
-                onClick={() => downloadFile(privateKey, `id_${algorithm.toLowerCase()}`)}
-                aria-label={t("downloadPrivateKey")}
-              >
+              <Button variant="ghost" size="xs" iconOnly disabled={!privateKey} onClick={() => downloadFile(privateKey, `id_${algorithm.toLowerCase()}`)} aria-label={t("downloadPrivateKey")}>
                 <IconDownload />
               </Button>
             </div>
           </CardHeader>
           <CardContent>
             {!privateKey ? (
-              <Textarea readOnly value="" placeholder={t("placeholder")} rows={10} className="font-mono text-xs" />
+              <Textarea readOnly value="" placeholder={t("placeholder")} rows={10} className="text-xs font-mono" />
             ) : revealPrivate ? (
-              <Textarea
-                readOnly
-                autoFocus
-                value={privateKey}
-                onBlur={() => setRevealPrivate(false)}
-                rows={10}
-                className="font-mono text-xs select-all"
-              />
+              <Textarea readOnly autoFocus value={privateKey} onBlur={() => setRevealPrivate(false)} rows={10} className="text-xs font-mono select-all" />
             ) : (
               <button
                 type="button"
                 onFocus={() => setRevealPrivate(true)}
                 onClick={() => setRevealPrivate(true)}
-                className="flex h-[200px] w-full cursor-pointer items-center justify-center rounded-xl border border-(--border)/60 bg-(--accent)/25 p-4 font-mono text-xs text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
+                className="rounded-xl p-4 text-xs flex h-[200px] w-full cursor-pointer items-center justify-center border border-(--border)/60 bg-(--accent)/25 font-mono text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/40 hover:text-(--foreground)"
               >
                 ••••••••••••••••••••••••••••••••••••••••
               </button>

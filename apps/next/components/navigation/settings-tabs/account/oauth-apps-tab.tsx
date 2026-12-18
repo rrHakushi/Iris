@@ -222,18 +222,18 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
 
       {/* Search Bar */}
       <div className="relative">
-        <IconSearch className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-(--color-grey-vibrant)" />
+        <IconSearch className="start-3 size-4 absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant)" />
         <Input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t("searchPlaceholder")} className="ps-9" />
       </div>
 
       {/* Content Area */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="py-16 flex flex-col items-center justify-center text-center">
           <Spinner />
           <p className="mt-3 text-xs text-(--color-grey-vibrant)">{t("loading")}</p>
         </div>
       ) : error ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-negative-vibrant/5 p-8 text-center">
+        <div className="rounded-2xl border-destructive/20 p-8 flex flex-col items-center justify-center border bg-negative-vibrant/5 text-center">
           <IconAlertCircle className="mb-2 size-8 text-negative-vibrant" />
           <p className="text-sm font-medium text-foreground">{error}</p>
           <Button type="button" variant="outline" onClick={() => fetchApps(true)} className="mt-4">
@@ -241,11 +241,11 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
           </Button>
         </div>
       ) : filteredApps.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
+        <div className="rounded-2xl p-12 flex flex-col items-center justify-center border border-dashed border-border/80 text-center">
+          <div className="mb-3 size-12 rounded-2xl flex items-center justify-center border border-border bg-(--accent)/40 text-(--color-grey-vibrant)">
             <IconWorld className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">{searchQuery ? t("noMatchingApps") : t("noAppsYet")}</h3>
+          <h3 className="text-sm font-semibold font-heading text-foreground">{searchQuery ? t("noMatchingApps") : t("noAppsYet")}</h3>
           <p className="mt-1 max-w-sm text-xs leading-relaxed text-(--color-grey-vibrant)">{searchQuery ? t("tryAdjustSearch") : t("registerFirstApp")}</p>
           {!searchQuery && (
             <Button type="button" onClick={() => setCreateDialogOpen(true)} className="mt-4">
@@ -255,7 +255,7 @@ export function OAuthAppsSettingsTab({ setFooterContent }: SettingsTabProps): Re
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="gap-3 grid grid-cols-1">
           {filteredApps.map((app) => (
             <OAuthAppItemCard
               key={app.id}

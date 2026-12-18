@@ -26,45 +26,39 @@ const STACK_LAYER_CLASSES = [
   "pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-6 ps-6 opacity-85",
 ] as const
 
-const STACK_HIDDEN_CLASS =
-  "pointer-events-none absolute inset-x-0 bottom-0 z-0 translate-y-6 ps-8 opacity-0"
+const STACK_HIDDEN_CLASS = "pointer-events-none absolute inset-x-0 bottom-0 z-0 translate-y-6 ps-8 opacity-0"
 
 /**
  * Class-variance-authority definition for {@link AlertBus} positioning and layout.
  */
-export const alertBusVariants = cva(
-  "z-50 flex w-full max-w-xs flex-col gap-2 pointer-events-none",
-  {
-    variants: {
-      position: {
-        "top-left": "top-4 start-4 items-start",
-        "top-center": "top-4 left-1/2 -translate-x-1/2 items-center",
-        "top-right": "top-4 end-4 items-end",
-        "middle-left": "top-1/2 start-4 -translate-y-1/2 items-start",
-        "middle-center": "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 items-center",
-        "middle-right": "top-1/2 end-4 -translate-y-1/2 items-end",
-        "bottom-left": "bottom-4 start-4 items-start",
-        "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 items-center",
-        "bottom-right": "bottom-4 end-4 items-end",
-      },
-      contained: {
-        true: "absolute",
-        false: "fixed",
-      },
+export const alertBusVariants = cva("max-w-xs gap-2 pointer-events-none z-50 flex w-full flex-col", {
+  variants: {
+    position: {
+      "top-left": "top-4 start-4 items-start",
+      "top-center": "top-4 left-1/2 -translate-x-1/2 items-center",
+      "top-right": "top-4 end-4 items-end",
+      "middle-left": "start-4 top-1/2 -translate-y-1/2 items-start",
+      "middle-center": "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 items-center",
+      "middle-right": "end-4 top-1/2 -translate-y-1/2 items-end",
+      "bottom-left": "bottom-4 start-4 items-start",
+      "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 items-center",
+      "bottom-right": "bottom-4 end-4 items-end",
     },
-    defaultVariants: {
-      position: "top-right",
-      contained: false,
+    contained: {
+      true: "absolute",
+      false: "fixed",
     },
-  }
-)
+  },
+  defaultVariants: {
+    position: "top-right",
+    contained: false,
+  },
+})
 
 /**
  * Props for {@link AlertBus}.
  */
-export interface AlertBusProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof alertBusVariants> {
+export interface AlertBusProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof alertBusVariants> {
   /**
    * Anchor position on screen (or inside a `relative` parent when `contained` is `true`).
    * Defaults to `"top-right"`.
@@ -95,14 +89,9 @@ export interface AlertBusProps
 
 function renderBusAlert(item: AlertBusRecord, onDismiss: (record: AlertBusRecord) => void) {
   return (
-    <Alert
-      priority={item.priority}
-      duration={item.duration}
-      closable={item.closable}
-      onClose={() => onDismiss(item)}
-    >
+    <Alert priority={item.priority} duration={item.duration} closable={item.closable} onClose={() => onDismiss(item)}>
       {item.icon !== false ? <AlertIcon>{item.icon}</AlertIcon> : null}
-      <div className="min-w-0 flex-1 space-y-0.5">
+      <div className="min-w-0 space-y-0.5 flex-1">
         {item.header !== undefined ? <AlertHeader>{item.header}</AlertHeader> : null}
         {item.body !== undefined ? <AlertBody>{item.body}</AlertBody> : null}
         {item.controls !== undefined ? <AlertControls>{item.controls}</AlertControls> : null}
@@ -111,30 +100,11 @@ function renderBusAlert(item: AlertBusRecord, onDismiss: (record: AlertBusRecord
   )
 }
 
-function CloseAllAlertsButton({
-  visible,
-  count,
-  onClearAll,
-}: {
-  visible: boolean
-  count: number
-  onClearAll: () => void
-}) {
+function CloseAllAlertsButton({ visible, count, onClearAll }: { visible: boolean; count: number; onClearAll: () => void }) {
   return (
-    <div
-      className={cn(
-        "grid w-full transition-[grid-template-rows,opacity] duration-300 ease-out",
-        visible ? "pointer-events-auto grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
-      )}
-    >
-      <div className="overflow-hidden flex justify-end pt-1">
-        <Button
-          size="xs"
-          variant="outline"
-          effect="frost"
-          startIcon={<IconX />}
-          onClick={onClearAll}
-        >
+    <div className={cn("ease-out grid w-full transition-[grid-template-rows,opacity] duration-300", visible ? "pointer-events-auto grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0")}>
+      <div className="pt-1 flex justify-end overflow-hidden">
+        <Button size="xs" variant="outline" effect="frost" startIcon={<IconX />} onClick={onClearAll}>
           Close all ({count})
         </Button>
       </div>
@@ -142,10 +112,7 @@ function CloseAllAlertsButton({
   )
 }
 
-function useHoverExpand(
-  onMouseEnter?: React.MouseEventHandler<HTMLDivElement>,
-  onMouseLeave?: React.MouseEventHandler<HTMLDivElement>
-) {
+function useHoverExpand(onMouseEnter?: React.MouseEventHandler<HTMLDivElement>, onMouseLeave?: React.MouseEventHandler<HTMLDivElement>) {
   const [isExpanded, setIsExpanded] = React.useState(false)
   const leaveTimerRef = React.useRef<number | null>(null)
 
@@ -216,10 +183,7 @@ export function AlertBus({
   const ctx = React.useContext(AlertBusContext)
   const deviceType = useDeviceType()
   const resolvedPosition: AlertBusPosition = deviceType === "phone" ? "top-center" : position
-  const { isExpanded, handleMouseEnter, handleMouseLeave, resetExpanded } = useHoverExpand(
-    onMouseEnter,
-    onMouseLeave
-  )
+  const { isExpanded, handleMouseEnter, handleMouseLeave, resetExpanded } = useHoverExpand(onMouseEnter, onMouseLeave)
 
   const sortedAlerts = React.useMemo(() => {
     return alertsProp ? sortAlertBusItems(alertsProp) : (ctx?.alerts ?? [])
@@ -248,12 +212,7 @@ export function AlertBus({
   }
 
   const showCloseAll = isExpanded && sortedAlerts.length > maxVisible
-  const stackBottomMargin =
-    !isExpanded && sortedAlerts.length > 2
-      ? "mb-6"
-      : !isExpanded && sortedAlerts.length === 2
-        ? "mb-3"
-        : ""
+  const stackBottomMargin = !isExpanded && sortedAlerts.length > 2 ? "mb-6" : !isExpanded && sortedAlerts.length === 2 ? "mb-3" : ""
 
   return (
     <div
@@ -270,17 +229,15 @@ export function AlertBus({
         limit={maxVisible}
         disabled={!isExpanded}
         scrollbar={scrollbar}
-        className={cn("pointer-events-auto transition-[margin,max-height] duration-300 ease-out", stackBottomMargin)}
-        contentClassName={cn("relative gap-2 transition-[gap] duration-300 ease-out", !isExpanded && "gap-0")}
+        className={cn("ease-out pointer-events-auto transition-[margin,max-height] duration-300", stackBottomMargin)}
+        contentClassName={cn("gap-2 ease-out relative transition-[gap] duration-300", !isExpanded && "gap-0")}
       >
         {sortedAlerts.map((item, index) => (
           <div
             key={item.id}
             className={cn(
-              "alert-enter w-full shrink-0 snap-start transition-[transform,opacity,padding] duration-300 ease-out",
-              isExpanded
-                ? "relative z-10 translate-y-0 ps-0 opacity-100"
-                : (STACK_LAYER_CLASSES[index] ?? STACK_HIDDEN_CLASS)
+              "alert-enter ease-out w-full shrink-0 snap-start transition-[transform,opacity,padding] duration-300",
+              isExpanded ? "translate-y-0 ps-0 relative z-10 opacity-100" : (STACK_LAYER_CLASSES[index] ?? STACK_HIDDEN_CLASS)
             )}
           >
             {renderBusAlert(item, handleDismiss)}
@@ -288,11 +245,7 @@ export function AlertBus({
         ))}
       </ScrollContainer>
 
-      <CloseAllAlertsButton
-        visible={showCloseAll}
-        count={sortedAlerts.length}
-        onClearAll={handleClearAll}
-      />
+      <CloseAllAlertsButton visible={showCloseAll} count={sortedAlerts.length} onClearAll={handleClearAll} />
     </div>
   )
 }

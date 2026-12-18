@@ -19,12 +19,7 @@ export type DropdownSubContentProps = React.ComponentPropsWithoutRef<"div">
 /**
  * Portal-rendered submenu panel anchored beside {@link DropdownSubTrigger}.
  */
-export function DropdownSubContent({
-  className,
-  style,
-  children,
-  ...props
-}: DropdownSubContentProps) {
+export function DropdownSubContent({ className, style, children, ...props }: DropdownSubContentProps) {
   const { open, setOpen, cancelClose, scheduleClose, subTriggerRef } = useDropdownSub()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null)

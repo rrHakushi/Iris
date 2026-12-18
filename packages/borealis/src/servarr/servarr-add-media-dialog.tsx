@@ -178,10 +178,10 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} className="sm:max-w-5xl">
-      <div className="flex w-full min-w-0 flex-col gap-4">
+      <div className="min-w-0 gap-4 flex w-full flex-col">
         <DialogHeader>
-          <div className="flex items-center gap-3 pe-8">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-500">
+          <div className="gap-3 pe-8 flex items-center">
+            <div className="h-10 w-10 rounded-xl border-rose-500/20 bg-rose-500/10 text-rose-500 flex shrink-0 items-center justify-center border">
               {provider === "SONARR" ? <IconDeviceTv className="size-5" /> : <IconMovie className="size-5" />}
             </div>
             <div>
@@ -197,10 +197,10 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
             e.preventDefault()
             handleSearch(searchTerm)
           }}
-          className="flex items-center gap-3"
+          className="gap-3 flex items-center"
         >
           <div className="relative flex-1">
-            <IconSearch className="absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-grey-vibrant" />
+            <IconSearch className="start-3.5 size-4 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -216,18 +216,18 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
         </form>
 
         {/* Main Content Area */}
-        <div className="grid max-h-[500px] min-h-[360px] grid-cols-1 gap-5 overflow-hidden md:grid-cols-12">
+        <div className="gap-5 md:grid-cols-12 grid max-h-[500px] min-h-[360px] grid-cols-1 overflow-hidden">
           {/* Results List */}
-          <div className="flex flex-col gap-2 overflow-y-auto rounded-2xl border border-border/40 bg-surface p-2 pe-1 text-surface-foreground shadow-xs ring-1 ring-foreground/5 md:col-span-5 dark:ring-foreground/10">
+          <div className="gap-2 rounded-2xl p-2 pe-1 shadow-xs md:col-span-5 flex flex-col overflow-y-auto border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
             {isSearching ? (
-              <div className="flex h-full flex-col items-center justify-center gap-3 py-16 text-grey-vibrant">
+              <div className="gap-3 py-16 flex h-full flex-col items-center justify-center text-grey-vibrant">
                 <Spinner className="size-6 text-primary-vibrant" />
                 <span className="text-sm font-medium">{t("searchingRemote")}</span>
               </div>
             ) : results.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 py-16 text-center text-grey-vibrant">
+              <div className="gap-2 py-16 flex h-full flex-col items-center justify-center text-center text-grey-vibrant">
                 <IconSearch className="size-8 opacity-40" />
-                <p className="font-heading text-sm font-semibold">{t("noResultsFound")}</p>
+                <p className="text-sm font-semibold font-heading">{t("noResultsFound")}</p>
                 <p className="max-w-xs text-xs text-grey-vibrant">{t("typeTitleHint")}</p>
               </div>
             ) : (
@@ -241,21 +241,21 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                     key={item.tvdbId || item.tmdbId || item.id || item.title}
                     onClick={() => setSelectedItem(item)}
                     className={cn(
-                      "flex cursor-pointer items-start gap-3 rounded-xl border p-2.5 transition-all",
-                      isSelected ? "border-primary/30 bg-primary-vibrant/10 shadow-xs dark:bg-primary-vibrant/15" : "border-border/30 bg-background/60 hover:bg-accent/40"
+                      "gap-3 rounded-xl p-2.5 flex cursor-pointer items-start border transition-all",
+                      isSelected ? "border-primary/30 shadow-xs bg-primary-vibrant/10 dark:bg-primary-vibrant/15" : "border-border/30 bg-background/60 hover:bg-accent/40"
                     )}
                   >
                     <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg bg-accent">
-                      {poster ? <img src={poster} alt={item.title} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-xs text-grey-vibrant">?</div>}
+                      {poster ? <img src={poster} alt={item.title} className="h-full w-full object-cover" /> : <div className="text-xs flex h-full w-full items-center justify-center text-grey-vibrant">?</div>}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h4 className="max-w-[200px] truncate font-heading text-xs font-semibold text-foreground">{item.title}</h4>
+                      <div className="gap-1.5 flex flex-wrap items-center">
+                        <h4 className="text-xs font-semibold max-w-[200px] truncate font-heading text-foreground">{item.title}</h4>
                         {item.year && <span className="font-mono text-[11px] text-grey-vibrant">({item.year})</span>}
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-[11px] text-grey-vibrant">{item.overview || "No overview available."}</p>
                       {inLibrary && (
-                        <Badge variant="outline" className="mt-1 gap-1 border-emerald-500/30 py-0 text-[10px] font-medium text-emerald-500">
+                        <Badge variant="outline" className="mt-1 gap-1 border-emerald-500/30 py-0 font-medium text-emerald-500 text-[10px]">
                           <IconCheck className="size-2.5" /> In Library
                         </Badge>
                       )}
@@ -267,36 +267,36 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
           </div>
 
           {/* Configuration Form & Preview */}
-          <div className="flex flex-col justify-between overflow-y-auto rounded-2xl border border-border/40 bg-surface p-4 text-surface-foreground shadow-xs ring-1 ring-foreground/5 md:col-span-7 dark:ring-foreground/10">
+          <div className="rounded-2xl p-4 shadow-xs md:col-span-7 flex flex-col justify-between overflow-y-auto border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 dark:ring-foreground/10">
             {selectedItem ? (
               <div className="space-y-4">
-                <div className="flex items-start gap-4">
+                <div className="gap-4 flex items-start">
                   {(() => {
                     const poster = selectedItem.images?.find((img: any) => img.coverType === "poster")?.remoteUrl || selectedItem.images?.find((img: any) => img.coverType === "poster")?.url || selectedItem.remotePoster
                     return (
-                      <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-border/40 bg-accent shadow-xs">
+                      <div className="h-28 w-20 rounded-xl shadow-xs shrink-0 overflow-hidden border border-border/40 bg-accent">
                         {poster ? <img src={poster} alt={selectedItem.title} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-grey-vibrant">?</div>}
                       </div>
                     )
                   })()}
                   <div className="min-w-0 flex-1">
-                    <h3 className="flex items-center gap-2 font-heading text-base font-semibold text-foreground">
+                    <h3 className="gap-2 text-base font-semibold flex items-center font-heading text-foreground">
                       {selectedItem.title}
-                      {selectedItem.year && <span className="font-mono text-xs font-normal text-grey-vibrant">({selectedItem.year})</span>}
+                      {selectedItem.year && <span className="text-xs font-normal font-mono text-grey-vibrant">({selectedItem.year})</span>}
                     </h3>
-                    <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-grey-vibrant">{selectedItem.overview || "No description provided."}</p>
+                    <p className="mt-1 text-xs leading-relaxed line-clamp-3 text-grey-vibrant">{selectedItem.overview || "No description provided."}</p>
                   </div>
                 </div>
 
                 {/* Form Options */}
-                <div className="grid grid-cols-1 gap-3 border-t border-border/30 pt-2 sm:grid-cols-2">
+                <div className="gap-3 pt-2 sm:grid-cols-2 grid grid-cols-1 border-t border-border/30">
                   {/* Root Folder */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("rootFolder")}</label>
+                    <label className="mb-1.5 text-xs font-semibold block text-foreground">{t("rootFolder")}</label>
                     <select
                       value={selectedRootFolder}
                       onChange={(e) => setSelectedRootFolder(e.target.value)}
-                      className="h-9 w-full rounded-xl border border-border/60 bg-background px-2.5 text-xs text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
+                      className="h-9 rounded-xl px-2.5 text-xs w-full border border-border/60 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                     >
                       {rootFolders.map((rf) => (
                         <option key={rf.id || rf.path} value={rf.path}>
@@ -308,11 +308,11 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
 
                   {/* Quality Profile */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("qualityProfile")}</label>
+                    <label className="mb-1.5 text-xs font-semibold block text-foreground">{t("qualityProfile")}</label>
                     <select
                       value={selectedProfileId}
                       onChange={(e) => setSelectedProfileId(Number(e.target.value))}
-                      className="h-9 w-full rounded-xl border border-border/60 bg-background px-2.5 text-xs text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
+                      className="h-9 rounded-xl px-2.5 text-xs w-full border border-border/60 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                     >
                       {qualityProfiles.map((qp) => (
                         <option key={qp.id} value={qp.id}>
@@ -325,11 +325,11 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                   {/* Sonarr Series Type */}
                   {provider === "SONARR" && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("seriesType")}</label>
+                      <label className="mb-1.5 text-xs font-semibold block text-foreground">{t("seriesType")}</label>
                       <select
                         value={seriesType}
                         onChange={(e) => setSeriesType(e.target.value as any)}
-                        className="h-9 w-full rounded-xl border border-border/60 bg-background px-2.5 text-xs text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
+                        className="h-9 rounded-xl px-2.5 text-xs w-full border border-border/60 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                       >
                         <option value="standard">{t("standard")}</option>
                         <option value="anime">{t("anime")}</option>
@@ -341,11 +341,11 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                   {/* Radarr Minimum Availability */}
                   {provider === "RADARR" && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-foreground">{t("minAvailability")}</label>
+                      <label className="mb-1.5 text-xs font-semibold block text-foreground">{t("minAvailability")}</label>
                       <select
                         value={minimumAvailability}
                         onChange={(e) => setMinimumAvailability(e.target.value)}
-                        className="h-9 w-full rounded-xl border border-border/60 bg-background px-2.5 text-xs text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
+                        className="h-9 rounded-xl px-2.5 text-xs w-full border border-border/60 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                       >
                         <option value="announced">{t("announced")}</option>
                         <option value="inCinemas">{t("inCinemas")}</option>
@@ -355,14 +355,14 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                   )}
 
                   {/* Toggles */}
-                  <div className="flex flex-col gap-2 pt-2 sm:col-span-2">
-                    <div className="flex items-center gap-2">
+                  <div className="gap-2 pt-2 sm:col-span-2 flex flex-col">
+                    <div className="gap-2 flex items-center">
                       <Checkbox checked={monitored} onChange={setMonitored} />
                       <span className="text-xs font-medium text-foreground">{t("monitorNewReleases")}</span>
                     </div>
 
                     {provider === "SONARR" && (
-                      <div className="flex items-center gap-2">
+                      <div className="gap-2 flex items-center">
                         <Checkbox checked={seasonFolder} onChange={setSeasonFolder} />
                         <span className="text-xs font-medium text-foreground">{t("createSeasonFolders")}</span>
                       </div>
@@ -371,21 +371,21 @@ export function ServarrAddMediaDialog({ isOpen, onClose, provider, initialQuery 
                 </div>
               </div>
             ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-2 py-16 text-center text-grey-vibrant">
+              <div className="gap-2 py-16 flex h-full flex-col items-center justify-center text-center text-grey-vibrant">
                 <IconFolder className="size-8 opacity-40" />
-                <p className="font-heading text-sm font-medium">{t("selectResultToConfigure")}</p>
+                <p className="text-sm font-medium font-heading">{t("selectResultToConfigure")}</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between border-t border-border/40 pt-2">
+        <div className="pt-2 flex items-center justify-between border-t border-border/40">
           <Button variant="ghost" size="s" onClick={onClose} className="rounded-xl">
             Cancel
           </Button>
 
-          <div className="flex items-center gap-2">
+          <div className="gap-2 flex items-center">
             <Button variant="outline" size="s" disabled={!selectedItem || isSubmitting} onClick={() => handleAddMedia(false)} className="gap-2 rounded-xl text-xs">
               {isSubmitting ? <Spinner className="size-4" /> : <IconPlus className="size-4" />}
               Add

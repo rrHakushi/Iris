@@ -56,7 +56,7 @@ export default async function StudioDetailPage({ params }: Props) {
   const studio = ((data as any)?.studio ?? data) as StudioDetails
 
   return (
-    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
+    <div className="px-4 py-6 sm:px-6 lg:px-8 w-full">
       <StudioDetailView studio={studio} />
     </div>
   )

@@ -21,33 +21,15 @@ export interface AuthCardProps extends React.ComponentPropsWithoutRef<"div"> {
 /**
  * Split card layout shell with configurable desktop-only lazy-loaded reactive hero stage.
  */
-export function AuthCard({
-  children,
-  showHero = true,
-  hero,
-  heroProps,
-  cardProps,
-  contentClassName,
-  bodyClassName,
-  className,
-  ...props
-}: AuthCardProps) {
+export function AuthCard({ children, showHero = true, hero, heroProps, cardProps, contentClassName, bodyClassName, className, ...props }: AuthCardProps) {
   const { className: cardClassName, ...restCardProps } = cardProps ?? {}
 
   return (
-    <div className={cn("flex w-full flex-col gap-5", className)} {...props}>
+    <div className={cn("gap-5 flex w-full flex-col", className)} {...props}>
       <Card className={cn("p-0 shadow-2xl md:min-h-[580px]", cardClassName)} {...restCardProps}>
-        <CardContent
-          className={cn(
-            "grid p-0 md:min-h-[580px]",
-            showHero && "md:grid-cols-[0.95fr_1.05fr]",
-            contentClassName
-          )}
-        >
+        <CardContent className={cn("p-0 md:min-h-[580px] grid", showHero && "md:grid-cols-[0.95fr_1.05fr]", contentClassName)}>
           {/* Start Column: Form & Flow */}
-          <div className={cn("flex flex-col justify-center gap-5 p-6 sm:p-8 md:px-10 md:py-10 lg:px-12", bodyClassName)}>
-            {children}
-          </div>
+          <div className={cn("gap-5 p-6 sm:p-8 md:px-10 md:py-10 lg:px-12 flex flex-col justify-center", bodyClassName)}>{children}</div>
 
           {/* End Column: Lazy-loaded Reactive Hero Stage (desktop only) */}
           {showHero ? (hero ?? <AuthHeroImage {...heroProps} />) : null}

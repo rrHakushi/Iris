@@ -246,7 +246,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
 
     setFooterContent(
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {isDirty && (
             <Badge variant="warning" className="animate-pulse">
               Unsaved changes
@@ -254,7 +254,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleReset}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             {t("reset")}
@@ -283,12 +283,12 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
   }, [isDirty, isSaving, draftProfile, savedProfile, setFooterContent])
 
   return (
-    <div className="w-full max-w-4xl flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
+    <div className="max-w-4xl animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
       <div className="space-y-6">
         {/* Personal Details Card */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold">
+            <CardTitle className="gap-2 text-sm font-bold flex items-center">
               <IconInfoCircle className="size-4 text-primary-vibrant" />
               {t("personalDetails")}
             </CardTitle>
@@ -298,11 +298,11 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
             {/* Birthday Input with Show Year Toggle */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <label className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                   <IconCake className="size-3.5 text-rose-400" />
                   <span>{t("birthday")}</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-(--color-grey-vibrant) select-none">
+                <label className="gap-2 text-xs flex cursor-pointer items-center text-(--color-grey-vibrant) select-none">
                   <span>{t("showBirthYear")}</span>
                   <Switch
                     checked={draftProfile.showBirthdayYear ?? true}
@@ -330,10 +330,10 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
             </div>
 
             {/* Country & Region Row (Separate pickers side-by-side) */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
               {/* Country Picker */}
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <label className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                   <IconWorld className="size-3.5 text-emerald-400" />
                   <span>{t("country")}</span>
                 </label>
@@ -349,7 +349,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                       updateLocation(val, regionInput)
                     }}
                     disabled={isLoading || isSaving}
-                    className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
+                    className="h-8 rounded-xl px-3 py-1 text-xs shadow-2xs flex w-full border border-border/60 bg-(--accent)/20 transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
                   />
                   <datalist id="countries-list">
                     {allCountries.map((c) => (
@@ -363,7 +363,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
 
               {/* Region / City / State Input */}
               <div className="space-y-1.5">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <label className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                   <IconMapPin className="size-3.5 text-emerald-400" />
                   <span>{t("region")}</span>
                 </label>
@@ -385,11 +385,11 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
             {/* Timezone Selection with Auto-detect */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <label className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                   <IconClock className="size-3.5 text-indigo-400" />
                   <span>{t("timezone")}</span>
                 </label>
-                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary-vibrant hover:underline">
+                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="font-medium cursor-pointer text-[11px] text-primary-vibrant hover:underline">
                   {t("autoDetect")}
                 </button>
               </div>
@@ -409,7 +409,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
                     }))
                   }}
                   disabled={isLoading || isSaving}
-                  className="flex h-8 w-full rounded-xl border border-border/60 bg-(--accent)/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
+                  className="h-8 rounded-xl px-3 py-1 text-xs shadow-2xs flex w-full border border-border/60 bg-(--accent)/20 transition-colors placeholder:text-(--color-grey-vibrant)/60 focus:border-ring focus:outline-hidden"
                 />
                 <datalist id="timezones-list">
                   {allTimezones.map((tz) => (
@@ -423,7 +423,7 @@ export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.E
 
             {/* Website URL */}
             <div className="space-y-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <label className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                 <IconWorld className="size-3.5 text-sky-400" />
                 <span>{t("website")}</span>
               </label>

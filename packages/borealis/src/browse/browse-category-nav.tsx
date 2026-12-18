@@ -2,19 +2,7 @@
 
 import React, { useRef, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import {
-  IconTheater,
-  IconBook,
-  IconMovie,
-  IconDeviceTv,
-  IconDeviceGamepad,
-  IconBook2,
-  IconMusic,
-  IconUser,
-  IconUsers,
-  IconBuildingStore,
-  IconCategory,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconTheater, IconBook, IconMovie, IconDeviceTv, IconDeviceGamepad, IconBook2, IconMusic, IconUser, IconUsers, IconBuildingStore, IconCategory } from "@NamelessLiberty/hephaestus/icons"
 import { Button, cn } from "@NamelessLiberty/hephaestus"
 import { type BrowseCategory, BROWSE_CATEGORIES } from "@NamelessLiberty/borealis/lib/browse-history"
 
@@ -84,50 +72,42 @@ export function BrowseCategoryNav({ activeCategory, onSelectCategory, className 
 
   return (
     <nav aria-label={t("title")} className={cn("relative flex items-center justify-center overflow-hidden", className)}>
-      <div
-        ref={containerRef}
-        role="tablist"
-        aria-orientation="horizontal"
-        className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5"
-      >
-        <div className="mx-auto flex w-max items-center gap-1.5">
+      <div ref={containerRef} role="tablist" aria-orientation="horizontal" className="no-scrollbar py-0.5 flex w-full items-center overflow-x-auto">
+        <div className="gap-1.5 mx-auto flex w-max items-center">
           {BROWSE_CATEGORIES.map((cat) => {
-          const Icon = CATEGORY_ICONS[cat.key]
-          const isActive = activeCategory === cat.key
+            const Icon = CATEGORY_ICONS[cat.key]
+            const isActive = activeCategory === cat.key
 
-          return (
-            <Button
-              key={cat.key}
-              ref={isActive ? activeBtnRef : null}
-              type="button"
-              variant={isActive ? "primary" : "outline"}
-              size="s"
-              startIcon={<Icon className="size-3.5" aria-hidden="true" />}
-              aria-current={isActive ? "page" : undefined}
-              id={`tab-${cat.key}`}
-              onClick={() => onSelectCategory(cat.key)}
-              onKeyDown={(e) => {
-                const tabs = BROWSE_CATEGORIES.map((c) => c.key)
-                const currentIndex = tabs.indexOf(activeCategory)
-                if (e.key === "ArrowRight") {
-                  e.preventDefault()
-                  const nextIndex = (currentIndex + 1) % tabs.length
-                  onSelectCategory(tabs[nextIndex]!)
-                } else if (e.key === "ArrowLeft") {
-                  e.preventDefault()
-                  const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length
-                  onSelectCategory(tabs[prevIndex]!)
-                }
-              }}
-              className={cn(
-                "shrink-0 rounded-full text-xs",
-                !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)"
-              )}
-            >
-              {getCategoryLabel(cat.key, t)}
-            </Button>
-          )
-        })}
+            return (
+              <Button
+                key={cat.key}
+                ref={isActive ? activeBtnRef : null}
+                type="button"
+                variant={isActive ? "primary" : "outline"}
+                size="s"
+                startIcon={<Icon className="size-3.5" aria-hidden="true" />}
+                aria-current={isActive ? "page" : undefined}
+                id={`tab-${cat.key}`}
+                onClick={() => onSelectCategory(cat.key)}
+                onKeyDown={(e) => {
+                  const tabs = BROWSE_CATEGORIES.map((c) => c.key)
+                  const currentIndex = tabs.indexOf(activeCategory)
+                  if (e.key === "ArrowRight") {
+                    e.preventDefault()
+                    const nextIndex = (currentIndex + 1) % tabs.length
+                    onSelectCategory(tabs[nextIndex]!)
+                  } else if (e.key === "ArrowLeft") {
+                    e.preventDefault()
+                    const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length
+                    onSelectCategory(tabs[prevIndex]!)
+                  }
+                }}
+                className={cn("text-xs shrink-0 rounded-full", !isActive && "bg-(--background)/60 text-grey-vibrant hover:text-(--foreground)")}
+              >
+                {getCategoryLabel(cat.key, t)}
+              </Button>
+            )
+          })}
         </div>
       </div>
     </nav>

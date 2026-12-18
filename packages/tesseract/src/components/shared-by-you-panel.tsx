@@ -59,16 +59,16 @@ export function SharedByYouPanel() {
   } as React.InputHTMLAttributes<HTMLInputElement>
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border/70 bg-(--surface)/50 p-4 shadow-xs">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <section className="min-h-0 rounded-2xl p-4 shadow-xs flex flex-1 flex-col border border-border/70 bg-(--surface)/50">
+      <div className="mb-3 gap-2 flex flex-wrap items-center justify-between">
+        <div className="min-w-0 gap-2 flex flex-wrap items-center">
           <h2 className="text-base font-semibold text-foreground">{t("sharedByYou.title")}</h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="gap-1.5 flex flex-wrap items-center">
           {editingAlias ? (
             <form
-              className="inline-flex items-center gap-1"
+              className="gap-1 inline-flex items-center"
               onSubmit={(e) => {
                 e.preventDefault()
                 if (draftAlias.trim()) setAlias(draftAlias)
@@ -90,7 +90,7 @@ export function SharedByYouPanel() {
                 setDraftAlias(alias)
                 setEditingAlias(true)
               }}
-              className="inline-flex h-6 items-center gap-1 rounded-xl border border-border/60 bg-background/70 px-2 text-[11px] font-medium text-foreground transition-colors hover:bg-(--accent)"
+              className="h-6 gap-1 rounded-xl px-2 font-medium inline-flex items-center border border-border/60 bg-background/70 text-[11px] text-foreground transition-colors hover:bg-(--accent)"
             >
               <DeviceTypeIcon deviceType={deviceInfo.deviceType} className="size-3 text-lime-500" />
               <span className="max-w-32 truncate">{alias}</span>
@@ -113,17 +113,17 @@ export function SharedByYouPanel() {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-all",
-          isDragging ? "border-lime-500 bg-lime-500/10 ring-4 ring-lime-500/15" : "border-border/80 bg-(--accent)/25 hover:border-border"
+          "rounded-2xl px-4 py-6 relative flex flex-col items-center justify-center border-2 border-dashed text-center transition-all",
+          isDragging ? "border-lime-500 bg-lime-500/10 ring-lime-500/15 ring-4" : "border-border/80 bg-(--accent)/25 hover:border-border"
         )}
       >
-        <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-lime-500/15 text-lime-500">
+        <div className="mb-2 size-10 rounded-xl bg-lime-500/15 text-lime-500 flex items-center justify-center">
           <IconUpload className="size-5" />
         </div>
         <p className="text-sm font-medium text-foreground">{t("sharedByYou.dropTitle")}</p>
         <p className="mt-0.5 text-xs text-(--color-grey-vibrant)">{isAuthenticated ? t("sharedByYou.dropSubtitleAuth") : t("sharedByYou.dropSubtitleGuest")}</p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-4 gap-2 flex flex-wrap items-center justify-center">
           <Button type="button" onClick={() => fileInputRef.current?.click()}>
             <IconPlus data-icon="inline-start" className="size-4" />
             <span>{t("sharedByYou.addFiles")}</span>
@@ -137,7 +137,7 @@ export function SharedByYouPanel() {
           ) : (
             <Link
               href="/eleuthia/auth/login"
-              className="inline-flex h-7 items-center gap-1.5 rounded-2xl border border-dashed border-border px-3 text-xs font-medium text-(--color-grey-vibrant) transition-colors hover:border-lime-500/50 hover:text-foreground"
+              className="h-7 gap-1.5 rounded-2xl px-3 text-xs font-medium hover:border-lime-500/50 inline-flex items-center border border-dashed border-border text-(--color-grey-vibrant) transition-colors hover:text-foreground"
             >
               <IconLock className="size-3.5" />
               <span>{t("sharedByYou.folderAccountLocked")}</span>
@@ -180,10 +180,10 @@ export function SharedByYouPanel() {
 
       {/* Text / URL composer */}
       {showTextComposer && (
-        <form onSubmit={handleSubmitText} className="mt-3 flex flex-col gap-2 rounded-2xl border border-border/80 bg-background/70 p-3">
+        <form onSubmit={handleSubmitText} className="mt-3 gap-2 rounded-2xl p-3 flex flex-col border border-border/80 bg-background/70">
           <Input value={textTitle} onChange={(e) => setTextTitle(e.target.value)} placeholder={t("sharedByYou.textTitlePlaceholder")} />
           <Textarea value={textBody} onChange={(e) => setTextBody(e.target.value)} placeholder={t("sharedByYou.textBodyPlaceholder")} rows={3} resize="none" />
-          <div className="flex items-center justify-end gap-2">
+          <div className="gap-2 flex items-center justify-end">
             <Button type="button" variant="ghost" onClick={() => setShowTextComposer(false)}>
               {t("common.cancel")}
             </Button>
@@ -196,12 +196,12 @@ export function SharedByYouPanel() {
 
       {/* Shared items list */}
       {sharedByYou.length > 0 && (
-        <ScrollContainer className="mt-3 flex-1 pe-1">
-          <ul className="flex flex-col gap-2">
+        <ScrollContainer className="mt-3 pe-1 flex-1">
+          <ul className="gap-2 flex flex-col">
             {sharedByYou.map((item) => (
-              <li key={item.id} className="flex items-start justify-between gap-3 rounded-xl border border-border/60 bg-background/70 p-2.5 text-start transition-colors hover:border-border">
-                <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--accent) text-foreground">
+              <li key={item.id} className="gap-3 rounded-xl p-2.5 flex items-start justify-between border border-border/60 bg-background/70 text-start transition-colors hover:border-border">
+                <div className="min-w-0 gap-2.5 flex flex-1 items-start">
+                  <div className="mt-0.5 size-8 flex shrink-0 items-center justify-center rounded-lg bg-(--accent) text-foreground">
                     {item.kind === "file" ? (
                       <IconFile className="size-4" />
                     ) : item.kind === "folder" ? (
@@ -216,14 +216,14 @@ export function SharedByYouPanel() {
                   <div className="min-w-0 flex-1">
                     {item.kind === "file" && (
                       <>
-                        <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
+                        <p className="text-xs font-medium truncate text-foreground">{item.name}</p>
                         <p className="text-[11px] text-(--color-grey-vibrant)">{formatBytes(item.size)}</p>
                       </>
                     )}
 
                     {item.kind === "folder" && (
                       <>
-                        <p className="truncate text-xs font-medium text-foreground">{item.name}</p>
+                        <p className="text-xs font-medium truncate text-foreground">{item.name}</p>
                         <p className="text-[11px] text-(--color-grey-vibrant)">
                           {t("common.folderSummary", {
                             count: item.fileCount,
@@ -235,7 +235,7 @@ export function SharedByYouPanel() {
 
                     {item.kind === "text" && (
                       <>
-                        <p className="truncate text-xs font-medium text-foreground">{item.title || (item.isUrl ? t("sharedByYou.sharedLink") : t("sharedByYou.sharedSnippet"))}</p>
+                        <p className="text-xs font-medium truncate text-foreground">{item.title || (item.isUrl ? t("sharedByYou.sharedLink") : t("sharedByYou.sharedSnippet"))}</p>
                         <p className="line-clamp-2 text-[11px] break-all text-(--color-grey-vibrant)">{item.content}</p>
                       </>
                     )}

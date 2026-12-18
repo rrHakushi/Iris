@@ -26,7 +26,16 @@ const nextConfig: NextConfig = {
       "@NamelessLiberty/tesseract",
     ],
   },
-  transpilePackages: ["@NamelessLiberty/akaromi", "@NamelessLiberty/borealis", "@NamelessLiberty/eleuthia", "@NamelessLiberty/hephaestus", "@NamelessLiberty/iris", "@NamelessLiberty/kiroshi", "@NamelessLiberty/reliquary", "@NamelessLiberty/tesseract"],
+  transpilePackages: [
+    "@NamelessLiberty/akaromi",
+    "@NamelessLiberty/borealis",
+    "@NamelessLiberty/eleuthia",
+    "@NamelessLiberty/hephaestus",
+    "@NamelessLiberty/iris",
+    "@NamelessLiberty/kiroshi",
+    "@NamelessLiberty/reliquary",
+    "@NamelessLiberty/tesseract",
+  ],
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 180, // 6 months (180 days)

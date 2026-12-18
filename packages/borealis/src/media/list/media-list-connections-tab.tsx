@@ -1,7 +1,23 @@
 "use client"
 
 import React, { useState, useMemo, useEffect, useCallback } from "react"
-import { IconCheck, IconExternalLink, IconSearch, IconChevronUp, IconChevronDown, IconX, IconMinus, IconPlus, IconLoader2, IconAlertCircle, IconCalendar, IconDeviceTv, IconBook, IconMovie, IconFlame } from "@NamelessLiberty/hephaestus/icons"
+import {
+  IconCheck,
+  IconExternalLink,
+  IconSearch,
+  IconChevronUp,
+  IconChevronDown,
+  IconX,
+  IconMinus,
+  IconPlus,
+  IconLoader2,
+  IconAlertCircle,
+  IconCalendar,
+  IconDeviceTv,
+  IconBook,
+  IconMovie,
+  IconFlame,
+} from "@NamelessLiberty/hephaestus/icons"
 import { Button } from "@NamelessLiberty/hephaestus"
 import { Input } from "@NamelessLiberty/hephaestus"
 import { Badge } from "@NamelessLiberty/hephaestus"
@@ -877,7 +893,7 @@ export function MediaListConnectionsTab({
     <div className="space-y-4">
       {/* Connected Providers List */}
       {connectedProviders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center text-grey-vibrant">
+        <div className="rounded-2xl p-6 flex flex-col items-center justify-center border border-dashed border-border text-center text-grey-vibrant">
           <IconAlertCircle className="size-8 text-grey-vibrant opacity-40" />
           <p className="mt-2 text-xs font-semibold text-foreground">{t("noActiveConnections")}</p>
           <p className="mt-0.5 max-w-xs text-[11px] text-grey-vibrant">{t("noActiveConnectionsDesc")}</p>
@@ -892,22 +908,22 @@ export function MediaListConnectionsTab({
             const activeId = item.id || provider.detectedId || ""
 
             return (
-              <div key={provider.key} className="rounded-2xl border border-border bg-surface p-4 shadow-xs transition-all">
+              <div key={provider.key} className="rounded-2xl p-4 shadow-xs border border-border bg-surface transition-all">
                 {/* Header: ANILIST #184356 ^ X */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
+                <div className="gap-3 flex items-center justify-between">
+                  <div className="min-w-0 gap-2 flex items-center">
                     <ProviderIcon provider={provider.key} className="size-4 shrink-0 rounded-sm" />
                     <span className="text-xs font-black tracking-wider text-foreground uppercase">{provider.name}</span>
 
                     {/* Remote ID Badge */}
-                    <span className="inline-flex items-center rounded-md border border-border/60 bg-accent px-2 py-0.5 font-mono text-[11px] font-medium text-grey-vibrant">#{activeId}</span>
+                    <span className="px-2 py-0.5 font-medium inline-flex items-center rounded-md border border-border/60 bg-accent font-mono text-[11px] text-grey-vibrant">#{activeId}</span>
 
                     {/* Chevron Collapse Toggle (Closed by default) */}
                     <button
                       type="button"
                       onClick={() => toggleExpand(provider.key)}
                       aria-label={isExpanded ? `Collapse ${provider.name}` : `Expand ${provider.name}`}
-                      className="cursor-pointer p-0.5 text-grey-vibrant transition-colors hover:text-foreground"
+                      className="p-0.5 cursor-pointer text-grey-vibrant transition-colors hover:text-foreground"
                     >
                       {isExpanded ? <IconChevronUp className="size-4" /> : <IconChevronDown className="size-4" />}
                     </button>
@@ -918,7 +934,7 @@ export function MediaListConnectionsTab({
                     type="button"
                     onClick={() => handleDisconnect(provider.key, provider.name)}
                     aria-label={`Disconnect ${provider.name}`}
-                    className="flex size-6 cursor-pointer items-center justify-center rounded-lg text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
+                    className="size-6 flex cursor-pointer items-center justify-center rounded-lg text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
                   >
                     <IconX className="size-3.5" />
                   </button>
@@ -926,10 +942,10 @@ export function MediaListConnectionsTab({
 
                 {/* Collapsible Content (Closed by default) */}
                 {isExpanded && (
-                  <div className="mt-1 space-y-3.5 border-t border-border/40 pt-3.5">
+                  <div className="mt-1 space-y-3.5 pt-3.5 border-t border-border/40">
                     {/* 1. Override Status */}
                     <div className="space-y-2">
-                      <label className="group flex cursor-pointer items-start gap-2.5 select-none">
+                      <label className="group gap-2.5 flex cursor-pointer items-start select-none">
                         <div
                           role="checkbox"
                           aria-checked={Boolean(item.overrideStatus)}
@@ -941,21 +957,21 @@ export function MediaListConnectionsTab({
                               handleToggleOverride(provider.key, "overrideStatus")
                             }
                           }}
-                          className={`mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                            item.overrideStatus ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-muted-foreground/40 bg-accent/20 group-hover:border-muted-foreground/60"
+                          className={`mt-0.5 size-4.5 flex shrink-0 items-center justify-center rounded-md border transition-colors ${
+                            item.overrideStatus ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "border-muted-foreground/40 group-hover:border-muted-foreground/60 bg-accent/20"
                           }`}
                         >
                           {item.overrideStatus && <IconCheck className="size-3 stroke-[3]" />}
                         </div>
                         <div className="flex flex-col">
                           <span className="text-xs leading-tight font-bold text-foreground">{t("overrideStatus")}</span>
-                          <span className="mt-0.5 text-[11px] leading-tight text-grey-vibrant italic">Inherited: {inheritedStatusLabel}</span>
+                          <span className="mt-0.5 leading-tight text-[11px] text-grey-vibrant italic">Inherited: {inheritedStatusLabel}</span>
                         </div>
                       </label>
 
                       {/* Status Selector when checked */}
                       {item.overrideStatus && (
-                        <div className="ms-7 flex flex-wrap gap-1.5 pt-1">
+                        <div className="ms-7 gap-1.5 pt-1 flex flex-wrap">
                           {statusChoices.map((st) => {
                             const isSelected = (item.status || inheritedStatus || "PLANNED").toUpperCase() === st.value.toUpperCase()
 
@@ -968,8 +984,8 @@ export function MediaListConnectionsTab({
                                     status: st.value,
                                   })
                                 }
-                                className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
-                                  isSelected ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "border border-border/50 bg-accent/40 text-grey-vibrant hover:bg-accent hover:text-foreground"
+                                className={`px-2.5 py-1 font-medium cursor-pointer rounded-lg text-[11px] transition-all ${
+                                  isSelected ? "font-semibold text-primary-vibrant-foreground shadow-xs bg-primary-vibrant" : "border border-border/50 bg-accent/40 text-grey-vibrant hover:bg-accent hover:text-foreground"
                                 }`}
                               >
                                 {st.label}
@@ -982,7 +998,7 @@ export function MediaListConnectionsTab({
 
                     {/* 2. Override Ep progress */}
                     <div className="space-y-2">
-                      <label className="group flex cursor-pointer items-start gap-2.5 select-none">
+                      <label className="group gap-2.5 flex cursor-pointer items-start select-none">
                         <div
                           role="checkbox"
                           aria-checked={Boolean(item.overrideProgress)}
@@ -994,8 +1010,8 @@ export function MediaListConnectionsTab({
                               handleToggleOverride(provider.key, "overrideProgress")
                             }
                           }}
-                          className={`mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                            item.overrideProgress ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-muted-foreground/40 bg-accent/20 group-hover:border-muted-foreground/60"
+                          className={`mt-0.5 size-4.5 flex shrink-0 items-center justify-center rounded-md border transition-colors ${
+                            item.overrideProgress ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "border-muted-foreground/40 group-hover:border-muted-foreground/60 bg-accent/20"
                           }`}
                         >
                           {item.overrideProgress && <IconCheck className="size-3 stroke-[3]" />}
@@ -1005,13 +1021,13 @@ export function MediaListConnectionsTab({
                             Override {progressUnitLabel ? `${progressUnitLabel} ` : ""}
                             progress
                           </span>
-                          <span className="mt-0.5 text-[11px] leading-tight text-grey-vibrant italic">Inherited: {inheritedProgress ?? 0}</span>
+                          <span className="mt-0.5 leading-tight text-[11px] text-grey-vibrant italic">Inherited: {inheritedProgress ?? 0}</span>
                         </div>
                       </label>
 
                       {/* Progress Stepper when checked */}
                       {item.overrideProgress && (
-                        <div className="ms-7 flex items-center gap-2 pt-1">
+                        <div className="ms-7 gap-2 pt-1 flex items-center">
                           <button
                             type="button"
                             aria-label={t("decreaseProgress")}
@@ -1021,7 +1037,7 @@ export function MediaListConnectionsTab({
                                 progress: Math.max(0, cur - 1),
                               })
                             }}
-                            className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-accent"
+                            className="size-7 flex cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-accent"
                           >
                             <IconMinus className="size-3.5" />
                           </button>
@@ -1035,7 +1051,7 @@ export function MediaListConnectionsTab({
                                 progress: Math.max(0, Number(e.target.value) || 0),
                               })
                             }
-                            className="w-16 rounded-lg border border-border bg-background px-2 py-1 text-center text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary focus:outline-none"
+                            className="w-16 px-2 py-1 text-xs font-semibold focus:ring-primary rounded-lg border border-border bg-background text-center text-foreground focus:ring-1 focus:outline-none"
                           />
                           <button
                             type="button"
@@ -1046,7 +1062,7 @@ export function MediaListConnectionsTab({
                                 progress: cur + 1,
                               })
                             }}
-                            className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-accent"
+                            className="size-7 flex cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-accent"
                           >
                             <IconPlus className="size-3.5" />
                           </button>
@@ -1057,7 +1073,7 @@ export function MediaListConnectionsTab({
 
                     {/* 3. Override dates */}
                     <div className="space-y-2">
-                      <label className="group flex cursor-pointer items-start gap-2.5 select-none">
+                      <label className="group gap-2.5 flex cursor-pointer items-start select-none">
                         <div
                           role="checkbox"
                           aria-checked={Boolean(item.overrideDates)}
@@ -1069,23 +1085,23 @@ export function MediaListConnectionsTab({
                               handleToggleOverride(provider.key, "overrideDates")
                             }
                           }}
-                          className={`mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                            item.overrideDates ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground" : "border-muted-foreground/40 bg-accent/20 group-hover:border-muted-foreground/60"
+                          className={`mt-0.5 size-4.5 flex shrink-0 items-center justify-center rounded-md border transition-colors ${
+                            item.overrideDates ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "border-muted-foreground/40 group-hover:border-muted-foreground/60 bg-accent/20"
                           }`}
                         >
                           {item.overrideDates && <IconCheck className="size-3 stroke-[3]" />}
                         </div>
                         <div className="flex flex-col">
                           <span className="text-xs leading-tight font-bold text-foreground">{t("overrideDates")}</span>
-                          <span className="mt-0.5 text-[11px] leading-tight text-grey-vibrant italic">Inherited: {inheritedDatesSummary}</span>
+                          <span className="mt-0.5 leading-tight text-[11px] text-grey-vibrant italic">Inherited: {inheritedDatesSummary}</span>
                         </div>
                       </label>
 
                       {/* Date Pickers when checked */}
                       {item.overrideDates && (
-                        <div className="ms-7 grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
+                        <div className="ms-7 gap-2.5 pt-1 sm:grid-cols-2 grid grid-cols-1">
                           <div className="space-y-1">
-                            <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                            <span className="gap-1 font-bold tracking-wider flex items-center text-[10px] text-grey-vibrant uppercase">
                               <IconCalendar className="size-3 text-grey-vibrant" />
                               Start Date
                             </span>
@@ -1101,7 +1117,7 @@ export function MediaListConnectionsTab({
                             />
                           </div>
                           <div className="space-y-1">
-                            <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                            <span className="gap-1 font-bold tracking-wider flex items-center text-[10px] text-grey-vibrant uppercase">
                               <IconCalendar className="size-3 text-grey-vibrant" />
                               Finish Date
                             </span>
@@ -1122,24 +1138,24 @@ export function MediaListConnectionsTab({
                     </div>
 
                     {/* 4. Linked Series & Override Section */}
-                    <div className="border-t border-border/50 pt-2">
-                      <div className="flex items-center justify-between gap-3 rounded-xl border border-border/40 bg-accent/30 p-2.5">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="pt-2 border-t border-border/50">
+                      <div className="gap-3 rounded-xl p-2.5 flex items-center justify-between border border-border/40 bg-accent/30">
+                        <div className="min-w-0 gap-2.5 flex items-center">
                           {(item.cover || item.coverImage || media.coverImage) && (
                             <img src={item.cover || item.coverImage || media.coverImage || ""} alt={item.title || media.titlePrimary} className="size-10 shrink-0 rounded-lg border border-border bg-accent object-cover" />
                           )}
-                          <div className="flex min-w-0 flex-col">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate text-xs font-semibold text-foreground">{item.title || media.titlePrimary}</span>
+                          <div className="min-w-0 flex flex-col">
+                            <div className="gap-1.5 flex items-center">
+                              <span className="text-xs font-semibold truncate text-foreground">{item.title || media.titlePrimary}</span>
                               {item.externalUrl && (
                                 <a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-grey-vibrant transition-colors hover:text-primary-vibrant" aria-label={`Open on ${provider.name}`}>
                                   <IconExternalLink className="size-3" />
                                 </a>
                               )}
                             </div>
-                            <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-grey-vibrant">
+                            <div className="mt-0.5 gap-1.5 flex items-center text-[10px] text-grey-vibrant">
                               {(item.format || media.format) && (
-                                <Badge variant="outline" className="border-border px-1 py-0 text-[9px]">
+                                <Badge variant="outline" className="px-1 py-0 border-border text-[9px]">
                                   {item.format || media.format}
                                 </Badge>
                               )}
@@ -1149,7 +1165,7 @@ export function MediaListConnectionsTab({
                           </div>
                         </div>
 
-                        <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7.5 shrink-0 gap-1.5 border-border bg-surface px-2.5 text-xs text-foreground hover:bg-accent">
+                        <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7.5 gap-1.5 px-2.5 text-xs shrink-0 border-border bg-surface text-foreground hover:bg-accent">
                           <IconSearch className="size-3.5 text-grey-vibrant" />
                           <span>{t("overrideSeries")}</span>
                         </Button>
@@ -1165,33 +1181,33 @@ export function MediaListConnectionsTab({
 
       {/* Unconnected / Available Providers Section */}
       {unconnectedProviders.length > 0 && (
-        <div className="space-y-2 border-t border-border/40 pt-2">
-          <span className="text-[11px] font-bold tracking-wider text-grey-vibrant uppercase">{t("availableProviders")}</span>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="space-y-2 pt-2 border-t border-border/40">
+          <span className="font-bold tracking-wider text-[11px] text-grey-vibrant uppercase">{t("availableProviders")}</span>
+          <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
             {unconnectedProviders.map((provider) => (
-              <div key={provider.key} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface p-2.5 transition-all hover:border-border/80">
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/40 bg-accent/40 p-1">
+              <div key={provider.key} className="gap-2 rounded-xl p-2.5 flex items-center justify-between border border-border bg-surface transition-all hover:border-border/80">
+                <div className="min-w-0 gap-2 flex items-center">
+                  <div className="size-7 p-1 flex shrink-0 items-center justify-center rounded-lg border border-border/40 bg-accent/40">
                     <ProviderIcon provider={provider.key} className="size-5 shrink-0" />
                   </div>
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-xs font-semibold text-foreground">{provider.name}</span>
+                  <div className="min-w-0 flex flex-col">
+                    <span className="text-xs font-semibold truncate text-foreground">{provider.name}</span>
                     <span className="truncate text-[10px] text-grey-vibrant">{provider.detectedId ? `#${provider.detectedId}` : "Not linked"}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="gap-1.5 flex items-center">
                   {provider.detectedId ? (
                     <>
-                      <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7 gap-1 border-border px-2 text-[11px]" aria-label={`Search ${provider.name}`}>
+                      <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7 gap-1 px-2 border-border text-[11px]" aria-label={`Search ${provider.name}`}>
                         <IconSearch className="size-3 text-grey-vibrant" />
                       </Button>
-                      <Button type="button" size="s" onPress={() => handleConnect(provider)} className="h-7 bg-primary-vibrant px-2.5 text-[11px] font-medium text-primary-vibrant-foreground hover:bg-primary-vibrant/90">
+                      <Button type="button" size="s" onPress={() => handleConnect(provider)} className="h-7 px-2.5 font-medium text-primary-vibrant-foreground bg-primary-vibrant text-[11px] hover:bg-primary-vibrant/90">
                         Connect
                       </Button>
                     </>
                   ) : (
-                    <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7 gap-1.5 border-border px-2.5 text-[11px] font-medium text-foreground hover:bg-accent">
+                    <Button type="button" size="s" variant="outline" onPress={() => openSearchModal(provider)} className="h-7 gap-1.5 px-2.5 font-medium border-border text-[11px] text-foreground hover:bg-accent">
                       <IconSearch className="size-3 text-grey-vibrant" />
                       <span>{t("search")}</span>
                     </Button>
@@ -1218,23 +1234,23 @@ export function MediaListConnectionsTab({
             }
             return true
           }}
-          className="fixed inset-0 isolate z-50 bg-black/40 duration-100 data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 supports-backdrop-filter:backdrop-blur-sm"
+          className="inset-0 bg-black/40 data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 supports-backdrop-filter:backdrop-blur-sm fixed isolate z-50 duration-100"
         >
-          <AriaModal className="fixed start-1/2 top-1/2 z-50 grid w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-hidden rounded-3xl bg-surface p-6 text-sm text-surface-foreground shadow-xl ring-1 ring-foreground/5 duration-100 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-lg rtl:translate-x-1/2">
+          <AriaModal className="gap-6 rounded-3xl p-6 text-sm shadow-xl data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-lg fixed start-1/2 top-1/2 z-50 grid w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden bg-surface text-surface-foreground ring-1 ring-foreground/5 duration-100 outline-none rtl:translate-x-1/2">
             <AriaDialog aria-label={`Search ${searchModalProvider.name}`} className="[display:inherit] [gap:inherit] outline-none">
               <AriaHeading slot="title" className="sr-only">
                 Search {searchModalProvider.name}
               </AriaHeading>
-              <div className="w-full max-w-full min-w-0 space-y-3 overflow-hidden">
+              <div className="min-w-0 space-y-3 w-full max-w-full overflow-hidden">
                 <DialogHeader className="space-y-1">
-                  <DialogTitle id="search-modal-provider-title" className="flex items-center gap-2 text-base font-bold text-foreground">
+                  <DialogTitle id="search-modal-provider-title" className="gap-2 text-base font-bold flex items-center text-foreground">
                     <ProviderIcon provider={searchModalProvider.key} className="size-5 shrink-0 rounded-sm" />
                     <span>Search {searchModalProvider.name}</span>
                   </DialogTitle>
                   <DialogDescription className="sr-only">Search and select a series on {searchModalProvider.name} to link with this entry.</DialogDescription>
                 </DialogHeader>
 
-                <div className="w-full min-w-0 space-y-3 overflow-hidden pt-1">
+                <div className="min-w-0 space-y-3 pt-1 w-full overflow-hidden">
                   {/* Search Input Row */}
                   <form
                     onSubmit={(e) => {
@@ -1243,41 +1259,41 @@ export function MediaListConnectionsTab({
                         handleExecuteSearch(searchModalProvider, searchQuery)
                       }
                     }}
-                    className="flex w-full min-w-0 items-center gap-2"
+                    className="min-w-0 gap-2 flex w-full items-center"
                   >
-                    <div className="relative min-w-0 flex-1">
-                      <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+                    <div className="min-w-0 relative flex-1">
+                      <IconSearch className="start-3 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
                       <Input
                         type="text"
                         placeholder={`Search ${searchModalProvider.name} by title, ID (e.g. id:123), or URL...`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="h-8 w-full min-w-0 rounded-xl border-border bg-background ps-9 pe-3 text-xs text-foreground"
+                        className="h-8 min-w-0 rounded-xl ps-9 pe-3 text-xs w-full border-border bg-background text-foreground"
                         autoFocus
                       />
                     </div>
-                    <Button type="submit" size="s" isDisabled={isSearching || !searchQuery.trim()} className="h-8 shrink-0 bg-primary-vibrant px-3 text-xs text-primary-vibrant-foreground hover:bg-primary-vibrant/90 disabled:opacity-50">
+                    <Button type="submit" size="s" isDisabled={isSearching || !searchQuery.trim()} className="h-8 px-3 text-xs text-primary-vibrant-foreground shrink-0 bg-primary-vibrant hover:bg-primary-vibrant/90 disabled:opacity-50">
                       {isSearching ? <IconLoader2 className="size-3.5 animate-spin" /> : "Search"}
                     </Button>
                   </form>
 
                   {/* Search Results / Status */}
-                  <div className="no-scrollbar max-h-72 w-full min-w-0 space-y-2 overflow-x-hidden overflow-y-auto pe-1 pt-1">
+                  <div className="no-scrollbar max-h-72 min-w-0 space-y-2 pe-1 pt-1 w-full overflow-x-hidden overflow-y-auto">
                     {isSearching && (
-                      <div className="flex flex-col items-center justify-center py-8 text-grey-vibrant">
+                      <div className="py-8 flex flex-col items-center justify-center text-grey-vibrant">
                         <IconLoader2 className="size-6 animate-spin text-primary-vibrant" />
                         <span className="mt-2 text-xs">Searching {searchModalProvider.name}...</span>
                       </div>
                     )}
 
                     {!isSearching && searchError && (
-                      <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
+                      <div className="gap-2 rounded-xl border-destructive/30 p-3 text-xs flex items-center border bg-negative-vibrant/10 text-negative-vibrant">
                         <IconAlertCircle className="size-4 shrink-0" />
                         <span>{searchError}</span>
                       </div>
                     )}
 
-                    {!isSearching && !searchError && searchResults.length === 0 && <div className="py-8 text-center text-xs text-grey-vibrant">{t("noSeriesFound")}</div>}
+                    {!isSearching && !searchError && searchResults.length === 0 && <div className="py-8 text-xs text-center text-grey-vibrant">{t("noSeriesFound")}</div>}
 
                     {!isSearching &&
                       searchResults.map((result, idx) => {
@@ -1293,26 +1309,26 @@ export function MediaListConnectionsTab({
                         return (
                           <div
                             key={itemKey}
-                            className={`flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-xl border p-2.5 transition-all ${
+                            className={`min-w-0 gap-3 rounded-xl p-2.5 flex w-full items-center justify-between overflow-hidden border transition-all ${
                               isCurrent ? "border-primary/50 bg-primary-vibrant/10" : "border-border bg-surface hover:border-border/80"
                             }`}
                           >
-                            <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
+                            <div className="min-w-0 gap-2.5 flex flex-1 items-center overflow-hidden">
                               {result.coverImage ? (
                                 <img src={result.coverImage} alt={result.title} className="h-14 w-10 shrink-0 rounded-md border border-border bg-accent object-cover" loading="lazy" />
                               ) : (
-                                <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-accent text-grey-vibrant">
+                                <div className="h-14 w-10 flex shrink-0 items-center justify-center rounded-md border border-border bg-accent text-grey-vibrant">
                                   {category === "manga" || category === "book" ? <IconBook className="size-4" /> : <IconDeviceTv className="size-4" />}
                                 </div>
                               )}
 
-                              <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                                <span className="block truncate text-xs font-semibold text-foreground">{result.title}</span>
+                              <div className="min-w-0 flex flex-1 flex-col overflow-hidden">
+                                <span className="text-xs font-semibold block truncate text-foreground">{result.title}</span>
                                 {result.titleSecondary && <span className="block truncate text-[11px] text-grey-vibrant">{result.titleSecondary}</span>}
 
-                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-grey-vibrant">
+                                <div className="mt-1 gap-1.5 flex flex-wrap items-center text-[10px] text-grey-vibrant">
                                   {result.format && (
-                                    <Badge variant="outline" className="border-border px-1 py-0 text-[9px]">
+                                    <Badge variant="outline" className="px-1 py-0 border-border text-[9px]">
                                       {result.format}
                                     </Badge>
                                   )}
@@ -1330,11 +1346,11 @@ export function MediaListConnectionsTab({
                             <div className="shrink-0">
                               {isCurrent ? (
                                 <Badge variant="outline" className="border-primary/40 bg-primary-vibrant/15 text-[10px] text-primary-vibrant">
-                                  <IconCheck className="me-1 inline size-3" />
+                                  <IconCheck className="me-1 size-3 inline" />
                                   Linked
                                 </Badge>
                               ) : (
-                                <Button type="button" size="s" onPress={() => handleSelectSeries(searchModalProvider, result)} className="h-7 bg-primary-vibrant px-3 text-xs text-primary-vibrant-foreground hover:bg-primary-vibrant/90">
+                                <Button type="button" size="s" onPress={() => handleSelectSeries(searchModalProvider, result)} className="h-7 px-3 text-xs text-primary-vibrant-foreground bg-primary-vibrant hover:bg-primary-vibrant/90">
                                   Select
                                 </Button>
                               )}

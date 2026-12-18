@@ -162,12 +162,7 @@
       credentials: "omit",
     })
 
-    const skipRefresh =
-      options.skipSessionHooks ||
-      path.includes("/eleuthia/auth/login") ||
-      path.includes("/eleuthia/auth/refresh") ||
-      path.includes("/eleuthia/auth/logout") ||
-      path.includes("/eleuthia/auth/twofactor/")
+    const skipRefresh = options.skipSessionHooks || path.includes("/eleuthia/auth/login") || path.includes("/eleuthia/auth/refresh") || path.includes("/eleuthia/auth/logout") || path.includes("/eleuthia/auth/twofactor/")
 
     if (res.status === 401 && !isRetry && !skipRefresh) {
       const refreshed = await refreshExtensionSession()

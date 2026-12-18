@@ -327,18 +327,7 @@ export function MediaPlayerRoot({
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [
-    enableKeyboardShortcuts,
-    togglePlay,
-    skipBy,
-    setVolume,
-    adapter,
-    toggleMute,
-    toggleFullscreen,
-    subtitleTracks,
-    onSelectSubtitleTrack,
-    activeSubtitleIndex,
-  ])
+  }, [enableKeyboardShortcuts, togglePlay, skipBy, setVolume, adapter, toggleMute, toggleFullscreen, subtitleTracks, onSelectSubtitleTrack, activeSubtitleIndex])
 
   const value: MediaPlayerContextValue = {
     state,
@@ -372,11 +361,7 @@ export function MediaPlayerRoot({
         onMouseLeave={() => {
           if (state.playing) setControlsVisible(false)
         }}
-        className={cn(
-          "relative flex size-full select-none items-center justify-center overflow-hidden bg-black text-white",
-          !controlsVisible && state.playing && "cursor-none",
-          className
-        )}
+        className={cn("bg-black text-white relative flex size-full items-center justify-center overflow-hidden select-none", !controlsVisible && state.playing && "cursor-none", className)}
       >
         {children}
 
@@ -385,7 +370,7 @@ export function MediaPlayerRoot({
             data-player-ui
             style={{ left: ctxMenu.x, top: ctxMenu.y }}
             onClick={(e) => e.stopPropagation()}
-            className="absolute z-50 w-56 rounded-xl border border-white/15 bg-zinc-950/95 p-1.5 text-xs text-white shadow-2xl backdrop-blur"
+            className="w-56 rounded-xl border-white/15 bg-zinc-950/95 p-1.5 text-xs text-white shadow-2xl backdrop-blur absolute z-50 border"
           >
             <button
               type="button"
@@ -393,10 +378,10 @@ export function MediaPlayerRoot({
                 togglePlay()
                 setCtxMenu(null)
               }}
-              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10"
+              className="px-2.5 py-1.5 hover:bg-white/10 flex w-full items-center justify-between rounded-lg text-left"
             >
               <span>{state.playing ? "Pause" : "Play"}</span>
-              <span className="text-[10px] text-white/50">Space</span>
+              <span className="text-white/50 text-[10px]">Space</span>
             </button>
             <button
               type="button"
@@ -404,10 +389,10 @@ export function MediaPlayerRoot({
                 toggleMute()
                 setCtxMenu(null)
               }}
-              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10"
+              className="px-2.5 py-1.5 hover:bg-white/10 flex w-full items-center justify-between rounded-lg text-left"
             >
               <span>{state.muted ? "Unmute" : "Mute"}</span>
-              <span className="text-[10px] text-white/50">M</span>
+              <span className="text-white/50 text-[10px]">M</span>
             </button>
             <button
               type="button"
@@ -415,10 +400,10 @@ export function MediaPlayerRoot({
                 setAudioNormalization(!state.audioNormalization)
                 setCtxMenu(null)
               }}
-              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10"
+              className="px-2.5 py-1.5 hover:bg-white/10 flex w-full items-center justify-between rounded-lg text-left"
             >
               <span>Audio Normalization</span>
-              <span className="text-[10px] text-primary">{state.audioNormalization ? "On" : "Off"}</span>
+              <span className="text-primary text-[10px]">{state.audioNormalization ? "On" : "Off"}</span>
             </button>
             <button
               type="button"
@@ -426,17 +411,15 @@ export function MediaPlayerRoot({
                 toggleFullscreen()
                 setCtxMenu(null)
               }}
-              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10"
+              className="px-2.5 py-1.5 hover:bg-white/10 flex w-full items-center justify-between rounded-lg text-left"
             >
               <span>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
-              <span className="text-[10px] text-white/50">F</span>
+              <span className="text-white/50 text-[10px]">F</span>
             </button>
             {onContinueOnDevice && contextDevices.length > 0 && (
               <>
-                <div className="my-1 border-t border-white/10" />
-                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/45">
-                  Continue on Device
-                </div>
+                <div className="my-1 border-white/10 border-t" />
+                <div className="px-2.5 py-1 font-semibold tracking-wider text-white/45 text-[10px] uppercase">Continue on Device</div>
                 {contextDevices.slice(0, 4).map((dev) => (
                   <button
                     key={dev.id}
@@ -445,7 +428,7 @@ export function MediaPlayerRoot({
                       onContinueOnDevice(dev.id)
                       setCtxMenu(null)
                     }}
-                    className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10"
+                    className="gap-2 px-2.5 py-1.5 hover:bg-white/10 flex w-full items-center justify-between rounded-lg text-left"
                   >
                     <span className="truncate">Continue on {dev.deviceName}</span>
                   </button>
@@ -454,14 +437,14 @@ export function MediaPlayerRoot({
             )}
             {onTogglePlaybackInfo && (
               <>
-                <div className="my-1 border-t border-white/10" />
+                <div className="my-1 border-white/10 border-t" />
                 <button
                   type="button"
                   onClick={() => {
                     onTogglePlaybackInfo()
                     setCtxMenu(null)
                   }}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-white/10"
+                  className="px-2.5 py-1.5 hover:bg-white/10 flex w-full items-center justify-between rounded-lg text-left"
                 >
                   <span>Playback Info</span>
                 </button>

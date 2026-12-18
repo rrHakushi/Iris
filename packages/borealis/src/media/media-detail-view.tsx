@@ -306,13 +306,9 @@ export function MediaDetailView({ media, similarList, isQueuedFetch }: MediaDeta
       <MediaHero media={media} isQueuedFetch={isQueuedFetch} tabs={availableTabs} activeTab={validActiveTab} onSelectTab={setActiveTab} />
 
       {/* Main Tab Content Pane */}
-      <main className="w-full flex-1 px-4 pt-4 pb-8 sm:px-6 lg:px-8">
+      <main className="px-4 pt-4 pb-8 sm:px-6 lg:px-8 w-full flex-1">
         {validActiveTab === "watch" && (media.category === "anime" || media.category === "tv" || media.category === "movies" || media.category === "books") && (
-          <LibraryPlaybackSection
-            mediaType={media.category === "anime" ? "anime" : media.category === "tv" ? "tv" : media.category === "books" ? "book" : "movie"}
-            mediaId={Number(media.id)}
-            title={media.titlePrimary}
-          />
+          <LibraryPlaybackSection mediaType={media.category === "anime" ? "anime" : media.category === "tv" ? "tv" : media.category === "books" ? "book" : "movie"} mediaId={Number(media.id)} title={media.titlePrimary} />
         )}
         {validActiveTab === "overview" && (
           <OverviewTab media={fullMedia} similarList={similarItems} onViewAllCharacters={() => setActiveTab("characters")} onViewAllTracks={() => setActiveTab("tracks")} onViewAllLyrics={() => setActiveTab("lyrics")} />

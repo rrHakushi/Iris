@@ -32,7 +32,9 @@
 .frost {
   background-color: var(--frost-bg);
   border: 0;
-  box-shadow: var(--frost-highlight), 0 18px 36px -4px oklch(0 0 0 / 0.45);
+  box-shadow:
+    var(--frost-highlight),
+    0 18px 36px -4px oklch(0 0 0 / 0.45);
   backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
   -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
 }
@@ -88,12 +90,7 @@
 
 .shimmer-text {
   display: inline-block;
-  background-image: linear-gradient(
-    110deg,
-    color-mix(in srgb, currentColor 50%, transparent) 42%,
-    currentColor 50%,
-    color-mix(in srgb, currentColor 50%, transparent) 58%
-  );
+  background-image: linear-gradient(110deg, color-mix(in srgb, currentColor 50%, transparent) 42%, currentColor 50%, color-mix(in srgb, currentColor 50%, transparent) 58%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -121,19 +118,11 @@
 }
 
 .separator-dashed[data-orientation="horizontal"] {
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--separator-color, var(--color-dim-vibrant)) 0 12px,
-    transparent 12px 22px
-  );
+  background-image: repeating-linear-gradient(to right, var(--separator-color, var(--color-dim-vibrant)) 0 12px, transparent 12px 22px);
 }
 
 .separator-dashed[data-orientation="vertical"] {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--separator-color, var(--color-dim-vibrant)) 0 12px,
-    transparent 12px 22px
-  );
+  background-image: repeating-linear-gradient(to bottom, var(--separator-color, var(--color-dim-vibrant)) 0 12px, transparent 12px 22px);
 }
 
 .separator-dotted {
@@ -153,11 +142,7 @@
 
 .separator-dotted[data-orientation="horizontal"] {
   height: var(--dot-size) !important;
-  background-image: radial-gradient(
-    circle,
-    var(--separator-color, var(--color-dim-vibrant)) calc(var(--dot-size) / 2),
-    transparent calc(var(--dot-size) / 2 + 0.5px)
-  );
+  background-image: radial-gradient(circle, var(--separator-color, var(--color-dim-vibrant)) calc(var(--dot-size) / 2), transparent calc(var(--dot-size) / 2 + 0.5px));
   background-size: var(--dot-gap) var(--dot-size);
   background-repeat: repeat-x;
   background-position: left center;
@@ -165,11 +150,7 @@
 
 .separator-dotted[data-orientation="vertical"] {
   width: var(--dot-size) !important;
-  background-image: radial-gradient(
-    circle,
-    var(--separator-color, var(--color-dim-vibrant)) calc(var(--dot-size) / 2),
-    transparent calc(var(--dot-size) / 2 + 0.5px)
-  );
+  background-image: radial-gradient(circle, var(--separator-color, var(--color-dim-vibrant)) calc(var(--dot-size) / 2), transparent calc(var(--dot-size) / 2 + 0.5px));
   background-size: var(--dot-size) var(--dot-gap);
   background-repeat: repeat-y;
   background-position: center top;
@@ -300,12 +281,7 @@
 
 .skeleton-shimmer {
   background-color: var(--accent);
-  background-image: linear-gradient(
-    90deg,
-    var(--accent) 0%,
-    color-mix(in srgb, var(--foreground) 9%, var(--accent)) 50%,
-    var(--accent) 100%
-  );
+  background-image: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--foreground) 9%, var(--accent)) 50%, var(--accent) 100%);
   background-size: 200% 100%;
   animation: hephaestus-skeleton-shimmer 1.6s ease-in-out infinite;
 }

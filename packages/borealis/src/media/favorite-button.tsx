@@ -210,11 +210,7 @@ export function FavoriteButton({ targetId, type, title, variant = "secondary", s
       aria-pressed={isFavorited}
       aria-busy={isPending}
       onClick={handleToggleFavorite}
-      className={cn(
-        "transition-none",
-        isFavorited ? "text-primary-vibrant hover:text-primary-vibrant" : "text-(--foreground) hover:text-primary-vibrant",
-        className
-      )}
+      className={cn("transition-none", isFavorited ? "text-primary-vibrant hover:text-primary-vibrant" : "text-(--foreground) hover:text-primary-vibrant", className)}
     >
       <IconHeart data-icon={showLabel ? "inline-start" : undefined} className={cn("transition-none", isFavorited && "fill-current text-primary-vibrant")} aria-hidden="true" />
       {showLabel && <span className="text-xs font-semibold">{isFavorited ? "Favorited" : "Favorite"}</span>}

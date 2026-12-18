@@ -17,15 +17,7 @@ interface BrowseVisitedGridProps {
   className?: string
 }
 
-export function BrowseVisitedGrid({
-  items,
-  category,
-  categoryLabel,
-  onVisit,
-  onRemove,
-  musicType = "all",
-  className,
-}: BrowseVisitedGridProps) {
+export function BrowseVisitedGrid({ items, category, categoryLabel, onVisit, onRemove, musicType = "all", className }: BrowseVisitedGridProps) {
   const t = useTranslations("browse")
 
   if (items.length === 0) {
@@ -36,12 +28,7 @@ export function BrowseVisitedGrid({
     const isAlbum = item.type?.toUpperCase() === "ALBUM"
     const musicSubpath = isAlbum ? "albums" : "tracks"
     const queuedParam = item.queuedForFetch ? "?queuedFetch=true" : ""
-    const href =
-      category === "music"
-        ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}`
-        : item.queuedForFetch
-          ? `/borealis/${category}/${item.id}?queuedFetch=true`
-          : `/borealis/${category}/${item.id}`
+    const href = category === "music" ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}` : item.queuedForFetch ? `/borealis/${category}/${item.id}?queuedFetch=true` : `/borealis/${category}/${item.id}`
 
     const rawData = item.raw ?? item
     const cardData = {
@@ -101,7 +88,7 @@ export function BrowseVisitedGrid({
               onRemove(item.id, item.type)
             }}
             aria-label={t("removeFromVisited", { title: item.title })}
-            className="absolute end-2 top-2 z-30 size-6 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100"
+            className="end-2 top-2 size-6 absolute z-30 rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100"
           >
             <IconX className="size-3.5" aria-hidden="true" />
           </Button>
@@ -118,9 +105,9 @@ export function BrowseVisitedGrid({
       if (visitedTracks.length === 0) return null
       return (
         <section aria-label={t("recentlyVisitedTracks")} className={className}>
-          <div className="flex items-center gap-2 pb-3">
+          <div className="gap-2 pb-3 flex items-center">
             <IconMusic className="size-4 text-primary-vibrant" aria-hidden="true" />
-            <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedTracks")}</h2>
+            <h2 className="text-sm font-semibold tracking-tight font-heading text-(--foreground)">{t("recentlyVisitedTracks")}</h2>
           </div>
 
           <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
@@ -134,9 +121,9 @@ export function BrowseVisitedGrid({
       if (visitedAlbums.length === 0) return null
       return (
         <section aria-label={t("recentlyVisitedAlbums")} className={className}>
-          <div className="flex items-center gap-2 pb-3">
+          <div className="gap-2 pb-3 flex items-center">
             <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
-            <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedAlbums")}</h2>
+            <h2 className="text-sm font-semibold tracking-tight font-heading text-(--foreground)">{t("recentlyVisitedAlbums")}</h2>
           </div>
 
           <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
@@ -147,12 +134,12 @@ export function BrowseVisitedGrid({
     }
 
     return (
-      <section aria-label={t("recentlyVisited", { category: categoryLabel })} className={cn("flex flex-col gap-6", className)}>
+      <section aria-label={t("recentlyVisited", { category: categoryLabel })} className={cn("gap-6 flex flex-col", className)}>
         {visitedTracks.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 flex flex-col">
+            <div className="gap-2 flex items-center">
               <IconMusic className="size-4 text-primary-vibrant" aria-hidden="true" />
-              <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedTracks")}</h2>
+              <h2 className="text-sm font-semibold tracking-tight font-heading text-(--foreground)">{t("recentlyVisitedTracks")}</h2>
             </div>
             <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
               {visitedTracks.map((item) => renderVisitedCard(item))}
@@ -161,10 +148,10 @@ export function BrowseVisitedGrid({
         )}
 
         {visitedAlbums.length > 0 && (
-          <div className="flex flex-col gap-3 pt-2">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 pt-2 flex flex-col">
+            <div className="gap-2 flex items-center">
               <IconDisc className="size-4 text-primary-vibrant" aria-hidden="true" />
-              <h2 className="font-heading text-sm font-semibold tracking-tight text-(--foreground)">{t("recentlyVisitedAlbums")}</h2>
+              <h2 className="text-sm font-semibold tracking-tight font-heading text-(--foreground)">{t("recentlyVisitedAlbums")}</h2>
             </div>
             <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
               {visitedAlbums.map((item) => renderVisitedCard(item))}

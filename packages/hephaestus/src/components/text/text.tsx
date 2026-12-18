@@ -9,30 +9,12 @@ import { cn } from "../../lib/utils"
 /**
  * Supported semantic HTML elements rendered by {@link Text}.
  */
-export type TextElement =
-  | "p"
-  | "span"
-  | "div"
-  | "label"
-  | "strong"
-  | "em"
-  | "small"
-  | "code"
-  | "blockquote"
+export type TextElement = "p" | "span" | "div" | "label" | "strong" | "em" | "small" | "code" | "blockquote"
 
 /**
  * Supported color variants for {@link Text}.
  */
-export type TextVariant =
-  | "default"
-  | "muted"
-  | "dim"
-  | "primary"
-  | "secondary"
-  | "positive"
-  | "warning"
-  | "destructive"
-  | "info"
+export type TextVariant = "default" | "muted" | "dim" | "primary" | "secondary" | "positive" | "warning" | "destructive" | "info"
 
 /**
  * Supported font sizes for {@link Text}.
@@ -119,16 +101,7 @@ export type TextProps = React.HTMLAttributes<HTMLElement> &
 /**
  * Theme-aware typography primitive ensuring consistent contrast across `dark`, `light`, and `amoled` themes.
  */
-export function Text({
-  as = "p",
-  variant = "default",
-  size = "s",
-  weight = "normal",
-  align = "start",
-  truncate = false,
-  className,
-  ...props
-}: TextProps) {
+export function Text({ as = "p", variant = "default", size = "s", weight = "normal", align = "start", truncate = false, className, ...props }: TextProps) {
   const Component = as
 
   return (
@@ -137,10 +110,8 @@ export function Text({
       data-variant={variant}
       className={cn(
         textVariants({ variant, size, weight, align, truncate }),
-        as === "code" &&
-          "rounded-(--radius-sm) bg-(--accent) px-1.5 py-0.5 font-mono text-[0.9em]",
-        as === "blockquote" &&
-          "border-s-2 border-(--border) ps-4 italic text-(--foreground)/80",
+        as === "code" && "px-1.5 py-0.5 rounded-(--radius-sm) bg-(--accent) font-mono text-[0.9em]",
+        as === "blockquote" && "ps-4 border-s-2 border-(--border) text-(--foreground)/80 italic",
         className
       )}
       {...props}

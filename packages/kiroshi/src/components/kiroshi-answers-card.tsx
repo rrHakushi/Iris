@@ -27,31 +27,19 @@ export const KiroshiAnswersCard = memo(function KiroshiAnswersCard({ answers, cl
   }
 
   return (
-    <div className={cn("w-full min-w-0 space-y-3", className)}>
+    <div className={cn("min-w-0 space-y-3 w-full", className)}>
       {answers.map((ans, idx) => (
-        <Card
-          key={idx}
-          className="relative w-full min-w-0 gap-2 border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 p-4 text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/40 sm:p-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-(--color-primary-vibrant) uppercase">
+        <Card key={idx} className="min-w-0 gap-2 p-4 sm:p-5 relative w-full border-(--color-primary-vibrant)/25 bg-(--color-primary-vibrant)/5 text-start transition-all duration-200 hover:border-(--color-primary-vibrant)/40">
+          <div className="gap-2 flex items-center justify-between">
+            <div className="gap-1.5 text-xs font-semibold tracking-wider flex items-center text-(--color-primary-vibrant) uppercase">
               <IconSparkles className="size-4 shrink-0" />
               <span>{t("quickAnswer")}</span>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              iconOnly
-              onClick={() => handleCopy(ans, idx)}
-              title={t("copyAnswer")}
-              aria-label={t("copyAnswer")}
-              className="text-(--color-grey-vibrant) hover:text-(--color-primary-vibrant)"
-            >
+            <Button type="button" variant="ghost" size="xs" iconOnly onClick={() => handleCopy(ans, idx)} title={t("copyAnswer")} aria-label={t("copyAnswer")} className="text-(--color-grey-vibrant) hover:text-(--color-primary-vibrant)">
               {copiedIndex === idx ? <IconCheck className="size-3.5 text-(--color-positive-vibrant)" /> : <IconCopy className="size-3.5" />}
             </Button>
           </div>
-          <p className="text-sm leading-relaxed break-words text-(--foreground) sm:text-base">{ans}</p>
+          <p className="text-sm leading-relaxed sm:text-base break-words text-(--foreground)">{ans}</p>
         </Card>
       ))}
     </div>

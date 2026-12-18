@@ -67,7 +67,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
 
   if (loading) {
     return (
-      <div className="flex h-48 items-center justify-center">
+      <div className="h-48 flex items-center justify-center">
         <Spinner className="size-6" />
       </div>
     )
@@ -89,7 +89,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
             <CardTitle className="text-sm text-zinc-200">{t("naming")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+            <div className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 flex items-center justify-between border">
               <Label className="text-sm">{app === "radarr" ? "Rename Movies" : "Rename Episodes"}</Label>
               <Switch
                 checked={Boolean(naming.renameMovies ?? naming.renameEpisodes)}
@@ -102,13 +102,13 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+            <div className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 flex items-center justify-between border">
               <Label className="text-sm">{t("replaceIllegalChars")}</Label>
               <Switch checked={Boolean(naming.replaceIllegalCharacters)} onChange={(v) => setNaming((p: any) => ({ ...p, replaceIllegalCharacters: v }))} />
             </div>
 
             {app === "radarr" ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="gap-3 md:grid-cols-2 grid grid-cols-1">
                 <div className="space-y-1.5">
                   <Label className="text-xs">{t("standardMovieFormat")}</Label>
                   <Input
@@ -121,7 +121,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                     }
                     className="border-zinc-800 bg-zinc-950"
                   />
-                  {examples?.movieExample && <p className="text-[11px] text-zinc-400">Example: {examples.movieExample}</p>}
+                  {examples?.movieExample && <p className="text-zinc-400 text-[11px]">Example: {examples.movieExample}</p>}
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">{t("movieFolderFormat")}</Label>
@@ -138,7 +138,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="gap-3 md:grid-cols-2 grid grid-cols-1">
                 {(
                   [
                     ["standardEpisodeFormat", "Standard Episode Format", "singleEpisodeExample"],
@@ -152,7 +152,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                   <div key={key} className="space-y-1.5">
                     <Label className="text-xs">{label}</Label>
                     <Input value={naming[key] ?? ""} onChange={(e) => setNaming((p: any) => ({ ...p, [key]: e.target.value }))} className="border-zinc-800 bg-zinc-950" />
-                    {examples?.[exKey] && <p className="truncate text-[11px] text-zinc-400">Ex: {examples[exKey]}</p>}
+                    {examples?.[exKey] && <p className="text-zinc-400 truncate text-[11px]">Ex: {examples[exKey]}</p>}
                   </div>
                 ))}
               </div>
@@ -167,7 +167,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
             <CardTitle className="text-sm text-zinc-200">{t("fileManagementPermissions")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
               {(
                 [
                   ["deleteEmptyFolders", "Delete Empty Folders"],
@@ -178,17 +178,17 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                   ["enableMediaInfo", "Analyse Video Files (MediaInfo)"],
                 ] as const
               ).map(([key, label]) => (
-                <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
+                <div key={key} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-2.5 flex items-center justify-between border">
                   <Label className="text-xs">{label}</Label>
                   <Switch checked={Boolean(mediaMgmt[key])} onChange={(v) => setMediaMgmt((p: any) => ({ ...p, [key]: v }))} />
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("recycleBinFolder")}</Label>
-                <div className="flex gap-2">
+                <div className="gap-2 flex">
                   <Input
                     value={mediaMgmt.recycleBin ?? ""}
                     onChange={(e) =>
@@ -228,8 +228,8 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
           <CardTitle className="text-sm text-zinc-200">{t("rootFolders")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex gap-2">
-            <Input value={newRootPath} onChange={(e) => setNewRootPath(e.target.value)} placeholder="/media/library" className="flex-1 border-zinc-800 bg-zinc-950" />
+          <div className="gap-2 flex">
+            <Input value={newRootPath} onChange={(e) => setNewRootPath(e.target.value)} placeholder="/media/library" className="border-zinc-800 bg-zinc-950 flex-1" />
             <Button size="s" variant="outline" onClick={() => setFsMode("root")}>
               <IconFolderOpen className="size-4" />
             </Button>
@@ -241,7 +241,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
 
           <div className="space-y-1.5">
             {rootFolders.map((rf) => (
-              <div key={rf.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs">
+              <div key={rf.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs flex items-center justify-between border">
                 <div>
                   <div className="font-medium text-zinc-100">{rf.path}</div>
                   <div className="text-zinc-400">

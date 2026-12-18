@@ -2,17 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { elysia } from "@/lib/elysia"
-import {
-  Badge,
-  Button,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@NamelessLiberty/hephaestus"
 import { IconPlus, IconSearch, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { useTranslations } from "next-intl"
 
@@ -32,9 +22,9 @@ export function ChipInput({ label, values, onChange, placeholder = "Type and pre
   const filteredSuggestions = draft.trim() ? suggestions.filter((s) => s.toLowerCase().includes(draft.trim().toLowerCase()) && !values.some((v) => v.toLowerCase() === s.toLowerCase())).slice(0, 8) : []
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="gap-1.5 flex flex-col">
       <Label className="text-xs font-medium text-(--foreground)">{label}</Label>
-      <div className="flex gap-1.5">
+      <div className="gap-1.5 flex">
         <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -47,26 +37,26 @@ export function ChipInput({ label, values, onChange, placeholder = "Type and pre
           placeholder={placeholder}
           className="h-8 text-xs"
         />
-        <Button type="button" variant="outline" size="s" className="h-8 shrink-0 px-2.5 text-xs" onClick={() => addValue(draft)} disabled={!draft.trim()}>
+        <Button type="button" variant="outline" size="s" className="h-8 px-2.5 text-xs shrink-0" onClick={() => addValue(draft)} disabled={!draft.trim()}>
           <IconPlus className="size-3.5" aria-hidden="true" />
           <span className="ms-1">{t("add")}</span>
         </Button>
       </div>
       {filteredSuggestions.length > 0 && (
-        <div className="flex flex-wrap gap-1 rounded-lg border border-(--border)/50 bg-(--accent)/40 p-1.5">
+        <div className="gap-1 p-1.5 flex flex-wrap rounded-lg border border-(--border)/50 bg-(--accent)/40">
           {filteredSuggestions.map((s) => (
-            <button key={s} type="button" onClick={() => addValue(s)} className="rounded-md bg-(--background) px-2 py-0.5 text-[11px] text-(--foreground) transition-colors hover:bg-(--color-primary-vibrant) hover:text-white">
+            <button key={s} type="button" onClick={() => addValue(s)} className="px-2 py-0.5 hover:text-white rounded-md bg-(--background) text-[11px] text-(--foreground) transition-colors hover:bg-(--color-primary-vibrant)">
               + {s}
             </button>
           ))}
         </div>
       )}
       {values.length > 0 && (
-        <div className="flex flex-wrap gap-1 pt-0.5">
+        <div className="gap-1 pt-0.5 flex flex-wrap">
           {values.map((v) => (
-            <Badge key={v} variant="secondary" className="gap-1 pe-1 text-[11px] font-normal">
+            <Badge key={v} variant="secondary" className="gap-1 pe-1 font-normal text-[11px]">
               <span>{v}</span>
-              <button type="button" onClick={() => onChange(values.filter((item) => item !== v))} className="rounded-full p-0.5 text-(--color-grey-vibrant) hover:bg-(--background) hover:text-(--foreground)" aria-label={`Remove ${v}`}>
+              <button type="button" onClick={() => onChange(values.filter((item) => item !== v))} className="p-0.5 rounded-full text-(--color-grey-vibrant) hover:bg-(--background) hover:text-(--foreground)" aria-label={`Remove ${v}`}>
                 <IconX className="size-3" aria-hidden="true" />
               </button>
             </Badge>
@@ -157,14 +147,14 @@ export function EntitySearchPicker({
   }, [query, onSearch])
 
   return (
-    <div className="relative flex flex-col gap-1.5">
+    <div className="gap-1.5 relative flex flex-col">
       <div className="relative">
-        <IconSearch className="pointer-events-none absolute start-2.5 top-2 size-3.5 text-(--color-grey-vibrant)" />
+        <IconSearch className="start-2.5 top-2 size-3.5 pointer-events-none absolute text-(--color-grey-vibrant)" />
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} className="h-8 ps-8 text-xs" />
       </div>
       {loading && <span className="text-[11px] text-(--color-grey-vibrant)">{t("searching")}</span>}
       {results.length > 0 && (
-        <div className="max-h-40 overflow-y-auto rounded-lg border border-(--border) bg-surface p-1 shadow-md">
+        <div className="max-h-40 p-1 overflow-y-auto rounded-lg border border-(--border) bg-surface shadow-md">
           {results.map((r) => (
             <button
               key={r.id}
@@ -174,11 +164,11 @@ export function EntitySearchPicker({
                 setQuery("")
                 setResults([])
               }}
-              className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start text-xs hover:bg-accent"
+              className="gap-2 px-2 py-1.5 text-xs flex w-full items-center justify-between rounded-md text-start hover:bg-accent"
             >
-              <div className="flex min-w-0 items-center gap-2">
-                {r.image ? <img src={r.image} alt="" className="size-6 shrink-0 rounded object-cover" /> : null}
-                <span className="truncate font-medium">{r.label}</span>
+              <div className="min-w-0 gap-2 flex items-center">
+                {r.image ? <img src={r.image} alt="" className="size-6 rounded shrink-0 object-cover" /> : null}
+                <span className="font-medium truncate">{r.label}</span>
               </div>
               {r.sublabel && <span className="shrink-0 text-[10px] text-(--color-grey-vibrant)">{r.sublabel}</span>}
             </button>
@@ -216,13 +206,13 @@ export function OneWayCreditsPickers({
   const [relationTargetType, setRelationTargetType] = useState<LinkedRelationRow["targetType"]>("ANIME")
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-(--border)/60 bg-(--accent)/40 p-3 text-xs text-(--color-grey-vibrant)">
+    <div className="gap-6 flex flex-col">
+      <div className="rounded-xl p-3 text-xs border border-(--border)/60 bg-(--accent)/40 text-(--color-grey-vibrant)">
         Links to existing database Characters, People, Studios, and Media are <span className="font-semibold text-(--foreground)">strictly one-way</span>: they appear only on this Other item and will never show up on those target pages.
       </div>
 
       {/* Studios */}
-      <div className="flex flex-col gap-2">
+      <div className="gap-2 flex flex-col">
         <Label className="text-xs font-semibold">{t("studiosOrgs")}</Label>
         <EntitySearchPicker
           placeholder={t("searchStudios")}
@@ -250,13 +240,13 @@ export function OneWayCreditsPickers({
           }}
         />
         {studios.map((st, idx) => (
-          <div key={st.studioId} className="flex items-center justify-between gap-2 rounded-lg border border-(--border)/50 px-3 py-1.5 text-xs">
-            <span className="truncate font-medium">{st.name}</span>
-            <div className="flex items-center gap-2">
+          <div key={st.studioId} className="gap-2 px-3 py-1.5 text-xs flex items-center justify-between rounded-lg border border-(--border)/50">
+            <span className="font-medium truncate">{st.name}</span>
+            <div className="gap-2 flex items-center">
               <button
                 type="button"
                 onClick={() => setStudios((prev) => prev.map((x, i) => (i === idx ? { ...x, isMain: !x.isMain } : x)))}
-                className={`rounded px-2 py-0.5 text-[11px] ${st.isMain ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-grey-vibrant)"}`}
+                className={`rounded px-2 py-0.5 text-[11px] ${st.isMain ? "text-white bg-(--color-primary-vibrant)" : "bg-(--accent) text-(--color-grey-vibrant)"}`}
               >
                 {st.isMain ? "Main" : "Secondary"}
               </button>
@@ -269,7 +259,7 @@ export function OneWayCreditsPickers({
       </div>
 
       {/* Characters */}
-      <div className="flex flex-col gap-2">
+      <div className="gap-2 flex flex-col">
         <Label className="text-xs font-semibold">{t("characters")}</Label>
         <EntitySearchPicker
           placeholder={t("searchCharacters")}
@@ -299,9 +289,9 @@ export function OneWayCreditsPickers({
           }}
         />
         {characters.map((ch, idx) => (
-          <div key={`${ch.characterId}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--border)/50 px-3 py-1.5 text-xs">
-            <span className="truncate font-medium">{ch.name}</span>
-            <div className="flex items-center gap-2">
+          <div key={`${ch.characterId}-${idx}`} className="gap-2 px-3 py-1.5 text-xs flex flex-wrap items-center justify-between rounded-lg border border-(--border)/50">
+            <span className="font-medium truncate">{ch.name}</span>
+            <div className="gap-2 flex items-center">
               <Select value={ch.role} onValueChange={(k) => setCharacters((prev) => prev.map((x, i) => (i === idx ? { ...x, role: String(k) as any } : x)))} aria-label={t("characterRole")}>
                 <SelectTrigger className="h-7 w-28 text-xs">
                   <SelectValue />
@@ -321,7 +311,7 @@ export function OneWayCreditsPickers({
       </div>
 
       {/* Staff / Credits */}
-      <div className="flex flex-col gap-2">
+      <div className="gap-2 flex flex-col">
         <Label className="text-xs font-semibold">{t("staffCredits")}</Label>
         <EntitySearchPicker
           placeholder={t("searchPeople")}
@@ -351,9 +341,9 @@ export function OneWayCreditsPickers({
           }}
         />
         {staff.map((st, idx) => (
-          <div key={`${st.personId}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--border)/50 px-3 py-1.5 text-xs">
-            <span className="truncate font-medium">{st.name}</span>
-            <div className="flex items-center gap-2">
+          <div key={`${st.personId}-${idx}`} className="gap-2 px-3 py-1.5 text-xs flex flex-wrap items-center justify-between rounded-lg border border-(--border)/50">
+            <span className="font-medium truncate">{st.name}</span>
+            <div className="gap-2 flex items-center">
               <Select value={st.role} onValueChange={(k) => setStaff((prev) => prev.map((x, i) => (i === idx ? { ...x, role: String(k) } : x)))} aria-label={t("staffRole")}>
                 <SelectTrigger className="h-7 w-32 text-xs">
                   <SelectValue />
@@ -376,8 +366,8 @@ export function OneWayCreditsPickers({
       </div>
 
       {/* Cross-Media Relations */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+      <div className="gap-2 flex flex-col">
+        <div className="gap-2 flex items-center justify-between">
           <Label className="text-xs font-semibold">{t("crossMediaRelations")}</Label>
           <Select value={relationTargetType} onValueChange={(k) => setRelationTargetType(String(k) as any)} aria-label={t("targetMediaType")}>
             <SelectTrigger className="h-7 w-28 text-xs">
@@ -434,14 +424,14 @@ export function OneWayCreditsPickers({
           }}
         />
         {relations.map((rel, idx) => (
-          <div key={`${rel.targetType}-${rel.targetId}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--border)/50 px-3 py-1.5 text-xs">
-            <div className="flex min-w-0 items-center gap-2">
+          <div key={`${rel.targetType}-${rel.targetId}-${idx}`} className="gap-2 px-3 py-1.5 text-xs flex flex-wrap items-center justify-between rounded-lg border border-(--border)/50">
+            <div className="min-w-0 gap-2 flex items-center">
               <Badge variant="outline" className="text-[10px]">
                 {rel.targetType}
               </Badge>
-              <span className="truncate font-medium">{rel.title}</span>
+              <span className="font-medium truncate">{rel.title}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <Select value={rel.relationType} onValueChange={(k) => setRelations((prev) => prev.map((x, i) => (i === idx ? { ...x, relationType: String(k) } : x)))} aria-label={t("relationType")}>
                 <SelectTrigger className="h-7 w-32 text-xs">
                   <SelectValue />

@@ -93,18 +93,18 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="gap-4 flex flex-col">
       {/* 1. Mini Month Interactive Matrix */}
       <Card className="gap-0 p-3 shadow-2xs">
         {/* Weekday Row Header */}
-        <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-(--color-grey-vibrant)">
+        <div className="pb-2 font-semibold grid grid-cols-7 text-center text-[11px] text-(--color-grey-vibrant)">
           {WEEKDAY_KEYS.map((day) => (
             <div key={day}>{t(`weekdays.${day}`)}</div>
           ))}
         </div>
 
         {/* 7-column Date Grid */}
-        <div className="grid grid-cols-7 gap-y-1">
+        <div className="gap-y-1 grid grid-cols-7">
           {days.map((day) => {
             const dayItems = itemsByDate.get(day.dateKey) || []
             const isSelected = isSameDay(day.date, selectedDate)
@@ -119,28 +119,24 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
                 type="button"
                 onClick={() => handleSelectDate(day.date)}
                 className={cn(
-                  "group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl p-1 transition-all outline-none",
+                  "group rounded-2xl p-1 relative flex aspect-square cursor-pointer flex-col items-center justify-center transition-all outline-none",
                   isSelected
-                    ? "bg-(--color-primary-vibrant) font-bold text-white shadow-xs"
+                    ? "font-bold text-white shadow-xs bg-(--color-primary-vibrant)"
                     : day.isToday
-                      ? "border border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/10 font-bold text-(--color-primary-vibrant)"
+                      ? "font-bold border border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)"
                       : day.isCurrentMonth
                         ? "text-(--foreground) hover:bg-(--accent)/60"
                         : "text-(--color-grey-vibrant)/40 hover:bg-(--accent)/30"
                 )}
-                aria-label={
-                  hasReleases
-                    ? t("dayWithReleasesAriaLabel", { date: day.date.toDateString(), count: dayItems.length })
-                    : day.date.toDateString()
-                }
+                aria-label={hasReleases ? t("dayWithReleasesAriaLabel", { date: day.date.toDateString(), count: dayItems.length }) : day.date.toDateString()}
               >
                 {/* Day Number */}
                 <span className="text-xs leading-none">{day.date.getDate()}</span>
 
                 {/* Media Indicator Dots / Count */}
-                <div className="mt-1 flex h-1.5 items-center justify-center gap-0.5">
+                <div className="mt-1 h-1.5 gap-0.5 flex items-center justify-center">
                   {isSelected
-                    ? hasReleases && <span className="size-1 rounded-full bg-white" />
+                    ? hasReleases && <span className="size-1 bg-white rounded-full" />
                     : hasReleases
                       ? uniqueTypes.map((type) => {
                           const color = getMediaTypeColor(type)
@@ -155,10 +151,10 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
       </Card>
 
       {/* 2. Selected Day Schedule Section */}
-      <div className="flex flex-col gap-3">
+      <div className="gap-3 flex flex-col">
         {/* Day Schedule Header */}
-        <Card className="flex-row items-center justify-between gap-2 px-3.5 py-2.5 shadow-2xs">
-          <div className="flex items-center gap-2">
+        <Card className="gap-2 px-3.5 py-2.5 shadow-2xs flex-row items-center justify-between">
+          <div className="gap-2 flex items-center">
             <h3 className="text-sm font-bold text-(--foreground)">{isSelectedToday ? t("today") : selectedFormattedDate}</h3>
             {isSelectedToday && <span className="text-xs font-normal text-(--color-grey-vibrant)">({selectedFormattedDate})</span>}
             <Badge variant={selectedDayItems.length > 0 ? "primary" : "secondary"} size="xs" className="font-mono">
@@ -166,7 +162,7 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
             </Badge>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="gap-1 flex items-center">
             {!isSelectedToday && (
               <Button
                 type="button"
@@ -192,14 +188,14 @@ export function CalendarMobileMonthView({ currentDate, items, titlePreference, o
 
         {/* Selected Day Releases List */}
         {selectedDayItems.length > 0 ? (
-          <div className="flex flex-col gap-2">
+          <div className="gap-2 flex flex-col">
             {selectedDayItems.map((item) => (
               <CalendarItemCard key={item.id} item={item} variant="agenda" titlePreference={titlePreference} />
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-(--border) bg-(--surface)/40 p-8 text-center">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-grey-vibrant)">
+          <div className="gap-2 rounded-3xl p-8 flex flex-col items-center justify-center border border-dashed border-(--border) bg-(--surface)/40 text-center">
+            <div className="size-10 rounded-2xl flex items-center justify-center bg-(--accent) text-(--color-grey-vibrant)">
               <IconCalendarEvent className="size-5" />
             </div>
             <div className="space-y-0.5">

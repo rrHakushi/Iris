@@ -41,14 +41,10 @@ export const textareaVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "[--textarea-bg:var(--surface)] border-(--border) bg-(--textarea-bg)",
-        outline:
-          "[--textarea-bg:transparent] border-(--border) bg-(--textarea-bg)",
-        filled:
-          "[--textarea-bg:var(--accent)] border-transparent bg-(--textarea-bg)",
-        ghost:
-          "[--textarea-bg:transparent] border-transparent bg-(--textarea-bg) hover:bg-(--accent)/50",
+        default: "border-(--border) bg-(--textarea-bg) [--textarea-bg:var(--surface)]",
+        outline: "border-(--border) bg-(--textarea-bg) [--textarea-bg:transparent]",
+        filled: "border-transparent bg-(--textarea-bg) [--textarea-bg:var(--accent)]",
+        ghost: "border-transparent bg-(--textarea-bg) [--textarea-bg:transparent] hover:bg-(--accent)/50",
       },
       size: {
         s: "min-h-16 px-2.5 py-1.5 text-xs",
@@ -57,8 +53,7 @@ export const textareaVariants = cva(
       },
       effect: {
         none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+        frost: "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
         blur: "bg-[color-mix(in_srgb,var(--textarea-bg)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
       },
       resize: {
@@ -101,20 +96,7 @@ export type TextareaProps = React.ComponentPropsWithoutRef<"textarea"> &
 /**
  * Multi-line text input with keyboard-only outer focus rings, surface variants, effects, and optional auto-sizing.
  */
-export function Textarea({
-  className,
-  variant = "default",
-  size = "m",
-  effect = "none",
-  resize = "vertical",
-  autoResize = false,
-  invalid = false,
-  ref,
-  onFocus,
-  onBlur,
-  onPointerDown,
-  ...props
-}: TextareaProps) {
+export function Textarea({ className, variant = "default", size = "m", effect = "none", resize = "vertical", autoResize = false, invalid = false, ref, onFocus, onBlur, onPointerDown, ...props }: TextareaProps) {
   const { keyboardFocusProps } = useKeyboardFocus()
 
   return (

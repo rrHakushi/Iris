@@ -21,19 +21,9 @@ export interface SelectItemProps extends React.ComponentPropsWithoutRef<"button"
 /**
  * Selectable option inside {@link SelectContent}.
  */
-export function SelectItem({
-  className,
-  value,
-  textValue,
-  showCheck = true,
-  children,
-  onClick,
-  ...props
-}: SelectItemProps) {
+export function SelectItem({ className, value, textValue, showCheck = true, children, onClick, ...props }: SelectItemProps) {
   const { value: selectedValue, selectValue, registerLabel } = useSelect()
-  const isSelected = Array.isArray(selectedValue)
-    ? selectedValue.includes(value)
-    : selectedValue === value
+  const isSelected = Array.isArray(selectedValue) ? selectedValue.includes(value) : selectedValue === value
   const resolvedLabel = textValue ?? children
 
   React.useEffect(() => {
@@ -54,22 +44,18 @@ export function SelectItem({
         }
       }}
       className={cn(
-        "relative flex w-full cursor-pointer items-center gap-2 rounded-(--radius-sm) py-1.5 ps-2 text-start text-sm text-(--foreground)",
+        "gap-2 py-1.5 ps-2 text-sm relative flex w-full cursor-pointer items-center rounded-(--radius-sm) text-start text-(--foreground)",
         showCheck ? "pe-8" : "pe-2.5",
         "transition-colors duration-100 outline-none select-none",
         "hover:bg-(--accent) hover:text-(--accent-foreground) focus-visible:bg-(--accent)",
-        "data-[selected=true]:bg-(--accent)/70 data-[selected=true]:font-medium",
+        "data-[selected=true]:font-medium data-[selected=true]:bg-(--accent)/70",
         "disabled:pointer-events-none disabled:opacity-50",
         className
       )}
       {...props}
     >
       <span className="flex-1 truncate">{children}</span>
-      {showCheck ? (
-        <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
-          {isSelected ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}
-        </span>
-      ) : null}
+      {showCheck ? <span className="end-2 size-4 pointer-events-none absolute flex items-center justify-center">{isSelected ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}</span> : null}
     </button>
   )
 }

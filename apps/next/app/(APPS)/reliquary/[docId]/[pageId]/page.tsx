@@ -2,20 +2,8 @@
 
 import React, { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
-import {
-  Alert,
-  AlertBody,
-  AlertHeader,
-  Spinner,
-} from "@NamelessLiberty/hephaestus"
-import {
-  extractApiErrorMessage,
-  ReliquaryDocView,
-  useReliquaryContext,
-  type ReliquaryDocDetail,
-  type ReliquaryPageDetail,
-  type ReliquarySchema,
-} from "@NamelessLiberty/reliquary"
+import { Alert, AlertBody, AlertHeader, Spinner } from "@NamelessLiberty/hephaestus"
+import { extractApiErrorMessage, ReliquaryDocView, useReliquaryContext, type ReliquaryDocDetail, type ReliquaryPageDetail, type ReliquarySchema } from "@NamelessLiberty/reliquary"
 import { elysia } from "@/lib/elysia"
 import { useTranslations } from "next-intl"
 
@@ -39,10 +27,7 @@ export default function ReliquarySubPage() {
       setLoading(true)
       setError(null)
       try {
-        const [docRes, pageRes] = await Promise.all([
-          elysia.reliquary.docs({ docId }).get(),
-          elysia.reliquary.docs({ docId }).pages({ pageId }).get(),
-        ])
+        const [docRes, pageRes] = await Promise.all([elysia.reliquary.docs({ docId }).get(), elysia.reliquary.docs({ docId }).pages({ pageId }).get()])
         if (cancelled) return
 
         if (docRes.error || !docRes.data?.doc) {
@@ -80,7 +65,7 @@ export default function ReliquarySubPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-1 items-center justify-center p-12">
+      <div className="p-12 flex flex-1 items-center justify-center">
         <Spinner />
       </div>
     )

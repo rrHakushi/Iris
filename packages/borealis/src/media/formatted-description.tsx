@@ -59,7 +59,7 @@ function SpoilerSpan({ children }: { children: React.ReactNode }) {
         }
       }}
       title={revealed ? "Click to hide spoiler" : "Click to reveal spoiler"}
-      className={cn("py-0.2 inline-block cursor-pointer rounded px-1.5 text-xs font-medium transition-all", revealed ? "bg-accent/80 text-foreground" : "bg-accent text-transparent blur-[5px] select-none hover:blur-[2px]")}
+      className={cn("py-0.2 rounded px-1.5 text-xs font-medium inline-block cursor-pointer transition-all", revealed ? "bg-accent/80 text-foreground" : "bg-accent text-transparent blur-[5px] select-none hover:blur-[2px]")}
     >
       {children}
     </span>
@@ -106,9 +106,9 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
         )
       } else {
         result.push(
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary-vibrant hover:underline">
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="gap-0.5 font-medium inline-flex items-center text-primary-vibrant hover:underline">
             <span>{linkText}</span>
-            <IconExternalLink className="inline size-3 shrink-0 opacity-70" aria-hidden="true" />
+            <IconExternalLink className="size-3 inline shrink-0 opacity-70" aria-hidden="true" />
           </a>
         )
       }
@@ -152,7 +152,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
       const inner = part.slice(1, -1)
       result.push(
-        <code key={key} className="rounded bg-accent px-1.5 py-0.5 font-mono text-xs text-foreground">
+        <code key={key} className="rounded px-1.5 py-0.5 text-xs bg-accent font-mono text-foreground">
           {inner}
         </code>
       )
@@ -170,9 +170,9 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
         )
       } else {
         result.push(
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium break-all text-primary-vibrant hover:underline">
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="gap-0.5 font-medium inline-flex items-center break-all text-primary-vibrant hover:underline">
             <span>{part}</span>
-            <IconExternalLink className="inline size-3 shrink-0 opacity-70" aria-hidden="true" />
+            <IconExternalLink className="size-3 inline shrink-0 opacity-70" aria-hidden="true" />
           </a>
         )
       }
@@ -233,7 +233,7 @@ export function FormattedDescription({ text, collapsedCharLimit = 500, expandabl
   }
 
   return (
-    <div className={cn("flex flex-col gap-3 text-sm leading-relaxed text-foreground/90 select-text", className)}>
+    <div className={cn("gap-3 text-sm leading-relaxed flex flex-col text-foreground/90 select-text", className)}>
       {paragraphs.map((para, idx) => (
         <p key={idx} className="leading-relaxed">
           {parseInlineTokens(para, `p-${idx}`)}
@@ -244,7 +244,7 @@ export function FormattedDescription({ text, collapsedCharLimit = 500, expandabl
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="cursor-pointer self-start rounded-sm pt-0.5 text-xs font-semibold text-primary-vibrant outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="pt-0.5 text-xs font-semibold cursor-pointer self-start rounded-sm text-primary-vibrant outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {isExpanded ? "Show less" : "Read full biography"}
         </button>

@@ -15,14 +15,14 @@ import { Button } from "../button/button"
  * Class-variance-authority definition for {@link Alert}.
  */
 export const alertVariants = cva(
-  "relative flex w-full items-center gap-2.5 overflow-hidden rounded-(--radius-md) border bg-[color-mix(in_oklch,var(--frost-bg),var(--alert-accent)_var(--alert-frost-tint,22%))] p-3 text-start text-foreground shadow-(--frost-highlight) backdrop-blur-(--frost-blur) backdrop-saturate-(--frost-saturate) transition-[opacity,transform,box-shadow,border-color] duration-150 has-[[data-slot=alert-header]+[data-slot=alert-body]]:items-start has-[[data-slot=alert-controls]]:items-start",
+  "gap-2.5 p-3 relative flex w-full items-center overflow-hidden rounded-(--radius-md) border bg-[color-mix(in_oklch,var(--frost-bg),var(--alert-accent)_var(--alert-frost-tint,22%))] text-start text-foreground shadow-(--frost-highlight) backdrop-blur-(--frost-blur) backdrop-saturate-(--frost-saturate) transition-[opacity,transform,box-shadow,border-color] duration-150 has-[[data-slot=alert-controls]]:items-start has-[[data-slot=alert-header]+[data-slot=alert-body]]:items-start",
   {
     variants: {
       priority: {
-        low: "[--alert-accent:var(--color-priority-low-vibrant)] border-(--alert-accent)",
-        medium: "[--alert-accent:var(--color-priority-medium-vibrant)] border-(--alert-accent)",
-        high: "[--alert-accent:var(--color-priority-high-vibrant)] border-(--alert-accent)",
-        ultra: "[--alert-accent:var(--color-priority-ultra-vibrant)] border-(--alert-accent)",
+        low: "border-(--alert-accent) [--alert-accent:var(--color-priority-low-vibrant)]",
+        medium: "border-(--alert-accent) [--alert-accent:var(--color-priority-medium-vibrant)]",
+        high: "border-(--alert-accent) [--alert-accent:var(--color-priority-high-vibrant)]",
+        ultra: "border-(--alert-accent) [--alert-accent:var(--color-priority-ultra-vibrant)]",
       },
     },
     defaultVariants: {
@@ -34,9 +34,7 @@ export const alertVariants = cva(
 /**
  * Props for {@link Alert}.
  */
-export interface AlertProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof alertVariants> {
+export interface AlertProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof alertVariants> {
   /** Priority severity controlling vibrant color tokens, ARIA role, and default icon. Defaults to `"low"`. */
   priority?: PriorityColor
   /** Auto-dismiss timeout in milliseconds. Omit or pass `<= 0` for persistent alerts. */
@@ -59,17 +57,7 @@ export interface AlertProps
   ref?: React.Ref<HTMLDivElement>
 }
 
-function useAlertCountdown({
-  isOpen,
-  duration,
-  isPaused,
-  dismiss,
-}: {
-  isOpen: boolean
-  duration?: number
-  isPaused: boolean
-  dismiss: () => void
-}) {
+function useAlertCountdown({ isOpen, duration, isPaused, dismiss }: { isOpen: boolean; duration?: number; isPaused: boolean; dismiss: () => void }) {
   const remainingRef = React.useRef<number>(duration ?? 0)
   const startedAtRef = React.useRef<number>(0)
 
@@ -95,21 +83,9 @@ function useAlertCountdown({
   }, [isOpen, duration, isPaused, dismiss])
 }
 
-function AlertCloseButton({
-  closeLabel,
-  onDismiss,
-}: {
-  closeLabel: string
-  onDismiss: () => void
-}) {
+function AlertCloseButton({ closeLabel, onDismiss }: { closeLabel: string; onDismiss: () => void }) {
   return (
-    <Button
-      variant="icon"
-      size="xs"
-      aria-label={closeLabel}
-      onClick={onDismiss}
-      className="relative ms-auto shrink-0 text-current hover:bg-foreground/10 hover:text-current"
-    >
+    <Button variant="icon" size="xs" aria-label={closeLabel} onClick={onDismiss} className="relative ms-auto shrink-0 text-current hover:bg-foreground/10 hover:text-current">
       <IconX />
     </Button>
   )
@@ -188,10 +164,7 @@ export function Alert({
     return null
   }
 
-  const ariaRole =
-    priority === "high" || priority === "ultra"
-      ? "alert"
-      : "status"
+  const ariaRole = priority === "high" || priority === "ultra" ? "alert" : "status"
 
   const setPausedIfTimed = (paused: boolean) => {
     if (pauseOnHover && effectiveDuration && effectiveDuration > 0) setIsPaused(paused)
@@ -225,17 +198,10 @@ export function Alert({
       >
         {children}
 
-        {showCloseButton ? (
-          <AlertCloseButton closeLabel={closeLabel} onDismiss={dismiss} />
-        ) : null}
+        {showCloseButton ? <AlertCloseButton closeLabel={closeLabel} onDismiss={dismiss} /> : null}
 
         {showProgress && effectiveDuration && effectiveDuration > 0 ? (
-          <div
-            key={effectiveDuration}
-            aria-hidden="true"
-            data-slot="alert-progress"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-foreground/10"
-          >
+          <div key={effectiveDuration} aria-hidden="true" data-slot="alert-progress" className="inset-x-0 bottom-0 pointer-events-none absolute h-[3px] bg-foreground/10">
             <div
               className="alert-countdown-bar h-full w-full origin-left bg-(--alert-accent) rtl:origin-right"
               style={{

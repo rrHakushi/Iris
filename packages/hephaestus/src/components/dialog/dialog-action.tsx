@@ -28,12 +28,7 @@ export interface DialogActionProps extends ButtonElementProps {
  * </DialogAction>
  * ```
  */
-export function DialogAction({
-  variant = "primary",
-  closeOnClick = true,
-  onClick,
-  ...props
-}: DialogActionProps) {
+export function DialogAction({ variant = "primary", closeOnClick = true, onClick, ...props }: DialogActionProps) {
   const { setOpen } = useDialog()
 
   return (

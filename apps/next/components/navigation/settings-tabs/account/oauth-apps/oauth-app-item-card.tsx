@@ -37,11 +37,11 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
   })
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-(--surface)/60 p-4 transition-all hover:border-border hover:bg-(--surface)">
+    <div className="gap-3 rounded-2xl p-4 flex flex-col border border-border/80 bg-(--surface)/60 transition-all hover:border-border hover:bg-(--surface)">
       {/* Top Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-(--accent)/30">
+      <div className="gap-3 flex items-start justify-between">
+        <div className="min-w-0 gap-3 flex items-center">
+          <div className="size-10 rounded-xl flex shrink-0 items-center justify-center overflow-hidden border border-border bg-(--accent)/30">
             {app.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={app.logoUrl} alt={app.name} className="size-full object-cover" />
@@ -50,24 +50,16 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
             )}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="truncate font-heading text-sm font-semibold text-foreground">{app.name}</h3>
-              {app.isPublic ? (
-                <Badge variant="warning">
-                  {t("publicPkce")}
-                </Badge>
-              ) : (
-                <Badge variant="outline">
-                  {t("confidential")}
-                </Badge>
-              )}
+            <div className="gap-2 flex items-center">
+              <h3 className="text-sm font-semibold truncate font-heading text-foreground">{app.name}</h3>
+              {app.isPublic ? <Badge variant="warning">{t("publicPkce")}</Badge> : <Badge variant="outline">{t("confidential")}</Badge>}
             </div>
-            {app.description && <p className="mt-0.5 line-clamp-1 text-xs text-(--color-grey-vibrant)">{app.description}</p>}
+            {app.description && <p className="mt-0.5 text-xs line-clamp-1 text-(--color-grey-vibrant)">{app.description}</p>}
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="gap-1 flex shrink-0 items-center">
           <Button type="button" variant="ghost" iconOnly onClick={() => onEdit(app)} aria-label={t("editApplication")}>
             <IconEdit className="size-4" />
           </Button>
@@ -85,9 +77,9 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
       </div>
 
       {/* Client ID snippet */}
-      <div className="flex items-center justify-between rounded-xl border border-border/50 bg-(--accent)/20 px-3 py-1.5 text-xs">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-[11px] font-medium text-(--color-grey-vibrant)">{t("clientId")}</span>
+      <div className="rounded-xl px-3 py-1.5 text-xs flex items-center justify-between border border-border/50 bg-(--accent)/20">
+        <div className="min-w-0 gap-2 flex items-center">
+          <span className="font-medium shrink-0 text-[11px] text-(--color-grey-vibrant)">{t("clientId")}</span>
           <span className="truncate font-mono text-[11px] text-foreground select-all">{app.clientId}</span>
         </div>
         <Button type="button" variant="ghost" iconOnly onClick={handleCopyClientId} aria-label={t("copyClientId")}>
@@ -101,9 +93,9 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
           <span>Redirect URIs ({app.redirectUris.length})</span>
           <span>Created on {formattedDate}</span>
         </div>
-        <div className="flex flex-wrap gap-1">
+        <div className="gap-1 flex flex-wrap">
           {app.redirectUris.map((uri, idx) => (
-            <span key={idx} className="inline-block max-w-xs truncate rounded-md border border-border/40 bg-(--accent)/30 px-2 py-0.5 font-mono text-[10px] text-(--color-grey-vibrant)" title={uri}>
+            <span key={idx} className="max-w-xs px-2 py-0.5 inline-block truncate rounded-md border border-border/40 bg-(--accent)/30 font-mono text-[10px] text-(--color-grey-vibrant)" title={uri}>
               {uri}
             </span>
           ))}
@@ -112,8 +104,8 @@ export function OAuthAppItemCard({ app, onEdit, onRegenerateSecret, onDelete, is
 
       {/* Footer info: active authorizations */}
       {app.authorizedUsersCount !== undefined && (
-        <div className="flex items-center justify-end border-t border-border/40 pt-1 text-xs">
-          <div className="flex items-center gap-1 text-[11px] text-(--color-grey-vibrant)">
+        <div className="pt-1 text-xs flex items-center justify-end border-t border-border/40">
+          <div className="gap-1 flex items-center text-[11px] text-(--color-grey-vibrant)">
             <IconUsers className="size-3" />
             <span>{app.authorizedUsersCount} users</span>
           </div>

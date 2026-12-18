@@ -163,10 +163,10 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="xl" aria-label={t("reviewTitle")}>
-        <div className="flex max-h-[85vh] flex-col gap-4">
+        <div className="gap-4 flex max-h-[85vh] flex-col">
           {/* Header */}
           <DialogHeader>
-            <div className="flex items-center justify-between pe-6">
+            <div className="pe-6 flex items-center justify-between">
               <div>
                 <DialogTitle>{t("reviewTitle")}</DialogTitle>
                 <DialogDescription>
@@ -179,7 +179,7 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           {/* Category Pills & Search Bar */}
           <div className="space-y-2.5">
             {/* Category Filter Pills */}
-            <div className="flex flex-wrap gap-1.5">
+            <div className="gap-1.5 flex flex-wrap">
               {availableCategories.map((cat) => {
                 const Icon = TYPE_ICONS[cat] || IconFilter
                 const isSelected = activeCategory === cat
@@ -190,25 +190,25 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                     key={cat}
                     type="button"
                     onClick={() => setActiveCategory(cat)}
-                    className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium transition-colors ${
-                      isSelected ? "bg-primary-vibrant text-primary-vibrant-foreground shadow-sm" : "bg-(--accent)/50 text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-foreground"
+                    className={`gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium flex items-center transition-colors ${
+                      isSelected ? "text-primary-vibrant-foreground bg-primary-vibrant shadow-sm" : "bg-(--accent)/50 text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-foreground"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span>{label}</span>
-                    <span className={`py-0.2 rounded-md px-1.5 text-[10px] ${isSelected ? "bg-primary-vibrant-foreground/20 text-primary-vibrant-foreground" : "bg-background text-(--color-grey-vibrant)"}`}>{categoryCounts[cat] || 0}</span>
+                    <span className={`py-0.2 px-1.5 rounded-md text-[10px] ${isSelected ? "bg-primary-vibrant-foreground/20 text-primary-vibrant-foreground" : "bg-background text-(--color-grey-vibrant)"}`}>{categoryCounts[cat] || 0}</span>
                   </button>
                 )
               })}
             </div>
 
             {/* Search + Bulk Selection Action Bar */}
-            <div className="flex items-center justify-between gap-3">
+            <div className="gap-3 flex items-center justify-between">
               <div className="relative flex-1">
-                <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-grey-vibrant)" />
+                <IconSearch className="start-2.5 h-3.5 w-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant)" />
                 <Input placeholder={t("searchItemsPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="ps-8 pe-8" />
                 {searchQuery && (
-                  <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
+                  <button type="button" onClick={() => setSearchQuery("")} className="end-2 absolute top-1/2 -translate-y-1/2 text-(--color-grey-vibrant) hover:text-foreground">
                     <IconX className="h-3.5 w-3.5" />
                   </button>
                 )}
@@ -221,9 +221,9 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           </div>
 
           {/* Scrollable Item List */}
-          <div className="flex-1 overflow-y-auto rounded-xl border border-border/60 bg-(--accent)/10 p-2">
+          <div className="rounded-xl p-2 flex-1 overflow-y-auto border border-border/60 bg-(--accent)/10">
             {filteredIndexedItems.length === 0 ? (
-              <div className="flex h-48 flex-col items-center justify-center text-center">
+              <div className="h-48 flex flex-col items-center justify-center text-center">
                 <p className="text-xs font-medium text-foreground">{t("noMatchTitle")}</p>
                 <p className="mt-0.5 text-[11px] text-(--color-grey-vibrant)">{t("noMatchDesc")}</p>
               </div>
@@ -254,28 +254,24 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
                     <div
                       key={`${item.mediaType}-${index}`}
                       onClick={() => toggleItem(index)}
-                      className={`flex cursor-pointer items-center justify-between rounded-xl border p-2.5 transition-colors ${
-                        isChecked ? "border-primary/40 bg-primary-vibrant/5 hover:border-primary/60" : "border-border/50 bg-(--surface)/60 opacity-60 hover:opacity-90"
+                      className={`rounded-xl p-2.5 flex cursor-pointer items-center justify-between border transition-colors ${
+                        isChecked ? "border-primary/40 hover:border-primary/60 bg-primary-vibrant/5" : "border-border/50 bg-(--surface)/60 opacity-60 hover:opacity-90"
                       }`}
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="min-w-0 gap-3 flex flex-1 items-center">
                         <Checkbox checked={isChecked} onCheckedChange={() => toggleItem(index)} aria-label={`Select ${item.title}`} />
 
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--accent) text-(--color-grey-vibrant)">
+                        <div className="h-7 w-7 flex shrink-0 items-center justify-center rounded-lg bg-(--accent) text-(--color-grey-vibrant)">
                           <Icon className="h-3.5 w-3.5" />
                         </div>
 
                         <div className="min-w-0 flex-1 text-start">
-                          <p className="truncate text-xs font-medium text-foreground">{item.title}</p>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-(--color-grey-vibrant)">
+                          <p className="text-xs font-medium truncate text-foreground">{item.title}</p>
+                          <div className="mt-0.5 gap-2 flex flex-wrap items-center text-[10px] text-(--color-grey-vibrant)">
                             <span className="capitalize">{item.status.toLowerCase().replace(/_/g, " ")}</span>
                             {typeof item.progress === "number" && <span>• Prog: {item.progress}</span>}
                             {item.score !== null && item.score !== undefined && item.score > 0 && <span className="font-medium text-rose-500 dark:text-rose-400">★ {item.score}</span>}
-                            {primaryId && (
-                              <Badge variant="outline">
-                                {primaryId}
-                              </Badge>
-                            )}
+                            {primaryId && <Badge variant="outline">{primaryId}</Badge>}
                           </div>
                         </div>
                       </div>
@@ -287,10 +283,10 @@ export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, item
           </div>
 
           {/* Options & Footer */}
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between flex flex-col">
+            <div className="gap-2 flex items-center">
               <Switch checked={skipExisting} onCheckedChange={setSkipExisting} id="skip-existing-toggle" />
-              <label htmlFor="skip-existing-toggle" className="cursor-pointer text-xs text-(--color-grey-vibrant) select-none">
+              <label htmlFor="skip-existing-toggle" className="text-xs cursor-pointer text-(--color-grey-vibrant) select-none">
                 Skip existing items (don't overwrite progress/score)
               </label>
             </div>

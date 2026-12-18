@@ -1,28 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  CopyButton,
-  Input,
-  Label,
-  PasswordStrength,
-  Slider,
-  Text,
-  toast,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, Checkbox, CopyButton, Input, Label, PasswordStrength, Slider, Text, toast } from "@NamelessLiberty/hephaestus"
 import { IconRefresh, IconTypography } from "@NamelessLiberty/hephaestus/icons"
-import {
-  AkaromiToolShell,
-  calculatePasswordEntropy,
-  generatePassphrase,
-  type PassphraseGeneratorOptions,
-} from "@NamelessLiberty/akaromi"
+import { AkaromiToolShell, calculatePasswordEntropy, generatePassphrase, type PassphraseGeneratorOptions } from "@NamelessLiberty/akaromi"
 import { useTranslations } from "next-intl"
 type CaseStyle = "title" | "lower" | "upper"
 
@@ -64,58 +45,38 @@ export default function PassphraseToolPage() {
   const entropyInfo = useMemo(() => calculatePasswordEntropy(primaryPhrase), [primaryPhrase])
 
   return (
-    <AkaromiToolShell
-      title={t("title")}
-      description="Generate memorable Diceware passphrases locally in your browser."
-      icon={IconTypography}
-    >
+    <AkaromiToolShell title={t("title")} description="Generate memorable Diceware passphrases locally in your browser." icon={IconTypography}>
       <Card size="l">
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0 flex-1 space-y-1">
+          <div className="gap-4 flex items-center justify-between">
+            <div className="min-w-0 space-y-1 flex-1">
               <Text size="xs" color="muted" weight="medium" className="tracking-wider uppercase">
                 Generated Passphrase
               </Text>
-              <div className="font-mono text-lg font-semibold tracking-wide break-all text-(--foreground) select-all sm:text-2xl">
-                {primaryPhrase || "..."}
-              </div>
+              <div className="text-lg font-semibold tracking-wide sm:text-2xl font-mono break-all text-(--foreground) select-all">{primaryPhrase || "..."}</div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="gap-2 flex shrink-0 items-center">
               <Button variant="outline" size="l" iconOnly onClick={regenerate} aria-label={t("regenerate")}>
                 <IconRefresh />
               </Button>
-              <CopyButton
-                value={primaryPhrase}
-                variant="primary"
-                size="l"
-                label="Copy"
-                copiedLabel="Copied"
-                onCopy={() => toast.success("Copied to clipboard")}
-              />
+              <CopyButton value={primaryPhrase} variant="primary" size="l" label="Copy" copiedLabel="Copied" onCopy={() => toast.success("Copied to clipboard")} />
             </div>
           </div>
 
-          <PasswordStrength
-            title={`Entropy: ${entropyInfo.entropyBits} bits (${entropyInfo.score100}/100)`}
-            strengthLabel={entropyInfo.label}
-            score={entropyInfo.strengthLevel}
-            rules={entropyInfo.rules}
-          />
+          <PasswordStrength title={`Entropy: ${entropyInfo.entropyBits} bits (${entropyInfo.score100}/100)`} strengthLabel={entropyInfo.label} score={entropyInfo.strengthLevel} rules={entropyInfo.rules} />
         </CardContent>
       </Card>
 
       {passphrases.length > 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">
-              Batch Results ({passphrases.length})
-            </CardTitle>
+            <CardTitle className="text-xs tracking-wider text-(--color-grey-vibrant) uppercase">Batch Results ({passphrases.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {passphrases.map((p, idx) => (
-              <div key={idx} className="flex items-center justify-between gap-3 rounded-xl border border-(--border)/60 bg-(--background)/40 px-3 py-2">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-(--foreground) select-all">{p}</span>
+              <div key={idx} className="gap-3 rounded-xl px-3 py-2 flex items-center justify-between border border-(--border)/60 bg-(--background)/40">
+                <span className="min-w-0 text-xs flex-1 truncate font-mono text-(--foreground) select-all">{p}</span>
                 <CopyButton value={p} size="xs" onCopy={() => toast.success("Copied to clipboard")} />
               </div>
             ))}
@@ -130,9 +91,9 @@ export default function PassphraseToolPage() {
         <CardContent className="space-y-5">
           {/* Word Count Slider */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
+            <div className="text-xs flex items-center justify-between">
               <Label size="s">{t("numberOfWords")}</Label>
-              <span className="font-mono font-bold text-(--foreground)">{options.wordCount} words</span>
+              <span className="font-bold font-mono text-(--foreground)">{options.wordCount} words</span>
             </div>
             <Slider
               min={3}
@@ -153,10 +114,10 @@ export default function PassphraseToolPage() {
           </div>
 
           {/* Separator + Custom Separator */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1.5">
               <Label size="s">{t("wordSeparator")}</Label>
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-2 flex flex-wrap">
                 {["-", "_", " ", ".", "/"].map((sep) => (
                   <Button
                     key={sep}
@@ -177,20 +138,15 @@ export default function PassphraseToolPage() {
 
             <div className="space-y-1.5">
               <Label size="s">Custom Separator (Optional)</Label>
-              <Input
-                value={customSeparator}
-                onChange={(e) => setCustomSeparator(e.target.value.slice(0, 3))}
-                placeholder={t("separatorPlaceholder")}
-                className="font-mono"
-              />
+              <Input value={customSeparator} onChange={(e) => setCustomSeparator(e.target.value.slice(0, 3))} placeholder={t("separatorPlaceholder")} className="font-mono" />
             </div>
           </div>
 
           {/* Case Style & Batch */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1.5">
               <Label size="s">{t("caseStyle")}</Label>
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-2 flex flex-wrap">
                 {(
                   [
                     { id: "title", label: "Title Case" },
@@ -198,13 +154,7 @@ export default function PassphraseToolPage() {
                     { id: "upper", label: "UPPERCASE" },
                   ] as const
                 ).map((c) => (
-                  <Button
-                    key={c.id}
-                    type="button"
-                    size="s"
-                    variant={caseStyle === c.id ? "primary" : "outline"}
-                    onClick={() => setCaseStyle(c.id)}
-                  >
+                  <Button key={c.id} type="button" size="s" variant={caseStyle === c.id ? "primary" : "outline"} onClick={() => setCaseStyle(c.id)}>
                     {c.label}
                   </Button>
                 ))}
@@ -213,15 +163,9 @@ export default function PassphraseToolPage() {
 
             <div className="space-y-1.5">
               <Label size="s">{t("batchCount")}</Label>
-              <div className="flex gap-2">
+              <div className="gap-2 flex">
                 {([1, 5, 10] as const).map((cnt) => (
-                  <Button
-                    key={cnt}
-                    type="button"
-                    size="s"
-                    variant={batchCount === cnt ? "primary" : "outline"}
-                    onClick={() => setBatchCount(cnt)}
-                  >
+                  <Button key={cnt} type="button" size="s" variant={batchCount === cnt ? "primary" : "outline"} onClick={() => setBatchCount(cnt)}>
                     {cnt}x
                   </Button>
                 ))}
@@ -229,11 +173,8 @@ export default function PassphraseToolPage() {
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-(--border) bg-(--surface) p-3 transition-colors hover:bg-(--accent)/40">
-            <Checkbox
-              checked={options.includeNumber}
-              onCheckedChange={(checked) => setOptions({ ...options, includeNumber: checked })}
-            />
+          <label className="gap-3 rounded-xl p-3 flex cursor-pointer items-center border border-(--border) bg-(--surface) transition-colors hover:bg-(--accent)/40">
+            <Checkbox checked={options.includeNumber} onCheckedChange={(checked) => setOptions({ ...options, includeNumber: checked })} />
             <div>
               <Text size="xs" weight="semibold">
                 Include Random Number

@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  COMPONENT_CATEGORIES,
-  COMPONENT_REGISTRY,
-  type ComponentPropSchema,
-  type ComponentRegistryEntry,
-} from "@NamelessLiberty/hephaestus"
+import { COMPONENT_CATEGORIES, COMPONENT_REGISTRY, type ComponentPropSchema, type ComponentRegistryEntry } from "@NamelessLiberty/hephaestus"
 import { ICON_REGISTRY } from "@NamelessLiberty/hephaestus/icons"
 
 export interface ReliquaryAiGuideBookContext {
@@ -126,7 +121,7 @@ export function generateDefaultReliquaryAiGuideMarkdown(book?: ReliquaryAiGuideB
   lines.push("2. **`root` is a `ReliquaryNode`**: `{ id?: string, type: string, props?: Record<string, unknown>, children?: Array<ReliquaryNode | string | number> }`.")
   lines.push("3. **Use registered `type` names only**: Every `node.type` must match a `name` in the Available Components list below.")
   lines.push("4. **Prefer default component values**: Omit props that match the component's default unless a different value is required.")
-  lines.push("5. **`$slot` props for ReactNode values**: For props with kind `slot`, pass `{ \"$slot\": ReliquaryNode | ReliquaryNode[] }`:")
+  lines.push('5. **`$slot` props for ReactNode values**: For props with kind `slot`, pass `{ "$slot": ReliquaryNode | ReliquaryNode[] }`:')
   lines.push("")
   lines.push("```json")
   lines.push(

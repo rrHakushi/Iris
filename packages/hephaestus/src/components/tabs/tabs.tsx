@@ -24,15 +24,7 @@ export interface TabsProps extends React.ComponentPropsWithoutRef<"div"> {
  * Root container coordinating active tab state and ARIA associations for {@link TabsList},
  * {@link TabsTrigger}, and {@link TabsContent}.
  */
-export function Tabs({
-  className,
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  orientation = "horizontal",
-  children,
-  ...props
-}: TabsProps) {
+export function Tabs({ className, value: valueProp, defaultValue, onValueChange, orientation = "horizontal", children, ...props }: TabsProps) {
   const isControlled = valueProp !== undefined
   const [internalValue, setInternalValue] = React.useState(defaultValue)
   const value = isControlled ? valueProp : internalValue
@@ -46,23 +38,11 @@ export function Tabs({
     [isControlled, onValueChange]
   )
 
-  const contextValue = React.useMemo(
-    () => ({ value, setValue, orientation, baseId }),
-    [value, setValue, orientation, baseId]
-  )
+  const contextValue = React.useMemo(() => ({ value, setValue, orientation, baseId }), [value, setValue, orientation, baseId])
 
   return (
     <TabsContext.Provider value={contextValue}>
-      <div
-        data-slot="tabs"
-        data-orientation={orientation}
-        className={cn(
-          "group/tabs flex gap-3",
-          orientation === "horizontal" ? "flex-col" : "flex-row items-start",
-          className
-        )}
-        {...props}
-      >
+      <div data-slot="tabs" data-orientation={orientation} className={cn("group/tabs gap-3 flex", orientation === "horizontal" ? "flex-col" : "flex-row items-start", className)} {...props}>
         {children}
       </div>
     </TabsContext.Provider>

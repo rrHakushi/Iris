@@ -28,10 +28,7 @@ export function MediaPlayerScrubber({ className }: MediaPlayerScrubberProps) {
   )
 
   const hoverTime = hoverPercent !== null && duration > 0 ? (hoverPercent / 100) * duration : null
-  const hoverChapter =
-    hoverTime !== null
-      ? chapters.find((ch) => hoverTime >= ch.startSec && hoverTime <= ch.endSec)
-      : undefined
+  const hoverChapter = hoverTime !== null ? chapters.find((ch) => hoverTime >= ch.startSec && hoverTime <= ch.endSec) : undefined
 
   return (
     <div
@@ -52,45 +49,27 @@ export function MediaPlayerScrubber({ className }: MediaPlayerScrubberProps) {
         const { time } = getTimeFromClientX(e.clientX)
         seekTo(time)
       }}
-      className={cn("group relative flex h-5 w-full cursor-pointer items-center", className)}
+      className={cn("group h-5 relative flex w-full cursor-pointer items-center", className)}
     >
       {hoverPercent !== null && hoverTime !== null && (
-        <div
-          className="pointer-events-none absolute -top-9 -translate-x-1/2 rounded-md border border-white/15 bg-black/90 px-2 py-1 text-xs font-medium text-white shadow-lg backdrop-blur"
-          style={{ left: `${hoverPercent}%` }}
-        >
+        <div className="-top-9 border-white/15 bg-black/90 px-2 py-1 text-xs font-medium text-white backdrop-blur pointer-events-none absolute -translate-x-1/2 rounded-md border shadow-lg" style={{ left: `${hoverPercent}%` }}>
           <span>{formatMediaTime(hoverTime)}</span>
           {hoverChapter ? <span className="ml-1.5 text-white/70">· {hoverChapter.title}</span> : null}
         </div>
       )}
 
-      <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/20 transition-all group-hover:h-2">
-        <div
-          className="absolute inset-y-0 left-0 bg-white/35 transition-all"
-          style={{ width: `${bufferedPct}%` }}
-        />
-        <div
-          className="absolute inset-y-0 left-0 bg-primary transition-all"
-          style={{ width: `${progressPct}%` }}
-        />
+      <div className="h-1.5 bg-white/20 group-hover:h-2 relative w-full overflow-hidden rounded-full transition-all">
+        <div className="inset-y-0 left-0 bg-white/35 absolute transition-all" style={{ width: `${bufferedPct}%` }} />
+        <div className="inset-y-0 left-0 bg-primary absolute transition-all" style={{ width: `${progressPct}%` }} />
         {duration > 0 &&
           chapters.map((ch, idx) => {
             const leftPct = (ch.startSec / duration) * 100
             if (leftPct <= 0 || leftPct >= 100) return null
-            return (
-              <div
-                key={`${ch.title}-${idx}`}
-                className="absolute inset-y-0 w-0.5 bg-black/70"
-                style={{ left: `${leftPct}%` }}
-              />
-            )
+            return <div key={`${ch.title}-${idx}`} className="inset-y-0 w-0.5 bg-black/70 absolute" style={{ left: `${leftPct}%` }} />
           })}
       </div>
 
-      <div
-        className="pointer-events-none absolute size-3.5 -translate-x-1/2 rounded-full bg-white shadow transition-transform group-hover:scale-110"
-        style={{ left: `${progressPct}%` }}
-      />
+      <div className="size-3.5 bg-white shadow pointer-events-none absolute -translate-x-1/2 rounded-full transition-transform group-hover:scale-110" style={{ left: `${progressPct}%` }} />
     </div>
   )
 }

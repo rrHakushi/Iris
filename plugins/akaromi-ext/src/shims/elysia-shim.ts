@@ -47,8 +47,7 @@ export const elysia = {
       ({ cipherId }: { cipherId: string }) => ({
         put: (body: any) => wrapEden(() => updateCipher(cipherId, body)),
         patch: (body: any) => wrapEden(() => updateCipher(cipherId, body)),
-        delete: (opts?: { query?: { permanent?: string } }) =>
-          wrapEden(() => deleteCipher(cipherId, opts?.query?.permanent === "true")),
+        delete: (opts?: { query?: { permanent?: string } }) => wrapEden(() => deleteCipher(cipherId, opts?.query?.permanent === "true")),
         restore: {
           post: () => wrapEden(() => restoreCipher(cipherId)),
         },

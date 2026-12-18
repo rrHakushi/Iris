@@ -222,13 +222,13 @@ export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canE
   return (
     <div className="flex min-h-full w-full flex-col">
       {lockedByOther && (
-        <div className="mx-auto mt-4 flex w-full max-w-4xl items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
+        <div className="mt-4 max-w-4xl gap-3 rounded-xl border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs mx-auto flex w-full items-center justify-between border">
+          <div className="gap-2 text-amber-700 dark:text-amber-300 flex items-center">
             <IconLock className="size-4 shrink-0" />
             <span className="font-medium">{tLock("lockedBy", { username: lockedUsername })}</span>
           </div>
           {canManage && (
-            <Button size="xs" variant="outline" disabled={unlocking} onClick={handleForceUnlock} className="shrink-0 gap-1.5">
+            <Button size="xs" variant="outline" disabled={unlocking} onClick={handleForceUnlock} className="gap-1.5 shrink-0">
               <IconLockOpen className="size-3.5" />
               <span>{tLock("forceUnlock")}</span>
             </Button>

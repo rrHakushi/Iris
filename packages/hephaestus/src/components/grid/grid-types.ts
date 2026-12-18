@@ -77,10 +77,7 @@ export type GridItemElement = "div" | "li" | "article" | "section"
 export const DEFAULT_MIN_COLUMN_WIDTH = "16rem"
 export const DEFAULT_MAX_COLUMN_WIDTH = "1fr"
 
-export const BREAKPOINT_COLUMN_CLASSES: Record<
-  GridBreakpoint,
-  Record<GridColumnCount, string>
-> = {
+export const BREAKPOINT_COLUMN_CLASSES: Record<GridBreakpoint, Record<GridColumnCount, string>> = {
   base: {
     1: "grid-cols-1",
     2: "grid-cols-2",
@@ -167,10 +164,7 @@ export const BREAKPOINT_COLUMN_CLASSES: Record<
   },
 }
 
-export const BREAKPOINT_COL_SPAN_CLASSES: Record<
-  GridBreakpoint,
-  Record<GridSpan, string>
-> = {
+export const BREAKPOINT_COL_SPAN_CLASSES: Record<GridBreakpoint, Record<GridSpan, string>> = {
   base: {
     1: "col-span-1",
     2: "col-span-2",
@@ -263,10 +257,7 @@ export const BREAKPOINT_COL_SPAN_CLASSES: Record<
   },
 }
 
-export const BREAKPOINT_ROW_SPAN_CLASSES: Record<
-  GridBreakpoint,
-  Record<GridRowSpan, string>
-> = {
+export const BREAKPOINT_ROW_SPAN_CLASSES: Record<GridBreakpoint, Record<GridRowSpan, string>> = {
   base: {
     1: "row-span-1",
     2: "row-span-2",
@@ -323,10 +314,7 @@ export const BREAKPOINT_ROW_SPAN_CLASSES: Record<
   },
 }
 
-export const BREAKPOINT_COL_START_CLASSES: Record<
-  GridBreakpoint,
-  Record<GridTrack, string>
-> = {
+export const BREAKPOINT_COL_START_CLASSES: Record<GridBreakpoint, Record<GridTrack, string>> = {
   base: {
     auto: "col-start-auto",
     1: "col-start-1",
@@ -419,10 +407,7 @@ export const BREAKPOINT_COL_START_CLASSES: Record<
   },
 }
 
-export function resolveResponsiveClasses<T extends string | number>(
-  value: T | ResponsiveGridValue<T> | undefined,
-  classMap: Record<GridBreakpoint, Record<T, string>>
-): string[] {
+export function resolveResponsiveClasses<T extends string | number>(value: T | ResponsiveGridValue<T> | undefined, classMap: Record<GridBreakpoint, Record<T, string>>): string[] {
   if (value === undefined) {
     return []
   }
@@ -440,6 +425,4 @@ export function resolveResponsiveClasses<T extends string | number>(
   return classes
 }
 
-export type GridRef<E extends GridElement = "div"> = React.Ref<
-  HTMLElementTagNameMap[E]
->
+export type GridRef<E extends GridElement = "div"> = React.Ref<HTMLElementTagNameMap[E]>

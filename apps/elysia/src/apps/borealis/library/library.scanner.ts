@@ -1,13 +1,6 @@
 import path from "node:path"
 import { prisma } from "@NamelessLiberty/db"
-import {
-  buildLibraryBucketName,
-  ensurePrivateBucketExists,
-  getBucketObject,
-  getPresignedBucketUrl,
-  listBucketObjects,
-  putBucketObject,
-} from "../../../core/utils/s3"
+import { buildLibraryBucketName, ensurePrivateBucketExists, getBucketObject, getPresignedBucketUrl, listBucketObjects, putBucketObject } from "../../../core/utils/s3"
 import { extractEpubMetadata } from "./library.epub"
 import { defaultMediaParser, discoverSidecarSubtitles, isBookFile, isVideoFile, type LibraryMediaKind } from "./library.parser"
 import { probeBookFile, probeMediaFile, type ProbedSubtitleTrack } from "./library.prober"
@@ -68,9 +61,7 @@ export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanRe
 
   try {
     const seenFilePaths = new Set<string>()
-    const existingFiles = await prisma.orm.public.MediaFile.where({ libraryId })
-      .select("id", "filePath", "fileSize", "mtimeMs", "itemId")
-      .all()
+    const existingFiles = await prisma.orm.public.MediaFile.where({ libraryId }).select("id", "filePath", "fileSize", "mtimeMs", "itemId").all()
     const existingByPath = new Map(existingFiles.map((f) => [f.filePath, f]))
 
     const objects = await listBucketObjects(bucketName)
@@ -122,11 +113,7 @@ export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanRe
                 })
           console.info(
             `[BorealisLibrary:Scan] Created item "${parsed.title}" (${parsed.year ?? "?"}) -> ${
-              match
-                ? `matched ${match.mediaType}#${match.animeId ?? match.tvId ?? match.movieId ?? match.bookId} ("${match.title}", score=${match.score.toFixed(2)})`
-                : library.type === "BOOK"
-                  ? "book (manual match only)"
-                  : "unmatched"
+              match ? `matched ${match.mediaType}#${match.animeId ?? match.tvId ?? match.movieId ?? match.bookId} ("${match.title}", score=${match.score.toFixed(2)})` : library.type === "BOOK" ? "book (manual match only)" : "unmatched"
             }`
           )
 
@@ -228,9 +215,7 @@ export async function scanMediaLibrary(libraryId: string): Promise<LibraryScanRe
             })
             probed = await probeMediaFile(presignedUrl)
           } catch (probeErr) {
-            result.errors.push(
-              `Probe error for ${path.posix.basename(objectKey)}: ${probeErr instanceof Error ? probeErr.message : String(probeErr)}`
-            )
+            result.errors.push(`Probe error for ${path.posix.basename(objectKey)}: ${probeErr instanceof Error ? probeErr.message : String(probeErr)}`)
             probed = {
               isHdr: false,
               audioTracks: [],

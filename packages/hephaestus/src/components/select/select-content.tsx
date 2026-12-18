@@ -32,13 +32,7 @@ export interface SelectContentProps extends React.ComponentPropsWithoutRef<"div"
 /**
  * Portal-rendered listbox panel positioned relative to {@link SelectTrigger}.
  */
-export function SelectContent({
-  className,
-  offset = DEFAULT_OFFSET,
-  style,
-  children,
-  ...props
-}: SelectContentProps) {
+export function SelectContent({ className, offset = DEFAULT_OFFSET, style, children, ...props }: SelectContentProps) {
   const { open, multiple, triggerRef, contentRef } = useSelect()
   const [coords, setCoords] = React.useState<{
     top: number
@@ -59,10 +53,7 @@ export function SelectContent({
       if (top + cRect.height > window.innerHeight - VIEWPORT_PADDING) {
         top = Math.max(VIEWPORT_PADDING, tRect.top - cRect.height - offset)
       }
-      const left = Math.max(
-        VIEWPORT_PADDING,
-        Math.min(tRect.left, window.innerWidth - Math.max(tRect.width, cRect.width) - VIEWPORT_PADDING)
-      )
+      const left = Math.max(VIEWPORT_PADDING, Math.min(tRect.left, window.innerWidth - Math.max(tRect.width, cRect.width) - VIEWPORT_PADDING))
       setCoords({ top, left, minWidth: tRect.width })
     }
     update()

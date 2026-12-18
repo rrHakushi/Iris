@@ -11,38 +11,33 @@ import type { TabsSize, TabsVariant } from "./tabs-context"
 /**
  * Class-variance-authority definition for {@link TabsList}.
  */
-export const tabsListVariants = cva(
-  "group/tabs-list inline-flex items-center text-(--color-grey-vibrant) select-none",
-  {
-    variants: {
-      variant: {
-        default: "rounded-(--radius-md) border border-(--border) bg-(--surface) p-1 gap-1",
-        line: "gap-1 border-b border-(--border) bg-transparent pb-0 group-data-[orientation=vertical]/tabs:border-b-0 group-data-[orientation=vertical]/tabs:border-e group-data-[orientation=vertical]/tabs:pe-1",
-        pill: "gap-1 bg-transparent",
-      },
-      orientation: {
-        horizontal: "flex-row",
-        vertical: "flex-col items-stretch",
-      },
-      fullWidth: {
-        true: "w-full",
-        false: "w-fit",
-      },
+export const tabsListVariants = cva("group/tabs-list inline-flex items-center text-(--color-grey-vibrant) select-none", {
+  variants: {
+    variant: {
+      default: "p-1 gap-1 rounded-(--radius-md) border border-(--border) bg-(--surface)",
+      line: "gap-1 pb-0 group-data-[orientation=vertical]/tabs:pe-1 border-b border-(--border) bg-transparent group-data-[orientation=vertical]/tabs:border-e group-data-[orientation=vertical]/tabs:border-b-0",
+      pill: "gap-1 bg-transparent",
     },
-    defaultVariants: {
-      variant: "default",
-      orientation: "horizontal",
-      fullWidth: false,
+    orientation: {
+      horizontal: "flex-row",
+      vertical: "flex-col items-stretch",
     },
-  }
-)
+    fullWidth: {
+      true: "w-full",
+      false: "w-fit",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+    orientation: "horizontal",
+    fullWidth: false,
+  },
+})
 
 /**
  * Props accepted by {@link TabsList}.
  */
-export interface TabsListProps
-  extends React.ComponentPropsWithoutRef<"div">,
-    Omit<VariantProps<typeof tabsListVariants>, "orientation"> {
+export interface TabsListProps extends React.ComponentPropsWithoutRef<"div">, Omit<VariantProps<typeof tabsListVariants>, "orientation"> {
   /** Visual variant. Defaults to `"default"`. */
   variant?: TabsVariant
   /** Trigger size propagated to {@link TabsTrigger} children. Defaults to `"m"`. */
@@ -54,24 +49,14 @@ export interface TabsListProps
 /**
  * Keyboard-navigable container of {@link TabsTrigger} buttons.
  */
-export function TabsList({
-  className,
-  variant = "default",
-  size = "m",
-  fullWidth = false,
-  onKeyDown,
-  children,
-  ...props
-}: TabsListProps) {
+export function TabsList({ className, variant = "default", size = "m", fullWidth = false, onKeyDown, children, ...props }: TabsListProps) {
   const { orientation } = useTabs()
   const listRef = React.useRef<HTMLDivElement>(null)
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
     if (e.defaultPrevented || !listRef.current) return
-    const triggers = Array.from(
-      listRef.current.querySelectorAll<HTMLButtonElement>("[role=tab]:not([disabled])")
-    )
+    const triggers = Array.from(listRef.current.querySelectorAll<HTMLButtonElement>("[role=tab]:not([disabled])"))
     const currentIndex = triggers.indexOf(document.activeElement as HTMLButtonElement)
     if (currentIndex === -1 || triggers.length === 0) return
 

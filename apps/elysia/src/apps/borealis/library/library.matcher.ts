@@ -70,19 +70,12 @@ function scoreTitleMatch(query: string, candidates: Array<string | null | undefi
 export class DefaultBorealisMatcher implements IMetadataMatcher {
   public readonly id = "default-borealis-db"
 
-  public async match(query: {
-    title: string
-    year?: number
-    externalIds?: ExternalIdHints
-    libraryType: LibraryMediaKind
-  }): Promise<MatchCandidate | null> {
+  public async match(query: { title: string; year?: number; externalIds?: ExternalIdHints; libraryType: LibraryMediaKind }): Promise<MatchCandidate | null> {
     const { title, year, externalIds, libraryType } = query
 
     // 1. Direct external ID lookup
     if (libraryType === "ANIME" && externalIds?.anilistId) {
-      const anime = await prisma.orm.public.Anime.where({ anilistId: externalIds.anilistId })
-        .select("id", "titlePrimary", "seasonYear", "startDateYear")
-        .first()
+      const anime = await prisma.orm.public.Anime.where({ anilistId: externalIds.anilistId }).select("id", "titlePrimary", "seasonYear", "startDateYear").first()
       if (anime) {
         return {
           mediaType: "ANIME",
@@ -96,17 +89,13 @@ export class DefaultBorealisMatcher implements IMetadataMatcher {
 
     if (libraryType === "TV") {
       if (externalIds?.tvdbId) {
-        const tv = await prisma.orm.public.Tv.where({ tvDBId: externalIds.tvdbId })
-          .select("id", "titlePrimary", "firstAiredYear")
-          .first()
+        const tv = await prisma.orm.public.Tv.where({ tvDBId: externalIds.tvdbId }).select("id", "titlePrimary", "firstAiredYear").first()
         if (tv) {
           return { mediaType: "TV", tvId: tv.id, title: tv.titlePrimary, year: tv.firstAiredYear, score: 2.0 }
         }
       }
       if (externalIds?.tmdbId) {
-        const tv = await prisma.orm.public.Tv.where({ tmdbId: externalIds.tmdbId })
-          .select("id", "titlePrimary", "firstAiredYear")
-          .first()
+        const tv = await prisma.orm.public.Tv.where({ tmdbId: externalIds.tmdbId }).select("id", "titlePrimary", "firstAiredYear").first()
         if (tv) {
           return { mediaType: "TV", tvId: tv.id, title: tv.titlePrimary, year: tv.firstAiredYear, score: 2.0 }
         }
@@ -115,25 +104,19 @@ export class DefaultBorealisMatcher implements IMetadataMatcher {
 
     if (libraryType === "MOVIE") {
       if (externalIds?.tvdbId) {
-        const movie = await prisma.orm.public.Movie.where({ tvDBId: externalIds.tvdbId })
-          .select("id", "titlePrimary", "releaseDateYear")
-          .first()
+        const movie = await prisma.orm.public.Movie.where({ tvDBId: externalIds.tvdbId }).select("id", "titlePrimary", "releaseDateYear").first()
         if (movie) {
           return { mediaType: "MOVIE", movieId: movie.id, title: movie.titlePrimary, year: movie.releaseDateYear, score: 2.0 }
         }
       }
       if (externalIds?.tmdbId) {
-        const movie = await prisma.orm.public.Movie.where({ tmdbId: externalIds.tmdbId })
-          .select("id", "titlePrimary", "releaseDateYear")
-          .first()
+        const movie = await prisma.orm.public.Movie.where({ tmdbId: externalIds.tmdbId }).select("id", "titlePrimary", "releaseDateYear").first()
         if (movie) {
           return { mediaType: "MOVIE", movieId: movie.id, title: movie.titlePrimary, year: movie.releaseDateYear, score: 2.0 }
         }
       }
       if (externalIds?.imdbId) {
-        const movie = await prisma.orm.public.Movie.where({ imdbId: externalIds.imdbId })
-          .select("id", "titlePrimary", "releaseDateYear")
-          .first()
+        const movie = await prisma.orm.public.Movie.where({ imdbId: externalIds.imdbId }).select("id", "titlePrimary", "releaseDateYear").first()
         if (movie) {
           return { mediaType: "MOVIE", movieId: movie.id, title: movie.titlePrimary, year: movie.releaseDateYear, score: 2.0 }
         }

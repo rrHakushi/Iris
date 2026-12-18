@@ -367,12 +367,12 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
               setDropTarget(null)
             }}
             className={cn(
-              "flex items-center gap-2 rounded-xl border border-border/60 bg-surface/70 px-2.5 py-1.5 transition-colors",
+              "gap-2 rounded-xl px-2.5 py-1.5 flex items-center border border-border/60 bg-surface/70 transition-colors",
               !isEditing && "cursor-grab active:cursor-grabbing",
               isDragging && "opacity-45",
-              activeDrop === "before" && "border-t-2 border-t-primary",
-              activeDrop === "after" && "border-b-2 border-b-primary",
-              activeDrop === "inside" && "border-primary bg-primary-vibrant/10 ring-1 ring-primary"
+              activeDrop === "before" && "border-t-primary border-t-2",
+              activeDrop === "after" && "border-b-primary border-b-2",
+              activeDrop === "inside" && "border-primary ring-primary bg-primary-vibrant/10 ring-1"
             )}
           >
             <IconGripVertical className="size-3.5 shrink-0 text-grey-vibrant/70" aria-hidden="true" />
@@ -381,7 +381,7 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
             </span>
 
             {isEditing ? (
-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              <div className="min-w-0 gap-1.5 flex flex-1 items-center">
                 <Input
                   value={editingLabel}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingLabel(e.target.value)}
@@ -398,15 +398,15 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
                 </Button>
               </div>
             ) : (
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="truncate text-xs font-medium text-foreground">{node.label}</span>
+              <div className="min-w-0 gap-2 flex flex-1 items-center">
+                <span className="text-xs font-medium truncate text-foreground">{node.label}</span>
                 <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
                   L{depth}
                 </Badge>
               </div>
             )}
 
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="gap-0.5 flex shrink-0 items-center">
               <Button
                 type="button"
                 size="xs"
@@ -437,7 +437,7 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
             </div>
           </div>
 
-          {node.children && node.children.length > 0 && <div className="ms-5 space-y-1 border-s border-border/60 ps-3">{renderNodes(node.children, depth + 1)}</div>}
+          {node.children && node.children.length > 0 && <div className="ms-5 space-y-1 ps-3 border-s border-border/60">{renderNodes(node.children, depth + 1)}</div>}
         </div>
       )
     })
@@ -446,46 +446,46 @@ export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: B
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
-      <DialogHeader>
-        <DialogTitle>{t("title")}</DialogTitle>
-      </DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("title")}</DialogTitle>
+        </DialogHeader>
 
-      <div className="space-y-4">
-        <p className="text-xs text-grey-vibrant">{t("description")}</p>
+        <div className="space-y-4">
+          <p className="text-xs text-grey-vibrant">{t("description")}</p>
 
-        <form onSubmit={handleAddFolder} className="flex items-center gap-2">
-          <Input value={newFolderName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFolderName(e.target.value)} placeholder={t("folderPlaceholder")} className="h-8 text-xs" />
-          <Button type="submit" size="s" variant="outline" className="shrink-0 gap-1.5">
-            <IconFolderPlus className="size-3.5" />
-            <span>{t("addFolder")}</span>
-          </Button>
-        </form>
+          <form onSubmit={handleAddFolder} className="gap-2 flex items-center">
+            <Input value={newFolderName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFolderName(e.target.value)} placeholder={t("folderPlaceholder")} className="h-8 text-xs" />
+            <Button type="submit" size="s" variant="outline" className="gap-1.5 shrink-0">
+              <IconFolderPlus className="size-3.5" />
+              <span>{t("addFolder")}</span>
+            </Button>
+          </form>
 
-        {confirmDeleteNode && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-negative-vibrant/10 p-3 text-xs">
-            <span className="font-medium text-foreground">{t("confirmDelete", { label: confirmDeleteNode.label })}</span>
-            <div className="flex items-center gap-2">
-              <Button type="button" size="xs" variant="outline" onClick={() => setConfirmDeleteNode(null)}>
-                {t("cancel")}
-              </Button>
-              <Button type="button" size="xs" variant="destructive" disabled={saving} onClick={handleConfirmDelete}>
-                {t("confirm")}
-              </Button>
+          {confirmDeleteNode && (
+            <div className="gap-2 rounded-xl border-destructive/40 p-3 text-xs flex flex-wrap items-center justify-between border bg-negative-vibrant/10">
+              <span className="font-medium text-foreground">{t("confirmDelete", { label: confirmDeleteNode.label })}</span>
+              <div className="gap-2 flex items-center">
+                <Button type="button" size="xs" variant="outline" onClick={() => setConfirmDeleteNode(null)}>
+                  {t("cancel")}
+                </Button>
+                <Button type="button" size="xs" variant="destructive" disabled={saving} onClick={handleConfirmDelete}>
+                  {t("confirm")}
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="max-h-[45vh] space-y-1.5 overflow-y-auto pe-1">{renderNodes(tree, 1)}</div>
-      </div>
+          <div className="space-y-1.5 pe-1 max-h-[45vh] overflow-y-auto">{renderNodes(tree, 1)}</div>
+        </div>
 
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-          {t("cancel")}
-        </Button>
-        <Button type="button" disabled={saving} onClick={handleSave}>
-          {t("save")}
-        </Button>
-      </DialogFooter>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
+          <Button type="button" disabled={saving} onClick={handleSave}>
+            {t("save")}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

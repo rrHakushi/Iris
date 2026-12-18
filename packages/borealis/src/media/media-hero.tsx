@@ -207,29 +207,29 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
   return (
     <div className="relative w-full">
       {/* Backdrop Banner */}
-      <div className="relative h-40 w-full overflow-hidden bg-accent sm:h-52 md:h-60">
+      <div className="h-40 sm:h-52 md:h-60 relative w-full overflow-hidden bg-accent">
         {media.bannerImage && !bannerError ? (
           <img src={media.bannerImage} alt="" aria-hidden="true" onError={() => setBannerError(true)} className="h-full w-full object-cover object-center" />
         ) : media.coverImage && !posterError ? (
-          <img src={media.coverImage} alt="" aria-hidden="true" className="h-full w-full scale-125 object-cover object-center blur-xl brightness-50" />
+          <img src={media.coverImage} alt="" aria-hidden="true" className="blur-xl h-full w-full scale-125 object-cover object-center brightness-50" />
         ) : (
-          <div className="h-full w-full bg-gradient-to-b from-muted/80 via-muted/40 to-background" />
+          <div className="from-muted/80 via-muted/40 h-full w-full bg-gradient-to-b to-background" />
         )}
 
         {/* Queued Fetch Warning - frosted pill in top end of banner */}
         {isQueuedFetch && (
-          <div className="border-frost bg-frost absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-bold text-amber-300 shadow-lg backdrop-blur-md select-none sm:end-6 sm:top-4">
-            <IconAlertTriangle className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+          <div className="end-3 top-3 gap-1.5 px-3 py-1 font-bold text-amber-300 backdrop-blur-md sm:end-6 sm:top-4 absolute z-10 flex items-center rounded-full border border-frost bg-frost font-mono text-[11px] shadow-lg select-none">
+            <IconAlertTriangle className="size-3.5 text-amber-400 shrink-0" aria-hidden="true" />
             <span>{t("syncingDetails")}</span>
           </div>
         )}
       </div>
 
       {/* Hero Row: BorealisCard Cover + Title on the right (mobile & desktop), Tabs full-width below on mobile and under Title on sm+ */}
-      <div className="relative z-10 -mt-28 w-full px-4 sm:-mt-36 sm:px-6 md:-mt-40 lg:px-8">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-3 gap-y-4 sm:grid-rows-[1fr_auto] sm:gap-x-4 sm:gap-y-2.5 md:gap-x-5">
+      <div className="-mt-28 px-4 sm:-mt-36 sm:px-6 md:-mt-40 lg:px-8 relative z-10 w-full">
+        <div className="gap-x-3 gap-y-4 sm:grid-rows-[1fr_auto] sm:gap-x-4 sm:gap-y-2.5 md:gap-x-5 grid grid-cols-[auto_minmax(0,1fr)] items-end">
           {/* Library BorealisCard for Cover Image */}
-          <div className="shrink-0 self-end sm:row-span-2">
+          <div className="sm:row-span-2 shrink-0 self-end">
             <BorealisCard
               key={listEntry ? "entry-loaded" : "entry-pending"}
               type={media.category}
@@ -256,13 +256,13 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
           </div>
 
           {/* Title GlassCard + Right-aligned Watch CTA */}
-          <div className="flex min-w-0 flex-wrap items-end justify-between gap-4 self-end">
-            <GlassCard variant="tinted" className="flex w-fit max-w-full flex-col gap-1 p-2.5 sm:px-5 sm:py-4">
-              <h1 className="font-mono text-base leading-tight font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-3xl">{mainTitle}</h1>
+          <div className="min-w-0 gap-4 flex flex-wrap items-end justify-between self-end">
+            <GlassCard variant="tinted" className="gap-1 p-2.5 sm:px-5 sm:py-4 flex w-fit max-w-full flex-col">
+              <h1 className="text-base leading-tight font-bold tracking-tight sm:text-2xl lg:text-3xl font-mono text-balance text-foreground">{mainTitle}</h1>
 
               {media.category === "other" && (
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <Badge variant={media.isPublished ? "secondary" : "outline"} className="gap-1 text-[11px] font-medium">
+                <div className="mt-1 gap-2 flex flex-wrap items-center">
+                  <Badge variant={media.isPublished ? "secondary" : "outline"} className="gap-1 font-medium text-[11px]">
                     {media.isPublished ? (
                       <>
                         <IconWorld className="size-3" aria-hidden="true" />
@@ -280,7 +280,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
 
               {/* Music: Artist and Album info */}
               {media.category === "music" && (artistDisplay || (albumDisplay && media.albumId && media.format === "TRACK")) && (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-grey-vibrant">
+                <div className="gap-x-2 gap-y-0.5 text-xs flex flex-wrap items-center font-mono text-grey-vibrant">
                   {artistDisplay && (
                     <span className="font-semibold text-foreground">
                       by{" "}
@@ -323,7 +323,7 @@ export function MediaHero({ media, isQueuedFetch, tabs, activeTab, onSelectTab }
 
           {/* Separated Navigation Tabs Bar: full width below on mobile, directly under Title on sm+ */}
           {tabs && activeTab && onSelectTab && (
-            <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+            <div className="min-w-0 sm:col-span-1 sm:col-start-2 col-span-2">
               <GlassCard variant="normal" className="px-3 py-1.5 sm:px-4">
                 <MediaTabNav tabs={tabs} activeTab={activeTab} onSelectTab={onSelectTab} embedded />
               </GlassCard>

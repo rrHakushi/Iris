@@ -130,11 +130,7 @@ function extractEdenError(err: { status: number; value: unknown }): string {
   return `HTTP error ${err.status}`
 }
 
-async function withAuthRetry<T>(
-  fn: (client: ReturnType<typeof treaty<App>>) => Promise<{ data: T; error: { status: number; value: unknown } | null }>,
-  options: { skipRefresh?: boolean } = {},
-  isRetry = false
-): Promise<T> {
+async function withAuthRetry<T>(fn: (client: ReturnType<typeof treaty<App>>) => Promise<{ data: T; error: { status: number; value: unknown } | null }>, options: { skipRefresh?: boolean } = {}, isRetry = false): Promise<T> {
   const { client } = await createClient()
   const { data, error } = await fn(client)
 
@@ -157,10 +153,7 @@ async function withAuthRetry<T>(
 
 export async function login(identifier: string, password: string) {
   const serverUrl = validateServerUrl(await getServerUrl())
-  const data = await withAuthRetry(
-    (c) => c.eleuthia.auth.login.post({ identifier, password }) as Promise<{ data: any; error: any }>,
-    { skipRefresh: true }
-  )
+  const data = await withAuthRetry((c) => c.eleuthia.auth.login.post({ identifier, password }) as Promise<{ data: any; error: any }>, { skipRefresh: true })
 
   if (data?.success && !data?.mfaRequired && data?.token) {
     await setInstanceSession(serverUrl, data.token, data.refreshToken || "")
@@ -199,10 +192,7 @@ export async function verifyMfa(mfaTicket: string, code: string, mfaType = "totp
 }
 
 export async function sendMfaEmail(mfaTicket: string) {
-  return withAuthRetry(
-    (c) => c.eleuthia.auth.twofactor.email.send.post({ mfaTicket }) as Promise<{ data: any; error: any }>,
-    { skipRefresh: true }
-  )
+  return withAuthRetry((c) => c.eleuthia.auth.twofactor.email.send.post({ mfaTicket }) as Promise<{ data: any; error: any }>, { skipRefresh: true })
 }
 
 export async function logout() {
@@ -260,13 +250,10 @@ export const fetchCiphers = () =>
 
 export const createCipher = (payload: any) => withAuthRetry((c) => c.akaromi.ciphers.post(payload) as Promise<{ data: any; error: any }>)
 
-export const updateCipher = (id: string, payload: any) =>
-  withAuthRetry((c) => c.akaromi.ciphers({ id }).patch(payload) as Promise<{ data: any; error: any }>)
+export const updateCipher = (id: string, payload: any) => withAuthRetry((c) => c.akaromi.ciphers({ id }).patch(payload) as Promise<{ data: any; error: any }>)
 
-export const deleteCipher = (id: string, permanent = false) =>
-  withAuthRetry((c) => c.akaromi.ciphers({ id }).delete(undefined, { query: permanent ? { permanent: "true" } : undefined }) as Promise<{ data: any; error: any }>)
+export const deleteCipher = (id: string, permanent = false) => withAuthRetry((c) => c.akaromi.ciphers({ id }).delete(undefined, { query: permanent ? { permanent: "true" } : undefined }) as Promise<{ data: any; error: any }>)
 
-export const restoreCipher = (id: string) =>
-  withAuthRetry((c) => c.akaromi.ciphers({ id }).restore.post() as Promise<{ data: any; error: any }>)
+export const restoreCipher = (id: string) => withAuthRetry((c) => c.akaromi.ciphers({ id }).restore.post() as Promise<{ data: any; error: any }>)
 
 export const emptyTrash = () => withAuthRetry((c) => c.akaromi.ciphers.trash.delete() as Promise<{ data: any; error: any }>)

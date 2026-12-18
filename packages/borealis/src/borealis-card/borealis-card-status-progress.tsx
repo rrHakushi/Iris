@@ -3,15 +3,7 @@
 import React, { useState } from "react"
 import { IconCheck, IconPlus } from "@NamelessLiberty/hephaestus/icons"
 
-import {
-  Button,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-  cn,
-  useDropdown,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Dropdown, DropdownContent, DropdownItem, DropdownTrigger, cn, useDropdown } from "@NamelessLiberty/hephaestus"
 
 import { useBorealisCard } from "../borealis-card-context"
 import { getMediaListStatusIcon } from "../media-list-status-badge"
@@ -37,7 +29,7 @@ function BorealisProgressCustomInput({ max, unit, onApply }: { max?: number | nu
 
   return (
     <div
-      className="flex items-center gap-1.5 px-1.5 py-1"
+      className="gap-1.5 px-1.5 py-1 flex items-center"
       onClick={(e) => {
         e.preventDefault()
         e.stopPropagation()
@@ -60,9 +52,9 @@ function BorealisProgressCustomInput({ max, unit, onApply }: { max?: number | nu
           }
         }}
         placeholder="0"
-        className="h-5 w-9 [appearance:textfield] rounded border border-primary/40 bg-(--surface) px-1 font-mono text-[10px] text-(--foreground) placeholder:text-grey-vibrant focus:border-primary focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-5 w-9 rounded border-primary/40 px-1 focus:border-primary [appearance:textfield] border bg-(--surface) font-mono text-[10px] text-(--foreground) placeholder:text-grey-vibrant focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      {unit && <span className="shrink-0 text-[9px] font-medium text-(--foreground)/80">{unit}</span>}
+      {unit && <span className="font-medium shrink-0 text-[9px] text-(--foreground)/80">{unit}</span>}
       <Button
         variant="ghost"
         size="xs"
@@ -72,7 +64,7 @@ function BorealisProgressCustomInput({ max, unit, onApply }: { max?: number | nu
           e.stopPropagation()
           handleApply()
         }}
-        className="ms-auto size-5 shrink-0 cursor-pointer rounded bg-primary-vibrant/20 text-primary-vibrant hover:bg-primary-vibrant hover:text-primary-vibrant-foreground"
+        className="size-5 rounded hover:text-primary-vibrant-foreground ms-auto shrink-0 cursor-pointer bg-primary-vibrant/20 text-primary-vibrant hover:bg-primary-vibrant"
         aria-label={t("applyCustomIncrement")}
       >
         <IconCheck className="size-3" />
@@ -103,7 +95,7 @@ export function BorealisCardStatusProgress() {
 
   return (
     <div
-      className="pointer-events-auto inline-flex items-center divide-x divide-primary/30 overflow-hidden rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) shadow-md [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
+      className="divide-primary/30 pointer-events-auto inline-flex items-center divide-x overflow-hidden rounded-(--radius-md) border border-(--frost-border) bg-(--frost-bg) shadow-md [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]"
       onClick={(e) => {
         e.preventDefault()
         e.stopPropagation()
@@ -120,13 +112,7 @@ export function BorealisCardStatusProgress() {
           if (effectiveOnStatusChange) {
             return (
               <Dropdown>
-                <DropdownTrigger
-                  variant="ghost"
-                  size="xs"
-                  iconOnly
-                  className={cn("h-5 w-6 cursor-pointer rounded-none p-0", statusColor)}
-                  aria-label={`Status: ${currentLabel}. Click to change.`}
-                >
+                <DropdownTrigger variant="ghost" size="xs" iconOnly className={cn("h-5 w-6 p-0 cursor-pointer rounded-none", statusColor)} aria-label={`Status: ${currentLabel}. Click to change.`}>
                   <StatusIcon className="size-3.5 stroke-2" aria-hidden="true" />
                 </DropdownTrigger>
                 <DropdownContent side="bottom" align="start" className={cn(dropdownContentClass, "min-w-[120px]")}>
@@ -145,11 +131,11 @@ export function BorealisCardStatusProgress() {
                           }
                           effectiveOnStatusChange(opt)
                         }}
-                        className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[10px] font-medium whitespace-nowrap"
+                        className="min-h-6 gap-1.5 px-2 py-1 font-medium flex cursor-pointer items-center text-[10px] whitespace-nowrap"
                       >
                         <OptIcon className={cn("size-3 shrink-0", optColor)} />
                         <span className={cn(isSelected && "font-bold text-(--foreground)")}>{optLabel}</span>
-                        {isSelected && <IconCheck className="ms-auto size-3 shrink-0 text-primary-vibrant" />}
+                        {isSelected && <IconCheck className="size-3 ms-auto shrink-0 text-primary-vibrant" />}
                       </DropdownItem>
                     )
                   })}
@@ -159,7 +145,7 @@ export function BorealisCardStatusProgress() {
           }
 
           return (
-            <div className={cn("flex h-5 w-6 items-center justify-center", statusColor)} title={currentLabel}>
+            <div className={cn("h-5 w-6 flex items-center justify-center", statusColor)} title={currentLabel}>
               <StatusIcon className="size-3.5 stroke-2" aria-hidden="true" />
             </div>
           )
@@ -192,30 +178,25 @@ export function BorealisCardStatusProgress() {
               <>
                 {canIncrement ? (
                   <Dropdown>
-                    <DropdownTrigger
-                      variant="ghost"
-                      size="xs"
-                      disabled={config.isIncrementDisabled}
-                      className={segmentBtnClass}
-                    >
+                    <DropdownTrigger variant="ghost" size="xs" disabled={config.isIncrementDisabled} className={segmentBtnClass}>
                       <span>S{currentSeasonNum}</span>
                     </DropdownTrigger>
                     <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                       {remainingInSeason > 0 ? (
-                        <DropdownItem onClick={() => config.onIncrement?.(remainingInSeason)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-primary-vibrant">
+                        <DropdownItem onClick={() => config.onIncrement?.(remainingInSeason)} className="min-h-6 px-2 py-1 font-semibold text-[10px] whitespace-nowrap text-primary-vibrant">
                           <IconCheck className="me-1.5 size-3 shrink-0 text-primary-vibrant" />
                           Finish Season
                         </DropdownItem>
                       ) : nextSeasonEpCount && nextSeasonEpCount > 0 ? (
-                        <DropdownItem onClick={() => config.onIncrement?.(nextSeasonEpCount)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-primary-vibrant">
+                        <DropdownItem onClick={() => config.onIncrement?.(nextSeasonEpCount)} className="min-h-6 px-2 py-1 font-semibold text-[10px] whitespace-nowrap text-primary-vibrant">
                           <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Season
                         </DropdownItem>
                       ) : hasMoreSeasons && nextSeasonNum ? (
-                        <DropdownItem disabled className="min-h-6 cursor-default px-2 py-1 text-[9px] whitespace-nowrap text-(--foreground)/75">
+                        <DropdownItem disabled className="min-h-6 px-2 py-1 cursor-default text-[9px] whitespace-nowrap text-(--foreground)/75">
                           Season {nextSeasonNum} (TBA)
                         </DropdownItem>
                       ) : (
-                        <DropdownItem disabled className="min-h-6 cursor-default px-2 py-1 text-[9px] whitespace-nowrap text-(--foreground)/75">
+                        <DropdownItem disabled className="min-h-6 px-2 py-1 cursor-default text-[9px] whitespace-nowrap text-(--foreground)/75">
                           Season {currentSeasonNum} Complete
                         </DropdownItem>
                       )}
@@ -227,12 +208,7 @@ export function BorealisCardStatusProgress() {
 
                 {canIncrement ? (
                   <Dropdown>
-                    <DropdownTrigger
-                      variant="ghost"
-                      size="xs"
-                      disabled={config.isIncrementDisabled}
-                      className={segmentBtnClass}
-                    >
+                    <DropdownTrigger variant="ghost" size="xs" disabled={config.isIncrementDisabled} className={segmentBtnClass}>
                       <span>
                         E{epStr}
                         {maxEpStr ? (
@@ -244,13 +220,13 @@ export function BorealisCardStatusProgress() {
                       </span>
                     </DropdownTrigger>
                     <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
-                      <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
+                      <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 font-medium text-[10px] whitespace-nowrap">
                         <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Ep
                       </DropdownItem>
                       <BorealisProgressCustomInput max={remainingTotal > 0 ? remainingTotal : undefined} unit="eps" onApply={(amount) => config.onIncrement?.(amount)} />
                       {remainingTotal > 1 && (
-                        <DropdownItem onClick={() => config.onIncrement?.(remainingTotal)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-emerald-400">
-                          <IconCheck className="me-1.5 size-3 shrink-0 text-emerald-400" />
+                        <DropdownItem onClick={() => config.onIncrement?.(remainingTotal)} className="min-h-6 px-2 py-1 font-semibold text-emerald-400 text-[10px] whitespace-nowrap">
+                          <IconCheck className="me-1.5 size-3 text-emerald-400 shrink-0" />
                           Finish Series
                         </DropdownItem>
                       )}
@@ -282,12 +258,7 @@ export function BorealisCardStatusProgress() {
               <>
                 {canIncrement ? (
                   <Dropdown>
-                    <DropdownTrigger
-                      variant="ghost"
-                      size="xs"
-                      disabled={config.isIncrementDisabled}
-                      className={segmentBtnClass}
-                    >
+                    <DropdownTrigger variant="ghost" size="xs" disabled={config.isIncrementDisabled} className={segmentBtnClass}>
                       <span>
                         CH{chCur}
                         {chMax ? (
@@ -299,13 +270,13 @@ export function BorealisCardStatusProgress() {
                       </span>
                     </DropdownTrigger>
                     <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
-                      <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
+                      <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 font-medium text-[10px] whitespace-nowrap">
                         <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Ch
                       </DropdownItem>
                       <BorealisProgressCustomInput max={chMax && chMax > chCur ? chMax - chCur : undefined} unit="chs" onApply={(amount) => config.onIncrement?.(amount)} />
                       {chMax && chMax > chCur + 1 && (
-                        <DropdownItem onClick={() => config.onIncrement?.(chMax - chCur)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-emerald-400">
-                          <IconCheck className="me-1.5 size-3 shrink-0 text-emerald-400" />
+                        <DropdownItem onClick={() => config.onIncrement?.(chMax - chCur)} className="min-h-6 px-2 py-1 font-semibold text-emerald-400 text-[10px] whitespace-nowrap">
+                          <IconCheck className="me-1.5 size-3 text-emerald-400 shrink-0" />
                           Finish Chapters
                         </DropdownItem>
                       )}
@@ -326,12 +297,7 @@ export function BorealisCardStatusProgress() {
                 {hasVolumes &&
                   (canIncrement && effectiveOnIncrementVolume ? (
                     <Dropdown>
-                      <DropdownTrigger
-                        variant="ghost"
-                        size="xs"
-                        disabled={config.isIncrementDisabled}
-                        className={segmentBtnClass}
-                      >
+                      <DropdownTrigger variant="ghost" size="xs" disabled={config.isIncrementDisabled} className={segmentBtnClass}>
                         <span>
                           V{volCur}
                           {volMax ? (
@@ -343,13 +309,13 @@ export function BorealisCardStatusProgress() {
                         </span>
                       </DropdownTrigger>
                       <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
-                        <DropdownItem onClick={() => effectiveOnIncrementVolume(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
+                        <DropdownItem onClick={() => effectiveOnIncrementVolume(1)} className="min-h-6 px-2 py-1 font-medium text-[10px] whitespace-nowrap">
                           <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Vol
                         </DropdownItem>
                         <BorealisProgressCustomInput max={volMax && volMax > volCur ? volMax - volCur : undefined} unit="vols" onApply={(amount) => effectiveOnIncrementVolume(amount)} />
                         {volMax && volMax > volCur + 1 && (
-                          <DropdownItem onClick={() => effectiveOnIncrementVolume(volMax - volCur)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-cyan-400">
-                            <IconCheck className="me-1.5 size-3 shrink-0 text-cyan-400" />
+                          <DropdownItem onClick={() => effectiveOnIncrementVolume(volMax - volCur)} className="min-h-6 px-2 py-1 font-semibold text-cyan-400 text-[10px] whitespace-nowrap">
+                            <IconCheck className="me-1.5 size-3 text-cyan-400 shrink-0" />
                             Finish Volumes
                           </DropdownItem>
                         )}
@@ -403,25 +369,20 @@ export function BorealisCardStatusProgress() {
 
           return canIncrement ? (
             <Dropdown>
-              <DropdownTrigger
-                variant="ghost"
-                size="xs"
-                disabled={config.isIncrementDisabled}
-                className={segmentBtnClass}
-              >
+              <DropdownTrigger variant="ghost" size="xs" disabled={config.isIncrementDisabled} className={segmentBtnClass}>
                 <span>{progressDisplayLabel}</span>
               </DropdownTrigger>
               <DropdownContent side="bottom" align="start" className={dropdownContentClass}>
                 {isGame ? (
                   <>
-                    <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
+                    <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 font-medium text-[10px] whitespace-nowrap">
                       <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 Hour
                     </DropdownItem>
                     <BorealisProgressCustomInput unit="hrs" onApply={(amount) => config.onIncrement?.(amount)} />
                   </>
                 ) : (
                   <>
-                    <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 text-[10px] font-medium whitespace-nowrap">
+                    <DropdownItem onClick={() => config.onIncrement?.(1)} className="min-h-6 px-2 py-1 font-medium text-[10px] whitespace-nowrap">
                       <IconPlus className="me-1.5 size-3 shrink-0 text-primary-vibrant" />1 {data.progress.unit}
                     </DropdownItem>
                     <BorealisProgressCustomInput
@@ -430,8 +391,8 @@ export function BorealisCardStatusProgress() {
                       onApply={(amount) => config.onIncrement?.(amount)}
                     />
                     {data.progress.max && data.progress.max > data.progress.current + 1 && (
-                      <DropdownItem onClick={() => config.onIncrement?.(data.progress!.max! - data.progress!.current)} className="min-h-6 px-2 py-1 text-[10px] font-semibold whitespace-nowrap text-emerald-400">
-                        <IconCheck className="me-1.5 size-3 shrink-0 text-emerald-400" />
+                      <DropdownItem onClick={() => config.onIncrement?.(data.progress!.max! - data.progress!.current)} className="min-h-6 px-2 py-1 font-semibold text-emerald-400 text-[10px] whitespace-nowrap">
+                        <IconCheck className="me-1.5 size-3 text-emerald-400 shrink-0" />
                         Finish Series
                       </DropdownItem>
                     )}

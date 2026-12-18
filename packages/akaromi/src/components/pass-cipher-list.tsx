@@ -2,48 +2,17 @@
 
 import React from "react"
 import { usePass } from "@NamelessLiberty/akaromi/context/pass-context"
-import {
-  Badge,
-  Button,
-  Text,
-  cn,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconClock,
-  IconCopy,
-  IconCreditCard,
-  IconFingerprint,
-  IconKey,
-  IconSearch,
-  IconStar,
-  IconStarFilled,
-} from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, Text, cn } from "@NamelessLiberty/hephaestus"
+import { IconClock, IconCopy, IconCreditCard, IconFingerprint, IconKey, IconSearch, IconStar, IconStarFilled } from "@NamelessLiberty/hephaestus/icons"
 import { generateTotpCode } from "@NamelessLiberty/akaromi/lib/pass-totp"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
-import type {
-  AkaromiSubtype,
-  DecryptedCardData,
-  DecryptedIdentityData,
-  DecryptedLoginData,
-  DecryptedNoteData,
-  DecryptedSshKeyData,
-  PassSortOption,
-} from "@NamelessLiberty/akaromi/lib/pass-types"
+import type { AkaromiSubtype, DecryptedCardData, DecryptedIdentityData, DecryptedLoginData, DecryptedNoteData, DecryptedSshKeyData, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
 import { CipherIcon } from "./pass-cipher-icon"
 import { useTranslations } from "next-intl"
 
 export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNewCipher: (initialSubtype?: AkaromiSubtype) => void }) {
   const tUi = useTranslations("akaromi.cipher")
-  const {
-    ciphers,
-    selectedCipherId,
-    setSelectedCipherId,
-    activeFilter,
-    searchQuery,
-    sortOption,
-    toggleFavorite,
-    copySensitiveText,
-  } = usePass()
+  const { ciphers, selectedCipherId, setSelectedCipherId, activeFilter, searchQuery, sortOption, toggleFavorite, copySensitiveText } = usePass()
 
   const isTrashView = activeFilter === "trash"
 
@@ -62,9 +31,7 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
   })
 
   if (searchQuery.trim()) {
-    const tokens = (searchQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || [])
-      .map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase())
-      .filter(Boolean)
+    const tokens = (searchQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase()).filter(Boolean)
 
     const matchesPattern = (haystack: string, pattern: string): boolean => {
       if (!pattern) return true
@@ -191,12 +158,12 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
   }
 
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col">
+    <div className="min-w-0 flex h-full flex-1 flex-col">
       {/* List Content */}
       <div className="flex-1 divide-y divide-(--border)/40 overflow-y-auto">
         {sorted.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center p-6 text-center">
-            <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-(--accent)/50">
+          <div className="h-64 p-6 flex flex-col items-center justify-center text-center">
+            <div className="mb-3 size-12 rounded-2xl flex items-center justify-center bg-(--accent)/50">
               <IconSearch className="size-6 text-(--color-grey-vibrant)" />
             </div>
             <Text size="s" weight="semibold">
@@ -250,16 +217,13 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
               <div
                 key={item.id}
                 onClick={() => setSelectedCipherId(item.id)}
-                className={cn(
-                  "group flex cursor-pointer items-center justify-between p-3.5 transition-colors",
-                  isSelected ? "border-s-2 border-s-(--color-primary-vibrant) bg-(--accent)/60" : "hover:bg-(--accent)/35"
-                )}
+                className={cn("group p-3.5 flex cursor-pointer items-center justify-between transition-colors", isSelected ? "border-s-2 border-s-(--color-primary-vibrant) bg-(--accent)/60" : "hover:bg-(--accent)/35")}
               >
-                <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="min-w-0 gap-3 flex flex-1 items-center">
                   <CipherIcon item={item} size="md" />
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="gap-1.5 flex items-center">
                       <Text size="s" weight="semibold" truncate>
                         {item.title}
                       </Text>
@@ -283,10 +247,10 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 ps-2">
+                <div className="gap-1 ps-2 flex items-center">
                   {!isTrashView && (
                     <>
-                      <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="gap-0.5 flex items-center opacity-0 transition-opacity group-hover:opacity-100">
                         {usernameStr && (
                           <Button
                             variant="ghost"
@@ -346,11 +310,7 @@ export function PassCipherList({ onOpenNewCipher: _onOpenNewCipher }: { onOpenNe
                         }}
                         aria-label={item.favorite ? "Remove from favorites" : "Add to favorites"}
                       >
-                        {item.favorite ? (
-                          <IconStarFilled className="text-(--color-warning-vibrant)" />
-                        ) : (
-                          <IconStar className="opacity-40 group-hover:opacity-100" />
-                        )}
+                        {item.favorite ? <IconStarFilled className="text-(--color-warning-vibrant)" /> : <IconStar className="opacity-40 group-hover:opacity-100" />}
                       </Button>
                     </>
                   )}

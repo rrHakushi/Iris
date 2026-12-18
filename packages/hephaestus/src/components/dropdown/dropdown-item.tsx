@@ -20,10 +20,8 @@ export const dropdownItemVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "text-(--foreground) hover:bg-(--accent) hover:text-(--accent-foreground)",
-        destructive:
-          "text-(--color-negative-vibrant) hover:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_14%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_14%,transparent)]",
+        default: "text-(--foreground) hover:bg-(--accent) hover:text-(--accent-foreground)",
+        destructive: "text-(--color-negative-vibrant) hover:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_14%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--color-negative-vibrant)_14%,transparent)]",
       },
       inset: {
         true: "ps-7",
@@ -54,15 +52,7 @@ export interface DropdownItemProps extends React.ComponentPropsWithoutRef<"butto
 /**
  * Actionable menu item inside {@link DropdownContent} or {@link DropdownSubContent}.
  */
-export function DropdownItem({
-  className,
-  variant = "default",
-  inset = false,
-  onSelect,
-  keepOpen = false,
-  onClick,
-  ...props
-}: DropdownItemProps) {
+export function DropdownItem({ className, variant = "default", inset = false, onSelect, keepOpen = false, onClick, ...props }: DropdownItemProps) {
   const { setOpen } = useDropdown()
 
   return (

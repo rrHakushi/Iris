@@ -2,20 +2,7 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import {
-  Alert,
-  AlertBody,
-  AlertIcon,
-  Button,
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-  Input,
-  PasswordInput,
-  Spinner,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Alert, AlertBody, AlertIcon, Button, Field, FieldGroup, FieldLabel, FieldSeparator, Input, PasswordInput, Spinner, cn } from "@NamelessLiberty/hephaestus"
 import { IconArrowRight, IconDeviceMobile, IconFingerprint } from "@NamelessLiberty/hephaestus/icons"
 
 export interface OAuthLoginProviderItem {
@@ -82,11 +69,10 @@ export function LoginCredentials({
   apiUrlPlaceholder = "https://iris.example.com/elysia",
 }: LoginCredentialsProps) {
   const t = useTranslations("auth.login")
-  const hasAlternateMethods =
-    showContinueWith && (showPasskey || showQuickConnect || (showOAuth && oauthProviders.length > 0 && Boolean(onOAuthLogin)))
+  const hasAlternateMethods = showContinueWith && (showPasskey || showQuickConnect || (showOAuth && oauthProviders.length > 0 && Boolean(onOAuthLogin)))
 
   return (
-    <form onSubmit={onSubmit} className={cn("flex flex-col justify-center gap-5", className)}>
+    <form onSubmit={onSubmit} className={cn("gap-5 flex flex-col justify-center", className)}>
       {header}
 
       <FieldGroup className="gap-3.5">
@@ -170,7 +156,7 @@ export function LoginCredentials({
 
         {/* Alternate Auth Methods */}
         {showContinueWith && (showPasskey || showQuickConnect) && (
-          <Field className={cn("grid gap-2.5", showPasskey && showQuickConnect ? "grid-cols-2" : "grid-cols-1")}>
+          <Field className={cn("gap-2.5 grid", showPasskey && showQuickConnect ? "grid-cols-2" : "grid-cols-1")}>
             {showPasskey && (
               <Button variant="outline" type="button" disabled={loading} onClick={onPasskeyLogin} fullWidth>
                 <IconFingerprint className="size-4 shrink-0" />
@@ -187,16 +173,9 @@ export function LoginCredentials({
         )}
 
         {showContinueWith && showOAuth && oauthProviders.length > 0 && onOAuthLogin && (
-          <Field className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Field className="gap-2 sm:grid-cols-2 grid grid-cols-1">
             {oauthProviders.map((provider) => (
-              <Button
-                key={provider.id}
-                variant="outline"
-                type="button"
-                disabled={loading}
-                onClick={() => onOAuthLogin(provider.id)}
-                fullWidth
-              >
+              <Button key={provider.id} variant="outline" type="button" disabled={loading} onClick={() => onOAuthLogin(provider.id)} fullWidth>
                 <span className="truncate">{provider.name}</span>
               </Button>
             ))}

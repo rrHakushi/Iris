@@ -18,14 +18,7 @@ const MIN_HEIGHT = 170
 const DEFAULT_WIDTH = 440
 const DEFAULT_HEIGHT = 248
 
-export function FloatingPipContainer({
-  title,
-  subtitle,
-  onExpand,
-  onClose,
-  children,
-  className,
-}: FloatingPipContainerProps) {
+export function FloatingPipContainer({ title, subtitle, onExpand, onClose, children, className }: FloatingPipContainerProps) {
   const [pos, setPos] = useState<{ x: number; y: number }>(() => {
     if (typeof window === "undefined") return { x: 24, y: 24 }
     return {
@@ -116,57 +109,32 @@ export function FloatingPipContainer({
   }
 
   return (
-    <div
-      style={{ left: pos.x, top: pos.y, width: size.width, height: size.height }}
-      className={cn(
-        "group fixed z-50 flex flex-col overflow-hidden rounded-xl border border-white/20 bg-black shadow-2xl",
-        className
-      )}
-    >
+    <div style={{ left: pos.x, top: pos.y, width: size.width, height: size.height }} className={cn("group rounded-xl border-white/20 bg-black shadow-2xl fixed z-50 flex flex-col overflow-hidden border", className)}>
       {/* Draggable Title Bar */}
-      <div
-        onPointerDown={startDrag}
-        className="flex h-8 shrink-0 cursor-grab items-center justify-between gap-2 border-b border-white/10 bg-zinc-950/95 px-2.5 text-white active:cursor-grabbing"
-      >
-        <div className="flex min-w-0 items-center gap-1.5">
-          <IconGripVertical className="size-3.5 shrink-0 text-white/40" />
-          <span className="truncate text-xs font-medium">{title}</span>
-          {subtitle && <span className="hidden truncate text-[11px] text-white/55 sm:inline">· {subtitle}</span>}
+      <div onPointerDown={startDrag} className="h-8 gap-2 border-white/10 bg-zinc-950/95 px-2.5 text-white flex shrink-0 cursor-grab items-center justify-between border-b active:cursor-grabbing">
+        <div className="min-w-0 gap-1.5 flex items-center">
+          <IconGripVertical className="size-3.5 text-white/40 shrink-0" />
+          <span className="text-xs font-medium truncate">{title}</span>
+          {subtitle && <span className="text-white/55 sm:inline hidden truncate text-[11px]">· {subtitle}</span>}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={onExpand}
-            title="Expand to Theater"
-            aria-label="Expand player"
-            className="inline-flex size-6 items-center justify-center rounded-md text-white/80 hover:bg-white/15 hover:text-white"
-          >
+        <div className="gap-1 flex shrink-0 items-center">
+          <button type="button" onClick={onExpand} title="Expand to Theater" aria-label="Expand player" className="size-6 text-white/80 hover:bg-white/15 hover:text-white inline-flex items-center justify-center rounded-md">
             <IconMaximize className="size-3.5" />
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            title="Close Mini-Player"
-            aria-label="Close Mini-Player"
-            className="inline-flex size-6 items-center justify-center rounded-md text-white/80 hover:bg-red-500/80 hover:text-white"
-          >
+          <button type="button" onClick={onClose} title="Close Mini-Player" aria-label="Close Mini-Player" className="size-6 text-white/80 hover:bg-red-500/80 hover:text-white inline-flex items-center justify-center rounded-md">
             <IconX className="size-3.5" />
           </button>
         </div>
       </div>
 
       {/* Video + Full Controls Content */}
-      <div className="relative min-h-0 flex-1 bg-black">
+      <div className="min-h-0 bg-black relative flex-1">
         {children}
 
         {/* Bottom-Right Resize Handle */}
-        <div
-          onPointerDown={startResize}
-          title="Drag to resize"
-          className="absolute bottom-0 right-0 z-40 size-4 cursor-nwse-resize"
-        >
-          <svg viewBox="0 0 16 16" className="size-full text-white/50 hover:text-white">
+        <div onPointerDown={startResize} title="Drag to resize" className="bottom-0 right-0 size-4 absolute z-40 cursor-nwse-resize">
+          <svg viewBox="0 0 16 16" className="text-white/50 hover:text-white size-full">
             <path d="M14 6L6 14M14 10L10 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </div>

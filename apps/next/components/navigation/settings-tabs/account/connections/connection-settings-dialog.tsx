@@ -158,8 +158,8 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
       <DialogContent>
         <div className="w-full">
           <DialogHeader>
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl border border-border/40 bg-(--accent)/40 p-2 shadow-2xs">
+            <div className="gap-3 flex items-center">
+              <div className="size-10 rounded-xl p-2 shadow-2xs flex items-center justify-center border border-border/40 bg-(--accent)/40">
                 <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="size-6" />
               </div>
               <div>
@@ -171,17 +171,17 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
 
           <div className="space-y-4 py-3">
             {/* Dedicated Profile & Sync Section */}
-            <div className="rounded-2xl border border-border/60 bg-(--accent)/20 p-3.5 shadow-2xs">
-              <div className="flex items-center justify-between gap-3 pb-3">
-                <div className="flex min-w-0 items-center gap-3">
+            <div className="rounded-2xl p-3.5 shadow-2xs border border-border/60 bg-(--accent)/20">
+              <div className="gap-3 pb-3 flex items-center justify-between">
+                <div className="min-w-0 gap-3 flex items-center">
                   {connection.avatarUrl ? (
-                    <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-10 shrink-0 rounded-full border border-border/60 object-cover shadow-2xs" />
+                    <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-10 shadow-2xs shrink-0 rounded-full border border-border/60 object-cover" />
                   ) : (
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-vibrant/15 text-xs font-bold text-primary-vibrant">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
+                    <div className="size-10 text-xs font-bold flex shrink-0 items-center justify-center rounded-full bg-primary-vibrant/15 text-primary-vibrant">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
                   )}
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="truncate text-xs font-bold text-foreground">{connection.displayName || "Linked User"}</h4>
+                    <div className="gap-2 flex items-center">
+                      <h4 className="text-xs font-bold truncate text-foreground">{connection.displayName || "Linked User"}</h4>
                       {isConnected && (
                         <Badge variant="positive">
                           <IconCheck className="me-0.5 size-2.5" />
@@ -210,7 +210,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                     href={connection.profileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
+                    className="size-8 rounded-xl flex shrink-0 items-center justify-center border border-border/50 text-(--color-grey-vibrant) transition-colors hover:bg-(--accent)/60 hover:text-foreground"
                     title={t("viewExternalProfile")}
                   >
                     <IconExternalLink className="size-3.5" />
@@ -219,8 +219,8 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
               </div>
 
               {/* Profile Resync Action Row */}
-              <div className="flex items-center justify-between border-t border-border/40 pt-2.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-(--color-grey-vibrant)">
+              <div className="pt-2.5 flex items-center justify-between border-t border-border/40">
+                <div className="gap-1.5 flex items-center text-[11px] text-(--color-grey-vibrant)">
                   <IconClock className="size-3.5 text-(--color-grey-vibrant)/80" />
                   <span>
                     {tUi("lastSynced")} <strong className="font-medium text-foreground">{formatRelativeTime(connection.lastSyncedAt)}</strong>
@@ -235,7 +235,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
             </div>
 
             {/* Settings toggles */}
-            <div className="space-y-3 rounded-2xl border border-border/50 bg-(--accent)/20 p-3.5">
+            <div className="space-y-3 rounded-2xl p-3.5 border border-border/50 bg-(--accent)/20">
               {!isRadarrOrSonarr && (
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5 pe-4">
@@ -246,7 +246,7 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
                 </div>
               )}
 
-              <div className={cn("flex items-center justify-between", !isRadarrOrSonarr && "border-t border-border/40 pt-3")}>
+              <div className={cn("flex items-center justify-between", !isRadarrOrSonarr && "pt-3 border-t border-border/40")}>
                 <div className="space-y-0.5 pe-4">
                   <Label className="text-xs font-semibold">{t("privateConnection")}</Label>
                   <p className="text-[11px] text-(--color-grey-vibrant)">{t("privateConnectionDesc")}</p>
@@ -256,13 +256,13 @@ export function ConnectionSettingsDialog({ connection, provider, open, onOpenCha
             </div>
           </div>
 
-          <DialogFooter className="flex w-full flex-row items-center justify-between sm:justify-between">
+          <DialogFooter className="sm:justify-between flex w-full flex-row items-center justify-between">
             <Button variant="destructive" onClick={handleDisconnect} disabled={isDeleting}>
               {isDeleting ? <Spinner /> : <IconTrash className="size-3.5" />}
               Disconnect
             </Button>
 
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <Button variant="outline" onClick={() => onOpenChange(false)}>
                 {tUi("cancel")}
               </Button>

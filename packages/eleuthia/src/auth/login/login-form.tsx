@@ -454,11 +454,9 @@ export function LoginForm({
   return (
     <>
       {showSignedInBanner && view === "credentials" && sessionStatus === "authenticated" && session?.user && (
-        <div className="flex items-center justify-between gap-3 rounded-(--radius-lg) border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10 p-3">
+        <div className="gap-3 p-3 flex items-center justify-between rounded-(--radius-lg) border border-(--color-primary-vibrant)/30 bg-(--color-primary-vibrant)/10">
           <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-(--foreground)">
-              {t("alreadySignedInAs", { user: session.user.username || session.user.name || session.user.email || "" })}
-            </p>
+            <p className="text-xs font-medium truncate text-(--foreground)">{t("alreadySignedInAs", { user: session.user.username || session.user.name || session.user.email || "" })}</p>
             <p className="text-[11px] text-(--color-grey-vibrant)">{t("continueLastApp")}</p>
           </div>
           <Button type="button" size="s" onClick={handleContinueToLastApp} className="shrink-0">

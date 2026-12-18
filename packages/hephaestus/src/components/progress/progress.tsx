@@ -36,30 +36,13 @@ export interface ProgressProps extends React.ComponentPropsWithoutRef<"div"> {
  * Accessible progress bar supporting determinate percentages, indeterminate loading,
  * semantic color variants, and optional {@link ProgressLabel} / {@link ProgressValue} children.
  */
-export function Progress({
-  className,
-  value,
-  minValue = DEFAULT_MIN,
-  maxValue = DEFAULT_MAX,
-  isIndeterminate: isIndeterminateProp = false,
-  size = "m",
-  variant = "primary",
-  valueLabel,
-  children,
-  ...props
-}: ProgressProps) {
+export function Progress({ className, value, minValue = DEFAULT_MIN, maxValue = DEFAULT_MAX, isIndeterminate: isIndeterminateProp = false, size = "m", variant = "primary", valueLabel, children, ...props }: ProgressProps) {
   const isIndeterminate = isIndeterminateProp || value === undefined || value === null
   const span = maxValue - minValue || 1
-  const percentage = isIndeterminate
-    ? undefined
-    : Math.min(PERCENT_FACTOR, Math.max(0, ((value - minValue) / span) * PERCENT_FACTOR))
-  const valueText =
-    valueLabel ?? (percentage !== undefined ? `${Math.round(percentage)}%` : undefined)
+  const percentage = isIndeterminate ? undefined : Math.min(PERCENT_FACTOR, Math.max(0, ((value - minValue) / span) * PERCENT_FACTOR))
+  const valueText = valueLabel ?? (percentage !== undefined ? `${Math.round(percentage)}%` : undefined)
 
-  const contextValue = React.useMemo(
-    () => ({ percentage, isIndeterminate, valueText, size, variant }),
-    [percentage, isIndeterminate, valueText, size, variant]
-  )
+  const contextValue = React.useMemo(() => ({ percentage, isIndeterminate, valueText, size, variant }), [percentage, isIndeterminate, valueText, size, variant])
 
   return (
     <ProgressContext.Provider value={contextValue}>
@@ -70,7 +53,7 @@ export function Progress({
         aria-valuemax={maxValue}
         aria-valuenow={isIndeterminate ? undefined : value}
         aria-valuetext={valueText}
-        className={cn("flex w-full flex-wrap items-center gap-2", className)}
+        className={cn("gap-2 flex w-full flex-wrap items-center", className)}
         {...props}
       >
         {children}

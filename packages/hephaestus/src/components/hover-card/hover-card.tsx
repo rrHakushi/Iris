@@ -18,12 +18,7 @@ export interface HoverCardProps {
   children?: React.ReactNode
 }
 
-export function HoverCard({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: HoverCardProps) {
+export function HoverCard({ open: openProp, defaultOpen = false, onOpenChange, children }: HoverCardProps) {
   const [internal, setInternal] = React.useState(defaultOpen)
   const isControlled = openProp !== undefined
   const open = isControlled ? openProp : internal
@@ -38,12 +33,7 @@ export function HoverCard({
 
   return (
     <HoverCardContext.Provider value={{ open, setOpen }}>
-      <div
-        data-slot="hover-card"
-        className="relative inline-block"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-      >
+      <div data-slot="hover-card" className="relative inline-block" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         {children}
       </div>
     </HoverCardContext.Provider>
@@ -53,13 +43,7 @@ export function HoverCard({
 export type HoverCardTriggerProps = React.HTMLAttributes<HTMLSpanElement>
 
 export function HoverCardTrigger({ className, ...props }: HoverCardTriggerProps) {
-  return (
-    <span
-      data-slot="hover-card-trigger"
-      className={cn("inline-flex cursor-pointer", className)}
-      {...props}
-    />
-  )
+  return <span data-slot="hover-card-trigger" className={cn("inline-flex cursor-pointer", className)} {...props} />
 }
 
 export type HoverCardContentProps = React.HTMLAttributes<HTMLDivElement>
@@ -69,13 +53,6 @@ export function HoverCardContent({ className, ...props }: HoverCardContentProps)
   if (!ctx?.open) return null
 
   return (
-    <div
-      data-slot="hover-card-content"
-      className={cn(
-        "absolute top-full start-0 z-50 mt-2 w-64 rounded-(--radius-md) border border-(--border) bg-(--surface) p-3 text-xs text-(--foreground) shadow-(--shadow-md)",
-        className
-      )}
-      {...props}
-    />
+    <div data-slot="hover-card-content" className={cn("start-0 mt-2 w-64 p-3 text-xs absolute top-full z-50 rounded-(--radius-md) border border-(--border) bg-(--surface) text-(--foreground) shadow-(--shadow-md)", className)} {...props} />
   )
 }

@@ -5,18 +5,14 @@ import { IconEye, IconEyeOff } from "../../icons"
 import { InputGroup } from "../input-group/input-group"
 import { InputGroupAddon } from "../input-group/input-group-addon"
 import { InputGroupButton } from "../input-group/input-group-button"
-import type {
-  InputGroupEffect,
-  InputGroupSize,
-} from "../input-group/input-group-context"
+import type { InputGroupEffect, InputGroupSize } from "../input-group/input-group-context"
 import { InputGroupInput } from "../input-group/input-group-input"
 import type { InputGroupInputProps } from "../input-group/input-group-input"
 
 /**
  * Props accepted by {@link PasswordInput}.
  */
-export interface PasswordInputProps
-  extends Omit<InputGroupInputProps, "type" | "size" | "effect"> {
+export interface PasswordInputProps extends Omit<InputGroupInputProps, "type" | "size" | "effect"> {
   /** Group size preset. Defaults to `"m"`. */
   size?: InputGroupSize
   /** Group surface effect. Defaults to `"none"`. */
@@ -42,88 +38,65 @@ export interface PasswordInputProps
 /**
  * Secret/password input built on {@link InputGroup} with an accessible show/hide toggle.
  */
-export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  function PasswordInput(
-    {
-      size,
-      effect,
-      revealed: revealedProp,
-      defaultRevealed = false,
-      onRevealedChange,
-      revealOnFocus = false,
-      showToggle = !revealOnFocus,
-      startAdornment,
-      endAdornment,
-      groupClassName,
-      disabled,
-      invalid,
-      className,
-      onFocus,
-      onBlur,
-      ...props
-    },
-    ref
-  ) {
-    const [internalRevealed, setInternalRevealed] = React.useState(defaultRevealed)
-    const isControlled = revealedProp !== undefined
-    const isRevealed = isControlled ? revealedProp : internalRevealed
+export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
+  {
+    size,
+    effect,
+    revealed: revealedProp,
+    defaultRevealed = false,
+    onRevealedChange,
+    revealOnFocus = false,
+    showToggle = !revealOnFocus,
+    startAdornment,
+    endAdornment,
+    groupClassName,
+    disabled,
+    invalid,
+    className,
+    onFocus,
+    onBlur,
+    ...props
+  },
+  ref
+) {
+  const [internalRevealed, setInternalRevealed] = React.useState(defaultRevealed)
+  const isControlled = revealedProp !== undefined
+  const isRevealed = isControlled ? revealedProp : internalRevealed
 
-    const setRevealedState = (next: boolean) => {
-      if (!isControlled) {
-        setInternalRevealed(next)
-      }
-      onRevealedChange?.(next)
+  const setRevealedState = (next: boolean) => {
+    if (!isControlled) {
+      setInternalRevealed(next)
     }
-
-    const toggleRevealed = () => setRevealedState(!isRevealed)
-
-    return (
-      <InputGroup
-        size={size}
-        effect={effect}
-        disabled={disabled}
-        invalid={invalid}
-        className={groupClassName}
-      >
-        {startAdornment && (
-          <InputGroupAddon align="inline-start">{startAdornment}</InputGroupAddon>
-        )}
-        <InputGroupInput
-          ref={ref}
-          type={isRevealed ? "text" : "password"}
-          className={className}
-          onFocus={(e) => {
-            if (revealOnFocus) setRevealedState(true)
-            onFocus?.(e)
-          }}
-          onBlur={(e) => {
-            if (revealOnFocus) setRevealedState(false)
-            onBlur?.(e)
-          }}
-          {...props}
-        />
-        {endAdornment && (
-          <InputGroupAddon align="inline-end">{endAdornment}</InputGroupAddon>
-        )}
-        {showToggle && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              onClick={toggleRevealed}
-              aria-label={isRevealed ? "Hide value" : "Show value"}
-              tabIndex={-1}
-            >
-              {isRevealed ? (
-                <IconEyeOff className="size-3.5" aria-hidden="true" />
-              ) : (
-                <IconEye className="size-3.5" aria-hidden="true" />
-              )}
-            </InputGroupButton>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
-    )
+    onRevealedChange?.(next)
   }
-)
+
+  const toggleRevealed = () => setRevealedState(!isRevealed)
+
+  return (
+    <InputGroup size={size} effect={effect} disabled={disabled} invalid={invalid} className={groupClassName}>
+      {startAdornment && <InputGroupAddon align="inline-start">{startAdornment}</InputGroupAddon>}
+      <InputGroupInput
+        ref={ref}
+        type={isRevealed ? "text" : "password"}
+        className={className}
+        onFocus={(e) => {
+          if (revealOnFocus) setRevealedState(true)
+          onFocus?.(e)
+        }}
+        onBlur={(e) => {
+          if (revealOnFocus) setRevealedState(false)
+          onBlur?.(e)
+        }}
+        {...props}
+      />
+      {endAdornment && <InputGroupAddon align="inline-end">{endAdornment}</InputGroupAddon>}
+      {showToggle && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton type="button" variant="ghost" size="icon-xs" onClick={toggleRevealed} aria-label={isRevealed ? "Hide value" : "Show value"} tabIndex={-1}>
+            {isRevealed ? <IconEyeOff className="size-3.5" aria-hidden="true" /> : <IconEye className="size-3.5" aria-hidden="true" />}
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
+  )
+})

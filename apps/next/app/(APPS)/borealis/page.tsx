@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function BorealisPage() {
   return (
-    <div className="w-full px-3 py-4 sm:px-6 sm:py-6">
+    <div className="px-3 py-4 sm:px-6 sm:py-6 w-full">
       <WatchingDashboard />
     </div>
   )

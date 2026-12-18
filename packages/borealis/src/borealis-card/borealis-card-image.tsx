@@ -5,14 +5,7 @@ import Link from "next/link"
 
 import { IconCheck, IconStar, IconX } from "@NamelessLiberty/hephaestus/icons"
 
-import {
-  Button,
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Dropdown, DropdownContent, DropdownItem, DropdownTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { useBorealisCard } from "../borealis-card-context"
 
 import { normalizeListStatus, type ListStatus } from "../media-list-status-text"
@@ -36,7 +29,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
   const effectiveOnScoreChange = onScoreChange ?? config.onScoreChange
 
   const containerClassName = cn(
-    "relative block w-full overflow-hidden bg-(--accent) outline-none select-none focus-visible:ring-2 focus-visible:ring-primary",
+    "focus-visible:ring-primary relative block w-full overflow-hidden bg-(--accent) outline-none select-none focus-visible:ring-2",
     effectiveRatio === "square" && "aspect-square",
     (effectiveRatio === "poster" || !effectiveRatio) && "aspect-2/3 aspect-[2/3]",
     effectiveRatio === "video" && "aspect-video",
@@ -48,25 +41,25 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
       {data.image && !imageError ? (
         <img src={data.image} alt={data.title} loading="lazy" onError={() => setImageError(true)} className="size-full object-cover" />
       ) : (
-        <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-grey-vibrant/60">
+        <div className="gap-1.5 p-3 flex size-full flex-col items-center justify-center text-grey-vibrant/60">
           {getEntityFallbackIcon(data.type)}
-          <span className="text-center text-[10px] font-medium capitalize">{data.type}</span>
+          <span className="font-medium text-center text-[10px] capitalize">{data.type}</span>
         </div>
       )}
 
       {/* Top-Left Overlaid Status & Progress */}
-      <div className="pointer-events-none absolute start-1.5 top-1.5 z-10 flex max-w-[calc(100%-0.75rem)] items-center">
+      <div className="start-1.5 top-1.5 pointer-events-none absolute z-10 flex max-w-[calc(100%-0.75rem)] items-center">
         <BorealisCardStatusProgress />
       </div>
 
       {/* Bottom gradient shadow for badge legibility */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+      <div className="inset-x-0 bottom-0 h-20 from-black/90 via-black/45 pointer-events-none absolute bg-gradient-to-t to-transparent" />
 
       {/* Bottom Overlaid Badges: Format / Role Badges + Score Badge right next to each other */}
       {shouldShowBadges && (data.badges.length > 0 || !isEntity) && (
-        <div className="pointer-events-none absolute start-1.5 bottom-1.5 z-10 flex flex-wrap items-center gap-1">
+        <div className="start-1.5 bottom-1.5 gap-1 pointer-events-none absolute z-10 flex flex-wrap items-center">
           {data.badges.map((badge, idx) => (
-            <span key={idx} className={cn("inline-flex items-center justify-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-black tracking-wider uppercase shadow-md transition-colors", badge.className)}>
+            <span key={idx} className={cn("px-1.5 py-0.5 font-black tracking-wider inline-flex items-center justify-center rounded-md font-mono text-[10px] uppercase shadow-md transition-colors", badge.className)}>
               {badge.label}
             </span>
           ))}
@@ -116,7 +109,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                         size="xs"
                         effect="frost"
                         className={cn(
-                          "h-5 cursor-pointer gap-1 px-1.5 text-[10px] font-black shadow-md select-none",
+                          "h-5 gap-1 px-1.5 font-black cursor-pointer text-[10px] shadow-md select-none",
                           hasScore ? "border-primary/50 bg-(--surface)/90! text-(--foreground)!" : "border-(--border) bg-(--surface)/90! text-(--foreground)/75!"
                         )}
                         aria-label={`Score: ${displayScore}. Click to change.`}
@@ -124,34 +117,23 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
                         <IconStar className={cn("size-3", hasScore ? "text-primary-vibrant" : "text-grey-vibrant")} />
                         <span>{displayScore}</span>
                       </DropdownTrigger>
-                      <DropdownContent
-                        side="bottom"
-                        align="start"
-                        className="z-[100]! max-h-[140px] w-auto min-w-[115px] [scrollbar-width:thin] overflow-y-auto overscroll-contain text-[10px] shadow-2xl"
-                      >
+                      <DropdownContent side="bottom" align="start" className="shadow-2xl z-[100]! max-h-[140px] w-auto min-w-[115px] [scrollbar-width:thin] overflow-y-auto overscroll-contain text-[10px]">
                         {SCORE_OPTIONS.map((scoreVal) => {
                           const isSelected = currentScoreNum !== null && (currentScoreNum === scoreVal || currentScoreNum / 10 === scoreVal || currentScoreNum === scoreVal * 10)
                           return (
-                            <DropdownItem
-                              key={scoreVal}
-                              onClick={() => handleScoreSelect(scoreVal)}
-                              className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[10px] font-medium"
-                            >
+                            <DropdownItem key={scoreVal} onClick={() => handleScoreSelect(scoreVal)} className="min-h-6 gap-1.5 px-2 py-1 font-medium flex cursor-pointer items-center text-[10px]">
                               <IconStar className="size-3 shrink-0 text-primary-vibrant" />
                               <span className={cn(isSelected && "font-bold text-(--foreground)")}>
                                 {scoreVal} <span className="text-primary-vibrant">/</span> 10
                               </span>
-                              {isSelected && <IconCheck className="ms-auto size-3 shrink-0 text-primary-vibrant" />}
+                              {isSelected && <IconCheck className="size-3 ms-auto shrink-0 text-primary-vibrant" />}
                             </DropdownItem>
                           )
                         })}
-                        <DropdownItem
-                          onClick={() => handleScoreSelect(null)}
-                          className="flex min-h-6 cursor-pointer items-center gap-1.5 px-2 py-1 text-[9px] font-medium text-primary-vibrant"
-                        >
+                        <DropdownItem onClick={() => handleScoreSelect(null)} className="min-h-6 gap-1.5 px-2 py-1 font-medium flex cursor-pointer items-center text-[9px] text-primary-vibrant">
                           <IconX className="size-3 shrink-0 text-primary-vibrant" />
                           <span>N/A</span>
-                          {!hasScore && <IconCheck className="ms-auto size-3 shrink-0 text-primary-vibrant" />}
+                          {!hasScore && <IconCheck className="size-3 ms-auto shrink-0 text-primary-vibrant" />}
                         </DropdownItem>
                       </DropdownContent>
                     </Dropdown>
@@ -162,7 +144,7 @@ export function BorealisCardImage({ className, aspectRatio, showBadges: override
               return (
                 <div
                   className={cn(
-                    "inline-flex h-5 items-center gap-1 rounded-(--radius-md) border bg-(--surface)/90 px-1.5 font-mono text-[10px] font-black shadow-md backdrop-blur-md",
+                    "h-5 gap-1 px-1.5 font-black backdrop-blur-md inline-flex items-center rounded-(--radius-md) border bg-(--surface)/90 font-mono text-[10px] shadow-md",
                     hasScore ? "border-primary/50 text-(--foreground)" : "border-(--border) text-(--foreground)/75"
                   )}
                 >

@@ -20,10 +20,9 @@ const tabsTriggerVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "rounded-(--radius-sm) data-[state=active]:bg-(--accent) data-[state=active]:text-(--foreground) data-[state=active]:shadow-(--shadow-sm)",
-        line: "rounded-(--radius-sm) pb-2 data-[state=active]:text-(--foreground) after:absolute after:bg-(--color-primary-vibrant) after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-1 group-data-[orientation=horizontal]/tabs:after:bottom-0 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-1 group-data-[orientation=vertical]/tabs:after:end-0 group-data-[orientation=vertical]/tabs:after:w-0.5 data-[state=active]:after:opacity-100",
-        pill: "rounded-full data-[state=active]:bg-(--color-primary-vibrant) data-[state=active]:text-white",
+        default: "rounded-(--radius-sm) data-[state=active]:bg-(--accent) data-[state=active]:text-(--foreground) data-[state=active]:shadow-(--shadow-sm)",
+        line: "pb-2 group-data-[orientation=horizontal]/tabs:after:inset-x-1 group-data-[orientation=horizontal]/tabs:after:bottom-0 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-1 group-data-[orientation=vertical]/tabs:after:end-0 group-data-[orientation=vertical]/tabs:after:w-0.5 rounded-(--radius-sm) after:absolute after:bg-(--color-primary-vibrant) after:opacity-0 after:transition-opacity data-[state=active]:text-(--foreground) data-[state=active]:after:opacity-100",
+        pill: "data-[state=active]:text-white rounded-full data-[state=active]:bg-(--color-primary-vibrant)",
       },
       size: {
         s: "h-7 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
@@ -53,15 +52,7 @@ export interface TabsTriggerProps extends React.ComponentPropsWithoutRef<"button
 /**
  * Interactive tab button rendered inside {@link TabsList}.
  */
-export function TabsTrigger({
-  className,
-  value,
-  startIcon,
-  endIcon,
-  onClick,
-  children,
-  ...props
-}: TabsTriggerProps) {
+export function TabsTrigger({ className, value, startIcon, endIcon, onClick, children, ...props }: TabsTriggerProps) {
   const { value: activeValue, setValue, baseId } = useTabs()
   const { variant, size } = useTabsList()
   const isActive = activeValue === value

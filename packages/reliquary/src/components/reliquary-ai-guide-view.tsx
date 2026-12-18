@@ -1,28 +1,8 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import {
-  Badge,
-  Button,
-  CopyButton,
-  Markdown,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Textarea,
-  toast,
-} from "@NamelessLiberty/hephaestus"
-import {
-  IconCheck,
-  IconCode,
-  IconDownload,
-  IconEdit,
-  IconEye,
-  IconRestore,
-  IconSparkles,
-  IconX,
-} from "@NamelessLiberty/hephaestus/icons"
+import { Badge, Button, CopyButton, Markdown, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, toast } from "@NamelessLiberty/hephaestus"
+import { IconCheck, IconCode, IconDownload, IconEdit, IconEye, IconRestore, IconSparkles, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { elysia } from "@/lib/elysia"
 import { generateDefaultReliquaryAiGuideMarkdown } from "../reliquary/ai-guide"
 import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
@@ -111,31 +91,23 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-        <div className="flex items-center gap-2.5">
+    <div className="max-w-5xl gap-4 p-6 mx-auto flex w-full flex-col">
+      <div className="gap-3 pb-4 flex flex-wrap items-center justify-between border-b border-border">
+        <div className="gap-2.5 flex items-center">
           <IconSparkles className="size-5 text-primary" />
           <div>
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <h1 className="text-lg font-semibold">{t("title")}</h1>
-              <Badge variant={isCustomized ? "primary" : "secondary"}>
-                {isCustomized ? tUi("customized") : tUi("default")}
-              </Badge>
+              <Badge variant={isCustomized ? "primary" : "secondary"}>{isCustomized ? tUi("customized") : tUi("default")}</Badge>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Markdown reference for AI assistants working with {doc.title} (Reliquary v1 JSON, components, props, and icons).
-            </p>
+            <p className="text-xs text-muted-foreground">Markdown reference for AI assistants working with {doc.title} (Reliquary v1 JSON, components, props, and icons).</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-2 flex flex-wrap items-center">
           {!isEditing && (
             <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setViewMode((m) => (m === "rendered" ? "raw" : "rendered"))}
-              >
+              <Button type="button" variant="outline" onClick={() => setViewMode((m) => (m === "rendered" ? "raw" : "rendered"))}>
                 {viewMode === "rendered" ? (
                   <>
                     <IconCode className="size-4" />
@@ -165,12 +137,7 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
           {isEditing && (
             <>
               {isCustomized && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={saving}
-                  onClick={() => void handleSave(null)}
-                >
+                <Button type="button" variant="outline" disabled={saving} onClick={() => void handleSave(null)}>
                   <IconRestore className="size-4" />
                   {tUi("resetToDefault")}
                 </Button>
@@ -179,12 +146,7 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
                 <IconX className="size-4" />
                 {tUi("cancel")}
               </Button>
-              <Button
-                type="button"
-                variant="primary"
-                disabled={saving}
-                onClick={() => void handleSave(draft)}
-              >
+              <Button type="button" variant="primary" disabled={saving} onClick={() => void handleSave(draft)}>
                 <IconCheck className="size-4" />
                 {tUi("save")}
               </Button>
@@ -200,26 +162,18 @@ export function ReliquaryAiGuideView({ doc, onDocUpdated }: ReliquaryAiGuideView
             <TabsTrigger value="preview">{t("preview")}</TabsTrigger>
           </TabsList>
           <TabsContent value="write" className="pt-3">
-            <Textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              rows={26}
-              spellCheck={false}
-              className="font-mono text-xs"
-            />
+            <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={26} spellCheck={false} className="text-xs font-mono" />
           </TabsContent>
           <TabsContent value="preview" className="pt-3">
-            <div className="rounded-lg border border-border p-5">
+            <div className="p-5 rounded-lg border border-border">
               <Markdown content={draft} />
             </div>
           </TabsContent>
         </Tabs>
       ) : viewMode === "raw" ? (
-        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-          {activeMarkdown}
-        </pre>
+        <pre className="bg-muted/40 p-4 text-xs leading-relaxed overflow-x-auto rounded-lg border border-border font-mono whitespace-pre-wrap">{activeMarkdown}</pre>
       ) : (
-        <div className="rounded-lg border border-border p-6">
+        <div className="p-6 rounded-lg border border-border">
           <Markdown content={activeMarkdown} />
         </div>
       )}

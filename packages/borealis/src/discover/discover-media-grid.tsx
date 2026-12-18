@@ -20,18 +20,7 @@ export interface DiscoverMediaGridProps {
   className?: string
 }
 
-export function DiscoverMediaGrid({
-  category,
-  items,
-  isLoading,
-  isLoadingMore = false,
-  hasMore = false,
-  onLoadMore,
-  mediaTitlePreference = "primary",
-  searchQuery,
-  onClearFilters,
-  className,
-}: DiscoverMediaGridProps): React.JSX.Element {
+export function DiscoverMediaGrid({ category, items, isLoading, isLoadingMore = false, hasMore = false, onLoadMore, mediaTitlePreference = "primary", searchQuery, onClearFilters, className }: DiscoverMediaGridProps): React.JSX.Element {
   const t = useTranslations("borealis.discover")
   const sentinelRef = useRef<HTMLDivElement | null>(null)
 
@@ -84,27 +73,16 @@ export function DiscoverMediaGrid({
 
   if (items.length === 0) {
     return (
-      <Card variant="outline" size="l" className="items-center justify-center border-dashed py-16 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl border border-(--border) bg-(--surface) text-grey-vibrant">
+      <Card variant="outline" size="l" className="py-16 items-center justify-center border-dashed text-center">
+        <div className="size-14 rounded-2xl flex items-center justify-center border border-(--border) bg-(--surface) text-grey-vibrant">
           <IconInbox className="size-7" />
         </div>
-        <h3 className="mt-4 font-heading text-base font-semibold text-(--foreground)">
-          {searchQuery
-            ? t("noResultsMatching", { category: t(`categories.${category}`), query: searchQuery })
-            : t("noResults", { category: t(`categories.${category}`) })}
+        <h3 className="mt-4 text-base font-semibold font-heading text-(--foreground)">
+          {searchQuery ? t("noResultsMatching", { category: t(`categories.${category}`), query: searchQuery }) : t("noResults", { category: t(`categories.${category}`) })}
         </h3>
-        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">
-          {searchQuery ? t("noResultsMatchingDesc") : t("noResultsDesc")}
-        </p>
+        <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{searchQuery ? t("noResultsMatchingDesc") : t("noResultsDesc")}</p>
         {onClearFilters && (
-          <Button
-            type="button"
-            variant="outline"
-            size="s"
-            startIcon={<IconX className="size-3.5" />}
-            onClick={onClearFilters}
-            className="mt-4 text-xs"
-          >
+          <Button type="button" variant="outline" size="s" startIcon={<IconX className="size-3.5" />} onClick={onClearFilters} className="mt-4 text-xs">
             {t("clearFilters")}
           </Button>
         )}
@@ -112,29 +90,19 @@ export function DiscoverMediaGrid({
     )
   }
 
-  const cardType: BorealisEntityType =
-    category === "characters" ? "character" : category === "studios" ? "studio" : (category as BorealisEntityType)
+  const cardType: BorealisEntityType = category === "characters" ? "character" : category === "studios" ? "studio" : (category as BorealisEntityType)
 
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
+    <div className={cn("gap-6 flex flex-col", className)}>
       <CardGroup layout="grid" minColumnWidth="10rem" gap="m" className="w-full">
         {items.map((item, idx) => (
-          <BorealisCard
-            key={`${item.id}-${idx}`}
-            type={cardType}
-            data={(item as any).raw ?? item}
-            titlePreference={mediaTitlePreference}
-            showSubtitle={false}
-            showExtras={false}
-            priority={idx < 8}
-            className="w-full"
-          />
+          <BorealisCard key={`${item.id}-${idx}`} type={cardType} data={(item as any).raw ?? item} titlePreference={mediaTitlePreference} showSubtitle={false} showExtras={false} priority={idx < 8} className="w-full" />
         ))}
       </CardGroup>
 
-      <div ref={sentinelRef} className="flex h-14 w-full items-center justify-center">
+      <div ref={sentinelRef} className="h-14 flex w-full items-center justify-center">
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-grey-vibrant">
+          <div className="gap-2 text-xs flex items-center text-grey-vibrant">
             <Spinner className="size-4" />
             <span>{t("loadingMore", { category: t(`categories.${category}`) })}</span>
           </div>

@@ -386,26 +386,26 @@ function KiroshiSearchContent(): React.JSX.Element {
       />
 
       {/* Main Results Container - centered under header */}
-      <main className={cn("mx-auto flex w-full min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8", isImages ? "max-w-[84rem]" : "max-w-6xl")}>
-        <div className="flex w-full min-w-0 flex-1 flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+      <main className={cn("min-w-0 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 mx-auto flex w-full flex-1", isImages ? "max-w-[84rem]" : "max-w-6xl")}>
+        <div className="min-w-0 gap-6 lg:flex-row lg:items-start lg:gap-8 flex w-full flex-1 flex-col">
           {/* Main Column */}
-          <div className={cn("w-full min-w-0 space-y-4 sm:space-y-6", isImages ? "w-full flex-1" : "max-w-4xl flex-1")}>
+          <div className={cn("min-w-0 space-y-4 sm:space-y-6 w-full", isImages ? "w-full flex-1" : "max-w-4xl flex-1")}>
             {isLoading ? (
               /* Loading Skeletons */
               <div className="animate-pulse space-y-6">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="space-y-2 rounded-2xl border border-(--border)/20 bg-(--surface) p-4">
+                  <div key={i} className="space-y-2 rounded-2xl p-4 border border-(--border)/20 bg-(--surface)">
                     <div className="h-3 w-48 rounded bg-(--accent)" />
-                    <div className="h-5 w-4/5 rounded bg-(--accent)" />
-                    <div className="h-3.5 w-full rounded bg-(--accent)/50" />
-                    <div className="h-3.5 w-2/3 rounded bg-(--accent)/50" />
+                    <div className="h-5 rounded w-4/5 bg-(--accent)" />
+                    <div className="h-3.5 rounded w-full bg-(--accent)/50" />
+                    <div className="h-3.5 rounded w-2/3 bg-(--accent)/50" />
                   </div>
                 ))}
               </div>
             ) : searchError ? (
               /* Error Notice */
-              <div className="space-y-2 rounded-2xl border border-destructive/40 bg-negative-vibrant/10 p-5 text-start">
-                <div className="flex items-center gap-2 font-semibold text-negative-vibrant">
+              <div className="space-y-2 rounded-2xl border-destructive/40 p-5 border bg-negative-vibrant/10 text-start">
+                <div className="gap-2 font-semibold flex items-center text-negative-vibrant">
                   <IconInfoCircle className="size-5" />
                   <span>{t("searchNotice")}</span>
                 </div>
@@ -420,7 +420,7 @@ function KiroshiSearchContent(): React.JSX.Element {
               <>
                 {/* Did you mean spell corrections */}
                 {corrections.length > 0 && (
-                  <div className="flex items-center gap-2 p-1 text-xs text-(--color-grey-vibrant)">
+                  <div className="gap-2 p-1 text-xs flex items-center text-(--color-grey-vibrant)">
                     <IconSparkles className="size-3.5 text-(--color-primary-vibrant)" />
                     <span>{t("didYouMean")}</span>
                     {corrections.map((corr) => (
@@ -437,11 +437,11 @@ function KiroshiSearchContent(): React.JSX.Element {
                 {/* Empty State */}
                 {results.length === 0 ? (
                   <div className="space-y-3 py-20 text-center">
-                    <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-(--accent)/40 text-(--color-grey-vibrant)/60">
+                    <div className="size-12 rounded-2xl mx-auto flex items-center justify-center bg-(--accent)/40 text-(--color-grey-vibrant)/60">
                       <IconSearch className="size-6" />
                     </div>
                     <h3 className="text-base font-semibold">No results found for &ldquo;{qParam}&rdquo;</h3>
-                    <p className="mx-auto max-w-sm text-xs text-(--color-grey-vibrant)">{t("noResultsHint")}</p>
+                    <p className="max-w-sm text-xs mx-auto text-(--color-grey-vibrant)">{t("noResultsHint")}</p>
                   </div>
                 ) : isImages ? (
                   /* Images Grid - pure masonry across full width */
@@ -459,7 +459,7 @@ function KiroshiSearchContent(): React.JSX.Element {
 
                 {/* Loading indicator during infinite scroll */}
                 {isLoadingMore && (
-                  <div className="flex items-center justify-center gap-2 py-6">
+                  <div className="gap-2 py-6 flex items-center justify-center">
                     <Spinner className="size-5 text-(--color-primary-vibrant)" />
                     <span className="text-xs text-(--color-grey-vibrant)">{t("loadingMore")}</span>
                   </div>
@@ -467,7 +467,7 @@ function KiroshiSearchContent(): React.JSX.Element {
 
                 {/* Manual Load More button fallback */}
                 {!isLoading && !isLoadingMore && hasMore && results.length > 0 && (
-                  <div className="flex justify-center py-4">
+                  <div className="py-4 flex justify-center">
                     <Button variant="outline" size="s" onClick={loadNextPage} className="text-xs">
                       {tUi("loadMoreResults")}
                     </Button>
@@ -476,7 +476,7 @@ function KiroshiSearchContent(): React.JSX.Element {
 
                 {/* End of results indicator */}
                 {!hasMore && results.length > 0 && (
-                  <div className="flex items-center justify-center py-8 text-xs text-(--color-grey-vibrant)/60">
+                  <div className="py-8 text-xs flex items-center justify-center text-(--color-grey-vibrant)/60">
                     <span>{t("endOfResults")}</span>
                   </div>
                 )}

@@ -1,20 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Alert,
-  AlertBody,
-  AlertHeader,
-  Button,
-  CopyButton,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Textarea,
-} from "@NamelessLiberty/hephaestus"
+import { Alert, AlertBody, AlertHeader, Button, CopyButton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Textarea } from "@NamelessLiberty/hephaestus"
 import { validateReliquarySchema } from "../ast-utils"
 import type { ReliquarySchema } from "../types"
 import { useTranslations } from "next-intl"
@@ -26,12 +13,7 @@ export interface JsonEditorDialogProps {
   onApply: (nextSchema: ReliquarySchema) => void
 }
 
-export function JsonEditorDialog({
-  open,
-  onOpenChange,
-  schema,
-  onApply,
-}: JsonEditorDialogProps) {
+export function JsonEditorDialog({ open, onOpenChange, schema, onApply }: JsonEditorDialogProps) {
   const tUi = useTranslations("reliquary.editor")
   const t = useTranslations("reliquary.editor")
   const [text, setText] = React.useState("")
@@ -64,9 +46,7 @@ export function JsonEditorDialog({
       <DialogContent size="xl" className="max-h-[85vh]">
         <DialogHeader>
           <DialogTitle>{t("jsonSchemaTitle")}</DialogTitle>
-          <DialogDescription>
-            {tUi("editRawJsonDesc")}
-          </DialogDescription>
+          <DialogDescription>{tUi("editRawJsonDesc")}</DialogDescription>
         </DialogHeader>
 
         {error && (
@@ -84,7 +64,7 @@ export function JsonEditorDialog({
           }}
           rows={18}
           spellCheck={false}
-          className="font-mono text-xs"
+          className="text-xs font-mono"
         />
 
         <DialogFooter>

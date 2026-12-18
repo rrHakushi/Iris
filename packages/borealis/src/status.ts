@@ -154,7 +154,9 @@ export function getMediaListStatusDotBg(status?: string | null): string {
  * Returns Hephaestus vibrant badge classes for a given gender string.
  */
 export function getGenderBadgeClasses(gender?: string | null): string {
-  const norm = String(gender || "").trim().toLowerCase()
+  const norm = String(gender || "")
+    .trim()
+    .toLowerCase()
   if (norm === "male") {
     return "border-(--color-blue-vibrant)/40 bg-(--color-blue-vibrant)/15 text-(--color-blue-vibrant)"
   }
@@ -168,7 +170,9 @@ export function getGenderBadgeClasses(gender?: string | null): string {
  * Returns Hephaestus vibrant text color class for a given gender string.
  */
 export function getGenderTextClass(gender?: string | null): string {
-  const norm = String(gender || "").trim().toLowerCase()
+  const norm = String(gender || "")
+    .trim()
+    .toLowerCase()
   if (norm === "male") {
     return "text-(--color-blue-vibrant)"
   }

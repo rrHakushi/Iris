@@ -33,22 +33,18 @@ export type RadialMenuItem = {
 /**
  * Class-variance-authority definition for {@link RadialMenu} item nodes and orbit track.
  */
-export const radialMenuVariants = cva(
-  "pointer-events-auto border transition-all duration-200 ease-out",
-  {
-    variants: {
-      effect: {
-        none: "border-(--border) bg-(--surface) text-(--foreground) shadow-(--shadow-lg)",
-        frost:
-          "border-(--frost-border) bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "border-(--border) bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] text-(--foreground) shadow-(--shadow-lg) [backdrop-filter:blur(var(--blur-med))]",
-      },
+export const radialMenuVariants = cva("ease-out pointer-events-auto border transition-all duration-200", {
+  variants: {
+    effect: {
+      none: "border-(--border) bg-(--surface) text-(--foreground) shadow-(--shadow-lg)",
+      frost: "border-(--frost-border) bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+      blur: "border-(--border) bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] text-(--foreground) shadow-(--shadow-lg) [backdrop-filter:blur(var(--blur-med))]",
     },
-    defaultVariants: {
-      effect: "frost",
-    },
-  }
-)
+  },
+  defaultVariants: {
+    effect: "frost",
+  },
+})
 
 export type RadialMenuProps = VariantProps<typeof radialMenuVariants> & {
   /** Whether the semi-circle menu is open. */
@@ -83,17 +79,7 @@ function clamp(value: number, min: number, max: number): number {
  * Generic rotating top-half semi-circle orbit menu centered around an anchor trigger.
  * Supports touch/pointer drag rotation, wheel rotation, and smooth fan-out entry animation.
  */
-export function RadialMenu({
-  open,
-  onOpenChange,
-  items,
-  anchorRef,
-  radius = DEFAULT_ORBIT_RADIUS,
-  effect = "frost",
-  onSelect,
-  className,
-  ariaLabel = "Radial menu",
-}: RadialMenuProps): React.JSX.Element | null {
+export function RadialMenu({ open, onOpenChange, items, anchorRef, radius = DEFAULT_ORBIT_RADIUS, effect = "frost", onSelect, className, ariaLabel = "Radial menu" }: RadialMenuProps): React.JSX.Element | null {
   const [mounted, setMounted] = React.useState(false)
   const [entered, setEntered] = React.useState(false)
   const [anchorPos, setAnchorPos] = React.useState<{ x: number; y: number } | null>(null)
@@ -222,11 +208,7 @@ export function RadialMenu({
   const menuBody = (
     <>
       {/* Backdrop to dismiss on outside tap */}
-      <div
-        aria-hidden="true"
-        onClick={() => onOpenChange(false)}
-        className="fixed inset-0 z-[55] bg-black/25 backdrop-blur-[1px] transition-opacity duration-200"
-      />
+      <div aria-hidden="true" onClick={() => onOpenChange(false)} className="inset-0 bg-black/25 fixed z-[55] backdrop-blur-[1px] transition-opacity duration-200" />
 
       {/* Orbit container centered on the middle icon, spanning the top half */}
       <div
@@ -255,10 +237,7 @@ export function RadialMenu({
               }),
           touchAction: "none",
         }}
-        className={cn(
-          "pointer-events-auto z-[60] select-none",
-          className
-        )}
+        className={cn("pointer-events-auto z-[60] select-none", className)}
       >
         {/* Subtle semi-circular orbit track around the middle icon */}
         <div
@@ -267,10 +246,7 @@ export function RadialMenu({
             width: radius * 2,
             height: radius,
           }}
-          className={cn(
-            "pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-full border border-b-0 border-(--border)/45 transition-all duration-300 ease-out",
-            entered ? "scale-100 opacity-100" : "scale-75 opacity-0"
-          )}
+          className={cn("bottom-0 ease-out pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-t-full border border-b-0 border-(--border)/45 transition-all duration-300", entered ? "scale-100 opacity-100" : "scale-75 opacity-0")}
         />
 
         {/* Orbiting items along the top-half semi-circle */}
@@ -286,12 +262,7 @@ export function RadialMenu({
 
           // Keep items cleanly on the top half (-172deg .. -8deg)
           const isVisibleOnArc = angleDeg >= -172 && angleDeg <= -8
-          const edgeFade =
-            angleDeg < -156
-              ? clamp((angleDeg + 172) / 16, 0, 1)
-              : angleDeg > -24
-                ? clamp((-8 - angleDeg) / 16, 0, 1)
-                : 1
+          const edgeFade = angleDeg < -156 ? clamp((angleDeg + 172) / 16, 0, 1) : angleDeg > -24 ? clamp((-8 - angleDeg) / 16, 0, 1) : 1
 
           const itemStyle: React.CSSProperties = {
             left: `calc(50% + ${xOffset.toFixed(2)}px)`,
@@ -303,8 +274,8 @@ export function RadialMenu({
 
           const nodeClasses = cn(
             radialMenuVariants({ effect }),
-            "group absolute flex size-11 cursor-pointer items-center justify-center rounded-full hover:scale-110 active:scale-95",
-            item.isActive && "border-primary/80 ring-2 ring-primary/45"
+            "group size-11 absolute flex cursor-pointer items-center justify-center rounded-full hover:scale-110 active:scale-95",
+            item.isActive && "border-primary/80 ring-primary/45 ring-2"
           )
 
           const handleItemClick = (e: React.MouseEvent) => {
@@ -319,33 +290,14 @@ export function RadialMenu({
 
           if (item.href) {
             return (
-              <Link
-                key={item.id}
-                href={item.href}
-                role="menuitem"
-                aria-label={item.label}
-                title={item.label}
-                draggable={false}
-                style={itemStyle}
-                onClick={handleItemClick}
-                className={nodeClasses}
-              >
+              <Link key={item.id} href={item.href} role="menuitem" aria-label={item.label} title={item.label} draggable={false} style={itemStyle} onClick={handleItemClick} className={nodeClasses}>
                 {item.icon}
               </Link>
             )
           }
 
           return (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              aria-label={item.label}
-              title={item.label}
-              style={itemStyle}
-              onClick={handleItemClick}
-              className={nodeClasses}
-            >
+            <button key={item.id} type="button" role="menuitem" aria-label={item.label} title={item.label} style={itemStyle} onClick={handleItemClick} className={nodeClasses}>
               {item.icon}
             </button>
           )

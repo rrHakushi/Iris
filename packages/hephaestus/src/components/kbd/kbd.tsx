@@ -9,7 +9,7 @@ export function Kbd({ className, ...props }: KbdProps) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-(--radius-sm) border border-(--border) bg-(--accent) px-1 font-sans text-xs font-medium text-(--color-grey-vibrant) select-none [&_svg:not([class*='size-'])]:size-3",
+        "h-5 min-w-5 gap-1 px-1 text-xs font-medium [&_svg:not([class*='size-'])]:size-3 pointer-events-none inline-flex w-fit items-center justify-center rounded-(--radius-sm) border border-(--border) bg-(--accent) font-sans text-(--color-grey-vibrant) select-none",
         className
       )}
       {...props}
@@ -20,11 +20,5 @@ export function Kbd({ className, ...props }: KbdProps) {
 export type KbdGroupProps = React.HTMLAttributes<HTMLElement>
 
 export function KbdGroup({ className, ...props }: KbdGroupProps) {
-  return (
-    <kbd
-      data-slot="kbd-group"
-      className={cn("inline-flex items-center gap-1", className)}
-      {...props}
-    />
-  )
+  return <kbd data-slot="kbd-group" className={cn("gap-1 inline-flex items-center", className)} {...props} />
 }

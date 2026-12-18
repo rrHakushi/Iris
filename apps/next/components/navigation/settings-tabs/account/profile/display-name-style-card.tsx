@@ -14,7 +14,7 @@ function renderEffectPreview(effectId: string, label: string) {
     case "gradient":
       return (
         <span
-          className="inline-block text-xs font-black tracking-wide"
+          className="text-xs font-black tracking-wide inline-block"
           style={{
             backgroundImage: "linear-gradient(135deg, #2dd4bf 0%, #fde68a 50%, #fda4af 100%)",
             WebkitBackgroundClip: "text",
@@ -62,7 +62,7 @@ function renderEffectPreview(effectId: string, label: string) {
     case "gummy":
       return (
         <span
-          className="inline-block text-xs font-black"
+          className="text-xs font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(180deg, #ffffff 0%, #f472b6 45%, #ec4899 100%)",
             WebkitBackgroundClip: "text",
@@ -78,7 +78,7 @@ function renderEffectPreview(effectId: string, label: string) {
     case "prism":
       return (
         <span
-          className="inline-block text-xs font-black"
+          className="text-xs font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(90deg, #a855f7 0%, #3b82f6 25%, #10b981 50%, #f59e0b 75%, #ef4444 100%)",
             WebkitBackgroundClip: "text",
@@ -105,7 +105,7 @@ function renderEffectPreview(effectId: string, label: string) {
     case "chrome":
       return (
         <span
-          className="inline-block text-xs font-black"
+          className="text-xs font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(180deg, #f8fafc 0%, #cbd5e1 35%, #475569 50%, #94a3b8 70%, #f1f5f9 100%)",
             WebkitBackgroundClip: "text",
@@ -121,7 +121,7 @@ function renderEffectPreview(effectId: string, label: string) {
     case "flame":
       return (
         <span
-          className="inline-block text-xs font-black"
+          className="text-xs font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(180deg, #fef08a 0%, #f97316 45%, #dc2626 100%)",
             WebkitBackgroundClip: "text",
@@ -137,7 +137,7 @@ function renderEffectPreview(effectId: string, label: string) {
     case "celestial":
       return (
         <span
-          className="inline-block text-xs font-black"
+          className="text-xs font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%)",
             WebkitBackgroundClip: "text",
@@ -364,7 +364,7 @@ export function DisplayNameStyleCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm font-bold">
+        <CardTitle className="gap-2 text-sm font-bold flex items-center">
           <IconTypography className="size-4 text-primary-vibrant" />
           {t("displayNameAndStyling")}
         </CardTitle>
@@ -372,23 +372,13 @@ export function DisplayNameStyleCard({
 
       <CardContent className="space-y-6">
         {/* Name, Pronouns & Status Row */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+        <div className="gap-4 sm:grid-cols-12 grid grid-cols-1">
           {/* Display Name */}
           <div className="sm:col-span-8">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="display-name">
-                  {t("displayName")}
-                </FieldLabel>
-                <Input
-                  id="display-name"
-                  type="text"
-                  value={displayName}
-                  disabled={disabled}
-                  onChange={(e) => onDisplayNameChange(e.target.value)}
-                  placeholder={username || t("yourCustomNamePlaceholder")}
-                  maxLength={32}
-                />
+                <FieldLabel htmlFor="display-name">{t("displayName")}</FieldLabel>
+                <Input id="display-name" type="text" value={displayName} disabled={disabled} onChange={(e) => onDisplayNameChange(e.target.value)} placeholder={username || t("yourCustomNamePlaceholder")} maxLength={32} />
               </Field>
             </FieldGroup>
           </div>
@@ -397,18 +387,8 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-4">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="pronouns">
-                  {t("pronouns")}
-                </FieldLabel>
-                <Input
-                  id="pronouns"
-                  type="text"
-                  value={pronouns}
-                  disabled={disabled}
-                  onChange={(e) => onPronounsChange?.(e.target.value)}
-                  placeholder={t("pronounsPlaceholder")}
-                  maxLength={24}
-                />
+                <FieldLabel htmlFor="pronouns">{t("pronouns")}</FieldLabel>
+                <Input id="pronouns" type="text" value={pronouns} disabled={disabled} onChange={(e) => onPronounsChange?.(e.target.value)} placeholder={t("pronounsPlaceholder")} maxLength={24} />
               </Field>
             </FieldGroup>
           </div>
@@ -417,28 +397,18 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-12">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="status-text">
-                  {t("status")}
-                </FieldLabel>
-                <Input
-                  id="status-text"
-                  type="text"
-                  value={statusText}
-                  disabled={disabled}
-                  onChange={(e) => onStatusTextChange?.(e.target.value)}
-                  placeholder={t("statusPlaceholder")}
-                  maxLength={128}
-                />
+                <FieldLabel htmlFor="status-text">{t("status")}</FieldLabel>
+                <Input id="status-text" type="text" value={statusText} disabled={disabled} onChange={(e) => onStatusTextChange?.(e.target.value)} placeholder={t("statusPlaceholder")} maxLength={128} />
               </Field>
             </FieldGroup>
           </div>
         </div>
 
         {/* Font & Effect Selectors (Dropdowns) */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="gap-4 sm:grid-cols-2 grid grid-cols-1">
           {/* Font Selector */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <div className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
               <IconTypography className="size-3.5 text-primary-vibrant" />
               <span>{t("font")}</span>
             </div>
@@ -448,7 +418,7 @@ export function DisplayNameStyleCard({
                   {(() => {
                     const fontPreset = FONT_PRESETS.find((p) => p.id === currentFont) || FONT_PRESETS[0]
                     return (
-                      <span className="truncate text-xs font-semibold" style={{ fontFamily: fontPreset?.family }}>
+                      <span className="text-xs font-semibold truncate" style={{ fontFamily: fontPreset?.family }}>
                         {fontPreset?.name}
                       </span>
                     )
@@ -469,7 +439,7 @@ export function DisplayNameStyleCard({
 
           {/* Text Effect Selector */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <div className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
               <IconSparkles className="size-3.5 text-primary-vibrant" />
               <span>{t("effect")}</span>
             </div>
@@ -502,16 +472,16 @@ export function DisplayNameStyleCard({
         </div>
 
         {/* Dynamic Color Controls based on Effect */}
-        <div className="space-y-4 border-t border-border/40 pt-1">
+        <div className="space-y-4 pt-1 border-t border-border/40">
           {/* 1. SINGLE COLOR PICKER (Solid, Neon, Toon, Gummy, Pop Color 1) */}
           {(currentEffect === "solid" || currentEffect === "neon" || currentEffect === "toon" || currentEffect === "gummy" || currentEffect === "pop") && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <div className="gap-1.5 text-xs font-semibold flex items-center text-foreground">
                   <IconColorSwatch className="size-3.5 text-primary-vibrant" />
                   <span>{currentEffect === "pop" ? t("chooseColorFace") : t("chooseColor")}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="gap-1.5 flex items-center">
                   <input
                     type="color"
                     disabled={disabled}
@@ -525,7 +495,7 @@ export function DisplayNameStyleCard({
               </div>
 
               {/* Color Preset Palette */}
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-2 flex flex-wrap">
                 {COLOR_PRESETS.map((col) => {
                   const isSelected = currentColor.toLowerCase() === col.value.toLowerCase()
                   return (
@@ -536,8 +506,8 @@ export function DisplayNameStyleCard({
                       onClick={() => onStyleChange({ ...style, color: col.value })}
                       title={col.name}
                       className={cn(
-                        "flex size-7 cursor-pointer items-center justify-center rounded-full border shadow-2xs transition-all",
-                        isSelected ? "scale-110 border-white ring-2 ring-primary ring-offset-2 ring-offset-background" : "border-border/60 hover:scale-105"
+                        "size-7 shadow-2xs flex cursor-pointer items-center justify-center rounded-full border transition-all",
+                        isSelected ? "border-white ring-primary scale-110 ring-2 ring-offset-2 ring-offset-background" : "border-border/60 hover:scale-105"
                       )}
                       style={{ backgroundColor: col.value }}
                     >
@@ -549,10 +519,10 @@ export function DisplayNameStyleCard({
 
               {/* Additional Pop Shadow Color */}
               {currentEffect === "pop" && (
-                <div className="space-y-2 border-t border-border/30 pt-2">
+                <div className="space-y-2 pt-2 border-t border-border/30">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">{t("shadow3dColor")}</span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="gap-1.5 flex items-center">
                       <input
                         type="color"
                         disabled={disabled}
@@ -606,8 +576,8 @@ export function DisplayNameStyleCard({
 
               {/* Gradient Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">Presets ({GRADIENT_PRESETS.length})</span>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                <span className="font-semibold text-[11px] text-(--color-grey-vibrant)">Presets ({GRADIENT_PRESETS.length})</span>
+                <div className="gap-2 sm:grid-cols-3 xl:grid-cols-4 grid grid-cols-2">
                   {GRADIENT_PRESETS.map((gp) => {
                     const gpColors = gp.colors || [gp.color1, gp.color2]
                     const isSelected = currentGradientColors.length === gpColors.length && currentGradientColors.every((c, i) => c.toLowerCase() === gpColors[i]?.toLowerCase())
@@ -627,17 +597,17 @@ export function DisplayNameStyleCard({
                           })
                         }}
                         className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected ? "border-primary bg-primary-vibrant/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
+                          "gap-2 rounded-xl p-2 flex cursor-pointer items-center border text-start transition-all",
+                          isSelected ? "border-primary shadow-2xs ring-primary/40 bg-primary-vibrant/10 ring-1" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
                         )}
                       >
                         <div
-                          className="size-4 shrink-0 rounded-full shadow-xs ring-1 ring-border/50"
+                          className="size-4 shadow-xs shrink-0 rounded-full ring-1 ring-border/50"
                           style={{
                             background: `linear-gradient(135deg, ${gpColors.join(", ")})`,
                           }}
                         />
-                        <span className="flex-1 truncate text-xs font-medium">{gp.name}</span>
+                        <span className="text-xs font-medium flex-1 truncate">{gp.name}</span>
                         {isSelected && <IconCheck className="size-3 shrink-0 text-primary-vibrant" />}
                       </button>
                     )
@@ -680,8 +650,8 @@ export function DisplayNameStyleCard({
 
               {/* Prism Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-(--color-grey-vibrant)">Presets ({PRISM_PRESETS.length})</span>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                <span className="font-semibold text-[11px] text-(--color-grey-vibrant)">Presets ({PRISM_PRESETS.length})</span>
+                <div className="gap-2 sm:grid-cols-3 xl:grid-cols-4 grid grid-cols-2">
                   {PRISM_PRESETS.map((pp) => {
                     const isSelected = currentPrismColors.length === pp.colors.length && currentPrismColors.every((c, i) => c.toLowerCase() === pp.colors[i]?.toLowerCase())
                     return (
@@ -698,17 +668,17 @@ export function DisplayNameStyleCard({
                           })
                         }}
                         className={cn(
-                          "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected ? "border-primary bg-primary-vibrant/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
+                          "gap-2 rounded-xl p-2 flex cursor-pointer items-center border text-start transition-all",
+                          isSelected ? "border-primary shadow-2xs ring-primary/40 bg-primary-vibrant/10 ring-1" : "border-border/60 bg-background/40 hover:border-border hover:bg-(--accent)/30"
                         )}
                       >
                         <div
-                          className="h-3 w-8 shrink-0 rounded-full shadow-xs ring-1 ring-border/50"
+                          className="h-3 w-8 shadow-xs shrink-0 rounded-full ring-1 ring-border/50"
                           style={{
                             background: `linear-gradient(90deg, ${pp.colors.join(", ")})`,
                           }}
                         />
-                        <span className="flex-1 truncate text-xs font-medium">{pp.name}</span>
+                        <span className="text-xs font-medium flex-1 truncate">{pp.name}</span>
                         {isSelected && <IconCheck className="size-3 shrink-0 text-primary-vibrant" />}
                       </button>
                     )

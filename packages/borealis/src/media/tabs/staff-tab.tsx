@@ -172,11 +172,11 @@ export function StaffTab({ staff }: StaffTabProps) {
   }, [staff])
 
   if (staff.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noStaff")}</div>
+    return <div className="rounded-2xl p-8 text-sm border border-dashed border-border/60 text-center text-grey-vibrant">{t("noStaff")}</div>
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="gap-8 flex flex-col">
       {groupedStaff.map((group) => (
         <BorealisCardGroup key={group.key} title={group.title} rowCount={1} dragFree expandable variant="none">
           {group.items.map((member) => (

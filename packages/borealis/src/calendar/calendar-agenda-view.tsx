@@ -38,8 +38,8 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
 
   if (groupedByDate.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-(--border) p-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-(--accent) text-(--color-grey-vibrant)">
+      <div className="gap-3 rounded-3xl p-12 flex flex-1 flex-col items-center justify-center border border-dashed border-(--border) text-center">
+        <div className="size-12 rounded-2xl flex items-center justify-center bg-(--accent) text-(--color-grey-vibrant)">
           <IconCalendarEvent className="size-6" />
         </div>
         <div className="space-y-1">
@@ -51,7 +51,7 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="gap-6 flex flex-1 flex-col">
       {groupedByDate.map(({ date, items: groupItems }) => {
         const isCurrentDay = isSameDay(date, today)
         const dateString = date.toLocaleDateString(undefined, {
@@ -62,16 +62,16 @@ export function CalendarAgendaView({ items, titlePreference }: CalendarAgendaVie
         })
 
         return (
-          <div key={date.toISOString()} className="flex flex-col gap-2.5">
+          <div key={date.toISOString()} className="gap-2.5 flex flex-col">
             {/* Date Section Header */}
-            <div className="flex items-center gap-2.5">
+            <div className="gap-2.5 flex items-center">
               <h3 className="text-sm font-bold text-(--foreground)">{dateString}</h3>
               {isCurrentDay && <Badge>{t("today")}</Badge>}
               <span className="text-xs text-(--color-grey-vibrant)">({groupItems.length})</span>
             </div>
 
             {/* List of items */}
-            <div className="flex flex-col gap-2">
+            <div className="gap-2 flex flex-col">
               {groupItems.map((item) => (
                 <CalendarItemCard key={item.id} item={item} variant="agenda" titlePreference={titlePreference} />
               ))}

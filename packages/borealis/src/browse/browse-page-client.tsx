@@ -179,14 +179,7 @@ export function BrowsePageClient() {
 
     setIsSearchingExternal(true)
     try {
-      const items = await searchCategoryMedia(
-        activeCategory,
-        debouncedQuery,
-        undefined,
-        mediaTitlePreference,
-        activeCategory === "music" ? musicType : undefined,
-        true
-      )
+      const items = await searchCategoryMedia(activeCategory, debouncedQuery, undefined, mediaTitlePreference, activeCategory === "music" ? musicType : undefined, true)
 
       startTransition(() => {
         setSearchResults((prev) => {
@@ -223,7 +216,7 @@ export function BrowsePageClient() {
 
   return (
     <div className="flex w-full flex-1 flex-col bg-(--background) text-(--foreground)">
-      <main className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
+      <main className="gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8 mx-auto flex w-full max-w-[84rem] flex-1 flex-col">
         <h1 className="sr-only">
           {t("title")} - {categoryLabel}
         </h1>
@@ -239,34 +232,22 @@ export function BrowsePageClient() {
             onClear={handleClear}
             onSwitchCategory={handleSelectCategory}
             isLoading={isSearching}
-            showExternalButton={
-              !isSearching &&
-              debouncedQuery.length >= 2 &&
-              ["anime", "manga", "movies", "tv", "games", "books", "music"].includes(activeCategory)
-            }
+            showExternalButton={!isSearching && debouncedQuery.length >= 2 && ["anime", "manga", "movies", "tv", "games", "books", "music"].includes(activeCategory)}
             isSearchingExternal={isSearchingExternal}
             isExternalDisabled={hasSearchedExternal}
             onSearchExternal={handleSearchExternal}
           />
 
           {activeCategory === "music" && (
-            <div className="flex items-center justify-center pt-0.5">
+            <div className="pt-0.5 flex items-center justify-center">
               <ButtonGroup size="xs" attached aria-label={t("filterByType")}>
                 <Button variant={musicType === "all" ? "primary" : "outline"} onClick={() => handleSelectMusicType("all")}>
                   {t("all")}
                 </Button>
-                <Button
-                  variant={musicType === "tracks" ? "primary" : "outline"}
-                  startIcon={<IconMusic className="size-3.5" aria-hidden="true" />}
-                  onClick={() => handleSelectMusicType("tracks")}
-                >
+                <Button variant={musicType === "tracks" ? "primary" : "outline"} startIcon={<IconMusic className="size-3.5" aria-hidden="true" />} onClick={() => handleSelectMusicType("tracks")}>
                   {t("tracks")}
                 </Button>
-                <Button
-                  variant={musicType === "albums" ? "primary" : "outline"}
-                  startIcon={<IconDisc className="size-3.5" aria-hidden="true" />}
-                  onClick={() => handleSelectMusicType("albums")}
-                >
+                <Button variant={musicType === "albums" ? "primary" : "outline"} startIcon={<IconDisc className="size-3.5" aria-hidden="true" />} onClick={() => handleSelectMusicType("albums")}>
                   {t("albums")}
                 </Button>
               </ButtonGroup>
@@ -284,17 +265,9 @@ export function BrowsePageClient() {
           />
         </Card>
 
-        <div className="mx-auto w-full max-w-6xl">
+        <div className="max-w-6xl mx-auto w-full">
           {debouncedQuery.length >= 2 ? (
-            <BrowseSearchResults
-              results={searchResults}
-              query={debouncedQuery}
-              category={activeCategory}
-              categoryLabel={categoryLabel}
-              isLoading={isSearching}
-              onVisit={handleVisit}
-              musicType={musicType}
-            />
+            <BrowseSearchResults results={searchResults} query={debouncedQuery} category={activeCategory} categoryLabel={categoryLabel} isLoading={isSearching} onVisit={handleVisit} musicType={musicType} />
           ) : (
             <BrowseVisitedGrid
               items={isLoaded ? currentCategoryHistory.recentBrowseVisits : []}

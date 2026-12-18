@@ -64,7 +64,7 @@ export function MediaListStatusBadge({ status, mediaType, showDot = false, showI
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border border-(--frost-border) bg-(--frost-bg) font-mono font-bold uppercase shadow-xs [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] transition-colors select-none",
+        "gap-1.5 font-bold shadow-xs inline-flex items-center rounded-md border border-(--frost-border) bg-(--frost-bg) font-mono uppercase [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))] transition-colors select-none",
         color,
         size === "sm" && "px-1.5 py-0.5 text-[10px]",
         size === "md" && "px-2 py-1 text-xs",

@@ -13,14 +13,5 @@ export type SidebarHeaderProps = React.ComponentPropsWithoutRef<"div">
  * Sticky top header slot inside {@link Sidebar}.
  */
 export function SidebarHeader({ className, ...props }: SidebarHeaderProps) {
-  return (
-    <div
-      data-slot="sidebar-header"
-      className={cn(
-        "flex shrink-0 flex-col gap-2 border-b border-(--border) p-2.5",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="sidebar-header" className={cn("gap-2 p-2.5 flex shrink-0 flex-col border-b border-(--border)", className)} {...props} />
 }

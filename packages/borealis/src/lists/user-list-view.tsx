@@ -1165,10 +1165,7 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
         statusText={profileToDisplay?.statusText}
         className="shrink-0"
         rightContent={
-          <Tabs
-            value={!isOwner && activeTab === "insights" ? "list" : activeTab}
-            onValueChange={(v) => handleTabChange(v as ListViewTab)}
-          >
+          <Tabs value={!isOwner && activeTab === "insights" ? "list" : activeTab} onValueChange={(v) => handleTabChange(v as ListViewTab)}>
             <TabsList variant="pill" size="s" aria-label={t("viewSwitcher")}>
               <TabsTrigger value="list">{t("tabList")}</TabsTrigger>
               <TabsTrigger value="comments">{t("tabComments")}</TabsTrigger>
@@ -1181,11 +1178,11 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
       />
 
       {/* 2. Main Content Area */}
-      <main className="mx-auto w-full max-w-[84rem] flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <main className="space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 mx-auto w-full max-w-[84rem] flex-1">
         {/* Control Bar (only on List view) */}
         {activeTab === "list" && (
           <UserListToolbar
-            className="sticky top-2 z-30"
+            className="top-2 sticky z-30"
             mediaType={mediaType}
             activeTab={activeTab}
             onTabChange={handleTabChange}
@@ -1201,14 +1198,7 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
             facets={facets}
             action={
               mediaType === "other" && isOwner ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="s"
-                  startIcon={<IconPlus className="size-3.5" />}
-                  onClick={() => setIsCreateDialogOpen(true)}
-                  className="rounded-full"
-                >
+                <Button type="button" variant="outline" size="s" startIcon={<IconPlus className="size-3.5" />} onClick={() => setIsCreateDialogOpen(true)} className="rounded-full">
                   Create Item
                 </Button>
               ) : undefined
@@ -1216,7 +1206,7 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
           />
         )}
 
-        <div className="mx-auto w-full max-w-6xl">
+        <div className="max-w-6xl mx-auto w-full">
           {/* Media Grid when List is selected */}
           {activeTab === "list" && (
             <MediaListGrid
@@ -1250,15 +1240,7 @@ export function UserListView({ username, userId, mediaType, initialProfile }: Us
           {activeTab === "stats" && <MediaStatsTab username={username} userId={targetUserId} mediaType={mediaType} />}
 
           {/* Owner Insights Tab */}
-          {activeTab === "insights" && isOwner && (
-            <ListInsightsTab
-              mediaType={mediaType}
-              items={items}
-              isLoadingList={isLoading}
-              mediaTitlePreference={mediaTitlePreference}
-              onItemUpdated={handleItemUpdated}
-            />
-          )}
+          {activeTab === "insights" && isOwner && <ListInsightsTab mediaType={mediaType} items={items} isLoadingList={isLoading} mediaTitlePreference={mediaTitlePreference} onItemUpdated={handleItemUpdated} />}
         </div>
 
         {/* Create Custom Item Modal */}

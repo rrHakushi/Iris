@@ -21,22 +21,18 @@ const DEFAULT_MAX_VISIBLE = 4
 /**
  * Class-variance-authority definition for {@link Dock}.
  */
-export const dockVariants = cva(
-  "pointer-events-auto flex items-center gap-1 rounded-full border p-1.5 shadow-(--shadow-lg) transition-all duration-200",
-  {
-    variants: {
-      effect: {
-        none: "border-(--border) bg-(--surface) text-(--foreground)",
-        frost:
-          "border-(--frost-border) bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "border-(--border) bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] text-(--foreground) [backdrop-filter:blur(var(--blur-med))]",
-      },
+export const dockVariants = cva("gap-1 p-1.5 pointer-events-auto flex items-center rounded-full border shadow-(--shadow-lg) transition-all duration-200", {
+  variants: {
+    effect: {
+      none: "border-(--border) bg-(--surface) text-(--foreground)",
+      frost: "border-(--frost-border) bg-(--frost-bg) text-(--foreground) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+      blur: "border-(--border) bg-[color-mix(in_srgb,var(--surface)_65%,transparent)] text-(--foreground) [backdrop-filter:blur(var(--blur-med))]",
     },
-    defaultVariants: {
-      effect: "frost",
-    },
-  }
-)
+  },
+  defaultVariants: {
+    effect: "frost",
+  },
+})
 
 /**
  * Props accepted by {@link Dock}.
@@ -65,43 +61,26 @@ export type DockProps = React.ComponentPropsWithoutRef<"nav"> &
     onNavigate?: (item: DockItemData) => void
   }
 
-function DockOverflowMenu({
-  items,
-  pathname,
-  onNavigate,
-}: {
-  items: DockItemData[]
-  pathname?: string
-  onNavigate?: (item: DockItemData) => void
-}) {
+function DockOverflowMenu({ items, pathname, onNavigate }: { items: DockItemData[]; pathname?: string; onNavigate?: (item: DockItemData) => void }) {
   const [open, setOpen] = React.useState(false)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        variant="ghost"
-        size="s"
-        className="h-12 min-w-14 flex-col gap-0.5 rounded-full px-2.5 text-(--foreground)/75 hover:text-(--foreground)"
-      >
+      <PopoverTrigger variant="ghost" size="s" className="h-12 min-w-14 gap-0.5 px-2.5 flex-col rounded-full text-(--foreground)/75 hover:text-(--foreground)">
         <IconDots className="size-5" aria-hidden="true" />
-        <span className="text-[10px] leading-tight font-medium">More</span>
+        <span className="leading-tight font-medium text-[10px]">More</span>
       </PopoverTrigger>
       <PopoverContent side="top" align="end" className="w-56 p-2">
-        <div className="flex flex-col gap-1">
+        <div className="gap-1 flex flex-col">
           {items.map((item, idx) => {
-            const active =
-              item.isActive !== undefined
-                ? item.isActive
-                : isSidebarHrefActive(pathname, item.href)
+            const active = item.isActive !== undefined ? item.isActive : isSidebarHrefActive(pathname, item.href)
             const rowClass = cn(
-              "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-(--radius-md) px-2.5 text-start text-xs font-medium transition-colors",
-              active
-                ? "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,transparent)] font-semibold text-(--color-primary-vibrant)"
-                : "text-(--foreground) hover:bg-(--accent)"
+              "h-9 gap-2 px-2.5 text-xs font-medium flex w-full cursor-pointer items-center justify-between rounded-(--radius-md) text-start transition-colors",
+              active ? "font-semibold bg-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,transparent)] text-(--color-primary-vibrant)" : "text-(--foreground) hover:bg-(--accent)"
             )
             const inner = (
               <>
-                <span className="flex min-w-0 items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+                <span className="min-w-0 gap-2 [&_svg]:size-4 flex items-center [&_svg]:shrink-0">
                   {item.icon}
                   <span className="truncate">{item.label}</span>
                 </span>
@@ -150,24 +129,8 @@ function DockOverflowMenu({
 /**
  * Floating mobile/app navigation dock with glass effects, long-press sub-menus, overflow popover, and scroll visibility.
  */
-export function Dock({
-  items,
-  pathname,
-  maxVisible = DEFAULT_MAX_VISIBLE,
-  effect = "frost",
-  position = "bottom",
-  hideOnScroll = false,
-  isPreview = false,
-  leading,
-  trailing,
-  onNavigate,
-  className,
-  ...props
-}: DockProps) {
-  const visibleByScroll = useDockScrollVisibility(
-    hideOnScroll && !isPreview,
-    pathname
-  )
+export function Dock({ items, pathname, maxVisible = DEFAULT_MAX_VISIBLE, effect = "frost", position = "bottom", hideOnScroll = false, isPreview = false, leading, trailing, onNavigate, className, ...props }: DockProps) {
+  const visibleByScroll = useDockScrollVisibility(hideOnScroll && !isPreview, pathname)
 
   const primaryItems = items.slice(0, maxVisible)
   const overflowItems = items.slice(maxVisible)
@@ -179,14 +142,9 @@ export function Dock({
       data-position={position}
       data-visible={visibleByScroll ? "true" : "false"}
       className={cn(
-        isPreview
-          ? "relative mx-auto w-fit max-w-full"
-          : "pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4",
+        isPreview ? "relative mx-auto w-fit max-w-full" : "inset-x-0 px-4 pointer-events-none fixed z-40 flex justify-center",
         !isPreview && (position === "top" ? "top-4" : "bottom-4"),
-        !visibleByScroll &&
-          (position === "top"
-            ? "-translate-y-24 opacity-0"
-            : "translate-y-24 opacity-0"),
+        !visibleByScroll && (position === "top" ? "-translate-y-24 opacity-0" : "translate-y-24 opacity-0"),
         "transition-all duration-200",
         className
       )}
@@ -195,21 +153,9 @@ export function Dock({
       <div className={dockVariants({ effect })}>
         {leading}
         {primaryItems.map((item, idx) => (
-          <DockItem
-            key={item.id ?? item.label ?? idx}
-            item={item}
-            pathname={pathname}
-            onNavigate={onNavigate}
-            isPreview={isPreview}
-          />
+          <DockItem key={item.id ?? item.label ?? idx} item={item} pathname={pathname} onNavigate={onNavigate} isPreview={isPreview} />
         ))}
-        {overflowItems.length > 0 ? (
-          <DockOverflowMenu
-            items={overflowItems}
-            pathname={pathname}
-            onNavigate={onNavigate}
-          />
-        ) : null}
+        {overflowItems.length > 0 ? <DockOverflowMenu items={overflowItems} pathname={pathname} onNavigate={onNavigate} /> : null}
         {trailing}
       </div>
     </nav>

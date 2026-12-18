@@ -5,10 +5,7 @@ export function isReliquarySlot(val: unknown): val is ReliquarySlot {
   return typeof val === "object" && val !== null && "$slot" in val
 }
 
-export function resolveProps(
-  rawProps: Record<string, ReliquaryPropValue> | undefined,
-  renderSubtree: (node: unknown) => React.ReactNode
-): Record<string, unknown> {
+export function resolveProps(rawProps: Record<string, ReliquaryPropValue> | undefined, renderSubtree: (node: unknown) => React.ReactNode): Record<string, unknown> {
   if (!rawProps) return {}
   const resolved: Record<string, unknown> = {}
 

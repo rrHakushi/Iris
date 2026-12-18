@@ -17,11 +17,11 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
   if (!infoboxes || infoboxes.length === 0) return null
 
   return (
-    <aside className={cn("w-full shrink-0 space-y-4 lg:w-80", className)} aria-label={t("knowledgePanel")}>
+    <aside className={cn("space-y-4 lg:w-80 w-full shrink-0", className)} aria-label={t("knowledgePanel")}>
       {infoboxes.map((ib, idx) => (
         <Card key={`${ib.infobox}-${idx}`} className="gap-3.5 p-4 text-start">
           {ib.img_src && (
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-(--accent)/40">
+            <div className="aspect-video rounded-xl relative w-full overflow-hidden bg-(--accent)/40">
               <img
                 src={ib.img_src}
                 alt={ib.infobox}
@@ -35,12 +35,12 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
           )}
 
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs text-(--color-grey-vibrant)">
+            <div className="gap-1.5 text-xs flex items-center text-(--color-grey-vibrant)">
               <IconInfoCircle className="size-3.5 shrink-0" />
               <span className="font-medium">{t("knowledgePanel")}</span>
             </div>
             <h3 className="text-base leading-snug font-bold text-(--foreground)">{ib.infobox}</h3>
-            {ib.content && <p className="mt-1 line-clamp-6 text-xs leading-relaxed text-(--color-grey-vibrant)">{ib.content}</p>}
+            {ib.content && <p className="mt-1 text-xs leading-relaxed line-clamp-6 text-(--color-grey-vibrant)">{ib.content}</p>}
           </div>
 
           {ib.attributes && ib.attributes.length > 0 && (
@@ -53,9 +53,9 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
                   const value = attr.value || ""
                   if (!label && !value) return null
                   return (
-                    <div key={aIdx} className="flex justify-between gap-2">
+                    <div key={aIdx} className="gap-2 flex justify-between">
                       <span className="shrink-0 text-(--color-grey-vibrant)">{label}</span>
-                      <span className="text-end font-medium break-all text-(--foreground)">{typeof value === "string" ? value : JSON.stringify(value)}</span>
+                      <span className="font-medium text-end break-all text-(--foreground)">{typeof value === "string" ? value : JSON.stringify(value)}</span>
                     </div>
                   )
                 })}
@@ -66,15 +66,11 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, classNam
           {ib.urls && ib.urls.length > 0 && (
             <>
               <Separator />
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-2 flex flex-wrap">
                 {ib.urls.map((u, uIdx) => {
                   if (!u || !u.url) return null
                   return (
-                    <a
-                      key={uIdx}
-                      href={u.url}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-(--color-primary-vibrant) hover:underline"
-                    >
+                    <a key={uIdx} href={u.url} className="gap-1 text-xs font-medium inline-flex items-center text-(--color-primary-vibrant) hover:underline">
                       <span>{u.title || t("reference")}</span>
                       <IconExternalLink className="size-3" />
                     </a>

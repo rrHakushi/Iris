@@ -63,14 +63,14 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
 
     if (avatarOnly) {
       return (
-        <div ref={ref} {...props} className={cn("relative isolate flex size-9 shrink-0 items-center justify-center rounded-full select-none", className)}>
-          <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
+        <div ref={ref} {...props} className={cn("size-9 relative isolate flex shrink-0 items-center justify-center rounded-full select-none", className)}>
+          <Avatar className={cn("size-9 shadow-xs border border-border/60", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
-            <AvatarFallback className="bg-primary-vibrant/10 text-xs font-bold text-primary-vibrant uppercase">{initial}</AvatarFallback>
+            <AvatarFallback className="text-xs font-bold bg-primary-vibrant/10 text-primary-vibrant uppercase">{initial}</AvatarFallback>
             {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt={t("avatarFrameAlt")} /> : null}
           </Avatar>
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary-vibrant px-1 text-[8px] font-bold text-primary-vibrant-foreground">
+            <span className="-top-1 -right-1 h-4 min-w-4 px-1 font-bold text-primary-vibrant-foreground absolute z-20 flex items-center justify-center rounded-full border border-background bg-primary-vibrant text-[8px]">
               {NumberUtils.formatBadge(unreadCount, 2)}
             </span>
           )}
@@ -82,40 +82,40 @@ export const IrisSidebarUserCard = React.forwardRef<HTMLDivElement, IrisSidebarU
       <div
         ref={ref}
         {...props}
-        className={cn("relative isolate flex items-center gap-3 overflow-hidden rounded-xl border border-(--border) bg-(--surface)/80 px-3 py-2 normal-case backdrop-blur-xl transition-all duration-300 select-none", className)}
+        className={cn("gap-3 rounded-xl px-3 py-2 backdrop-blur-xl relative isolate flex items-center overflow-hidden border border-(--border) bg-(--surface)/80 normal-case transition-all duration-300 select-none", className)}
       >
         {/* Background nameplate image & gradient overlay */}
         {activeNameplate && (
           <>
-            <div className="absolute inset-0 z-0 bg-cover bg-center" style={{ backgroundImage: `url(${activeNameplate})` }} />
-            <div className="absolute inset-0 z-0 bg-linear-to-r from-black/90 via-black/75 to-black/20" />
+            <div className="inset-0 absolute z-0 bg-cover bg-center" style={{ backgroundImage: `url(${activeNameplate})` }} />
+            <div className="inset-0 from-black/90 via-black/75 to-black/20 absolute z-0 bg-linear-to-r" />
           </>
         )}
 
         {/* Avatar & optional unread badge & avatar frame */}
         <div className="relative z-10 flex shrink-0 items-center justify-center">
-          <Avatar className={cn("size-9 border border-border/60 shadow-xs", avatarClassName)}>
+          <Avatar className={cn("size-9 shadow-xs border border-border/60", avatarClassName)}>
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={nameToShow} /> : null}
-            <AvatarFallback className="bg-primary-vibrant/10 text-xs font-bold text-primary-vibrant uppercase">{initial}</AvatarFallback>
+            <AvatarFallback className="text-xs font-bold bg-primary-vibrant/10 text-primary-vibrant uppercase">{initial}</AvatarFallback>
             {isValidFrameUrl(avatarFrame) ? <AvatarFrame src={avatarFrame} alt={t("avatarFrameAlt")} /> : null}
           </Avatar>
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary-vibrant px-1 text-[8px] font-bold text-primary-vibrant-foreground">
+            <span className="-top-1 -right-1 h-4 min-w-4 px-1 font-bold text-primary-vibrant-foreground absolute z-20 flex items-center justify-center rounded-full border border-background bg-primary-vibrant text-[8px]">
               {NumberUtils.formatBadge(unreadCount, 2)}
             </span>
           )}
         </div>
 
         {/* User Info */}
-        <div className="z-10 ml-1 grid min-w-0 flex-1 text-left leading-tight">
-          <span className={cn("truncate text-xs font-bold", activeNameplate ? "text-white drop-shadow-md" : "text-foreground", effectClasses)} style={customStyle}>
+        <div className="ml-1 min-w-0 leading-tight z-10 grid flex-1 text-left">
+          <span className={cn("text-xs font-bold truncate", activeNameplate ? "text-white drop-shadow-md" : "text-foreground", effectClasses)} style={customStyle}>
             {nameToShow}
           </span>
-          <span className={cn("mt-0.5 truncate text-[10px] font-medium", activeNameplate ? "text-zinc-200 drop-shadow-sm" : "text-grey-vibrant")}>{statusText || (username ? `@${username}` : email || "")}</span>
+          <span className={cn("mt-0.5 font-medium truncate text-[10px]", activeNameplate ? "text-zinc-200 drop-shadow-sm" : "text-grey-vibrant")}>{statusText || (username ? `@${username}` : email || "")}</span>
         </div>
 
         {/* Optional Chevrons */}
-        {showChevrons && <IconSelector className={cn("z-10 ml-auto size-4 shrink-0", sidebarCardBackgroundUrl ? "text-zinc-200 drop-shadow-sm" : "text-grey-vibrant/70")} />}
+        {showChevrons && <IconSelector className={cn("size-4 z-10 ml-auto shrink-0", sidebarCardBackgroundUrl ? "text-zinc-200 drop-shadow-sm" : "text-grey-vibrant/70")} />}
       </div>
     )
   }

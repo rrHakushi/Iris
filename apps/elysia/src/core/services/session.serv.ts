@@ -78,11 +78,7 @@ export abstract class SessionServ {
   /**
    * Generates a new access + refresh token pair for an existing session, updates DB, and updates Redis caches.
    */
-  private static async issueRotatedTokens(
-    session: { id: string; userId: string; accessTokenHash: string },
-    oldRefreshHash: string,
-    request: Request
-  ): Promise<IssuedSessionPair> {
+  private static async issueRotatedTokens(session: { id: string; userId: string; accessTokenHash: string }, oldRefreshHash: string, request: Request): Promise<IssuedSessionPair> {
     const newAccessToken = generateOpaqueToken(TOKEN_PREFIX.SESSION_ACCESS, OAUTH_BYTES.DEFAULT_TOKEN)
     const newRefreshToken = generateOpaqueToken(TOKEN_PREFIX.SESSION_REFRESH, OAUTH_BYTES.DEFAULT_TOKEN)
     const newAccessHash = sha256Hex(newAccessToken)

@@ -360,7 +360,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
   useEffect(() => {
     setFooterContent?.(
       <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           {isDirty && (
             <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
               {t("unsavedChanges")}
@@ -368,7 +368,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="gap-2 flex items-center">
           <Button type="button" variant="ghost" disabled={!isDirty || isSaving} onClick={handleResetAll}>
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             <span>{t("reset")}</span>
@@ -397,12 +397,12 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
   }, [isDirty, isSaving, handleResetAll, handleSave, setFooterContent, t])
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
+    <div className="animate-in space-y-6 pb-6 fade-in-50 w-full flex-1 duration-200">
       {/* 1. Position Selector Grid */}
-      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
+      <Card className="shadow-xs border border-border/70 bg-(--surface)/60">
         <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
+          <div className="gap-2.5 flex flex-wrap items-center justify-between">
+            <div className="gap-2 flex items-center">
               <IconAdjustmentsHorizontal className="size-4.5 shrink-0 text-primary-vibrant" aria-hidden="true" />
               <CardTitle className="text-sm font-semibold whitespace-nowrap">{t("position")}</CardTitle>
             </div>
@@ -415,7 +415,7 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
         </CardHeader>
 
         <CardContent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="gap-3 sm:grid-cols-2 lg:grid-cols-4 grid grid-cols-1">
             {POSITION_OPTIONS.map((opt) => {
               const Icon = opt.icon
               const isSelected = tempPosition === opt.id
@@ -426,55 +426,55 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
                   type="button"
                   onClick={() => handleSelectPosition(opt.id)}
                   className={cn(
-                    "group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-4 text-start transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                    isSelected ? "border-primary bg-primary-vibrant/10 shadow-sm ring-1 ring-primary/30" : "border-border/70 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
+                    "group gap-3 rounded-2xl p-4 relative flex cursor-pointer flex-col items-start border text-start transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+                    isSelected ? "border-primary ring-primary/30 bg-primary-vibrant/10 shadow-sm ring-1" : "border-border/70 bg-(--accent)/20 hover:border-border hover:bg-(--accent)/40"
                   )}
                 >
                   {/* Visual Layout Mockup Diagram */}
-                  <div className="flex h-20 w-full items-center justify-center rounded-xl border border-border/60 bg-background/80 p-2 shadow-inner">
+                  <div className="h-20 rounded-xl p-2 shadow-inner flex w-full items-center justify-center border border-border/60 bg-background/80">
                     <div className="relative flex h-full w-full overflow-hidden rounded-lg border border-border/70 bg-(--accent)/40">
                       {opt.id === "left" && (
                         <div className="flex size-full flex-row">
-                          <div className="h-full w-1/4 rounded-s-md border-e border-primary/40 bg-primary-vibrant/30" />
-                          <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-(--color-grey-vibrant)/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-(--color-grey-vibrant)/15" />
+                          <div className="border-primary/40 h-full w-1/4 rounded-s-md border-e bg-primary-vibrant/30" />
+                          <div className="gap-1 p-1 flex flex-1 flex-col">
+                            <div className="h-2 rounded-xs w-3/4 bg-(--color-grey-vibrant)/20" />
+                            <div className="h-2 rounded-xs w-1/2 bg-(--color-grey-vibrant)/15" />
                           </div>
                         </div>
                       )}
 
                       {opt.id === "right" && (
                         <div className="flex size-full flex-row">
-                          <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-(--color-grey-vibrant)/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-(--color-grey-vibrant)/15" />
+                          <div className="gap-1 p-1 flex flex-1 flex-col">
+                            <div className="h-2 rounded-xs w-3/4 bg-(--color-grey-vibrant)/20" />
+                            <div className="h-2 rounded-xs w-1/2 bg-(--color-grey-vibrant)/15" />
                           </div>
-                          <div className="h-full w-1/4 rounded-e-md border-s border-primary/40 bg-primary-vibrant/30" />
+                          <div className="border-primary/40 h-full w-1/4 rounded-e-md border-s bg-primary-vibrant/30" />
                         </div>
                       )}
 
                       {opt.id === "top" && (
                         <div className="flex size-full flex-col">
-                          <div className="flex h-1/3 w-full items-center gap-1 rounded-t-md border-b border-primary/40 bg-primary-vibrant/30 px-1">
+                          <div className="gap-1 border-primary/40 px-1 flex h-1/3 w-full items-center rounded-t-md border-b bg-primary-vibrant/30">
                             <div className="size-1.5 rounded-full bg-primary-vibrant" />
-                            <div className="h-1.5 w-1/3 rounded-xs bg-primary-vibrant/50" />
+                            <div className="h-1.5 rounded-xs w-1/3 bg-primary-vibrant/50" />
                           </div>
-                          <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-(--color-grey-vibrant)/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-(--color-grey-vibrant)/15" />
+                          <div className="gap-1 p-1 flex flex-1 flex-col">
+                            <div className="h-2 rounded-xs w-3/4 bg-(--color-grey-vibrant)/20" />
+                            <div className="h-2 rounded-xs w-1/2 bg-(--color-grey-vibrant)/15" />
                           </div>
                         </div>
                       )}
 
                       {opt.id === "bottom" && (
                         <div className="flex size-full flex-col">
-                          <div className="flex flex-1 flex-col gap-1 p-1">
-                            <div className="h-2 w-3/4 rounded-xs bg-(--color-grey-vibrant)/20" />
-                            <div className="h-2 w-1/2 rounded-xs bg-(--color-grey-vibrant)/15" />
+                          <div className="gap-1 p-1 flex flex-1 flex-col">
+                            <div className="h-2 rounded-xs w-3/4 bg-(--color-grey-vibrant)/20" />
+                            <div className="h-2 rounded-xs w-1/2 bg-(--color-grey-vibrant)/15" />
                           </div>
-                          <div className="flex h-1/3 w-full items-center gap-1 rounded-b-md border-t border-primary/40 bg-primary-vibrant/30 px-1">
+                          <div className="gap-1 border-primary/40 px-1 flex h-1/3 w-full items-center rounded-b-md border-t bg-primary-vibrant/30">
                             <div className="size-1.5 rounded-full bg-primary-vibrant" />
-                            <div className="h-1.5 w-1/3 rounded-xs bg-primary-vibrant/50" />
+                            <div className="h-1.5 rounded-xs w-1/3 bg-primary-vibrant/50" />
                           </div>
                         </div>
                       )}
@@ -483,15 +483,20 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
 
                   {/* Header & Title */}
                   <div className="flex w-full items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className={cn("flex size-7 items-center justify-center rounded-lg transition-colors", isSelected ? "bg-primary-vibrant text-primary-vibrant-foreground" : "bg-(--accent) text-(--color-grey-vibrant) group-hover:text-foreground")}>
+                    <div className="gap-2 flex items-center">
+                      <div
+                        className={cn(
+                          "size-7 flex items-center justify-center rounded-lg transition-colors",
+                          isSelected ? "text-primary-vibrant-foreground bg-primary-vibrant" : "bg-(--accent) text-(--color-grey-vibrant) group-hover:text-foreground"
+                        )}
+                      >
                         <Icon className="size-4" />
                       </div>
                       <span className="text-xs font-semibold text-foreground">{t(opt.labelKey)}</span>
                     </div>
 
                     {isSelected && (
-                      <Badge className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-vibrant p-0 text-primary-vibrant-foreground">
+                      <Badge className="size-5 p-0 text-primary-vibrant-foreground flex shrink-0 items-center justify-center rounded-full bg-primary-vibrant">
                         <IconCheck className="size-3 stroke-[3]" />
                       </Badge>
                     )}
@@ -504,25 +509,25 @@ export function SidebarSettingsTab({ setFooterContent }: SettingsTabProps): Reac
       </Card>
 
       {/* 2. Desktop Sidebar Layout & Available Inventory */}
-      <Card className="border border-border/70 bg-(--surface)/60 shadow-xs">
+      <Card className="shadow-xs border border-border/70 bg-(--surface)/60">
         <CardHeader className="pb-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
+          <div className="gap-3 sm:flex-row sm:items-center sm:justify-between flex flex-col">
+            <div className="gap-2 flex items-center">
               <IconLayoutSidebar className="size-4.5 text-primary-vibrant" />
               <CardTitle className="text-sm font-semibold">{t("sidebarLayout")}</CardTitle>
             </div>
 
             {/* App Selector Tabs */}
             {allAppConfigs.length > 1 && (
-              <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-(--accent)/40 p-1">
+              <div className="gap-1 rounded-xl p-1 flex items-center border border-border/70 bg-(--accent)/40">
                 {allAppConfigs.map((app) => (
                   <button
                     key={app.appId}
                     type="button"
                     onClick={() => setActiveAppId(app.appId)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                      activeAppId === app.appId ? "bg-background font-bold text-foreground shadow-2xs" : "text-(--color-grey-vibrant) hover:text-foreground"
+                      "gap-1.5 px-2.5 py-1 text-xs font-medium flex cursor-pointer items-center rounded-lg transition-all select-none",
+                      activeAppId === app.appId ? "font-bold shadow-2xs bg-background text-foreground" : "text-(--color-grey-vibrant) hover:text-foreground"
                     )}
                   >
                     <IconApps className="size-3.5" />

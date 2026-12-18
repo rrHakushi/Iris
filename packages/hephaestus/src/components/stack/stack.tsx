@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils"
 /**
  * Class-variance-authority definition for {@link Stack}.
  */
-export const stackVariants = cva("flex min-w-0", {
+export const stackVariants = cva("min-w-0 flex", {
   variants: {
     direction: {
       column: "flex-col",
@@ -73,9 +73,7 @@ export type StackJustify = "start" | "center" | "end" | "between" | "around"
 /**
  * Props accepted by {@link Stack}.
  */
-export interface StackProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof stackVariants> {
+export interface StackProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof stackVariants> {
   /** Flex axis direction. Defaults to `"column"`. */
   direction?: StackDirection
   /** Spacing between children. Defaults to `"m"`. */
@@ -95,27 +93,9 @@ export interface StackProps
 /**
  * Generic flex layout container for vertical stacks, horizontal rows, and wrapping badge/action groups.
  */
-export function Stack({
-  direction = "column",
-  gap = "m",
-  align = "stretch",
-  justify = "start",
-  wrap = false,
-  fullWidth = true,
-  padding = "none",
-  className,
-  children,
-  ...props
-}: StackProps) {
+export function Stack({ direction = "column", gap = "m", align = "stretch", justify = "start", wrap = false, fullWidth = true, padding = "none", className, children, ...props }: StackProps) {
   return (
-    <div
-      data-slot="stack"
-      className={cn(
-        stackVariants({ direction, gap, align, justify, wrap, fullWidth, padding }),
-        className
-      )}
-      {...props}
-    >
+    <div data-slot="stack" className={cn(stackVariants({ direction, gap, align, justify, wrap, fullWidth, padding }), className)} {...props}>
       {children}
     </div>
   )

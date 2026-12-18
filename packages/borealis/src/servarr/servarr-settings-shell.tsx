@@ -26,7 +26,7 @@ export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsSh
   return (
     <div className={compact ? "space-y-4" : "space-y-6 p-4 sm:p-6"}>
       {!compact && (
-        <div className="flex items-center gap-2.5 text-start">
+        <div className="gap-2.5 flex items-center text-start">
           <IconSettings className="size-6 text-zinc-300" />
           <div>
             <h1 className="text-xl font-bold text-zinc-100">{app === "radarr" ? "Radarr Settings" : "Sonarr v5 Settings"}</h1>
@@ -36,7 +36,7 @@ export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsSh
       )}
 
       <Tabs value={tab} onValueChange={(k) => setTab(String(k))}>
-        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+        <TabsList className="gap-1 flex h-auto flex-wrap justify-start">
           <TabsTrigger id="media">{t("tabMediaManagement")}</TabsTrigger>
           <TabsTrigger id="profiles">{t("tabProfilesQuality")}</TabsTrigger>
           <TabsTrigger id="formats">{t("tabCustomFormats")}</TabsTrigger>

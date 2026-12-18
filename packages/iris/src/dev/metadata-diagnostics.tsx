@@ -59,32 +59,32 @@ export const metadata: Metadata = {
   }, [metadata.rawTags])
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="gap-4 flex flex-col">
       {/* Subtab navigation */}
-      <div className="flex items-center justify-between border-b border-border/60 pb-2">
-        <div className="flex items-center gap-1.5 rounded-xl border border-border/50 bg-accent/60 p-1 text-xs">
+      <div className="pb-2 flex items-center justify-between border-b border-border/60">
+        <div className="gap-1.5 rounded-xl p-1 text-xs flex items-center border border-border/50 bg-accent/60">
           <button
             type="button"
             onClick={() => setActiveSubTab("checklist")}
-            className={`rounded-lg px-3 py-1 font-medium transition-all ${activeSubTab === "checklist" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
+            className={`px-3 py-1 font-medium rounded-lg transition-all ${activeSubTab === "checklist" ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground"}`}
           >
             Health Checklist ({diagnostics.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveSubTab("raw")}
-            className={`rounded-lg px-3 py-1 font-medium transition-all ${activeSubTab === "raw" ? "bg-background text-foreground shadow-xs" : "text-grey-vibrant hover:text-foreground"}`}
+            className={`px-3 py-1 font-medium rounded-lg transition-all ${activeSubTab === "raw" ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground"}`}
           >
             Raw &lt;head&gt; Tags ({metadata.rawTags.length})
           </button>
         </div>
 
         {/* Quick copy actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="gap-1.5 flex items-center">
           <button
             type="button"
             onClick={() => copyToClipboard(nextjsSnippet, "nextjs")}
-            className="flex items-center gap-1 rounded-lg border border-border/50 bg-accent/50 px-2.5 py-1 text-[11px] font-medium text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
+            className="gap-1 px-2.5 py-1 font-medium flex items-center rounded-lg border border-border/50 bg-accent/50 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
             title="Copy as Next.js Metadata TypeScript object"
           >
             {copiedKey === "nextjs" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCode className="size-3" />}
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
           <button
             type="button"
             onClick={() => copyToClipboard(rawHtmlSnippet, "html")}
-            className="flex items-center gap-1 rounded-lg border border-border/50 bg-accent/50 px-2.5 py-1 text-[11px] font-medium text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
+            className="gap-1 px-2.5 py-1 font-medium flex items-center rounded-lg border border-border/50 bg-accent/50 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
             title="Copy all raw HTML meta tags"
           >
             {copiedKey === "html" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCopy className="size-3" />}
@@ -105,11 +105,11 @@ export const metadata: Metadata = {
 
       {/* CHECKLIST VIEW */}
       {activeSubTab === "checklist" && (
-        <div className="flex flex-col gap-2.5">
+        <div className="gap-2.5 flex flex-col">
           {diagnostics.map((item) => (
             <div
               key={item.id}
-              className={`flex items-start gap-3 rounded-xl border p-3 text-xs transition-colors ${
+              className={`gap-3 rounded-xl p-3 text-xs flex items-start border transition-colors ${
                 item.status === "pass"
                   ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-950 dark:text-emerald-200"
                   : item.status === "warn"
@@ -126,8 +126,8 @@ export const metadata: Metadata = {
                 {item.status === "info" && <IconInfoCircle className="size-4 text-blue-500" />}
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 gap-1 flex flex-1 flex-col">
+                <div className="gap-2 flex items-center justify-between">
                   <span className="text-xs font-semibold text-foreground">{item.label}</span>
                   <span
                     className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
@@ -146,7 +146,7 @@ export const metadata: Metadata = {
 
                 <div className="leading-relaxed text-grey-vibrant">{item.message}</div>
 
-                {item.value && <div className="max-w-full truncate rounded border border-border/50 bg-background/80 px-2 py-1 font-mono text-[11px] text-foreground/80">{item.value}</div>}
+                {item.value && <div className="rounded px-2 py-1 max-w-full truncate border border-border/50 bg-background/80 font-mono text-[11px] text-foreground/80">{item.value}</div>}
 
                 {item.recommendation && <div className="mt-0.5 text-[11px] text-grey-vibrant/80 italic">💡 {item.recommendation}</div>}
               </div>
@@ -157,29 +157,29 @@ export const metadata: Metadata = {
 
       {/* RAW TAGS VIEW */}
       {activeSubTab === "raw" && (
-        <div className="flex flex-col gap-3">
+        <div className="gap-3 flex flex-col">
           {/* Search bar */}
           <div className="relative">
-            <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+            <IconSearch className="start-3 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
             <input
               type="text"
               placeholder="Filter tags (e.g. og:, twitter, canonical)..."
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              className="w-full rounded-xl border border-border/60 bg-accent/40 py-1.5 ps-9 pe-3 text-xs text-foreground placeholder:text-grey-vibrant focus:ring-1 focus:ring-rose-500 focus:outline-none"
+              className="rounded-xl py-1.5 ps-9 pe-3 text-xs focus:ring-rose-500 w-full border border-border/60 bg-accent/40 text-foreground placeholder:text-grey-vibrant focus:ring-1 focus:outline-none"
             />
           </div>
 
           {/* Tags list */}
-          <div className="flex max-h-[460px] flex-col gap-1.5 overflow-y-auto pe-1">
+          <div className="gap-1.5 pe-1 flex max-h-[460px] flex-col overflow-y-auto">
             {filteredTags.length === 0 ? (
-              <div className="py-8 text-center text-xs text-grey-vibrant">No matching tags found.</div>
+              <div className="py-8 text-xs text-center text-grey-vibrant">No matching tags found.</div>
             ) : (
               filteredTags.map((tag) => (
-                <div key={tag.id} className="group flex items-start justify-between gap-2 rounded-lg border border-border/40 bg-surface/60 p-2 transition-colors hover:border-border hover:bg-surface">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate font-mono text-[11px] font-semibold text-rose-500 dark:text-rose-400">{tag.key}</span>
-                    <span className="font-mono text-xs break-all text-foreground">{tag.value || <em className="text-grey-vibrant">empty</em>}</span>
+                <div key={tag.id} className="group gap-2 p-2 flex items-start justify-between rounded-lg border border-border/40 bg-surface/60 transition-colors hover:border-border hover:bg-surface">
+                  <div className="min-w-0 gap-0.5 flex flex-1 flex-col">
+                    <span className="font-semibold text-rose-500 dark:text-rose-400 truncate font-mono text-[11px]">{tag.key}</span>
+                    <span className="text-xs font-mono break-all text-foreground">{tag.value || <em className="text-grey-vibrant">empty</em>}</span>
                   </div>
 
                   <button

@@ -5,8 +5,6 @@
     "paths": {
       "@NamelessLiberty/iris": ["./src/index.ts"],
       "@NamelessLiberty/iris/*": ["./src/*"],
-      "@NamelessLiberty/eleuthia": ["../eleuthia/src/index.ts"],
-      "@NamelessLiberty/eleuthia/*": ["../eleuthia/src/*"],
       "@/*": ["../../apps/next/*"]
     }
   },

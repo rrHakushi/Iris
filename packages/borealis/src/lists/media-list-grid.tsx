@@ -15,11 +15,11 @@ import { useTranslations } from "next-intl"
 
 export function MediaListCardSkeleton({ isMusic = false }: { isMusic?: boolean }): React.JSX.Element {
   return (
-    <div className="relative flex animate-pulse flex-col overflow-hidden rounded-xl border border-(--border) bg-(--surface)/60">
+    <div className="animate-pulse rounded-xl relative flex flex-col overflow-hidden border border-(--border) bg-(--surface)/60">
       <div className={cn("w-full bg-(--accent)/60", isMusic ? "aspect-square" : "aspect-2/3")} />
-      <div className="flex flex-col gap-1.5 p-2.5">
-        <div className="h-3.5 w-3/4 rounded bg-(--accent)/70" />
-        <div className="h-2.5 w-1/2 rounded bg-(--accent)/40" />
+      <div className="gap-1.5 p-2.5 flex flex-col">
+        <div className="h-3.5 rounded w-3/4 bg-(--accent)/70" />
+        <div className="h-2.5 rounded w-1/2 bg-(--accent)/40" />
       </div>
     </div>
   )
@@ -296,7 +296,7 @@ function LibraryStatusSection({
   const displayCount = section.expectedCount > 0 && (hasMore || isLoadingMore) ? section.expectedCount : section.items.length
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="gap-3 flex flex-col">
       <BorealisSectionHeader
         title={section.title}
         count={displayCount}
@@ -536,7 +536,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   if (isLoading) {
     const isMusic = mediaType === "music"
     return (
-      <div className={cn("grid w-full grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4", className)}>
+      <div className={cn("gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4 grid w-full grid-cols-2", className)}>
         {Array.from({ length: 18 }).map((_, i) => (
           <MediaListCardSkeleton key={i} isMusic={isMusic} />
         ))}
@@ -547,11 +547,11 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   // Empty State with Frosted Glass Container
   if (items.length === 0) {
     return (
-      <div className="border-frost bg-frost/60 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-xl backdrop-blur-xl">
-        <div className="border-frost flex size-14 items-center justify-center rounded-2xl border bg-zinc-900/80 text-zinc-400">
+      <div className="rounded-2xl p-12 shadow-xl backdrop-blur-xl flex flex-col items-center justify-center border border-frost bg-frost/60 text-center">
+        <div className="size-14 rounded-2xl bg-zinc-900/80 text-zinc-400 flex items-center justify-center border border-frost">
           <IconInbox className="size-7" />
         </div>
-        <h3 className="mt-4 font-heading text-base font-semibold text-zinc-100">{searchQuery ? `No entries found matching "${searchQuery}"` : "No entries found"}</h3>
+        <h3 className="mt-4 text-base font-semibold text-zinc-100 font-heading">{searchQuery ? `No entries found matching "${searchQuery}"` : "No entries found"}</h3>
         <p className="mt-1 max-w-sm text-xs text-zinc-400">
           {searchQuery ? "No items in this list match your search query or synonyms. Try another keyword or clear the search." : "There are no items matching the selected status or filters in this list."}
         </p>
@@ -560,9 +560,9 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
+    <div className={cn("gap-6 flex flex-col", className)}>
       {groupedSections ? (
-        <div className="flex flex-col gap-8">
+        <div className="gap-8 flex flex-col">
           {groupedSections.map((section, sectionIdx) => (
             <LibraryStatusSection
               key={section.key}
@@ -628,7 +628,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       {/* Infinite Scroll Sentinel & Loading Indicator */}
       <div ref={sentinelRef} className={cn("flex w-full items-center justify-center", isLoadingMore ? "h-12" : "h-px")}>
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
+          <div className="gap-2 text-xs flex items-center text-(--color-grey-vibrant)">
             <Spinner size="s" />
             <span>Loading more items…</span>
           </div>

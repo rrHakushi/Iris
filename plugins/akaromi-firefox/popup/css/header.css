@@ -31,7 +31,9 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -65,7 +67,6 @@
 .header-brand-title:hover {
   opacity: 0.85;
 }
-
 
 /* Header Center Search */
 .header-center {

@@ -60,16 +60,16 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
   }
 
   if (trailerList.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noTrailers")}</div>
+    return <div className="rounded-2xl p-8 text-sm border border-dashed border-border/60 text-center text-grey-vibrant">{t("noTrailers")}</div>
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       <div>
         <h2 className="text-base font-semibold text-foreground">{t("trailersAndPvs")}</h2>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="gap-4 sm:grid-cols-2 lg:grid-cols-3 grid grid-cols-1">
         {trailerList.map((trailer, idx) => {
           const thumbnail = getThumbnailUrl(trailer)
           const site = getSite(trailer)
@@ -81,9 +81,9 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
               key={`${trailer.id ?? idx}-${idx}`}
               type="button"
               onClick={() => setSelectedTrailer(trailer)}
-              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/40 bg-surface text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group rounded-2xl relative flex cursor-pointer flex-col overflow-hidden border border-border/40 bg-surface text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-accent">
+              <div className="aspect-video relative w-full overflow-hidden bg-accent">
                 {thumbnail ? (
                   <img src={thumbnail} alt={displayTitle} loading="lazy" className="h-full w-full object-cover" />
                 ) : (
@@ -93,21 +93,21 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
                 )}
 
                 {/* Play Button Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-md">
+                <div className="inset-0 bg-black/30 group-hover:bg-black/40 absolute flex items-center justify-center">
+                  <div className="size-12 text-primary-vibrant-foreground flex items-center justify-center rounded-full bg-primary-vibrant shadow-md">
                     <IconPlayerPlay className="size-6 fill-current" aria-hidden="true" />
                   </div>
                 </div>
 
                 {/* Site Badge */}
-                <Badge variant="secondary" className="absolute start-2 top-2 gap-1 text-[10px] font-semibold uppercase backdrop-blur-xs">
+                <Badge variant="secondary" className="start-2 top-2 gap-1 font-semibold backdrop-blur-xs absolute text-[10px] uppercase">
                   {isYouTube && <IconBrandYoutube className="size-3 text-red-500" aria-hidden="true" />}
                   <span>{site || "Video"}</span>
                 </Badge>
               </div>
 
               <div className="p-3">
-                <span className="line-clamp-1 text-xs font-medium text-foreground group-hover:underline">{displayTitle}</span>
+                <span className="text-xs font-medium line-clamp-1 text-foreground group-hover:underline">{displayTitle}</span>
                 <span className="text-[10px] text-grey-vibrant uppercase">{site || "Video"}</span>
               </div>
             </button>
@@ -128,11 +128,11 @@ export function TrailersTab({ trailers }: TrailersTabProps) {
             <DialogTitle className="text-sm font-semibold">{selectedTrailer.name || "Trailer"}</DialogTitle>
           </DialogHeader>
 
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+          <div className="aspect-video rounded-xl bg-black relative w-full overflow-hidden">
             {getEmbedUrl(selectedTrailer) ? (
               <iframe src={getEmbedUrl(selectedTrailer)!} title={t("trailerPlayer")} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-white/60">Unable to embed video for site: {getSite(selectedTrailer) || "Video"}</div>
+              <div className="text-sm text-white/60 flex h-full w-full items-center justify-center">Unable to embed video for site: {getSite(selectedTrailer) || "Video"}</div>
             )}
           </div>
         </Dialog>

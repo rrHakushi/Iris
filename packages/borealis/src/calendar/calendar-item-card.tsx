@@ -106,21 +106,21 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
           e.stopPropagation()
           onClick?.()
         }}
-        className={cn("group/item relative flex w-full items-center gap-1.5 overflow-hidden rounded-xl border border-(--border) p-1 pe-2 text-start transition-all hover:border-(--color-primary-vibrant)/40 hover:shadow-xs", color.bg)}
+        className={cn("group/item gap-1.5 rounded-xl p-1 pe-2 hover:shadow-xs relative flex w-full items-center overflow-hidden border border-(--border) text-start transition-all hover:border-(--color-primary-vibrant)/40", color.bg)}
       >
         {/* Tiny Poster Thumbnail */}
         {item.coverImage ? (
-          <div className="relative size-6 shrink-0 overflow-hidden rounded-lg bg-(--accent)">
+          <div className="size-6 relative shrink-0 overflow-hidden rounded-lg bg-(--accent)">
             <Image src={item.coverImage} alt={displayTitle} fill sizes="24px" className="object-cover" unoptimized />
           </div>
         ) : (
-          <div className={cn("flex size-6 shrink-0 items-center justify-center rounded-lg bg-(--background)/60", color.text)}>{getMediaIcon(item.mediaType, "size-3")}</div>
+          <div className={cn("size-6 flex shrink-0 items-center justify-center rounded-lg bg-(--background)/60", color.text)}>{getMediaIcon(item.mediaType, "size-3")}</div>
         )}
 
         {/* Title & Detail */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
-          <span className="truncate text-xs font-medium text-(--foreground)">{displayTitle}</span>
-          <span className={cn("truncate text-[10px] font-medium", color.text)}>{item.detail || item.mediaType.toUpperCase()}</span>
+        <div className="min-w-0 leading-tight flex flex-1 flex-col justify-center">
+          <span className="text-xs font-medium truncate text-(--foreground)">{displayTitle}</span>
+          <span className={cn("font-medium truncate text-[10px]", color.text)}>{item.detail || item.mediaType.toUpperCase()}</span>
         </div>
 
         {/* In User List Indicator */}
@@ -134,7 +134,7 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
 
     if (showHoverCard) {
       return (
-        <BorealisCardRoot data={normalized} showHoverCard={true} showTabNav={false} canEdit={false} className="w-full flex-col rounded-none border-0 bg-transparent p-0 shadow-none hover:border-transparent hover:shadow-none">
+        <BorealisCardRoot data={normalized} showHoverCard={true} showTabNav={false} canEdit={false} className="p-0 w-full flex-col rounded-none border-0 bg-transparent shadow-none hover:border-transparent hover:shadow-none">
           {compactCard}
           <BorealisCardHoverContent />
         </BorealisCardRoot>
@@ -153,33 +153,33 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
           e.stopPropagation()
           onClick?.()
         }}
-        className={cn("group/item relative flex w-full flex-col gap-2 rounded-2xl border border-(--border) bg-(--background) p-2.5 transition-all hover:border-(--color-primary-vibrant)/40 hover:shadow-xs", color.border)}
+        className={cn("group/item gap-2 rounded-2xl p-2.5 hover:shadow-xs relative flex w-full flex-col border border-(--border) bg-(--background) transition-all hover:border-(--color-primary-vibrant)/40", color.border)}
       >
-        <div className="flex gap-2.5">
+        <div className="gap-2.5 flex">
           {item.coverImage ? (
-            <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-xl bg-(--accent) shadow-2xs">
+            <div className="h-16 w-11 rounded-xl shadow-2xs relative shrink-0 overflow-hidden bg-(--accent)">
               <Image src={item.coverImage} alt={displayTitle} fill sizes="44px" className="object-cover" unoptimized />
             </div>
           ) : (
-            <div className={cn("flex h-16 w-11 shrink-0 items-center justify-center rounded-xl bg-(--accent)", color.text)}>{getMediaIcon(item.mediaType, "size-5")}</div>
+            <div className={cn("h-16 w-11 rounded-xl flex shrink-0 items-center justify-center bg-(--accent)", color.text)}>{getMediaIcon(item.mediaType, "size-5")}</div>
           )}
 
-          <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+          <div className="min-w-0 py-0.5 flex flex-1 flex-col justify-between">
             <div className="space-y-0.5">
-              <div className="flex items-center justify-between gap-1">
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase", color.bg, color.text)}>
+              <div className="gap-1 flex items-center justify-between">
+                <span className={cn("gap-1 px-1.5 py-0.5 font-semibold tracking-wider inline-flex items-center rounded-full text-[9px] uppercase", color.bg, color.text)}>
                   {getMediaIcon(item.mediaType, "size-2.5")}
                   {item.mediaType}
                 </span>
                 {item.inUserList && <IconBookmark className="size-3.5 fill-(--color-primary-vibrant) text-(--color-primary-vibrant)" />}
               </div>
-              <h4 className="line-clamp-2 text-xs leading-snug font-semibold text-(--foreground) group-hover/item:text-(--color-primary-vibrant)">{displayTitle}</h4>
+              <h4 className="text-xs leading-snug font-semibold line-clamp-2 text-(--foreground) group-hover/item:text-(--color-primary-vibrant)">{displayTitle}</h4>
             </div>
 
             <div className="flex items-center justify-between text-[11px] text-(--color-grey-vibrant)">
               <span className={cn("font-medium", color.text)}>{item.detail || item.format || ""}</span>
               {time && (
-                <span className="flex items-center gap-0.5 font-mono text-[10px]">
+                <span className="gap-0.5 flex items-center font-mono text-[10px]">
                   <IconClock className="size-2.5" />
                   {time}
                 </span>
@@ -192,7 +192,7 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
 
     if (showHoverCard) {
       return (
-        <BorealisCardRoot data={normalized} showHoverCard={true} showTabNav={false} canEdit={false} className="w-full flex-col rounded-none border-0 bg-transparent p-0 shadow-none hover:border-transparent hover:shadow-none">
+        <BorealisCardRoot data={normalized} showHoverCard={true} showTabNav={false} canEdit={false} className="p-0 w-full flex-col rounded-none border-0 bg-transparent shadow-none hover:border-transparent hover:shadow-none">
           {detailedCard}
           <BorealisCardHoverContent />
         </BorealisCardRoot>
@@ -210,22 +210,22 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
         e.stopPropagation()
         onClick?.()
       }}
-      className="group/item flex items-center justify-between gap-4 rounded-2xl border border-(--border) bg-(--surface) p-3 transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--accent)/40 hover:shadow-xs"
+      className="group/item gap-4 rounded-2xl p-3 hover:shadow-xs flex items-center justify-between border border-(--border) bg-(--surface) transition-all hover:border-(--color-primary-vibrant)/40 hover:bg-(--accent)/40"
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="min-w-0 gap-3 flex items-center">
         {/* Poster */}
         {item.coverImage ? (
-          <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-xl bg-(--accent) shadow-2xs">
+          <div className="h-16 w-12 rounded-xl shadow-2xs relative shrink-0 overflow-hidden bg-(--accent)">
             <Image src={item.coverImage} alt={displayTitle} fill sizes="48px" className="object-cover" unoptimized />
           </div>
         ) : (
-          <div className={cn("flex h-16 w-12 shrink-0 items-center justify-center rounded-xl bg-(--accent)", color.text)}>{getMediaIcon(item.mediaType, "size-5")}</div>
+          <div className={cn("h-16 w-12 rounded-xl flex shrink-0 items-center justify-center bg-(--accent)", color.text)}>{getMediaIcon(item.mediaType, "size-5")}</div>
         )}
 
         {/* Title, Subtitle, Detail */}
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase", color.bg, color.text)}>
+        <div className="min-w-0 gap-1 flex flex-col">
+          <div className="gap-1.5 flex flex-wrap items-center">
+            <span className={cn("gap-1 px-2 py-0.5 font-semibold tracking-wider inline-flex items-center rounded-md text-[10px] uppercase", color.bg, color.text)}>
               {getMediaIcon(item.mediaType, "size-3")}
               {item.mediaType}
             </span>
@@ -237,10 +237,10 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
             )}
           </div>
 
-          <h4 className="line-clamp-2 text-sm leading-snug font-semibold break-words text-(--foreground) group-hover/item:text-(--color-primary-vibrant)">{displayTitle}</h4>
-          {altTitle && <p className="line-clamp-1 text-xs break-words text-(--color-grey-vibrant)">{altTitle}</p>}
+          <h4 className="text-sm leading-snug font-semibold line-clamp-2 break-words text-(--foreground) group-hover/item:text-(--color-primary-vibrant)">{displayTitle}</h4>
+          {altTitle && <p className="text-xs line-clamp-1 break-words text-(--color-grey-vibrant)">{altTitle}</p>}
 
-          <div className="flex items-center gap-2 text-xs text-(--color-grey-vibrant)">
+          <div className="gap-2 text-xs flex items-center text-(--color-grey-vibrant)">
             {item.detail && <span className={cn("font-medium", color.text)}>{item.detail}</span>}
             {item.episodeTitle && (
               <>
@@ -254,7 +254,7 @@ export function CalendarItemCard({ item, variant = "compact", titlePreference = 
 
       {/* Time Badge */}
       {time && (
-        <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-(--border) bg-(--background)/70 px-2.5 py-1 text-xs font-medium text-(--color-grey-vibrant)">
+        <div className="gap-1.5 px-2.5 py-1 text-xs font-medium flex shrink-0 items-center rounded-full border border-(--border) bg-(--background)/70 text-(--color-grey-vibrant)">
           <IconClock className="size-3.5 text-(--color-primary-vibrant)" />
           <span className="font-mono">{time}</span>
         </div>

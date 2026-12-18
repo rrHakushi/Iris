@@ -93,30 +93,28 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
 
   return (
     <>
-      <div className="space-y-3.5 rounded-2xl border border-border/60 bg-(--accent)/20 p-4 shadow-2xs transition-all hover:bg-(--accent)/30">
+      <div className="space-y-3.5 rounded-2xl p-4 shadow-2xs border border-border/60 bg-(--accent)/20 transition-all hover:bg-(--accent)/30">
         {/* Header row: Key Icon + Name + Badges + Actions */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            <div className="mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+        <div className="gap-3 flex items-start justify-between">
+          <div className="min-w-0 gap-3 flex flex-1 items-start">
+            <div className="mt-0.5 size-8.5 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4" />
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h4 className="truncate text-sm font-semibold text-foreground">{apiKey.name}</h4>
+            <div className="min-w-0 space-y-1 flex-1">
+              <div className="gap-2 flex flex-wrap items-center">
+                <h4 className="text-sm font-semibold truncate text-foreground">{apiKey.name}</h4>
 
-                <Badge variant="positive">
-                  {t("active")}
-                </Badge>
+                <Badge variant="positive">{t("active")}</Badge>
               </div>
 
               {/* Key Prefix Tag with Copy */}
-              <div className="flex items-center gap-2 pt-0.5">
+              <div className="gap-2 pt-0.5 flex items-center">
                 <button
                   type="button"
                   onClick={handleCopyPrefix}
                   title={t("copyPrefixTitle")}
-                  className="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/60 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-(--color-grey-vibrant) transition-colors hover:bg-background hover:text-foreground"
+                  className="group gap-1.5 px-2 py-0.5 inline-flex cursor-pointer items-center rounded-lg border border-border/60 bg-background/80 font-mono text-[11px] text-(--color-grey-vibrant) transition-colors hover:bg-background hover:text-foreground"
                 >
                   <span>{apiKey.prefix}••••••••</span>
                   {copiedPrefix ? <IconCheck className="size-3 text-emerald-400" /> : <IconCopy className="size-3 opacity-60 group-hover:opacity-100" />}
@@ -126,7 +124,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
           </div>
 
           {/* Action Buttons */}
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="gap-1 flex shrink-0 items-center">
             <Button
               type="button"
               variant="ghost"
@@ -152,12 +150,12 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
         </div>
 
         {/* Footer Meta: Created, Last used */}
-        <div className="grid grid-cols-1 gap-2 border-t border-border/40 pt-1 text-[11px] text-(--color-grey-vibrant) sm:grid-cols-2">
-          <div className="flex items-center gap-1.5">
+        <div className="gap-2 pt-1 sm:grid-cols-2 grid grid-cols-1 border-t border-border/40 text-[11px] text-(--color-grey-vibrant)">
+          <div className="gap-1.5 flex items-center">
             <IconClock className="size-3 shrink-0 text-(--color-grey-vibrant)/70" />
             <span>{t("created", { date: formattedCreated })}</span>
           </div>
-          <div className="flex items-center gap-1.5 sm:justify-end">
+          <div className="gap-1.5 sm:justify-end flex items-center">
             <IconActivity className="size-3 shrink-0 text-(--color-grey-vibrant)/70" />
             <span>{t("lastUsed", { date: formattedLastUsed })}</span>
           </div>
@@ -173,7 +171,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
       >
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-primary-vibrant">
+            <div className="gap-2 flex items-center text-primary-vibrant">
               <IconPencil className="size-4.5" />
               <DialogTitle>{t("renameTitle")}</DialogTitle>
             </div>
@@ -227,14 +225,14 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
       >
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-amber-400">
+            <div className="gap-2 text-amber-400 flex items-center">
               <IconAlertTriangle className="size-5" />
               <DialogTitle>{t("regenerateTitle")}</DialogTitle>
             </div>
             <DialogDescription>{t("regenerateConfirm", { name: apiKey.name })}</DialogDescription>
           </DialogHeader>
 
-          <div className="my-2 space-y-1 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+          <div className="my-2 space-y-1 rounded-xl border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 border">
             <p className="font-semibold text-amber-200">{t("warning")}</p>
             <p className="leading-relaxed text-amber-300/90">{t("regenerateWarningDesc")}</p>
           </div>
@@ -269,14 +267,14 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
       >
         <DialogContent>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-negative-vibrant">
+            <div className="gap-2 flex items-center text-negative-vibrant">
               <IconTrash className="size-5" />
               <DialogTitle>{t("revokeTitle")}</DialogTitle>
             </div>
             <DialogDescription>{t("revokeConfirm", { name: apiKey.name })}</DialogDescription>
           </DialogHeader>
 
-          <div className="my-2 space-y-1 rounded-xl border border-destructive/30 bg-negative-vibrant/10 p-3 text-xs text-negative-vibrant">
+          <div className="my-2 space-y-1 rounded-xl border-destructive/30 p-3 text-xs border bg-negative-vibrant/10 text-negative-vibrant">
             <p className="font-semibold">{t("revokePermanentDesc")}</p>
             <p className="leading-relaxed text-negative-vibrant/90">{t("revokeAccessDesc")}</p>
           </div>

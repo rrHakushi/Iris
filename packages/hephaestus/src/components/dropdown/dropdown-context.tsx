@@ -87,8 +87,7 @@ export interface DropdownRadioContextValue {
 /**
  * React context for {@link DropdownRadioGroup}.
  */
-export const DropdownRadioContext =
-  React.createContext<DropdownRadioContextValue | null>(null)
+export const DropdownRadioContext = React.createContext<DropdownRadioContextValue | null>(null)
 
 /**
  * Reads the nearest {@link DropdownRadioContext}.

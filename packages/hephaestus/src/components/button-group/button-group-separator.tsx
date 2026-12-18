@@ -59,13 +59,7 @@ export interface ButtonGroupSeparatorProps extends SeparatorProps {
  * </ButtonGroup>
  * ```
  */
-export function ButtonGroupSeparator({
-  className,
-  orientation = "vertical",
-  length = "full",
-  filled,
-  ...props
-}: ButtonGroupSeparatorProps) {
+export function ButtonGroupSeparator({ className, orientation = "vertical", length = "full", filled, ...props }: ButtonGroupSeparatorProps) {
   const group = useButtonGroup()
   const groupVariant = group?.variant
   const isFilled = filled ?? Boolean(groupVariant && FILLED_CONTAINER_BG[groupVariant])
@@ -75,31 +69,16 @@ export function ButtonGroupSeparator({
   const containerBg = isFilled && groupVariant ? FILLED_CONTAINER_BG[groupVariant] : undefined
   const separatorColor = isFilled && groupVariant ? FILLED_SEPARATOR_COLOR[groupVariant] : undefined
 
-  const edgeBorderClass = isVertical
-    ? cn("border-y border-x-0", isOutline ? "border-(--border)" : "border-transparent")
-    : cn("border-x border-y-0", isOutline ? "border-(--border)" : "border-transparent")
+  const edgeBorderClass = isVertical ? cn("border-x-0 border-y", isOutline ? "border-(--border)" : "border-transparent") : cn("border-x border-y-0", isOutline ? "border-(--border)" : "border-transparent")
 
   return (
     <div
       data-slot="button-group-separator"
       data-orientation={orientation}
       data-length={length}
-      className={cn(
-        "relative flex shrink-0 items-center justify-center self-stretch bg-clip-padding",
-        edgeBorderClass,
-        containerBg,
-        length === "partial" && (isVertical ? "py-1.5" : "px-1.5")
-      )}
+      className={cn("relative flex shrink-0 items-center justify-center self-stretch bg-clip-padding", edgeBorderClass, containerBg, length === "partial" && (isVertical ? "py-1.5" : "px-1.5"))}
     >
-      <Separator
-        orientation={orientation}
-        className={cn(
-          isVertical ? "h-full" : "w-full",
-          separatorColor,
-          className
-        )}
-        {...props}
-      />
+      <Separator orientation={orientation} className={cn(isVertical ? "h-full" : "w-full", separatorColor, className)} {...props} />
     </div>
   )
 }

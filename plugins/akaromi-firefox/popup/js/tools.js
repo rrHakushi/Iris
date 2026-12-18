@@ -79,9 +79,7 @@
       ssh: activeCiphers.filter((c) => getCipherCategory(c) === "ssh").length,
     }
 
-    const recent = [...activeCiphers]
-      .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0))
-      .slice(0, 5)
+    const recent = [...activeCiphers].sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0)).slice(0, 5)
 
     const favList = favs.slice(0, 5)
 
@@ -457,13 +455,7 @@
             const salt = crypto.getRandomValues(new Uint8Array(16))
             const iv = crypto.getRandomValues(new Uint8Array(12))
             const baseKey = await crypto.subtle.importKey("raw", enc.encode(toolState.ssl.passphrase), "PBKDF2", false, ["deriveKey"])
-            const key = await crypto.subtle.deriveKey(
-              { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
-              baseKey,
-              { name: "AES-GCM", length: 256 },
-              false,
-              ["encrypt"]
-            )
+            const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"])
             const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(toolState.ssl.input))
             const payload = { s: btoa(String.fromCharCode(...salt)), i: btoa(String.fromCharCode(...iv)), c: btoa(String.fromCharCode(...new Uint8Array(ct))) }
             toolState.ssl.output = btoa(JSON.stringify(payload))
@@ -474,13 +466,7 @@
             const iv = decodeB64(parsed.i)
             const ct = decodeB64(parsed.c)
             const baseKey = await crypto.subtle.importKey("raw", enc.encode(toolState.ssl.passphrase), "PBKDF2", false, ["deriveKey"])
-            const key = await crypto.subtle.deriveKey(
-              { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
-              baseKey,
-              { name: "AES-GCM", length: 256 },
-              false,
-              ["decrypt"]
-            )
+            const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"])
             const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)
             toolState.ssl.output = new TextDecoder().decode(pt)
           }

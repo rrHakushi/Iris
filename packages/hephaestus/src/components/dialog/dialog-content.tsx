@@ -13,37 +13,31 @@ import type { DialogEffect, DialogSize } from "./dialog-context"
 /**
  * Class-variance-authority definition for {@link DialogContent} surface styling.
  */
-export const dialogContentVariants = cva(
-  "alert-enter relative z-10 flex w-full flex-col gap-3 rounded-(--radius-md) border border-(--border) bg-(--surface) p-4 text-(--surface-foreground) shadow-(--shadow-lg) outline-none",
-  {
-    variants: {
-      size: {
-        xs: "max-w-[16rem]",
-        s: "max-w-[20rem]",
-        m: "max-w-[24rem]",
-        l: "max-w-[30rem]",
-        xl: "max-w-[38rem]",
-      },
-      effect: {
-        none: "",
-        frost:
-          "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
-        blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
-      },
+export const dialogContentVariants = cva("alert-enter gap-3 p-4 relative z-10 flex w-full flex-col rounded-(--radius-md) border border-(--border) bg-(--surface) text-(--surface-foreground) shadow-(--shadow-lg) outline-none", {
+  variants: {
+    size: {
+      xs: "max-w-[16rem]",
+      s: "max-w-[20rem]",
+      m: "max-w-[24rem]",
+      l: "max-w-[30rem]",
+      xl: "max-w-[38rem]",
     },
-    defaultVariants: {
-      size: "m",
-      effect: "none",
+    effect: {
+      none: "",
+      frost: "border border-(--frost-border) bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+      blur: "bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
     },
-  }
-)
+  },
+  defaultVariants: {
+    size: "m",
+    effect: "none",
+  },
+})
 
 /**
  * Props for {@link DialogContent}.
  */
-export interface DialogContentProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof dialogContentVariants> {
+export interface DialogContentProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof dialogContentVariants> {
   /** Maximum width preset of the dialog panel. Defaults to `"m"`. */
   size?: DialogSize
   /** Optional surface glass/blur effect. Defaults to `"none"`. */
@@ -54,15 +48,7 @@ export interface DialogContentProps
   ref?: React.Ref<HTMLDivElement>
 }
 
-function useDialogEffects({
-  open,
-  closeOnEscape,
-  onClose,
-}: {
-  open: boolean
-  closeOnEscape: boolean
-  onClose: () => void
-}) {
+function useDialogEffects({ open, closeOnEscape, onClose }: { open: boolean; closeOnEscape: boolean; onClose: () => void }) {
   React.useEffect(() => {
     if (!open) return undefined
 
@@ -97,17 +83,8 @@ function useDialogEffects({
  * </DialogContent>
  * ```
  */
-export function DialogContent({
-  className,
-  overlayClassName,
-  size = "m",
-  effect = "none",
-  children,
-  ref,
-  ...props
-}: DialogContentProps) {
-  const { open, setOpen, closeOnBackdropClick, closeOnEscape, titleId, descriptionId } =
-    useDialog()
+export function DialogContent({ className, overlayClassName, size = "m", effect = "none", children, ref, ...props }: DialogContentProps) {
+  const { open, setOpen, closeOnBackdropClick, closeOnEscape, titleId, descriptionId } = useDialog()
   const anchorRef = React.useRef<HTMLSpanElement>(null)
   const [portalTarget, setPortalTarget] = React.useState<Element | null>(null)
 
@@ -124,21 +101,11 @@ export function DialogContent({
       <span ref={anchorRef} hidden />
       {portalTarget && open
         ? createPortal(
-            <div
-              data-slot="dialog-portal"
-              data-theme={getNearestTheme()}
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => e.stopPropagation()}
-              className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-            >
+            <div data-slot="dialog-portal" data-theme={getNearestTheme()} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} className="inset-0 p-4 fixed z-[100] flex items-center justify-center">
               <div
                 aria-hidden="true"
                 data-slot="dialog-overlay"
-                className={cn(
-                  "fixed inset-0 transition-opacity duration-200",
-                  effect === "none" ? "bg-black/60 backdrop-blur-xs" : "bg-black/35",
-                  overlayClassName
-                )}
+                className={cn("inset-0 fixed transition-opacity duration-200", effect === "none" ? "bg-black/60 backdrop-blur-xs" : "bg-black/35", overlayClassName)}
                 onClick={closeOnBackdropClick ? handleClose : undefined}
               />
 

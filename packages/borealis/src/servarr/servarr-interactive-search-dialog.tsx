@@ -264,11 +264,11 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} className="sm:max-w-4xl">
-      <div className="flex w-full min-w-0 flex-col gap-4">
+      <div className="min-w-0 gap-4 flex w-full flex-col">
         <DialogHeader>
-          <div className="flex items-center justify-between pe-8">
+          <div className="pe-8 flex items-center justify-between">
             <div>
-              <DialogTitle className="flex items-center gap-2 font-heading text-base font-semibold">
+              <DialogTitle className="gap-2 text-base font-semibold flex items-center font-heading">
                 <IconSearch className="size-4 text-primary-vibrant" />
                 <span>{t("interactiveSearchTitle")}</span>
               </DialogTitle>
@@ -286,30 +286,30 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
         </DialogHeader>
 
         {/* Primary Search Controls: Search String & Indexer Picker */}
-        <div className="flex flex-col items-stretch gap-2 rounded-2xl border border-border/40 bg-accent/30 p-3 sm:flex-row sm:items-center">
+        <div className="gap-2 rounded-2xl p-3 sm:flex-row sm:items-center flex flex-col items-stretch border border-border/40 bg-accent/30">
           {/* Editable Search Query String */}
           <div className="relative min-w-[220px] flex-1">
-            <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+            <IconSearch className="start-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
             <Input
               type="text"
               placeholder={t("searchQueryPlaceholder")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && fetchReleases()}
-              className="h-8 w-full rounded-xl bg-background ps-8 font-mono text-xs"
+              className="h-8 rounded-xl ps-8 text-xs w-full bg-background font-mono"
             />
           </div>
 
           {/* Indexer Selection Dropdown */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <IconServer className="hidden size-3.5 shrink-0 text-grey-vibrant sm:block" />
+          <div className="gap-1.5 flex shrink-0 items-center">
+            <IconServer className="size-3.5 sm:block hidden shrink-0 text-grey-vibrant" />
             <select
               value={selectedIndexerId ?? ""}
               onChange={(e) => {
                 const val = e.target.value ? Number(e.target.value) : undefined
                 setSelectedIndexerId(val)
               }}
-              className="h-8 max-w-[180px] truncate rounded-xl border border-border/60 bg-background px-2.5 text-xs font-medium text-foreground outline-hidden"
+              className="h-8 rounded-xl px-2.5 text-xs font-medium max-w-[180px] truncate border border-border/60 bg-background text-foreground outline-hidden"
             >
               <option value="" className="bg-surface text-foreground">
                 All Indexers ({availableIndexers.length > 0 ? availableIndexers.length : "Auto"})
@@ -323,24 +323,24 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
           </div>
 
           {/* Search Button */}
-          <Button size="s" onClick={() => fetchReleases()} disabled={isLoading} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
+          <Button size="s" onClick={() => fetchReleases()} disabled={isLoading} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs shrink-0">
             {isLoading ? <Spinner className="size-3.5" /> : <IconSearch className="size-3.5" />}
             <span>{t("searchIndexers")}</span>
           </Button>
         </div>
 
         {/* Secondary Filter & Sort Toolbar */}
-        <div className="flex w-full flex-wrap items-center justify-between gap-2.5 border-b border-border/40 pb-2.5">
+        <div className="gap-2.5 pb-2.5 flex w-full flex-wrap items-center justify-between border-b border-border/40">
           {/* Quick client-side filter */}
-          <div className="relative w-56">
-            <IconFilter className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
-            <Input type="text" placeholder={t("filterReleasesPlaceholder")} value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} className="h-7 w-full rounded-xl ps-8 text-xs" />
+          <div className="w-56 relative">
+            <IconFilter className="start-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+            <Input type="text" placeholder={t("filterReleasesPlaceholder")} value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} className="h-7 rounded-xl ps-8 text-xs w-full" />
           </div>
 
           {/* Sort controls */}
-          <div className="flex items-center gap-2 text-xs text-grey-vibrant">
+          <div className="gap-2 text-xs flex items-center text-grey-vibrant">
             <span className="text-[11px]">{t("sortLabel")}</span>
-            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as any)} className="h-7 rounded-lg border border-border/60 bg-accent/30 px-2 py-0.5 text-xs font-medium text-foreground outline-hidden">
+            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as any)} className="h-7 px-2 py-0.5 text-xs font-medium rounded-lg border border-border/60 bg-accent/30 text-foreground outline-hidden">
               <option value="seeders" className="bg-surface text-foreground">
                 Seeders / Peers
               </option>
@@ -354,7 +354,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
                 Quality
               </option>
             </select>
-            <button type="button" onClick={() => setSortAsc(!sortAsc)} className="cursor-pointer rounded p-1 text-grey-vibrant hover:text-foreground" title={sortAsc ? "Ascending" : "Descending"}>
+            <button type="button" onClick={() => setSortAsc(!sortAsc)} className="rounded p-1 cursor-pointer text-grey-vibrant hover:text-foreground" title={sortAsc ? "Ascending" : "Descending"}>
               <IconArrowsSort className="size-3.5" />
             </button>
             <span className="ms-1 font-mono text-[11px] text-grey-vibrant/80">
@@ -367,14 +367,14 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
         {/* Release Table / List */}
         <div className="max-h-[52vh] min-h-[240px] w-full overflow-y-auto">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20">
+            <div className="py-20 flex flex-col items-center justify-center">
               <Spinner className="size-7 text-primary-vibrant" />
-              <p className="mt-3 font-mono text-xs text-grey-vibrant">Querying indexers with "{searchTerm || mediaTitle}"...</p>
+              <p className="mt-3 text-xs font-mono text-grey-vibrant">Querying indexers with "{searchTerm || mediaTitle}"...</p>
             </div>
           ) : filteredReleases.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="py-16 flex flex-col items-center justify-center text-center">
               <IconSearch className="mb-2 size-8 text-grey-vibrant/40" />
-              <p className="font-heading text-sm font-semibold text-foreground">{t("noReleasesFound")}</p>
+              <p className="text-sm font-semibold font-heading text-foreground">{t("noReleasesFound")}</p>
               <p className="mt-1 max-w-sm text-xs text-grey-vibrant">{t("noReleasesFoundDesc")}</p>
             </div>
           ) : (
@@ -389,23 +389,23 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
                   <div
                     key={guid}
                     className={cn(
-                      "my-1.5 flex w-full flex-col gap-1.5 rounded-2xl border border-border/40 bg-surface p-3.5 text-surface-foreground shadow-xs ring-1 ring-foreground/5 transition-colors dark:ring-foreground/10",
+                      "my-1.5 gap-1.5 rounded-2xl p-3.5 shadow-xs flex w-full flex-col border border-border/40 bg-surface text-surface-foreground ring-1 ring-foreground/5 transition-colors dark:ring-foreground/10",
                       isRejected ? "bg-accent/20 opacity-80 hover:opacity-100" : "hover:bg-accent/30"
                     )}
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="gap-3 flex items-start justify-between">
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-heading text-xs font-semibold break-all text-foreground">{rel.title}</span>
-                          <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-bold">
+                        <div className="gap-2 flex flex-wrap items-center">
+                          <span className="text-xs font-semibold font-heading break-all text-foreground">{rel.title}</span>
+                          <Badge variant="secondary" className="px-1.5 py-0 font-bold text-[10px]">
                             {qualityName}
                           </Badge>
-                          {rel.protocol && <span className="rounded-md bg-accent/60 px-1 font-mono text-[10px] text-grey-vibrant uppercase">{rel.protocol}</span>}
+                          {rel.protocol && <span className="px-1 rounded-md bg-accent/60 font-mono text-[10px] text-grey-vibrant uppercase">{rel.protocol}</span>}
                         </div>
 
                         {/* Metadata row */}
-                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-grey-vibrant">
-                          <span className="rounded-md border border-border/40 bg-accent/60 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-foreground/90">{rel.indexer || "Indexer"}</span>
+                        <div className="mt-1.5 gap-3 flex flex-wrap items-center text-[11px] text-grey-vibrant">
+                          <span className="px-1.5 py-0.5 font-semibold rounded-md border border-border/40 bg-accent/60 font-mono text-[10.5px] text-foreground/90">{rel.indexer || "Indexer"}</span>
                           <span>•</span>
                           <span className="font-mono">{formatBytes(rel.size)}</span>
                           <span>•</span>
@@ -413,15 +413,15 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
                           {rel.seeders !== undefined && (
                             <>
                               <span>•</span>
-                              <span className="font-mono font-semibold text-emerald-500">↑ {rel.seeders} seeders</span>
+                              <span className="font-semibold text-emerald-500 font-mono">↑ {rel.seeders} seeders</span>
                             </>
                           )}
-                          {rel.leechers !== undefined && <span className="font-mono font-medium text-amber-500">↓ {rel.leechers} peers</span>}
+                          {rel.leechers !== undefined && <span className="font-medium text-amber-500 font-mono">↓ {rel.leechers} peers</span>}
                         </div>
 
                         {/* Rejection Warnings */}
                         {isRejected && (
-                          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] font-medium text-negative-vibrant">
+                          <div className="mt-1 gap-1.5 font-medium flex items-center text-[10.5px] text-negative-vibrant">
                             <IconAlertTriangle className="size-3.5 shrink-0" />
                             <span className="line-clamp-1">{rel.rejections.join("; ")}</span>
                           </div>
@@ -429,7 +429,7 @@ export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, medi
                       </div>
 
                       {/* Download / Grab Action */}
-                      <Button variant={isRejected ? "outline" : "primary"} size="s" disabled={isGrabbing} onClick={() => handleGrabRelease(rel)} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
+                      <Button variant={isRejected ? "outline" : "primary"} size="s" disabled={isGrabbing} onClick={() => handleGrabRelease(rel)} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs shrink-0">
                         {isGrabbing ? <Spinner className="size-3.5" /> : <IconDownload className="size-3.5" />}
                         <span>{t("grab")}</span>
                       </Button>

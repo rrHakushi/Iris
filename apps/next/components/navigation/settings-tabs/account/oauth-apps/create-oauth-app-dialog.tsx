@@ -66,8 +66,8 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="xl" className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary-vibrant">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+          <div className="gap-2.5 flex items-center text-primary-vibrant">
+            <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
               <IconWorld className="size-4.5" />
             </div>
             <DialogTitle>{t("registerTitle")}</DialogTitle>
@@ -90,7 +90,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
           </div>
 
           {/* Website & Logo URLs */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1">
               <label className="text-xs font-medium text-foreground">{t("homepageUrl")}</label>
               <Input type="url" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="https://myapp.com" disabled={isLoading} />
@@ -116,14 +116,14 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
               placeholder={"https://myapp.com/oauth/callback\nhttp://localhost:3000/api/auth/callback/iris"}
               disabled={isLoading}
               required
-              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 font-mono text-xs text-foreground placeholder:text-(--color-grey-vibrant) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl border-input px-3 py-2 text-xs w-full border bg-transparent font-mono text-foreground placeholder:text-(--color-grey-vibrant) focus:ring-1 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
           {/* Client Type Toggle */}
-          <div className="rounded-xl border border-border/70 bg-(--accent)/20 p-3">
-            <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded border-border text-primary-vibrant focus:ring-primary/30" />
+          <div className="rounded-xl p-3 border border-border/70 bg-(--accent)/20">
+            <label className="gap-3 flex cursor-pointer items-start">
+              <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} disabled={isLoading} className="mt-0.5 rounded focus:ring-primary/30 border-border text-primary-vibrant" />
               <div className="text-xs">
                 <span className="font-medium text-foreground">{tUi("publicClientLabel")}</span>
                 <p className="mt-0.5 leading-relaxed text-(--color-grey-vibrant)">{tUi("publicClientDesc")}</p>
@@ -131,7 +131,7 @@ export function CreateOAuthAppDialog({ open, onOpenChange, onSubmit, isLoading =
             </label>
           </div>
 
-          <DialogFooter className="mt-6 flex items-center justify-end gap-2">
+          <DialogFooter className="mt-6 gap-2 flex items-center justify-end">
             <Button type="button" variant="outline" disabled={isLoading} onClick={() => onOpenChange(false)}>
               {tUi("cancel")}
             </Button>

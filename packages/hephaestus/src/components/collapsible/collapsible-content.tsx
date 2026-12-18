@@ -16,12 +16,7 @@ export type CollapsibleContentProps = React.ComponentPropsWithoutRef<"div"> & {
 /**
  * Expandable panel controlled by {@link Collapsible} with smooth grid-row transition.
  */
-export function CollapsibleContent({
-  className,
-  forceMount = true,
-  children,
-  ...props
-}: CollapsibleContentProps) {
+export function CollapsibleContent({ className, forceMount = true, children, ...props }: CollapsibleContentProps) {
   const { open, contentId } = useCollapsible()
 
   if (!forceMount && !open) {
@@ -36,9 +31,7 @@ export function CollapsibleContent({
       aria-hidden={!open}
       className={cn(
         "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[grid-template-rows,opacity]",
-        open
-          ? "grid-rows-[1fr] opacity-100"
-          : "pointer-events-none grid-rows-[0fr] opacity-0",
+        open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
         className
       )}
       {...props}

@@ -328,15 +328,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           priority: NOTIFICATION_PRIORITY_MAP[decrypted.priority],
           duration: decrypted.priority === "URGENT" ? 15000 : 8000,
           icon: false,
-          body: (
-            <IrisNotificationToast
-              toastId={alertId}
-              item={decrypted}
-              onSubmitAction={submitAction}
-              onOpenModal={() => setIsModalOpen(true)}
-              onDismiss={() => removeAlert(alertId)}
-            />
-          ),
+          body: <IrisNotificationToast toastId={alertId} item={decrypted} onSubmitAction={submitAction} onOpenModal={() => setIsModalOpen(true)} onDismiss={() => removeAlert(alertId)} />,
         })
       })
     })

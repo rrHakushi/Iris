@@ -1,16 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
-import {
-  IconAlertTriangle,
-  IconCalendarOff,
-  IconCheck,
-  IconClock,
-  IconLink,
-  IconRefresh,
-  IconSparkles,
-  IconStarOff,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconAlertTriangle, IconCalendarOff, IconCheck, IconClock, IconLink, IconRefresh, IconSparkles, IconStarOff } from "@NamelessLiberty/hephaestus/icons"
 import { Badge, Button, Card, Separator, Skeleton, cn } from "@NamelessLiberty/hephaestus"
 import { elysia } from "@/lib/elysia"
 import { BorealisCard, BorealisCardGroup, MultiSelectFilterPopover } from "@NamelessLiberty/borealis"
@@ -26,13 +17,7 @@ export interface ListInsightsTabProps {
   onItemUpdated?: (entryId: number, updatedEntry: any | null) => void
 }
 
-type InsightFilterKey =
-  | "all"
-  | "missing_dates"
-  | "missing_score"
-  | "end_without_start"
-  | "progress_mismatch"
-  | "stale_in_progress"
+type InsightFilterKey = "all" | "missing_dates" | "missing_score" | "end_without_start" | "progress_mismatch" | "stale_in_progress"
 
 interface MissingRelationItem {
   targetId: number
@@ -97,8 +82,7 @@ function getEntryInsights(item: ListEntryData, mediaType: MediaListType, nowMs: 
 
   if (isMediaFinished && total > 0) {
     const isCompletedIncomplete = status === "COMPLETED" && progress < total
-    const isInProgressMismatch =
-      status === "IN_PROGRESS" && (progress === 0 || progress >= total)
+    const isInProgressMismatch = status === "IN_PROGRESS" && (progress === 0 || progress >= total)
     if (isCompletedIncomplete || isInProgressMismatch) {
       flags.push("progress_mismatch")
     }
@@ -127,13 +111,7 @@ const INSIGHT_CATEGORIES: Array<{
   { key: "stale_in_progress", label: "Stale In Progress (90d+)", icon: <IconClock className="size-3.5" /> },
 ]
 
-export function ListInsightsTab({
-  mediaType,
-  items,
-  isLoadingList = false,
-  mediaTitlePreference = "primary",
-  onItemUpdated,
-}: ListInsightsTabProps): React.JSX.Element {
+export function ListInsightsTab({ mediaType, items, isLoadingList = false, mediaTitlePreference = "primary", onItemUpdated }: ListInsightsTabProps): React.JSX.Element {
   const t = useTranslations("borealis.listInsights")
   const [activeInsight, setActiveInsight] = useState<InsightFilterKey>("all")
   const [missingRelations, setMissingRelations] = useState<MissingRelationItem[]>([])
@@ -247,12 +225,10 @@ export function ListInsightsTab({
     <div className="space-y-6">
       {/* 1. Entry Data Quality Insights */}
       <Card className="gap-4 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="gap-2 flex flex-wrap items-center justify-between">
+          <div className="gap-2 flex items-center">
             <IconSparkles className="size-4 text-(--color-primary-vibrant)" />
-            <h2 className="font-heading text-sm font-bold tracking-wide text-(--foreground) uppercase">
-              Entry Insights
-            </h2>
+            <h2 className="text-sm font-bold tracking-wide font-heading text-(--foreground) uppercase">Entry Insights</h2>
             <Badge variant="secondary" size="xs" className="font-mono">
               {entryInsights.counts.all}
             </Badge>
@@ -261,7 +237,7 @@ export function ListInsightsTab({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="no-scrollbar flex flex-wrap items-center gap-1.5 overflow-x-auto">
+        <div className="no-scrollbar gap-1.5 flex flex-wrap items-center overflow-x-auto">
           {INSIGHT_CATEGORIES.map((cat) => {
             const count = entryInsights.counts[cat.key]
             const isSelected = activeInsight === cat.key
@@ -273,22 +249,10 @@ export function ListInsightsTab({
                 size="s"
                 startIcon={cat.icon}
                 onClick={() => setActiveInsight(cat.key)}
-                className={cn(
-                  "rounded-full text-xs",
-                  !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
-                )}
+                className={cn("text-xs rounded-full", !isSelected && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)")}
               >
                 <span>{cat.label}</span>
-                {count > 0 && (
-                  <span
-                    className={cn(
-                      "ms-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
-                      isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-grey-vibrant)"
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
+                {count > 0 && <span className={cn("ms-0.5 px-1.5 py-0.5 font-semibold rounded-full font-mono text-[10px] leading-none", isSelected ? "bg-white/20 text-white" : "bg-(--accent) text-(--color-grey-vibrant)")}>{count}</span>}
               </Button>
             )
           })}
@@ -297,14 +261,14 @@ export function ListInsightsTab({
         <Separator />
 
         {isLoadingList ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+          <div className="gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 grid grid-cols-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="aspect-2/3 w-full" />
             ))}
           </div>
         ) : visibleEntries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-positive-vibrant)">
+          <div className="gap-2 py-10 flex flex-col items-center justify-center text-center">
+            <div className="size-10 rounded-2xl flex items-center justify-center bg-(--accent) text-(--color-positive-vibrant)">
               <IconCheck className="size-5" />
             </div>
             <p className="text-sm font-semibold text-(--foreground)">{t("cleanTitle")}</p>
@@ -341,35 +305,19 @@ export function ListInsightsTab({
 
       {/* 2. Missing Same-Type Relations */}
       <Card className="gap-4 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="gap-3 flex flex-wrap items-center justify-between">
+          <div className="gap-2 flex items-center">
             <IconLink className="size-4 text-(--color-primary-vibrant)" />
-            <h2 className="font-heading text-sm font-bold tracking-wide text-(--foreground) uppercase">
-              Missing Relations
-            </h2>
+            <h2 className="text-sm font-bold tracking-wide font-heading text-(--foreground) uppercase">Missing Relations</h2>
             <Badge variant="secondary" size="xs" className="font-mono">
               {filteredMissingRelations.length}
             </Badge>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {relationTypeOptions.length > 0 && (
-              <MultiSelectFilterPopover
-                label="Relation Type"
-                options={relationTypeOptions}
-                selected={selectedRelationTypes}
-                onChange={setSelectedRelationTypes}
-              />
-            )}
+          <div className="gap-2 flex flex-wrap items-center">
+            {relationTypeOptions.length > 0 && <MultiSelectFilterPopover label="Relation Type" options={relationTypeOptions} selected={selectedRelationTypes} onChange={setSelectedRelationTypes} />}
 
-            {formatOptions.length > 0 && (
-              <MultiSelectFilterPopover
-                label="Format"
-                options={formatOptions}
-                selected={selectedFormats}
-                onChange={setSelectedFormats}
-              />
-            )}
+            {formatOptions.length > 0 && <MultiSelectFilterPopover label="Format" options={formatOptions} selected={selectedFormats} onChange={setSelectedFormats} />}
 
             <Button
               type="button"
@@ -389,22 +337,18 @@ export function ListInsightsTab({
         <Separator />
 
         {isLoadingRelations ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+          <div className="gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 grid grid-cols-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="aspect-2/3 w-full" />
             ))}
           </div>
         ) : filteredMissingRelations.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-(--accent) text-(--color-positive-vibrant)">
+          <div className="gap-2 py-10 flex flex-col items-center justify-center text-center">
+            <div className="size-10 rounded-2xl flex items-center justify-center bg-(--accent) text-(--color-positive-vibrant)">
               <IconCheck className="size-5" />
             </div>
             <p className="text-sm font-semibold text-(--foreground)">{t("noMissingRelations")}</p>
-            <p className="text-xs text-(--color-grey-vibrant)">
-              {missingRelations.length === 0
-                ? "All connected entries of this media type are already in your list."
-                : "No missing relations match the selected filters."}
-            </p>
+            <p className="text-xs text-(--color-grey-vibrant)">{missingRelations.length === 0 ? "All connected entries of this media type are already in your list." : "No missing relations match the selected filters."}</p>
           </div>
         ) : (
           <BorealisCardGroup grid className="w-full">
@@ -412,7 +356,7 @@ export function ListInsightsTab({
               if (!rel.target) return null
               const sourceTitle = sourceTitleById.get(rel.sourceId)
               return (
-                <div key={`${rel.targetId}-${rel.type}`} className="flex w-full flex-col gap-1.5">
+                <div key={`${rel.targetId}-${rel.type}`} className="gap-1.5 flex w-full flex-col">
                   <BorealisCard
                     type={mediaType}
                     data={rel.target}
@@ -425,7 +369,7 @@ export function ListInsightsTab({
                     }}
                     className="w-full"
                   />
-                  <div className="flex items-center justify-between gap-1 px-0.5">
+                  <div className="gap-1 px-0.5 flex items-center justify-between">
                     <Badge variant="outline" size="xs">
                       {formatRelationTypeLabel(rel.type)}
                     </Badge>

@@ -28,16 +28,16 @@ export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = t
   const creatorLabel = doc.creator.displayName || doc.creator.username
 
   return (
-    <div className="group flex flex-col justify-between rounded-xl border border-border/70 bg-surface p-4 transition-colors hover:border-border hover:bg-accent/20">
-      <Link href={targetHref} className="flex flex-1 flex-col gap-3 text-start">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-accent/60 text-foreground">
+    <div className="group rounded-xl p-4 flex flex-col justify-between border border-border/70 bg-surface transition-colors hover:border-border hover:bg-accent/20">
+      <Link href={targetHref} className="gap-3 flex flex-1 flex-col text-start">
+        <div className="gap-3 flex items-start justify-between">
+          <div className="min-w-0 gap-2.5 flex items-center">
+            <div className="size-9 flex shrink-0 items-center justify-center rounded-lg border border-border/70 bg-accent/60 text-foreground">
               <LazyIcon name={doc.icon || "IconBook"} size={18} />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary-vibrant">{doc.title}</h3>
-              <p className="truncate text-xs text-grey-vibrant">{creatorLabel}</p>
+              <h3 className="text-sm font-semibold truncate text-foreground group-hover:text-primary-vibrant">{doc.title}</h3>
+              <p className="text-xs truncate text-grey-vibrant">{creatorLabel}</p>
             </div>
           </div>
 
@@ -45,17 +45,17 @@ export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = t
         </div>
 
         {subtitleBadge && (
-          <div className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-md bg-accent/70 px-2 py-1 text-xs text-foreground">
+          <div className="gap-1.5 px-2 py-1 text-xs inline-flex w-fit max-w-full items-center rounded-md bg-accent/70 text-foreground">
             <IconFileText className="size-3.5 shrink-0 text-grey-vibrant" />
             <span className="truncate">{subtitleBadge}</span>
           </div>
         )}
 
-        {doc.description && <p className="line-clamp-2 text-xs leading-relaxed text-grey-vibrant">{doc.description}</p>}
+        {doc.description && <p className="text-xs leading-relaxed line-clamp-2 text-grey-vibrant">{doc.description}</p>}
 
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="gap-1.5 pt-1 mt-auto flex flex-wrap items-center">
           {showCategoryBadge && (
-            <Badge variant="secondary" className="text-[11px] font-medium">
+            <Badge variant="secondary" className="font-medium text-[11px]">
               {tCat(doc.category)}
             </Badge>
           )}
@@ -69,9 +69,9 @@ export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = t
         </div>
 
         {doc.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
+          <div className="gap-1 flex flex-wrap">
             {doc.tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="rounded-md bg-accent/60 px-1.5 py-0.5 text-[10px] text-grey-vibrant">
+              <span key={tag} className="px-1.5 py-0.5 rounded-md bg-accent/60 text-[10px] text-grey-vibrant">
                 #{tag}
               </span>
             ))}
@@ -80,11 +80,11 @@ export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = t
       </Link>
 
       {doc.matchedPages && doc.matchedPages.length > 0 && (
-        <div className="mt-3 border-t border-border/60 pt-2.5">
-          <p className="mb-1.5 text-[11px] font-medium text-grey-vibrant">{tBrowse("matchingPages")}</p>
-          <div className="flex flex-col gap-1">
+        <div className="mt-3 pt-2.5 border-t border-border/60">
+          <p className="mb-1.5 font-medium text-[11px] text-grey-vibrant">{tBrowse("matchingPages")}</p>
+          <div className="gap-1 flex flex-col">
             {doc.matchedPages.slice(0, 3).map((matchedPage) => (
-              <Link key={matchedPage.id} href={`/reliquary/${doc.id}/${matchedPage.id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-foreground/90 transition-colors hover:bg-accent">
+              <Link key={matchedPage.id} href={`/reliquary/${doc.id}/${matchedPage.id}`} className="gap-1.5 px-2 py-1 text-xs inline-flex items-center rounded-md text-foreground/90 transition-colors hover:bg-accent">
                 <LazyIcon name={matchedPage.icon || "IconFileText"} size={13} className="shrink-0 text-grey-vibrant" />
                 <span className="truncate">{matchedPage.title}</span>
               </Link>

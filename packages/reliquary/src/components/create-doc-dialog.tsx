@@ -76,74 +76,74 @@ export function CreateDocDialog({ open, onOpenChange, onCreated }: CreateDocDial
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
-      <DialogHeader>
-        <DialogTitle>{t("title")}</DialogTitle>
-      </DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("title")}</DialogTitle>
+        </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("docTitle")}</label>
-          <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} required />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("description")}</label>
-          <Input value={description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)} />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">{t("category")}</label>
-            <Select value={category} onValueChange={(k) => setCategory(k as ReliquaryCategory)}>
-              <SelectTrigger className="w-full">
-                <SelectValue>{tCat(category)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {RELIQUARY_CATEGORIES.map((cat) => (
-                  <SelectItem key={cat} value={cat}>
-                    {tCat(cat)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label className="text-xs font-medium text-foreground">{t("docTitle")}</label>
+            <Input value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} required />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">{t("visibility")}</label>
-            <Select value={visibility} onValueChange={(k) => setVisibility(k as ReliquaryVisibility)}>
-              <SelectTrigger className="w-full">
-                <SelectValue>{tVis(visibility)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {RELIQUARY_VISIBILITIES.map((vis) => (
-                  <SelectItem key={vis} value={vis}>
-                    {tVis(vis)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label className="text-xs font-medium text-foreground">{t("description")}</label>
+            <Input value={description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDescription(e.target.value)} />
           </div>
-        </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("tags")}</label>
-          <Input value={tagsRaw} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)} />
-        </div>
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground">{t("category")}</label>
+              <Select value={category} onValueChange={(k) => setCategory(k as ReliquaryCategory)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{tCat(category)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {RELIQUARY_CATEGORIES.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {tCat(cat)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("icon")}</label>
-          <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
-        </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground">{t("visibility")}</label>
+              <Select value={visibility} onValueChange={(k) => setVisibility(k as ReliquaryVisibility)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{tVis(visibility)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {RELIQUARY_VISIBILITIES.map((vis) => (
+                    <SelectItem key={vis} value={vis}>
+                      {tVis(vis)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={submitting || !title.trim()}>
-            {t("create")}
-          </Button>
-        </DialogFooter>
-      </form>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">{t("tags")}</label>
+            <Input value={tagsRaw} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)} />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">{t("icon")}</label>
+            <ReliquaryIconPicker value={icon} onChange={setIcon} placeholder={t("searchIcons")} />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {t("cancel")}
+            </Button>
+            <Button type="submit" disabled={submitting || !title.trim()}>
+              {t("create")}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

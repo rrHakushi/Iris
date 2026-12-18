@@ -27,12 +27,7 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
  */
 export function DialogHeader({ className, children, ref, ...props }: DialogHeaderProps) {
   return (
-    <div
-      ref={ref}
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5 text-start", className)}
-      {...props}
-    >
+    <div ref={ref} data-slot="dialog-header" className={cn("gap-1.5 flex flex-col text-start", className)} {...props}>
       {children}
     </div>
   )

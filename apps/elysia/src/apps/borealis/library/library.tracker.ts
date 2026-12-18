@@ -17,11 +17,7 @@ export interface ProgressUpdateResult {
   hasScore?: boolean
 }
 
-export async function recordPlaybackProgress(
-  userId: string,
-  fileId: string,
-  input: ProgressUpdateInput
-): Promise<ProgressUpdateResult> {
+export async function recordPlaybackProgress(userId: string, fileId: string, input: ProgressUpdateInput): Promise<ProgressUpdateResult> {
   const file = await prisma.orm.public.MediaFile.where({ id: fileId })
     .include("item", (i) => i.include("library"))
     .first()
@@ -30,7 +26,7 @@ export async function recordPlaybackProgress(
     throw new Error("Media file not found")
   }
 
-  const durationSec = input.durationSec && input.durationSec > 0 ? input.durationSec : file.durationSec ?? 0
+  const durationSec = input.durationSec && input.durationSec > 0 ? input.durationSec : (file.durationSec ?? 0)
   const positionSec = Math.max(0, Math.min(input.positionSec, durationSec > 0 ? durationSec : input.positionSec))
   const percentWatched = durationSec > 0 ? (positionSec / durationSec) * 100 : 0
 
@@ -42,8 +38,7 @@ export async function recordPlaybackProgress(
   const thresholdMet = durationSec > 0 && percentWatched >= threshold
 
   const now = new Date()
-  const recentlyScrobbled =
-    existing?.scrobbledAt && now.getTime() - new Date(existing.scrobbledAt).getTime() < SCROBBLE_DEDUPE_MS
+  const recentlyScrobbled = existing?.scrobbledAt && now.getTime() - new Date(existing.scrobbledAt).getTime() < SCROBBLE_DEDUPE_MS
 
   let scrobbled = false
   let scrobbleMessage: string | undefined
@@ -68,10 +63,8 @@ export async function recordPlaybackProgress(
   }
 
   const isBook = file.item.mediaType === "BOOK"
-  const completed = isBook
-    ? Boolean(existing?.completed || thresholdMet)
-    : Boolean((existing?.completed && positionSec >= durationSec * 0.5) || thresholdMet)
-  const scrobbledAt = scrobbled ? now : completed ? existing?.scrobbledAt ?? null : null
+  const completed = isBook ? Boolean(existing?.completed || thresholdMet) : Boolean((existing?.completed && positionSec >= durationSec * 0.5) || thresholdMet)
+  const scrobbledAt = scrobbled ? now : completed ? (existing?.scrobbledAt ?? null) : null
   const storedPositionSec = completed || scrobbled ? (isBook && existing?.completed && positionSec === 0 ? 0 : 0) : positionSec
 
   if (existing) {

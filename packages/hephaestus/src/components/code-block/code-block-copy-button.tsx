@@ -12,10 +12,7 @@ const DEFAULT_COPIED_DURATION_MS = 2000
 /**
  * Props accepted by {@link CodeBlockCopyButton}.
  */
-export type CodeBlockCopyButtonProps = Omit<
-  ButtonElementProps,
-  "href" | "onClick"
-> & {
+export type CodeBlockCopyButtonProps = Omit<ButtonElementProps, "href" | "onClick"> & {
   /** Raw source text copied to the clipboard when clicked. */
   value: string
   /** Duration in milliseconds to display the copied state. Defaults to `2000`. */
@@ -27,16 +24,7 @@ export type CodeBlockCopyButtonProps = Omit<
 /**
  * Clipboard copy button for {@link CodeBlock} with transient check confirmation and live-region announcement.
  */
-export function CodeBlockCopyButton({
-  value,
-  copiedDuration = DEFAULT_COPIED_DURATION_MS,
-  variant = "ghost",
-  size = "xs",
-  iconOnly = true,
-  className,
-  onClick,
-  ...props
-}: CodeBlockCopyButtonProps) {
+export function CodeBlockCopyButton({ value, copiedDuration = DEFAULT_COPIED_DURATION_MS, variant = "ghost", size = "xs", iconOnly = true, className, onClick, ...props }: CodeBlockCopyButtonProps) {
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {
@@ -67,19 +55,11 @@ export function CodeBlockCopyButton({
         size={size}
         iconOnly={iconOnly}
         aria-label={copied ? "Copied" : "Copy code"}
-        className={cn(
-          "text-(--color-grey-vibrant) hover:text-(--foreground)",
-          copied && "text-(--color-positive-vibrant) hover:text-(--color-positive-vibrant)",
-          className
-        )}
+        className={cn("text-(--color-grey-vibrant) hover:text-(--foreground)", copied && "text-(--color-positive-vibrant) hover:text-(--color-positive-vibrant)", className)}
         onClick={handleClick}
         {...props}
       >
-        {copied ? (
-          <IconCheck aria-hidden="true" />
-        ) : (
-          <IconCopy aria-hidden="true" />
-        )}
+        {copied ? <IconCheck aria-hidden="true" /> : <IconCopy aria-hidden="true" />}
       </Button>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied to clipboard" : ""}

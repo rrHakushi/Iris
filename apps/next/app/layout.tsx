@@ -48,7 +48,7 @@ export default async function RootLayout({
   const [locale, messages] = await Promise.all([getLocale(), getMessages()])
 
   return (
-    <html lang={locale} suppressHydrationWarning className="dark antialiased font-sans">
+    <html lang={locale} suppressHydrationWarning className="dark font-sans antialiased">
       <body suppressHydrationWarning className="min-h-svh bg-background text-foreground selection:bg-primary-vibrant/20 selection:text-primary-vibrant">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <TauriTitlebar />

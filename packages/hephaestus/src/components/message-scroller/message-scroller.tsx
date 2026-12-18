@@ -35,11 +35,7 @@ export function MessageScrollerProvider({ children }: { children: React.ReactNod
     return () => el.removeEventListener("scroll", onScroll)
   }, [])
 
-  return (
-    <MessageScrollerContext.Provider value={{ viewportRef, isAtBottom, scrollToBottom }}>
-      {children}
-    </MessageScrollerContext.Provider>
-  )
+  return <MessageScrollerContext.Provider value={{ viewportRef, isAtBottom, scrollToBottom }}>{children}</MessageScrollerContext.Provider>
 }
 
 export type MessageScrollerProps = React.HTMLAttributes<HTMLDivElement>
@@ -47,11 +43,7 @@ export type MessageScrollerProps = React.HTMLAttributes<HTMLDivElement>
 export function MessageScroller({ className, children, ...props }: MessageScrollerProps) {
   return (
     <MessageScrollerProvider>
-      <div
-        data-slot="message-scroller"
-        className={cn("relative flex h-full w-full flex-col overflow-hidden", className)}
-        {...props}
-      >
+      <div data-slot="message-scroller" className={cn("relative flex h-full w-full flex-col overflow-hidden", className)} {...props}>
         {children}
       </div>
     </MessageScrollerProvider>
@@ -60,19 +52,10 @@ export function MessageScroller({ className, children, ...props }: MessageScroll
 
 export type MessageScrollerViewportProps = React.HTMLAttributes<HTMLDivElement>
 
-export function MessageScrollerViewport({
-  className,
-  children,
-  ...props
-}: MessageScrollerViewportProps) {
+export function MessageScrollerViewport({ className, children, ...props }: MessageScrollerViewportProps) {
   const ctx = React.useContext(MessageScrollerContext)
   return (
-    <div
-      ref={ctx?.viewportRef}
-      data-slot="message-scroller-viewport"
-      className={cn("scrollbar flex-1 overflow-y-auto", className)}
-      {...props}
-    >
+    <div ref={ctx?.viewportRef} data-slot="message-scroller-viewport" className={cn("scrollbar flex-1 overflow-y-auto", className)} {...props}>
       {children}
     </div>
   )
@@ -81,13 +64,7 @@ export function MessageScrollerViewport({
 export type MessageScrollerContentProps = React.HTMLAttributes<HTMLDivElement>
 
 export function MessageScrollerContent({ className, ...props }: MessageScrollerContentProps) {
-  return (
-    <div
-      data-slot="message-scroller-content"
-      className={cn("flex flex-col gap-3 p-4", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="message-scroller-content" className={cn("gap-3 p-4 flex flex-col", className)} {...props} />
 }
 
 export type MessageScrollerItemProps = React.HTMLAttributes<HTMLDivElement>
@@ -98,12 +75,7 @@ export function MessageScrollerItem({ className, ...props }: MessageScrollerItem
 
 export type MessageScrollerButtonProps = ButtonElementProps
 
-export function MessageScrollerButton({
-  className,
-  children,
-  onClick,
-  ...props
-}: MessageScrollerButtonProps) {
+export function MessageScrollerButton({ className, children, onClick, ...props }: MessageScrollerButtonProps) {
   const ctx = React.useContext(MessageScrollerContext)
   if (ctx?.isAtBottom) return null
 
@@ -117,7 +89,7 @@ export function MessageScrollerButton({
         ctx?.scrollToBottom()
         onClick?.(e)
       }}
-      className={cn("absolute bottom-3 end-3 rounded-full shadow-(--shadow-md)", className)}
+      className={cn("bottom-3 end-3 absolute rounded-full shadow-(--shadow-md)", className)}
       {...props}
     >
       {children ?? <IconArrowDown className="size-3.5" />}

@@ -48,20 +48,12 @@ export function ContextMenu({ children }: ContextMenuProps) {
     }
   }, [open])
 
-  return (
-    <ContextMenuContext.Provider value={{ open, position, openAt, close }}>
-      {children}
-    </ContextMenuContext.Provider>
-  )
+  return <ContextMenuContext.Provider value={{ open, position, openAt, close }}>{children}</ContextMenuContext.Provider>
 }
 
 export type ContextMenuTriggerProps = React.HTMLAttributes<HTMLDivElement>
 
-export function ContextMenuTrigger({
-  onContextMenu,
-  children,
-  ...props
-}: ContextMenuTriggerProps) {
+export function ContextMenuTrigger({ onContextMenu, children, ...props }: ContextMenuTriggerProps) {
   const ctx = React.useContext(ContextMenuContext)
   return (
     <div
@@ -94,10 +86,7 @@ export function ContextMenuContent({ className, style, ...props }: ContextMenuCo
         top: ctx.position.y,
         ...style,
       }}
-      className={cn(
-        "z-50 min-w-40 rounded-(--radius-md) border border-(--border) bg-(--surface) p-1 text-xs text-(--foreground) shadow-(--shadow-lg)",
-        className
-      )}
+      className={cn("min-w-40 p-1 text-xs z-50 rounded-(--radius-md) border border-(--border) bg-(--surface) text-(--foreground) shadow-(--shadow-lg)", className)}
       {...props}
     />
   )
@@ -108,13 +97,7 @@ export interface ContextMenuItemProps extends React.ButtonHTMLAttributes<HTMLBut
   variant?: "default" | "destructive"
 }
 
-export function ContextMenuItem({
-  inset,
-  variant = "default",
-  className,
-  onClick,
-  ...props
-}: ContextMenuItemProps) {
+export function ContextMenuItem({ inset, variant = "default", className, onClick, ...props }: ContextMenuItemProps) {
   const ctx = React.useContext(ContextMenuContext)
   return (
     <button
@@ -128,7 +111,7 @@ export function ContextMenuItem({
         ctx?.close()
       }}
       className={cn(
-        "flex w-full items-center gap-2 rounded-(--radius-sm) px-2 py-1.5 text-start text-xs outline-none transition-colors hover:bg-(--accent) disabled:pointer-events-none disabled:opacity-50 data-[inset=true]:ps-7 data-[variant=destructive]:text-(--color-negative-vibrant)",
+        "gap-2 px-2 py-1.5 text-xs data-[inset=true]:ps-7 flex w-full items-center rounded-(--radius-sm) text-start transition-colors outline-none hover:bg-(--accent) disabled:pointer-events-none disabled:opacity-50 data-[variant=destructive]:text-(--color-negative-vibrant)",
         className
       )}
       {...props}
@@ -140,117 +123,48 @@ export function ContextMenuGroup(props: React.HTMLAttributes<HTMLDivElement>) {
   return <div role="group" data-slot="context-menu-group" {...props} />
 }
 
-export function ContextMenuLabel({
-  inset,
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }) {
-  return (
-    <div
-      data-slot="context-menu-label"
-      data-inset={inset}
-      className={cn(
-        "px-2 py-1 text-xs font-medium text-(--color-grey-vibrant) data-[inset=true]:ps-7",
-        className
-      )}
-      {...props}
-    />
-  )
+export function ContextMenuLabel({ inset, className, ...props }: React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }) {
+  return <div data-slot="context-menu-label" data-inset={inset} className={cn("px-2 py-1 text-xs font-medium data-[inset=true]:ps-7 text-(--color-grey-vibrant)", className)} {...props} />
 }
 
-export function ContextMenuSeparator({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      role="separator"
-      data-slot="context-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-(--border)", className)}
-      {...props}
-    />
-  )
+export function ContextMenuSeparator({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div role="separator" data-slot="context-menu-separator" className={cn("-mx-1 my-1 h-px bg-(--border)", className)} {...props} />
 }
 
-export function ContextMenuShortcut({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLSpanElement>) {
-  return (
-    <span
-      data-slot="context-menu-shortcut"
-      className={cn("ms-auto text-[11px] tracking-widest text-(--color-grey-vibrant)", className)}
-      {...props}
-    />
-  )
+export function ContextMenuShortcut({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+  return <span data-slot="context-menu-shortcut" className={cn("tracking-widest ms-auto text-[11px] text-(--color-grey-vibrant)", className)} {...props} />
 }
 
 export function ContextMenuSub({ children }: { children?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false)
   return (
     <ContextMenuSubContext.Provider value={{ open, setOpen }}>
-      <div
-        className="relative"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-      >
+      <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         {children}
       </div>
     </ContextMenuSubContext.Provider>
   )
 }
 
-export function ContextMenuSubTrigger({
-  inset,
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }) {
+export function ContextMenuSubTrigger({ inset, className, children, ...props }: React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }) {
   return (
-    <div
-      data-slot="context-menu-sub-trigger"
-      data-inset={inset}
-      className={cn(
-        "flex cursor-default items-center rounded-(--radius-sm) px-2 py-1.5 text-xs select-none hover:bg-(--accent) data-[inset=true]:ps-7",
-        className
-      )}
-      {...props}
-    >
+    <div data-slot="context-menu-sub-trigger" data-inset={inset} className={cn("px-2 py-1.5 text-xs data-[inset=true]:ps-7 flex cursor-default items-center rounded-(--radius-sm) select-none hover:bg-(--accent)", className)} {...props}>
       {children}
-      <IconChevronRight className="ms-auto size-3.5" />
+      <IconChevronRight className="size-3.5 ms-auto" />
     </div>
   )
 }
 
-export function ContextMenuSubContent({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+export function ContextMenuSubContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const sub = React.useContext(ContextMenuSubContext)
   if (!sub?.open) return null
-  return (
-    <div
-      data-slot="context-menu-sub-content"
-      className={cn(
-        "absolute start-full top-0 z-50 ms-1 min-w-36 rounded-(--radius-md) border border-(--border) bg-(--surface) p-1 text-xs shadow-(--shadow-lg)",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="context-menu-sub-content" className={cn("top-0 ms-1 min-w-36 p-1 text-xs absolute start-full z-50 rounded-(--radius-md) border border-(--border) bg-(--surface) shadow-(--shadow-lg)", className)} {...props} />
 }
 
-export function ContextMenuCheckboxItem({
-  checked,
-  className,
-  children,
-  ...props
-}: ContextMenuItemProps & { checked?: boolean }) {
+export function ContextMenuCheckboxItem({ checked, className, children, ...props }: ContextMenuItemProps & { checked?: boolean }) {
   return (
     <ContextMenuItem className={cn("pe-7", className)} {...props}>
-      <span className="flex size-3.5 items-center justify-center">
-        {checked && <IconCheck className="size-3.5" />}
-      </span>
+      <span className="size-3.5 flex items-center justify-center">{checked && <IconCheck className="size-3.5" />}</span>
       {children}
     </ContextMenuItem>
   )

@@ -203,9 +203,9 @@ export function AlgoBuilder({ value, defaultValue, onChange, mode: propMode, all
 
   return (
     <Card className={cn("rounded-2xl", className)}>
-      <CardHeader className="space-y-3 border-b border-border/60 pb-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-1 text-start">
+      <CardHeader className="space-y-3 pb-4 border-b border-border/60">
+        <div className="gap-3 flex items-start justify-between">
+          <div className="min-w-0 space-y-1 flex-1 text-start">
             {activeMode === "edit" ? (
               <div className="space-y-2">
                 <Input value={doc.title ?? ""} onChange={(e) => commitDoc({ ...doc, title: e.target.value })} placeholder="Algorithm title..." className="h-9 text-base font-semibold" />
@@ -213,15 +213,15 @@ export function AlgoBuilder({ value, defaultValue, onChange, mode: propMode, all
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-start text-lg">{doc.title || "Algorithm Specification"}</CardTitle>
+                <div className="gap-2 flex flex-wrap items-center">
+                  <CardTitle className="text-lg text-start">{doc.title || "Algorithm Specification"}</CardTitle>
                 </div>
                 {doc.description && <CardDescription className="text-start">{doc.description}</CardDescription>}
               </>
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="gap-1.5 flex shrink-0 items-center">
             {activeMode === "edit" && (
               <Button type="button" size="s" variant="outline" className="h-8 px-2.5 text-xs" disabled={history.length === 0} onClick={handleUndo} aria-label="Undo">
                 <IconArrowBackUp className="me-1 size-3.5" />
@@ -267,10 +267,10 @@ export function AlgoBuilder({ value, defaultValue, onChange, mode: propMode, all
 
         {/* JSON Import / Export Panel */}
         {showJsonPanel && (
-          <div className="space-y-2 rounded-xl border border-border bg-accent/30 p-3 text-start">
+          <div className="space-y-2 rounded-xl p-3 border border-border bg-accent/30 text-start">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-semibold text-foreground">AlgoDocument JSON</span>
-              <div className="flex items-center gap-1.5">
+              <span className="text-xs font-semibold font-mono text-foreground">AlgoDocument JSON</span>
+              <div className="gap-1.5 flex items-center">
                 <Button type="button" size="s" variant="outline" className="h-7 px-2 text-xs" onClick={handleCopyJson}>
                   {copiedJson ? <IconCheck className="me-1 size-3.5" /> : <IconCopy className="me-1 size-3.5" />}
                   {copiedJson ? "Copied" : "Copy"}
@@ -282,7 +282,7 @@ export function AlgoBuilder({ value, defaultValue, onChange, mode: propMode, all
                 )}
               </div>
             </div>
-            <Textarea value={activeMode === "edit" ? jsonDraft : JSON.stringify(doc, null, 2)} onChange={(e) => setJsonDraft(e.target.value)} readOnly={activeMode !== "edit"} rows={10} className="font-mono text-xs" />
+            <Textarea value={activeMode === "edit" ? jsonDraft : JSON.stringify(doc, null, 2)} onChange={(e) => setJsonDraft(e.target.value)} readOnly={activeMode !== "edit"} rows={10} className="text-xs font-mono" />
             {jsonError && <p className="text-xs text-negative-vibrant">{jsonError}</p>}
           </div>
         )}
@@ -290,7 +290,7 @@ export function AlgoBuilder({ value, defaultValue, onChange, mode: propMode, all
 
       <CardContent className="space-y-2.5 pt-5">
         {doc.steps.length === 0 && activeMode === "render" ? (
-          <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-grey-vibrant">No algorithm steps defined.</div>
+          <div className="rounded-xl p-8 text-sm border border-dashed border-border text-center text-grey-vibrant">No algorithm steps defined.</div>
         ) : (
           <>
             {doc.steps.map((step, idx) => (

@@ -31,34 +31,31 @@ export type SliderOrientation = "horizontal" | "vertical"
 /**
  * Class-variance-authority definition for {@link Slider} track and range styling.
  */
-export const sliderTrackVariants = cva(
-  "relative grow overflow-hidden rounded-full bg-(--accent) select-none",
-  {
-    variants: {
-      orientation: {
-        horizontal: "w-full",
-        vertical: "h-full",
-      },
-      size: {
-        s: "",
-        m: "",
-        l: "",
-      },
+export const sliderTrackVariants = cva("relative grow overflow-hidden rounded-full bg-(--accent) select-none", {
+  variants: {
+    orientation: {
+      horizontal: "w-full",
+      vertical: "h-full",
     },
-    compoundVariants: [
-      { orientation: "horizontal", size: "s", className: "h-1" },
-      { orientation: "horizontal", size: "m", className: "h-1.5" },
-      { orientation: "horizontal", size: "l", className: "h-2" },
-      { orientation: "vertical", size: "s", className: "w-1" },
-      { orientation: "vertical", size: "m", className: "w-1.5" },
-      { orientation: "vertical", size: "l", className: "w-2" },
-    ],
-    defaultVariants: {
-      orientation: "horizontal",
-      size: "m",
+    size: {
+      s: "",
+      m: "",
+      l: "",
     },
-  }
-)
+  },
+  compoundVariants: [
+    { orientation: "horizontal", size: "s", className: "h-1" },
+    { orientation: "horizontal", size: "m", className: "h-1.5" },
+    { orientation: "horizontal", size: "l", className: "h-2" },
+    { orientation: "vertical", size: "s", className: "w-1" },
+    { orientation: "vertical", size: "m", className: "w-1.5" },
+    { orientation: "vertical", size: "l", className: "w-2" },
+  ],
+  defaultVariants: {
+    orientation: "horizontal",
+    size: "m",
+  },
+})
 
 /**
  * Class-variance-authority definition for {@link Slider} filled range bar.
@@ -133,13 +130,7 @@ function normalizeValues(raw: number | number[] | undefined, min: number, max: n
   return list.map((v) => clampValue(v, min, max))
 }
 
-function getRatioFromPointer(
-  clientX: number,
-  clientY: number,
-  rect: DOMRect,
-  orientation: SliderOrientation,
-  isRtl: boolean
-): number {
+function getRatioFromPointer(clientX: number, clientY: number, rect: DOMRect, orientation: SliderOrientation, isRtl: boolean): number {
   if (orientation === "vertical") {
     const raw = rect.height > 0 ? (rect.bottom - clientY) / rect.height : 0
     return clampValue(raw, 0, 1)
@@ -162,13 +153,7 @@ function findClosestThumbIndex(values: number[], target: number): number {
   return closestIdx
 }
 
-function getNextSliderKeyValue(
-  key: string,
-  current: number,
-  min: number,
-  max: number,
-  step: number
-): number | null {
+function getNextSliderKeyValue(key: string, current: number, min: number, max: number, step: number): number | null {
   const pageStep = step * PAGE_STEP_MULTIPLIER
   if (key === "ArrowRight" || key === "ArrowUp") return current + step
   if (key === "ArrowLeft" || key === "ArrowDown") return current - step
@@ -179,10 +164,7 @@ function getNextSliderKeyValue(
   return null
 }
 
-function attachWindowDrag(
-  onMovePointer: (clientX: number, clientY: number) => void,
-  onUpPointer: (clientX: number, clientY: number) => void
-) {
+function attachWindowDrag(onMovePointer: (clientX: number, clientY: number) => void, onUpPointer: (clientX: number, clientY: number) => void) {
   const onMove = (ev: PointerEvent) => onMovePointer(ev.clientX, ev.clientY)
   const onUp = (ev: PointerEvent) => {
     onUpPointer(ev.clientX, ev.clientY)
@@ -196,9 +178,7 @@ function attachWindowDrag(
 /**
  * Props accepted by {@link Slider}.
  */
-export interface SliderProps
-  extends Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">,
-    VariantProps<typeof sliderRangeVariants> {
+export interface SliderProps extends Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">, VariantProps<typeof sliderRangeVariants> {
   /** Controlled slider value(s). Pass a single number or an array for range sliders. */
   value?: number | number[]
   /** Initial uncontrolled slider value(s). */
@@ -239,25 +219,10 @@ interface SliderControllerArgs {
   onValueCommit?: (value: number[]) => void
 }
 
-function useSliderController({
-  value,
-  defaultValue,
-  min,
-  max,
-  step,
-  orientation,
-  disabled,
-  onValueChange,
-  onValueCommit,
-}: SliderControllerArgs) {
+function useSliderController({ value, defaultValue, min, max, step, orientation, disabled, onValueChange, onValueCommit }: SliderControllerArgs) {
   const isControlled = value !== undefined
-  const [internalValues, setInternalValues] = React.useState<number[]>(() =>
-    normalizeValues(defaultValue, min, max)
-  )
-  const currentValues = React.useMemo(
-    () => (isControlled ? normalizeValues(value, min, max) : internalValues),
-    [isControlled, value, internalValues, min, max]
-  )
+  const [internalValues, setInternalValues] = React.useState<number[]>(() => normalizeValues(defaultValue, min, max))
+  const currentValues = React.useMemo(() => (isControlled ? normalizeValues(value, min, max) : internalValues), [isControlled, value, internalValues, min, max])
   const trackRef = React.useRef<HTMLDivElement>(null)
   const activeIndexRef = React.useRef<number | null>(null)
   const latestValuesRef = React.useRef<number[]>(currentValues)
@@ -293,8 +258,7 @@ function useSliderController({
       const isRtl = getComputedStyle(track).direction === "rtl"
       const ratio = getRatioFromPointer(clientX, clientY, rect, orientation, isRtl)
       const target = min + ratio * (max - min)
-      const idx =
-        activeIndexRef.current ?? findClosestThumbIndex(latestValuesRef.current, target)
+      const idx = activeIndexRef.current ?? findClosestThumbIndex(latestValuesRef.current, target)
       activeIndexRef.current = idx
       updateThumbAt(idx, target, commit)
     },
@@ -331,10 +295,7 @@ function computeRangeMetrics(values: number[], min: number, max: number) {
   const minVal = Math.min(...values)
   const maxVal = Math.max(...values)
   const startPercent = values.length > 1 ? ((minVal - min) / span) * PERCENT_FACTOR : 0
-  const rangeSizePercent = Math.max(
-    0,
-    ((maxVal - min) / span) * PERCENT_FACTOR - startPercent
-  )
+  const rangeSizePercent = Math.max(0, ((maxVal - min) / span) * PERCENT_FACTOR - startPercent)
   return { span, startPercent, rangeSizePercent }
 }
 
@@ -371,11 +332,7 @@ export function Slider({
     onValueCommit,
   })
 
-  const { span, startPercent, rangeSizePercent } = computeRangeMetrics(
-    currentValues,
-    min,
-    max
-  )
+  const { span, startPercent, rangeSizePercent } = computeRangeMetrics(currentValues, min, max)
 
   return (
     <div
@@ -386,27 +343,14 @@ export function Slider({
         e.preventDefault()
         startDrag(null, e.clientX, e.clientY)
       }}
-      className={cn(
-        "group/slider relative flex touch-none items-center select-none",
-        orientation === "horizontal" ? "w-full py-2" : "h-full min-h-40 w-auto flex-col px-2",
-        disabled && "pointer-events-none opacity-50",
-        className
-      )}
+      className={cn("group/slider relative flex touch-none items-center select-none", orientation === "horizontal" ? "py-2 w-full" : "min-h-40 px-2 h-full w-auto flex-col", disabled && "pointer-events-none opacity-50", className)}
       {...props}
     >
-      <div
-        ref={trackRef}
-        data-slot="slider-track"
-        className={cn(sliderTrackVariants({ orientation, size }))}
-      >
+      <div ref={trackRef} data-slot="slider-track" className={cn(sliderTrackVariants({ orientation, size }))}>
         <div
           data-slot="slider-range"
           className={cn(sliderRangeVariants({ orientation, variant }))}
-          style={
-            orientation === "horizontal"
-              ? { insetInlineStart: `${startPercent}%`, width: `${rangeSizePercent}%` }
-              : { bottom: `${startPercent}%`, height: `${rangeSizePercent}%` }
-          }
+          style={orientation === "horizontal" ? { insetInlineStart: `${startPercent}%`, width: `${rangeSizePercent}%` } : { bottom: `${startPercent}%`, height: `${rangeSizePercent}%` }}
         />
       </div>
       {currentValues.map((val, index) => {
@@ -430,17 +374,11 @@ export function Slider({
               startDrag(index, e.clientX, e.clientY)
             }}
             className={cn(sliderThumbVariants({ orientation, size }))}
-            style={
-              orientation === "horizontal"
-                ? { insetInlineStart: `${pct}%` }
-                : { bottom: `${pct}%` }
-            }
+            style={orientation === "horizontal" ? { insetInlineStart: `${pct}%` } : { bottom: `${pct}%` }}
           />
         )
       })}
-      {name?.length
-        ? currentValues.map((val, i) => <input key={i} type="hidden" name={name} value={val} />)
-        : null}
+      {name?.length ? currentValues.map((val, i) => <input key={i} type="hidden" name={name} value={val} />) : null}
     </div>
   )
 }

@@ -4,15 +4,7 @@ import React, { useEffect, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { cn } from "@NamelessLiberty/hephaestus"
-import {
-  Badge,
-  ScrollContainer,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  Text,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, ScrollContainer, Sheet, SheetContent, SheetHeader, SheetTitle, Text } from "@NamelessLiberty/hephaestus"
 import { IconChevronDown } from "@NamelessLiberty/hephaestus/icons"
 import type { SidebarItemChild, SidebarSection } from "@/types/sidebar-config"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
@@ -32,7 +24,7 @@ function renderMobileSubItems(
   depth = 2
 ): React.ReactNode {
   return (
-    <div className="my-1 ms-4 space-y-0.5 border-s border-border/50 py-1 ps-3 pe-1">
+    <div className="my-1 ms-4 space-y-0.5 py-1 ps-3 pe-1 border-s border-border/50">
       {children.map((child, cIdx) => {
         if (child.component) {
           return (
@@ -51,19 +43,19 @@ function renderMobileSubItems(
         if (nested) {
           return (
             <div key={cIdx} className="flex flex-col">
-              <div className="flex items-center justify-between gap-1">
+              <div className="gap-1 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => (child.href ? handleNavigate(child.href, child.onClick) : toggleItem(subKey))}
                   className={cn(
-                    "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-colors",
-                    isSubActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : isNestedActive ? "font-semibold text-foreground" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
+                    "min-w-0 gap-2 rounded-xl px-2.5 py-2 text-xs font-medium flex flex-1 cursor-pointer items-center text-start transition-colors",
+                    isSubActive ? "font-semibold bg-primary-vibrant/15 text-primary-vibrant" : isNestedActive ? "font-semibold text-foreground" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
                   )}
                 >
-                  {child.icon && <span className="shrink-0 [&>svg]:size-3.5">{child.icon}</span>}
+                  {child.icon && <span className="[&>svg]:size-3.5 shrink-0">{child.icon}</span>}
                   <span className="truncate">{child.label}</span>
                 </button>
-                <button type="button" onClick={() => toggleItem(subKey)} className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-grey-vibrant hover:bg-accent/50 hover:text-foreground">
+                <button type="button" onClick={() => toggleItem(subKey)} className="size-7 flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-grey-vibrant hover:bg-accent/50 hover:text-foreground">
                   <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isSubOpen && "rotate-180")} />
                 </button>
               </div>
@@ -78,12 +70,12 @@ function renderMobileSubItems(
             type="button"
             onClick={() => handleNavigate(child.href, child.onClick)}
             className={cn(
-              "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-colors",
-              isSubActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
+              "rounded-xl px-2.5 py-2 text-xs font-medium flex w-full cursor-pointer items-center justify-between text-start transition-colors",
+              isSubActive ? "font-semibold bg-primary-vibrant/15 text-primary-vibrant" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
             )}
           >
-            <span className="flex min-w-0 flex-1 items-center gap-2">
-              {child.icon && <span className="shrink-0 [&>svg]:size-3.5">{child.icon}</span>}
+            <span className="min-w-0 gap-2 flex flex-1 items-center">
+              {child.icon && <span className="[&>svg]:size-3.5 shrink-0">{child.icon}</span>}
               <span className="truncate">{child.label}</span>
             </span>
             {child.badge && (
@@ -170,14 +162,9 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        showCloseButton={false}
-        effect="frost"
-        className="z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-t-[2rem] p-0 shadow-2xl md:hidden"
-      >
+      <SheetContent side="bottom" showCloseButton={false} effect="frost" className="p-0 shadow-2xl md:hidden z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-t-[2rem]">
         {/* Top Grab Handle */}
-        <div className="flex shrink-0 justify-center pt-3 pb-2">
+        <div className="pt-3 pb-2 flex shrink-0 justify-center">
           <div className="h-1.5 w-10 rounded-full bg-(--foreground)/25" />
         </div>
 
@@ -186,7 +173,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
         </SheetHeader>
 
         {/* Scrollable Content */}
-        <ScrollContainer scrollbar={false} className="flex-1 px-5 py-2" contentClassName="gap-4">
+        <ScrollContainer scrollbar={false} className="px-5 py-2 flex-1" contentClassName="gap-4">
           {/* Categorized Navigation Sections & Components */}
           {launcherSections.map((section: SidebarSection, sIdx: number) => {
             const secKey = section.section || `sec-${sIdx}`
@@ -196,7 +183,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
             return (
               <section key={sIdx} className="space-y-1.5">
                 {section.section && (
-                  <button type="button" onClick={() => toggleSection(secKey)} className="flex w-full cursor-pointer items-center justify-between px-1 py-0.5">
+                  <button type="button" onClick={() => toggleSection(secKey)} className="px-1 py-0.5 flex w-full cursor-pointer items-center justify-between">
                     <Text as="span" variant="muted" size="xs" weight="semibold" className="tracking-wider uppercase">
                       {section.section}
                     </Text>
@@ -205,7 +192,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
                 )}
 
                 {isExpanded && (
-                  <div className="space-y-1 rounded-2xl border border-(--frost-border) bg-(--frost-bg) p-1.5 shadow-(--shadow-sm)">
+                  <div className="space-y-1 rounded-2xl p-1.5 border border-(--frost-border) bg-(--frost-bg) shadow-(--shadow-sm)">
                     {section.items.map((item, iIdx) => {
                       const itemKey = item.dataKey || item.label || `item-${iIdx}`
                       const hasChildren = !!(item.children && item.children.length > 0)
@@ -230,12 +217,12 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
                                 type="button"
                                 onClick={() => (item.href ? handleNavigate(item.href) : toggleItem(itemKey))}
                                 className={cn(
-                                  "flex min-w-0 flex-1 cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-medium transition-colors",
-                                  isDirectActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : isChildActive ? "font-medium text-(--foreground)" : "text-(--foreground) hover:bg-(--accent)"
+                                  "min-w-0 rounded-xl px-3 py-2.5 text-xs font-medium flex flex-1 cursor-pointer items-center justify-between text-start transition-colors",
+                                  isDirectActive ? "font-semibold bg-primary-vibrant/15 text-primary-vibrant" : isChildActive ? "font-medium text-(--foreground)" : "text-(--foreground) hover:bg-(--accent)"
                                 )}
                               >
-                                <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                                  {item.icon && <span className="shrink-0 [&>svg]:size-4">{item.icon}</span>}
+                                <span className="min-w-0 gap-2.5 flex flex-1 items-center">
+                                  {item.icon && <span className="[&>svg]:size-4 shrink-0">{item.icon}</span>}
                                   <Text as="span" size="s" weight="medium" className="truncate text-current">
                                     {item.label}
                                   </Text>
@@ -250,7 +237,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
                               <button
                                 type="button"
                                 onClick={() => toggleItem(itemKey)}
-                                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-(--foreground)/70 transition-colors hover:bg-(--accent) hover:text-(--foreground)"
+                                className="size-9 rounded-xl flex cursor-pointer items-center justify-center text-(--foreground)/70 transition-colors hover:bg-(--accent) hover:text-(--foreground)"
                                 aria-label={isOpen ? t("collapse") : t("expand")}
                               >
                                 <IconChevronDown className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")} />
@@ -268,12 +255,12 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
                           type="button"
                           onClick={() => handleNavigate(item.href)}
                           className={cn(
-                            "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-start text-xs font-medium transition-colors",
-                            isActive ? "bg-primary-vibrant/15 font-semibold text-primary-vibrant" : "text-(--foreground) hover:bg-(--accent)"
+                            "rounded-xl px-3 py-2.5 text-xs font-medium flex w-full cursor-pointer items-center justify-between text-start transition-colors",
+                            isActive ? "font-semibold bg-primary-vibrant/15 text-primary-vibrant" : "text-(--foreground) hover:bg-(--accent)"
                           )}
                         >
-                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                            {item.icon && <span className="shrink-0 [&>svg]:size-4">{item.icon}</span>}
+                          <span className="min-w-0 gap-2.5 flex flex-1 items-center">
+                            {item.icon && <span className="[&>svg]:size-4 shrink-0">{item.icon}</span>}
                             <Text as="span" size="s" weight="medium" className="truncate text-current">
                               {item.label}
                             </Text>
@@ -294,7 +281,7 @@ export function IrisMobileLauncher({ open, onOpenChange, navConfig = [], onOpenS
         </ScrollContainer>
 
         {/* Account & User Menu at the Bottom */}
-        <div className="shrink-0 bg-transparent px-5 pt-2 pb-5">
+        <div className="px-5 pt-2 pb-5 shrink-0 bg-transparent">
           <IrisUserMenu onOpenSettings={onOpenSettings} placement="top" className="w-full max-w-none" />
         </div>
       </SheetContent>

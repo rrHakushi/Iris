@@ -6,13 +6,7 @@ export interface AspectRatioProps extends React.HTMLAttributes<HTMLDivElement> {
   ratio?: number
 }
 
-export function AspectRatio({
-  ratio = 1,
-  className,
-  style,
-  children,
-  ...props
-}: AspectRatioProps) {
+export function AspectRatio({ ratio = 1, className, style, children, ...props }: AspectRatioProps) {
   return (
     <div
       data-slot="aspect-ratio"

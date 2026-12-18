@@ -37,14 +37,10 @@ export const inputVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "[--input-bg:var(--surface)] border-(--border) bg-(--input-bg)",
-        outline:
-          "[--input-bg:transparent] border-(--border) bg-(--input-bg)",
-        filled:
-          "[--input-bg:var(--accent)] border-transparent bg-(--input-bg)",
-        ghost:
-          "[--input-bg:transparent] border-transparent bg-(--input-bg) hover:bg-(--accent)/50",
+        default: "border-(--border) bg-(--input-bg) [--input-bg:var(--surface)]",
+        outline: "border-(--border) bg-(--input-bg) [--input-bg:transparent]",
+        filled: "border-transparent bg-(--input-bg) [--input-bg:var(--accent)]",
+        ghost: "border-transparent bg-(--input-bg) [--input-bg:transparent] hover:bg-(--accent)/50",
       },
       size: {
         xs: "h-6 px-2 text-xs file:h-4 file:text-xs",
@@ -55,8 +51,7 @@ export const inputVariants = cva(
       },
       effect: {
         none: "",
-        frost:
-          "border-0 bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
+        frost: "border-0 bg-(--frost-bg) shadow-(--frost-highlight) [backdrop-filter:blur(var(--frost-blur))_saturate(var(--frost-saturate))]",
         blur: "bg-[color-mix(in_srgb,var(--input-bg)_60%,transparent)] [backdrop-filter:blur(var(--blur-med))]",
       },
     },
@@ -74,16 +69,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * Custom validator signature for {@link Input}.
  * Return `false` or an error message string to mark the input invalid.
  */
-export type InputValidator = (
-  value: string,
-  element: HTMLInputElement
-) => string | boolean | null | undefined
+export type InputValidator = (value: string, element: HTMLInputElement) => string | boolean | null | undefined
 
-function runInputValidation(
-  el: HTMLInputElement,
-  type: string,
-  validate: boolean | InputValidator
-): { valid: boolean; message: string } {
+function runInputValidation(el: HTMLInputElement, type: string, validate: boolean | InputValidator): { valid: boolean; message: string } {
   if (!validate) {
     return { valid: true, message: "" }
   }
@@ -108,9 +96,7 @@ function runInputValidation(
 /**
  * Props accepted by {@link Input}.
  */
-export interface InputProps
-  extends Omit<React.ComponentPropsWithoutRef<"input">, "size">,
-    VariantProps<typeof inputVariants> {
+export interface InputProps extends Omit<React.ComponentPropsWithoutRef<"input">, "size">, VariantProps<typeof inputVariants> {
   /** Visual variant. Defaults to `"default"`. */
   variant?: InputVariant
   /** Input height and typography size. Defaults to `"m"`. */
@@ -129,11 +115,7 @@ export interface InputProps
   htmlSize?: number
 }
 
-function useInputValidation(
-  type: string,
-  validate: boolean | InputValidator,
-  onValidationChange?: (valid: boolean, message: string) => void
-) {
+function useInputValidation(type: string, validate: boolean | InputValidator, onValidationChange?: (valid: boolean, message: string) => void) {
   const [validationState, setValidationState] = React.useState({ valid: true, message: "" })
   const [interacted, setInteracted] = React.useState(false)
 
@@ -154,39 +136,13 @@ function useInputValidation(
  * Styled native text input supporting variants, sizes, border radii, surface effects, and built-in validation.
  */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
-  {
-    className,
-    type = "text",
-    variant = "default",
-    size = "m",
-    effect = "none",
-    invalid,
-    validate = true,
-    showError = false,
-    onValidationChange,
-    htmlSize,
-    "aria-invalid": ariaInvalid,
-    onPointerDown,
-    onFocus,
-    onBlur,
-    onChange,
-    ...props
-  },
+  { className, type = "text", variant = "default", size = "m", effect = "none", invalid, validate = true, showError = false, onValidationChange, htmlSize, "aria-invalid": ariaInvalid, onPointerDown, onFocus, onBlur, onChange, ...props },
   ref
 ) {
-  const { validationState, interacted, setInteracted, evaluate } = useInputValidation(
-    type,
-    validate,
-    onValidationChange
-  )
+  const { validationState, interacted, setInteracted, evaluate } = useInputValidation(type, validate, onValidationChange)
   const { keyboardFocusProps } = useKeyboardFocus<HTMLInputElement>()
 
-  const explicitInvalid =
-    invalid !== undefined
-      ? invalid
-      : ariaInvalid === true || ariaInvalid === "true"
-        ? true
-        : undefined
+  const explicitInvalid = invalid !== undefined ? invalid : ariaInvalid === true || ariaInvalid === "true" ? true : undefined
   const isInvalid = explicitInvalid ?? (interacted && !validationState.valid)
 
   const inputElement = (
@@ -224,7 +180,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
   if (!showError) return inputElement
 
   return (
-    <div className="w-full space-y-1">
+    <div className="space-y-1 w-full">
       {inputElement}
       {isInvalid && validationState.message ? (
         <p role="alert" className="text-xs text-(--color-negative-vibrant)">

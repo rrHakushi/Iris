@@ -78,14 +78,20 @@ export function UserProfileView({ user, profile }: UserProfileViewProps): React.
   const isBottom = position === "bottom"
 
   return (
-    <div className={cn("relative flex h-svh w-full overflow-hidden bg-(--surface) text-(--foreground) transition-colors duration-300 selection:bg-(--color-primary-vibrant)/20 selection:text-(--color-primary-vibrant)", isHorizontal ? "flex-col" : "flex-row")} style={accentStyles}>
+    <div
+      className={cn(
+        "relative flex h-svh w-full overflow-hidden bg-(--surface) text-(--foreground) transition-colors duration-300 selection:bg-(--color-primary-vibrant)/20 selection:text-(--color-primary-vibrant)",
+        isHorizontal ? "flex-col" : "flex-row"
+      )}
+      style={accentStyles}
+    >
       {/* Left Sidebar (Desktop Vertical) */}
       {position === "left" && <IrisSidebar initialConfig={accountSidebarConfig} onOpenSettings={() => setSettingsOpen(true)} />}
 
       {/* Main Profile Page Body */}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-(--background) pt-0",
+          "no-scrollbar min-h-0 min-w-0 pt-0 flex flex-1 flex-col overflow-y-auto bg-(--background)",
           isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
           isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
@@ -98,7 +104,7 @@ export function UserProfileView({ user, profile }: UserProfileViewProps): React.
         <UserProfileHeader username={user.username} userId={user.id} profile={profile} createdAt={user.createdAt} isOwner={isOwner} connections={user.connections || []} onEditProfile={() => setSettingsOpen(true)} />
 
         {/* Active Tab Main Content */}
-        <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="px-4 py-6 sm:px-6 lg:px-8 w-full flex-1">
           {activeTab === "overview" && <OverviewTab username={user.username} profile={profile} connections={user.connections || []} isOwner={isOwner} />}
 
           {/* @app:borealis:start */}

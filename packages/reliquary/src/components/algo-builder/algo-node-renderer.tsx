@@ -60,7 +60,7 @@ function renderInlineFormattedText(text: string): React.ReactNode {
   return parts.map((part, idx) => {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
       return (
-        <code key={idx} className="mx-0.5 rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-rose-700 dark:text-rose-300">
+        <code key={idx} className="mx-0.5 rounded bg-rose-500/15 px-1.5 py-0.5 font-medium text-rose-700 dark:text-rose-300 font-mono text-[11px]">
           {part.slice(1, -1)}
         </code>
       )
@@ -122,7 +122,7 @@ function AddStepInlineControl({ onSelect }: { onSelect: (kind: AlgoNodeKind) => 
         Add step
       </Button>
       {open && (
-        <div className="absolute start-0 top-full z-20 mt-1 grid w-64 grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+        <div className="start-0 mt-1 w-64 gap-1 rounded-xl p-1.5 absolute top-full z-20 grid grid-cols-2 border border-border bg-surface shadow-lg">
           {ALL_ALGO_KINDS.map((kind) => {
             const meta = ALGO_KIND_META[kind]
             return (
@@ -133,7 +133,7 @@ function AddStepInlineControl({ onSelect }: { onSelect: (kind: AlgoNodeKind) => 
                   onSelect(kind)
                   setOpen(false)
                 }}
-                className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-start text-xs hover:bg-accent"
+                className="gap-1.5 px-2 py-1.5 text-xs flex items-center rounded-lg text-start hover:bg-accent"
               >
                 <KindIcon iconName={meta.iconName} className="size-3.5 shrink-0 opacity-80" />
                 <span className="truncate">{meta.shortLabel}</span>
@@ -227,15 +227,15 @@ const PALETTE_OPTIONS: AlgoPaletteOption[] = [
 
 export function AlgoAddPalette({ nextNumber, onAdd }: { nextNumber: string; onAdd: (kind: AlgoNodeKind, selectionMode?: "if_else" | "switch") => void }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-border/80 bg-accent/20 p-2.5 text-start">
-      <span className="pt-1 font-mono text-xs font-semibold text-grey-vibrant">{nextNumber}</span>
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="gap-2.5 rounded-xl p-2.5 flex items-start border border-dashed border-border/80 bg-accent/20 text-start">
+      <span className="pt-1 text-xs font-semibold font-mono text-grey-vibrant">{nextNumber}</span>
+      <div className="gap-1.5 flex flex-wrap items-center">
         {PALETTE_OPTIONS.map((opt) => (
           <button
             key={opt.label}
             type="button"
             onClick={() => onAdd(opt.kind, opt.selectionMode)}
-            className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-opacity hover:opacity-85", opt.badgeClass)}
+            className={cn("gap-1 px-2 py-1 text-xs font-medium inline-flex items-center rounded-md border transition-opacity hover:opacity-85", opt.badgeClass)}
           >
             <KindIcon iconName={opt.iconName} className="size-3.5 shrink-0" />
             <span>{opt.label}</span>
@@ -275,9 +275,9 @@ function BranchContainer({
   }
 
   return (
-    <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
+    <div className="ms-2 mt-2.5 space-y-2 ps-4 border-s-2 border-border/70">
       {!hideLabel && (
-        <div className="flex items-center justify-between gap-2">
+        <div className="gap-2 flex items-center justify-between">
           <Badge variant="outline" className={cn("font-mono text-[11px]", badgeClass ?? "bg-accent/50 text-grey-vibrant")}>
             {label}
           </Badge>
@@ -285,7 +285,7 @@ function BranchContainer({
       )}
 
       {nodes.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border/70 px-3 py-2 text-xs text-grey-vibrant">Empty {label.toLowerCase()} block</div>
+        <div className="px-3 py-2 text-xs rounded-lg border border-dashed border-border/70 text-grey-vibrant">Empty {label.toLowerCase()} block</div>
       ) : (
         <div className="space-y-2">
           {nodes.map((child, idx) => (
@@ -372,17 +372,17 @@ export function AlgoNodeRenderer({
   }
 
   return (
-    <div className={cn("rounded-xl border p-3 transition-colors", containerStyle)}>
+    <div className={cn("rounded-xl p-3 border transition-colors", containerStyle)}>
       {/* Header Row */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-start">
+      <div className="gap-2 flex items-start justify-between">
+        <div className="min-w-0 gap-2 flex flex-1 flex-wrap items-center text-start">
           {hasNestedContent && (
             <button type="button" onClick={() => onToggleCollapse(node.id)} className="rounded p-0.5 text-grey-vibrant hover:bg-accent hover:text-foreground" aria-label={isCollapsed ? "Expand step" : "Collapse step"}>
               {isCollapsed ? <IconChevronRight className="size-4" /> : <IconChevronDown className="size-4" />}
             </button>
           )}
 
-          <span className="font-mono text-xs font-semibold text-grey-vibrant">{stepNumber}.</span>
+          <span className="text-xs font-semibold font-mono text-grey-vibrant">{stepNumber}.</span>
 
           <Badge variant="outline" className={cn("gap-1 font-mono text-[11px]", meta.badgeClass)}>
             <KindIcon iconName={meta.iconName} className="size-3" />
@@ -400,14 +400,14 @@ export function AlgoNodeRenderer({
           )}
 
           {node.kind === "selection" && node.selectionMode !== "switch" && (
-            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
+            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[11px]">
               Then
             </Badge>
           )}
         </div>
 
         {mode === "edit" && (
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="gap-0.5 flex shrink-0 items-center">
             <Button type="button" size="s" variant="ghost" className="size-7" disabled={index === 0} onClick={() => onMoveNode(node.id, "up")} aria-label="Move up">
               <IconArrowUp className="size-3.5" />
             </Button>
@@ -466,7 +466,11 @@ export function AlgoNodeRenderer({
                   </>
                 )}
                 <DropdownSeparator />
-                <DropdownItem onClick={() => { if (!isEditingThis) onToggleEdit(node.id) }}>
+                <DropdownItem
+                  onClick={() => {
+                    if (!isEditingThis) onToggleEdit(node.id)
+                  }}
+                >
                   <IconRefresh className="size-4" />
                   <span>Change type</span>
                 </DropdownItem>
@@ -502,7 +506,7 @@ export function AlgoNodeRenderer({
 
         {/* Algorithm Call */}
         {node.kind === "alg_call" && (
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-accent/50 px-2.5 py-1.5 font-mono text-xs">
+          <div className="gap-1.5 px-2.5 py-1.5 text-xs flex flex-wrap items-center rounded-lg bg-accent/50 font-mono">
             {node.assignTo && (
               <>
                 <span className="text-indigo-600 dark:text-indigo-400">{node.assignTo}</span>
@@ -517,7 +521,7 @@ export function AlgoNodeRenderer({
 
         {/* Return */}
         {node.kind === "return" && (node.returnValue || node.returnType) && (
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 font-mono text-xs">
+          <div className="gap-1.5 bg-emerald-500/10 px-2.5 py-1.5 text-xs flex flex-wrap items-center rounded-lg font-mono">
             <span className="font-semibold text-emerald-700 dark:text-emerald-300">return</span>
             {node.returnValue && <span className="text-foreground">{node.returnValue}</span>}
             {node.returnType && <span className="ms-auto text-[11px] text-grey-vibrant">→ {node.returnType}</span>}
@@ -526,8 +530,8 @@ export function AlgoNodeRenderer({
 
         {/* Condition line for Iteration / Warning */}
         {node.condition && node.kind !== "selection" && node.kind !== "error" && (
-          <div className="flex flex-wrap items-start gap-2 text-xs">
-            <Badge variant="outline" className="border-sky-500/40 bg-sky-500/10 font-mono text-[11px] text-sky-700 dark:text-sky-300">
+          <div className="gap-2 text-xs flex flex-wrap items-start">
+            <Badge variant="outline" className="border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 font-mono text-[11px]">
               {node.kind === "iteration" ? node.loopType || "While" : "If"}
             </Badge>
             <span className="pt-0.5 text-foreground/90">{renderInlineFormattedText(node.condition)}</span>
@@ -536,11 +540,11 @@ export function AlgoNodeRenderer({
 
         {/* For-each iterator line */}
         {node.kind === "iteration" && (node.loopType === "for_each" || !node.loopType) && (
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-grey-vibrant">
+          <div className="gap-1.5 text-xs flex flex-wrap items-center font-mono text-grey-vibrant">
             <span>for</span>
             <code className="rounded bg-violet-500/15 px-1.5 py-0.5 text-violet-700 dark:text-violet-300">{node.iterator || "item"}</code>
             <span>in</span>
-            <code className="rounded bg-accent px-1.5 py-0.5 text-foreground">{node.collection || "items"}</code>
+            <code className="rounded px-1.5 py-0.5 bg-accent text-foreground">{node.collection || "items"}</code>
           </div>
         )}
 
@@ -549,7 +553,7 @@ export function AlgoNodeRenderer({
           <div className="space-y-1">
             {node.code && (
               <div>
-                <code className={cn("rounded px-1.5 py-0.5 font-mono text-xs font-semibold", node.kind === "error" ? "bg-rose-500/15 text-rose-700 dark:text-rose-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300")}>
+                <code className={cn("rounded px-1.5 py-0.5 text-xs font-semibold font-mono", node.kind === "error" ? "bg-rose-500/15 text-rose-700 dark:text-rose-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300")}>
                   {node.code}
                 </code>
               </div>
@@ -587,7 +591,7 @@ export function AlgoNodeRenderer({
         {!isCollapsed && (
           <>
             {(node.kind === "sequence" || node.kind === "iteration" || node.kind === "step") && ((node.children?.length ?? 0) > 0 || (mode === "edit" && isEditingThis && node.kind !== "step")) && (
-              <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
+              <div className="ms-2 mt-2.5 space-y-2 ps-4 border-s-2 border-border/70">
                 {(node.children ?? []).map((child, idx) => (
                   <AlgoNodeRenderer
                     key={child.id}
@@ -693,8 +697,8 @@ export function AlgoNodeRenderer({
                   />
                 )}
                 {mode === "edit" && isEditingThis && (
-                  <div className="ms-2 mt-2 flex items-center gap-2 border-s-2 border-border/70 ps-4 text-xs">
-                    <span className="font-mono font-semibold text-grey-vibrant">
+                  <div className="ms-2 mt-2 gap-2 ps-4 text-xs flex items-center border-s-2 border-border/70">
+                    <span className="font-semibold font-mono text-grey-vibrant">
                       {stepNumber}.{(node.elseIfBranches?.length ?? 0) + 2}.
                     </span>
                     <button
@@ -712,7 +716,7 @@ export function AlgoNodeRenderer({
                           ],
                         })
                       }
-                      className="rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-1 font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+                      className="border-sky-500/40 bg-sky-500/10 px-2 py-1 font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300 rounded-md border"
                     >
                       Else If
                     </button>
@@ -725,7 +729,7 @@ export function AlgoNodeRenderer({
                             elseBranch: [],
                           })
                         }
-                        className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-medium text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+                        className="border-amber-500/40 bg-amber-500/10 px-2 py-1 font-medium text-amber-700 hover:bg-amber-500/20 dark:text-amber-300 rounded-md border"
                       >
                         Else
                       </button>

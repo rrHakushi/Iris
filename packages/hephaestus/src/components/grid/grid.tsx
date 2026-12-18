@@ -5,20 +5,8 @@ import { cva } from "class-variance-authority"
 import type { VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
-import {
-  BREAKPOINT_COLUMN_CLASSES,
-  DEFAULT_MAX_COLUMN_WIDTH,
-  DEFAULT_MIN_COLUMN_WIDTH,
-  resolveResponsiveClasses,
-} from "./grid-types"
-import type {
-  GridAlign,
-  GridColumns,
-  GridElement,
-  GridFlow,
-  GridGap,
-  GridMode,
-} from "./grid-types"
+import { BREAKPOINT_COLUMN_CLASSES, DEFAULT_MAX_COLUMN_WIDTH, DEFAULT_MIN_COLUMN_WIDTH, resolveResponsiveClasses } from "./grid-types"
+import type { GridAlign, GridColumns, GridElement, GridFlow, GridGap, GridMode } from "./grid-types"
 
 /**
  * Class-variance-authority definition for {@link Grid}.
@@ -95,9 +83,7 @@ export const gridVariants = cva("grid w-full", {
 /**
  * Props accepted by {@link Grid}.
  */
-export interface GridProps
-  extends React.HTMLAttributes<HTMLElement>,
-    VariantProps<typeof gridVariants> {
+export interface GridProps extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof gridVariants> {
   /** Semantic container element rendered by the grid. Defaults to `"div"`. */
   as?: GridElement
   /**
@@ -131,11 +117,7 @@ export interface GridProps
   ref?: React.Ref<HTMLElement>
 }
 
-function resolveGridMode(
-  mode: GridMode | undefined,
-  columns: GridColumns | undefined,
-  minColumnWidth: string | undefined
-): GridMode {
+function resolveGridMode(mode: GridMode | undefined, columns: GridColumns | undefined, minColumnWidth: string | undefined): GridMode {
   if (mode !== undefined) {
     return mode
   }
@@ -185,15 +167,11 @@ export function Grid({
   const resolvedMode = resolveGridMode(mode, columns, minColumnWidth)
   const isFluid = resolvedMode === "auto-fit" || resolvedMode === "auto-fill"
 
-  const columnClasses = isFluid
-    ? []
-    : resolveResponsiveClasses(columns ?? 1, BREAKPOINT_COLUMN_CLASSES)
+  const columnClasses = isFluid ? [] : resolveResponsiveClasses(columns ?? 1, BREAKPOINT_COLUMN_CLASSES)
 
   const fluidStyle: React.CSSProperties | undefined = isFluid
     ? {
-        gridTemplateColumns: `repeat(${resolvedMode}, minmax(min(100%, ${
-          minColumnWidth ?? DEFAULT_MIN_COLUMN_WIDTH
-        }), ${maxColumnWidth}))`,
+        gridTemplateColumns: `repeat(${resolvedMode}, minmax(min(100%, ${minColumnWidth ?? DEFAULT_MIN_COLUMN_WIDTH}), ${maxColumnWidth}))`,
       }
     : undefined
 

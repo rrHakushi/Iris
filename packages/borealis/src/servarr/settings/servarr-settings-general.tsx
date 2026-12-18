@@ -41,7 +41,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
 
   if (loading) {
     return (
-      <div className="flex h-48 items-center justify-center">
+      <div className="h-48 flex items-center justify-center">
         <Spinner className="size-6" />
       </div>
     )
@@ -53,7 +53,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
         <CardTitle className="text-sm text-zinc-200">{tUi("tagsAndUsage")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex gap-2">
+        <div className="gap-2 flex">
           <Input value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder={tUi("newTagPlaceholder")} className="max-w-xs border-zinc-800 bg-zinc-950" />
           <Button onClick={handleAdd} className="gap-1.5">
             <IconPlus className="size-4" />
@@ -61,11 +61,11 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="gap-2 sm:grid-cols-2 lg:grid-cols-3 grid grid-cols-1">
           {tags.map((t) => {
             const mediaCount = t.movieIds?.length ?? t.seriesIds?.length ?? 0
             return (
-              <div key={t.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+              <div key={t.id} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-3 text-xs flex items-center justify-between border">
                 <div>
                   <div className="font-semibold text-zinc-100">{t.label}</div>
                   <div className="text-zinc-400">
@@ -122,7 +122,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
 
   if (loading || !data) {
     return (
-      <div className="flex h-48 items-center justify-center">
+      <div className="h-48 flex items-center justify-center">
         <Spinner className="size-6" />
       </div>
     )
@@ -139,12 +139,12 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
           Save Settings
         </Button>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <CardContent className="gap-3 sm:grid-cols-2 grid grid-cols-1">
         {keys.map((key) => {
           const val = data[key]
           if (typeof val === "boolean") {
             return (
-              <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
+              <div key={key} className="rounded-xl border-zinc-800 bg-zinc-950/60 p-2.5 flex items-center justify-between border">
                 <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
                 <Switch checked={val} onChange={(v) => setData((p: any) => ({ ...p, [key]: v }))} />
               </div>
@@ -157,7 +157,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
                 <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
                 {isApiKey && <Badge variant="outline">{tUi("secret")}</Badge>}
               </div>
-              <div className="flex gap-1.5">
+              <div className="gap-1.5 flex">
                 <Input
                   type={typeof val === "number" ? "number" : key.toLowerCase().includes("password") || key.toLowerCase().includes("secret") ? "password" : "text"}
                   value={val === null || val === undefined ? "" : String(val)}
@@ -167,7 +167,7 @@ export function ServarrSettingsConfigForm({ app, section, title }: { app: Servar
                       [key]: typeof val === "number" ? Number(e.target.value) : e.target.value,
                     }))
                   }
-                  className="flex-1 border-zinc-800 bg-zinc-950 text-xs"
+                  className="border-zinc-800 bg-zinc-950 text-xs flex-1"
                 />
                 {isApiKey && (
                   <Button size="s" variant="outline" onClick={() => navigator.clipboard?.writeText(String(val))}>

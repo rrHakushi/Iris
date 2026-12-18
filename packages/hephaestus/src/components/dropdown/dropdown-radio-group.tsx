@@ -18,26 +18,12 @@ export interface DropdownRadioGroupProps extends React.ComponentPropsWithoutRef<
 /**
  * Single-select radio group wrapping {@link DropdownRadioItem}s.
  */
-export function DropdownRadioGroup({
-  className,
-  value,
-  onValueChange,
-  children,
-  ...props
-}: DropdownRadioGroupProps) {
-  const contextValue = React.useMemo(
-    () => ({ value, onValueChange }),
-    [value, onValueChange]
-  )
+export function DropdownRadioGroup({ className, value, onValueChange, children, ...props }: DropdownRadioGroupProps) {
+  const contextValue = React.useMemo(() => ({ value, onValueChange }), [value, onValueChange])
 
   return (
     <DropdownRadioContext.Provider value={contextValue}>
-      <div
-        role="radiogroup"
-        data-slot="dropdown-radio-group"
-        className={cn("py-0.5", className)}
-        {...props}
-      >
+      <div role="radiogroup" data-slot="dropdown-radio-group" className={cn("py-0.5", className)} {...props}>
         {children}
       </div>
     </DropdownRadioContext.Provider>

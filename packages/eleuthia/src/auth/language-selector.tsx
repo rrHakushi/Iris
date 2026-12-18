@@ -30,17 +30,13 @@ export function LanguageSelector({ variant = "floating", className }: LanguageSe
   const currentMeta = localeNames[currentLocale] ?? localeNames.en
 
   return (
-    <div className={cn("z-50", variant === "floating" && "fixed end-5 top-5 md:end-8 md:top-8", className)}>
-      <Select
-        value={currentLocale}
-        onValueChange={(value) => handleSelectLocale(value as Locale)}
-        disabled={isPending}
-      >
+    <div className={cn("z-50", variant === "floating" && "end-5 top-5 md:end-8 md:top-8 fixed", className)}>
+      <Select value={currentLocale} onValueChange={(value) => handleSelectLocale(value as Locale)} disabled={isPending}>
         <SelectTrigger aria-label={t("selectLanguage")} className="w-auto">
           <SelectValue>
-            <span className="flex items-center gap-1.5">
+            <span className="gap-1.5 flex items-center">
               <span className="text-sm">{currentMeta.flag}</span>
-              <span className="hidden font-mono text-[11px] text-(--color-grey-vibrant) uppercase sm:inline">{currentLocale}</span>
+              <span className="sm:inline hidden font-mono text-[11px] text-(--color-grey-vibrant) uppercase">{currentLocale}</span>
               <span>{currentMeta.nativeName}</span>
             </span>
           </SelectValue>
@@ -51,7 +47,7 @@ export function LanguageSelector({ variant = "floating", className }: LanguageSe
             const meta = localeNames[locale]
             return (
               <SelectItem key={locale} value={locale} textValue={meta.nativeName}>
-                <span className="flex items-center gap-2">
+                <span className="gap-2 flex items-center">
                   <span className="text-sm">{meta.flag}</span>
                   <span>{meta.nativeName}</span>
                 </span>

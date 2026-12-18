@@ -110,19 +110,13 @@ export type SidebarContextValue = {
   /** Removes an item from a section by `id` or `label`. */
   removeItem: (sectionKey: string, itemKey: string) => void
   /** Updates an item's badge in place. */
-  updateBadge: (
-    sectionKey: string,
-    itemKey: string,
-    badge: SidebarBadge | undefined
-  ) => void
+  updateBadge: (sectionKey: string, itemKey: string, badge: SidebarBadge | undefined) => void
 }
 
 const DEFAULT_MOBILE_BREAKPOINT = 768
 const VALID_POSITIONS: SidebarPosition[] = ["left", "right", "top", "bottom"]
 
-export const SidebarContext = React.createContext<SidebarContextValue | null>(
-  null
-)
+export const SidebarContext = React.createContext<SidebarContextValue | null>(null)
 
 /**
  * Returns the nearest {@link SidebarContextValue}, throwing if called outside a {@link SidebarProvider}.
@@ -176,29 +170,13 @@ function useSidebarViewport(mobileBreakpoint: number) {
   return isMobile
 }
 
-function useSidebarConfigActions(
-  sidebarConfig: SidebarConfig,
-  setSidebarConfig: React.Dispatch<React.SetStateAction<SidebarConfig>>
-) {
-  const matchesSection = React.useCallback(
-    (s: SidebarSection, key: string) => s.id === key || s.label === key,
-    []
-  )
-  const matchesItem = React.useCallback(
-    (i: SidebarNavItem, key: string) => i.id === key || i.label === key,
-    []
-  )
+function useSidebarConfigActions(sidebarConfig: SidebarConfig, setSidebarConfig: React.Dispatch<React.SetStateAction<SidebarConfig>>) {
+  const matchesSection = React.useCallback((s: SidebarSection, key: string) => s.id === key || s.label === key, [])
+  const matchesItem = React.useCallback((i: SidebarNavItem, key: string) => i.id === key || i.label === key, [])
 
-  const getSection = React.useCallback(
-    (key: string) => sidebarConfig.find((s) => matchesSection(s, key)),
-    [sidebarConfig, matchesSection]
-  )
+  const getSection = React.useCallback((key: string) => sidebarConfig.find((s) => matchesSection(s, key)), [sidebarConfig, matchesSection])
 
-  const getItem = React.useCallback(
-    (sectionKey: string, itemKey: string) =>
-      getSection(sectionKey)?.items.find((i) => matchesItem(i, itemKey)),
-    [getSection, matchesItem]
-  )
+  const getItem = React.useCallback((sectionKey: string, itemKey: string) => getSection(sectionKey)?.items.find((i) => matchesItem(i, itemKey)), [getSection, matchesItem])
 
   const insertSection = React.useCallback(
     (section: SidebarSection, index?: number) => {
@@ -233,21 +211,10 @@ function useSidebarConfigActions(
     [setSidebarConfig, matchesSection]
   )
 
-  const removeSection = React.useCallback(
-    (key: string) =>
-      setSidebarConfig((prev) => prev.filter((s) => !matchesSection(s, key))),
-    [setSidebarConfig, matchesSection]
-  )
+  const removeSection = React.useCallback((key: string) => setSidebarConfig((prev) => prev.filter((s) => !matchesSection(s, key))), [setSidebarConfig, matchesSection])
 
   const removeItem = React.useCallback(
-    (sectionKey: string, itemKey: string) =>
-      setSidebarConfig((prev) =>
-        prev.map((s) =>
-          matchesSection(s, sectionKey)
-            ? { ...s, items: s.items.filter((i) => !matchesItem(i, itemKey)) }
-            : s
-        )
-      ),
+    (sectionKey: string, itemKey: string) => setSidebarConfig((prev) => prev.map((s) => (matchesSection(s, sectionKey) ? { ...s, items: s.items.filter((i) => !matchesItem(i, itemKey)) } : s))),
     [setSidebarConfig, matchesSection, matchesItem]
   )
 
@@ -258,9 +225,7 @@ function useSidebarConfigActions(
           matchesSection(s, sectionKey)
             ? {
                 ...s,
-                items: s.items.map((i) =>
-                  matchesItem(i, itemKey) ? { ...i, badge } : i
-                ),
+                items: s.items.map((i) => (matchesItem(i, itemKey) ? { ...i, badge } : i)),
               }
             : s
         )
@@ -279,19 +244,13 @@ function useSidebarConfigActions(
   }
 }
 
-function useSidebarShortcut(
-  keyboardShortcut: string,
-  toggleSidebar: () => void
-) {
+function useSidebarShortcut(keyboardShortcut: string, toggleSidebar: () => void) {
   React.useEffect(() => {
     if (keyboardShortcut === "") {
       return
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key.toLowerCase() === keyboardShortcut.toLowerCase() &&
-        (event.metaKey || event.ctrlKey)
-      ) {
+      if (event.key.toLowerCase() === keyboardShortcut.toLowerCase() && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
         toggleSidebar()
       }
@@ -301,25 +260,16 @@ function useSidebarShortcut(
   }, [keyboardShortcut, toggleSidebar])
 }
 
-function useSidebarPositionState(
-  controlledPosition: SidebarPosition | undefined,
-  defaultPosition: SidebarPosition,
-  storageKey: string | undefined,
-  onPositionChange: ((position: SidebarPosition) => void) | undefined
-) {
-  const [uncontrolledPosition, setUncontrolledPosition] =
-    React.useState<SidebarPosition>(defaultPosition)
-  const position =
-    controlledPosition !== undefined ? controlledPosition : uncontrolledPosition
+function useSidebarPositionState(controlledPosition: SidebarPosition | undefined, defaultPosition: SidebarPosition, storageKey: string | undefined, onPositionChange: ((position: SidebarPosition) => void) | undefined) {
+  const [uncontrolledPosition, setUncontrolledPosition] = React.useState<SidebarPosition>(defaultPosition)
+  const position = controlledPosition !== undefined ? controlledPosition : uncontrolledPosition
 
   React.useEffect(() => {
     if (storageKey === undefined || controlledPosition !== undefined) {
       return
     }
     try {
-      const saved = window.localStorage.getItem(
-        storageKey
-      ) as SidebarPosition | null
+      const saved = window.localStorage.getItem(storageKey) as SidebarPosition | null
       if (saved !== null && VALID_POSITIONS.includes(saved)) {
         setUncontrolledPosition(saved)
       }
@@ -369,16 +319,10 @@ export function SidebarProvider({
   const isMobile = useSidebarViewport(mobileBreakpoint)
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const [openMobile, setOpenMobile] = React.useState(false)
-  const [sidebarConfig, setSidebarConfig] =
-    React.useState<SidebarConfig>(initialConfig)
+  const [sidebarConfig, setSidebarConfig] = React.useState<SidebarConfig>(initialConfig)
 
   const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
-  const { position, setPosition } = useSidebarPositionState(
-    controlledPosition,
-    defaultPosition,
-    storageKey,
-    onPositionChange
-  )
+  const { position, setPosition } = useSidebarPositionState(controlledPosition, defaultPosition, storageKey, onPositionChange)
 
   const setOpen = React.useCallback(
     (value: boolean | ((prev: boolean) => boolean)) => {
@@ -419,18 +363,7 @@ export function SidebarProvider({
       setSidebarConfig,
       ...configActions,
     }),
-    [
-      state,
-      open,
-      setOpen,
-      openMobile,
-      isMobile,
-      toggleSidebar,
-      position,
-      setPosition,
-      sidebarConfig,
-      configActions,
-    ]
+    [state, open, setOpen, openMobile, isMobile, toggleSidebar, position, setPosition, sidebarConfig, configActions]
   )
 
   return (

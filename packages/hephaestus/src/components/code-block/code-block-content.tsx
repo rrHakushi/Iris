@@ -46,12 +46,7 @@ export type CodeBlockContentProps = React.ComponentPropsWithoutRef<"pre"> & {
   removedLines?: number[]
 }
 
-function getLineVariant(
-  lineNumber: number,
-  added?: number[],
-  removed?: number[],
-  highlighted?: number[]
-): CodeBlockLineVariant {
+function getLineVariant(lineNumber: number, added?: number[], removed?: number[], highlighted?: number[]): CodeBlockLineVariant {
   if (added?.includes(lineNumber)) {
     return "added"
   }
@@ -64,23 +59,13 @@ function getLineVariant(
   return "default"
 }
 
-function useShikiTokens(
-  source: string | null,
-  language: string,
-  theme?: BundledTheme,
-  themes?: CodeBlockThemes
-): ThemedToken[][] | null {
+function useShikiTokens(source: string | null, language: string, theme?: BundledTheme, themes?: CodeBlockThemes): ThemedToken[][] | null {
   const [tokens, setTokens] = React.useState<ThemedToken[][] | null>(null)
   const lightTheme = themes?.light ?? DEFAULT_LIGHT_THEME
   const darkTheme = themes?.dark ?? DEFAULT_DARK_THEME
 
   React.useEffect(() => {
-    if (
-      source === null ||
-      language === "text" ||
-      language === "plaintext" ||
-      language === ""
-    ) {
+    if (source === null || language === "text" || language === "plaintext" || language === "") {
       setTokens(null)
       return
     }
@@ -123,31 +108,14 @@ function useShikiTokens(
   return tokens
 }
 
-function renderTokenLines(
-  tokens: ThemedToken[][],
-  startLine: number,
-  addedLines?: number[],
-  removedLines?: number[],
-  highlightedLines?: number[]
-) {
+function renderTokenLines(tokens: ThemedToken[][], startLine: number, addedLines?: number[], removedLines?: number[], highlightedLines?: number[]) {
   return tokens.map((lineTokens, index) => {
     const lineNumber = startLine + index
-    const variant = getLineVariant(
-      lineNumber,
-      addedLines,
-      removedLines,
-      highlightedLines
-    )
+    const variant = getLineVariant(lineNumber, addedLines, removedLines, highlightedLines)
     return (
       <CodeBlockLine key={lineNumber} variant={variant}>
         {lineTokens.map((token, tokenIdx) => (
-          <span
-            key={tokenIdx}
-            style={
-              (token.htmlStyle as React.CSSProperties | undefined) ??
-              (token.color !== undefined ? { color: token.color } : undefined)
-            }
-          >
+          <span key={tokenIdx} style={(token.htmlStyle as React.CSSProperties | undefined) ?? (token.color !== undefined ? { color: token.color } : undefined)}>
             {token.content}
           </span>
         ))}
@@ -156,24 +124,13 @@ function renderTokenLines(
   })
 }
 
-function renderPlainLines(
-  source: string,
-  startLine: number,
-  addedLines?: number[],
-  removedLines?: number[],
-  highlightedLines?: number[]
-) {
+function renderPlainLines(source: string, startLine: number, addedLines?: number[], removedLines?: number[], highlightedLines?: number[]) {
   return source
     .replace(/\n$/, "")
     .split("\n")
     .map((line, index) => {
       const lineNumber = startLine + index
-      const variant = getLineVariant(
-        lineNumber,
-        addedLines,
-        removedLines,
-        highlightedLines
-      )
+      const variant = getLineVariant(lineNumber, addedLines, removedLines, highlightedLines)
       return (
         <CodeBlockLine key={lineNumber} variant={variant}>
           {line}
@@ -185,28 +142,8 @@ function renderPlainLines(
 /**
  * Scrollable `<pre>`/`<code>` body for {@link CodeBlock} with async Shiki syntax highlighting, line numbers, and diff lines.
  */
-export function CodeBlockContent({
-  className,
-  children,
-  code,
-  language = "text",
-  theme,
-  themes,
-  style,
-  wrap = false,
-  lineNumbers = false,
-  startLine = 1,
-  highlightedLines,
-  addedLines,
-  removedLines,
-  ...props
-}: CodeBlockContentProps) {
-  const sourceText =
-    code !== undefined
-      ? code
-      : typeof children === "string"
-        ? children
-        : null
+export function CodeBlockContent({ className, children, code, language = "text", theme, themes, style, wrap = false, lineNumbers = false, startLine = 1, highlightedLines, addedLines, removedLines, ...props }: CodeBlockContentProps) {
+  const sourceText = code !== undefined ? code : typeof children === "string" ? children : null
 
   const tokens = useShikiTokens(sourceText, language, theme, themes)
 
@@ -215,30 +152,10 @@ export function CodeBlockContent({
       return children
     }
     if (tokens !== null) {
-      return renderTokenLines(
-        tokens,
-        startLine,
-        addedLines,
-        removedLines,
-        highlightedLines
-      )
+      return renderTokenLines(tokens, startLine, addedLines, removedLines, highlightedLines)
     }
-    return renderPlainLines(
-      sourceText,
-      startLine,
-      addedLines,
-      removedLines,
-      highlightedLines
-    )
-  }, [
-    sourceText,
-    children,
-    tokens,
-    startLine,
-    addedLines,
-    removedLines,
-    highlightedLines,
-  ])
+    return renderPlainLines(sourceText, startLine, addedLines, removedLines, highlightedLines)
+  }, [sourceText, children, tokens, startLine, addedLines, removedLines, highlightedLines])
 
   return (
     <pre
@@ -250,17 +167,14 @@ export function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        "min-h-0 min-w-0 overflow-auto px-4 py-3.5 text-start font-mono leading-relaxed outline-none",
+        "min-h-0 min-w-0 px-4 py-3.5 leading-relaxed overflow-auto text-start font-mono outline-none",
         "group-data-[size=s]/code-block:px-3 group-data-[size=s]/code-block:py-2.5",
         "data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
         className
       )}
       {...props}
     >
-      <code
-        data-slot="code-block-code"
-        className="grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
-      >
+      <code data-slot="code-block-code" className="in-data-wrap:min-w-0 grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr]">
         {renderedBody}
       </code>
     </pre>

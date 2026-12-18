@@ -1,24 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  ButtonGroup,
-  Dialog,
-  DialogAction,
-  DialogCancel,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  DialogEffect,
-  DialogSize,
-} from "@NamelessLiberty/hephaestus"
+import { Button, ButtonGroup, Dialog, DialogAction, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, Separator } from "@NamelessLiberty/hephaestus"
+import type { DialogEffect, DialogSize } from "@NamelessLiberty/hephaestus"
 import { IconAlertTriangle, IconCheck, IconSparkles } from "@NamelessLiberty/hephaestus/icons"
 
 const SIZES: DialogSize[] = ["xs", "s", "m", "l", "xl"]
@@ -30,29 +14,25 @@ function DialogPlayground() {
   const [status, setStatus] = React.useState("Idle")
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold text-start">Playground</h3>
-        <span className="font-mono text-xs text-(--color-grey-vibrant)">Last action: {status}</span>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <div className="gap-2 flex flex-wrap items-center justify-between">
+        <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
+        <span className="text-xs font-mono text-(--color-grey-vibrant)">Last action: {status}</span>
       </div>
 
-      <div className="flex min-h-32 items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))] p-6">
+      <div className="min-h-32 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))]">
         <Dialog>
           <DialogTrigger startIcon={<IconSparkles />}>Open Dialog</DialogTrigger>
           <DialogContent size={size} effect={effect}>
             <DialogHeader>
               <DialogTitle>Configure Workspace</DialogTitle>
               <DialogDescription>
-                Size <code className="font-mono">{size}</code> and effect{" "}
-                <code className="font-mono">{effect}</code>.
+                Size <code className="font-mono">{size}</code> and effect <code className="font-mono">{effect}</code>.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogCancel onClick={() => setStatus("Cancelled")}>Cancel</DialogCancel>
-              <DialogAction
-                startIcon={<IconCheck />}
-                onClick={() => setStatus("Confirmed")}
-              >
+              <DialogAction startIcon={<IconCheck />} onClick={() => setStatus("Confirmed")}>
                 Confirm
               </DialogAction>
             </DialogFooter>
@@ -60,7 +40,7 @@ function DialogPlayground() {
         </Dialog>
       </div>
 
-      <div className="grid gap-4 text-start md:grid-cols-2">
+      <div className="gap-4 md:grid-cols-2 grid text-start">
         <div className="space-y-1.5">
           <span className="text-xs font-medium text-(--color-grey-vibrant)">Size</span>
           <ButtonGroup size="xs" variant="outline">
@@ -91,13 +71,10 @@ export default function DialogShowcasePage() {
   return (
     <div className="space-y-8">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-semibold">Dialog</h2>
+        <h2 className="text-2xl font-semibold font-heading">Dialog</h2>
         <p className="text-sm text-(--color-grey-vibrant)">
-          Accessible modal dialog built with <code className="font-mono">DialogTrigger</code>,{" "}
-          <code className="font-mono">DialogContent</code>, <code className="font-mono">DialogHeader</code>,{" "}
-          <code className="font-mono">DialogTitle</code>, <code className="font-mono">DialogDescription</code>,{" "}
-          <code className="font-mono">DialogFooter</code>, <code className="font-mono">DialogAction</code>, and{" "}
-          <code className="font-mono">DialogCancel</code>.
+          Accessible modal dialog built with <code className="font-mono">DialogTrigger</code>, <code className="font-mono">DialogContent</code>, <code className="font-mono">DialogHeader</code>, <code className="font-mono">DialogTitle</code>
+          , <code className="font-mono">DialogDescription</code>, <code className="font-mono">DialogFooter</code>, <code className="font-mono">DialogAction</code>, and <code className="font-mono">DialogCancel</code>.
         </p>
       </header>
 
@@ -106,8 +83,8 @@ export default function DialogShowcasePage() {
       <Separator />
 
       <section className="space-y-3 text-start">
-        <h3 className="font-heading text-lg font-semibold">Destructive Confirmation</h3>
-        <div className="flex flex-wrap items-center gap-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
+        <h3 className="text-lg font-semibold font-heading">Destructive Confirmation</h3>
+        <div className="gap-3 p-5 flex flex-wrap items-center rounded-(--radius-lg) border border-(--border) bg-(--surface)">
           <Dialog closeOnBackdropClick={false}>
             <DialogTrigger variant="destructive" startIcon={<IconAlertTriangle />}>
               Delete Project
@@ -115,9 +92,7 @@ export default function DialogShowcasePage() {
             <DialogContent size="s">
               <DialogHeader>
                 <DialogTitle>Delete project permanently?</DialogTitle>
-                <DialogDescription>
-                  Backdrop click is disabled on this modal. Choose Cancel or Delete to continue.
-                </DialogDescription>
+                <DialogDescription>Backdrop click is disabled on this modal. Choose Cancel or Delete to continue.</DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <DialogCancel>Keep Project</DialogCancel>

@@ -212,9 +212,9 @@ export function BorealisCardRoot({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          "bcard group/bcard relative flex overflow-hidden rounded-(--radius-xl) border border-(--border) bg-(--surface) text-primary-vibrant shadow-(--shadow-sm) transition-all duration-200 hover:border-primary/50 hover:shadow-(--shadow-md)",
+          "bcard group/bcard hover:border-primary/50 relative flex overflow-hidden rounded-(--radius-xl) border border-(--border) bg-(--surface) text-primary-vibrant shadow-(--shadow-sm) transition-all duration-200 hover:shadow-(--shadow-md)",
           expanded
-            ? cn("w-full items-center gap-3 p-2 sm:gap-4", imagePosition === "right" || imagePosition === "end" ? "flex-row-reverse text-start" : "flex-row text-start")
+            ? cn("gap-3 p-2 sm:gap-4 w-full items-center", imagePosition === "right" || imagePosition === "end" ? "flex-row-reverse text-start" : "flex-row text-start")
             : cn("shrink-0 flex-col", size === "sm" && "w-32 text-xs", size === "md" && "w-40 text-sm", size === "lg" && "w-48 text-base"),
           isHovered ? "z-40" : "z-10",
           className

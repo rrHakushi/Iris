@@ -1,49 +1,19 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  ButtonGroup,
-  Input,
-  Label,
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-  Separator,
-} from "@NamelessLiberty/hephaestus"
-import type {
-  PopoverAlign,
-  PopoverSide,
-} from "@NamelessLiberty/hephaestus"
+import { Button, ButtonGroup, Input, Label, Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Separator } from "@NamelessLiberty/hephaestus"
+import type { PopoverAlign, PopoverSide } from "@NamelessLiberty/hephaestus"
 
 const SIDES: PopoverSide[] = ["top", "bottom", "left", "right"]
 const ALIGNS: PopoverAlign[] = ["start", "center", "end"]
 
-function OptionRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (next: T) => void
-}) {
+function OptionRow<T extends string>({ label, options, value, onChange }: { label: string; options: T[]; value: T; onChange: (next: T) => void }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-medium text-(--color-grey-vibrant)">{label}</p>
       <ButtonGroup size="xs" attached className="flex-wrap">
         {options.map((opt) => (
-          <Button
-            key={opt}
-            variant={value === opt ? "primary" : "outline"}
-            onClick={() => onChange(opt)}
-          >
+          <Button key={opt} variant={value === opt ? "primary" : "outline"} onClick={() => onChange(opt)}>
             {opt}
           </Button>
         ))}
@@ -57,34 +27,22 @@ function PopoverPlayground() {
   const [align, setAlign] = React.useState<PopoverAlign>("center")
 
   return (
-    <section className="space-y-4 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-      <h3 className="font-heading text-base font-semibold text-start">
-        Playground
-      </h3>
+    <section className="space-y-4 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+      <h3 className="text-base font-semibold text-start font-heading">Playground</h3>
 
-      <div className="flex min-h-36 items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))] p-6">
+      <div className="min-h-36 p-6 flex items-center justify-center rounded-(--radius-md) border border-(--border) bg-gradient-to-br from-[color-mix(in_srgb,var(--color-primary-vibrant)_20%,var(--background))] via-(--background) to-[color-mix(in_srgb,var(--color-secondary-vibrant)_18%,var(--background))]">
         <Popover>
           <PopoverTrigger variant="primary">Open Popover</PopoverTrigger>
-          <PopoverContent
-            side={side}
-            align={align}
-          >
+          <PopoverContent side={side} align={align}>
             <PopoverHeader>
               <PopoverTitle>Dimensions</PopoverTitle>
-              <PopoverDescription>
-                Set the layout dimensions for the active layer.
-              </PopoverDescription>
+              <PopoverDescription>Set the layout dimensions for the active layer.</PopoverDescription>
             </PopoverHeader>
-            <div className="grid grid-cols-3 items-center gap-2">
+            <div className="gap-2 grid grid-cols-3 items-center">
               <Label htmlFor="popover-width" size="s">
                 Width
               </Label>
-              <Input
-                id="popover-width"
-                size="s"
-                defaultValue="100%"
-                className="col-span-2"
-              />
+              <Input id="popover-width" size="s" defaultValue="100%" className="col-span-2" />
             </div>
             <div className="flex justify-end">
               <PopoverClose>Done</PopoverClose>
@@ -93,14 +51,9 @@ function PopoverPlayground() {
         </Popover>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="gap-3 md:grid-cols-2 grid">
         <OptionRow label="Side" options={SIDES} value={side} onChange={setSide} />
-        <OptionRow
-          label="Align"
-          options={ALIGNS}
-          value={align}
-          onChange={setAlign}
-        />
+        <OptionRow label="Align" options={ALIGNS} value={align} onChange={setAlign} />
       </div>
     </section>
   )
@@ -110,16 +63,11 @@ export default function PopoverPage() {
   const [controlledOpen, setControlledOpen] = React.useState(false)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="max-w-4xl space-y-6 p-6 mx-auto">
       <header className="space-y-1 text-start">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">
-          Popover
-        </h2>
+        <h2 className="text-2xl font-bold tracking-tight font-heading">Popover</h2>
         <p className="text-sm text-(--color-grey-vibrant)">
-          Portal-positioned floating panel with <code>PopoverTrigger</code>,{" "}
-          <code>PopoverContent</code>, <code>PopoverHeader</code>,{" "}
-          <code>PopoverTitle</code>, <code>PopoverDescription</code>, and{" "}
-          <code>PopoverClose</code>.
+          Portal-positioned floating panel with <code>PopoverTrigger</code>, <code>PopoverContent</code>, <code>PopoverHeader</code>, <code>PopoverTitle</code>, <code>PopoverDescription</code>, and <code>PopoverClose</code>.
         </p>
       </header>
 
@@ -127,21 +75,15 @@ export default function PopoverPage() {
 
       <Separator />
 
-      <section className="space-y-3 rounded-(--radius-lg) border border-(--border) bg-(--surface) p-5">
-        <h3 className="font-heading text-base font-semibold text-start">
-          Controlled Mode
-        </h3>
-        <div className="flex items-center gap-3">
+      <section className="space-y-3 p-5 rounded-(--radius-lg) border border-(--border) bg-(--surface)">
+        <h3 className="text-base font-semibold text-start font-heading">Controlled Mode</h3>
+        <div className="gap-3 flex items-center">
           <Popover open={controlledOpen} onOpenChange={setControlledOpen}>
-            <PopoverTrigger variant="outline">
-              Status: {controlledOpen ? "Open" : "Closed"}
-            </PopoverTrigger>
+            <PopoverTrigger variant="outline">Status: {controlledOpen ? "Open" : "Closed"}</PopoverTrigger>
             <PopoverContent align="start">
               <PopoverHeader>
                 <PopoverTitle>Controlled Popover</PopoverTitle>
-                <PopoverDescription>
-                  Click outside, press Escape, or click Close to dismiss.
-                </PopoverDescription>
+                <PopoverDescription>Click outside, press Escape, or click Close to dismiss.</PopoverDescription>
               </PopoverHeader>
               <div className="flex justify-end">
                 <PopoverClose variant="primary">Close</PopoverClose>

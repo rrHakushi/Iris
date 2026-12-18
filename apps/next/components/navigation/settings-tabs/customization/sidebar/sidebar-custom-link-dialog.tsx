@@ -57,23 +57,23 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="gap-2 flex items-center">
             <IconLink className="size-5 text-primary-vibrant" />
             <span>{initialLink ? t("editCustomLink") : t("addCustomLink")}</span>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 py-2">
+        <div className="gap-4 py-2 flex flex-col">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">{t("linkLabel")}</label>
-            <Input value={label} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLabel(e.target.value)} placeholder={t("linkLabelPlaceholder")} maxLength={32} className="bg-background text-sm" autoFocus />
+            <Input value={label} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLabel(e.target.value)} placeholder={t("linkLabelPlaceholder")} maxLength={32} className="text-sm bg-background" autoFocus />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">{t("linkUrl")}</label>
-            <Input value={href} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setHref(e.target.value)} placeholder={t("linkUrlPlaceholder")} className="bg-background text-sm" />
+            <Input value={href} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setHref(e.target.value)} placeholder={t("linkUrlPlaceholder")} className="text-sm bg-background" />
           </div>
 
           {existingSections.length > 0 && (
@@ -82,7 +82,7 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
               <select
                 value={targetSectionKey}
                 onChange={(e) => setTargetSectionKey(e.target.value)}
-                className="w-full rounded-xl border border-border/70 bg-background px-3 py-1.5 text-xs font-medium text-foreground outline-hidden focus:border-primary focus:ring-1 focus:ring-primary"
+                className="rounded-xl px-3 py-1.5 text-xs font-medium focus:border-primary focus:ring-primary w-full border border-border/70 bg-background text-foreground outline-hidden focus:ring-1"
               >
                 {existingSections.map((sec) => (
                   <option key={sec.key} value={sec.key}>
@@ -95,7 +95,7 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">{t("groupIcon")}</label>
-            <div className="flex flex-wrap items-center gap-1.5 py-1">
+            <div className="gap-1.5 py-1 flex flex-wrap items-center">
               {DOCK_GROUP_ICON_OPTIONS.map((opt) => {
                 const IconComp = opt.icon
                 const isSelected = selectedIcon === opt.id
@@ -105,8 +105,8 @@ export function SidebarCustomLinkDialog({ open, onOpenChange, initialLink, onSav
                     type="button"
                     onClick={() => setSelectedIcon(opt.id)}
                     className={cn(
-                      "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 select-none",
-                      isSelected ? "border-primary bg-primary-vibrant/20 text-primary-vibrant shadow-xs" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
+                      "size-9 rounded-xl flex shrink-0 cursor-pointer items-center justify-center border transition-all duration-150 select-none",
+                      isSelected ? "border-primary shadow-xs bg-primary-vibrant/20 text-primary-vibrant" : "border-border/60 bg-background text-(--color-grey-vibrant) hover:bg-(--accent)/80 hover:text-foreground"
                     )}
                     title={opt.label}
                     aria-label={opt.label}

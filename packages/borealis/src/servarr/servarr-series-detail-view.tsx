@@ -415,7 +415,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-grey-vibrant">
+      <div className="gap-3 flex min-h-[60vh] flex-col items-center justify-center text-grey-vibrant">
         <Spinner className="size-8 text-primary-vibrant" />
         <span className="text-xs font-medium">{t("loadingSeries")}</span>
       </div>
@@ -424,8 +424,8 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
 
   if (!seriesData) {
     return (
-      <div className="mx-auto mt-8 max-w-4xl rounded-3xl border border-dashed border-border/60 p-12 text-center text-grey-vibrant">
-        <IconDeviceTv className="mx-auto mb-3 size-12 opacity-40" />
+      <div className="mt-8 max-w-4xl rounded-3xl p-12 mx-auto border border-dashed border-border/60 text-center text-grey-vibrant">
+        <IconDeviceTv className="mb-3 size-12 mx-auto opacity-40" />
         <p className="text-sm font-semibold text-foreground">{t("seriesNotFound")}</p>
         <p className="mt-1 text-xs text-grey-vibrant">{t("seriesNotFoundDesc")}</p>
         <Link href="/borealis/servarr/sonarr/series">
@@ -455,66 +455,66 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
       {/* 1. IRIS Full-Bleed Media Hero Section */}
       <div className="relative w-full border-b border-border/40 bg-surface/40">
         {/* Backdrop Banner */}
-        <div className="relative h-36 w-full overflow-hidden bg-accent sm:h-48 md:h-56">
+        <div className="h-36 sm:h-48 md:h-56 relative w-full overflow-hidden bg-accent">
           {fanart && !bannerError ? (
             <img src={fanart} alt="" aria-hidden="true" onError={() => setBannerError(true)} className="h-full w-full object-cover object-center" />
           ) : poster && !posterError ? (
-            <img src={poster} alt="" aria-hidden="true" className="h-full w-full scale-105 object-cover object-center opacity-40 blur-md" />
+            <img src={poster} alt="" aria-hidden="true" className="blur-md h-full w-full scale-105 object-cover object-center opacity-40" />
           ) : (
-            <div className="h-full w-full bg-gradient-to-b from-muted/60 to-background/90" />
+            <div className="from-muted/60 h-full w-full bg-gradient-to-b to-background/90" />
           )}
 
           {/* Smooth Gradient Overlays */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-          <div className="absolute inset-0 bg-radial from-transparent to-background/30" />
+          <div className="inset-0 absolute bg-gradient-to-t from-background via-background/60 to-transparent" />
+          <div className="inset-0 absolute bg-radial from-transparent to-background/30" />
 
           {/* Floating Back Navigation Pill */}
-          <div className="absolute start-3 top-3 z-20 sm:start-6 sm:top-4">
+          <div className="start-3 top-3 sm:start-6 sm:top-4 absolute z-20">
             <Link
               href="/borealis/servarr/sonarr/series"
-              className="group inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1 text-xs font-semibold text-foreground shadow-xs backdrop-blur-md transition-colors hover:border-border hover:bg-background"
+              className="group gap-1.5 px-3 py-1 text-xs font-semibold shadow-xs backdrop-blur-md inline-flex items-center rounded-full border border-border/60 bg-background/80 text-foreground transition-colors hover:border-border hover:bg-background"
             >
-              <IconArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <IconArrowLeft className="size-3.5 group-hover:-translate-x-0.5 transition-transform" />
               <span>{t("series")}</span>
             </Link>
           </div>
         </div>
 
         {/* Hero Meta Container */}
-        <div className="mx-auto w-full max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:gap-6">
+        <div className="max-w-7xl px-4 pb-6 sm:px-6 lg:px-8 mx-auto w-full">
+          <div className="gap-5 md:flex-row md:items-end md:gap-6 flex flex-col">
             {/* Floating Poster */}
-            <div className="relative z-10 -mt-16 w-28 shrink-0 overflow-hidden rounded-2xl border-2 border-background/80 bg-accent shadow-xl ring-1 ring-border/50 sm:-mt-20 sm:w-36 md:w-44">
+            <div className="-mt-16 w-28 rounded-2xl shadow-xl sm:-mt-20 sm:w-36 md:w-44 relative z-10 shrink-0 overflow-hidden border-2 border-background/80 bg-accent ring-1 ring-border/50">
               <div className="aspect-[2/3] w-full">
                 {poster && !posterError ? (
                   <img src={poster} alt={seriesData.title} className="h-full w-full object-cover" onError={() => setPosterError(true)} />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center text-grey-vibrant/60">
+                  <div className="p-3 flex h-full w-full flex-col items-center justify-center text-center text-grey-vibrant/60">
                     <IconPhotoOff className="mb-1.5 size-8 opacity-50" />
-                    <span className="line-clamp-2 text-[10px] font-medium">{seriesData.title}</span>
+                    <span className="font-medium line-clamp-2 text-[10px]">{seriesData.title}</span>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Header Information & Actions */}
-            <div className="flex min-w-0 flex-1 flex-col justify-end gap-3">
+            <div className="min-w-0 gap-3 flex flex-1 flex-col justify-end">
               {/* Title and Badges */}
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl">{seriesData.title}</h1>
-                  {seriesData.year && <span className="font-heading text-lg font-normal text-grey-vibrant sm:text-xl">({seriesData.year})</span>}
+                <div className="gap-2 flex flex-wrap items-center">
+                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl md:text-3xl font-heading text-foreground">{seriesData.title}</h1>
+                  {seriesData.year && <span className="text-lg font-normal sm:text-xl font-heading text-grey-vibrant">({seriesData.year})</span>}
                 </div>
 
                 {seriesData.originalTitle && seriesData.originalTitle !== seriesData.title && <p className="text-xs font-medium text-grey-vibrant">{seriesData.originalTitle}</p>}
 
                 {/* Metadata Tags */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <Badge variant={isContinuing ? "primary" : "secondary"} className={cn("text-[10px] font-semibold", isContinuing && "border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/20")}>
+                <div className="gap-1.5 pt-0.5 flex flex-wrap items-center">
+                  <Badge variant={isContinuing ? "primary" : "secondary"} className={cn("font-semibold text-[10px]", isContinuing && "border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/20")}>
                     {seriesData.status || "Unknown Status"}
                   </Badge>
 
-                  <Badge variant="outline" className="border-border/70 text-[10px] font-semibold">
+                  <Badge variant="outline" className="font-semibold border-border/70 text-[10px]">
                     {isAnime ? "Anime" : "Standard TV"}
                   </Badge>
 
@@ -523,7 +523,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                     type="button"
                     onClick={handleToggleSeriesMonitoring}
                     className={cn(
-                      "inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2 py-0.5 text-[10px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "gap-1 rounded-xl px-2 py-0.5 font-semibold inline-flex cursor-pointer items-center border text-[10px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isSeriesMonitored ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20" : "border-border/60 bg-accent/60 text-grey-vibrant hover:bg-accent"
                     )}
                     title={isSeriesMonitored ? "Click to Unmonitor Series" : "Click to Monitor Series"}
@@ -533,7 +533,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                   </button>
 
                   {seriesData.network && (
-                    <Badge variant="secondary" className="text-[10px] font-medium text-grey-vibrant">
+                    <Badge variant="secondary" className="font-medium text-[10px] text-grey-vibrant">
                       {seriesData.network}
                     </Badge>
                   )}
@@ -547,11 +547,11 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
               </div>
 
               {/* Series Path & Overview */}
-              {seriesData.overview && <p className="line-clamp-2 text-xs leading-relaxed text-grey-vibrant sm:line-clamp-3">{seriesData.overview}</p>}
+              {seriesData.overview && <p className="text-xs leading-relaxed sm:line-clamp-3 line-clamp-2 text-grey-vibrant">{seriesData.overview}</p>}
 
               {/* Action Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-1">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="gap-2 pt-1 flex flex-wrap items-center justify-between border-t border-border/40">
+                <div className="gap-2 flex flex-wrap items-center">
                   <Button variant="primary" size="s" onClick={handleSearchAll} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
                     <IconSearch className="size-3.5" />
                     <span>{t("searchSeries")}</span>
@@ -578,7 +578,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                   </Button>
 
                   {borealisHref && (
-                    <Link href={borealisHref} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-input bg-background px-3 text-xs font-medium text-primary-vibrant shadow-xs transition-colors hover:bg-accent">
+                    <Link href={borealisHref} className="h-8 gap-1.5 rounded-xl border-input px-3 text-xs font-medium shadow-xs inline-flex items-center border bg-background text-primary-vibrant transition-colors hover:bg-accent">
                       <IconDeviceTv className="size-3.5" />
                       <span>{t("openInBorealis")}</span>
                     </Link>
@@ -596,13 +596,13 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
       </div>
 
       {/* 2. Main Body: Season Control Hub & Episode Cards */}
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 mx-auto w-full flex-1">
         {/* Modern Elevated Season Control Hub */}
-        <div className="flex flex-col gap-4 rounded-3xl border border-border/50 bg-surface/60 p-4 shadow-xs ring-1 ring-foreground/5 backdrop-blur-xs sm:p-5 dark:ring-foreground/10">
+        <div className="gap-4 rounded-3xl p-4 shadow-xs backdrop-blur-xs sm:p-5 flex flex-col border border-border/50 bg-surface/60 ring-1 ring-foreground/5 dark:ring-foreground/10">
           {/* Top Row: Quick-Jumper Dropdown + Navigation Controls + Scrollable Pills */}
-          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="gap-3 md:flex-row md:items-center flex flex-col">
             {/* Left: Quick-Jumper Dropdown Trigger + Step Previous/Next Buttons */}
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="gap-1.5 flex shrink-0 items-center">
               {/* Season Picker Dropdown Anchor */}
               <div className="relative" ref={seasonPickerRef}>
                 <Button
@@ -610,13 +610,13 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                   size="s"
                   type="button"
                   onClick={() => setIsSeasonPickerOpen((prev) => !prev)}
-                  className={cn("h-9 gap-2 rounded-2xl border-border/70 bg-background/90 px-3 text-xs font-semibold shadow-xs transition-all hover:border-primary/50", isSeasonPickerOpen && "border-primary ring-2 ring-primary/20")}
+                  className={cn("h-9 gap-2 rounded-2xl px-3 text-xs font-semibold shadow-xs hover:border-primary/50 border-border/70 bg-background/90 transition-all", isSeasonPickerOpen && "border-primary ring-primary/20 ring-2")}
                   aria-expanded={isSeasonPickerOpen}
                   aria-label={t("selectSeason")}
                 >
                   <IconDeviceTv className="size-4 text-primary-vibrant" />
-                  <span className="font-heading font-bold">{currentSeasonObj?.seasonNumber === 0 ? "Specials" : `Season ${activeSeason}`}</span>
-                  <Badge variant="secondary" className="rounded-lg bg-accent px-1.5 py-0 font-mono text-[10px] font-bold">
+                  <span className="font-bold font-heading">{currentSeasonObj?.seasonNumber === 0 ? "Specials" : `Season ${activeSeason}`}</span>
+                  <Badge variant="secondary" className="px-1.5 py-0 font-bold rounded-lg bg-accent font-mono text-[10px]">
                     {currentSeasonDownloaded}/{currentSeasonEpisodes.length}
                   </Badge>
                   <IconChevronDown className={cn("size-3.5 opacity-60 transition-transform duration-200", isSeasonPickerOpen && "rotate-180 text-primary-vibrant opacity-100")} />
@@ -624,12 +624,12 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
 
                 {/* Rich Season Picker Floating Popover */}
                 {isSeasonPickerOpen && (
-                  <div className="absolute start-0 top-full z-50 mt-2 w-80 animate-in rounded-3xl border border-border/70 bg-surface/95 p-3.5 text-surface-foreground shadow-2xl ring-1 ring-foreground/10 backdrop-blur-2xl duration-150 fade-in-0 zoom-in-95 sm:w-96">
+                  <div className="start-0 mt-2 w-80 animate-in rounded-3xl p-3.5 shadow-2xl backdrop-blur-2xl fade-in-0 zoom-in-95 sm:w-96 absolute top-full z-50 border border-border/70 bg-surface/95 text-surface-foreground ring-1 ring-foreground/10 duration-150">
                     {/* Popover Header */}
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
-                      <div className="flex items-center gap-2">
+                    <div className="pb-2.5 flex items-center justify-between border-b border-border/50">
+                      <div className="gap-2 flex items-center">
                         <IconLayoutGrid className="size-4 text-primary-vibrant" />
-                        <span className="font-heading text-xs font-bold text-foreground">{t("selectSeason")}</span>
+                        <span className="text-xs font-bold font-heading text-foreground">{t("selectSeason")}</span>
                         <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
                           {seasonsList.length} total
                         </Badge>
@@ -637,7 +637,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                       <button
                         type="button"
                         onClick={() => setIsSeasonPickerOpen(false)}
-                        className="cursor-pointer rounded-lg p-1 text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
+                        className="p-1 cursor-pointer rounded-lg text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
                         aria-label={t("closeSeasonPicker")}
                       >
                         <IconX className="size-3.5" />
@@ -646,25 +646,25 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
 
                     {/* Quick Search Filter for large season counts */}
                     {seasonsList.length > 5 && (
-                      <div className="relative mt-2.5">
-                        <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-grey-vibrant" />
+                      <div className="mt-2.5 relative">
+                        <IconSearch className="start-2.5 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
                         <Input
                           type="text"
                           placeholder={t("filterSeasonsPlaceholder")}
                           value={seasonSearchQuery}
                           onChange={(e) => setSeasonSearchQuery(e.target.value)}
-                          className="h-8 rounded-xl border-border/60 bg-background/50 ps-8 text-xs"
+                          className="h-8 rounded-xl ps-8 text-xs border-border/60 bg-background/50"
                           autoFocus
                         />
                       </div>
                     )}
 
                     {/* Scrollable Seasons Grid */}
-                    <div className="mt-2.5 no-scrollbar max-h-72 space-y-1.5 overflow-y-auto pe-0.5">
+                    <div className="mt-2.5 no-scrollbar max-h-72 space-y-1.5 pe-0.5 overflow-y-auto">
                       {filteredSeasonsList.length === 0 ? (
-                        <div className="py-6 text-center text-xs text-grey-vibrant">No seasons match &quot;{seasonSearchQuery}&quot;</div>
+                        <div className="py-6 text-xs text-center text-grey-vibrant">No seasons match &quot;{seasonSearchQuery}&quot;</div>
                       ) : (
-                        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        <div className="gap-1.5 sm:grid-cols-2 grid grid-cols-1">
                           {filteredSeasonsList.map((s: any) => {
                             const isSel = activeSeason === s.seasonNumber
                             const stats = seasonStatsMap.get(s.seasonNumber) || {
@@ -686,18 +686,18 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                                   setSeasonSearchQuery("")
                                 }}
                                 className={cn(
-                                  "group flex cursor-pointer flex-col rounded-2xl border p-2.5 text-start transition-all",
-                                  isSel ? "border-primary bg-primary-vibrant/10 shadow-xs ring-1 ring-primary/30" : "border-border/50 bg-background/60 hover:border-border hover:bg-accent/40"
+                                  "group rounded-2xl p-2.5 flex cursor-pointer flex-col border text-start transition-all",
+                                  isSel ? "border-primary shadow-xs ring-primary/30 bg-primary-vibrant/10 ring-1" : "border-border/50 bg-background/60 hover:border-border hover:bg-accent/40"
                                 )}
                               >
-                                <div className="flex items-center justify-between gap-1">
-                                  <div className="flex items-center gap-1.5">
+                                <div className="gap-1 flex items-center justify-between">
+                                  <div className="gap-1.5 flex items-center">
                                     {isMonitored ? (
                                       <IconBookmark className={cn("size-3", isSel ? "fill-primary text-primary-vibrant" : "fill-emerald-500/30 text-emerald-500")} />
                                     ) : (
                                       <IconBookmarkOff className="size-3 text-grey-vibrant opacity-60" />
                                     )}
-                                    <span className={cn("font-heading text-xs font-semibold", isSel ? "text-primary-vibrant" : "text-foreground")}>{s.seasonNumber === 0 ? "Specials" : `Season ${s.seasonNumber}`}</span>
+                                    <span className={cn("text-xs font-semibold font-heading", isSel ? "text-primary-vibrant" : "text-foreground")}>{s.seasonNumber === 0 ? "Specials" : `Season ${s.seasonNumber}`}</span>
                                   </div>
                                   {isSel && <IconCheck className="size-3.5 shrink-0 text-primary-vibrant" />}
                                 </div>
@@ -707,7 +707,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                                   <span className="font-mono text-grey-vibrant">
                                     {stats.downloaded}/{stats.total} eps
                                   </span>
-                                  <span className={cn("font-mono text-[9px] font-semibold", isComplete ? "text-emerald-500" : "text-grey-vibrant")}>
+                                  <span className={cn("font-semibold font-mono text-[9px]", isComplete ? "text-emerald-500" : "text-grey-vibrant")}>
                                     {isComplete ? "Complete" : stats.total > 0 ? `${Math.round((stats.downloaded / stats.total) * 100)}%` : "0%"}
                                   </span>
                                 </div>
@@ -742,7 +742,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                     setActiveSeason(seasonsList[currentSeasonIndex - 1].seasonNumber)
                   }
                 }}
-                className="size-9 rounded-2xl border-border/70 bg-background/90 shadow-xs"
+                className="size-9 rounded-2xl shadow-xs border-border/70 bg-background/90"
                 aria-label={currentSeasonIndex > 0 ? `Previous (${seasonsList[currentSeasonIndex - 1].seasonNumber === 0 ? "Specials" : `Season ${seasonsList[currentSeasonIndex - 1].seasonNumber}`})` : "First Season"}
               >
                 <IconChevronLeft className="size-4" />
@@ -759,7 +759,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                     setActiveSeason(seasonsList[currentSeasonIndex + 1].seasonNumber)
                   }
                 }}
-                className="size-9 rounded-2xl border-border/70 bg-background/90 shadow-xs"
+                className="size-9 rounded-2xl shadow-xs border-border/70 bg-background/90"
                 aria-label={currentSeasonIndex < seasonsList.length - 1 ? `Next (${seasonsList[currentSeasonIndex + 1].seasonNumber === 0 ? "Specials" : `Season ${seasonsList[currentSeasonIndex + 1].seasonNumber}`})` : "Last Season"}
               >
                 <IconChevronRight className="size-4" />
@@ -767,13 +767,13 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
             </div>
 
             {/* Right / Center: Smooth Horizontal Pill Strip with Arrow Controls */}
-            <div className="relative flex min-w-0 flex-1 items-center gap-1">
+            <div className="min-w-0 gap-1 relative flex flex-1 items-center">
               <Button
                 variant="ghost"
                 size="s"
                 type="button"
                 onClick={() => scrollPills("left")}
-                className="hidden size-8 shrink-0 rounded-xl text-grey-vibrant hover:bg-accent hover:text-foreground sm:inline-flex"
+                className="size-8 rounded-xl sm:inline-flex hidden shrink-0 text-grey-vibrant hover:bg-accent hover:text-foreground"
                 aria-label={t("scrollSeasonsLeft")}
               >
                 <IconChevronLeft className="size-4" />
@@ -782,7 +782,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
               {/* Pills Scroll Container */}
               <div
                 ref={pillsContainerRef}
-                className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto scroll-smooth px-0.5 py-1 select-none"
+                className="no-scrollbar min-w-0 gap-1.5 px-0.5 py-1 flex flex-1 items-center overflow-x-auto scroll-smooth select-none"
                 onWheel={(e) => {
                   if (e.deltaY !== 0) {
                     e.currentTarget.scrollLeft += e.deltaY
@@ -806,8 +806,8 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                       type="button"
                       onClick={() => setActiveSeason(season.seasonNumber)}
                       className={cn(
-                        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        isActive ? "bg-primary-vibrant font-bold text-primary-vibrant-foreground shadow-xs ring-2 ring-primary/30" : "border border-border/40 bg-accent/50 text-grey-vibrant hover:bg-accent hover:text-foreground"
+                        "gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        isActive ? "font-bold text-primary-vibrant-foreground shadow-xs ring-primary/30 bg-primary-vibrant ring-2" : "border border-border/40 bg-accent/50 text-grey-vibrant hover:bg-accent hover:text-foreground"
                       )}
                     >
                       {isMonitored ? (
@@ -816,7 +816,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                         <IconBookmarkOff className={cn("size-3.5 opacity-60", isActive ? "text-primary-vibrant-foreground" : "text-grey-vibrant")} />
                       )}
                       <span>{season.seasonNumber === 0 ? "Specials" : `Season ${season.seasonNumber}`}</span>
-                      <span className={cn("py-0.2 rounded-full px-1.5 font-mono text-[10px] font-bold", isActive ? "bg-primary-vibrant-foreground/20 text-primary-vibrant-foreground" : "bg-background/80 text-grey-vibrant")}>
+                      <span className={cn("py-0.2 px-1.5 font-bold rounded-full font-mono text-[10px]", isActive ? "bg-primary-vibrant-foreground/20 text-primary-vibrant-foreground" : "bg-background/80 text-grey-vibrant")}>
                         {stats.downloaded}/{stats.total}
                       </span>
                     </button>
@@ -829,7 +829,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                 size="s"
                 type="button"
                 onClick={() => scrollPills("right")}
-                className="hidden size-8 shrink-0 rounded-xl text-grey-vibrant hover:bg-accent hover:text-foreground sm:inline-flex"
+                className="size-8 rounded-xl sm:inline-flex hidden shrink-0 text-grey-vibrant hover:bg-accent hover:text-foreground"
                 aria-label={t("scrollSeasonsRight")}
               >
                 <IconChevronRight className="size-4" />
@@ -838,27 +838,27 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
           </div>
 
           {/* Bottom Row: Active Season Stats & Season Action Buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-3">
+          <div className="gap-3 pt-3 flex flex-wrap items-center justify-between border-t border-border/40">
             {/* Active Season Information & Breakdown */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <div className="flex items-center gap-1.5">
+            <div className="gap-2 text-xs flex flex-wrap items-center">
+              <div className="gap-1.5 flex items-center">
                 <IconDeviceTv className="size-4 text-primary-vibrant" />
-                <span className="font-heading text-sm font-bold text-foreground">{currentSeasonObj?.seasonNumber === 0 ? "Specials" : `Season ${activeSeason}`}</span>
+                <span className="text-sm font-bold font-heading text-foreground">{currentSeasonObj?.seasonNumber === 0 ? "Specials" : `Season ${activeSeason}`}</span>
                 <Badge
                   variant="outline"
-                  className={cn("ms-1 rounded-lg py-0.5 text-[10px] font-semibold", isCurrentSeasonMonitored ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500" : "border-border/60 bg-accent text-grey-vibrant")}
+                  className={cn("ms-1 py-0.5 font-semibold rounded-lg text-[10px]", isCurrentSeasonMonitored ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500" : "border-border/60 bg-accent text-grey-vibrant")}
                 >
                   {isCurrentSeasonMonitored ? "Monitored" : "Unmonitored"}
                 </Badge>
               </div>
 
-              <span className="hidden text-grey-vibrant/40 sm:inline">•</span>
+              <span className="sm:inline hidden text-grey-vibrant/40">•</span>
 
               <span className="font-medium text-grey-vibrant">{currentSeasonEpisodes.length} Episodes</span>
 
-              <span className="hidden text-grey-vibrant/40 sm:inline">•</span>
+              <span className="sm:inline hidden text-grey-vibrant/40">•</span>
 
-              <div className="flex items-center gap-1.5 font-mono text-xs">
+              <div className="gap-1.5 text-xs flex items-center font-mono">
                 <span className="font-semibold text-emerald-500">{currentSeasonDownloaded} Downloaded</span>
                 {currentSeasonMissing > 0 && <span className="font-semibold text-amber-500">({currentSeasonMissing} Missing)</span>}
               </div>
@@ -866,16 +866,13 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
 
             {/* Season-level Action Buttons */}
             {activeSeason !== null && (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="gap-2 flex flex-wrap items-center">
                 {/* Season Monitoring Toggle Button */}
                 <Button
                   variant="outline"
                   size="s"
                   onClick={() => handleToggleSeasonMonitoring(activeSeason)}
-                  className={cn(
-                    "h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-2xs",
-                    isCurrentSeasonMonitored ? "border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10" : "border-border/60 text-grey-vibrant hover:bg-accent"
-                  )}
+                  className={cn("h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-2xs", isCurrentSeasonMonitored ? "border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10" : "border-border/60 text-grey-vibrant hover:bg-accent")}
                   aria-label={isCurrentSeasonMonitored ? `Unmonitor Season ${activeSeason}` : `Monitor Season ${activeSeason}`}
                 >
                   {isCurrentSeasonMonitored ? <IconBookmark className="size-3.5 fill-emerald-500 text-emerald-500" /> : <IconBookmarkOff className="size-3.5" />}
@@ -892,7 +889,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                       seasonTitle: activeSeason === 0 ? "Specials" : `Season ${activeSeason}`,
                     })
                   }
-                  className="h-8 gap-1.5 rounded-xl border-primary/30 text-xs font-semibold text-primary-vibrant shadow-2xs hover:bg-primary-vibrant/10"
+                  className="h-8 gap-1.5 rounded-xl border-primary/30 text-xs font-semibold shadow-2xs text-primary-vibrant hover:bg-primary-vibrant/10"
                 >
                   <IconSearch className="size-3.5" />
                   <span>Interactive {activeSeason === 0 ? "Specials" : `Season ${activeSeason}`} Search</span>
@@ -910,17 +907,17 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
         {/* Episodes List View */}
         <section aria-labelledby="episodes-heading" className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 id="episodes-heading" className="flex items-center gap-2 font-heading text-sm font-semibold tracking-wide text-foreground">
+            <h2 id="episodes-heading" className="gap-2 text-sm font-semibold tracking-wide flex items-center font-heading text-foreground">
               <IconDeviceTv className="size-4 text-primary-vibrant" />
               <span>Season {activeSeason} Episodes</span>
-              <span className="font-mono text-xs font-normal text-grey-vibrant">({currentSeasonEpisodes.length})</span>
+              <span className="text-xs font-normal font-mono text-grey-vibrant">({currentSeasonEpisodes.length})</span>
             </h2>
           </div>
 
           {currentSeasonEpisodes.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border/60 p-10 text-center text-xs text-grey-vibrant">No episodes recorded for Season {activeSeason}.</div>
+            <div className="rounded-2xl p-10 text-xs border border-dashed border-border/60 text-center text-grey-vibrant">No episodes recorded for Season {activeSeason}.</div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="gap-2 flex flex-col">
               {currentSeasonEpisodes.map((ep) => {
                 const epFile = ep.episodeFileId ? fileMap.get(ep.episodeFileId) : null
                 const mediaInfo = epFile?.mediaInfo
@@ -934,37 +931,34 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                   <div
                     key={ep.id}
                     className={cn(
-                      "flex flex-col rounded-2xl border border-border/40 bg-surface/70 px-3.5 py-2.5 shadow-xs ring-1 ring-foreground/5 transition-all dark:ring-foreground/10",
+                      "rounded-2xl px-3.5 py-2.5 shadow-xs flex flex-col border border-border/40 bg-surface/70 ring-1 ring-foreground/5 transition-all dark:ring-foreground/10",
                       isExpanded ? "border-primary/40 bg-surface shadow-sm" : "hover:border-border/60 hover:bg-surface"
                     )}
                   >
                     {/* Main Row */}
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="gap-3 flex flex-wrap items-center justify-between">
                       {/* Left: Monitor Button + Episode Number + Title + Overview Preview */}
-                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <div className="min-w-0 gap-2.5 flex flex-1 items-center">
                         {/* Interactive Episode Monitoring Toggle */}
                         <Button
                           variant="ghost"
                           size="s"
                           aria-label={isEpMonitored ? "Unmonitor Episode" : "Monitor Episode"}
                           onClick={() => handleToggleEpisodeMonitoring(ep)}
-                          className={cn(
-                            "size-7 shrink-0 rounded-lg p-0 transition-colors",
-                            isEpMonitored ? "text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-400" : "text-grey-vibrant/40 hover:bg-accent hover:text-grey-vibrant"
-                          )}
+                          className={cn("size-7 p-0 shrink-0 rounded-lg transition-colors", isEpMonitored ? "text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-400" : "text-grey-vibrant/40 hover:bg-accent hover:text-grey-vibrant")}
                         >
                           {isEpMonitored ? <IconBookmark className="size-4 fill-emerald-500 text-emerald-500" /> : <IconBookmarkOff className="size-4" />}
                         </Button>
 
                         {/* Number Badge */}
-                        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-vibrant/10 font-heading text-xs font-bold text-primary-vibrant">{String(ep.episodeNumber).padStart(2, "0")}</div>
+                        <div className="size-7 text-xs font-bold flex shrink-0 items-center justify-center rounded-lg bg-primary-vibrant/10 font-heading text-primary-vibrant">{String(ep.episodeNumber).padStart(2, "0")}</div>
 
                         {/* Title & Overview snippet */}
-                        <div className="flex min-w-0 flex-1 flex-col">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate text-xs font-semibold text-foreground sm:text-sm">{ep.title || `Episode ${ep.episodeNumber}`}</span>
+                        <div className="min-w-0 flex flex-1 flex-col">
+                          <div className="gap-2 flex items-center">
+                            <span className="text-xs font-semibold sm:text-sm truncate text-foreground">{ep.title || `Episode ${ep.episodeNumber}`}</span>
                             {!isEpMonitored && (
-                              <Badge variant="outline" className="border-border/60 px-1 py-0 text-[9px] text-grey-vibrant">
+                              <Badge variant="outline" className="px-1 py-0 border-border/60 text-[9px] text-grey-vibrant">
                                 Unmonitored
                               </Badge>
                             )}
@@ -974,21 +968,21 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                       </div>
 
                       {/* Center-Right: Air Date + Specs + File Size */}
-                      <div className="flex flex-wrap items-center gap-3 text-xs">
+                      <div className="gap-3 text-xs flex flex-wrap items-center">
                         {/* Air Date */}
                         <span className="font-mono text-[11px] whitespace-nowrap text-grey-vibrant">{formattedDate}</span>
 
                         {/* Quality & Specs Pills */}
                         {hasFile ? (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="secondary" className="border border-emerald-500/30 bg-emerald-500/15 px-2 py-0 font-mono text-[10px] font-semibold text-emerald-500">
+                          <div className="gap-1.5 flex flex-wrap items-center">
+                            <Badge variant="secondary" className="border-emerald-500/30 bg-emerald-500/15 px-2 py-0 font-semibold text-emerald-500 border font-mono text-[10px]">
                               {epFile?.quality?.quality?.name || "Downloaded"}
                             </Badge>
-                            {mediaInfo?.videoCodec && <span className="rounded-md bg-accent/60 px-1.5 py-0.5 font-mono text-[10px] text-grey-vibrant">{mediaInfo.videoCodec}</span>}
-                            {mediaInfo?.audioChannels && <span className="rounded-md bg-accent/60 px-1.5 py-0.5 font-mono text-[10px] text-grey-vibrant">{mediaInfo.audioChannels}ch</span>}
+                            {mediaInfo?.videoCodec && <span className="px-1.5 py-0.5 rounded-md bg-accent/60 font-mono text-[10px] text-grey-vibrant">{mediaInfo.videoCodec}</span>}
+                            {mediaInfo?.audioChannels && <span className="px-1.5 py-0.5 rounded-md bg-accent/60 font-mono text-[10px] text-grey-vibrant">{mediaInfo.audioChannels}ch</span>}
                           </div>
                         ) : (
-                          <Badge variant="outline" className="border-primary/25 bg-primary-vibrant/10 px-2 py-0 text-[10px] font-semibold text-primary-vibrant">
+                          <Badge variant="outline" className="border-primary/25 px-2 py-0 font-semibold bg-primary-vibrant/10 text-[10px] text-primary-vibrant">
                             Missing
                           </Badge>
                         )}
@@ -997,7 +991,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                         <span className="min-w-[55px] text-end font-mono text-[11px] text-grey-vibrant">{formatBytes(epFile?.size)}</span>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-1">
+                        <div className="gap-1 flex items-center">
                           <Button
                             variant="ghost"
                             size="s"
@@ -1010,7 +1004,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                                 episodeTitle: ep.title || `Episode ${ep.episodeNumber}`,
                               })
                             }
-                            className="size-7 rounded-lg p-0 text-grey-vibrant hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
+                            className="size-7 p-0 rounded-lg text-grey-vibrant hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
                           >
                             <IconSearch className="size-3.5" />
                           </Button>
@@ -1032,7 +1026,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                                 })
                               }
                             }}
-                            className="size-7 rounded-lg p-0 text-grey-vibrant hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
+                            className="size-7 p-0 rounded-lg text-grey-vibrant hover:bg-primary-vibrant/10 hover:text-primary-vibrant"
                           >
                             <IconSparkles className="size-3.5" />
                           </Button>
@@ -1043,7 +1037,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                             size="s"
                             aria-label={isExpanded ? "Hide Details" : "Show Details"}
                             onClick={() => setExpandedEpisodeId(isExpanded ? null : ep.id)}
-                            className="size-7 rounded-lg p-0 text-grey-vibrant hover:text-foreground"
+                            className="size-7 p-0 rounded-lg text-grey-vibrant hover:text-foreground"
                           >
                             <IconChevronDown className={cn("size-3.5 transition-transform duration-200", isExpanded && "rotate-180")} />
                           </Button>
@@ -1053,10 +1047,10 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
 
                     {/* Expandable Episode Details Pane */}
                     {isExpanded && (
-                      <div className="mt-3 space-y-2.5 border-t border-border/30 pt-3 text-xs">
+                      <div className="mt-3 space-y-2.5 pt-3 text-xs border-t border-border/30">
                         {hasOverview && (
                           <div className="space-y-1">
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-grey-vibrant uppercase">
+                            <div className="gap-1.5 font-bold tracking-wider flex items-center text-[10px] text-grey-vibrant uppercase">
                               <IconFileText className="size-3 text-primary-vibrant" />
                               <span>{t("synopsis")}</span>
                             </div>
@@ -1065,7 +1059,7 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                         )}
 
                         {epFile && (
-                          <div className="grid grid-cols-1 gap-2 border-t border-border/20 pt-1 font-mono text-[11px] sm:grid-cols-2">
+                          <div className="gap-2 pt-1 sm:grid-cols-2 grid grid-cols-1 border-t border-border/20 font-mono text-[11px]">
                             <div>
                               <span className="block text-[10px] text-grey-vibrant/70">{t("filePath")}</span>
                               <span className="break-all text-foreground">{epFile.path || epFile.relativePath || "—"}</span>
@@ -1148,11 +1142,11 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    {qualityProfiles.map((qp) => (
-                      <SelectItem key={qp.id} id={String(qp.id)}>
-                        {qp.name}
-                      </SelectItem>
-                    ))}
+                  {qualityProfiles.map((qp) => (
+                    <SelectItem key={qp.id} id={String(qp.id)}>
+                      {qp.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -1165,9 +1159,9 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="standard">{t("standard")}</SelectItem>
-                  <SelectItem id="daily">{t("daily")}</SelectItem>
-                  <SelectItem id="anime">{t("anime")}</SelectItem>
+                <SelectItem id="standard">{t("standard")}</SelectItem>
+                <SelectItem id="daily">{t("daily")}</SelectItem>
+                <SelectItem id="anime">{t("anime")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -1179,15 +1173,15 @@ export function ServarrSeriesDetailView({ seriesId }: ServarrSeriesDetailViewPro
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                  <SelectItem id="all">{t("all")}</SelectItem>
-                  <SelectItem id="none">{t("none")}</SelectItem>
+                <SelectItem id="all">{t("all")}</SelectItem>
+                <SelectItem id="none">{t("none")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs">{t("path")}</Label>
-            <Input value={editForm.path} onChange={(e) => setEditForm((prev) => ({ ...prev, path: e.target.value }))} className="h-9 font-mono text-xs" />
+            <Input value={editForm.path} onChange={(e) => setEditForm((prev) => ({ ...prev, path: e.target.value }))} className="h-9 text-xs font-mono" />
           </div>
         </div>
         <DialogFooter>

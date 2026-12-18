@@ -5,21 +5,14 @@ import * as React from "react"
 import { useKeyboardFocus } from "../../hooks/use-keyboard-focus"
 import { cn } from "../../lib/utils"
 import { InputCodeContext } from "./input-code-context"
-import type {
-  InputCodeSize,
-  InputCodeSlotState,
-} from "./input-code-context"
+import type { InputCodeSize, InputCodeSlotState } from "./input-code-context"
 
 const DEFAULT_MAX_LENGTH = 6
 
 /**
  * Props accepted by {@link InputCode}.
  */
-export interface InputCodeProps
-  extends Omit<
-    React.ComponentPropsWithoutRef<"input">,
-    "value" | "defaultValue" | "onChange" | "size" | "pattern"
-  > {
+export interface InputCodeProps extends Omit<React.ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "size" | "pattern"> {
   /** Total number of character slots (supports 4, 6, 8, 12, or any length). Defaults to `6`. */
   maxLength?: number
   /** Controlled code string value. */
@@ -57,12 +50,7 @@ function filterByPattern(raw: string, pattern: RegExp | string | undefined): str
     .join("")
 }
 
-function buildCodeSlots(
-  maxLength: number,
-  currentValue: string,
-  isFocused: boolean,
-  caretIndex: number
-): InputCodeSlotState[] {
+function buildCodeSlots(maxLength: number, currentValue: string, isFocused: boolean, caretIndex: number): InputCodeSlotState[] {
   const activeTarget = Math.min(currentValue.length, Math.max(0, maxLength - 1))
   return Array.from({ length: maxLength }, (_, index) => {
     const char = currentValue[index] ?? null
@@ -71,15 +59,7 @@ function buildCodeSlots(
   })
 }
 
-function useInputCodeState(
-  maxLength: number,
-  value: string | undefined,
-  defaultValue: string,
-  pattern: RegExp | string | undefined,
-  uppercase: boolean,
-  onChange?: (value: string) => void,
-  onComplete?: (value: string) => void
-) {
+function useInputCodeState(maxLength: number, value: string | undefined, defaultValue: string, pattern: RegExp | string | undefined, uppercase: boolean, onChange?: (value: string) => void, onComplete?: (value: string) => void) {
   const isControlled = value !== undefined
   const [internalValue, setInternalValue] = React.useState(defaultValue)
   const currentValue = (isControlled ? value : internalValue).slice(0, maxLength)
@@ -139,21 +119,10 @@ export function InputCode({
   onBlur,
   ...props
 }: InputCodeProps) {
-  const {
-    currentValue,
-    isFocused,
-    setIsFocused,
-    caretIndex,
-    inputRef,
-    syncCaret,
-    handleChange,
-  } = useInputCodeState(maxLength, value, defaultValue, pattern, uppercase, onChange, onComplete)
+  const { currentValue, isFocused, setIsFocused, caretIndex, inputRef, syncCaret, handleChange } = useInputCodeState(maxLength, value, defaultValue, pattern, uppercase, onChange, onComplete)
   const { keyboardFocus, keyboardFocusProps } = useKeyboardFocus<HTMLInputElement>()
 
-  const slots = React.useMemo(
-    () => buildCodeSlots(maxLength, currentValue, isFocused, caretIndex),
-    [maxLength, currentValue, isFocused, caretIndex]
-  )
+  const slots = React.useMemo(() => buildCodeSlots(maxLength, currentValue, isFocused, caretIndex), [maxLength, currentValue, isFocused, caretIndex])
 
   const contextValue = React.useMemo(
     () => ({
@@ -168,15 +137,7 @@ export function InputCode({
 
   return (
     <InputCodeContext.Provider value={contextValue}>
-      <div
-        data-slot="input-code"
-        data-disabled={disabled ? "true" : undefined}
-        className={cn(
-          "relative inline-flex flex-wrap items-center gap-2 select-none",
-          disabled && "pointer-events-none opacity-50",
-          containerClassName
-        )}
-      >
+      <div data-slot="input-code" data-disabled={disabled ? "true" : undefined} className={cn("gap-2 relative inline-flex flex-wrap items-center select-none", disabled && "pointer-events-none opacity-50", containerClassName)}>
         {children}
         <input
           ref={inputRef}
@@ -207,10 +168,7 @@ export function InputCode({
             setIsFocused(false)
             onBlur?.(e)
           }}
-          className={cn(
-            "absolute inset-0 h-full w-full cursor-text opacity-0 disabled:cursor-not-allowed",
-            className
-          )}
+          className={cn("inset-0 absolute h-full w-full cursor-text opacity-0 disabled:cursor-not-allowed", className)}
           {...props}
         />
       </div>

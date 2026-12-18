@@ -27,7 +27,9 @@ export function zeroize(buf: Uint8Array | null | undefined) {
 }
 
 export function decryptPrivateKey(encryptedPrivateKey: string, password: string): Uint8Array {
-  const parts = String(encryptedPrivateKey || "").trim().split(":")
+  const parts = String(encryptedPrivateKey || "")
+    .trim()
+    .split(":")
   if (parts.length !== 4 && parts.length !== 3) {
     throw new Error(`Invalid encrypted private key format (parts=${parts.length})`)
   }

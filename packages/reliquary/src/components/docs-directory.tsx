@@ -45,37 +45,25 @@ export function DocsDirectory({ entries }: DocsDirectoryProps) {
     return entries.filter((entry) => {
       if (roleFilter !== "ALL" && entry.role !== roleFilter) return false
       if (!q) return true
-      return (
-        entry.title.toLowerCase().includes(q) ||
-        entry.pathname.toLowerCase().includes(q) ||
-        entry.relPath.toLowerCase().includes(q) ||
-        entry.routePaths.some((p) => p.toLowerCase().includes(q))
-      )
+      return entry.title.toLowerCase().includes(q) || entry.pathname.toLowerCase().includes(q) || entry.relPath.toLowerCase().includes(q) || entry.routePaths.some((p) => p.toLowerCase().includes(q))
     })
   }, [entries, query, roleFilter])
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="gap-3 sm:flex-row sm:items-center sm:justify-between flex flex-col">
         <div className="relative flex-1">
-          <IconSearch className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-grey-vibrant" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("filterPlaceholder")}
-            className="ps-9"
-          />
+          <IconSearch className="start-3 size-4 pointer-events-none absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("filterPlaceholder")} className="ps-9" />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="gap-1.5 flex flex-wrap">
           {roles.map((role) => (
             <button
               key={role}
               type="button"
               onClick={() => setRoleFilter(role)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                roleFilter === role
-                  ? "border-primary bg-primary-vibrant text-primary-vibrant-foreground"
-                  : "border-border bg-surface text-grey-vibrant hover:text-foreground"
+              className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                roleFilter === role ? "border-primary text-primary-vibrant-foreground bg-primary-vibrant" : "border-border bg-surface text-grey-vibrant hover:text-foreground"
               }`}
             >
               {role === "ALL" ? `All (${entries.length})` : role}
@@ -84,55 +72,37 @@ export function DocsDirectory({ entries }: DocsDirectoryProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="gap-4 md:grid-cols-2 grid grid-cols-1">
         {filtered.map((entry) => {
           const isRoute = entry.routePaths.length > 0
           return (
-            <Link
-              key={entry.slug}
-              href={`/docs/${entry.slug}`}
-              className="group block [content-visibility:auto] [contain-intrinsic-size:auto_180px]"
-            >
-              <Card className="h-full rounded-2xl transition-colors group-hover:border-primary/50">
+            <Link key={entry.slug} href={`/docs/${entry.slug}`} className="group block [contain-intrinsic-size:auto_180px] [content-visibility:auto]">
+              <Card className="rounded-2xl group-hover:border-primary/50 h-full transition-colors">
                 <CardHeader className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 text-start">
-                      {isRoute ? (
-                        <IconRoute className="size-4 shrink-0 text-primary-vibrant" />
-                      ) : (
-                        <IconFileCode className="size-4 shrink-0 text-grey-vibrant" />
-                      )}
-                      <CardTitle className="text-base leading-snug text-start">
-                        {entry.title}
-                      </CardTitle>
+                  <div className="gap-2 flex items-start justify-between">
+                    <div className="gap-2 flex items-center text-start">
+                      {isRoute ? <IconRoute className="size-4 shrink-0 text-primary-vibrant" /> : <IconFileCode className="size-4 shrink-0 text-grey-vibrant" />}
+                      <CardTitle className="text-base leading-snug text-start">{entry.title}</CardTitle>
                     </div>
                     <Badge variant="secondary" className="shrink-0 font-mono text-[11px]">
                       {entry.role}
                     </Badge>
                   </div>
-                  <CardDescription className="line-clamp-2 text-xs text-start">
-                    {entry.description}
-                  </CardDescription>
+                  <CardDescription className="text-xs line-clamp-2 text-start">{entry.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2 pt-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="gap-1.5 flex flex-wrap items-center">
                     {entry.methods.map((m) => (
-                      <Badge
-                        key={m}
-                        variant="outline"
-                        className={`font-mono text-[11px] ${METHOD_BADGE_CLASS[m] ?? ""}`}
-                      >
+                      <Badge key={m} variant="outline" className={`font-mono text-[11px] ${METHOD_BADGE_CLASS[m] ?? ""}`}>
                         {m}
                       </Badge>
                     ))}
-                    <code className="truncate rounded bg-accent px-2 py-0.5 font-mono text-[11px] text-foreground">
-                      {entry.pathname}
-                    </code>
+                    <code className="rounded px-2 py-0.5 truncate bg-accent font-mono text-[11px] text-foreground">{entry.pathname}</code>
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-grey-vibrant">
                     <span className="truncate font-mono">{entry.relPath}</span>
                     {entry.errorCount > 0 && (
-                      <span className="ms-2 flex shrink-0 items-center gap-1 text-negative-vibrant">
+                      <span className="ms-2 gap-1 flex shrink-0 items-center text-negative-vibrant">
                         <IconAlertTriangle className="size-3.5" />
                         {entry.errorCount} error{entry.errorCount === 1 ? "" : "s"}
                       </span>

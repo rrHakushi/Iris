@@ -30,7 +30,7 @@ export function CalendarWeekView({ currentDate, items, titlePreference }: Calend
   }, [items])
 
   return (
-    <div className="grid flex-1 grid-cols-1 gap-3 overflow-x-auto sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7">
+    <div className="gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 grid flex-1 grid-cols-1 overflow-x-auto">
       {days.map((day) => {
         const dayItems = itemsByDate.get(day.dateKey) || []
         const weekdayName = day.date.toLocaleDateString(undefined, {
@@ -38,14 +38,13 @@ export function CalendarWeekView({ currentDate, items, titlePreference }: Calend
         })
 
         return (
-          <Card
-            key={day.dateKey}
-            className={cn("gap-2.5 p-3 shadow-2xs transition-colors", day.isToday && "border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/5")}
-          >
+          <Card key={day.dateKey} className={cn("gap-2.5 p-3 shadow-2xs transition-colors", day.isToday && "border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/5")}>
             {/* Column Header */}
-            <div className="flex items-center justify-between border-b border-(--border) pb-2">
-              <div className="flex items-center gap-2">
-                <span className={cn("flex size-7 items-center justify-center rounded-full text-xs font-bold", day.isToday ? "bg-(--color-primary-vibrant) text-white shadow-2xs" : "bg-(--accent) text-(--foreground)")}>{day.date.getDate()}</span>
+            <div className="pb-2 flex items-center justify-between border-b border-(--border)">
+              <div className="gap-2 flex items-center">
+                <span className={cn("size-7 text-xs font-bold flex items-center justify-center rounded-full", day.isToday ? "text-white shadow-2xs bg-(--color-primary-vibrant)" : "bg-(--accent) text-(--foreground)")}>
+                  {day.date.getDate()}
+                </span>
                 <span className="text-xs font-semibold text-(--color-grey-vibrant)">{weekdayName}</span>
               </div>
 
@@ -57,11 +56,11 @@ export function CalendarWeekView({ currentDate, items, titlePreference }: Calend
             </div>
 
             {/* Column Items */}
-            <div className="flex flex-1 flex-col gap-2">
+            <div className="gap-2 flex flex-1 flex-col">
               {dayItems.length > 0 ? (
                 dayItems.map((item) => <CalendarItemCard key={item.id} item={item} variant="detailed" titlePreference={titlePreference} />)
               ) : (
-                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-(--color-grey-vibrant)/70 select-none">{t("noReleases")}</div>
+                <div className="py-8 text-xs flex flex-1 items-center justify-center text-center text-(--color-grey-vibrant)/70 select-none">{t("noReleases")}</div>
               )}
             </div>
           </Card>

@@ -16,7 +16,7 @@ export function LyricsTab({ lyrics, syncedLyrics, title, artist }: LyricsTabProp
   const t = useTranslations("borealis.mediaTabs")
   if (!lyrics && !syncedLyrics) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-12 text-center">
+      <div className="rounded-2xl py-12 flex flex-col items-center justify-center border border-dashed border-border/60 text-center">
         <IconMicrophone className="size-8 text-grey-vibrant/40" aria-hidden="true" />
         <p className="mt-2 text-sm text-grey-vibrant">{t("noLyrics")}</p>
       </div>
@@ -24,7 +24,7 @@ export function LyricsTab({ lyrics, syncedLyrics, title, artist }: LyricsTabProp
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl mx-auto">
       <MusicLyrics lyrics={lyrics} syncedLyrics={syncedLyrics} title={title} artist={artist} defaultExpanded={true} />
     </div>
   )

@@ -4,12 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { cn } from "@NamelessLiberty/hephaestus"
-import {
-  DockItem,
-  RadialMenu,
-  ScrollContainer,
-  dockVariants,
-} from "@NamelessLiberty/hephaestus"
+import { DockItem, RadialMenu, ScrollContainer, dockVariants } from "@NamelessLiberty/hephaestus"
 import type { DockItemData as HephaestusDockItemData, RadialMenuItem } from "@NamelessLiberty/hephaestus"
 import { Number as NumberUtils } from "@NamelessLiberty/hephaestus/lib/number"
 import { isRouteActive } from "@/lib/navigation"
@@ -301,14 +296,14 @@ export function IrisBottomDock({
       const isAssigned = !!item
 
       return (
-        <div key={pos} className="group/slot relative flex max-w-16 min-w-0 flex-1 flex-col items-center">
+        <div key={pos} className="group/slot max-w-16 min-w-0 relative flex flex-1 flex-col items-center">
           <button
             type="button"
             onClick={() => onFocusSlot?.(pos)}
             className={cn(
-              "relative flex min-h-12 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-all duration-200 outline-none select-none",
+              "min-h-12 gap-0.5 rounded-xl px-1 py-1.5 relative flex w-full cursor-pointer flex-col items-center justify-center transition-all duration-200 outline-none select-none",
               isFocused
-                ? "z-10 border border-primary bg-primary-vibrant/15 font-semibold text-foreground shadow-xs"
+                ? "border-primary font-semibold shadow-xs z-10 border bg-primary-vibrant/15 text-foreground"
                 : isAssigned
                   ? "border border-transparent text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
                   : "border border-dashed border-border/80 text-grey-vibrant/60 hover:border-border hover:bg-accent/30"
@@ -316,13 +311,13 @@ export function IrisBottomDock({
           >
             {isAssigned ? (
               <>
-                <span className="relative z-10 [&>svg]:size-5">{item.icon}</span>
-                <span className="relative z-10 max-w-full truncate px-0.5 text-center text-[10px] leading-tight font-medium whitespace-nowrap">{item.label}</span>
+                <span className="[&>svg]:size-5 relative z-10">{item.icon}</span>
+                <span className="px-0.5 leading-tight font-medium relative z-10 max-w-full truncate text-center text-[10px] whitespace-nowrap">{item.label}</span>
               </>
             ) : (
               <>
                 <span className="text-xs font-bold opacity-60">+{pos}</span>
-                <span className="text-[9px] font-medium opacity-50">{resolvedEmptyLabel}</span>
+                <span className="font-medium text-[9px] opacity-50">{resolvedEmptyLabel}</span>
               </>
             )}
           </button>
@@ -335,7 +330,7 @@ export function IrisBottomDock({
                 onClearSlot(pos)
               }}
               className={cn(
-                "text-negative-vibrant-foreground absolute -top-1 -right-1 z-20 flex size-4 cursor-pointer items-center justify-center rounded-full bg-negative-vibrant shadow-xs transition-all duration-150 hover:bg-negative-vibrant/90",
+                "text-negative-vibrant-foreground -top-1 -right-1 size-4 shadow-xs absolute z-20 flex cursor-pointer items-center justify-center rounded-full bg-negative-vibrant transition-all duration-150 hover:bg-negative-vibrant/90",
                 isFocused ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover/slot:scale-100 group-hover/slot:opacity-100"
               )}
               aria-label={t("clearPosition", { pos })}
@@ -348,26 +343,23 @@ export function IrisBottomDock({
     }
 
     return (
-      <div
-        onContextMenu={(e) => e.preventDefault()}
-        className={cn(dockVariants({ effect: "frost" }), "relative w-full max-w-md justify-between px-3 py-2 select-none sm:gap-2", className)}
-      >
-        <div className="flex min-w-0 flex-1 items-center justify-around gap-1">
+      <div onContextMenu={(e) => e.preventDefault()} className={cn(dockVariants({ effect: "frost" }), "max-w-md px-3 py-2 sm:gap-2 relative w-full justify-between select-none", className)}>
+        <div className="min-w-0 gap-1 flex flex-1 items-center justify-around">
           {renderPreviewSlot("1")}
           {renderPreviewSlot("2")}
         </div>
 
-        <div className="mx-1 flex size-10 shrink-0 items-center justify-center rounded-full" aria-label={t("toggleDrawer")}>
+        <div className="mx-1 size-10 flex shrink-0 items-center justify-center rounded-full" aria-label={t("toggleDrawer")}>
           {activeApp ? (
             renderIrisAppIcon(activeApp, "size-10")
           ) : (
-            <div className="flex size-10 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs">
+            <div className="size-10 text-primary-vibrant-foreground shadow-xs flex items-center justify-center rounded-full bg-primary-vibrant">
               <IconLayoutGrid className="size-5" />
             </div>
           )}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-around gap-1">
+        <div className="min-w-0 gap-1 flex flex-1 items-center justify-around">
           {renderPreviewSlot("3")}
           {renderPreviewSlot("4")}
         </div>
@@ -488,7 +480,7 @@ export function IrisBottomDock({
   const mapItem = (item?: SidebarItem) => {
     if (!item) {
       return (
-        <div className="flex max-w-16 min-w-0 flex-1 justify-center">
+        <div className="max-w-16 min-w-0 flex flex-1 justify-center">
           <div className="min-h-11 w-full" aria-hidden="true" />
         </div>
       )
@@ -505,7 +497,7 @@ export function IrisBottomDock({
       onClick: item.onClick,
     }
     return (
-      <div className="flex max-w-16 min-w-0 flex-1 justify-center">
+      <div className="max-w-16 min-w-0 flex flex-1 justify-center">
         <DockItem item={dockData} pathname={pathname} />
       </div>
     )
@@ -516,13 +508,13 @@ export function IrisBottomDock({
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
         dockVariants({ effect: "frost" }),
-        "fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-1 px-3 py-1.5 transition-all duration-300 ease-in-out select-none sm:gap-2 md:hidden",
-        "pointer-events-auto translate-y-0 opacity-100",
+        "bottom-4 max-w-md gap-1 px-3 py-1.5 ease-in-out sm:gap-2 md:hidden fixed left-1/2 z-50 flex w-[calc(100%-1.5rem)] -translate-x-1/2 items-center justify-between transition-all duration-300 select-none",
+        "translate-y-0 pointer-events-auto opacity-100",
         className
       )}
     >
       {/* Left items (1 and 2) */}
-      <div className="flex min-w-0 flex-1 items-center justify-around gap-1">
+      <div className="min-w-0 gap-1 flex flex-1 items-center justify-around">
         {mapItem(item1)}
         {mapItem(item2)}
       </div>
@@ -575,32 +567,27 @@ export function IrisBottomDock({
           }
           setLauncherOpen(true)
         }}
-        className="mx-1 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform select-none hover:scale-105 active:scale-95"
+        className="mx-1 size-10 flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform select-none hover:scale-105 active:scale-95"
         aria-label={t("toggleLauncher")}
         aria-expanded={appWheelOpen || launcherOpen}
       >
         {activeApp ? (
           renderIrisAppIcon(activeApp, "size-10")
         ) : (
-          <div className="flex size-10 items-center justify-center rounded-full bg-primary-vibrant text-primary-vibrant-foreground shadow-xs">
+          <div className="size-10 text-primary-vibrant-foreground shadow-xs flex items-center justify-center rounded-full bg-primary-vibrant">
             <IconLayoutGrid className="size-5" />
           </div>
         )}
       </button>
 
       {/* Right items (3 and 4) */}
-      <div className="flex min-w-0 flex-1 items-center justify-around gap-1">
+      <div className="min-w-0 gap-1 flex flex-1 items-center justify-around">
         {mapItem(item3)}
         {mapItem(item4)}
       </div>
 
       {/* Rotating Semi-Circle App Switcher */}
-      <RadialMenu
-        open={appWheelOpen}
-        onOpenChange={setAppWheelOpen}
-        items={appWheelItems}
-        anchorRef={middleButtonRef}
-      />
+      <RadialMenu open={appWheelOpen} onOpenChange={setAppWheelOpen} items={appWheelItems} anchorRef={middleButtonRef} />
 
       {/* Dedicated Mobile Launcher Bottom Sheet */}
       <IrisMobileLauncher open={launcherOpen} onOpenChange={setLauncherOpen} navConfig={navConfig} onOpenSettings={onOpenSettings} />
@@ -612,20 +599,9 @@ function IrisCustomBottomDock({ customItems, pathname, className }: { customItem
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
-      className={cn(
-        dockVariants({ effect: "frost" }),
-        "fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 overflow-hidden p-1.5 select-none md:hidden",
-        "pointer-events-auto translate-y-0 opacity-100",
-        className
-      )}
+      className={cn(dockVariants({ effect: "frost" }), "bottom-4 max-w-md p-1.5 md:hidden fixed left-1/2 z-50 w-[calc(100%-1.5rem)] -translate-x-1/2 overflow-hidden select-none", "translate-y-0 pointer-events-auto opacity-100", className)}
     >
-      <ScrollContainer
-        orientation="horizontal"
-        scrollbar={false}
-        dragScroll
-        className="w-full"
-        contentClassName="items-center gap-1"
-      >
+      <ScrollContainer orientation="horizontal" scrollbar={false} dragScroll className="w-full" contentClassName="items-center gap-1">
         {customItems.map((item) => {
           const dockData: HephaestusDockItemData = {
             id: item.href || item.label,

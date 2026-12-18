@@ -120,15 +120,15 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
   }, [relations, selectedTypeFilter])
 
   if (!relations || relations.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-grey-vibrant">{t("noRelations")}</div>
+    return <div className="rounded-2xl p-8 text-sm border border-dashed border-border/60 text-center text-grey-vibrant">{t("noRelations")}</div>
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="gap-6 flex flex-col">
       {/* Type Filter Bar */}
       {availableTypes.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="me-1 flex items-center gap-1 text-xs text-grey-vibrant">
+        <div className="gap-1.5 flex flex-wrap items-center">
+          <span className="me-1 gap-1 text-xs flex items-center text-grey-vibrant">
             <IconFilter className="size-3.5" aria-hidden="true" />
             <span>{t("filterLabel")}</span>
           </span>
@@ -136,7 +136,7 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
             type="button"
             onClick={() => setSelectedTypeFilter("ALL")}
             className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-              selectedTypeFilter === "ALL" ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
+              selectedTypeFilter === "ALL" ? "font-semibold text-primary-vibrant-foreground shadow-xs bg-primary-vibrant" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
             }`}
           >
             All ({relations.length})
@@ -151,7 +151,7 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
                 type="button"
                 onClick={() => setSelectedTypeFilter(typeKey)}
                 className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-                  isActive ? "bg-primary-vibrant font-semibold text-primary-vibrant-foreground shadow-xs" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
+                  isActive ? "font-semibold text-primary-vibrant-foreground shadow-xs bg-primary-vibrant" : "bg-accent text-grey-vibrant hover:bg-accent/80 hover:text-foreground"
                 }`}
               >
                 {label} ({count})
@@ -162,21 +162,21 @@ export function RelationsTab({ relations, titlePreference = "primary" }: Relatio
       )}
 
       {/* Relations Grouped by Type then Relation */}
-      <div className="flex flex-col gap-10">
+      <div className="gap-10 flex flex-col">
         {groupedRelations.map(({ typeKey, typeLabel, totalCount, relations: relGroups }) => (
-          <section key={typeKey} aria-labelledby={`relation-type-${typeKey}`} className="flex flex-col gap-6 rounded-2xl border border-border/40 bg-surface/40 p-4 sm:p-6">
+          <section key={typeKey} aria-labelledby={`relation-type-${typeKey}`} className="gap-6 rounded-2xl p-4 sm:p-6 flex flex-col border border-border/40 bg-surface/40">
             {/* Type Header */}
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
-              <div className="flex items-center gap-2.5">
+            <div className="pb-3 flex items-center justify-between border-b border-border/40">
+              <div className="gap-2.5 flex items-center">
                 <h3 id={`relation-type-${typeKey}`} className="text-base font-bold text-foreground">
                   {typeLabel}
                 </h3>
-                <span className="rounded-full bg-primary-vibrant/10 px-2 py-0.5 text-xs font-semibold text-primary-vibrant tabular-nums">{totalCount}</span>
+                <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-vibrant/10 text-primary-vibrant tabular-nums">{totalCount}</span>
               </div>
             </div>
 
             {/* Relation Sub-sections */}
-            <div className="flex flex-col gap-6">
+            <div className="gap-6 flex flex-col">
               {relGroups.map(({ relKey, relLabel, items }) => (
                 <BorealisCardGroup key={relKey} title={relLabel} rowCount={1} dragFree expandable variant="none">
                   {items.map((rel) => {

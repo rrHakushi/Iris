@@ -53,18 +53,6 @@ export type LabelProps = React.ComponentPropsWithoutRef<"label"> &
 /**
  * Accessible form `<label>` with size presets, disabled peer awareness, and optional required indicator.
  */
-export function Label({
-  className,
-  size = "m",
-  required = false,
-  ...props
-}: LabelProps) {
-  return (
-    <label
-      data-slot="label"
-      data-required={required ? "true" : undefined}
-      className={cn(labelVariants({ size, required }), className)}
-      {...props}
-    />
-  )
+export function Label({ className, size = "m", required = false, ...props }: LabelProps) {
+  return <label data-slot="label" data-required={required ? "true" : undefined} className={cn(labelVariants({ size, required }), className)} {...props} />
 }

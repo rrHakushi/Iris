@@ -1,14 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  IconFlipHorizontal,
-  IconFlipVertical,
-  IconPhoto,
-  IconRotate,
-  IconRotate2,
-  IconRotateClockwise,
-} from "../../icons"
+import { IconFlipHorizontal, IconFlipVertical, IconPhoto, IconRotate, IconRotate2, IconRotateClockwise } from "../../icons"
 import { cn } from "../../lib/utils"
 import { Button } from "../button/button"
 import { Dialog } from "../dialog/dialog"
@@ -57,10 +50,7 @@ const ZOOM_STEP = 0.02
 const WHEEL_ZOOM_STEP = 0.08
 const WEBP_QUALITY = 0.92
 
-const ASPECT_PRESETS: Record<
-  ImageCropperAspectRatio,
-  { ratio: number; outWidth: number; outHeight: number }
-> = {
+const ASPECT_PRESETS: Record<ImageCropperAspectRatio, { ratio: number; outWidth: number; outHeight: number }> = {
   square: { ratio: 1, outWidth: 512, outHeight: 512 },
   banner: { ratio: 6, outWidth: 1536, outHeight: 256 },
   sidebar: { ratio: 2, outWidth: 800, outHeight: 400 },
@@ -68,19 +58,10 @@ const ASPECT_PRESETS: Record<
 
 function getEffectiveDimensions(size: Dimensions, rotation: number): Dimensions {
   const isRotated = rotation === 90 || rotation === 270
-  return isRotated
-    ? { width: size.height, height: size.width }
-    : { width: size.width, height: size.height }
+  return isRotated ? { width: size.height, height: size.width } : { width: size.width, height: size.height }
 }
 
-function clampPosition(
-  pos: Point,
-  naturalSize: Dimensions | null,
-  cropBox: Dimensions,
-  minScale: number,
-  zoom: number,
-  rotation: number
-): Point {
+function clampPosition(pos: Point, naturalSize: Dimensions | null, cropBox: Dimensions, minScale: number, zoom: number, rotation: number): Point {
   if (!naturalSize || cropBox.width === 0 || cropBox.height === 0) {
     return { x: 0, y: 0 }
   }
@@ -171,14 +152,7 @@ async function renderCroppedBlob(params: {
  * Interactive modal image cropper supporting pan, zoom, 90-degree rotation,
  * horizontal/vertical flips, and high-resolution WebP export.
  */
-export function ImageCropper({
-  open,
-  onOpenChange,
-  imageFile,
-  aspectRatio = "square",
-  title = "Crop Image",
-  onCropComplete,
-}: ImageCropperProps): React.JSX.Element {
+export function ImageCropper({ open, onOpenChange, imageFile, aspectRatio = "square", title = "Crop Image", onCropComplete }: ImageCropperProps): React.JSX.Element {
   const [imageSrc, setImageSrc] = React.useState<string | null>(null)
   const [naturalSize, setNaturalSize] = React.useState<Dimensions | null>(null)
   const [cropBoxSize, setCropBoxSize] = React.useState<Dimensions>({ width: 0, height: 0 })
@@ -346,9 +320,7 @@ export function ImageCropper({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="w-[95vw] max-w-[95vw] gap-0 overflow-hidden p-0 sm:max-w-3xl md:max-w-4xl"
-      >
+      <DialogContent className="gap-0 p-0 sm:max-w-3xl md:max-w-4xl w-[95vw] max-w-[95vw] overflow-hidden">
         <DialogHeader className="p-5 pb-3">
           <DialogTitle className="text-base font-bold text-(--foreground)">{title}</DialogTitle>
         </DialogHeader>
@@ -362,7 +334,7 @@ export function ImageCropper({
             onTouchMove={handleTouchMove}
             onTouchEnd={() => setIsDragging(false)}
             onWheel={handleWheel}
-            className="relative isolate flex h-80 w-full cursor-grab items-center justify-center overflow-hidden rounded-2xl border border-(--border) bg-black/95 select-none active:cursor-grabbing sm:h-96 md:h-105"
+            className="h-80 rounded-2xl bg-black/95 sm:h-96 md:h-105 relative isolate flex w-full cursor-grab items-center justify-center overflow-hidden border border-(--border) select-none active:cursor-grabbing"
           >
             {imageSrc && (
               <img
@@ -381,47 +353,30 @@ export function ImageCropper({
             )}
 
             {cropBoxSize.width > 0 && (
-              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+              <div className="inset-0 pointer-events-none absolute z-20 flex items-center justify-center">
                 <div
-                  className={cn(
-                    "relative border-2 border-white/95 shadow-[0_0_0_9999px] shadow-black/65 transition-all",
-                    aspectRatio === "square" ? "rounded-full" : "rounded-2xl"
-                  )}
+                  className={cn("border-white/95 shadow-black/65 relative border-2 shadow-[0_0_0_9999px] transition-all", aspectRatio === "square" ? "rounded-full" : "rounded-2xl")}
                   style={{
                     width: `${cropBoxSize.width}px`,
                     height: `${cropBoxSize.height}px`,
                   }}
                 >
-                  <div className="absolute -top-1.5 -left-1.5 size-4 border-t-2 border-l-2 border-white" />
-                  <div className="absolute -top-1.5 -right-1.5 size-4 border-t-2 border-r-2 border-white" />
-                  <div className="absolute -bottom-1.5 -left-1.5 size-4 border-b-2 border-l-2 border-white" />
-                  <div className="absolute -right-1.5 -bottom-1.5 size-4 border-r-2 border-b-2 border-white" />
+                  <div className="-top-1.5 -left-1.5 size-4 border-white absolute border-t-2 border-l-2" />
+                  <div className="-top-1.5 -right-1.5 size-4 border-white absolute border-t-2 border-r-2" />
+                  <div className="-bottom-1.5 -left-1.5 size-4 border-white absolute border-b-2 border-l-2" />
+                  <div className="-right-1.5 -bottom-1.5 size-4 border-white absolute border-r-2 border-b-2" />
                 </div>
               </div>
             )}
           </div>
 
           {/* Transformation Action Buttons Bar */}
-          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-(--border) bg-(--background)/50 p-1.5 sm:grid-cols-4">
-            <Button
-              type="button"
-              variant="ghost"
-              size="s"
-              startIcon={<IconRotate className="size-4" />}
-              onClick={() => handleRotate(-90)}
-              className="text-(--color-grey-vibrant) hover:text-(--foreground)"
-            >
+          <div className="gap-2 rounded-2xl p-1.5 sm:grid-cols-4 grid grid-cols-2 border border-(--border) bg-(--background)/50">
+            <Button type="button" variant="ghost" size="s" startIcon={<IconRotate className="size-4" />} onClick={() => handleRotate(-90)} className="text-(--color-grey-vibrant) hover:text-(--foreground)">
               Rotate Left
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="s"
-              startIcon={<IconRotateClockwise className="size-4" />}
-              onClick={() => handleRotate(90)}
-              className="text-(--color-grey-vibrant) hover:text-(--foreground)"
-            >
+            <Button type="button" variant="ghost" size="s" startIcon={<IconRotateClockwise className="size-4" />} onClick={() => handleRotate(90)} className="text-(--color-grey-vibrant) hover:text-(--foreground)">
               Rotate Right
             </Button>
 
@@ -449,46 +404,22 @@ export function ImageCropper({
           </div>
 
           {/* Zoom Slider Control */}
-          <div className="flex items-center gap-3 rounded-2xl border border-(--border) bg-(--background)/40 px-3.5 py-2">
+          <div className="gap-3 rounded-2xl px-3.5 py-2 flex items-center border border-(--border) bg-(--background)/40">
             <IconPhoto className="size-4 shrink-0 text-(--color-grey-vibrant)" />
-            <Slider
-              aria-label="Zoom"
-              min={MIN_ZOOM}
-              max={MAX_ZOOM}
-              step={ZOOM_STEP}
-              value={zoom}
-              onValueChange={([next]) => handleZoomChange(next ?? MIN_ZOOM)}
-              className="flex-1"
-            />
+            <Slider aria-label="Zoom" min={MIN_ZOOM} max={MAX_ZOOM} step={ZOOM_STEP} value={zoom} onValueChange={([next]) => handleZoomChange(next ?? MIN_ZOOM)} className="flex-1" />
             <IconPhoto className="size-5 shrink-0 text-(--color-grey-vibrant)" />
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              iconOnly
-              onClick={handleReset}
-              title="Reset transformations"
-              aria-label="Reset transformations"
-              className="text-(--color-grey-vibrant) hover:text-(--foreground)"
-            >
+            <Button type="button" variant="ghost" size="xs" iconOnly onClick={handleReset} title="Reset transformations" aria-label="Reset transformations" className="text-(--color-grey-vibrant) hover:text-(--foreground)">
               <IconRotate2 className="size-4" />
             </Button>
           </div>
         </div>
 
-        <DialogFooter className="mt-4 border-t border-(--border) p-5 pt-3">
+        <DialogFooter className="mt-4 p-5 pt-3 border-t border-(--border)">
           <Button type="button" variant="outline" size="s" disabled={isProcessing} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="s"
-            loading={isProcessing}
-            loadingText="Saving..."
-            onClick={handleSaveCrop}
-          >
+          <Button type="button" variant="primary" size="s" loading={isProcessing} loadingText="Saving..." onClick={handleSaveCrop}>
             Save Crop
           </Button>
         </DialogFooter>

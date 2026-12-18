@@ -73,16 +73,16 @@ export function IrisReliquaryNavProvider({ children }: { children: React.ReactNo
       <>
         {activeDoc.canEdit && (
           <>
-            <button type="button" title={t("addPage")} aria-label={t("addPage")} onClick={openAddPage} className="cursor-pointer rounded p-0.5 text-grey-vibrant transition-colors hover:text-foreground">
+            <button type="button" title={t("addPage")} aria-label={t("addPage")} onClick={openAddPage} className="rounded p-0.5 cursor-pointer text-grey-vibrant transition-colors hover:text-foreground">
               <IconPlus className="size-3.5" />
             </button>
-            <button type="button" title={t("bookStructure")} aria-label={t("bookStructure")} onClick={openStructure} className="cursor-pointer rounded p-0.5 text-grey-vibrant transition-colors hover:text-foreground">
+            <button type="button" title={t("bookStructure")} aria-label={t("bookStructure")} onClick={openStructure} className="rounded p-0.5 cursor-pointer text-grey-vibrant transition-colors hover:text-foreground">
               <IconHierarchy2 className="size-3.5" />
             </button>
           </>
         )}
         {activeDoc.canManage && (
-          <button type="button" title={t("docSettings")} aria-label={t("docSettings")} onClick={openSettings} className="cursor-pointer rounded p-0.5 text-grey-vibrant transition-colors hover:text-foreground">
+          <button type="button" title={t("docSettings")} aria-label={t("docSettings")} onClick={openSettings} className="rounded p-0.5 cursor-pointer text-grey-vibrant transition-colors hover:text-foreground">
             <IconSettings className="size-3.5" />
           </button>
         )}
@@ -122,7 +122,7 @@ export function IrisReliquaryNavProvider({ children }: { children: React.ReactNo
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
+          "no-scrollbar min-h-0 min-w-0 pt-0 md:border md:border-border flex flex-1 flex-col overflow-y-auto bg-background",
           isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
           isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"

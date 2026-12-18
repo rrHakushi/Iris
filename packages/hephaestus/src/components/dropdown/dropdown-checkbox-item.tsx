@@ -10,8 +10,7 @@ import { dropdownItemVariants } from "./dropdown-item"
 /**
  * Props accepted by {@link DropdownCheckboxItem}.
  */
-export interface DropdownCheckboxItemProps
-  extends React.ComponentPropsWithoutRef<"button"> {
+export interface DropdownCheckboxItemProps extends React.ComponentPropsWithoutRef<"button"> {
   /** Whether the checkbox item is checked. */
   checked?: boolean
   /** Callback fired when the checked state toggles. */
@@ -23,15 +22,7 @@ export interface DropdownCheckboxItemProps
 /**
  * Checkable toggle item rendered inside {@link DropdownContent}.
  */
-export function DropdownCheckboxItem({
-  className,
-  checked = false,
-  onCheckedChange,
-  keepOpen = true,
-  onClick,
-  children,
-  ...props
-}: DropdownCheckboxItemProps) {
+export function DropdownCheckboxItem({ className, checked = false, onCheckedChange, keepOpen = true, onClick, children, ...props }: DropdownCheckboxItemProps) {
   const { setOpen } = useDropdown()
 
   return (
@@ -50,9 +41,7 @@ export function DropdownCheckboxItem({
       className={cn(dropdownItemVariants({ variant: "default" }), "ps-7", className)}
       {...props}
     >
-      <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
-        {checked ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}
-      </span>
+      <span className="start-2 size-4 pointer-events-none absolute flex items-center justify-center">{checked ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}</span>
       {children}
     </button>
   )

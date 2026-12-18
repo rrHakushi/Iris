@@ -3,13 +3,7 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
-import {
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
-  IconChevronUp,
-  IconLayoutGrid,
-} from "../../icons"
+import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconLayoutGrid } from "../../icons"
 import { Button } from "../button/button"
 import { Card } from "../card/card"
 import { Carousel } from "../carousel/carousel"
@@ -154,44 +148,16 @@ function CardGroupControls({ orientation, className, isFloating = false }: CardG
     return (
       <>
         {canScrollPrev && (
-          <div
-            className={cn(
-              "pointer-events-none absolute z-50",
-              isHorizontal ? "start-2 top-1/2 -translate-y-1/2" : "start-1/2 top-2 -translate-x-1/2"
-            )}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="s"
-              iconOnly
-              effect="frost"
-              onClick={scrollPrev}
-              aria-label="Scroll previous"
-              className={cn("pointer-events-auto size-9 shadow-lg", className)}
-            >
+          <div className={cn("pointer-events-none absolute z-50", isHorizontal ? "start-2 top-1/2 -translate-y-1/2" : "top-2 start-1/2 -translate-x-1/2")}>
+            <Button type="button" variant="ghost" size="s" iconOnly effect="frost" onClick={scrollPrev} aria-label="Scroll previous" className={cn("size-9 pointer-events-auto shadow-lg", className)}>
               <PrevIcon className="size-4.5 shrink-0" aria-hidden="true" />
             </Button>
           </div>
         )}
 
         {canScrollNext && (
-          <div
-            className={cn(
-              "pointer-events-none absolute z-50",
-              isHorizontal ? "end-2 top-1/2 -translate-y-1/2" : "start-1/2 bottom-2 -translate-x-1/2"
-            )}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="s"
-              iconOnly
-              effect="frost"
-              onClick={scrollNext}
-              aria-label="Scroll next"
-              className={cn("pointer-events-auto size-9 shadow-lg", className)}
-            >
+          <div className={cn("pointer-events-none absolute z-50", isHorizontal ? "end-2 top-1/2 -translate-y-1/2" : "bottom-2 start-1/2 -translate-x-1/2")}>
+            <Button type="button" variant="ghost" size="s" iconOnly effect="frost" onClick={scrollNext} aria-label="Scroll next" className={cn("size-9 pointer-events-auto shadow-lg", className)}>
               <NextIcon className="size-4.5 shrink-0" aria-hidden="true" />
             </Button>
           </div>
@@ -201,32 +167,12 @@ function CardGroupControls({ orientation, className, isFloating = false }: CardG
   }
 
   return (
-    <div className={cn("flex shrink-0 items-center gap-1.5 select-none", className)}>
-      <Button
-        type="button"
-        variant="outline"
-        size="s"
-        iconOnly
-        effect="frost"
-        disabled={!canScrollPrev}
-        onClick={scrollPrev}
-        aria-label="Scroll previous"
-        className="size-8"
-      >
+    <div className={cn("gap-1.5 flex shrink-0 items-center select-none", className)}>
+      <Button type="button" variant="outline" size="s" iconOnly effect="frost" disabled={!canScrollPrev} onClick={scrollPrev} aria-label="Scroll previous" className="size-8">
         <PrevIcon className="size-4 shrink-0" aria-hidden="true" />
       </Button>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="s"
-        iconOnly
-        effect="frost"
-        disabled={!canScrollNext}
-        onClick={scrollNext}
-        aria-label="Scroll next"
-        className="size-8"
-      >
+      <Button type="button" variant="outline" size="s" iconOnly effect="frost" disabled={!canScrollNext} onClick={scrollNext} aria-label="Scroll next" className="size-8">
         <NextIcon className="size-4 shrink-0" aria-hidden="true" />
       </Button>
     </div>
@@ -247,19 +193,7 @@ export interface CardGroupHeaderProps {
   controlsClassName?: string
 }
 
-function CardGroupHeader({
-  title,
-  subtitle,
-  titlePosition,
-  orientation,
-  showControls,
-  expandable,
-  isOverflowing,
-  isExpanded,
-  onToggleExpand,
-  className,
-  controlsClassName,
-}: CardGroupHeaderProps) {
+function CardGroupHeader({ title, subtitle, titlePosition, orientation, showControls, expandable, isOverflowing, isExpanded, onToggleExpand, className, controlsClassName }: CardGroupHeaderProps) {
   const showExpandBtn = expandable && (isOverflowing || isExpanded)
 
   if (!title && !subtitle && !showControls && !showExpandBtn) {
@@ -269,43 +203,34 @@ function CardGroupHeader({
   const controlsNode = showControls ? <CardGroupControls orientation={orientation} className={controlsClassName} /> : null
 
   const expandBtnNode = showExpandBtn ? (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
-      effect="frost"
-      onClick={onToggleExpand}
-      className="gap-1.5 text-xs"
-    >
+    <Button type="button" variant="outline" size="xs" effect="frost" onClick={onToggleExpand} className="gap-1.5 text-xs">
       <IconLayoutGrid className="size-3.5 shrink-0" aria-hidden="true" />
       <span>{isExpanded ? "Show less" : "Show more"}</span>
     </Button>
   ) : null
 
-  const actionNodes = (controlsNode || expandBtnNode) ? (
-    <div className="flex shrink-0 items-center gap-2">
-      {expandBtnNode}
-      {controlsNode}
-    </div>
-  ) : null
+  const actionNodes =
+    controlsNode || expandBtnNode ? (
+      <div className="gap-2 flex shrink-0 items-center">
+        {expandBtnNode}
+        {controlsNode}
+      </div>
+    ) : null
 
-  const titleNode = (title || subtitle) ? (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      {title && (
-        <h2 className="truncate font-heading text-lg font-bold tracking-tight text-(--foreground)">
-          {title}
-        </h2>
-      )}
-      {subtitle && (
-        <Text as="p" size="s" variant="dim" className="truncate">
-          {subtitle}
-        </Text>
-      )}
-    </div>
-  ) : null
+  const titleNode =
+    title || subtitle ? (
+      <div className="min-w-0 gap-0.5 flex flex-col">
+        {title && <h2 className="text-lg font-bold tracking-tight truncate font-heading text-(--foreground)">{title}</h2>}
+        {subtitle && (
+          <Text as="p" size="s" variant="dim" className="truncate">
+            {subtitle}
+          </Text>
+        )}
+      </div>
+    ) : null
 
   return (
-    <div className={cn("mb-3 flex items-center justify-between gap-4 select-none", className)}>
+    <div className={cn("mb-3 gap-4 flex items-center justify-between select-none", className)}>
       {titlePosition === "end" ? (
         <>
           {actionNodes ?? <div />}
@@ -321,15 +246,7 @@ function CardGroupHeader({
   )
 }
 
-function CardGroupInteractionListener({
-  enableWheelScroll,
-  dragFree,
-  orientation,
-}: {
-  enableWheelScroll: boolean
-  dragFree: boolean
-  orientation: CardGroupOrientation
-}) {
+function CardGroupInteractionListener({ enableWheelScroll, dragFree, orientation }: { enableWheelScroll: boolean; dragFree: boolean; orientation: CardGroupOrientation }) {
   const { viewportRef, scrollPrev, scrollNext } = useCarousel()
   const lastWheelRef = React.useRef(0)
 
@@ -524,7 +441,7 @@ export function CardGroup({
         {hasCustomCols ? (
           <div className={cn("grid w-full", !gridGapToken && gapClass, gridGapToken && gapClass, contentClassName, "[&>*]:w-full [&>*]:max-w-none")}>
             {effectiveChildren.map((child, idx) => (
-              <div key={idx} className="w-full min-w-0">
+              <div key={idx} className="min-w-0 w-full">
                 {child}
               </div>
             ))}
@@ -538,7 +455,7 @@ export function CardGroup({
             className={cn(!gridGapToken && gapClass, contentClassName, "[&>*]:w-full [&>*]:max-w-none")}
           >
             {effectiveChildren.map((child, idx) => (
-              <div key={idx} className="w-full min-w-0">
+              <div key={idx} className="min-w-0 w-full">
                 {child}
               </div>
             ))}
@@ -587,9 +504,7 @@ export function CardGroup({
           ))}
         </CarouselContent>
 
-        {effectiveControlsPlacement === "floating" && (
-          <CardGroupControls orientation={orientation} isFloating className={controlsClassName} />
-        )}
+        {effectiveControlsPlacement === "floating" && <CardGroupControls orientation={orientation} isFloating className={controlsClassName} />}
       </div>
     </Carousel>
   )

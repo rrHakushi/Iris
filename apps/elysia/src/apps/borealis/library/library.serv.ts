@@ -4,26 +4,8 @@ import path from "node:path"
 import { prisma } from "@NamelessLiberty/db"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { Forbidden, NotFound, BadRequest } from "../../../core/errors/http-errors"
-import {
-  buildLibraryBucketName,
-  deleteBucketAndContents,
-  deleteBucketObject,
-  ensurePrivateBucketExists,
-  getPresignedBucketUrl,
-  hasPublicRustFsUrl,
-  moveBucketObject,
-  putBucketObject,
-} from "../../../core/utils/s3"
-import {
-  assertAllowedMediaPath,
-  BOOK_EXTENSIONS,
-  DIRECT_PLAY_AUDIO_CODECS,
-  DIRECT_PLAY_CONTAINERS,
-  getAllowedMediaRoots,
-  MIME_BY_EXT,
-  SUBTITLE_EXTENSIONS,
-  VIDEO_EXTENSIONS,
-} from "./library.constants"
+import { buildLibraryBucketName, deleteBucketAndContents, deleteBucketObject, ensurePrivateBucketExists, getPresignedBucketUrl, hasPublicRustFsUrl, moveBucketObject, putBucketObject } from "../../../core/utils/s3"
+import { assertAllowedMediaPath, BOOK_EXTENSIONS, DIRECT_PLAY_AUDIO_CODECS, DIRECT_PLAY_CONTAINERS, getAllowedMediaRoots, MIME_BY_EXT, SUBTITLE_EXTENSIONS, VIDEO_EXTENSIONS } from "./library.constants"
 import { enqueueLibraryScan } from "./library.queue"
 import { LibraryWatcherManager } from "./library.watcher"
 import { recordPlaybackProgress } from "./library.tracker"
@@ -32,18 +14,17 @@ import { MediaQueueManager } from "../sync/media.queue"
 import type { ProbedAudioTrack, ProbedChapter, ProbedSubtitleTrack } from "./library.prober"
 
 function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "library"
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "library"
+  )
 }
 
 export function canManageLibraries(permissions: readonly number[] | null | undefined): boolean {
   if (!permissions || permissions.length === 0) return false
-  return (
-    hasPermission(permissions, IRISFlags.ADMINISTRATOR) ||
-    hasPermission(permissions, IRISFlags.MANAGE_MEDIA_LIBRARIES)
-  )
+  return hasPermission(permissions, IRISFlags.ADMINISTRATOR) || hasPermission(permissions, IRISFlags.MANAGE_MEDIA_LIBRARIES)
 }
 
 export function buildVideoMimeCodec(codec?: string | null, profile?: string | null): string | null {
@@ -67,18 +48,13 @@ export function buildVideoMimeCodec(codec?: string | null, profile?: string | nu
 
 export class BorealisLibraryServ {
   private static async assertLibraryAccess(libraryId: string, userId: string, permissions?: number[] | null) {
-    const library = await prisma.orm.public.MediaLibrary.where({ id: libraryId })
-      .include("accessList")
-      .first()
+    const library = await prisma.orm.public.MediaLibrary.where({ id: libraryId }).include("accessList").first()
     if (!library) {
       throw new NotFound("Media library not found")
     }
 
     const isManager = canManageLibraries(permissions)
-    const hasAccess =
-      library.isPublic ||
-      isManager ||
-      (library.accessList ?? []).some((a) => a.userId === userId)
+    const hasAccess = library.isPublic || isManager || (library.accessList ?? []).some((a) => a.userId === userId)
 
     if (!hasAccess) {
       throw new Forbidden("You do not have access to this media library")
@@ -232,12 +208,7 @@ export class BorealisLibraryServ {
     return { success: true }
   }
 
-  private static resolveUploadTarget(
-    library: { id: string; slug: string; type: string; bucketName: string | null },
-    fileName: string,
-    folder?: string,
-    fallbackMime?: string
-  ) {
+  private static resolveUploadTarget(library: { id: string; slug: string; type: string; bucketName: string | null }, fileName: string, folder?: string, fallbackMime?: string) {
     const ext = path.posix.extname(fileName).toLowerCase()
     if (library.type === "BOOK") {
       if (!BOOK_EXTENSIONS.has(ext)) {
@@ -260,14 +231,7 @@ export class BorealisLibraryServ {
     return { bucketName, objectKey, contentType }
   }
 
-  public static async getUploadPresign(
-    libraryId: string,
-    userId: string,
-    permissions: number[] | null | undefined,
-    fileName: string,
-    folder?: string,
-    fallbackMime?: string
-  ) {
+  public static async getUploadPresign(libraryId: string, userId: string, permissions: number[] | null | undefined, fileName: string, folder?: string, fallbackMime?: string) {
     const library = await this.assertLibraryAccess(libraryId, userId, permissions)
     const { bucketName, objectKey, contentType } = this.resolveUploadTarget(library, fileName, folder, fallbackMime)
 
@@ -334,13 +298,7 @@ export class BorealisLibraryServ {
     return { success: true, jobId }
   }
 
-  public static async uploadFileToLibrary(
-    libraryId: string,
-    userId: string,
-    permissions: number[] | null | undefined,
-    file: File,
-    folder?: string
-  ) {
+  public static async uploadFileToLibrary(libraryId: string, userId: string, permissions: number[] | null | undefined, file: File, folder?: string) {
     const library = await this.assertLibraryAccess(libraryId, userId, permissions)
     const { bucketName, objectKey, contentType } = this.resolveUploadTarget(library, file.name, folder, file.type)
 
@@ -443,12 +401,7 @@ export class BorealisLibraryServ {
       }))
   }
 
-  public static async getLibraryItems(
-    libraryId: string,
-    userId: string,
-    permissions: number[] | null | undefined,
-    query: { q?: string; page?: number; limit?: number; sort?: "title" | "recent" | "year" }
-  ) {
+  public static async getLibraryItems(libraryId: string, userId: string, permissions: number[] | null | undefined, query: { q?: string; page?: number; limit?: number; sort?: "title" | "recent" | "year" }) {
     const library = await this.assertLibraryAccess(libraryId, userId, permissions)
     const page = query.page ?? 1
     const limit = query.limit ?? 40
@@ -501,8 +454,7 @@ export class BorealisLibraryServ {
     const paged = filtered.slice(start, start + limit)
 
     const pagedFileIds = paged.flatMap((it) => (it.files ?? []).map((f) => f.id))
-    const progressRows =
-      pagedFileIds.length > 0 ? await prisma.orm.public.MediaPlaybackProgress.where({ userId }).all() : []
+    const progressRows = pagedFileIds.length > 0 ? await prisma.orm.public.MediaPlaybackProgress.where({ userId }).all() : []
     const progressByFile = new Map(progressRows.filter((p) => pagedFileIds.includes(p.fileId)).map((p) => [p.fileId, p]))
 
     return {
@@ -538,20 +490,10 @@ export class BorealisLibraryServ {
         const totalPages = item.book?.pageCount ?? epubMeta?.totalPages ?? null
         const totalChapters = item.book?.chapterCount ?? epubMeta?.totalChapters ?? null
         const progressPct = prog ? (prog.completed ? 100 : Math.min(100, Math.max(0, Math.round(prog.positionSec)))) : 0
-        const currentPage =
-          prog && totalPages
-            ? prog.completed
-              ? totalPages
-              : Math.max(0, Math.round((prog.positionSec / 100) * totalPages))
-            : 0
-        const currentChapter =
-          progressPct > 0 && totalChapters
-            ? Math.min(totalChapters, Math.max(1, Math.round((progressPct / 100) * totalChapters)))
-            : 0
+        const currentPage = prog && totalPages ? (prog.completed ? totalPages : Math.max(0, Math.round((prog.positionSec / 100) * totalPages))) : 0
+        const currentChapter = progressPct > 0 && totalChapters ? Math.min(totalChapters, Math.max(1, Math.round((progressPct / 100) * totalChapters))) : 0
         const author = item.book?.authors?.[0] ?? epubMeta?.author ?? null
-        const genres = (meta?.genres ?? [])
-          .map((g) => g.genre?.name)
-          .filter((n): n is string => Boolean(n))
+        const genres = (meta?.genres ?? []).map((g) => g.genre?.name).filter((n): n is string => Boolean(n))
         const folder = item.folderPath.includes("/") ? item.folderPath.slice(0, item.folderPath.lastIndexOf("/")) : null
         return {
           id: item.id,
@@ -567,10 +509,7 @@ export class BorealisLibraryServ {
           bannerImage: meta?.bannerImage ?? coverFallback,
           description: meta?.description ?? epubMeta?.description ?? null,
           status: meta?.status ?? null,
-          format:
-            item.anime?.format ??
-            item.book?.format ??
-            (item.mediaType === "MOVIE" ? "MOVIE" : item.mediaType === "TV" ? "TV" : item.mediaType === "BOOK" ? "BOOK" : null),
+          format: item.anime?.format ?? item.book?.format ?? (item.mediaType === "MOVIE" ? "MOVIE" : item.mediaType === "TV" ? "TV" : item.mediaType === "BOOK" ? "BOOK" : null),
           averageScore: meta?.averageScore ?? null,
           episodeCount: item.anime?.episodeCount ?? item.tv?.episodeCount ?? null,
           runtime: item.movie?.runtime ?? null,
@@ -593,34 +532,12 @@ export class BorealisLibraryServ {
     }
   }
 
-  public static async getLibraryItemDetail(
-    libraryId: string,
-    itemId: string,
-    userId: string,
-    permissions?: number[] | null
-  ) {
+  public static async getLibraryItemDetail(libraryId: string, itemId: string, userId: string, permissions?: number[] | null) {
     const library = await this.assertLibraryAccess(libraryId, userId, permissions)
     const item = await prisma.orm.public.MediaLibraryItem.where({ id: itemId, libraryId })
       .include("anime", (a) =>
         a
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "averageScore",
-            "seasonYear",
-            "episodeCount",
-            "status",
-            "popularity",
-            "favorites",
-            "trailers",
-            "alUpdatedAt",
-            "anilistId",
-            "updatedAt"
-          )
+          .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "description", "averageScore", "seasonYear", "episodeCount", "status", "popularity", "favorites", "trailers", "alUpdatedAt", "anilistId", "updatedAt")
           .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("tv", (t) =>
@@ -671,23 +588,7 @@ export class BorealisLibraryServ {
       )
       .include("book", (b) =>
         b
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "averageScore",
-            "releaseDateYear",
-            "pageCount",
-            "status",
-            "popularity",
-            "favorites",
-            "googleBooksUpdatedAt",
-            "googleBookId",
-            "updatedAt"
-          )
+          .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "description", "averageScore", "releaseDateYear", "pageCount", "status", "popularity", "favorites", "googleBooksUpdatedAt", "googleBookId", "updatedAt")
           .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("files")
@@ -696,10 +597,7 @@ export class BorealisLibraryServ {
     if (!item) throw new NotFound("Library item not found")
 
     const fileIds = (item.files ?? []).map((f) => f.id)
-    const progressRows =
-      fileIds.length > 0
-        ? await prisma.orm.public.MediaPlaybackProgress.where({ userId }).all()
-        : []
+    const progressRows = fileIds.length > 0 ? await prisma.orm.public.MediaPlaybackProgress.where({ userId }).all() : []
     const progressByFile = new Map(progressRows.filter((p) => fileIds.includes(p.fileId)).map((p) => [p.fileId, p]))
 
     const sortedFiles = [...(item.files ?? [])].sort((a, b) => {
@@ -720,33 +618,13 @@ export class BorealisLibraryServ {
 
     // Trigger Borealis freshness queue on load if matched entity is stale or missing sync timestamp
     if (item.anime) {
-      MediaQueueManager.queueIfStale(
-        "ANIME",
-        item.anime.id,
-        { updatedAt: item.anime.updatedAt, status: item.anime.status, alUpdatedAt: item.anime.alUpdatedAt },
-        item.anime.anilistId
-      )
+      MediaQueueManager.queueIfStale("ANIME", item.anime.id, { updatedAt: item.anime.updatedAt, status: item.anime.status, alUpdatedAt: item.anime.alUpdatedAt }, item.anime.anilistId)
     } else if (item.tv) {
-      MediaQueueManager.queueIfStale(
-        "TV",
-        item.tv.id,
-        { updatedAt: item.tv.updatedAt, status: item.tv.status, tvdbUpdatedAt: item.tv.tvdbUpdatedAt },
-        item.tv.tvDBId
-      )
+      MediaQueueManager.queueIfStale("TV", item.tv.id, { updatedAt: item.tv.updatedAt, status: item.tv.status, tvdbUpdatedAt: item.tv.tvdbUpdatedAt }, item.tv.tvDBId)
     } else if (item.movie) {
-      MediaQueueManager.queueIfStale(
-        "MOVIE",
-        item.movie.id,
-        { updatedAt: item.movie.updatedAt, status: item.movie.status, tvdbUpdatedAt: item.movie.tvdbUpdatedAt },
-        item.movie.tvDBId
-      )
+      MediaQueueManager.queueIfStale("MOVIE", item.movie.id, { updatedAt: item.movie.updatedAt, status: item.movie.status, tvdbUpdatedAt: item.movie.tvdbUpdatedAt }, item.movie.tvDBId)
     } else if (item.book) {
-      MediaQueueManager.queueIfStale(
-        "BOOK",
-        item.book.id,
-        { updatedAt: item.book.updatedAt, status: item.book.status, googleBooksUpdatedAt: item.book.googleBooksUpdatedAt },
-        item.book.googleBookId
-      )
+      MediaQueueManager.queueIfStale("BOOK", item.book.id, { updatedAt: item.book.updatedAt, status: item.book.status, googleBooksUpdatedAt: item.book.googleBooksUpdatedAt }, item.book.googleBookId)
     }
 
     const characters = borealisId ? await fetchTopCharacters(item.mediaType, borealisId).catch(() => []) : []
@@ -817,11 +695,7 @@ export class BorealisLibraryServ {
     }
   }
 
-  public static async fixItemMatch(
-    libraryId: string,
-    itemId: string,
-    body: { mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"; mediaId: number; seasonNumber?: number | null; lockMatch?: boolean }
-  ) {
+  public static async fixItemMatch(libraryId: string, itemId: string, body: { mediaType: "ANIME" | "TV" | "MOVIE" | "BOOK"; mediaId: number; seasonNumber?: number | null; lockMatch?: boolean }) {
     const item = await prisma.orm.public.MediaLibraryItem.where({ id: itemId, libraryId }).first()
     if (!item) throw new NotFound("Library item not found")
 
@@ -863,18 +737,10 @@ export class BorealisLibraryServ {
     })
   }
 
-  public static async moveItemToFolder(
-    libraryId: string,
-    itemId: string,
-    targetFolder: string | null,
-    userId: string,
-    permissions?: number[] | null
-  ) {
+  public static async moveItemToFolder(libraryId: string, itemId: string, targetFolder: string | null, userId: string, permissions?: number[] | null) {
     const library = await this.assertLibraryAccess(libraryId, userId, permissions)
     const bucketName = library.bucketName || buildLibraryBucketName(library.slug, library.id)
-    const item = await prisma.orm.public.MediaLibraryItem.where({ id: itemId, libraryId })
-      .include("files")
-      .first()
+    const item = await prisma.orm.public.MediaLibraryItem.where({ id: itemId, libraryId }).include("files").first()
     if (!item) throw new NotFound("Library item not found")
 
     const cleanFolder = (targetFolder ?? "")
@@ -904,17 +770,10 @@ export class BorealisLibraryServ {
     return { success: true, folder: cleanFolder || null, folderPath: nextItemFolderPath }
   }
 
-  public static async deleteLibraryItem(
-    libraryId: string,
-    itemId: string,
-    userId: string,
-    permissions?: number[] | null
-  ) {
+  public static async deleteLibraryItem(libraryId: string, itemId: string, userId: string, permissions?: number[] | null) {
     const library = await this.assertLibraryAccess(libraryId, userId, permissions)
     const bucketName = library.bucketName || buildLibraryBucketName(library.slug, library.id)
-    const item = await prisma.orm.public.MediaLibraryItem.where({ id: itemId, libraryId })
-      .include("files")
-      .first()
+    const item = await prisma.orm.public.MediaLibraryItem.where({ id: itemId, libraryId }).include("files").first()
     if (!item) throw new NotFound("Library item not found")
 
     for (const file of item.files ?? []) {
@@ -971,24 +830,21 @@ export class BorealisLibraryServ {
       })
   }
 
-  public static async findPlayableForMedia(
-    mediaType: string,
-    mediaId: number,
-    userId: string,
-    permissions?: number[] | null
-  ) {
+  public static async findPlayableForMedia(mediaType: string, mediaId: number, userId: string, permissions?: number[] | null) {
     const accessible = await this.listAccessibleLibraries(userId, permissions)
     const accessibleIds = new Set(accessible.map((l) => l.id))
     if (accessibleIds.size === 0) return { available: false, matches: [] }
 
     const normalized = mediaType.toUpperCase()
-    const items = await (normalized === "ANIME"
-      ? prisma.orm.public.MediaLibraryItem.where({ animeId: mediaId })
-      : normalized === "TV"
-        ? prisma.orm.public.MediaLibraryItem.where({ tvId: mediaId })
-        : normalized === "BOOK"
-          ? prisma.orm.public.MediaLibraryItem.where({ bookId: mediaId })
-          : prisma.orm.public.MediaLibraryItem.where({ movieId: mediaId }))
+    const items = await (
+      normalized === "ANIME"
+        ? prisma.orm.public.MediaLibraryItem.where({ animeId: mediaId })
+        : normalized === "TV"
+          ? prisma.orm.public.MediaLibraryItem.where({ tvId: mediaId })
+          : normalized === "BOOK"
+            ? prisma.orm.public.MediaLibraryItem.where({ bookId: mediaId })
+            : prisma.orm.public.MediaLibraryItem.where({ movieId: mediaId })
+    )
       .include("library", (l) => l.select("id", "name", "type"))
       .include("files")
       .all()
@@ -1176,10 +1032,7 @@ export class BorealisLibraryServ {
     }
   }
 
-  public static async updatePreferences(
-    userId: string,
-    body: { autoTrackEnabled?: boolean; preferredAudioLang?: string | null; preferredSubLang?: string | null; autoplayNext?: boolean }
-  ) {
+  public static async updatePreferences(userId: string, body: { autoTrackEnabled?: boolean; preferredAudioLang?: string | null; preferredSubLang?: string | null; autoplayNext?: boolean }) {
     const existing = await prisma.orm.public.MediaUserPreference.where({ userId }).first()
     if (existing) {
       return await prisma.orm.public.MediaUserPreference.where({ userId }).update(body)

@@ -53,8 +53,8 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreate, isCreating }:
     >
       <DialogContent>
         <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary-vibrant">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-vibrant/10 text-primary-vibrant">
+          <div className="gap-2.5 flex items-center text-primary-vibrant">
+            <div className="size-8 rounded-xl border-primary/20 flex shrink-0 items-center justify-center border bg-primary-vibrant/10 text-primary-vibrant">
               <IconKey className="size-4.5" />
             </div>
             <DialogTitle>{t("createTitle")}</DialogTitle>
@@ -64,7 +64,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreate, isCreating }:
         <form onSubmit={handleSubmit} className="space-y-4 py-1">
           {/* Name Input */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="text-xs flex items-center justify-between">
               <label htmlFor="apiKeyName" className="font-semibold text-foreground">
                 {t("keyNameLabel")}
               </label>

@@ -4,15 +4,7 @@ import React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button, Card, cn } from "@NamelessLiberty/hephaestus"
-import {
-  IconCertificate,
-  IconCode,
-  IconHash,
-  IconKey,
-  IconLock,
-  IconTerminal2,
-  IconTypography,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconCertificate, IconCode, IconHash, IconKey, IconLock, IconTerminal2, IconTypography } from "@NamelessLiberty/hephaestus/icons"
 import { useTranslations } from "next-intl"
 
 export const AKAROMI_TOOLS = [
@@ -33,22 +25,17 @@ export interface AkaromiToolShellProps {
   children: React.ReactNode
 }
 
-export function AkaromiToolShell({
-  title,
-  icon: Icon,
-  headerActions,
-  children,
-}: AkaromiToolShellProps): React.JSX.Element {
+export function AkaromiToolShell({ title, icon: Icon, headerActions, children }: AkaromiToolShellProps): React.JSX.Element {
   const t = useTranslations("akaromi.tools")
   const pathname = usePathname()
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-y-auto bg-(--background) text-(--foreground)">
-      <main className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8">
+    <div className="min-h-0 flex h-full w-full flex-1 flex-col overflow-y-auto bg-(--background) text-(--foreground)">
+      <main className="gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:px-8 mx-auto flex w-full max-w-[84rem] flex-1 flex-col">
         {/* Borealis-style Top Navigation Card */}
         <Card variant="default" size="m" className="gap-3 p-4 sm:p-5">
-          <nav aria-label={t("securityTools")} className="no-scrollbar flex w-full items-center overflow-x-auto py-0.5">
-            <div className="mx-auto flex w-max items-center gap-1.5">
+          <nav aria-label={t("securityTools")} className="no-scrollbar py-0.5 flex w-full items-center overflow-x-auto">
+            <div className="gap-1.5 mx-auto flex w-max items-center">
               {AKAROMI_TOOLS.map((tool) => {
                 const ToolIcon = tool.icon
                 const isActive = pathname === tool.href
@@ -59,10 +46,7 @@ export function AkaromiToolShell({
                       variant={isActive ? "primary" : "outline"}
                       size="s"
                       startIcon={<ToolIcon className="size-3.5 shrink-0" aria-hidden="true" />}
-                      className={cn(
-                        "shrink-0 rounded-full text-xs",
-                        !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)"
-                      )}
+                      className={cn("text-xs shrink-0 rounded-full", !isActive && "bg-(--background)/60 text-(--color-grey-vibrant) hover:text-(--foreground)")}
                     >
                       {tool.label}
                     </Button>
@@ -72,15 +56,15 @@ export function AkaromiToolShell({
             </div>
           </nav>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--border)/60 pt-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--accent)/60 text-(--foreground)">
+          <div className="gap-3 pt-3 flex flex-wrap items-center justify-between border-t border-(--border)/60">
+            <div className="gap-3 flex items-center">
+              <div className="size-9 rounded-xl flex shrink-0 items-center justify-center border border-(--border) bg-(--accent)/60 text-(--foreground)">
                 <Icon className="size-4.5" />
               </div>
-              <h1 className="font-heading text-lg font-bold tracking-tight text-(--foreground)">{title}</h1>
+              <h1 className="text-lg font-bold tracking-tight font-heading text-(--foreground)">{title}</h1>
             </div>
 
-            {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
+            {headerActions && <div className="gap-2 flex items-center">{headerActions}</div>}
           </div>
         </Card>
 

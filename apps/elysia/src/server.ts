@@ -119,13 +119,7 @@ function createRateLimitPlugin() {
     ),
     skip: (ctx) => {
       const pathname = extractPathname(ctx.request.url)
-      return (
-        isWsRoute(pathname) ||
-        pathname.startsWith("/public/") ||
-        pathname.startsWith("/openapi") ||
-        pathname.startsWith("/borealis/library/stream/") ||
-        pathname.startsWith("/borealis/library/subtitles/")
-      )
+      return isWsRoute(pathname) || pathname.startsWith("/public/") || pathname.startsWith("/openapi") || pathname.startsWith("/borealis/library/stream/") || pathname.startsWith("/borealis/library/subtitles/")
     },
   })
 }

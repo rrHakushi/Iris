@@ -16,11 +16,7 @@ export type CarouselContentProps = React.ComponentPropsWithoutRef<"div"> & {
 /**
  * Scroll-snap viewport and flex slide track for {@link CarouselItem} elements.
  */
-export function CarouselContent({
-  className,
-  viewportClassName,
-  ...props
-}: CarouselContentProps) {
+export function CarouselContent({ className, viewportClassName, ...props }: CarouselContentProps) {
   const { viewportRef, trackRef, orientation } = useCarousel()
 
   return (
@@ -29,21 +25,11 @@ export function CarouselContent({
       data-slot="carousel-content"
       className={cn(
         "overflow-hidden scroll-smooth",
-        orientation === "horizontal"
-          ? "overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          : "overflow-y-auto snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        orientation === "horizontal" ? "snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden" : "snap-y snap-mandatory [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden",
         viewportClassName
       )}
     >
-      <div
-        ref={trackRef}
-        className={cn(
-          "flex gap-4",
-          orientation === "vertical" && "h-full flex-col",
-          className
-        )}
-        {...props}
-      />
+      <div ref={trackRef} className={cn("gap-4 flex", orientation === "vertical" && "h-full flex-col", className)} {...props} />
     </div>
   )
 }

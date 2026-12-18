@@ -3,22 +3,7 @@
 import React, { useState, useEffect, useRef } from "react"
 import { elysia } from "@/lib/elysia"
 import { toast } from "@NamelessLiberty/hephaestus"
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogContent,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-  Textarea,
-  cn,
-} from "@NamelessLiberty/hephaestus"
+import { Badge, Button, Dialog, DialogContent, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea, cn } from "@NamelessLiberty/hephaestus"
 import {
   IconArrowLeft,
   IconCalendar,
@@ -804,742 +789,784 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
     <Dialog open={isOpen} onOpenChange={onOpenChange} closeOnBackdropClick={false}>
       <DialogContent
         aria-label={isEdit ? "Edit Other Item" : "Create Other Item"}
-        className="h-full max-h-none w-full max-w-none gap-0 overflow-hidden rounded-none p-0 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:rounded-3xl"
+        className="gap-0 p-0 sm:h-[90vh] sm:max-h-[90vh] sm:w-[85vw] sm:max-w-[85vw] sm:rounded-3xl h-full max-h-none w-full max-w-none overflow-hidden rounded-none"
       >
-      <form onSubmit={handleSubmit} className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-(--background)">
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          {/* Left Navigation Sidebar */}
-          <aside className={cn("flex w-full shrink-0 flex-col border-e border-(--border)/60 bg-(--accent)/25 sm:w-64 lg:w-72", mobileShowDetail ? "hidden sm:flex" : "flex")}>
-            <div className="flex items-center justify-between border-b border-(--border)/50 px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)">
-                  <IconCategory className="size-4" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-(--foreground)">{isEdit ? "Edit Other Item" : "Create Other Item"}</h2>
-                  <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("subtitle")}</p>
-                </div>
-              </div>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => onOpenChange(false)} aria-label={tUi("closeModal")}>
-                <IconX className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
-
-            <nav className="flex-1 overflow-y-auto px-3 py-3">
-              {SIDEBAR_GROUPS.map((group) => (
-                <div key={group.title} className="mb-4 last:mb-0">
-                  <div className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{group.title}</div>
-                  <div className="flex flex-col gap-0.5">
-                    {group.items.map((item) => {
-                      const Icon = item.icon
-                      const isActive = activeTab === item.key
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() => {
-                            setActiveTab(item.key)
-                            setMobileShowDetail(true)
-                          }}
-                          className={cn(
-                            "flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-xs font-medium transition-colors",
-                            isActive ? "bg-(--color-primary-vibrant) text-white shadow-xs" : "text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground)"
-                          )}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className="size-4 shrink-0" aria-hidden="true" />
-                            <span>{item.label}</span>
-                          </span>
-                          <IconChevronRight className="size-3.5 opacity-60 sm:hidden" aria-hidden="true" />
-                        </button>
-                      )
-                    })}
+        <form onSubmit={handleSubmit} className="min-h-0 flex h-full w-full flex-col overflow-hidden bg-(--background)">
+          <div className="min-h-0 flex flex-1 overflow-hidden">
+            {/* Left Navigation Sidebar */}
+            <aside className={cn("sm:w-64 lg:w-72 flex w-full shrink-0 flex-col border-e border-(--border)/60 bg-(--accent)/25", mobileShowDetail ? "sm:flex hidden" : "flex")}>
+              <div className="px-5 py-4 flex items-center justify-between border-b border-(--border)/50">
+                <div className="gap-2.5 flex items-center">
+                  <div className="size-8 rounded-xl flex items-center justify-center bg-(--color-primary-vibrant)/10 text-(--color-primary-vibrant)">
+                    <IconCategory className="size-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold text-(--foreground)">{isEdit ? "Edit Other Item" : "Create Other Item"}</h2>
+                    <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("subtitle")}</p>
                   </div>
                 </div>
-              ))}
-            </nav>
-          </aside>
-
-          {/* Right Content Pane */}
-          <section className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", mobileShowDetail ? "flex" : "hidden sm:flex")}>
-            <header className="flex items-center justify-between border-b border-(--border)/50 px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => setMobileShowDetail(false)} aria-label={tUi("backToSections")}>
-                  <IconArrowLeft className="size-4" aria-hidden="true" />
+                <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => onOpenChange(false)} aria-label={tUi("closeModal")}>
+                  <IconX className="size-4" aria-hidden="true" />
                 </Button>
-                <h3 className="text-sm font-semibold text-(--foreground)">{activeNavMeta?.label}</h3>
               </div>
-              <Button type="button" variant="ghost" size="s" iconOnly className="size-7" onClick={() => onOpenChange(false)} aria-label={tUi("closeModal")}>
-                <IconX className="size-4" aria-hidden="true" />
-              </Button>
-            </header>
 
-            <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-              {activeTab === "core" && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="flex flex-col gap-1.5 md:col-span-2">
-                    <Label className="text-xs font-medium">
-                      Primary Title <span className="text-negative-vibrant">*</span>
-                    </Label>
-                    <Input value={titlePrimary} onChange={(e) => setTitlePrimary(e.target.value)} placeholder={tUi("titlePlaceholder")} required />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("secondaryTitle")}</Label>
-                    <Input value={titleSecondary} onChange={(e) => setTitleSecondary(e.target.value)} placeholder={tUi("secondaryTitlePlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("nativeTitle")}</Label>
-                    <Input value={titleNative} onChange={(e) => setTitleNative(e.target.value)} placeholder={tUi("nativeTitlePlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("format")}</Label>
-                    <Select value={formatPreset} onValueChange={(k) => setFormatPreset(String(k))} aria-label={tUi("format")}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {FORMAT_PRESETS.map((fmt) => (
-                          <SelectItem key={fmt} value={fmt}>
-                            {fmt.replace(/_/g, " ").toUpperCase()}
-                          </SelectItem>
-                        ))}
-                        <SelectItem value="__custom__">CUSTOM...</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  {formatPreset === "__custom__" && (
-                    <div className="flex flex-col gap-1.5">
-                      <Label className="text-xs font-medium">{tUi("customFormatName")}</Label>
-                      <Input value={customFormat} onChange={(e) => setCustomFormat(e.target.value)} placeholder={tUi("customFormatPlaceholder")} />
+              <nav className="px-3 py-3 flex-1 overflow-y-auto">
+                {SIDEBAR_GROUPS.map((group) => (
+                  <div key={group.title} className="mb-4 last:mb-0">
+                    <div className="px-2.5 pb-1.5 font-semibold tracking-wider text-[10px] text-(--color-grey-vibrant) uppercase">{group.title}</div>
+                    <div className="gap-0.5 flex flex-col">
+                      {group.items.map((item) => {
+                        const Icon = item.icon
+                        const isActive = activeTab === item.key
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => {
+                              setActiveTab(item.key)
+                              setMobileShowDetail(true)
+                            }}
+                            className={cn(
+                              "gap-2 rounded-xl px-3 py-2 text-xs font-medium flex items-center justify-between text-start transition-colors",
+                              isActive ? "text-white shadow-xs bg-(--color-primary-vibrant)" : "text-(--color-grey-vibrant) hover:bg-(--accent) hover:text-(--foreground)"
+                            )}
+                          >
+                            <span className="gap-2.5 flex items-center">
+                              <Icon className="size-4 shrink-0" aria-hidden="true" />
+                              <span>{item.label}</span>
+                            </span>
+                            <IconChevronRight className="size-3.5 sm:hidden opacity-60" aria-hidden="true" />
+                          </button>
+                        )
+                      })}
                     </div>
-                  )}
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("releaseStatus")}</Label>
-                    <Select value={status} onValueChange={(k) => setStatus(String(k))} aria-label={tUi("releaseStatus")}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {MEDIA_STATUSES.map((st) => (
-                          <SelectItem key={st.id} value={st.id}>
-                            {st.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("source")}</Label>
-                    <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder={tUi("sourcePlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("tagline")}</Label>
-                    <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder={tUi("taglinePlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("hashtag")}</Label>
-                    <Input value={hashtag} onChange={(e) => setHashtag(e.target.value)} placeholder="#customtag" />
-                  </div>
-                  <div className="md:col-span-2">
-                    <ChipInput label="Synonyms" values={synonyms} onChange={setSynonyms} placeholder={tUi("synonymsPlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5 md:col-span-2">
-                    <Label className="text-xs font-medium">{tUi("description")}</Label>
-                    <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder={tUi("descriptionPlaceholder")} />
-                  </div>
-                </div>
-              )}
+                ))}
+              </nav>
+            </aside>
 
-              {activeTab === "dates" && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("startYear")}</Label>
-                    <Input type="number" value={startYear} onChange={(e) => setStartYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("startMonth")}</Label>
-                    <Input type="number" min={1} max={12} value={startMonth} onChange={(e) => setStartMonth(e.target.value)} placeholder="1-12" />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("startDay")}</Label>
-                    <Input type="number" min={1} max={31} value={startDay} onChange={(e) => setStartDay(e.target.value)} placeholder="1-31" />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("endYear")}</Label>
-                    <Input type="number" value={endYear} onChange={(e) => setEndYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("endMonth")}</Label>
-                    <Input type="number" min={1} max={12} value={endMonth} onChange={(e) => setEndMonth(e.target.value)} placeholder="1-12" />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("endDay")}</Label>
-                    <Input type="number" min={1} max={31} value={endDay} onChange={(e) => setEndDay(e.target.value)} placeholder="1-31" />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("releaseSeason")}</Label>
-                    <Select value={seasonSeason} onValueChange={(k) => setSeasonSeason(String(k))} aria-label={tUi("releaseSeason")}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SEASONS.map((s) => (
-                          <SelectItem key={s} value={s}>
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("seasonYear")}</Label>
-                    <Input type="number" value={seasonYear} onChange={(e) => setSeasonYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("showType")}</Label>
-                    <Input value={showType} onChange={(e) => setShowType(e.target.value)} placeholder={tUi("showTypePlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("broadcastTime")}</Label>
-                    <Input value={broadcastTime} onChange={(e) => setBroadcastTime(e.target.value)} placeholder="21:00 JST" />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Next Airing Episode #</Label>
-                    <Input type="number" min={1} value={nextAiringEp} onChange={(e) => setNextAiringEp(e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("nextAiring")}</Label>
-                    <Input type="datetime-local" value={nextAiringAt} onChange={(e) => setNextAiringAt(e.target.value)} />
-                  </div>
-                  <div className="md:col-span-3">
-                    <ChipInput label="Broadcast Days" values={broadcastDays} onChange={setBroadcastDays} placeholder={tUi("daysPlaceholder")} />
-                  </div>
-                  <div className="md:col-span-3">
-                    <ChipInput label="Networks / Channels" values={networks} onChange={setNetworks} placeholder={tUi("networksPlaceholder")} />
-                  </div>
+            {/* Right Content Pane */}
+            <section className={cn("min-h-0 flex flex-1 flex-col overflow-hidden", mobileShowDetail ? "flex" : "sm:flex hidden")}>
+              <header className="px-5 py-3.5 flex items-center justify-between border-b border-(--border)/50">
+                <div className="gap-2 flex items-center">
+                  <Button type="button" variant="ghost" size="s" iconOnly className="size-7 sm:hidden" onClick={() => setMobileShowDetail(false)} aria-label={tUi("backToSections")}>
+                    <IconArrowLeft className="size-4" aria-hidden="true" />
+                  </Button>
+                  <h3 className="text-sm font-semibold text-(--foreground)">{activeNavMeta?.label}</h3>
                 </div>
-              )}
+                <Button type="button" variant="ghost" size="s" iconOnly className="size-7" onClick={() => onOpenChange(false)} aria-label={tUi("closeModal")}>
+                  <IconX className="size-4" aria-hidden="true" />
+                </Button>
+              </header>
 
-              {activeTab === "classification" && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="md:col-span-2">
-                    <ChipInput label="Genres (pick existing or type new)" values={genres} onChange={setGenres} suggestions={taxonomyGenres} placeholder={tUi("genresPlaceholder")} />
+              <div className="p-5 sm:p-6 flex-1 overflow-y-auto">
+                {activeTab === "core" && (
+                  <div className="gap-4 md:grid-cols-2 grid grid-cols-1">
+                    <div className="gap-1.5 md:col-span-2 flex flex-col">
+                      <Label className="text-xs font-medium">
+                        Primary Title <span className="text-negative-vibrant">*</span>
+                      </Label>
+                      <Input value={titlePrimary} onChange={(e) => setTitlePrimary(e.target.value)} placeholder={tUi("titlePlaceholder")} required />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("secondaryTitle")}</Label>
+                      <Input value={titleSecondary} onChange={(e) => setTitleSecondary(e.target.value)} placeholder={tUi("secondaryTitlePlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("nativeTitle")}</Label>
+                      <Input value={titleNative} onChange={(e) => setTitleNative(e.target.value)} placeholder={tUi("nativeTitlePlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("format")}</Label>
+                      <Select value={formatPreset} onValueChange={(k) => setFormatPreset(String(k))} aria-label={tUi("format")}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {FORMAT_PRESETS.map((fmt) => (
+                            <SelectItem key={fmt} value={fmt}>
+                              {fmt.replace(/_/g, " ").toUpperCase()}
+                            </SelectItem>
+                          ))}
+                          <SelectItem value="__custom__">CUSTOM...</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {formatPreset === "__custom__" && (
+                      <div className="gap-1.5 flex flex-col">
+                        <Label className="text-xs font-medium">{tUi("customFormatName")}</Label>
+                        <Input value={customFormat} onChange={(e) => setCustomFormat(e.target.value)} placeholder={tUi("customFormatPlaceholder")} />
+                      </div>
+                    )}
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("releaseStatus")}</Label>
+                      <Select value={status} onValueChange={(k) => setStatus(String(k))} aria-label={tUi("releaseStatus")}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {MEDIA_STATUSES.map((st) => (
+                            <SelectItem key={st.id} value={st.id}>
+                              {st.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("source")}</Label>
+                      <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder={tUi("sourcePlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("tagline")}</Label>
+                      <Input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder={tUi("taglinePlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("hashtag")}</Label>
+                      <Input value={hashtag} onChange={(e) => setHashtag(e.target.value)} placeholder="#customtag" />
+                    </div>
+                    <div className="md:col-span-2">
+                      <ChipInput label="Synonyms" values={synonyms} onChange={setSynonyms} placeholder={tUi("synonymsPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 md:col-span-2 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("description")}</Label>
+                      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder={tUi("descriptionPlaceholder")} />
+                    </div>
                   </div>
-                  <div className="md:col-span-2">
-                    <ChipInput label="Tags (pick existing or type new)" values={tags} onChange={setTags} suggestions={taxonomyTags} placeholder={tUi("tagsPlaceholder")} />
+                )}
+
+                {activeTab === "dates" && (
+                  <div className="gap-4 md:grid-cols-3 grid grid-cols-1">
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("startYear")}</Label>
+                      <Input type="number" value={startYear} onChange={(e) => setStartYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("startMonth")}</Label>
+                      <Input type="number" min={1} max={12} value={startMonth} onChange={(e) => setStartMonth(e.target.value)} placeholder="1-12" />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("startDay")}</Label>
+                      <Input type="number" min={1} max={31} value={startDay} onChange={(e) => setStartDay(e.target.value)} placeholder="1-31" />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("endYear")}</Label>
+                      <Input type="number" value={endYear} onChange={(e) => setEndYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("endMonth")}</Label>
+                      <Input type="number" min={1} max={12} value={endMonth} onChange={(e) => setEndMonth(e.target.value)} placeholder="1-12" />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("endDay")}</Label>
+                      <Input type="number" min={1} max={31} value={endDay} onChange={(e) => setEndDay(e.target.value)} placeholder="1-31" />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("releaseSeason")}</Label>
+                      <Select value={seasonSeason} onValueChange={(k) => setSeasonSeason(String(k))} aria-label={tUi("releaseSeason")}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SEASONS.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {s}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("seasonYear")}</Label>
+                      <Input type="number" value={seasonYear} onChange={(e) => setSeasonYear(e.target.value)} placeholder={tUi("yearPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("showType")}</Label>
+                      <Input value={showType} onChange={(e) => setShowType(e.target.value)} placeholder={tUi("showTypePlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("broadcastTime")}</Label>
+                      <Input value={broadcastTime} onChange={(e) => setBroadcastTime(e.target.value)} placeholder="21:00 JST" />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">Next Airing Episode #</Label>
+                      <Input type="number" min={1} value={nextAiringEp} onChange={(e) => setNextAiringEp(e.target.value)} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("nextAiring")}</Label>
+                      <Input type="datetime-local" value={nextAiringAt} onChange={(e) => setNextAiringAt(e.target.value)} />
+                    </div>
+                    <div className="md:col-span-3">
+                      <ChipInput label="Broadcast Days" values={broadcastDays} onChange={setBroadcastDays} placeholder={tUi("daysPlaceholder")} />
+                    </div>
+                    <div className="md:col-span-3">
+                      <ChipInput label="Networks / Channels" values={networks} onChange={setNetworks} placeholder={tUi("networksPlaceholder")} />
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">Country of Origin (ISO)</Label>
-                    <Input value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} placeholder={tUi("countriesPlaceholder")} />
+                )}
+
+                {activeTab === "classification" && (
+                  <div className="gap-4 md:grid-cols-2 grid grid-cols-1">
+                    <div className="md:col-span-2">
+                      <ChipInput label="Genres (pick existing or type new)" values={genres} onChange={setGenres} suggestions={taxonomyGenres} placeholder={tUi("genresPlaceholder")} />
+                    </div>
+                    <div className="md:col-span-2">
+                      <ChipInput label="Tags (pick existing or type new)" values={tags} onChange={setTags} suggestions={taxonomyTags} placeholder={tUi("tagsPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">Country of Origin (ISO)</Label>
+                      <Input value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} placeholder={tUi("countriesPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("originalLanguage")}</Label>
+                      <Input value={originalLanguage} onChange={(e) => setOriginalLanguage(e.target.value)} placeholder={tUi("langCodesPlaceholder")} />
+                    </div>
+                    <div className="md:col-span-2">
+                      <ChipInput label="Available Languages" values={languages} onChange={setLanguages} placeholder={tUi("langsPlaceholder")} />
+                    </div>
+                    <div className="rounded-xl px-3.5 py-2.5 md:col-span-2 flex items-center justify-between border border-(--border)/60">
+                      <div>
+                        <p className="text-xs font-medium">Adult / 18+ Content</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("nsfwDesc")}</p>
+                      </div>
+                      <Switch checked={isAdult} onCheckedChange={setIsAdult} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("ageRating")}</Label>
+                      <Input value={ageRating} onChange={(e) => setAgeRating(e.target.value)} placeholder={tUi("ageRatingPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("ageRatingGuide")}</Label>
+                      <Input value={ageRatingGuide} onChange={(e) => setAgeRatingGuide(e.target.value)} placeholder={tUi("ageRatingGuidePlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("esrbRating")}</Label>
+                      <Input value={esrbRating} onChange={(e) => setEsrbRating(e.target.value)} placeholder={tUi("esrbPlaceholder")} />
+                    </div>
+                    <div className="gap-1.5 flex flex-col">
+                      <Label className="text-xs font-medium">{tUi("pegiRating")}</Label>
+                      <Input value={pegiRating} onChange={(e) => setPegiRating(e.target.value)} placeholder={tUi("pegiPlaceholder")} />
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("originalLanguage")}</Label>
-                    <Input value={originalLanguage} onChange={(e) => setOriginalLanguage(e.target.value)} placeholder={tUi("langCodesPlaceholder")} />
-                  </div>
-                  <div className="md:col-span-2">
-                    <ChipInput label="Available Languages" values={languages} onChange={setLanguages} placeholder={tUi("langsPlaceholder")} />
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2.5 md:col-span-2">
+                )}
+
+                {activeTab === "details" && (
+                  <div className="gap-6 flex flex-col">
                     <div>
-                      <p className="text-xs font-medium">Adult / 18+ Content</p>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("nsfwDesc")}</p>
-                    </div>
-                    <Switch checked={isAdult} onCheckedChange={setIsAdult} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("ageRating")}</Label>
-                    <Input value={ageRating} onChange={(e) => setAgeRating(e.target.value)} placeholder={tUi("ageRatingPlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("ageRatingGuide")}</Label>
-                    <Input value={ageRatingGuide} onChange={(e) => setAgeRatingGuide(e.target.value)} placeholder={tUi("ageRatingGuidePlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("esrbRating")}</Label>
-                    <Input value={esrbRating} onChange={(e) => setEsrbRating(e.target.value)} placeholder={tUi("esrbPlaceholder")} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium">{tUi("pegiRating")}</Label>
-                    <Input value={pegiRating} onChange={(e) => setPegiRating(e.target.value)} placeholder={tUi("pegiPlaceholder")} />
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "details" && (
-                <div className="flex flex-col gap-6">
-                  <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("countsDurations")}</h4>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      <InputField label="Episodes" value={episodeCount} onChange={setEpisodeCount} type="number" />
-                      <InputField label="Ep. Duration (min)" value={episodeDuration} onChange={setEpisodeDuration} type="number" />
-                      <InputField label="Seasons" value={seasonCount} onChange={setSeasonCount} type="number" />
-                      <InputField label="Chapters" value={chapterCount} onChange={setChapterCount} type="number" />
-                      <InputField label="Volumes" value={volumeCount} onChange={setVolumeCount} type="number" />
-                      <InputField label="Pages" value={pageCount} onChange={setPageCount} type="number" />
-                      <InputField label="Runtime (min)" value={runtime} onChange={setRuntime} type="number" />
-                      <InputField label="Audio Duration (sec)" value={duration} onChange={setDuration} type="number" />
-                      <InputField label="Total Tracks" value={totalTracks} onChange={setTotalTracks} type="number" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("creatorsCompanies")}</h4>
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <ChipInput label="Authors" values={authors} onChange={setAuthors} />
-                      <ChipInput label="Developers" values={developers} onChange={setDevelopers} />
-                      <ChipInput label="Publishers" values={publishers} onChange={setPublishers} />
-                      <ChipInput label="Platforms" values={platforms} onChange={setPlatforms} />
-                      <InputField label="Franchise" value={franchise} onChange={setFranchise} />
-                      <InputField label="Series" value={series} onChange={setSeries} />
-                      <InputField label="Series Position" value={seriesPosition} onChange={setSeriesPosition} type="number" />
-                      <InputField label="Controller Support" value={controllerSupport} onChange={setControllerSupport} />
-                      <ChipInput label="Subjects" values={subjects} onChange={setSubjects} />
-                      <ChipInput label="Game Modes" values={gameModes} onChange={setGameModes} />
-                      <ChipInput label="Player Perspectives" values={playerPerspectives} onChange={setPlayerPerspectives} />
-                      <ChipInput label="Awards" values={awards} onChange={setAwards} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("booksFinancialsMusic")}</h4>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <InputField label="ISBN-10" value={isbn10} onChange={setIsbn10} />
-                      <InputField label="ISBN-13" value={isbn13} onChange={setIsbn13} />
-                      <InputField label="Retail Price" value={retailPrice} onChange={setRetailPrice} type="number" />
-                      <InputField label="Currency" value={retailPriceCurrency} onChange={setRetailPriceCurrency} placeholder={tUi("currencyPlaceholder")} />
-                      <InputField label="Budget" value={budget} onChange={setBudget} type="number" />
-                      <InputField label="Revenue" value={revenue} onChange={setRevenue} type="number" />
-                      <InputField label="Album Type" value={albumType} onChange={setAlbumType} placeholder={tUi("releaseTypePlaceholder")} />
-                      <InputField label="Record Label" value={label} onChange={setLabel} />
-                      <InputField label="Primary Artist" value={artist} onChange={setArtist} />
-                      <InputField label="BPM" value={bpm} onChange={setBpm} type="number" />
-                      <InputField label="Gain" value={gain} onChange={setGain} type="number" />
-                      <InputField label="ISRC" value={isrc} onChange={setIsrc} />
-                    </div>
-                    <div className="mt-3 grid grid-cols-1 gap-3">
-                      <ChipInput label="Artists" values={artists} onChange={setArtists} />
-                      <InputField label="Audio Preview URL" value={audioPreviewUrl} onChange={setAudioPreviewUrl} />
-                      <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-3.5 py-2">
-                        <span className="text-xs font-medium">{tUi("explicitLyrics")}</span>
-                        <Switch checked={explicitLyrics} onCheckedChange={setExplicitLyrics} />
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-medium">Lyrics (Plain)</Label>
-                        <Textarea value={lyrics} onChange={(e) => setLyrics(e.target.value)} rows={3} />
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-medium">Synced Lyrics (LRC)</Label>
-                        <Textarea value={syncedLyrics} onChange={(e) => setSyncedLyrics(e.target.value)} rows={3} />
+                      <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("countsDurations")}</h4>
+                      <div className="gap-3 sm:grid-cols-3 grid grid-cols-2">
+                        <InputField label="Episodes" value={episodeCount} onChange={setEpisodeCount} type="number" />
+                        <InputField label="Ep. Duration (min)" value={episodeDuration} onChange={setEpisodeDuration} type="number" />
+                        <InputField label="Seasons" value={seasonCount} onChange={setSeasonCount} type="number" />
+                        <InputField label="Chapters" value={chapterCount} onChange={setChapterCount} type="number" />
+                        <InputField label="Volumes" value={volumeCount} onChange={setVolumeCount} type="number" />
+                        <InputField label="Pages" value={pageCount} onChange={setPageCount} type="number" />
+                        <InputField label="Runtime (min)" value={runtime} onChange={setRuntime} type="number" />
+                        <InputField label="Audio Duration (sec)" value={duration} onChange={setDuration} type="number" />
+                        <InputField label="Total Tracks" value={totalTracks} onChange={setTotalTracks} type="number" />
                       </div>
                     </div>
-                  </div>
-                </div>
-              )}
 
-              {activeTab === "credits" && (
-                <OneWayCreditsPickers characters={characters} setCharacters={setCharacters} staff={staff} setStaff={setStaff} studios={studios} setStudios={setStudios} relations={relations} setRelations={setRelations} />
-              )}
-
-              {activeTab === "subitems" && (
-                <div className="flex flex-col gap-6">
-                  {/* Seasons */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold">{tUi("seasons")}</Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="s"
-                        className="h-7 text-xs"
-                        onClick={() =>
-                          setSeasons((prev) => [
-                            ...prev,
-                            {
-                              seasonNumber: prev.length + 1,
-                              name: "",
-                              episodeCount: "",
-                            },
-                          ])
-                        }
-                      >
-                        <IconPlus className="me-1 size-3.5" aria-hidden="true" />
-                        Add Season
-                      </Button>
-                    </div>
-                    {seasons.map((s, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-(--border)/50 p-2">
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={s.seasonNumber}
-                          onChange={(e) =>
-                            setSeasons((prev) =>
-                              prev.map((x, i) =>
-                                i === idx
-                                  ? {
-                                      ...x,
-                                      seasonNumber: Number(e.target.value) || 1,
-                                    }
-                                  : x
-                              )
-                            )
-                          }
-                          placeholder="#"
-                        />
-                        <Input className="col-span-6 h-8 text-xs" value={s.name} onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder={tUi("seasonNamePlaceholder")} />
-                        <Input
-                          type="number"
-                          className="col-span-3 h-8 text-xs"
-                          value={s.episodeCount}
-                          onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, episodeCount: e.target.value } : x)))}
-                          placeholder={tUi("episodes")}
-                        />
-                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}>
-                          <IconTrash className="size-3.5" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Episodes */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold">{tUi("episodes")}</Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="s"
-                        className="h-7 text-xs"
-                        onClick={() =>
-                          setEpisodes((prev) => [
-                            ...prev,
-                            {
-                              episodeNumber: prev.length + 1,
-                              seasonNumber: "1",
-                              name: "",
-                              runtime: "",
-                            },
-                          ])
-                        }
-                      >
-                        <IconPlus className="me-1 size-3.5" aria-hidden="true" />
-                        Add Episode
-                      </Button>
-                    </div>
-                    {episodes.map((ep, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-(--border)/50 p-2">
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={ep.seasonNumber}
-                          onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, seasonNumber: e.target.value } : x)))}
-                          placeholder="S#"
-                        />
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={ep.episodeNumber}
-                          onChange={(e) =>
-                            setEpisodes((prev) =>
-                              prev.map((x, i) =>
-                                i === idx
-                                  ? {
-                                      ...x,
-                                      episodeNumber: Number(e.target.value) || 1,
-                                    }
-                                  : x
-                              )
-                            )
-                          }
-                          placeholder={tUi("epNumPlaceholder")}
-                        />
-                        <Input className="col-span-5 h-8 text-xs" value={ep.name} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder={tUi("epTitlePlaceholder")} />
-                        <Input type="number" className="col-span-2 h-8 text-xs" value={ep.runtime} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x)))} placeholder={tUi("minPlaceholder")} />
-                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}>
-                          <IconTrash className="size-3.5" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Tracks */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold">{tUi("audioTracks")}</Label>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="s"
-                        className="h-7 text-xs"
-                        onClick={() =>
-                          setTracks((prev) => [
-                            ...prev,
-                            {
-                              trackNumber: prev.length + 1,
-                              discNumber: 1,
-                              titlePrimary: "",
-                              artistName: "",
-                              duration: "",
-                            },
-                          ])
-                        }
-                      >
-                        <IconPlus className="me-1 size-3.5" aria-hidden="true" />
-                        Add Track
-                      </Button>
-                    </div>
-                    {tracks.map((tr, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-(--border)/50 p-2">
-                        <Input
-                          type="number"
-                          className="col-span-2 h-8 text-xs"
-                          value={tr.trackNumber}
-                          onChange={(e) =>
-                            setTracks((prev) =>
-                              prev.map((x, i) =>
-                                i === idx
-                                  ? {
-                                      ...x,
-                                      trackNumber: Number(e.target.value) || 1,
-                                    }
-                                  : x
-                              )
-                            )
-                          }
-                          placeholder="#"
-                        />
-                        <Input className="col-span-4 h-8 text-xs" value={tr.titlePrimary} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x)))} placeholder={tUi("trackTitlePlaceholder")} />
-                        <Input className="col-span-3 h-8 text-xs" value={tr.artistName} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x)))} placeholder={tUi("artistPlaceholder")} />
-                        <Input type="number" className="col-span-2 h-8 text-xs" value={tr.duration} onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x)))} placeholder={tUi("secPlaceholder")} />
-                        <Button type="button" variant="ghost" size="s" iconOnly className="col-span-1 size-7 text-negative-vibrant" onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}>
-                          <IconTrash className="size-3.5" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "custom" && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-semibold">{tUi("customFieldsTitle")}</h4>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("customFieldsDesc")}</p>
-                    </div>
-                    <Button type="button" variant="outline" size="s" className="h-8 text-xs" onClick={() => setCustomFields((prev) => [...prev, { label: "", type: "text", value: "" }])}>
-                      <IconPlus className="me-1 size-3.5" aria-hidden="true" />
-                      Add Field
-                    </Button>
-                  </div>
-                  {customFields.length === 0 && <div className="rounded-xl border border-dashed border-(--border)/60 p-6 text-center text-xs text-(--color-grey-vibrant)">{tUi("noCustomFields")}</div>}
-                  {customFields.map((cf, idx) => (
-                    <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-(--border)/60 p-3 sm:grid-cols-12">
-                      <Input className="h-8 text-xs sm:col-span-4" value={cf.label} onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder={tUi("fieldLabelPlaceholder")} />
-                      <div className="sm:col-span-3">
-                        <Select value={cf.type} onValueChange={(k) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, type: String(k) as any } : x)))}>
-                          <SelectTrigger aria-label={tUi("fieldTypeAria")} className="h-8 w-full text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="text">{tUi("fieldTypeText")}</SelectItem>
-                            <SelectItem value="link">{tUi("fieldTypeLink")}</SelectItem>
-                            <SelectItem value="badges">Badges (comma-sep)</SelectItem>
-                          </SelectContent>
-                        </Select>
+                      <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("creatorsCompanies")}</h4>
+                      <div className="gap-3 md:grid-cols-2 grid grid-cols-1">
+                        <ChipInput label="Authors" values={authors} onChange={setAuthors} />
+                        <ChipInput label="Developers" values={developers} onChange={setDevelopers} />
+                        <ChipInput label="Publishers" values={publishers} onChange={setPublishers} />
+                        <ChipInput label="Platforms" values={platforms} onChange={setPlatforms} />
+                        <InputField label="Franchise" value={franchise} onChange={setFranchise} />
+                        <InputField label="Series" value={series} onChange={setSeries} />
+                        <InputField label="Series Position" value={seriesPosition} onChange={setSeriesPosition} type="number" />
+                        <InputField label="Controller Support" value={controllerSupport} onChange={setControllerSupport} />
+                        <ChipInput label="Subjects" values={subjects} onChange={setSubjects} />
+                        <ChipInput label="Game Modes" values={gameModes} onChange={setGameModes} />
+                        <ChipInput label="Player Perspectives" values={playerPerspectives} onChange={setPlayerPerspectives} />
+                        <ChipInput label="Awards" values={awards} onChange={setAwards} />
                       </div>
-                      <Input
-                        className="h-8 text-xs sm:col-span-4"
-                        value={cf.value}
-                        onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x)))}
-                        placeholder={cf.type === "badges" ? "Tag 1, Tag 2" : "Value..."}
-                      />
-                      <Button type="button" variant="ghost" size="s" iconOnly className="size-8 text-negative-vibrant sm:col-span-1" onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}>
-                        <IconTrash className="size-4" aria-hidden="true" />
+                    </div>
+
+                    <div>
+                      <h4 className="mb-3 text-xs font-semibold tracking-wider text-(--color-grey-vibrant) uppercase">{tUi("booksFinancialsMusic")}</h4>
+                      <div className="gap-3 sm:grid-cols-3 grid grid-cols-1">
+                        <InputField label="ISBN-10" value={isbn10} onChange={setIsbn10} />
+                        <InputField label="ISBN-13" value={isbn13} onChange={setIsbn13} />
+                        <InputField label="Retail Price" value={retailPrice} onChange={setRetailPrice} type="number" />
+                        <InputField label="Currency" value={retailPriceCurrency} onChange={setRetailPriceCurrency} placeholder={tUi("currencyPlaceholder")} />
+                        <InputField label="Budget" value={budget} onChange={setBudget} type="number" />
+                        <InputField label="Revenue" value={revenue} onChange={setRevenue} type="number" />
+                        <InputField label="Album Type" value={albumType} onChange={setAlbumType} placeholder={tUi("releaseTypePlaceholder")} />
+                        <InputField label="Record Label" value={label} onChange={setLabel} />
+                        <InputField label="Primary Artist" value={artist} onChange={setArtist} />
+                        <InputField label="BPM" value={bpm} onChange={setBpm} type="number" />
+                        <InputField label="Gain" value={gain} onChange={setGain} type="number" />
+                        <InputField label="ISRC" value={isrc} onChange={setIsrc} />
+                      </div>
+                      <div className="mt-3 gap-3 grid grid-cols-1">
+                        <ChipInput label="Artists" values={artists} onChange={setArtists} />
+                        <InputField label="Audio Preview URL" value={audioPreviewUrl} onChange={setAudioPreviewUrl} />
+                        <div className="rounded-xl px-3.5 py-2 flex items-center justify-between border border-(--border)/60">
+                          <span className="text-xs font-medium">{tUi("explicitLyrics")}</span>
+                          <Switch checked={explicitLyrics} onCheckedChange={setExplicitLyrics} />
+                        </div>
+                        <div className="gap-1.5 flex flex-col">
+                          <Label className="text-xs font-medium">Lyrics (Plain)</Label>
+                          <Textarea value={lyrics} onChange={(e) => setLyrics(e.target.value)} rows={3} />
+                        </div>
+                        <div className="gap-1.5 flex flex-col">
+                          <Label className="text-xs font-medium">Synced Lyrics (LRC)</Label>
+                          <Textarea value={syncedLyrics} onChange={(e) => setSyncedLyrics(e.target.value)} rows={3} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "credits" && (
+                  <OneWayCreditsPickers characters={characters} setCharacters={setCharacters} staff={staff} setStaff={setStaff} studios={studios} setStudios={setStudios} relations={relations} setRelations={setRelations} />
+                )}
+
+                {activeTab === "subitems" && (
+                  <div className="gap-6 flex flex-col">
+                    {/* Seasons */}
+                    <div className="gap-2 flex flex-col">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs font-semibold">{tUi("seasons")}</Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="s"
+                          className="h-7 text-xs"
+                          onClick={() =>
+                            setSeasons((prev) => [
+                              ...prev,
+                              {
+                                seasonNumber: prev.length + 1,
+                                name: "",
+                                episodeCount: "",
+                              },
+                            ])
+                          }
+                        >
+                          <IconPlus className="me-1 size-3.5" aria-hidden="true" />
+                          Add Season
+                        </Button>
+                      </div>
+                      {seasons.map((s, idx) => (
+                        <div key={idx} className="gap-2 p-2 grid grid-cols-12 items-center rounded-lg border border-(--border)/50">
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={s.seasonNumber}
+                            onChange={(e) =>
+                              setSeasons((prev) =>
+                                prev.map((x, i) =>
+                                  i === idx
+                                    ? {
+                                        ...x,
+                                        seasonNumber: Number(e.target.value) || 1,
+                                      }
+                                    : x
+                                )
+                              )
+                            }
+                            placeholder="#"
+                          />
+                          <Input className="h-8 text-xs col-span-6" value={s.name} onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder={tUi("seasonNamePlaceholder")} />
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-3"
+                            value={s.episodeCount}
+                            onChange={(e) => setSeasons((prev) => prev.map((x, i) => (i === idx ? { ...x, episodeCount: e.target.value } : x)))}
+                            placeholder={tUi("episodes")}
+                          />
+                          <Button type="button" variant="ghost" size="s" iconOnly className="size-7 col-span-1 text-negative-vibrant" onClick={() => setSeasons((prev) => prev.filter((_, i) => i !== idx))}>
+                            <IconTrash className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Episodes */}
+                    <div className="gap-2 flex flex-col">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs font-semibold">{tUi("episodes")}</Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="s"
+                          className="h-7 text-xs"
+                          onClick={() =>
+                            setEpisodes((prev) => [
+                              ...prev,
+                              {
+                                episodeNumber: prev.length + 1,
+                                seasonNumber: "1",
+                                name: "",
+                                runtime: "",
+                              },
+                            ])
+                          }
+                        >
+                          <IconPlus className="me-1 size-3.5" aria-hidden="true" />
+                          Add Episode
+                        </Button>
+                      </div>
+                      {episodes.map((ep, idx) => (
+                        <div key={idx} className="gap-2 p-2 grid grid-cols-12 items-center rounded-lg border border-(--border)/50">
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={ep.seasonNumber}
+                            onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, seasonNumber: e.target.value } : x)))}
+                            placeholder="S#"
+                          />
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={ep.episodeNumber}
+                            onChange={(e) =>
+                              setEpisodes((prev) =>
+                                prev.map((x, i) =>
+                                  i === idx
+                                    ? {
+                                        ...x,
+                                        episodeNumber: Number(e.target.value) || 1,
+                                      }
+                                    : x
+                                )
+                              )
+                            }
+                            placeholder={tUi("epNumPlaceholder")}
+                          />
+                          <Input className="h-8 text-xs col-span-5" value={ep.name} onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder={tUi("epTitlePlaceholder")} />
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={ep.runtime}
+                            onChange={(e) => setEpisodes((prev) => prev.map((x, i) => (i === idx ? { ...x, runtime: e.target.value } : x)))}
+                            placeholder={tUi("minPlaceholder")}
+                          />
+                          <Button type="button" variant="ghost" size="s" iconOnly className="size-7 col-span-1 text-negative-vibrant" onClick={() => setEpisodes((prev) => prev.filter((_, i) => i !== idx))}>
+                            <IconTrash className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Tracks */}
+                    <div className="gap-2 flex flex-col">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs font-semibold">{tUi("audioTracks")}</Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="s"
+                          className="h-7 text-xs"
+                          onClick={() =>
+                            setTracks((prev) => [
+                              ...prev,
+                              {
+                                trackNumber: prev.length + 1,
+                                discNumber: 1,
+                                titlePrimary: "",
+                                artistName: "",
+                                duration: "",
+                              },
+                            ])
+                          }
+                        >
+                          <IconPlus className="me-1 size-3.5" aria-hidden="true" />
+                          Add Track
+                        </Button>
+                      </div>
+                      {tracks.map((tr, idx) => (
+                        <div key={idx} className="gap-2 p-2 grid grid-cols-12 items-center rounded-lg border border-(--border)/50">
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={tr.trackNumber}
+                            onChange={(e) =>
+                              setTracks((prev) =>
+                                prev.map((x, i) =>
+                                  i === idx
+                                    ? {
+                                        ...x,
+                                        trackNumber: Number(e.target.value) || 1,
+                                      }
+                                    : x
+                                )
+                              )
+                            }
+                            placeholder="#"
+                          />
+                          <Input
+                            className="h-8 text-xs col-span-4"
+                            value={tr.titlePrimary}
+                            onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, titlePrimary: e.target.value } : x)))}
+                            placeholder={tUi("trackTitlePlaceholder")}
+                          />
+                          <Input
+                            className="h-8 text-xs col-span-3"
+                            value={tr.artistName}
+                            onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, artistName: e.target.value } : x)))}
+                            placeholder={tUi("artistPlaceholder")}
+                          />
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={tr.duration}
+                            onChange={(e) => setTracks((prev) => prev.map((x, i) => (i === idx ? { ...x, duration: e.target.value } : x)))}
+                            placeholder={tUi("secPlaceholder")}
+                          />
+                          <Button type="button" variant="ghost" size="s" iconOnly className="size-7 col-span-1 text-negative-vibrant" onClick={() => setTracks((prev) => prev.filter((_, i) => i !== idx))}>
+                            <IconTrash className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "custom" && (
+                  <div className="gap-4 flex flex-col">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-xs font-semibold">{tUi("customFieldsTitle")}</h4>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("customFieldsDesc")}</p>
+                      </div>
+                      <Button type="button" variant="outline" size="s" className="h-8 text-xs" onClick={() => setCustomFields((prev) => [...prev, { label: "", type: "text", value: "" }])}>
+                        <IconPlus className="me-1 size-3.5" aria-hidden="true" />
+                        Add Field
                       </Button>
                     </div>
-                  ))}
-                </div>
-              )}
+                    {customFields.length === 0 && <div className="rounded-xl p-6 text-xs border border-dashed border-(--border)/60 text-center text-(--color-grey-vibrant)">{tUi("noCustomFields")}</div>}
+                    {customFields.map((cf, idx) => (
+                      <div key={idx} className="gap-2 rounded-xl p-3 sm:grid-cols-12 grid grid-cols-1 border border-(--border)/60">
+                        <Input
+                          className="h-8 text-xs sm:col-span-4"
+                          value={cf.label}
+                          onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))}
+                          placeholder={tUi("fieldLabelPlaceholder")}
+                        />
+                        <div className="sm:col-span-3">
+                          <Select value={cf.type} onValueChange={(k) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, type: String(k) as any } : x)))}>
+                            <SelectTrigger aria-label={tUi("fieldTypeAria")} className="h-8 text-xs w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="text">{tUi("fieldTypeText")}</SelectItem>
+                              <SelectItem value="link">{tUi("fieldTypeLink")}</SelectItem>
+                              <SelectItem value="badges">Badges (comma-sep)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Input
+                          className="h-8 text-xs sm:col-span-4"
+                          value={cf.value}
+                          onChange={(e) => setCustomFields((prev) => prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x)))}
+                          placeholder={cf.type === "badges" ? "Tag 1, Tag 2" : "Value..."}
+                        />
+                        <Button type="button" variant="ghost" size="s" iconOnly className="size-8 sm:col-span-1 text-negative-vibrant" onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}>
+                          <IconTrash className="size-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-              {activeTab === "artwork" && (
-                <div className="flex flex-col gap-6">
-                  {/* Live Card Preview + Cover/Banner */}
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                    <div className="flex flex-col gap-3 lg:col-span-8">
-                      <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-medium">{tUi("coverImageUrl")}</Label>
-                        <div className="flex gap-2">
-                          <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
-                          <input ref={coverFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "cover")} />
-                          <Button type="button" variant="outline" size="s" disabled={uploadingType !== null} onClick={() => coverFileRef.current?.click()}>
-                            <IconUpload className="me-1 size-3.5" aria-hidden="true" />
-                            Upload
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-medium">{tUi("bannerImageUrl")}</Label>
-                        <div className="flex gap-2">
-                          <Input value={bannerImage} onChange={(e) => setBannerImage(e.target.value)} placeholder="https://..." />
-                          <input ref={bannerFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "banner")} />
-                          <Button type="button" variant="outline" size="s" disabled={uploadingType !== null} onClick={() => bannerFileRef.current?.click()}>
-                            <IconUpload className="me-1 size-3.5" aria-hidden="true" />
-                            Upload
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between">
-                          <Label className="text-xs font-medium">{tUi("galleryImages")}</Label>
-                          <input ref={galleryFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "gallery")} />
-                          <Button type="button" variant="outline" size="s" className="h-7 text-xs" disabled={uploadingType !== null} onClick={() => galleryFileRef.current?.click()}>
-                            <IconUpload className="me-1 size-3.5" aria-hidden="true" />
-                            Upload Gallery
-                          </Button>
-                        </div>
-                        <ChipInput label="" values={galleryImages} onChange={setGalleryImages} placeholder={tUi("galleryPlaceholder")} />
-                      </div>
-                    </div>
-
-                    {/* Live Compact Card Preview */}
-                    <div className="flex flex-col gap-1.5 lg:col-span-4">
-                      <Label className="text-xs font-medium">{tUi("cardPreview")}</Label>
-                      <div className="overflow-hidden rounded-2xl border border-(--border)/60 bg-(--surface) shadow-sm">
-                        <div className="relative aspect-[2/3] w-full bg-(--accent)">
-                          {coverImage ? <img src={coverImage} alt={tUi("previewAlt")} className="size-full object-cover" /> : <div className="flex size-full items-center justify-center text-xs text-(--color-grey-vibrant)">{tUi("noCover")}</div>}
-                          <div className="absolute start-2 top-2 flex gap-1">
-                            <Badge variant="secondary" className="text-[10px] uppercase">
-                              {formatPreset === "__custom__" ? customFormat || "other" : formatPreset}
-                            </Badge>
+                {activeTab === "artwork" && (
+                  <div className="gap-6 flex flex-col">
+                    {/* Live Card Preview + Cover/Banner */}
+                    <div className="gap-4 lg:grid-cols-12 grid grid-cols-1">
+                      <div className="gap-3 lg:col-span-8 flex flex-col">
+                        <div className="gap-1.5 flex flex-col">
+                          <Label className="text-xs font-medium">{tUi("coverImageUrl")}</Label>
+                          <div className="gap-2 flex">
+                            <Input value={coverImage} onChange={(e) => setCoverImage(e.target.value)} placeholder="https://..." />
+                            <input ref={coverFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "cover")} />
+                            <Button type="button" variant="outline" size="s" disabled={uploadingType !== null} onClick={() => coverFileRef.current?.click()}>
+                              <IconUpload className="me-1 size-3.5" aria-hidden="true" />
+                              Upload
+                            </Button>
                           </div>
                         </div>
-                        <div className="p-2.5">
-                          <p className="truncate text-xs font-semibold">{titlePrimary.trim() || "Untitled Item"}</p>
-                          <p className="text-[11px] text-(--color-grey-vibrant)">
-                            {status} • {isPublished ? "Public" : "Private"}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Links & Trailers */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <InputField label="Official Website URL" value={siteUrl} onChange={setSiteUrl} />
-                    <InputField label="Preview Link" value={previewLink} onChange={setPreviewLink} />
-                    <InputField label="Info Link" value={infoLink} onChange={setInfoLink} />
-                    <InputField label="Buy / Store Link" value={buyLink} onChange={setBuyLink} />
-                    <div className="sm:col-span-2">
-                      <ChipInput label="Trailer / Video URLs" values={trailerUrls} onChange={setTrailerUrls} placeholder="https://youtube.com/..." />
-                    </div>
-                  </div>
-
-                  {/* Progress Fields Builder (Min 1 required) */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="text-xs font-semibold">Progress Tracking Fields (min 1)</Label>
-                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("progressMetricsDesc")}</p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="s"
-                        className="h-7 text-xs"
-                        onClick={() =>
-                          setProgressFields((prev) => [
-                            ...prev,
-                            {
-                              key: `field_${prev.length + 1}`,
-                              label: `Metric ${prev.length + 1}`,
-                              unit: "Units",
-                              max: "",
-                            },
-                          ])
-                        }
-                      >
-                        <IconPlus className="me-1 size-3.5" aria-hidden="true" />
-                        Add Metric
-                      </Button>
-                    </div>
-                    {progressFields.map((pf, idx) => (
-                      <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-xl border border-(--border)/60 p-2.5">
-                        <Input className="col-span-3 h-8 text-xs" value={pf.key} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, key: e.target.value } : x)))} placeholder={tUi("keyPlaceholder")} />
-                        <Input className="col-span-3 h-8 text-xs" value={pf.label} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))} placeholder={tUi("labelPlaceholder")} />
-                        <Input className="col-span-2 h-8 text-xs" value={pf.unit} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x)))} placeholder={tUi("unitPlaceholder")} />
-                        <Input type="number" className="col-span-2 h-8 text-xs" value={pf.max} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, max: e.target.value } : x)))} placeholder={tUi("maxPlaceholder")} />
-                        <div className="col-span-2 flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setIncrementFieldKey(pf.key)}
-                            className={cn("rounded px-1.5 py-1 text-[10px] font-medium", incrementFieldKey === pf.key ? "bg-(--color-primary-vibrant) text-white" : "bg-(--accent) text-(--color-grey-vibrant)")}
-                            title={tUi("primaryMetricTitle")}
-                          >
-                            Primary
-                          </button>
-                          {progressFields.length > 1 && (
-                            <Button type="button" variant="ghost" size="s" iconOnly className="size-7 text-negative-vibrant" onClick={() => setProgressFields((prev) => prev.filter((_, i) => i !== idx))}>
-                              <IconTrash className="size-3.5" aria-hidden="true" />
+                        <div className="gap-1.5 flex flex-col">
+                          <Label className="text-xs font-medium">{tUi("bannerImageUrl")}</Label>
+                          <div className="gap-2 flex">
+                            <Input value={bannerImage} onChange={(e) => setBannerImage(e.target.value)} placeholder="https://..." />
+                            <input ref={bannerFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "banner")} />
+                            <Button type="button" variant="outline" size="s" disabled={uploadingType !== null} onClick={() => bannerFileRef.current?.click()}>
+                              <IconUpload className="me-1 size-3.5" aria-hidden="true" />
+                              Upload
                             </Button>
-                          )}
+                          </div>
+                        </div>
+                        <div className="gap-1.5 flex flex-col">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-xs font-medium">{tUi("galleryImages")}</Label>
+                            <input ref={galleryFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0], "gallery")} />
+                            <Button type="button" variant="outline" size="s" className="h-7 text-xs" disabled={uploadingType !== null} onClick={() => galleryFileRef.current?.click()}>
+                              <IconUpload className="me-1 size-3.5" aria-hidden="true" />
+                              Upload Gallery
+                            </Button>
+                          </div>
+                          <ChipInput label="" values={galleryImages} onChange={setGalleryImages} placeholder={tUi("galleryPlaceholder")} />
                         </div>
                       </div>
-                    ))}
-                  </div>
 
-                  {/* Public Visibility */}
-                  <div className="flex items-center justify-between rounded-xl border border-(--border)/60 px-4 py-3">
-                    <div>
-                      <p className="text-xs font-semibold">{tUi("publishCatalog")}</p>
-                      <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("publishCatalogDesc")}</p>
+                      {/* Live Compact Card Preview */}
+                      <div className="gap-1.5 lg:col-span-4 flex flex-col">
+                        <Label className="text-xs font-medium">{tUi("cardPreview")}</Label>
+                        <div className="rounded-2xl overflow-hidden border border-(--border)/60 bg-(--surface) shadow-sm">
+                          <div className="relative aspect-[2/3] w-full bg-(--accent)">
+                            {coverImage ? (
+                              <img src={coverImage} alt={tUi("previewAlt")} className="size-full object-cover" />
+                            ) : (
+                              <div className="text-xs flex size-full items-center justify-center text-(--color-grey-vibrant)">{tUi("noCover")}</div>
+                            )}
+                            <div className="start-2 top-2 gap-1 absolute flex">
+                              <Badge variant="secondary" className="text-[10px] uppercase">
+                                {formatPreset === "__custom__" ? customFormat || "other" : formatPreset}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="p-2.5">
+                            <p className="text-xs font-semibold truncate">{titlePrimary.trim() || "Untitled Item"}</p>
+                            <p className="text-[11px] text-(--color-grey-vibrant)">
+                              {status} • {isPublished ? "Public" : "Private"}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <Switch checked={isPublished} onCheckedChange={setIsPublished} />
-                  </div>
 
-                  {/* Delete Item (Edit Mode Only) */}
-                  {isEdit && (
-                    <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-negative-vibrant/5 px-4 py-3">
-                      <div>
-                        <p className="text-xs font-semibold text-negative-vibrant">{tUi("deleteItem")}</p>
-                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("deleteItemDesc")}</p>
+                    {/* Links & Trailers */}
+                    <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+                      <InputField label="Official Website URL" value={siteUrl} onChange={setSiteUrl} />
+                      <InputField label="Preview Link" value={previewLink} onChange={setPreviewLink} />
+                      <InputField label="Info Link" value={infoLink} onChange={setInfoLink} />
+                      <InputField label="Buy / Store Link" value={buyLink} onChange={setBuyLink} />
+                      <div className="sm:col-span-2">
+                        <ChipInput label="Trailer / Video URLs" values={trailerUrls} onChange={setTrailerUrls} placeholder="https://youtube.com/..." />
                       </div>
-                      {confirmDelete ? (
-                        <div className="flex items-center gap-2">
-                          <Button type="button" variant="outline" size="s" onClick={() => setConfirmDelete(false)}>
-                            Cancel
-                          </Button>
-                          <Button type="button" variant="destructive" size="s" disabled={submitting} onClick={handleDelete}>
-                            Confirm Delete
-                          </Button>
+                    </div>
+
+                    {/* Progress Fields Builder (Min 1 required) */}
+                    <div className="gap-2 flex flex-col">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label className="text-xs font-semibold">Progress Tracking Fields (min 1)</Label>
+                          <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("progressMetricsDesc")}</p>
                         </div>
-                      ) : (
-                        <Button type="button" variant="destructive" size="s" onClick={() => setConfirmDelete(true)}>
-                          <IconTrash className="me-1 size-3.5" aria-hidden="true" />
-                          Delete
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="s"
+                          className="h-7 text-xs"
+                          onClick={() =>
+                            setProgressFields((prev) => [
+                              ...prev,
+                              {
+                                key: `field_${prev.length + 1}`,
+                                label: `Metric ${prev.length + 1}`,
+                                unit: "Units",
+                                max: "",
+                              },
+                            ])
+                          }
+                        >
+                          <IconPlus className="me-1 size-3.5" aria-hidden="true" />
+                          Add Metric
                         </Button>
-                      )}
+                      </div>
+                      {progressFields.map((pf, idx) => (
+                        <div key={idx} className="gap-2 rounded-xl p-2.5 grid grid-cols-12 items-center border border-(--border)/60">
+                          <Input className="h-8 text-xs col-span-3" value={pf.key} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, key: e.target.value } : x)))} placeholder={tUi("keyPlaceholder")} />
+                          <Input
+                            className="h-8 text-xs col-span-3"
+                            value={pf.label}
+                            onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))}
+                            placeholder={tUi("labelPlaceholder")}
+                          />
+                          <Input className="h-8 text-xs col-span-2" value={pf.unit} onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, unit: e.target.value } : x)))} placeholder={tUi("unitPlaceholder")} />
+                          <Input
+                            type="number"
+                            className="h-8 text-xs col-span-2"
+                            value={pf.max}
+                            onChange={(e) => setProgressFields((prev) => prev.map((x, i) => (i === idx ? { ...x, max: e.target.value } : x)))}
+                            placeholder={tUi("maxPlaceholder")}
+                          />
+                          <div className="gap-1 col-span-2 flex items-center justify-end">
+                            <button
+                              type="button"
+                              onClick={() => setIncrementFieldKey(pf.key)}
+                              className={cn("rounded px-1.5 py-1 font-medium text-[10px]", incrementFieldKey === pf.key ? "text-white bg-(--color-primary-vibrant)" : "bg-(--accent) text-(--color-grey-vibrant)")}
+                              title={tUi("primaryMetricTitle")}
+                            >
+                              Primary
+                            </button>
+                            {progressFields.length > 1 && (
+                              <Button type="button" variant="ghost" size="s" iconOnly className="size-7 text-negative-vibrant" onClick={() => setProgressFields((prev) => prev.filter((_, i) => i !== idx))}>
+                                <IconTrash className="size-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
 
-        {/* Pinned Footer */}
-        <footer className="flex shrink-0 items-center justify-between border-t border-(--border)/60 bg-(--accent)/20 px-5 py-3.5">
-          <span className="text-[11px] text-(--color-grey-vibrant)">{isEdit ? `Editing #${editItem.id}` : "Will be created in your Other catalog"}</span>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="s" onClick={() => onOpenChange(false)} disabled={submitting}>
-              Cancel
-            </Button>
-            <Button type="submit" size="s" disabled={submitting}>
-              {submitting ? "Saving..." : isEdit ? "Save Changes" : "Create Item"}
-            </Button>
+                    {/* Public Visibility */}
+                    <div className="rounded-xl px-4 py-3 flex items-center justify-between border border-(--border)/60">
+                      <div>
+                        <p className="text-xs font-semibold">{tUi("publishCatalog")}</p>
+                        <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("publishCatalogDesc")}</p>
+                      </div>
+                      <Switch checked={isPublished} onCheckedChange={setIsPublished} />
+                    </div>
+
+                    {/* Delete Item (Edit Mode Only) */}
+                    {isEdit && (
+                      <div className="rounded-xl border-destructive/30 px-4 py-3 flex items-center justify-between border bg-negative-vibrant/5">
+                        <div>
+                          <p className="text-xs font-semibold text-negative-vibrant">{tUi("deleteItem")}</p>
+                          <p className="text-[11px] text-(--color-grey-vibrant)">{tUi("deleteItemDesc")}</p>
+                        </div>
+                        {confirmDelete ? (
+                          <div className="gap-2 flex items-center">
+                            <Button type="button" variant="outline" size="s" onClick={() => setConfirmDelete(false)}>
+                              Cancel
+                            </Button>
+                            <Button type="button" variant="destructive" size="s" disabled={submitting} onClick={handleDelete}>
+                              Confirm Delete
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button type="button" variant="destructive" size="s" onClick={() => setConfirmDelete(true)}>
+                            <IconTrash className="me-1 size-3.5" aria-hidden="true" />
+                            Delete
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
-        </footer>
-      </form>
+
+          {/* Pinned Footer */}
+          <footer className="px-5 py-3.5 flex shrink-0 items-center justify-between border-t border-(--border)/60 bg-(--accent)/20">
+            <span className="text-[11px] text-(--color-grey-vibrant)">{isEdit ? `Editing #${editItem.id}` : "Will be created in your Other catalog"}</span>
+            <div className="gap-2 flex items-center">
+              <Button type="button" variant="outline" size="s" onClick={() => onOpenChange(false)} disabled={submitting}>
+                Cancel
+              </Button>
+              <Button type="submit" size="s" disabled={submitting}>
+                {submitting ? "Saving..." : isEdit ? "Save Changes" : "Create Item"}
+              </Button>
+            </div>
+          </footer>
+        </form>
       </DialogContent>
     </Dialog>
   )
@@ -1547,7 +1574,7 @@ export function CreateOtherItemDialog({ isOpen, onOpenChange, onSuccess, editIte
 
 function InputField({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="gap-1.5 flex flex-col">
       <Label className="text-xs font-medium">{label}</Label>
       <Input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-8 text-xs" />
     </div>

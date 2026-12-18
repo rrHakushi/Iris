@@ -28,14 +28,7 @@ export interface ComponentPickerDialogProps {
   filter?: (entry: ComponentRegistryEntry) => boolean
 }
 
-export function ComponentPickerDialog({
-  open,
-  onOpenChange,
-  onSelect,
-  title = "Add Hephaestus Component",
-  description = "Choose any component from the Hephaestus registry.",
-  filter,
-}: ComponentPickerDialogProps) {
+export function ComponentPickerDialog({ open, onOpenChange, onSelect, title = "Add Hephaestus Component", description = "Choose any component from the Hephaestus registry.", filter }: ComponentPickerDialogProps) {
   const tUi = useTranslations("reliquary.editor")
   const t = useTranslations("reliquary.editor")
   const [query, setQuery] = React.useState("")
@@ -54,12 +47,7 @@ export function ComponentPickerDialog({
       if (filter && !filter(entry)) return false
       if (category !== "all" && entry.category !== category) return false
       if (!q) return true
-      return (
-        entry.name.toLowerCase().includes(q) ||
-        entry.label.toLowerCase().includes(q) ||
-        entry.description.toLowerCase().includes(q) ||
-        entry.category.toLowerCase().includes(q)
-      )
+      return entry.name.toLowerCase().includes(q) || entry.label.toLowerCase().includes(q) || entry.description.toLowerCase().includes(q) || entry.category.toLowerCase().includes(q)
     })
   }, [category, filter, query])
 
@@ -71,42 +59,24 @@ export function ComponentPickerDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("searchComponents")}
-          autoFocus
-        />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchComponents")} autoFocus />
 
-        <div className="flex flex-wrap gap-1.5">
-          <Button
-            type="button"
-            size="xs"
-            variant={category === "all" ? "primary" : "outline"}
-            onClick={() => setCategory("all")}
-          >
+        <div className="gap-1.5 flex flex-wrap">
+          <Button type="button" size="xs" variant={category === "all" ? "primary" : "outline"} onClick={() => setCategory("all")}>
             {tUi("all")}
           </Button>
           {COMPONENT_CATEGORIES.map((cat) => (
-            <Button
-              key={cat.id}
-              type="button"
-              size="xs"
-              variant={category === cat.id ? "primary" : "outline"}
-              onClick={() => setCategory(cat.id)}
-            >
+            <Button key={cat.id} type="button" size="xs" variant={category === cat.id ? "primary" : "outline"} onClick={() => setCategory(cat.id)}>
               {cat.label}
             </Button>
           ))}
         </div>
 
-        <ScrollContainer className="max-h-[45vh] pe-1">
+        <ScrollContainer className="pe-1 max-h-[45vh]">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center text-sm text-(--color-grey-vibrant)">
-              {tUi("noMatchingComponents")}
-            </div>
+            <div className="py-8 text-sm text-center text-(--color-grey-vibrant)">{tUi("noMatchingComponents")}</div>
           ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
               {filtered.map((entry) => (
                 <Button
                   key={entry.name}
@@ -116,10 +86,10 @@ export function ComponentPickerDialog({
                     onSelect(entry.name)
                     onOpenChange(false)
                   }}
-                  className="h-auto flex-col items-start justify-start gap-1 p-3 text-start whitespace-normal"
+                  className="gap-1 p-3 h-auto flex-col items-start justify-start text-start whitespace-normal"
                 >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 font-medium">
+                  <div className="gap-2 flex w-full items-center justify-between">
+                    <span className="gap-2 font-medium flex items-center">
                       <LazyIcon name={entry.icon} size={16} />
                       <span>{entry.label}</span>
                     </span>
@@ -127,9 +97,7 @@ export function ComponentPickerDialog({
                       {entry.category}
                     </Badge>
                   </div>
-                  <span className="text-xs font-normal text-(--color-grey-vibrant)">
-                    {entry.description}
-                  </span>
+                  <span className="text-xs font-normal text-(--color-grey-vibrant)">{entry.description}</span>
                 </Button>
               ))}
             </div>

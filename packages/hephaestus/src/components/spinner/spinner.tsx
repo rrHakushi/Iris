@@ -20,7 +20,7 @@ export type SpinnerVariant = "current" | "primary" | "secondary" | "dim"
 /**
  * Class-variance-authority definition for {@link Spinner}.
  */
-export const spinnerVariants = cva("inline-block shrink-0 animate-spin", {
+export const spinnerVariants = cva("animate-spin inline-block shrink-0", {
   variants: {
     size: {
       xs: "size-3",
@@ -45,9 +45,7 @@ export const spinnerVariants = cva("inline-block shrink-0 animate-spin", {
 /**
  * Props accepted by {@link Spinner}.
  */
-export interface SpinnerProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof IconLoader2>, "size">,
-    VariantProps<typeof spinnerVariants> {
+export interface SpinnerProps extends Omit<React.ComponentPropsWithoutRef<typeof IconLoader2>, "size">, VariantProps<typeof spinnerVariants> {
   /** Icon dimensions. Defaults to `"m"`. */
   size?: SpinnerSize
   /** Color token. Defaults to `"current"`. */
@@ -57,20 +55,6 @@ export interface SpinnerProps
 /**
  * Accessible spinning loader indicator powered by `@tabler/icons-react`.
  */
-export function Spinner({
-  className,
-  size = "m",
-  variant = "current",
-  "aria-label": ariaLabel = "Loading",
-  ...props
-}: SpinnerProps) {
-  return (
-    <IconLoader2
-      data-slot="spinner"
-      role="status"
-      aria-label={ariaLabel}
-      className={cn(spinnerVariants({ size, variant }), className)}
-      {...props}
-    />
-  )
+export function Spinner({ className, size = "m", variant = "current", "aria-label": ariaLabel = "Loading", ...props }: SpinnerProps) {
+  return <IconLoader2 data-slot="spinner" role="status" aria-label={ariaLabel} className={cn(spinnerVariants({ size, variant }), className)} {...props} />
 }

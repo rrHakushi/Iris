@@ -40,16 +40,7 @@ export interface ProgressRingProps extends React.ComponentPropsWithoutRef<"div">
 /**
  * Circular SVG progress indicator sharing {@link Progress} size and variant tokens.
  */
-export function ProgressRing({
-  value,
-  minValue = 0,
-  maxValue = 100,
-  size = "m",
-  variant = "primary",
-  label,
-  className,
-  ...props
-}: ProgressRingProps) {
+export function ProgressRing({ value, minValue = 0, maxValue = 100, size = "m", variant = "primary", label, className, ...props }: ProgressRingProps) {
   const { px, stroke, text } = SIZE_MAP[size]
   const radius = (px - stroke * 2) / 2
   const circumference = 2 * Math.PI * radius
@@ -58,24 +49,9 @@ export function ProgressRing({
   const dashOffset = circumference - pct * circumference
 
   return (
-    <div
-      role="progressbar"
-      aria-valuemin={minValue}
-      aria-valuemax={maxValue}
-      aria-valuenow={value}
-      className={cn("relative inline-flex shrink-0 items-center justify-center", className)}
-      style={{ width: px, height: px }}
-      {...props}
-    >
+    <div role="progressbar" aria-valuemin={minValue} aria-valuemax={maxValue} aria-valuenow={value} className={cn("relative inline-flex shrink-0 items-center justify-center", className)} style={{ width: px, height: px }} {...props}>
       <svg width={px} height={px} viewBox={`0 0 ${px} ${px}`} className="-rotate-90">
-        <circle
-          cx={px / 2}
-          cy={px / 2}
-          r={radius}
-          className="stroke-(--accent)"
-          strokeWidth={stroke}
-          fill="none"
-        />
+        <circle cx={px / 2} cy={px / 2} r={radius} className="stroke-(--accent)" strokeWidth={stroke} fill="none" />
         <circle
           cx={px / 2}
           cy={px / 2}
@@ -88,11 +64,7 @@ export function ProgressRing({
           fill="none"
         />
       </svg>
-      {label !== undefined && (
-        <span className={cn("absolute font-mono font-bold text-(--foreground) tabular-nums", text)}>
-          {label}
-        </span>
-      )}
+      {label !== undefined && <span className={cn("font-bold absolute font-mono text-(--foreground) tabular-nums", text)}>{label}</span>}
     </div>
   )
 }
